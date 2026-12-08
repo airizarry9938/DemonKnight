@@ -25,7 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    const string TipPackageId = "fix-error-pause-lognoise";
+    const string TipPackageId = "fix-assets-wipe-each-play";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -92,11 +92,12 @@ public static class ArthurianStageLayoutProfileEnsure
         "fix-stage-placer-profiles",
         "fix-battle-ground-layout",
         "fix-evil-facing-profile-build",
+        "fix-error-pause-lognoise",
     };
 
     const string OnLoadSessionGate = "DemonKnight.Ensure.OnLoadDone." + TipPackageId;
 
-    /// <summary>tip: fix-error-pause-lognoise — never CreateInstance / wipe assets mid-compile.</summary>
+    /// <summary>tip: fix-assets-wipe-each-play — never CreateInstance / wipe assets mid-compile.</summary>
     static bool ScriptsBusy => EditorApplication.isCompiling || EditorApplication.isUpdating;
 
     const string ScriptRefCachePrefix = "DemonKnight.ProfileScriptRef.";
@@ -171,9 +172,22 @@ public static class ArthurianStageLayoutProfileEnsure
     public static bool TryRemapNamedPoolScript(string fullPath, Type soType)
         => TryRemapScriptGuid(fullPath, soType);
 
+    [MenuItem("Arthurian/Remap Broken Profile Scripts", false, 54)]
+    public static void RemapBrokenProfileScriptsMenu()
+    {
+        int n = RemapAllBrokenProfileScripts(import: true);
+        EditorUtility.DisplayDialog(
+            "Remap Profile Scripts",
+            "Remapped " + n + " Architect/Resources profile asset(s) to GameDataTypes MonoScript.\n\n"
+            + "YAML sprite lists are preserved — no wipe.\n"
+            + "Tip: " + TipPackageId,
+            "OK");
+    }
+
     [MenuItem("Arthurian/Ensure Stage Layout Profile", false, 55)]
     public static void EnsureFromMenu()
     {
+        RemapAllBrokenProfileScripts(import: true);
         var p = EnsureAsset();
         var bg = EnsureSceneBackgroundAsset();
         var pools = EnsureClassSpritePoolAsset();
@@ -221,6 +235,9 @@ public static class ArthurianStageLayoutProfileEnsure
             SessionState.SetBool(OnLoadSessionGate, true);
             try
             {
+                // tip: fix-assets-wipe-each-play — remap m_Script:{fileID:0} BEFORE Ensure
+                // so typed Load succeeds and Ensure never DeleteAsset-wipes YAML assigns.
+                RemapAllBrokenProfileScripts(import: true);
                 EnsureAsset();
                 EnsureSceneBackgroundAsset();
                 EnsureClassSpritePoolAsset();
@@ -270,16 +287,10 @@ public static class ArthurianStageLayoutProfileEnsure
         string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
             AssetPath.Replace('/', Path.DirectorySeparatorChar));
         bool fileOnDisk = File.Exists(full) || AssetDatabase.LoadMainAssetAtPath(AssetPath) != null;
-        string yamlBackup = null;
-        if (File.Exists(full))
-        {
-            try { yamlBackup = File.ReadAllText(full); }
-            catch { yamlBackup = null; }
-        }
 
         // Prefer remapping m_Script to GameDataTypes MonoScript fileID — preserves seat sprites.
-        // tip: fix-error-pause-lognoise
-        if (fileOnDisk && !string.IsNullOrEmpty(yamlBackup))
+        // tip: fix-assets-wipe-each-play
+        if (fileOnDisk && File.Exists(full))
         {
             if (TryRemapStageLayoutScriptGuid(full))
             {
@@ -298,26 +309,33 @@ public static class ArthurianStageLayoutProfileEnsure
         }
 
         // Mid-compile typed Load fails with "No script asset" even when YAML is correct —
-        // NEVER delete/recreate; defer until scripts compile. tip: fix-error-pause-lognoise
+        // NEVER delete/recreate; defer until scripts compile. tip: fix-assets-wipe-each-play
         if (ScriptsBusy)
         {
             ScheduleEnsureAfterCompile("StageLayoutProfile");
             return null;
         }
 
+        // tip: fix-assets-wipe-each-play — if YAML still on disk, NEVER DeleteAsset.
+        // Remap m_Script:{fileID:0} in place; defer if typed Load still fails.
         if (fileOnDisk)
         {
-            Debug.LogWarning(
-                "[DemonKnight] Recreating StageLayoutProfile.asset (stale MonoScript) — " +
-                "transplanting pew/battle slot YAML so assign-only sprites survive.");
-            AssetDatabase.DeleteAsset(AssetPath);
-            if (File.Exists(full))
+            if (TryRemapStageLayoutScriptGuid(full))
             {
-                try { File.Delete(full); } catch { /* ignore */ }
-                string meta = full + ".meta";
-                if (File.Exists(meta)) try { File.Delete(meta); } catch { /* ignore */ }
+                AssetDatabase.ImportAsset(AssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<StageLayoutProfile>(AssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureSlotCounts();
+                    existing.RematerializeSpritesFromPaths();
+                    return existing;
+                }
             }
-            AssetDatabase.Refresh();
+            Debug.LogWarning(
+                "[DemonKnight] StageLayoutProfile.asset present but typed Load failed after remap — "
+                + "KEEPING YAML (no DeleteAsset wipe). Defer Ensure. tip " + TipPackageId);
+            ScheduleEnsureAfterCompile("StageLayoutProfile-keep-yaml");
+            return null;
         }
 
         var created = CreateProfileInstance<StageLayoutProfile>();
@@ -325,35 +343,11 @@ public static class ArthurianStageLayoutProfileEnsure
         created.EnsureSlotCounts();
         AssetDatabase.CreateAsset(created, AssetPath);
         AssetDatabase.SaveAssets();
+        // CreateAsset can bind to named stub MonoScript → rewrite to GameDataTypes immediately.
+        if (File.Exists(full))
+            TryRemapStageLayoutScriptGuid(full);
 
-        if (!string.IsNullOrEmpty(yamlBackup) && File.Exists(full))
-        {
-            try
-            {
-                string fresh = File.ReadAllText(full);
-                string merged = TransplantStageLayoutLists(fresh, yamlBackup);
-                if (!string.IsNullOrEmpty(merged) && merged != fresh)
-                {
-                    File.WriteAllText(full, merged);
-                    AssetDatabase.ImportAsset(AssetPath);
-                    existing = AssetDatabase.LoadAssetAtPath<StageLayoutProfile>(AssetPath);
-                    if (existing != null)
-                    {
-                        existing.EnsureSlotCounts();
-                        int n = CountAssignedSprites(existing);
-                        Debug.Log(
-                            $"[DemonKnight] StageLayoutProfile recreated with YAML transplant — {n} seat sprite(s) restored.");
-                        return existing;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] StageLayout YAML transplant failed: " + ex.Message);
-            }
-        }
-
-        AssetDatabase.Refresh();
+        AssetDatabase.ImportAsset(AssetPath);
         var stageLoaded = AssetDatabase.LoadAssetAtPath<StageLayoutProfile>(AssetPath);
         if (stageLoaded != null)
         {
@@ -379,10 +373,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
         string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
             SceneBgAssetPath.Replace('/', Path.DirectorySeparatorChar));
-        string yamlBackup = null;
         if (File.Exists(full))
         {
-            try { yamlBackup = File.ReadAllText(full); } catch { /* ignore */ }
             if (TryRemapSceneBgScriptGuid(full))
             {
                 AssetDatabase.ImportAsset(SceneBgAssetPath);
@@ -394,16 +386,17 @@ public static class ArthurianStageLayoutProfileEnsure
                     return existing;
                 }
             }
-            // tip: fix-error-pause-lognoise — never wipe mid-compile.
+            // tip: fix-assets-wipe-each-play — never DeleteAsset when YAML exists.
             if (ScriptsBusy)
             {
                 ScheduleEnsureAfterCompile("SceneBackgroundProfile");
                 return null;
             }
-            AssetDatabase.DeleteAsset(SceneBgAssetPath);
-            try { if (File.Exists(full)) File.Delete(full); } catch { /* ignore */ }
-            try { if (File.Exists(full + ".meta")) File.Delete(full + ".meta"); } catch { /* ignore */ }
-            AssetDatabase.Refresh();
+            Debug.LogWarning(
+                "[DemonKnight] SceneBackgroundProfile.asset keep-yaml (no DeleteAsset) — tip "
+                + TipPackageId);
+            ScheduleEnsureAfterCompile("SceneBackgroundProfile-keep-yaml");
+            return null;
         }
 
         if (ScriptsBusy)
@@ -417,25 +410,10 @@ public static class ArthurianStageLayoutProfileEnsure
         created.EnsureDefaultEntries();
         AssetDatabase.CreateAsset(created, SceneBgAssetPath);
         AssetDatabase.SaveAssets();
+        if (File.Exists(full))
+            TryRemapSceneBgScriptGuid(full);
 
-        if (!string.IsNullOrEmpty(yamlBackup) && File.Exists(full))
-        {
-            try
-            {
-                string fresh = File.ReadAllText(full);
-                string merged = TransplantFromField(fresh, yamlBackup, "entries:");
-                if (!string.IsNullOrEmpty(merged) && merged != fresh)
-                {
-                    File.WriteAllText(full, merged);
-                    AssetDatabase.ImportAsset(SceneBgAssetPath);
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] SceneBackground YAML transplant: " + ex.Message);
-            }
-        }
-
+        AssetDatabase.ImportAsset(SceneBgAssetPath);
         var sceneLoaded = AssetDatabase.LoadAssetAtPath<SceneBackgroundProfile>(SceneBgAssetPath);
         if (sceneLoaded != null)
         {
@@ -470,10 +448,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
         string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
             ClassPoolAssetPath.Replace('/', Path.DirectorySeparatorChar));
-        string yamlBackup = null;
         if (File.Exists(full))
         {
-            try { yamlBackup = File.ReadAllText(full); } catch { /* ignore */ }
             if (TryRemapClassPoolScriptGuid(full))
             {
                 AssetDatabase.ImportAsset(ClassPoolAssetPath);
@@ -485,15 +461,17 @@ public static class ArthurianStageLayoutProfileEnsure
                     return existing;
                 }
             }
+            // tip: fix-assets-wipe-each-play — KEEP body-pool YAML (peasantSprites/paths); never DeleteAsset.
             if (ScriptsBusy)
             {
                 ScheduleEnsureAfterCompile("ClassSpritePoolProfile");
                 return null;
             }
-            AssetDatabase.DeleteAsset(ClassPoolAssetPath);
-            try { if (File.Exists(full)) File.Delete(full); } catch { /* ignore */ }
-            try { if (File.Exists(full + ".meta")) File.Delete(full + ".meta"); } catch { /* ignore */ }
-            AssetDatabase.Refresh();
+            Debug.LogWarning(
+                "[DemonKnight] ClassSpritePoolProfile.asset keep-yaml (no DeleteAsset) — tip "
+                + TipPackageId);
+            ScheduleEnsureAfterCompile("ClassSpritePoolProfile-keep-yaml");
+            return null;
         }
 
         if (ScriptsBusy)
@@ -507,26 +485,10 @@ public static class ArthurianStageLayoutProfileEnsure
         created.EnsureLists();
         AssetDatabase.CreateAsset(created, ClassPoolAssetPath);
         AssetDatabase.SaveAssets();
+        if (File.Exists(full))
+            TryRemapClassPoolScriptGuid(full);
 
-        if (!string.IsNullOrEmpty(yamlBackup) && File.Exists(full))
-        {
-            try
-            {
-                string fresh = File.ReadAllText(full);
-                // Transplant from first pool list field so all three lists + paths survive.
-                string merged = TransplantFromField(fresh, yamlBackup, "peasantSprites:");
-                if (!string.IsNullOrEmpty(merged) && merged != fresh)
-                {
-                    File.WriteAllText(full, merged);
-                    AssetDatabase.ImportAsset(ClassPoolAssetPath);
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] ClassSpritePool YAML transplant: " + ex.Message);
-            }
-        }
-
+        AssetDatabase.ImportAsset(ClassPoolAssetPath);
         var poolLoaded = AssetDatabase.LoadAssetAtPath<ClassSpritePoolProfile>(ClassPoolAssetPath);
         if (poolLoaded != null)
         {
@@ -552,10 +514,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
         string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
             LegendPewAssetPath.Replace('/', Path.DirectorySeparatorChar));
-        string yamlBackup = null;
         if (File.Exists(full))
         {
-            try { yamlBackup = File.ReadAllText(full); } catch { /* ignore */ }
             if (TryRemapLegendPewScriptGuid(full))
             {
                 AssetDatabase.ImportAsset(LegendPewAssetPath);
@@ -567,15 +527,17 @@ public static class ArthurianStageLayoutProfileEnsure
                     return existing;
                 }
             }
+            // tip: fix-assets-wipe-each-play — keep face-pool YAML; never DeleteAsset.
             if (ScriptsBusy)
             {
                 ScheduleEnsureAfterCompile("LegendPewPortraitProfile");
                 return null;
             }
-            AssetDatabase.DeleteAsset(LegendPewAssetPath);
-            try { if (File.Exists(full)) File.Delete(full); } catch { /* ignore */ }
-            try { if (File.Exists(full + ".meta")) File.Delete(full + ".meta"); } catch { /* ignore */ }
-            AssetDatabase.Refresh();
+            Debug.LogWarning(
+                "[DemonKnight] LegendPewPortraitProfile.asset keep-yaml (no DeleteAsset) — tip "
+                + TipPackageId);
+            ScheduleEnsureAfterCompile("LegendPewPortraitProfile-keep-yaml");
+            return null;
         }
 
         if (ScriptsBusy)
@@ -589,25 +551,10 @@ public static class ArthurianStageLayoutProfileEnsure
         created.EnsureSlotsAndLists();
         AssetDatabase.CreateAsset(created, LegendPewAssetPath);
         AssetDatabase.SaveAssets();
+        if (File.Exists(full))
+            TryRemapLegendPewScriptGuid(full);
 
-        if (!string.IsNullOrEmpty(yamlBackup) && File.Exists(full))
-        {
-            try
-            {
-                string fresh = File.ReadAllText(full);
-                string merged = TransplantFromField(fresh, yamlBackup, "legendPortraits:");
-                if (!string.IsNullOrEmpty(merged) && merged != fresh)
-                {
-                    File.WriteAllText(full, merged);
-                    AssetDatabase.ImportAsset(LegendPewAssetPath);
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] LegendPewPortrait YAML transplant: " + ex.Message);
-            }
-        }
-
+        AssetDatabase.ImportAsset(LegendPewAssetPath);
         existing = AssetDatabase.LoadAssetAtPath<LegendPewPortraitProfile>(LegendPewAssetPath);
         if (existing != null)
         {
@@ -635,10 +582,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
         string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
             BattleGoodEvilAssetPath.Replace('/', Path.DirectorySeparatorChar));
-        string yamlBackup = null;
         if (File.Exists(full))
         {
-            try { yamlBackup = File.ReadAllText(full); } catch { /* ignore */ }
             if (TryRemapBattleGoodEvilScriptGuid(full))
             {
                 AssetDatabase.ImportAsset(BattleGoodEvilAssetPath);
@@ -650,15 +595,17 @@ public static class ArthurianStageLayoutProfileEnsure
                     return existing;
                 }
             }
+            // tip: fix-assets-wipe-each-play — keep battle-pool YAML; never DeleteAsset.
             if (ScriptsBusy)
             {
                 ScheduleEnsureAfterCompile("BattleGoodEvilSpritePoolProfile");
                 return null;
             }
-            AssetDatabase.DeleteAsset(BattleGoodEvilAssetPath);
-            try { if (File.Exists(full)) File.Delete(full); } catch { /* ignore */ }
-            try { if (File.Exists(full + ".meta")) File.Delete(full + ".meta"); } catch { /* ignore */ }
-            AssetDatabase.Refresh();
+            Debug.LogWarning(
+                "[DemonKnight] BattleGoodEvilSpritePoolProfile.asset keep-yaml (no DeleteAsset) — tip "
+                + TipPackageId);
+            ScheduleEnsureAfterCompile("BattleGoodEvilSpritePoolProfile-keep-yaml");
+            return null;
         }
 
         if (ScriptsBusy)
@@ -672,25 +619,10 @@ public static class ArthurianStageLayoutProfileEnsure
         created.EnsureSlotsAndLists();
         AssetDatabase.CreateAsset(created, BattleGoodEvilAssetPath);
         AssetDatabase.SaveAssets();
+        if (File.Exists(full))
+            TryRemapBattleGoodEvilScriptGuid(full);
 
-        if (!string.IsNullOrEmpty(yamlBackup) && File.Exists(full))
-        {
-            try
-            {
-                string fresh = File.ReadAllText(full);
-                string merged = TransplantFromField(fresh, yamlBackup, "peasantBattleSprites:");
-                if (!string.IsNullOrEmpty(merged) && merged != fresh)
-                {
-                    File.WriteAllText(full, merged);
-                    AssetDatabase.ImportAsset(BattleGoodEvilAssetPath);
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] BattleGoodEvil YAML transplant: " + ex.Message);
-            }
-        }
-
+        AssetDatabase.ImportAsset(BattleGoodEvilAssetPath);
         existing = AssetDatabase.LoadAssetAtPath<BattleGoodEvilSpritePoolProfile>(BattleGoodEvilAssetPath);
         if (existing != null)
         {
@@ -720,7 +652,9 @@ public static class ArthurianStageLayoutProfileEnsure
     /// <summary>
     /// Bind asset m_Script to GameDataTypes MonoScript for this SO type (multi-class fileID).
     /// Remap preserves YAML assigns — never wipe pools on reopen.
-    /// tip: fix-error-pause-lognoise
+    /// Handles broken Unity form <c>m_Script: {fileID: 0}</c> (Missing Script) which the old
+    /// full-{fileID,guid,type} regex skipped → Ensure DeleteAsset wiped assigns every Play/Sync.
+    /// tip: fix-assets-wipe-each-play
     /// </summary>
     static bool TryRemapScriptGuid(string fullPath, Type soType)
     {
@@ -731,22 +665,43 @@ public static class ArthurianStageLayoutProfileEnsure
             if (string.IsNullOrEmpty(newGuid) || newGuid.Length != 32) return false;
 
             string yaml = File.ReadAllText(fullPath);
-            var re = new System.Text.RegularExpressions.Regex(
-                @"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]+),\s*type:\s*3\}");
-            var m = re.Match(yaml);
-            if (!m.Success) return false;
-            string oldFileId = m.Groups[1].Value;
-            string oldGuid = m.Groups[2].Value;
-            if (string.Equals(oldGuid, newGuid, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(oldFileId, localId.ToString(), StringComparison.Ordinal))
-                return false; // fully correct — typed load failed for another reason (often mid-compile)
             string want = "m_Script: {fileID: " + localId + ", guid: " + newGuid + ", type: 3}";
-            string replaced = re.Replace(yaml, want, 1);
-            if (replaced == yaml) return false;
-            File.WriteAllText(fullPath, replaced);
+
+            // Full Unity script ref.
+            var reFull = new System.Text.RegularExpressions.Regex(
+                @"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]+),\s*type:\s*3\}");
+            var mFull = reFull.Match(yaml);
+            if (mFull.Success)
+            {
+                string oldFileId = mFull.Groups[1].Value;
+                string oldGuid = mFull.Groups[2].Value;
+                if (string.Equals(oldGuid, newGuid, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(oldFileId, localId.ToString(), StringComparison.Ordinal))
+                    return false; // already correct
+                string replaced = reFull.Replace(yaml, want, 1);
+                if (replaced == yaml) return false;
+                File.WriteAllText(fullPath, replaced);
+                Debug.Log(
+                    "[DemonKnight] Remapped " + soType.Name + " m_Script fileID "
+                    + oldFileId + "→" + localId + " guid " + oldGuid + "→" + newGuid);
+                return true;
+            }
+
+            // Broken / Missing Script forms written after named MonoScript stubs (#if false):
+            //   m_Script: {fileID: 0}
+            //   m_Script: {fileID: 11500000}
+            //   m_Script: {fileID: 0, guid: dead..., type: 3}  (partial — covered by reFull miss)
+            var reZero = new System.Text.RegularExpressions.Regex(
+                @"m_Script:\s*\{fileID:\s*(-?\d+)\s*\}");
+            var mZero = reZero.Match(yaml);
+            if (!mZero.Success) return false;
+            string replacedZero = reZero.Replace(yaml, want, 1);
+            if (replacedZero == yaml) return false;
+            File.WriteAllText(fullPath, replacedZero);
             Debug.Log(
-                "[DemonKnight] Remapped " + soType.Name + " m_Script fileID "
-                + oldFileId + "→" + localId + " guid " + oldGuid + "→" + newGuid);
+                "[DemonKnight] Remapped " + soType.Name
+                + " broken m_Script:{fileID:" + mZero.Groups[1].Value + "} → "
+                + localId + "/" + newGuid + " (YAML assigns preserved)");
             return true;
         }
         catch (Exception ex)
@@ -754,6 +709,87 @@ public static class ArthurianStageLayoutProfileEnsure
             Debug.LogWarning("[DemonKnight] TryRemapScriptGuid: " + ex.Message);
             return false;
         }
+    }
+
+    /// <summary>
+    /// Remap every live Resources + ArchitectPools profile .asset whose m_Script is missing/wrong.
+    /// tip: fix-assets-wipe-each-play — call before Ensure so DeleteAsset never runs on recoverable YAML.
+    /// </summary>
+    public static int RemapAllBrokenProfileScripts(bool import = true)
+    {
+        int n = 0;
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        var jobs = new (string rel, Type t)[]
+        {
+            ("Assets/Resources/StageLayoutProfile.asset", typeof(StageLayoutProfile)),
+            ("Assets/Resources/SceneBackgroundProfile.asset", typeof(SceneBackgroundProfile)),
+            ("Assets/Resources/ClassSpritePoolProfile.asset", typeof(ClassSpritePoolProfile)),
+            ("Assets/Resources/LegendPewPortraitProfile.asset", typeof(LegendPewPortraitProfile)),
+            ("Assets/Resources/BattleGoodEvilSpritePoolProfile.asset", typeof(BattleGoodEvilSpritePoolProfile)),
+        };
+        foreach (var job in jobs)
+        {
+            string full = Path.Combine(root, job.rel.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(full)) continue;
+            if (TryRemapScriptGuid(full, job.t))
+            {
+                n++;
+                if (import) try { AssetDatabase.ImportAsset(job.rel); } catch { /* ignore */ }
+            }
+        }
+
+        // Named SoftPromote snapshots under ArchitectPools also show Missing Script after stub nuke.
+        string poolsRoot = Path.Combine(root, "Assets", "Resources", "ArchitectPools");
+        if (Directory.Exists(poolsRoot))
+        {
+            foreach (string full in Directory.GetFiles(poolsRoot, "*.asset", SearchOption.AllDirectories))
+            {
+                Type t = GuessPoolTypeFromPath(full);
+                if (t == null) continue;
+                if (!TryRemapScriptGuid(full, t)) continue;
+                n++;
+                if (import)
+                {
+                    string rel = full.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, '/', '\\')
+                        .Replace('\\', '/');
+                    try { AssetDatabase.ImportAsset(rel); } catch { /* ignore */ }
+                }
+            }
+        }
+
+        if (n > 0)
+            Debug.Log("[DemonKnight] RemapAllBrokenProfileScripts fixed " + n + " asset(s) (" + TipPackageId + ").");
+        return n;
+    }
+
+    static Type GuessPoolTypeFromPath(string fullPath)
+    {
+        string norm = fullPath.Replace('\\', '/');
+        if (norm.IndexOf("/ArchitectPools/Body/", StringComparison.OrdinalIgnoreCase) >= 0)
+            return typeof(ClassSpritePoolProfile);
+        if (norm.IndexOf("/ArchitectPools/Face/", StringComparison.OrdinalIgnoreCase) >= 0)
+            return typeof(LegendPewPortraitProfile);
+        if (norm.IndexOf("/ArchitectPools/Battle/", StringComparison.OrdinalIgnoreCase) >= 0)
+            return typeof(BattleGoodEvilSpritePoolProfile);
+        if (norm.IndexOf("/ArchitectPools/Stage/", StringComparison.OrdinalIgnoreCase) >= 0)
+            return typeof(StageLayoutProfile);
+        // Fall through: sniff YAML class identifier.
+        try
+        {
+            string yaml = File.ReadAllText(fullPath);
+            if (yaml.IndexOf("ClassSpritePoolProfile", StringComparison.Ordinal) >= 0)
+                return typeof(ClassSpritePoolProfile);
+            if (yaml.IndexOf("LegendPewPortraitProfile", StringComparison.Ordinal) >= 0)
+                return typeof(LegendPewPortraitProfile);
+            if (yaml.IndexOf("BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) >= 0)
+                return typeof(BattleGoodEvilSpritePoolProfile);
+            if (yaml.IndexOf("StageLayoutProfile", StringComparison.Ordinal) >= 0)
+                return typeof(StageLayoutProfile);
+            if (yaml.IndexOf("SceneBackgroundProfile", StringComparison.Ordinal) >= 0)
+                return typeof(SceneBackgroundProfile);
+        }
+        catch { /* ignore */ }
+        return null;
     }
 
     static void CacheScriptRef(Type soType, long localId, string guid)
@@ -778,30 +814,32 @@ public static class ArthurianStageLayoutProfileEnsure
 
     /// <summary>
     /// Resolve GameDataTypes.cs MonoScript fileID+guid for an embedded Profile SO.
+    /// Prefer MonoScript whose path is GameDataTypes.cs (named *Profile.cs stubs are #if false
+    /// and produce m_Script:{fileID:0} if CreateAsset binds by filename).
     /// Never CreateInstance during compile — use EditorPrefs cache / .meta GUID instead.
-    /// tip: fix-error-pause-lognoise
+    /// tip: fix-assets-wipe-each-play
     /// </summary>
     static bool TryResolveScriptRef(Type soType, out long localId, out string newGuid)
     {
         localId = 11500000L;
         newGuid = null;
 
-        // Mid-compile: never CreateInstance / CreateAsset — prefer cache, then meta GUID only.
+        // Mid-compile: never CreateInstance / CreateAsset — prefer cache.
         if (ScriptsBusy)
         {
             if (TryReadCachedScriptRef(soType, out localId, out newGuid))
                 return true;
-            newGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Data/GameDataTypes.cs");
-            if (!string.IsNullOrEmpty(newGuid) && newGuid.Length == 32)
-            {
-                // fileID unknown mid-compile — leave caller's YAML fileID if guid already GDT,
-                // otherwise rewrite guid only is unsafe; fail soft so Ensure defers.
-                localId = 11500000L;
-                return false;
-            }
             return false;
         }
 
+        // 1) Prefer MonoScript living on GameDataTypes.cs with matching GetClass().
+        if (TryResolveFromGameDataTypesMonoScript(soType, out localId, out newGuid))
+        {
+            CacheScriptRef(soType, localId, newGuid);
+            return true;
+        }
+
+        // 2) Probe CreateAsset — but reject results that land on named stub .cs or fileID 0.
         const string probePath = "Assets/Resources/_DkScriptRemapProbe.asset";
         try
         {
@@ -825,10 +863,17 @@ public static class ArthurianStageLayoutProfileEnsure
                 AssetDatabase.DeleteAsset(probePath);
                 if (m.Success)
                 {
-                    localId = long.Parse(m.Groups[1].Value);
-                    newGuid = m.Groups[2].Value;
-                    if (!string.IsNullOrEmpty(newGuid))
+                    long fid = long.Parse(m.Groups[1].Value);
+                    string g = m.Groups[2].Value;
+                    string gdtGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Data/GameDataTypes.cs");
+                    // Accept only when bound to GameDataTypes (not named stub) and non-zero fileID.
+                    if (fid != 0
+                        && !string.IsNullOrEmpty(g) && g.Length == 32
+                        && (string.IsNullOrEmpty(gdtGuid)
+                            || string.Equals(g, gdtGuid, StringComparison.OrdinalIgnoreCase)))
                     {
+                        localId = fid;
+                        newGuid = g;
                         CacheScriptRef(soType, localId, newGuid);
                         return true;
                     }
@@ -845,32 +890,68 @@ public static class ArthurianStageLayoutProfileEnsure
             try { AssetDatabase.DeleteAsset(probePath); } catch { /* ignore */ }
         }
 
+        // 3) MonoScript.FromScriptableObject — still filter to GameDataTypes when possible.
         try
         {
             var tmp = ScriptableObject.CreateInstance(soType);
             var ms = MonoScript.FromScriptableObject((ScriptableObject)tmp);
             UnityEngine.Object.DestroyImmediate(tmp);
-            if (ms == null) return false;
-            if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out newGuid, out localId)
-                && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32)
+            if (ms != null)
             {
-                CacheScriptRef(soType, localId, newGuid);
-                return true;
+                string scriptPath = AssetDatabase.GetAssetPath(ms) ?? "";
+                bool onGdt = scriptPath.Replace('\\', '/')
+                    .EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase);
+                if (onGdt
+                    && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out newGuid, out localId)
+                    && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32 && localId != 0)
+                {
+                    CacheScriptRef(soType, localId, newGuid);
+                    return true;
+                }
             }
-            string scriptPath = AssetDatabase.GetAssetPath(ms);
-            newGuid = AssetDatabase.AssetPathToGUID(scriptPath);
-            localId = 11500000L;
-            if (!string.IsNullOrEmpty(newGuid) && newGuid.Length == 32)
-            {
-                CacheScriptRef(soType, localId, newGuid);
-                return true;
-            }
-            return false;
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[DemonKnight] TryResolveScriptRef: " + ex.Message);
-            return TryReadCachedScriptRef(soType, out localId, out newGuid);
+            Debug.LogWarning("[DemonKnight] TryResolveScriptRef FromSO: " + ex.Message);
+        }
+
+        return TryReadCachedScriptRef(soType, out localId, out newGuid);
+    }
+
+    /// <summary>
+    /// Find the MonoScript asset at GameDataTypes.cs whose GetClass() equals soType.
+    /// tip: fix-assets-wipe-each-play
+    /// </summary>
+    static bool TryResolveFromGameDataTypesMonoScript(Type soType, out long localId, out string newGuid)
+    {
+        localId = 11500000L;
+        newGuid = null;
+        const string gdtPath = "Assets/Scripts/Data/GameDataTypes.cs";
+        try
+        {
+            UnityEngine.Object[] all = AssetDatabase.LoadAllAssetsAtPath(gdtPath);
+            if (all == null || all.Length == 0) return false;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var ms = all[i] as MonoScript;
+                if (ms == null) continue;
+                Type cls = null;
+                try { cls = ms.GetClass(); } catch { cls = null; }
+                if (cls == null || cls != soType) continue;
+                if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out newGuid, out localId)
+                    && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32 && localId != 0)
+                    return true;
+            }
+
+            // Fallback: single-file guid + default fileID (wrong for multi-class, but better than 0).
+            newGuid = AssetDatabase.AssetPathToGUID(gdtPath);
+            localId = 11500000L;
+            return !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] TryResolveFromGameDataTypesMonoScript: " + ex.Message);
+            return false;
         }
     }
 

@@ -11,10 +11,10 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-error-pause-lognoise";
-    public const string GitHint = "fix-error-pause-lognoise";
-    // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause freeze).
-    public const string BuiltUtc = "2026-12-08T00:30:00Z";
+    public const string Id = "fix-assets-wipe-each-play";
+    public const string GitHint = "fix-assets-wipe-each-play";
+    // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
+    public const string BuiltUtc = "2026-12-08T01:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "709eee3d773b299316702d2d073589e20be70949";
@@ -35,7 +35,7 @@ public static class DemonKnightPackageVersion
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            // tip: fix-error-pause-lognoise — one-shot per editor session (domain reload still
+            // tip: fix-assets-wipe-each-play — one-shot per editor session (domain reload still
             // re-enters InitializeOnLoad; SessionState survives domain reload within a session).
             // SET GATE FIRST — WipeModularPaperdollAssets used to Refresh before gate → endless loop.
             if (SessionState.GetBool(OnLoadSessionGate, false)) return;
@@ -382,6 +382,7 @@ public static class DemonKnightPackageVersion
             "fix-stage-placer-profiles",
             "fix-battle-ground-layout",
             "fix-evil-facing-profile-build",
+            "fix-error-pause-lognoise",
         };
         foreach (string s in stale)
         {
@@ -413,7 +414,7 @@ public static class DemonKnightPackageVersion
 
     /// <summary>
     /// Parameterless overload for reflection Invoke(null, null) callers
-    /// (Ensure RebuildPewLibraryFromSplices). tip: fix-error-pause-lognoise
+    /// (Ensure RebuildPewLibraryFromSplices). tip: fix-assets-wipe-each-play
     /// </summary>
     public static string WipeModularPaperdollAssets() => WipeModularPaperdollAssets(refresh: true);
 

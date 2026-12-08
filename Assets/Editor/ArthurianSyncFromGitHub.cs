@@ -23,7 +23,7 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-error-pause-lognoise). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-assets-wipe-each-play). Prefer API tip / raw@main FIRST.
     private const string FallbackCommitSha = "709eee3d773b299316702d2d073589e20be70949";
 
     /// <summary>
@@ -33,7 +33,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "709eee3d773b299316702d2d073589e20be70949";
 
-    private const string ExpectedPackageId = "fix-error-pause-lognoise";
+    private const string ExpectedPackageId = "fix-assets-wipe-each-play";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
@@ -98,6 +98,7 @@ public static class ArthurianSyncFromGitHub
         "fix-stage-placer-profiles",
         "fix-battle-ground-layout",
         "fix-evil-facing-profile-build",
+            "fix-error-pause-lognoise",
     };
 
     /// <summary>
@@ -1341,7 +1342,7 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
-                || (text.IndexOf("fix-error-pause-lognoise", StringComparison.Ordinal) < 0
+                || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
                 throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/tip markers bad (" + source + ")");
@@ -1423,7 +1424,7 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("ChurchBottomDialogue", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
-                || (text.IndexOf("fix-error-pause-lognoise", StringComparison.Ordinal) < 0
+                || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
                 throw new Exception("SomersetChurchUI missing tip church/HUD markers (" + source + ")");
@@ -1463,7 +1464,7 @@ public static class ArthurianSyncFromGitHub
                 || archBody.IndexOf("PersistAllProfiles", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("SaveNamedClassPoolProfile", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("ArchitectPools", StringComparison.Ordinal) < 0
-                || (archBody.IndexOf("fix-error-pause-lognoise", StringComparison.Ordinal) < 0
+                || (archBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-pew-body-pool-empty", StringComparison.Ordinal) < 0
@@ -1702,7 +1703,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class ClassSpritePoolApplier")
                    && body.Contains("PickForRecruit")
                    && body.Contains("force-sync-appliers-hardfix EMBEDDED Appliers")
-                   && (body.Contains("fix-error-pause-lognoise")
+                   && (body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview"));
         }
@@ -1766,7 +1767,7 @@ public static class ArthurianSyncFromGitHub
             // Stub only — real class is embedded in ArthurianArtArchitectWindow.cs.
             return body.Contains("ArthurianArtArchitectWindow.cs")
                    && !body.Contains("class ArthurianArchitectBuildPersist")
-                   && (body.Contains("fix-error-pause-lognoise")
+                   && (body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview")
                        || body.Contains("fix-class-pool-kind-cs0019")
@@ -1970,7 +1971,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
-                   && body.Contains("fix-error-pause-lognoise");
+                   && body.Contains("fix-assets-wipe-each-play");
         }
 
         if (rel.EndsWith("BattleBossDialogUI.cs", StringComparison.OrdinalIgnoreCase))
@@ -2134,7 +2135,7 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("fix-error-pause-lognoise")
+        if (!body.Contains("fix-assets-wipe-each-play")
             && !body.Contains("fix-battle-ground-layout")
             && !body.Contains("fix-architect-48-seat-preview")
             && !body.Contains("fix-architect-save-load-pool-ux")
@@ -2170,9 +2171,9 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("SaveNamedStageLayoutProfile")) return false;
         if (!body.Contains("ArchitectPoolsStageFolder")) return false;
         if (!body.Contains("t:StageLayoutProfile")) return false;
-        // tip: fix-error-pause-lognoise — mini battle layout + aisle-outward.
+        // tip: fix-assets-wipe-each-play — mini battle layout + aisle-outward.
         if (!body.Contains("DrawBattleMiniLayout")) return false;
-        // tip: fix-error-pause-lognoise — good mirror / Ensure defer.
+        // tip: fix-assets-wipe-each-play — good mirror / Ensure defer.
         if (!body.Contains("Art authored facing LEFT")) return false;
         if (!body.Contains("skipped during compile/import")) return false;
         if (!body.Contains("Auto-Arrange 48/20 Aisle-Outward")) return false;
@@ -2364,49 +2365,43 @@ public static class ArthurianSyncFromGitHub
             "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
             "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         };
-        const string stub =
-            "#if false\n"
-            + "// tip: fix-architect-pool-load-list — SO class lives in GameDataTypes.cs (MustRestore).\n"
-            + "// Named MonoScript removed: HardWrite embeds / Sync ScriptPaths no longer ship this file.\n"
-            + "#endif\n";
+        // tip: fix-assets-wipe-each-play — DELETE named *Profile.cs (+ .meta), do NOT rewrite
+        // #if false stubs. Empty stubs still create MonoScripts Unity binds by filename →
+        // Resources/*.asset get m_Script:{fileID:0} (Missing Script) and typed Load fails.
         int touched = 0;
         foreach (string rel in rels)
         {
             try
             {
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(dest))
+                if (!File.Exists(dest) && !File.Exists(dest + ".meta"))
+                    continue;
+                try
                 {
-                    string existing = File.ReadAllText(dest);
-                    // Already identical stub — do nothing (identical bytes → no Refresh).
-                    if (string.Equals(existing, stub, StringComparison.Ordinal))
-                        continue;
-                    // Already a non-class #if false stub (any tip generation) — leave it.
-                    bool isStub = existing.IndexOf("#if false", StringComparison.Ordinal) >= 0
-                                  && existing.IndexOf("public class ", StringComparison.Ordinal) < 0;
-                    if (isStub) continue;
-                    // Real leftover class body → replace with stub (CS0101 kill).
-                    try
+                    if (File.Exists(dest))
                     {
                         File.SetAttributes(dest, FileAttributes.Normal);
                         File.Delete(dest);
                     }
-                    catch { /* ignore */ }
-                    string meta = dest + ".meta";
-                    if (File.Exists(meta))
-                    {
-                        try
-                        {
-                            File.SetAttributes(meta, FileAttributes.Normal);
-                            File.Delete(meta);
-                        }
-                        catch { /* ignore */ }
-                    }
                 }
-                if (!WriteTextIfChanged(dest, stub))
+                catch { /* ignore */ }
+                string meta = dest + ".meta";
+                if (File.Exists(meta))
+                {
+                    try
+                    {
+                        File.SetAttributes(meta, FileAttributes.Normal);
+                        File.Delete(meta);
+                    }
+                    catch { /* ignore */ }
+                }
+                if (File.Exists(dest) || File.Exists(meta))
+                {
+                    log?.AppendLine("NukeNamedProfile FAIL still-present " + rel);
                     continue;
+                }
                 touched++;
-                string line = "NukeNamedProfile " + rel;
+                string line = "NukeNamedProfile DELETE " + rel + " (no stub rewrite)";
                 log?.AppendLine(line);
                 Debug.Log("[DemonKnight] " + line);
             }
