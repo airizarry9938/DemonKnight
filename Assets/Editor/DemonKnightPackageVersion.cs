@@ -11,10 +11,11 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-assets-wipe-each-play";
-    public const string GitHint = "fix-assets-wipe-each-play";
+    public const string Id = "fix-battlefield-visualizer-cs0103";
+    public const string GitHint = "fix-battlefield-visualizer-cs0103";
+    // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
-    public const string BuiltUtc = "2026-12-08T01:00:00Z";
+    public const string BuiltUtc = "2026-12-08T01:45:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "ba19b9b126be1b66453c84e2bbd2d74a95e034ff";
@@ -383,6 +384,7 @@ public static class DemonKnightPackageVersion
             "fix-battle-ground-layout",
             "fix-evil-facing-profile-build",
             "fix-error-pause-lognoise",
+            "fix-assets-wipe-each-play",
         };
         foreach (string s in stale)
         {

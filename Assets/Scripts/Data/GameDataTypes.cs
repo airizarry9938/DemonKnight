@@ -1182,6 +1182,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Numbered Somerset church pews (48 = 12×4), player battle slots (48 LEFT), enemy slots (20 RIGHT),
     /// plus parallax / atmosphere toggles. Resources path: StageLayoutProfile.
+    /// tip: fix-battlefield-visualizer-cs0103 — BattlefieldVisualizer MustRestore host belt.
     /// tip: fix-assets-wipe-each-play — front fills from aisle/inside outward; art faces left: good flipped (−x) faces right; evil natural left.
     /// </summary>
     [CreateAssetMenu(fileName = "StageLayoutProfile", menuName = "DemonKnight/Stage Layout Profile")]

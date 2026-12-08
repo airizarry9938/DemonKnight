@@ -23,7 +23,7 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-assets-wipe-each-play). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-battlefield-visualizer-cs0103). Prefer API tip / raw@main FIRST.
     private const string FallbackCommitSha = "ba19b9b126be1b66453c84e2bbd2d74a95e034ff";
 
     /// <summary>
@@ -33,7 +33,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "709eee3d773b299316702d2d073589e20be70949";
 
-    private const string ExpectedPackageId = "fix-assets-wipe-each-play";
+    private const string ExpectedPackageId = "fix-battlefield-visualizer-cs0103";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
@@ -99,6 +99,7 @@ public static class ArthurianSyncFromGitHub
         "fix-battle-ground-layout",
         "fix-evil-facing-profile-build",
             "fix-error-pause-lognoise",
+        "fix-assets-wipe-each-play",
     };
 
     /// <summary>
@@ -337,6 +338,8 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
         // Church stage type — Force Delete wiped this while GameLoop/ChurchStage stayed → CS0246.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        // tip: fix-battlefield-visualizer-cs0103 — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
+        "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
     };
 
     /// <summary>Standalone Phase 2–5 paths — never download; delete if they redefine embeds.</summary>
@@ -994,6 +997,8 @@ public static class ArthurianSyncFromGitHub
                     if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // Never wipe ArchitectBuildPersist — ForceOverwrite host + Force Delete skip race → CS0103.
                     if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: fix-battlefield-visualizer-cs0103 — never wipe BattlefieldVisualizer (ValidateCritical tip-reject left hole → CS0103).
+                    if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     TryDeleteFile(Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
                 }
                 // Force Delete must not leave Phase 2–5 standalones either.
@@ -1058,6 +1063,7 @@ public static class ArthurianSyncFromGitHub
             try { NukeNamedProfileFiles(projectRoot); } catch { /* ignore */ }
             HardRestoreApplierEmbedHost(projectRoot, sha, errors, okFiles);
             HardRestoreSomersetChurchUI(projectRoot, sha, errors, okFiles);
+            HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             HardRestoreArchitectBuildPersist(projectRoot, sha, errors, okFiles);
             TryFetchPhase25Insurance(errors, okFiles);
         }
@@ -1445,6 +1451,45 @@ public static class ArthurianSyncFromGitHub
     /// Type lives in ArthurianArtArchitectWindow (MustRestore). Standalone is stub-only (CS0101).
     /// SoftPromote* reflection no-ops if type somehow missing. Independent of MustRestore arrays.
     /// </summary>
+
+    /// <summary>
+    /// Last-resort: re-download BattlefieldVisualizer after every Force Sync.
+    /// Independent of MustRestore so a stale compiled Sync that wiped BV (or rejected
+    /// tip-less main via ValidateCritical) still re-lands the type before AutoBattler /
+    /// CompatApi / GameLoop compile (CS0103/CS0246). tip: fix-battlefield-visualizer-cs0103
+    /// </summary>
+    static void HardRestoreBattlefieldVisualizer(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        const string rel = "Assets/Scripts/Combat/BattlefieldVisualizer.cs";
+        try
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+            if (text.IndexOf("class BattlefieldVisualizer", StringComparison.Ordinal) < 0
+                || text.IndexOf("ResolveArenaBindings", StringComparison.Ordinal) < 0
+                || text.IndexOf("ApplyBackgroundArt", StringComparison.Ordinal) < 0
+                || text.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
+                || text.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
+                || (text.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
+                    && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
+                    && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
+                    && text.IndexOf("fix-error-pause-lognoise", StringComparison.Ordinal) < 0))
+                throw new Exception("BattlefieldVisualizer missing tip arena/visual markers (" + source + ")");
+            WriteReplacing(dest, text, deleteFirst: true);
+            VerifyOnDisk(rel, dest, relaxPackageId: true);
+            if (!okFiles.Contains(rel)) okFiles.Add(rel);
+            Debug.Log($"[DemonKnight] HardRestore BattlefieldVisualizer via {source} @ {sha}");
+        }
+        catch (Exception ex)
+        {
+            errors.Add($"{rel} (battlefield-visualizer hard-restore): {ex.Message}");
+            Debug.LogError($"[DemonKnight] HardRestore BattlefieldVisualizer FAILED: {ex.Message}");
+        }
+    }
     static void HardRestoreArchitectBuildPersist(
         string projectRoot,
         string sha,
@@ -1966,12 +2011,17 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: fix-battlefield-visualizer-cs0103 — accept current OR prior tip markers (PR #72 required tip string
+            // that was never written into BattlefieldVisualizer.cs → Force Delete left a hole).
             return body.Contains("ResolveArenaBindings")
                    && body.Contains("ApplyBackgroundArt")
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
-                   && body.Contains("fix-assets-wipe-each-play");
+                   && (body.Contains("fix-battlefield-visualizer-cs0103")
+                       || body.Contains("fix-assets-wipe-each-play")
+                       || body.Contains("fix-battle-ground-layout")
+                       || body.Contains("fix-error-pause-lognoise"));
         }
 
         if (rel.EndsWith("BattleBossDialogUI.cs", StringComparison.OrdinalIgnoreCase))
