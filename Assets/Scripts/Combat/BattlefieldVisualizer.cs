@@ -395,7 +395,7 @@ namespace ArthurianAutobattler
                 UnitVisualActor actor = SpawnActor();
                 Sprite art = ResolveBattleSprite(d.unitType, d.unitID) ?? GetDemonSprite(d.unitType);
                 float scale = ResolveVisualScale(d.unitType);
-                // tip: fix-evil-facing-profile-build — evil RIGHT slots; faces LEFT (art already left → no scale flip).
+                // tip: fix-error-pause-lognoise — evil RIGHT slots; faces LEFT (art already left → no scale flip).
                 int slot = d.battleSlotIndex >= 0 ? d.battleSlotIndex : i;
                 if (slot >= StageLayoutProfile.EnemyBattleCount)
                     slot = i % StageLayoutProfile.EnemyBattleCount;

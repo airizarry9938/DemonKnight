@@ -11,10 +11,10 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-evil-facing-profile-build";
-    public const string GitHint = "fix-evil-facing-profile-build";
-    // tip: fix-evil-facing-profile-build — Stage Placer named Save/Load SoftPromote Persist.
-    public const string BuiltUtc = "2026-11-23T22:00:00Z";
+    public const string Id = "fix-error-pause-lognoise";
+    public const string GitHint = "fix-error-pause-lognoise";
+    // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause freeze).
+    public const string BuiltUtc = "2026-12-08T00:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "709eee3d773b299316702d2d073589e20be70949";
@@ -35,7 +35,7 @@ public static class DemonKnightPackageVersion
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            // tip: fix-evil-facing-profile-build — one-shot per editor session (domain reload still
+            // tip: fix-error-pause-lognoise — one-shot per editor session (domain reload still
             // re-enters InitializeOnLoad; SessionState survives domain reload within a session).
             // SET GATE FIRST — WipeModularPaperdollAssets used to Refresh before gate → endless loop.
             if (SessionState.GetBool(OnLoadSessionGate, false)) return;
@@ -381,6 +381,7 @@ public static class DemonKnightPackageVersion
             "fix-architect-48-seat-preview",
             "fix-stage-placer-profiles",
             "fix-battle-ground-layout",
+            "fix-evil-facing-profile-build",
         };
         foreach (string s in stale)
         {
@@ -412,7 +413,7 @@ public static class DemonKnightPackageVersion
 
     /// <summary>
     /// Parameterless overload for reflection Invoke(null, null) callers
-    /// (Ensure RebuildPewLibraryFromSplices). tip: fix-evil-facing-profile-build
+    /// (Ensure RebuildPewLibraryFromSplices). tip: fix-error-pause-lognoise
     /// </summary>
     public static string WipeModularPaperdollAssets() => WipeModularPaperdollAssets(refresh: true);
 

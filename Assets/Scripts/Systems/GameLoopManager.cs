@@ -6,6 +6,7 @@ using UnityEngine.UI;
 namespace ArthurianAutobattler
 {
     /// <summary>tip: fix-architect-48-seat-preview — Force Sync AtomicCritical tip marker (HardWrite/Escape coherent).</summary>
+    // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class GameLoopManager : MonoBehaviour
     {
         public static GameLoopManager Instance;
@@ -211,7 +212,7 @@ namespace ArthurianAutobattler
             previousPhase = currentPhase;
             // Earliest possible menu spawn (Downloads often never rebuilt the scene).
             MainMenuUI.EnsureExists();
-            Debug.LogError("[DemonKnight] GameLoopManager.Awake — MainMenuUI.EnsureExists() called.");
+            Debug.Log("[DemonKnight] GameLoopManager.Awake — MainMenuUI.EnsureExists() called.");
         }
 
         private void Start()
@@ -224,7 +225,7 @@ namespace ArthurianAutobattler
             if (menu != null)
             {
                 menu.ShowMenu(boot: true);
-                Debug.LogError("[DemonKnight] GameLoopManager.Start — MAIN MENU OPEN. Esc = Quit/Restart/New/Load.");
+                Debug.Log("[DemonKnight] GameLoopManager.Start — MAIN MENU OPEN. Esc = Quit/Restart/New/Load.");
                 return;
             }
 
@@ -275,7 +276,7 @@ namespace ArthurianAutobattler
 
             // Belt-and-suspenders: New Game purse is always exactly StartingGold.
             ForceStartingGoldExact();
-            Debug.LogError(
+            Debug.Log(
                 $"[DemonKnight] New Game purse locked at {StartingGold}g (bank/perks/relics wiped).");
         }
 
@@ -397,7 +398,7 @@ namespace ArthurianAutobattler
                          && !disableTownTimer
                          && (merlin == null || merlin.IsFullyClearedForNewGame());
 
-            Debug.LogError(
+            Debug.Log(
                 $"[DemonKnight] New Game modifier audit: clean={clean} | "
                 + $"Treasury+{treasury}g Writ-{writ}g | "
                 + $"Runes G{gossip}/Gm{gambler}/B{blood}/C{crown} | "
@@ -441,7 +442,7 @@ namespace ArthurianAutobattler
             RefreshNightHUD();
             var church = ResolveChurchUI();
             church?.SetNight(currentNight);
-            Debug.LogError(
+            Debug.Log(
                 $"[DemonKnight] Wave win HUD sync night {from} → {currentNight} (wave={CurrentWaveNumber()})");
         }
 
@@ -478,7 +479,7 @@ namespace ArthurianAutobattler
 
                 // Dead must not carry into the next night/wave (living keep trained stats).
                 int pruned = PruneDeadFromWarbandAndPews();
-                Debug.LogError(
+                Debug.Log(
                     $"[DemonKnight] Wave victory continue — HUD Night {fromNight} → {currentNight} · "
                     + $"Wave {waveKeep} (NOT reset to 1; prunedDead={pruned}).");
 
@@ -566,7 +567,7 @@ namespace ArthurianAutobattler
                     }
                 }
 
-                Debug.LogError(
+                Debug.Log(
                     $"[DemonKnight] Mid-run keep-town: pews={currentTownPool.Count}, "
                     + $"hired={recruitedParty.Count}, veteransMerged={veterans?.Count ?? 0} "
                     + $"(trained stats preserved; no GenerateNewRunTown).");
@@ -611,7 +612,7 @@ namespace ArthurianAutobattler
             moraleDeathStacksThisRun = Mathf.Max(0, moraleDeathStacksThisRun) + deathCount;
             float uncapped = deathCount * MoraleLossPerDeath * 100f;
             lastWaveMoraleLossPercent = uncapped;
-            Debug.LogError(
+            Debug.Log(
                 $"[DemonKnight] Morale −{uncapped:0}% this wave from {deathCount} death(s) "
                 + $"(run stacks={moraleDeathStacksThisRun}, effective −{GetMoraleLossPercent():0}% HP/ATK cap {MoraleLossCap * 100f:0}%).");
             return uncapped;
@@ -788,7 +789,7 @@ namespace ArthurianAutobattler
                 PlayerPrefs.Save();
 
                 int pruned = PruneDeadFromWarbandAndPews();
-                Debug.LogError(
+                Debug.Log(
                     $"[DemonKnight] Defeat/timeline Next Night — HUD Night {from} → {currentNight} · "
                     + $"Wave 1 (prunedDead={pruned}).");
 
@@ -1238,7 +1239,7 @@ namespace ArthurianAutobattler
             // Nuclear: if Disband early-returned somehow, still unfuse + empty the list.
             if (recruitedParty.Count > 0)
             {
-                Debug.LogError(
+                Debug.LogWarning(
                     $"[DemonKnight] Disband left {recruitedParty.Count} hired — force unfuse + pews.");
                 DisbandPartyAfterMarch(deadUnitIds, lastWaveWon);
             }
@@ -1371,7 +1372,7 @@ namespace ArthurianAutobattler
             }
             if (pruned > 0)
             {
-                Debug.LogError(
+                Debug.Log(
                     $"[DemonKnight] Pruned {pruned} dead unit(s) from warband/pews before next night "
                     + $"(ids={dead.Count}).");
                 RefreshTownAfterDisband();
@@ -1512,7 +1513,7 @@ namespace ArthurianAutobattler
             {
                 var menu = MainMenuUI.EnsureExists();
                 menu?.HandleEscapeKey();
-                Debug.LogError("[DemonKnight] GameLoop Esc fallback → HandleEscapeKey.");
+                Debug.Log("[DemonKnight] GameLoop Esc fallback → HandleEscapeKey.");
             }
 
             if (currentPhase != GamePhase.TownRecruit) return;
@@ -1546,7 +1547,7 @@ namespace ArthurianAutobattler
             {
                 if (recruitedParty != null && recruitedParty.Count > 0)
                 {
-                    Debug.LogError(
+                    Debug.LogWarning(
                         $"[DemonKnight] Left AutoBattle with {recruitedParty.Count} still hired — forcing EnsureDisbandedAfterWave.");
                     EnsureDisbandedAfterWave();
                 }
@@ -1624,7 +1625,7 @@ namespace ArthurianAutobattler
 
             if (recruitedParty == null || recruitedParty.Count == 0)
             {
-                Debug.LogError("[DemonKnight] MARCH blocked — hire at least one recruit first (party empty).");
+                Debug.Log("[DemonKnight] MARCH blocked — hire at least one recruit first (party empty).");
                 DemonKnightCompatApi.FlashMarchBlocked(church, "Hire at least one soul before March to War.");
                 return;
             }
@@ -1659,7 +1660,7 @@ namespace ArthurianAutobattler
                 viz?.ResolveArenaBindings();
             }
             catch { /* soft */ }
-            Debug.LogError($"[DemonKnight] MARCH TO WAR — party {recruitedParty.Count}, wave {battleEngine.currentBattleNumber}.");
+            Debug.Log($"[DemonKnight] MARCH TO WAR — party {recruitedParty.Count}, wave {battleEngine.currentBattleNumber}.");
             battleEngine.StartAutoBattle(recruitedParty);
         }
 

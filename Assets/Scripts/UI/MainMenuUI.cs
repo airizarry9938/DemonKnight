@@ -11,6 +11,7 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
+    /// tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     /// </summary>
     public class MainMenuUI : MonoBehaviour
     {
@@ -484,7 +485,7 @@ namespace ArthurianAutobattler
             HideMenu();
             SetStatus(
                 $"New Game — {GameLoopManager.StartingGold}g; runes/perks/relics/sins/pacts off.");
-            Debug.LogError(
+            Debug.Log(
                 $"[DemonKnight] === MAIN MENU NEW GAME — all modifiers wiped, gold={GameLoopManager.StartingGold}g ===");
         }
 
@@ -540,7 +541,7 @@ namespace ArthurianAutobattler
 
         private void OnRestart()
         {
-            Debug.LogError("[DemonKnight] === MAIN MENU RESTART SCENE ===");
+            Debug.Log("[DemonKnight] === MAIN MENU RESTART SCENE ===");
             var scene = SceneManager.GetActiveScene();
             if (scene.buildIndex >= 0)
                 SceneManager.LoadScene(scene.buildIndex);
@@ -550,7 +551,7 @@ namespace ArthurianAutobattler
 
         private void OnQuit()
         {
-            Debug.LogError("[DemonKnight] === MAIN MENU QUIT ===");
+            Debug.Log("[DemonKnight] === MAIN MENU QUIT ===");
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else

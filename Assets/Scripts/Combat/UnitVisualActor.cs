@@ -24,7 +24,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Desired facing: true = face LEFT (evil toward good). Art is authored facing LEFT —
         /// so facing left needs NO scale flip; facing right needs negative scale.x.
-        /// tip: fix-evil-facing-profile-build
+        /// tip: fix-error-pause-lognoise
         /// </summary>
         bool faceLeft;
         float visualScaleAbs = 1f;
@@ -34,7 +34,7 @@ namespace ArthurianAutobattler
             boundUnit = unit;
             homePosition = spawnPos;
             transform.position = spawnPos;
-            // tip: fix-evil-facing-profile-build — battle sprites authored facing LEFT.
+            // tip: fix-error-pause-lognoise — battle sprites authored facing LEFT.
             // flipX here means "should face left" (Visualizer passes true for evil).
             // Do NOT use SpriteRenderer.flipX — scale.x is the reliable SoftQuad signal.
             faceLeft = flipX;
@@ -81,7 +81,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Art faces LEFT by default. Good (want RIGHT) → −scale.x; evil (want LEFT) → +scale.x.
-        /// tip: fix-evil-facing-profile-build
+        /// tip: fix-error-pause-lognoise
         /// </summary>
         public void ApplyFacingScale()
         {

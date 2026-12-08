@@ -25,7 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    const string TipPackageId = "fix-evil-facing-profile-build";
+    const string TipPackageId = "fix-error-pause-lognoise";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -91,18 +91,19 @@ public static class ArthurianStageLayoutProfileEnsure
         "fix-architect-48-seat-preview",
         "fix-stage-placer-profiles",
         "fix-battle-ground-layout",
+        "fix-evil-facing-profile-build",
     };
 
     const string OnLoadSessionGate = "DemonKnight.Ensure.OnLoadDone." + TipPackageId;
 
-    /// <summary>tip: fix-evil-facing-profile-build — never CreateInstance / wipe assets mid-compile.</summary>
+    /// <summary>tip: fix-error-pause-lognoise — never CreateInstance / wipe assets mid-compile.</summary>
     static bool ScriptsBusy => EditorApplication.isCompiling || EditorApplication.isUpdating;
 
     const string ScriptRefCachePrefix = "DemonKnight.ProfileScriptRef.";
     const string EnsureDeferGate = "DemonKnight.Ensure.DeferAfterCompile." + TipPackageId;
 
     /// <summary>
-    /// tip: fix-evil-facing-profile-build — CreateInstance by Type from GameDataTypes assembly
+    /// tip: fix-error-pause-lognoise — CreateInstance by Type from GameDataTypes assembly
     /// (multi-class MonoScript). NEVER during compile/import (build preprocess crash).
     /// NEVER touches .cs files.
     /// </summary>
@@ -112,7 +113,7 @@ public static class ArthurianStageLayoutProfileEnsure
         {
             Debug.LogWarning(
                 "[DemonKnight] CreateProfileInstance<" + typeof(T).Name
-                + "> skipped during compile/import (tip fix-evil-facing-profile-build).");
+                + "> skipped during compile/import (tip fix-error-pause-lognoise).");
             return null;
         }
         string fullName = "ArthurianAutobattler." + typeof(T).Name;
@@ -132,7 +133,7 @@ public static class ArthurianStageLayoutProfileEnsure
         SessionState.SetBool(EnsureDeferGate, true);
         Debug.LogWarning(
             "[DemonKnight] Ensure deferred until scripts finish compile (" + reason
-            + ") — tip fix-evil-facing-profile-build.");
+            + ") — tip fix-error-pause-lognoise.");
         EditorApplication.delayCall += () =>
         {
             if (ScriptsBusy)
@@ -277,7 +278,7 @@ public static class ArthurianStageLayoutProfileEnsure
         }
 
         // Prefer remapping m_Script to GameDataTypes MonoScript fileID — preserves seat sprites.
-        // tip: fix-evil-facing-profile-build
+        // tip: fix-error-pause-lognoise
         if (fileOnDisk && !string.IsNullOrEmpty(yamlBackup))
         {
             if (TryRemapStageLayoutScriptGuid(full))
@@ -297,7 +298,7 @@ public static class ArthurianStageLayoutProfileEnsure
         }
 
         // Mid-compile typed Load fails with "No script asset" even when YAML is correct —
-        // NEVER delete/recreate; defer until scripts compile. tip: fix-evil-facing-profile-build
+        // NEVER delete/recreate; defer until scripts compile. tip: fix-error-pause-lognoise
         if (ScriptsBusy)
         {
             ScheduleEnsureAfterCompile("StageLayoutProfile");
@@ -393,7 +394,7 @@ public static class ArthurianStageLayoutProfileEnsure
                     return existing;
                 }
             }
-            // tip: fix-evil-facing-profile-build — never wipe mid-compile.
+            // tip: fix-error-pause-lognoise — never wipe mid-compile.
             if (ScriptsBusy)
             {
                 ScheduleEnsureAfterCompile("SceneBackgroundProfile");
@@ -719,7 +720,7 @@ public static class ArthurianStageLayoutProfileEnsure
     /// <summary>
     /// Bind asset m_Script to GameDataTypes MonoScript for this SO type (multi-class fileID).
     /// Remap preserves YAML assigns — never wipe pools on reopen.
-    /// tip: fix-evil-facing-profile-build
+    /// tip: fix-error-pause-lognoise
     /// </summary>
     static bool TryRemapScriptGuid(string fullPath, Type soType)
     {
@@ -778,7 +779,7 @@ public static class ArthurianStageLayoutProfileEnsure
     /// <summary>
     /// Resolve GameDataTypes.cs MonoScript fileID+guid for an embedded Profile SO.
     /// Never CreateInstance during compile — use EditorPrefs cache / .meta GUID instead.
-    /// tip: fix-evil-facing-profile-build
+    /// tip: fix-error-pause-lognoise
     /// </summary>
     static bool TryResolveScriptRef(Type soType, out long localId, out string newGuid)
     {
@@ -1030,7 +1031,7 @@ public static class ArthurianStageLayoutProfileEnsure
         try
         {
             // Prefer tip PackageVersion wipe when compiled.
-            // tip: fix-evil-facing-profile-build — WipeModularPaperdollAssets(bool) needs args;
+            // tip: fix-error-pause-lognoise — WipeModularPaperdollAssets(bool) needs args;
             // Invoke(null,null) → "Number of parameters specified does not match".
             try
             {
