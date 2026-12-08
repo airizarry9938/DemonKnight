@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "fix-assets-wipe-each-play";
+    public const string TipPackageId = "fix-battlefield-visualizer-cs0103";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -32,6 +32,8 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        // tip: fix-battlefield-visualizer-cs0103 — Force Delete ValidateCritical tip-reject wiped BV → CS0103.
+        "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: fix-architect-48-seat-preview — CS0104 Random + name pools; Escape must land with hosts.
@@ -48,7 +50,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-assets-wipe-each-play)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-battlefield-visualizer-cs0103)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -189,6 +191,8 @@ public static class DemonKnightTipEscape
             "fix-stage-placer-profiles",
             "fix-battle-ground-layout",
             "fix-evil-facing-profile-build",
+            "fix-error-pause-lognoise",
+            "fix-assets-wipe-each-play",
         };
         foreach (string s in stale)
         {
@@ -250,6 +254,7 @@ public static class DemonKnightTipEscape
         if (!File.Exists(bootPath)) return true;
         string bootBody = File.ReadAllText(bootPath);
         if (bootBody.IndexOf("NukeNamedProfileFiles", StringComparison.Ordinal) < 0
+            && bootBody.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0) return true;
@@ -294,6 +299,16 @@ public static class DemonKnightTipEscape
         if (!File.Exists(builderPath)) return true;
         string builderBody = File.ReadAllText(builderPath);
         if (builderBody.IndexOf("AddHudLayoutElement", StringComparison.Ordinal) < 0) return true;
+        // tip: fix-battlefield-visualizer-cs0103 — BattlefieldVisualizer must exist (Force Sync tip-marker reject → missing file).
+        string bvPath = Path.Combine(root, "Assets", "Scripts", "Combat", "BattlefieldVisualizer.cs");
+        if (!File.Exists(bvPath)) return true;
+        string bvBody = File.ReadAllText(bvPath);
+        if (bvBody.IndexOf("class BattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;
+        if (bvBody.IndexOf("ResolveArenaBindings", StringComparison.Ordinal) < 0) return true;
+        if (bvBody.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
+            && bvBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
+            && bvBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("HardRestoreBattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;
         return false;
     }
 
@@ -381,6 +396,15 @@ public static class DemonKnightTipEscape
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)))
                     throw new Exception("SomersetChurchUI missing tip church/HUD markers");
+                if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("class BattlefieldVisualizer", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ResolveArenaBindings", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
+                        || body.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
+                        || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                            && body.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
+                            && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0)))
+                    throw new Exception("BattlefieldVisualizer missing tip arena/visual markers");
                 if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                         || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0
