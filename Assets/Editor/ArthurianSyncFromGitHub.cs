@@ -24,7 +24,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (fix-assets-wipe-each-play). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "709eee3d773b299316702d2d073589e20be70949";
+    private const string FallbackCommitSha = "ba19b9b126be1b66453c84e2bbd2d74a95e034ff";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
