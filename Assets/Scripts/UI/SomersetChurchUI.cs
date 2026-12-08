@@ -36,7 +36,7 @@ namespace ArthurianAutobattler
         public GameObject paperDollSeatPrefab;
         /// <summary>~1.55× prior 56×72 — pew sprites read larger on church art.</summary>
         public Vector2 baseSeatSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview — 4 fit/pew
-        // tip: fix-evil-facing-profile-build — Stage Layout Save/Load SoftPromote prefs
+        // tip: fix-error-pause-lognoise — Stage Layout Save/Load SoftPromote prefs
 
         [Header("Modals (mutual exclusion)")]
         public GameObject diceModal;
@@ -1586,7 +1586,7 @@ namespace ArthurianAutobattler
             goToWarButton.onClick = new Button.ButtonClickedEvent();
             goToWarButton.onClick.AddListener(() =>
             {
-                Debug.LogError("[DemonKnight] MARCH button clicked.");
+                Debug.Log("[DemonKnight] MARCH button clicked.");
                 var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
                 if (loop == null)
                 {

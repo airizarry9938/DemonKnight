@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class AutoBattlerEngine : MonoBehaviour
     {
         public DemonHordeGenerator hordeGenerator;
@@ -1181,13 +1182,13 @@ namespace ArthurianAutobattler
 
             // PER-WAVE disband — EVERY EndBattle (win OR lose). Loud + nuclear clear.
             // Win → pews + hire discount; loss → pews + higher hire. Stats kept.
-            Debug.LogError(
+            Debug.Log(
                 $"[DemonKnight] === END BATTLE DISBAND START won={playerWon} wave={currentBattleNumber} ===");
             ForceWaveDisband(loop, deadIds, playerWon);
             loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
             int partyNow = loop?.recruitedParty?.Count ?? -1;
             int nonMordred = loop?.recruitedParty?.Count(r => r != null && r.unitType != UnitType.Mordred) ?? 0;
-            Debug.LogError($"[DemonKnight] === END BATTLE DISBAND DONE party={partyNow} (non-Mordred={nonMordred}) ===");
+            Debug.Log($"[DemonKnight] === END BATTLE DISBAND DONE party={partyNow} (non-Mordred={nonMordred}) ===");
             if (nonMordred > 0)
                 Debug.LogError("[DemonKnight] !!! DISBAND FAILED — non-Mordred still hired after ForceWaveDisband !!!");
 
@@ -1197,7 +1198,7 @@ namespace ArthurianAutobattler
             if (uiGold != null)
             {
                 uiGold.playerGold += goldEarned;
-                Debug.LogError(
+                Debug.Log(
                     $"[DemonKnight] Wave gold +{goldEarned}g (won={playerWon}, base={netBase}, upkeep={flockUpkeep}, survivors={survivors}, bounty={bounty}) → purse {uiGold.playerGold}g."
                     + (string.IsNullOrEmpty(flockBreakdown) ? "" : " " + flockBreakdown));
                 uiGold.UpdateHUD();
@@ -1275,7 +1276,7 @@ namespace ArthurianAutobattler
                     }
                 }
 
-                Debug.LogError(
+                Debug.Log(
                     $"[DemonKnight] Wave {clearedWave} cleared (+{goldEarned}g). Showing victory → Next Night.");
                 PerkDraftManager.SuppressAllPerkUi();
                 // Victory screen with Next Night (advances night). Do not silent-return to town.
@@ -1303,7 +1304,7 @@ namespace ArthurianAutobattler
             }
 
             int before = loop.recruitedParty != null ? loop.recruitedParty.Count : 0;
-            Debug.LogError($"[DemonKnight] ForceWaveDisband before={before} won={waveWon}");
+            Debug.Log($"[DemonKnight] ForceWaveDisband before={before} won={waveWon}");
             DemonKnightCompatApi.EnsureDisbandedAfterWave(loop, deadIds, waveWon);
 
             if (loop.recruitedParty == null)
@@ -1313,7 +1314,7 @@ namespace ArthurianAutobattler
             if (loop.recruitedParty.Count > 0
                 && loop.recruitedParty.Any(r => r != null && r.unitType != UnitType.Mordred))
             {
-                Debug.LogError(
+                Debug.LogWarning(
                     $"[DemonKnight] NUCLEAR CLEAR — unfuse + DisbandPartyAfterMarch still needed.");
                 DemonKnightCompatApi.EnsureDisbandedAfterWave(loop, deadIds, waveWon);
                 if (loop.recruitedParty != null
@@ -1344,7 +1345,7 @@ namespace ArthurianAutobattler
 
             DemonKnightCompatApi.SetMustDisband(loop, false);
             DemonKnightCompatApi.AutosaveWarband(loop);
-            Debug.LogError($"[DemonKnight] ForceWaveDisband after={loop.recruitedParty.Count}");
+            Debug.Log($"[DemonKnight] ForceWaveDisband after={loop.recruitedParty.Count}");
         }
 
     }

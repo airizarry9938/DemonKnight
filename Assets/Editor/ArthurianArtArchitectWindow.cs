@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-evil-facing-profile-build";
+    public const string UiBuildId = "fix-error-pause-lognoise";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -957,7 +957,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>
     /// Create or reopen a named pool .asset at exactly {folder}/{sanitizedName}.asset.
     /// Missing Script / multi-class GameDataTypes: Type.GetType CreateInstance + YAML m_Script fileID remap.
-    /// tip: fix-evil-facing-profile-build — never CreateInstance / delete mid-compile.
+    /// tip: fix-error-pause-lognoise — never CreateInstance / delete mid-compile.
     /// </summary>
     static T EnsureNamedPoolAssetAtPath<T>(string dest) where T : ScriptableObject
     {
@@ -1274,7 +1274,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         to.churchSpriteScale = from.churchSpriteScale;
         to.churchSeatGap = from.churchSeatGap;
         to.churchSeatSpreadMul = from.churchSeatSpreadMul;
-        // tip: fix-evil-facing-profile-build — battle aisle/spacing SoftPromote with Save/Load.
+        // tip: fix-error-pause-lognoise — battle aisle/spacing SoftPromote with Save/Load.
         to.battleAisleGap = from.battleAisleGap;
         to.battleSeatGap = from.battleSeatGap;
         to.battleDepthGap = from.battleDepthGap;
@@ -2676,7 +2676,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     /// <summary>
     /// Battle mini-layout prefs (aisle / seat / depth) — SoftPromote Persist like church prefs.
-    /// tip: fix-evil-facing-profile-build
+    /// tip: fix-error-pause-lognoise
     /// </summary>
     void DrawBattleLayoutPrefsPanel()
     {
@@ -2790,7 +2790,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (churchMode)
             DrawPlayPewLayoutOnChurch(canvas, content, slots, e);
         else if (stageView == StageViewMode.ChurchyardBattle)
-            DrawBattleMiniLayout(canvas, e); // tip: fix-evil-facing-profile-build — both sides + sprites
+            DrawBattleMiniLayout(canvas, e); // tip: fix-error-pause-lognoise — both sides + sprites
         else
             DrawAbstractSlotHandles(canvas, slots, e);
 
@@ -2863,7 +2863,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     /// <summary>
     /// Mini battle ground: Good 48 LEFT + Evil 20 RIGHT on one canvas with full sprite previews.
-    /// tip: fix-evil-facing-profile-build
+    /// tip: fix-error-pause-lognoise
     /// </summary>
     void DrawBattleMiniLayout(Rect canvas, Event e)
     {
@@ -2925,7 +2925,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 float pw = size * 2.6f * Mathf.Max(0.5f, s.aspectMultiplier.x);
                 float ph = size * 3.2f * Mathf.Max(0.5f, s.aspectMultiplier.y);
                 Rect pr = new Rect(screen.x - pw * 0.5f, screen.y - ph * 0.88f, pw, ph);
-                // tip: fix-evil-facing-profile-build — art authored facing LEFT.
+                // tip: fix-error-pause-lognoise — art authored facing LEFT.
                 // Good needs mirror (face RIGHT); evil keeps natural left (no flip).
                 if (!evil)
                 {
@@ -4374,7 +4374,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     {
         if (s == null) return null;
         if (s.previewOrOverrideSprite != null) return s.previewOrOverrideSprite;
-        // tip: fix-evil-facing-profile-build — fall back to Tab 6 pool art on battle slots.
+        // tip: fix-error-pause-lognoise — fall back to Tab 6 pool art on battle slots.
         if (stageView == StageViewMode.ChurchyardBattle)
             return ResolveBattleSlotPreviewSprite(s, battleSide, s.slotNumber);
         return null;
@@ -4382,7 +4382,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     /// <summary>
     /// Full unit art on battle layout slots: override first, else Tab 6 Good/Evil pools.
-    /// tip: fix-evil-facing-profile-build
+    /// tip: fix-error-pause-lognoise
     /// </summary>
     Sprite ResolveBattleSlotPreviewSprite(SlotTransformConfig s, BattleSlotSide side, int index)
     {
@@ -4594,7 +4594,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (stageProfile == null) return;
         stageProfile.EnsureSlotCounts();
         Undo.RecordObject(stageProfile, "Auto-Arrange 48/20 Aisle-Outward");
-        // tip: fix-evil-facing-profile-build — Good 48 LEFT / Evil 20 RIGHT; front from aisle outward.
+        // tip: fix-error-pause-lognoise — Good 48 LEFT / Evil 20 RIGHT; front from aisle outward.
         stageProfile.ApplyAisleOutwardBattleDefaults(preservePreviewSprites: true);
         EditorUtility.SetDirty(stageProfile);
         PersistStageProfile("AutoArrangeBattle48x20");
@@ -5138,7 +5138,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 // Architect host always compiles Promote* + IPreprocessBuild (CS0103 hard fix after #47).
 /// <summary>
 /// Keeps Architect Resources profiles + artwork in player builds.
-/// tip: fix-evil-facing-profile-build (embedded in ArthurianArtArchitectWindow)
+/// tip: fix-error-pause-lognoise (embedded in ArthurianArtArchitectWindow)
 ///
 /// Profiles (StageLayout, ClassSpritePool, SceneBackground, LegendPewPortrait, BattleGoodEvil) live under
 /// Assets/Resources/ and must ship with the build. Ensure/Load rematerialize from path
@@ -5147,7 +5147,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "fix-evil-facing-profile-build";
+    public const string TipId = "fix-error-pause-lognoise";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";
@@ -5172,7 +5172,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
     {
         try
         {
-            // tip: fix-evil-facing-profile-build — never Ensure CreateInstance mid-compile;
+            // tip: fix-error-pause-lognoise — never Ensure CreateInstance mid-compile;
             // soft-skip so player builds do not abort on stale Profile MonoScript.
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
@@ -5194,7 +5194,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
     /// <summary>
     /// Ensure profile assets exist, rematerialize path backups, promote sprites into
     /// Resources/ArchitectArt, mirror files into StreamingAssets. Never deletes profile YAML.
-    /// tip: fix-evil-facing-profile-build — soft when Ensure returns null mid-compile.
+    /// tip: fix-error-pause-lognoise — soft when Ensure returns null mid-compile.
     /// </summary>
     public static string PrepareForPlayerBuild(bool forceCopyStreaming)
     {

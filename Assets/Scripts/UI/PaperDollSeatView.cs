@@ -582,7 +582,7 @@ namespace ArthurianAutobattler
             outfitSr = null;
             headSr = null;
             propSr = null;
-            // tip: fix-evil-facing-profile-build — capture after UnitVisualActor.ApplyFacingScale
+            // tip: fix-error-pause-lognoise — capture after UnitVisualActor.ApplyFacingScale
             // so breath bob / death lerp keep battle facing sign (good −x / evil +x; art faces left).
             CaptureBase();
             ResolveClips();

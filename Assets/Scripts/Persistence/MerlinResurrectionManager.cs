@@ -8,6 +8,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class MerlinResurrectionManager : MonoBehaviour
     {
         public static MerlinResurrectionManager Instance;
@@ -151,7 +152,7 @@ namespace ArthurianAutobattler
             nextNightButton.gameObject.SetActive(true);
             nextNightButton.transform.SetAsLastSibling();
             if (promoteOverlay)
-                Debug.LogError("[DemonKnight] Next Night button wired + visible on victory canvas.");
+                Debug.Log("[DemonKnight] Next Night button wired + visible on victory canvas.");
         }
 
         /// <summary>
@@ -277,7 +278,7 @@ namespace ArthurianAutobattler
             {
                 var go = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
                 go.name = "EventSystem";
-                Debug.LogError("[DemonKnight] Created EventSystem for UI clicks.");
+                Debug.Log("[DemonKnight] Created EventSystem for UI clicks.");
                 return;
             }
 
@@ -448,7 +449,7 @@ namespace ArthurianAutobattler
 
             resurrectionCanvas = canvasGo;
             canvasGo.SetActive(false);
-            Debug.LogError("[DemonKnight] Built runtime ResurrectionCanvas for victory / Next Night.");
+            Debug.Log("[DemonKnight] Built runtime ResurrectionCanvas for victory / Next Night.");
         }
 
         /// <summary>
@@ -623,7 +624,7 @@ namespace ArthurianAutobattler
                 endRunButton.transform.SetAsLastSibling();
             }
 
-            Debug.LogError(
+            Debug.Log(
                 $"[DemonKnight] Victory chrome OK: canvas={resurrectionCanvas.name} " +
                 $"sort={resurrectionCanvas.GetComponent<Canvas>()?.sortingOrder} " +
                 $"nextNightActive={nextNightButton.gameObject.activeInHierarchy} " +
@@ -646,7 +647,7 @@ namespace ArthurianAutobattler
             RefreshDeathsSurvivorsMoralePanel();
             PromoteVictoryCanvas();
             ForceVictoryNextNightVisible();
-            Debug.LogError("[DemonKnight] Wave victory screen ready — Next Night visible.");
+            Debug.Log("[DemonKnight] Wave victory screen ready — Next Night visible.");
             victorySequenceRoutine = null;
         }
 
@@ -743,7 +744,7 @@ namespace ArthurianAutobattler
 
             var menu = MainMenuUI.EnsureExists();
             menu?.ShowMenu(boot: true);
-            Debug.LogError("[DemonKnight] End Run → Main Menu (perks/runes offline).");
+            Debug.Log("[DemonKnight] End Run → Main Menu (perks/runes offline).");
         }
 
         public void TriggerEndOfRunResurrection(int wavesCleared, bool defeatedNimue, string customReason = "")
@@ -930,7 +931,7 @@ namespace ArthurianAutobattler
             if (resurrectionCanvas != null) resurrectionCanvas.SetActive(false);
             if (legacyBankPanel != null) legacyBankPanel.SetActive(false);
             RefreshBankUI();
-            Debug.LogError("[DemonKnight] Merlin bank wiped for New Game (Treasury/Writ/Rations/Runes = 0).");
+            Debug.Log("[DemonKnight] Merlin bank wiped for New Game (Treasury/Writ/Rations/Runes = 0).");
         }
 
         /// <summary>Delete Merlin bank PlayerPrefs keys so a missing Instance cannot resurrect ranks.</summary>
