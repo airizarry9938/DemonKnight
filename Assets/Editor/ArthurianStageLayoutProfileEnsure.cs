@@ -774,8 +774,11 @@ public static class ArthurianStageLayoutProfileEnsure
     }
 
     /// <summary>
-    /// Remap every live Resources + ArchitectPools profile .asset whose m_Script is missing/wrong.
-    /// tip: fix-assets-wipe-each-play — call before Ensure so DeleteAsset never runs on recoverable YAML.
+    /// Remap every live Resources + ArchitectPools + ModularSpriteLibrary .asset whose m_Script is
+    /// missing/wrong. tip: fix-architect-layout-editor-gone — always prefer MD4 multi-class fileID
+    /// (never leave 11500000→WaveCasualtyEntry). tip: fix-assets-wipe-each-play — call before Ensure
+    /// so DeleteAsset never runs on recoverable YAML. DA-126: named Save/Load pools under
+    /// ArchitectPools must remap too or Tab 4/5/6 Load stays broken.
     /// </summary>
     public static int RemapAllBrokenProfileScripts(bool import = true)
     {
@@ -788,12 +791,16 @@ public static class ArthurianStageLayoutProfileEnsure
             ("Assets/Resources/ClassSpritePoolProfile.asset", typeof(ClassSpritePoolProfile)),
             ("Assets/Resources/LegendPewPortraitProfile.asset", typeof(LegendPewPortraitProfile)),
             ("Assets/Resources/BattleGoodEvilSpritePoolProfile.asset", typeof(BattleGoodEvilSpritePoolProfile)),
+            ("Assets/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
+            ("Assets/Resources/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
         };
         foreach (var job in jobs)
         {
             string full = Path.Combine(root, job.rel.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(full)) continue;
-            if (TryRemapScriptGuid(full, job.t))
+            // tip: fix-architect-layout-editor-gone — TryForceMd4Remap first so 11500000 never sticks
+            // when MonoScript GetClass is flaky; falls through to TryRemapScriptGuid via cache.
+            if (TryForceMd4Remap(full, job.t) || TryRemapScriptGuid(full, job.t))
             {
                 n++;
                 if (import) try { AssetDatabase.ImportAsset(job.rel); } catch { /* ignore */ }
@@ -808,7 +815,7 @@ public static class ArthurianStageLayoutProfileEnsure
             {
                 Type t = GuessPoolTypeFromPath(full);
                 if (t == null) continue;
-                if (!TryRemapScriptGuid(full, t)) continue;
+                if (!(TryForceMd4Remap(full, t) || TryRemapScriptGuid(full, t))) continue;
                 n++;
                 if (import)
                 {

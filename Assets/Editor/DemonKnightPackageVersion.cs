@@ -16,7 +16,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
-    public const string BuiltUtc = "2026-12-10T02:40:00Z";
+    public const string BuiltUtc = "2026-12-10T03:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "3ba988fe6640559603012c68206670365182aaf2";
