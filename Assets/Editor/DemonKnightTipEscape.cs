@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "fix-architect-layout-editor-gone";
+    public const string TipPackageId = "architect-sprite-combat-anims";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -50,7 +50,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-architect-layout-editor-gone)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (architect-sprite-combat-anims)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -257,6 +257,7 @@ public static class DemonKnightTipEscape
         if (!File.Exists(bootPath)) return true;
         string bootBody = File.ReadAllText(bootPath);
         if (bootBody.IndexOf("NukeNamedProfileFiles", StringComparison.Ordinal) < 0
+            && bootBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
@@ -381,8 +382,11 @@ public static class DemonKnightTipEscape
                     && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0
                         || body.IndexOf("SoftPromoteClassPoolIntoResources", StringComparison.Ordinal) < 0
                         || body.IndexOf("SoftPromote optional bool swapLiveRefs", StringComparison.Ordinal) < 0
-                        || body.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0))
-                    throw new Exception("Architect missing embedded BuildPersist / SoftPromote");
+                        || body.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0
+                        || body.IndexOf("DrawBattleSpriteCombatAnims", StringComparison.Ordinal) < 0
+                        || body.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
+                        || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
+                    throw new Exception("Architect missing embedded BuildPersist / SoftPromote / combat anims");
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
@@ -393,6 +397,8 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("enum SceneBackgroundSlot", StringComparison.Ordinal) < 0
                         || body.IndexOf("class SceneBackgroundEntry", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleSpriteSlotEntry", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class SpriteCombatAnimBinding", StringComparison.Ordinal) < 0
+                        || body.IndexOf("FindCombatAnimBinding", StringComparison.Ordinal) < 0
                         || body.IndexOf("class StageLayoutProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("class SceneBackgroundProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
@@ -407,6 +413,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0
                         || body.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
                         || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                            && body.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)))
                     throw new Exception("SomersetChurchUI missing tip church/HUD markers");
@@ -416,6 +423,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                         || body.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
                         || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                            && body.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0)))
                     throw new Exception("BattlefieldVisualizer missing tip arena/visual markers");

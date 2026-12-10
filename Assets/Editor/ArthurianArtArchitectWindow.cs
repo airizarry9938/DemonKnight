@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-architect-layout-editor-gone";
+    public const string UiBuildId = "architect-sprite-combat-anims";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -57,7 +57,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     enum PewFacePoolKind { Peasant, Warrior, Knight }
     enum BattleGoodPoolKind { Peasant, Warrior, Knight, Priest }
     enum BattleEvilPoolKind { DemonImp, Hellhound, DreadLord }
-    enum BattleSideSection { GoodTroops, GoodLegends, EvilWave, EvilBosses }
+    enum BattleSideSection { GoodTroops, GoodLegends, EvilWave, EvilBosses, CombatAnims }
 
     ArchitectTab tab;
     Vector2 scroll;
@@ -91,6 +91,12 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
+    // tip: architect-sprite-combat-anims — Tab 6 Attack/Defend per exact sprite.
+    Vector2 battleCombatAnimScroll;
+    int selectedCombatAnimIndex = -1;
+    Sprite combatAnimPickSprite;
+    float combatAnimFps = 8f;
+    bool combatAnimLoop;
 
     // ── Tab 1: Splicer ─────────────────────────────────────────────────────
     Texture2D sheetTexture;
@@ -550,6 +556,49 @@ public class ArthurianArtArchitectWindow : EditorWindow
         to.dreadLordBattleAssetPaths = new List<string>(from.dreadLordBattleAssetPaths);
         CopyBattleSlots(from.goodLegendSlots, to.goodLegendSlots);
         CopyBattleSlots(from.evilBossSlots, to.evilBossSlots);
+        CopySpriteCombatAnims(from.spriteCombatAnims, to);
+    }
+
+    static void CopySpriteCombatAnims(List<SpriteCombatAnimBinding> from, BattleGoodEvilSpritePoolProfile to)
+    {
+        if (to == null) return;
+        to.spriteCombatAnims ??= new List<SpriteCombatAnimBinding>();
+        to.spriteCombatAnims.Clear();
+        if (from == null) return;
+        for (int i = 0; i < from.Count; i++)
+        {
+            var src = from[i];
+            if (src == null) continue;
+            src.EnsureLists();
+            var dest = new SpriteCombatAnimBinding
+            {
+                anchorSprite = src.anchorSprite,
+                anchorAssetPath = src.anchorAssetPath,
+                attackClip = CloneAnimClip(src.attackClip, SpriteAnimClip.Attack),
+                defendClip = CloneAnimClip(src.defendClip, SpriteAnimClip.Defend),
+                attackFramePaths = new List<string>(src.attackFramePaths ?? new List<string>()),
+                defendFramePaths = new List<string>(src.defendFramePaths ?? new List<string>())
+            };
+            dest.EnsureLists();
+            to.spriteCombatAnims.Add(dest);
+        }
+    }
+
+    static SpriteAnimClip CloneAnimClip(SpriteAnimClip src, string defaultName)
+    {
+        var clip = new SpriteAnimClip
+        {
+            clipName = defaultName,
+            framesPerSecond = 8f,
+            loop = false,
+            frames = new List<Sprite>()
+        };
+        if (src == null) return clip;
+        clip.clipName = string.IsNullOrEmpty(src.clipName) ? defaultName : src.clipName;
+        clip.framesPerSecond = src.framesPerSecond > 0.1f ? src.framesPerSecond : 8f;
+        clip.loop = src.loop;
+        clip.frames = src.frames != null ? new List<Sprite>(src.frames) : new List<Sprite>();
+        return clip;
     }
 
     static void CopyBattleSlots(List<BattleSpriteSlotEntry> from, List<BattleSpriteSlotEntry> to)
@@ -594,6 +643,33 @@ public class ArthurianArtArchitectWindow : EditorWindow
         SyncPathList(p.dreadLordBattleSprites, p.dreadLordBattleAssetPaths);
         SyncBattleSlotPaths(p.goodLegendSlots);
         SyncBattleSlotPaths(p.evilBossSlots);
+        SyncSpriteCombatAnimPaths(p);
+    }
+
+    static void SyncSpriteCombatAnimPaths(BattleGoodEvilSpritePoolProfile p)
+    {
+        if (p == null) return;
+        p.EnsureSlotsAndLists();
+        if (p.spriteCombatAnims == null) return;
+        for (int i = 0; i < p.spriteCombatAnims.Count; i++)
+        {
+            var b = p.spriteCombatAnims[i];
+            if (b == null) continue;
+            b.EnsureLists();
+            if (b.anchorSprite != null)
+            {
+                string ap = AssetDatabase.GetAssetPath(b.anchorSprite);
+                if (!string.IsNullOrEmpty(ap))
+                {
+                    if (string.IsNullOrEmpty(b.anchorAssetPath)
+                        || b.anchorAssetPath.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) < 0
+                        || ap.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+                        b.anchorAssetPath = ap;
+                }
+            }
+            SyncPathList(b.attackClip.frames, b.attackFramePaths);
+            SyncPathList(b.defendClip.frames, b.defendFramePaths);
+        }
     }
 
     static void SyncBattleSlotPaths(List<BattleSpriteSlotEntry> slots)
@@ -3846,9 +3922,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
             "Autobattle UnitVisualActor sprites only. "
             + "GOOD: Peasant / Warrior / Knight / Priest pools + each playable Legend slot. "
             + "EVIL: DemonImp / Hellhound / DreadLord wave pools + Wave 3–10+ boss slots. "
+            + "Attack / Defend: bind flipbooks to an exact sprite (not a whole class). "
             + "Distinct from Tab 4 BODY (pew) and Tab 5 FACE — cross-assign soft-fails. "
             + "Persists on " + BattleGoodEvilProfilePath + " (must ship in player builds under Resources). "
-            + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ".",
+            + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ". "
+            + "tip: architect-sprite-combat-anims",
             MessageType.Info);
 
         battleGoodEvilProfile = (BattleGoodEvilSpritePoolProfile)EditorGUILayout.ObjectField(
@@ -3899,6 +3977,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
             battleSideSection = BattleSideSection.EvilWave;
         if (GUILayout.Toggle(battleSideSection == BattleSideSection.EvilBosses, "Evil · Bosses", EditorStyles.toolbarButton))
             battleSideSection = BattleSideSection.EvilBosses;
+        if (GUILayout.Toggle(battleSideSection == BattleSideSection.CombatAnims, "Attack / Defend", EditorStyles.toolbarButton))
+            battleSideSection = BattleSideSection.CombatAnims;
         EditorGUILayout.EndHorizontal();
 
         switch (battleSideSection)
@@ -3907,6 +3987,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             case BattleSideSection.GoodLegends: DrawBattleLegendSlots(); break;
             case BattleSideSection.EvilWave: DrawBattleTroopPools(good: false); break;
             case BattleSideSection.EvilBosses: DrawBattleBossSlots(); break;
+            case BattleSideSection.CombatAnims: DrawBattleSpriteCombatAnims(); break;
         }
     }
 
@@ -4008,6 +4089,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     Undo.RecordObject(battleGoodEvilProfile, "Edit Battle Pool Sprite");
                     PersistBattleGoodEvilProfile("EditBattlePoolSprite");
                 }
+                EditorGUI.BeginDisabledGroup(pool[i] == null);
+                if (GUILayout.Button("Anim", GUILayout.Width(44), GUILayout.Height(64f)))
+                    OpenCombatAnimEditorForSprite(pool[i]);
+                EditorGUI.EndDisabledGroup();
                 if (GUILayout.Button("×", GUILayout.Width(28), GUILayout.Height(64f)))
                 {
                     Undo.RecordObject(battleGoodEvilProfile, "Remove Battle Pool Sprite");
@@ -4020,7 +4105,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 {
                     Rect prev = GUILayoutUtility.GetRect(48f, 48f, GUILayout.ExpandWidth(false));
                     DrawSprite(prev, pool[i], Color.white);
-                    EditorGUILayout.LabelField(pool[i].name, EditorStyles.miniLabel);
+                    var binding = battleGoodEvilProfile.FindCombatAnimForSprite(pool[i]);
+                    string animTag = binding != null && (binding.HasAttack || binding.HasDefend)
+                        ? $" · A{binding.attackClip.FrameCount}/D{binding.defendClip.FrameCount}"
+                        : "";
+                    EditorGUILayout.LabelField(pool[i].name + animTag, EditorStyles.miniLabel);
                 }
                 EditorGUILayout.EndVertical();
             }
@@ -4063,6 +4152,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     PersistBattleGoodEvilProfile("EditLegendBattle");
                 }
             }
+            EditorGUI.BeginDisabledGroup(e.battleSprite == null);
+            if (GUILayout.Button("Anim", GUILayout.Width(44), GUILayout.Height(56f)))
+                OpenCombatAnimEditorForSprite(e.battleSprite);
+            EditorGUI.EndDisabledGroup();
             if (GUILayout.Button("Clear", GUILayout.Width(56), GUILayout.Height(56f)))
             {
                 Undo.RecordObject(battleGoodEvilProfile, "Clear Legend Battle Sprite");
@@ -4113,6 +4206,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     PersistBattleGoodEvilProfile("EditBossBattle");
                 }
             }
+            EditorGUI.BeginDisabledGroup(e.battleSprite == null);
+            if (GUILayout.Button("Anim", GUILayout.Width(44), GUILayout.Height(56f)))
+                OpenCombatAnimEditorForSprite(e.battleSprite);
+            EditorGUI.EndDisabledGroup();
             if (GUILayout.Button("Clear", GUILayout.Width(56), GUILayout.Height(56f)))
             {
                 Undo.RecordObject(battleGoodEvilProfile, "Clear Boss Battle Sprite");
@@ -4128,6 +4225,223 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorGUILayout.EndVertical();
         }
         EditorGUILayout.EndScrollView();
+    }
+
+    /// <summary>
+    /// tip: architect-sprite-combat-anims — attach Attack / Defend flipbooks to an exact battle sprite.
+    /// </summary>
+    void DrawBattleSpriteCombatAnims()
+    {
+        EditorGUILayout.HelpBox(
+            "Attach Attack and/or Defend animations to one exact battle sprite (not a whole class).\n"
+            + "1) Pick the idle/body sprite used in a troop pool or Legend/Boss slot.\n"
+            + "2) Add Attack frames and/or Defend frames (from Object fields or Tab 1 selected splices).\n"
+            + "3) SoftPromote Persist saves into BattleGoodEvilSpritePoolProfile — Force Sync keeps path backups.\n"
+            + "Play: UnitVisualActor → ModularSpriteAnimator plays these on Attack lunge / Hit flash.",
+            MessageType.Info);
+
+        battleGoodEvilProfile.EnsureSlotsAndLists();
+        EditorGUILayout.LabelField(
+            "Bindings with frames: " + battleGoodEvilProfile.CountCombatAnimBindings()
+            + " · total rows: " + (battleGoodEvilProfile.spriteCombatAnims?.Count ?? 0),
+            EditorStyles.miniLabel);
+
+        EditorGUILayout.BeginHorizontal();
+        combatAnimPickSprite = (Sprite)EditorGUILayout.ObjectField(
+            "Exact sprite", combatAnimPickSprite, typeof(Sprite), false);
+        EditorGUI.BeginDisabledGroup(combatAnimPickSprite == null);
+        if (GUILayout.Button("Bind / Edit", GUILayout.Width(100)))
+        {
+            Undo.RecordObject(battleGoodEvilProfile, "Bind Sprite Combat Anim");
+            var b = battleGoodEvilProfile.UpsertCombatAnim(combatAnimPickSprite);
+            selectedCombatAnimIndex = battleGoodEvilProfile.spriteCombatAnims.IndexOf(b);
+            PersistBattleGoodEvilProfile("UpsertCombatAnim");
+        }
+        EditorGUI.EndDisabledGroup();
+        if (GUILayout.Button("Use palette pick", GUILayout.Width(120)) && paletteSelectedSprite != null)
+        {
+            combatAnimPickSprite = paletteSelectedSprite;
+            Undo.RecordObject(battleGoodEvilProfile, "Bind Palette Combat Anim");
+            var b = battleGoodEvilProfile.UpsertCombatAnim(combatAnimPickSprite);
+            selectedCombatAnimIndex = battleGoodEvilProfile.spriteCombatAnims.IndexOf(b);
+            PersistBattleGoodEvilProfile("UpsertCombatAnimPalette");
+        }
+        EditorGUILayout.EndHorizontal();
+
+        combatAnimFps = EditorGUILayout.Slider("Default FPS (new frames)", combatAnimFps, 1f, 24f);
+        combatAnimLoop = EditorGUILayout.Toggle("Loop clips (usually off)", combatAnimLoop);
+
+        EditorGUILayout.BeginHorizontal();
+        int selCount = CountSelectedFrames();
+        EditorGUI.BeginDisabledGroup(selectedCombatAnimIndex < 0 || selCount == 0);
+        if (GUILayout.Button($"Tab 1 selected → Attack ({selCount})", GUILayout.Height(28)))
+            PushSelectedFramesToCombatClip(attack: true);
+        if (GUILayout.Button($"Tab 1 selected → Defend ({selCount})", GUILayout.Height(28)))
+            PushSelectedFramesToCombatClip(attack: false);
+        EditorGUI.EndDisabledGroup();
+        EditorGUILayout.EndHorizontal();
+
+        battleCombatAnimScroll = EditorGUILayout.BeginScrollView(battleCombatAnimScroll, GUILayout.MinHeight(320f));
+        var list = battleGoodEvilProfile.spriteCombatAnims;
+        if (list == null || list.Count == 0)
+        {
+            EditorGUILayout.HelpBox(
+                "No per-sprite combat anims yet. Bind an exact sprite above, or press Anim on a troop/legend/boss row.",
+                MessageType.Warning);
+        }
+        else
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b == null) continue;
+                b.EnsureLists();
+                bool selected = i == selectedCombatAnimIndex;
+                EditorGUILayout.BeginVertical(selected ? "selectionRect" : "box");
+                EditorGUILayout.BeginHorizontal();
+                if (GUILayout.Toggle(selected, "Edit", EditorStyles.miniButton, GUILayout.Width(44)))
+                    selectedCombatAnimIndex = i;
+                EditorGUI.BeginChangeCheck();
+                b.anchorSprite = (Sprite)EditorGUILayout.ObjectField(
+                    "Anchor #" + i, b.anchorSprite, typeof(Sprite), false, GUILayout.Height(48f));
+                if (EditorGUI.EndChangeCheck())
+                {
+                    Undo.RecordObject(battleGoodEvilProfile, "Edit Combat Anim Anchor");
+                    PersistBattleGoodEvilProfile("EditCombatAnimAnchor");
+                }
+                if (GUILayout.Button("×", GUILayout.Width(28), GUILayout.Height(48f)))
+                {
+                    Undo.RecordObject(battleGoodEvilProfile, "Remove Combat Anim");
+                    list.RemoveAt(i);
+                    if (selectedCombatAnimIndex >= list.Count)
+                        selectedCombatAnimIndex = list.Count - 1;
+                    PersistBattleGoodEvilProfile("RemoveCombatAnim");
+                    i--;
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.EndVertical();
+                    continue;
+                }
+                EditorGUILayout.EndHorizontal();
+
+                if (b.anchorSprite != null)
+                {
+                    Rect prev = GUILayoutUtility.GetRect(40f, 40f, GUILayout.ExpandWidth(false));
+                    DrawSprite(prev, b.anchorSprite, Color.white);
+                    EditorGUILayout.LabelField(b.anchorSprite.name, EditorStyles.miniLabel);
+                }
+
+                if (selected)
+                {
+                    DrawCombatClipEditor("Attack", b.attackClip, b.attackFramePaths);
+                    DrawCombatClipEditor("Defend (Hit)", b.defendClip, b.defendFramePaths);
+                    if (GUILayout.Button("SoftPromote Persist this binding", GUILayout.Height(24)))
+                        PersistBattleGoodEvilProfile("PersistCombatAnimRow");
+                }
+                else
+                {
+                    EditorGUILayout.LabelField(
+                        $"Attack {b.attackClip.FrameCount}f · Defend {b.defendClip.FrameCount}f"
+                        + (string.IsNullOrEmpty(b.anchorAssetPath) ? "" : " · " + b.anchorAssetPath),
+                        EditorStyles.miniLabel);
+                }
+                EditorGUILayout.EndVertical();
+            }
+        }
+        EditorGUILayout.EndScrollView();
+
+        EditorGUILayout.Space(6);
+        EditorGUILayout.LabelField("Spliced palette (pick as anchor)", EditorStyles.boldLabel);
+        RefreshSplicedPalette();
+        paletteScroll = EditorGUILayout.BeginScrollView(paletteScroll, GUILayout.Height(100f));
+        EditorGUILayout.BeginHorizontal();
+        for (int i = 0; i < splicedPalette.Count; i++)
+        {
+            Sprite sp = splicedPalette[i];
+            if (sp == null) continue;
+            Rect r = GUILayoutUtility.GetRect(48f, 48f, GUILayout.Width(48f), GUILayout.Height(48f));
+            if (Event.current.type == EventType.Repaint)
+                DrawSprite(r, sp, Color.white);
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none))
+            {
+                paletteSelectedSprite = sp;
+                combatAnimPickSprite = sp;
+            }
+        }
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.EndScrollView();
+    }
+
+    void DrawCombatClipEditor(string label, SpriteAnimClip clip, List<string> paths)
+    {
+        if (clip == null) return;
+        clip.frames ??= new List<Sprite>();
+        paths ??= new List<string>();
+        EditorGUILayout.LabelField(label, EditorStyles.boldLabel);
+        EditorGUI.BeginChangeCheck();
+        clip.framesPerSecond = EditorGUILayout.Slider(label + " FPS", clip.framesPerSecond, 1f, 24f);
+        clip.loop = EditorGUILayout.Toggle(label + " Loop", clip.loop);
+        int newCount = Mathf.Max(0, EditorGUILayout.IntField(label + " frame count", clip.frames.Count));
+        while (clip.frames.Count < newCount) clip.frames.Add(null);
+        while (clip.frames.Count > newCount) clip.frames.RemoveAt(clip.frames.Count - 1);
+        for (int f = 0; f < clip.frames.Count; f++)
+        {
+            EditorGUILayout.BeginHorizontal();
+            clip.frames[f] = (Sprite)EditorGUILayout.ObjectField(
+                "  f" + f, clip.frames[f], typeof(Sprite), false);
+            if (GUILayout.Button("×", GUILayout.Width(24)))
+            {
+                clip.frames.RemoveAt(f);
+                f--;
+            }
+            EditorGUILayout.EndHorizontal();
+        }
+        if (GUILayout.Button("Add empty " + label + " frame", GUILayout.Width(180)))
+            clip.frames.Add(null);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(battleGoodEvilProfile, "Edit " + label + " Combat Clip");
+            PersistBattleGoodEvilProfile("EditCombatClip:" + label);
+        }
+    }
+
+    void PushSelectedFramesToCombatClip(bool attack)
+    {
+        if (battleGoodEvilProfile == null) return;
+        battleGoodEvilProfile.EnsureSlotsAndLists();
+        if (selectedCombatAnimIndex < 0
+            || selectedCombatAnimIndex >= battleGoodEvilProfile.spriteCombatAnims.Count)
+            return;
+        var b = battleGoodEvilProfile.spriteCombatAnims[selectedCombatAnimIndex];
+        if (b == null) return;
+        b.EnsureLists();
+        var frames = new List<Sprite>();
+        for (int i = 0; i < croppedFrames.Count; i++)
+        {
+            if (i < frameSelected.Count && frameSelected[i] && croppedFrames[i] != null)
+                frames.Add(croppedFrames[i]);
+        }
+        if (frames.Count == 0) return;
+        Undo.RecordObject(battleGoodEvilProfile, attack ? "Push Attack Frames" : "Push Defend Frames");
+        var clip = attack ? b.attackClip : b.defendClip;
+        clip.frames = new List<Sprite>(frames);
+        clip.framesPerSecond = Mathf.Max(0.1f, combatAnimFps);
+        clip.loop = combatAnimLoop;
+        clip.clipName = attack ? SpriteAnimClip.Attack : SpriteAnimClip.Defend;
+        PersistBattleGoodEvilProfile(attack ? "PushAttackFrames" : "PushDefendFrames");
+        Debug.Log("[DemonKnight] Combat anim " + (attack ? "Attack" : "Defend")
+                  + " ← " + frames.Count + " Tab 1 frames on "
+                  + (b.anchorSprite != null ? b.anchorSprite.name : "anchor"));
+    }
+
+    void OpenCombatAnimEditorForSprite(Sprite sp)
+    {
+        if (sp == null || battleGoodEvilProfile == null) return;
+        Undo.RecordObject(battleGoodEvilProfile, "Open Combat Anim Editor");
+        combatAnimPickSprite = sp;
+        var b = battleGoodEvilProfile.UpsertCombatAnim(sp);
+        selectedCombatAnimIndex = battleGoodEvilProfile.spriteCombatAnims.IndexOf(b);
+        battleSideSection = BattleSideSection.CombatAnims;
+        PersistBattleGoodEvilProfile("OpenCombatAnimEditor");
     }
 
     void DrawBattlePaletteQuickAdd(List<Sprite> pool)
@@ -5230,7 +5544,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "fix-architect-layout-editor-gone";
+    public const string TipId = "architect-sprite-combat-anims";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";
@@ -5400,7 +5714,46 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         n += PromoteList(p.dreadLordBattleSprites, p.dreadLordBattleAssetPaths, "Battle/Evil/DreadLord", swapLiveRefs);
         n += PromoteBattleSlots(p.goodLegendSlots, "Battle/Good/Legend", swapLiveRefs);
         n += PromoteBattleSlots(p.evilBossSlots, "Battle/Evil/Boss", swapLiveRefs);
+        n += PromoteSpriteCombatAnims(p.spriteCombatAnims, swapLiveRefs);
         EditorUtility.SetDirty(p);
+        return n;
+    }
+
+    /// <summary>tip: architect-sprite-combat-anims — SoftPromote Attack/Defend frames into ArchitectArt/Battle.</summary>
+    static int PromoteSpriteCombatAnims(List<SpriteCombatAnimBinding> bindings, bool swapLiveRefs)
+    {
+        if (bindings == null) return 0;
+        int n = 0;
+        for (int i = 0; i < bindings.Count; i++)
+        {
+            var b = bindings[i];
+            if (b == null) continue;
+            b.EnsureLists();
+            string sub = "Battle/CombatAnim/" + i;
+            if (b.anchorSprite != null)
+            {
+                Sprite promoted = PromoteSprite(b.anchorSprite, sub + "/Anchor");
+                if (promoted != null)
+                {
+                    string ap = AssetDatabase.GetAssetPath(promoted);
+                    if (!string.IsNullOrEmpty(ap)
+                        && ap.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        b.anchorAssetPath = ap;
+                        n++;
+                    }
+                    if (swapLiveRefs || b.anchorSprite == null)
+                        b.anchorSprite = promoted;
+                }
+                if (string.IsNullOrEmpty(b.anchorAssetPath) && b.anchorSprite != null)
+                {
+                    string ap = AssetDatabase.GetAssetPath(b.anchorSprite);
+                    if (!string.IsNullOrEmpty(ap)) b.anchorAssetPath = ap;
+                }
+            }
+            n += PromoteList(b.attackClip.frames, b.attackFramePaths, sub + "/Attack", swapLiveRefs);
+            n += PromoteList(b.defendClip.frames, b.defendFramePaths, sub + "/Defend", swapLiveRefs);
+        }
         return n;
     }
 

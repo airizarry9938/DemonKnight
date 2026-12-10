@@ -23,17 +23,17 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-architect-layout-editor-gone). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "300c5925ac63b045185133b2504b9529c11fd9ed";
+    // Ship pin = this tip feature SHA (architect-sprite-combat-anims). Prefer API tip / raw@main FIRST.
+    private const string FallbackCommitSha = "9ae841c8fa8145c31b9254c8d9bdce25c0add6df";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "300c5925ac63b045185133b2504b9529c11fd9ed";
+    public const string HardTipCommitSha = "9ae841c8fa8145c31b9254c8d9bdce25c0add6df";
 
-    private const string ExpectedPackageId = "fix-architect-layout-editor-gone";
+    private const string ExpectedPackageId = "architect-sprite-combat-anims";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
@@ -101,6 +101,7 @@ public static class ArthurianSyncFromGitHub
             "fix-error-pause-lognoise",
         "fix-assets-wipe-each-play",
         "fix-battlefield-visualizer-cs0103",
+        "fix-architect-layout-editor-gone",
     };
 
     /// <summary>
@@ -1344,12 +1345,14 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("enum SceneBackgroundSlot", StringComparison.Ordinal) < 0
                 || text.IndexOf("class SceneBackgroundEntry", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleSpriteSlotEntry", StringComparison.Ordinal) < 0
+                || text.IndexOf("class SpriteCombatAnimBinding", StringComparison.Ordinal) < 0
                 || text.IndexOf("class StageLayoutProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class SceneBackgroundProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
-                || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
+                || (text.IndexOf("architect-sprite-combat-anims", StringComparison.Ordinal) < 0
+                    && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
                 throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/tip markers bad (" + source + ")");
@@ -1394,6 +1397,8 @@ public static class ArthurianSyncFromGitHub
             "class ClassSpritePoolProfile",
             "class LegendPewPortraitProfile",
             "class BattleGoodEvilSpritePoolProfile",
+            "class SpriteCombatAnimBinding",
+            "FindCombatAnimBinding",
         };
         foreach (string marker in need)
         {
@@ -1475,7 +1480,8 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("ApplyBackgroundArt", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
-                || (text.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
+                || (text.IndexOf("architect-sprite-combat-anims", StringComparison.Ordinal) < 0
+                    && text.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
@@ -1512,7 +1518,10 @@ public static class ArthurianSyncFromGitHub
                 || archBody.IndexOf("PersistAllProfiles", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("SaveNamedClassPoolProfile", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("ArchitectPools", StringComparison.Ordinal) < 0
-                || (archBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
+                || archBody.IndexOf("DrawBattleSpriteCombatAnims", StringComparison.Ordinal) < 0
+                || archBody.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
+                || (archBody.IndexOf("architect-sprite-combat-anims", StringComparison.Ordinal) < 0
+                    && archBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0
@@ -1745,6 +1754,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("enum SceneBackgroundSlot")
                    && body.Contains("class SceneBackgroundEntry")
                    && body.Contains("class BattleSpriteSlotEntry")
+                   && body.Contains("class SpriteCombatAnimBinding")
+                   && body.Contains("FindCombatAnimBinding")
                    && body.Contains("class LegendPewPortraitApplier")
                    && body.Contains("GetLegendFace")
                    && body.Contains("PickPewProfile")
@@ -1756,7 +1767,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class ClassSpritePoolApplier")
                    && body.Contains("PickForRecruit")
                    && body.Contains("force-sync-appliers-hardfix EMBEDDED Appliers")
-                   && (body.Contains("fix-assets-wipe-each-play")
+                   && (body.Contains("architect-sprite-combat-anims")
+                       || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview"));
         }
@@ -1955,6 +1967,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("DA-59 EMBEDDED ModularSpriteAnimator")
                    && body.Contains("ConfigurePaperDoll")
                    && body.Contains("PlayRecruitReveal")
+                   && body.Contains("BindSpriteCombatAnims")
+                   && body.Contains("TryBindCombatAnimsFromSprite")
                    && body.Contains("UnityEngine.Random.Range")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
@@ -1975,7 +1989,8 @@ public static class ArthurianSyncFromGitHub
         if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase))
         {
             return body.Contains("class UnitVisualActor")
-                   && body.Contains("ModularSpriteAnimator");
+                   && body.Contains("ModularSpriteAnimator")
+                   && body.Contains("TryBindCombatAnimsFromSprite");
         }
 
         if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase))
@@ -2032,7 +2047,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
-                   && (body.Contains("fix-architect-layout-editor-gone")
+                   && (body.Contains("architect-sprite-combat-anims")
+                       || body.Contains("fix-architect-layout-editor-gone")
                        || body.Contains("fix-battlefield-visualizer-cs0103")
                        || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
@@ -2197,10 +2213,13 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("Battle Good / Evil")) return false;
         if (!body.Contains("BattleGoodEvilSpritePoolProfile")) return false;
         if (!body.Contains("DrawBattleGoodEvilTab")) return false;
+        if (!body.Contains("DrawBattleSpriteCombatAnims")) return false;
+        if (!body.Contains("PromoteSpriteCombatAnims")) return false;
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("fix-architect-layout-editor-gone")
+        if (!body.Contains("architect-sprite-combat-anims")
+            && !body.Contains("fix-architect-layout-editor-gone")
             && !body.Contains("fix-battlefield-visualizer-cs0103")
             && !body.Contains("fix-assets-wipe-each-play")
             && !body.Contains("fix-battle-ground-layout")

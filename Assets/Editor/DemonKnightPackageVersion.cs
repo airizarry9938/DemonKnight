@@ -11,17 +11,18 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-architect-layout-editor-gone";
-    public const string GitHint = "fix-architect-layout-editor-gone";
+    public const string Id = "architect-sprite-combat-anims";
+    public const string GitHint = "architect-sprite-combat-anims";
+    // tip: architect-sprite-combat-anims — Tab 6 per-sprite Attack/Defend + ModularSpriteAnimator bind.
     // tip: fix-architect-layout-editor-gone — SoftPromote Persist Promote*(profile,bool) + Error Pause demote regress.
     // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-10T03:20:00Z";
+    public const string BuiltUtc = "2026-12-10T06:05:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "300c5925ac63b045185133b2504b9529c11fd9ed";
+    public const string HardTipSha = "9ae841c8fa8145c31b9254c8d9bdce25c0add6df";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -389,6 +390,7 @@ public static class DemonKnightPackageVersion
             "fix-evil-facing-profile-build",
             "fix-error-pause-lognoise",
             "fix-assets-wipe-each-play",
+            "fix-architect-layout-editor-gone",
         };
         foreach (string s in stale)
         {

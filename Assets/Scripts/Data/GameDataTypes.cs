@@ -1172,6 +1172,65 @@ namespace ArthurianAutobattler
         public bool softOptional;
     }
 
+    /// <summary>
+    /// Architect Tab 6 — Attack / Defend flipbook bound to one exact battle sprite
+    /// (not a whole class). tip: architect-sprite-combat-anims
+    /// </summary>
+    [Serializable]
+    public class SpriteCombatAnimBinding
+    {
+        [Tooltip("Exact battle idle/body sprite this Attack/Defend pair belongs to.")]
+        public Sprite anchorSprite;
+        [Tooltip("Editor/path backup so SoftPromote rematerialize survives Force Sync.")]
+        public string anchorAssetPath;
+        public SpriteAnimClip attackClip = new SpriteAnimClip { clipName = SpriteAnimClip.Attack, loop = false, framesPerSecond = 8f };
+        public SpriteAnimClip defendClip = new SpriteAnimClip { clipName = SpriteAnimClip.Defend, loop = false, framesPerSecond = 8f };
+        public List<string> attackFramePaths = new List<string>();
+        public List<string> defendFramePaths = new List<string>();
+
+        public bool HasAttack => attackClip != null && attackClip.FrameCount > 0;
+        public bool HasDefend => defendClip != null && defendClip.FrameCount > 0;
+
+        public void EnsureLists()
+        {
+            attackClip ??= new SpriteAnimClip { clipName = SpriteAnimClip.Attack, loop = false, framesPerSecond = 8f };
+            defendClip ??= new SpriteAnimClip { clipName = SpriteAnimClip.Defend, loop = false, framesPerSecond = 8f };
+            attackClip.frames ??= new List<Sprite>();
+            defendClip.frames ??= new List<Sprite>();
+            attackFramePaths ??= new List<string>();
+            defendFramePaths ??= new List<string>();
+            if (string.IsNullOrEmpty(attackClip.clipName)) attackClip.clipName = SpriteAnimClip.Attack;
+            if (string.IsNullOrEmpty(defendClip.clipName)) defendClip.clipName = SpriteAnimClip.Defend;
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureLists();
+            int n = 0;
+            if (anchorSprite == null && !string.IsNullOrEmpty(anchorAssetPath))
+            {
+                Sprite sp = ClassSpritePoolProfile.TryLoadSpriteAtPath(anchorAssetPath);
+                if (sp != null) { anchorSprite = sp; n++; }
+            }
+            n += ClassSpritePoolProfile.RematerializeList(attackClip.frames, attackFramePaths);
+            n += ClassSpritePoolProfile.RematerializeList(defendClip.frames, defendFramePaths);
+            return n;
+        }
+
+        public bool MatchesAnchor(Sprite sp)
+        {
+            if (sp == null) return false;
+            if (anchorSprite == sp) return true;
+            if (anchorSprite != null && anchorSprite.name == sp.name
+                && !string.IsNullOrEmpty(anchorAssetPath))
+            {
+                // Soft match by path when Unity rematerialized a twin Sprite instance.
+                return true;
+            }
+            return false;
+        }
+    }
+
 
     // ===== Architect Profile ScriptableObjects LIVE HERE (MustRestore) =====
     // tip: fix-architect-pool-load-list — named *Profile.cs removed from Sync/HardWrite.
@@ -2113,6 +2172,7 @@ namespace ArthurianAutobattler
     /// Architect Tab 6 — Autobattle Good vs Evil battle sprites for UnitVisualActor.
     /// Distinct from Tab 4 pew BODY pools and Tab 5 FACE portraits. Resources path:
     /// BattleGoodEvilSpritePoolProfile. tip: battle-good-evil-sprite-pools
+    /// tip: architect-sprite-combat-anims — per-sprite Attack/Defend flipbooks.
     /// </summary>
     [CreateAssetMenu(fileName = "BattleGoodEvilSpritePoolProfile", menuName = "DemonKnight/Battle Good Evil Sprite Pool Profile")]
     public class BattleGoodEvilSpritePoolProfile : ScriptableObject
@@ -2160,6 +2220,10 @@ namespace ArthurianAutobattler
 
         [Header("Evil — Wave 3–10+ boss battle slots")]
         public List<BattleSpriteSlotEntry> evilBossSlots = new List<BattleSpriteSlotEntry>();
+
+        [Header("Per-sprite Attack / Defend (exact sprite, not whole class)")]
+        [Tooltip("tip: architect-sprite-combat-anims — UnitVisualActor looks these up by anchorSprite.")]
+        public List<SpriteCombatAnimBinding> spriteCombatAnims = new List<SpriteCombatAnimBinding>();
 
         [System.NonSerialized] public bool isRuntimeStandIn;
 
@@ -2220,6 +2284,9 @@ namespace ArthurianAutobattler
 
             goodLegendSlots ??= new List<BattleSpriteSlotEntry>();
             evilBossSlots ??= new List<BattleSpriteSlotEntry>();
+            spriteCombatAnims ??= new List<SpriteCombatAnimBinding>();
+            for (int i = 0; i < spriteCombatAnims.Count; i++)
+                spriteCombatAnims[i]?.EnsureLists();
 
             EnsureSlotList(goodLegendSlots, CanonicalGoodLegendSlots, softMerlin: true);
             EnsureSlotList(evilBossSlots, CanonicalBossSlots, softMerlin: false);
@@ -2304,6 +2371,74 @@ namespace ArthurianAutobattler
             n += ClassSpritePoolProfile.RematerializeList(dreadLordBattleSprites, dreadLordBattleAssetPaths);
             n += RematerializeSlots(goodLegendSlots);
             n += RematerializeSlots(evilBossSlots);
+            n += RematerializeCombatAnims();
+            return n;
+        }
+
+        int RematerializeCombatAnims()
+        {
+            spriteCombatAnims ??= new List<SpriteCombatAnimBinding>();
+            int n = 0;
+            for (int i = 0; i < spriteCombatAnims.Count; i++)
+            {
+                var b = spriteCombatAnims[i];
+                if (b == null) continue;
+                n += b.RematerializeFromPaths();
+            }
+            return n;
+        }
+
+        /// <summary>Find Attack/Defend binding for an exact battle sprite (instance or path twin).</summary>
+        public SpriteCombatAnimBinding FindCombatAnimForSprite(Sprite sp)
+        {
+            EnsureSlotsAndLists();
+            if (sp == null) return null;
+            for (int i = 0; i < spriteCombatAnims.Count; i++)
+            {
+                var b = spriteCombatAnims[i];
+                if (b == null) continue;
+                b.EnsureLists();
+                if (b.anchorSprite == sp) return b;
+            }
+            // Path / name twin match after SoftPromote rematerialize.
+            for (int i = 0; i < spriteCombatAnims.Count; i++)
+            {
+                var b = spriteCombatAnims[i];
+                if (b == null || b.anchorSprite == null) continue;
+                if (b.anchorSprite.name == sp.name) return b;
+            }
+            return null;
+        }
+
+        /// <summary>Upsert Attack/Defend binding for an exact anchor sprite.</summary>
+        public SpriteCombatAnimBinding UpsertCombatAnim(Sprite anchor)
+        {
+            EnsureSlotsAndLists();
+            if (anchor == null) return null;
+            var existing = FindCombatAnimForSprite(anchor);
+            if (existing != null)
+            {
+                existing.anchorSprite = anchor;
+                existing.EnsureLists();
+                return existing;
+            }
+            var created = new SpriteCombatAnimBinding { anchorSprite = anchor };
+            created.EnsureLists();
+            spriteCombatAnims.Add(created);
+            return created;
+        }
+
+        public int CountCombatAnimBindings()
+        {
+            EnsureSlotsAndLists();
+            int n = 0;
+            for (int i = 0; i < spriteCombatAnims.Count; i++)
+            {
+                var b = spriteCombatAnims[i];
+                if (b == null) continue;
+                if (b.anchorSprite == null && string.IsNullOrEmpty(b.anchorAssetPath)) continue;
+                if (b.HasAttack || b.HasDefend) n++;
+            }
             return n;
         }
 
@@ -2437,7 +2572,8 @@ namespace ArthurianAutobattler
     // tip: fix-architect-pool-load-list
     /// <summary>
     /// Multi-frame clip for modular paper-doll parts (Pose / Outfit / Head / Weapon / EnemyBoss).
-    /// Standard clip names: "Idle", "Attack", "Hit", "Death".
+    /// Standard clip names: "Idle", "Attack", "Hit"/"Defend", "Death".
+    /// tip: architect-sprite-combat-anims — Defend is the designer label for battle hit/guard.
     /// </summary>
     [Serializable]
     public class SpriteAnimClip
@@ -2445,6 +2581,8 @@ namespace ArthurianAutobattler
         public const string Idle = "Idle";
         public const string Attack = "Attack";
         public const string Hit = "Hit";
+        /// <summary>Designer-facing alias for Hit (Architect Attack/Defend bindings).</summary>
+        public const string Defend = "Defend";
         public const string Death = "Death";
 
         public string clipName = Idle;
@@ -3401,6 +3539,7 @@ namespace ArthurianAutobattler
     /// Resolves Architect Tab 6 battle sprites for BattlefieldVisualizer / UnitVisualActor.
     /// Soft-fails when empty — callers keep CharacterDatabase / demon fallbacks.
     /// Embedded in GameDataTypes (Force Sync CS0103 lesson). tip: battle-good-evil-sprite-pools
+    /// tip: architect-sprite-combat-anims — FindCombatAnimBinding for per-sprite Attack/Defend.
     /// </summary>
     public static class BattleGoodEvilSpritePoolApplier
     {
@@ -3602,6 +3741,28 @@ namespace ArthurianAutobattler
             }
             catch { /* soft-fail */ }
             return false;
+        }
+
+        /// <summary>
+        /// Per-sprite Attack/Defend flipbooks from Architect Tab 6.
+        /// Returns null when unbound — ModularSpriteAnimator falls back to library / procedural.
+        /// tip: architect-sprite-combat-anims
+        /// </summary>
+        public static SpriteCombatAnimBinding FindCombatAnimBinding(Sprite sp)
+        {
+            if (sp == null) return null;
+            try
+            {
+                var profile = Profile;
+                if (profile == null) return null;
+                profile.RematerializeSpritesFromPaths();
+                return profile.FindCombatAnimForSprite(sp);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] FindCombatAnimBinding soft-fail: " + ex.Message);
+                return null;
+            }
         }
 
         static bool ListContains(List<Sprite> list, Sprite sp)
