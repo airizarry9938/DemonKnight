@@ -512,6 +512,11 @@ namespace ArthurianAutobattler
         bool poseMulti;
         /// <summary>When true, never overwrite body Image from library clips (StageLayout assign-only).</summary>
         bool lockBodySprite;
+        // tip: architect-sprite-combat-anims — per-sprite Attack/Defend from Tab 6 bindings.
+        SpriteAnimClip boundAttackClip;
+        SpriteAnimClip boundDefendClip;
+        SpriteAnimClip boundIdleClip;
+        Sprite homeBodySprite;
 
         public static ModularSpriteAnimator EnsureOn(GameObject go)
         {
@@ -582,6 +587,8 @@ namespace ArthurianAutobattler
             outfitSr = null;
             headSr = null;
             propSr = null;
+            // tip: architect-sprite-combat-anims — resolve exact-sprite Attack/Defend after artwork assigned.
+            TryBindCombatAnimsFromSprite(bodySr != null ? bodySr.sprite : null);
             // tip: fix-error-pause-lognoise — capture after UnitVisualActor.ApplyFacingScale
             // so breath bob / death lerp keep battle facing sign (good −x / evil +x; art faces left).
             CaptureBase();
@@ -590,6 +597,38 @@ namespace ArthurianAutobattler
             state = AnimState.Idle;
             stateTime = 0f;
             enabled = true;
+        }
+
+        /// <summary>
+        /// Attach Architect Tab 6 Attack/Defend flipbooks for this exact battle sprite.
+        /// tip: architect-sprite-combat-anims
+        /// </summary>
+        public void BindSpriteCombatAnims(SpriteCombatAnimBinding binding)
+        {
+            boundAttackClip = null;
+            boundDefendClip = null;
+            boundIdleClip = null;
+            if (binding == null) return;
+            binding.EnsureLists();
+            if (binding.HasAttack) boundAttackClip = binding.attackClip;
+            if (binding.HasDefend) boundDefendClip = binding.defendClip;
+            if (binding.anchorSprite != null)
+                homeBodySprite = binding.anchorSprite;
+        }
+
+        public void TryBindCombatAnimsFromSprite(Sprite sp)
+        {
+            boundAttackClip = null;
+            boundDefendClip = null;
+            boundIdleClip = null;
+            if (sp != null) homeBodySprite = sp;
+            if (sp == null) return;
+            try
+            {
+                var binding = BattleGoodEvilSpritePoolApplier.FindCombatAnimBinding(sp);
+                BindSpriteCombatAnims(binding);
+            }
+            catch { /* soft-fail → library / procedural */ }
         }
 
         /// <summary>Re-read localScale after UnitVisualActor re-asserts facing (art-left rule).</summary>
@@ -608,6 +647,9 @@ namespace ArthurianAutobattler
                 StopCoroutine(proceduralRoutine);
                 proceduralRoutine = null;
             }
+            // tip: architect-sprite-combat-anims — restore idle/body sprite when Attack/Defend ends.
+            if (next == AnimState.Idle && homeBodySprite != null && !poseMulti)
+                SetLayerSprite(0, homeBodySprite);
             if (!HasMultiFrameFor(next))
                 proceduralRoutine = StartCoroutine(ProceduralRoutine(next));
         }
@@ -655,7 +697,8 @@ namespace ArthurianAutobattler
         {
             string name = ClipName(s);
             var p = FindSpriteClip(name) ?? poseClip;
-            ApplyClipFrame(p, p != null && p.FrameCount > 1, 0, t);
+            // tip: architect-sprite-combat-anims — allow 1-frame Attack/Defend holds.
+            ApplyClipFrame(p, p != null && p.FrameCount > 0, 0, t);
             float dur = EstimateClipDuration(p);
             if (!IsLooping(s) && t >= dur)
                 Play(AnimState.Idle);
@@ -761,21 +804,46 @@ namespace ArthurianAutobattler
 
         void ResolveClips()
         {
-            // Architect registers clips under category "Sprite"; accept legacy "Pose".
-            poseClip = FindSpriteClip(SpriteAnimClip.Idle);
+            // tip: architect-sprite-combat-anims — prefer per-sprite idle when bound; else library.
+            poseClip = boundIdleClip != null && boundIdleClip.FrameCount > 0
+                ? boundIdleClip
+                : FindSpriteClip(SpriteAnimClip.Idle);
             poseMulti = poseClip != null && poseClip.FrameCount > 1;
         }
 
         SpriteAnimClip FindSpriteClip(string clipName)
         {
-            if (library == null || string.IsNullOrEmpty(clipName)) return null;
-            return library.FindAnimClip("Sprite", clipName)
-                   ?? library.FindAnimClip("Pose", clipName);
+            if (string.IsNullOrEmpty(clipName)) return null;
+            // tip: architect-sprite-combat-anims — exact-sprite overrides beat global library clips.
+            if (string.Equals(clipName, SpriteAnimClip.Attack, StringComparison.OrdinalIgnoreCase)
+                && boundAttackClip != null && boundAttackClip.FrameCount > 0)
+                return boundAttackClip;
+            if ((string.Equals(clipName, SpriteAnimClip.Hit, StringComparison.OrdinalIgnoreCase)
+                 || string.Equals(clipName, SpriteAnimClip.Defend, StringComparison.OrdinalIgnoreCase))
+                && boundDefendClip != null && boundDefendClip.FrameCount > 0)
+                return boundDefendClip;
+            if (string.Equals(clipName, SpriteAnimClip.Idle, StringComparison.OrdinalIgnoreCase)
+                && boundIdleClip != null && boundIdleClip.FrameCount > 0)
+                return boundIdleClip;
+            if (library == null) return null;
+            var fromLib = library.FindAnimClip("Sprite", clipName)
+                          ?? library.FindAnimClip("Pose", clipName);
+            // Defend bindings also answer Hit lookups when library only has Hit.
+            if (fromLib == null
+                && string.Equals(clipName, SpriteAnimClip.Hit, StringComparison.OrdinalIgnoreCase))
+            {
+                fromLib = library.FindAnimClip("Sprite", SpriteAnimClip.Defend)
+                          ?? library.FindAnimClip("Pose", SpriteAnimClip.Defend);
+            }
+            return fromLib;
         }
 
         bool HasMultiFrameFor(AnimState s)
         {
             var p = FindSpriteClip(ClipName(s));
+            // Single-frame Attack/Defend still counts — procedural lunge only when unbound.
+            if (s == AnimState.Attack || s == AnimState.Hit)
+                return p != null && p.FrameCount > 0;
             return p != null && p.FrameCount > 1;
         }
 

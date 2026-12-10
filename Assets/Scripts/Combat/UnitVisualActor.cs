@@ -72,8 +72,10 @@ namespace ArthurianAutobattler
                 nameLabel.text = string.IsNullOrEmpty(unit.unitName) ? unit.unitType.ToString() : unit.unitName;
 
             // Phase 4 — battle token Idle/Attack/Hit/Death juice.
+            // tip: architect-sprite-combat-anims — bind exact-sprite Attack/Defend after artwork set.
             var anim = ModularSpriteAnimator.EnsureOn(gameObject);
             anim?.ConfigureBattleActor(this);
+            anim?.TryBindCombatAnimsFromSprite(artwork);
             // Re-assert facing after animator CaptureBase so breath bob keeps sign(scale.x).
             ApplyFacingScale();
             anim?.RecaptureBaseScale();
