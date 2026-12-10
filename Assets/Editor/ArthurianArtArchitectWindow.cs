@@ -5074,7 +5074,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUI.DrawRect(new Rect(r.xMax - t, r.y, t, r.height), c);
     }
 
-    // ===== SoftPromote: Type.GetType / reflection no-op (CS0103 belt — no compile-time type name) =====
+    // ===== SoftPromote: direct embedded BuildPersist + SoftInvoke belt =====
+    // tip: fix-architect-layout-editor-gone — SoftPromote Persist restores Promote*IntoResources.
     static Type ResolveArchitectBuildPersistType()
     {
         return Type.GetType("ArthurianArchitectBuildPersist")
@@ -5082,6 +5083,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
                ?? typeof(ArthurianArtArchitectWindow).Assembly.GetType("ArthurianArchitectBuildPersist");
     }
 
+    /// <summary>
+    /// Reflection belt when direct SoftPromote throws. Must match Promote*(profile, bool swapLiveRefs=false).
+    /// tip: fix-architect-layout-editor-gone — prior SoftInvoke required Length==1 and missed every Promote*.
+    /// </summary>
     static void SoftInvokePromote(string methodName, object arg)
     {
         try
@@ -5101,30 +5106,35 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     + "run Force Sync / Escape tip (" + UiBuildId + ").");
                 return;
             }
-            MethodInfo m = t.GetMethod(
-                methodName,
-                BindingFlags.Public | BindingFlags.Static,
-                null,
-                new[] { arg != null ? arg.GetType() : typeof(object) },
-                null);
-            if (m == null)
+
+            MethodInfo m = null;
+            Type argType = arg.GetType();
+            // tip: fix-architect-layout-editor-gone — SoftPromote optional bool swapLiveRefs
+            // Promote*IntoResources signatures are (Profile p, bool swapLiveRefs = false).
+            // GetMethod([profileType]) and Length==1 never matched → "SoftPromote missing method".
+            foreach (MethodInfo cand in t.GetMethods(BindingFlags.Public | BindingFlags.Static))
             {
-                // Fallback: match by name only (profile types may be from same assembly).
-                foreach (MethodInfo cand in t.GetMethods(BindingFlags.Public | BindingFlags.Static))
-                {
-                    if (cand.Name == methodName && cand.GetParameters().Length == 1)
-                    {
-                        m = cand;
-                        break;
-                    }
-                }
+                if (cand.Name != methodName) continue;
+                ParameterInfo[] ps = cand.GetParameters();
+                if (ps.Length < 1 || ps.Length > 2) continue;
+                if (!ps[0].ParameterType.IsAssignableFrom(argType)) continue;
+                if (ps.Length == 2 && ps[1].ParameterType != typeof(bool)) continue;
+                m = cand;
+                // Prefer the (profile, bool) overload used by build prepare + Editor Persist.
+                if (ps.Length == 2) break;
             }
+
             if (m == null)
             {
                 Debug.LogWarning("[DemonKnight] SoftPromote missing method " + methodName);
                 return;
             }
-            m.Invoke(null, new[] { arg });
+
+            ParameterInfo[] invokePs = m.GetParameters();
+            if (invokePs.Length >= 2)
+                m.Invoke(null, new object[] { arg, false }); // Editor SoftPromote: keep live ObjectField refs
+            else
+                m.Invoke(null, new[] { arg });
         }
         catch (Exception ex)
         {
@@ -5135,31 +5145,72 @@ public class ArthurianArtArchitectWindow : EditorWindow
     static void SoftPromoteStageLayoutIntoResources(StageLayoutProfile p)
     {
         if (p == null) { Debug.LogWarning("[DemonKnight] SoftPromote StageLayout soft-fail: null profile"); return; }
-        SoftInvokePromote("PromoteStageLayoutIntoResources", p);
+        try
+        {
+            // tip: fix-architect-layout-editor-gone — SoftPromote optional bool swapLiveRefs (direct embed call).
+            ArthurianArchitectBuildPersist.PromoteStageLayoutIntoResources(p, swapLiveRefs: false);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] SoftPromote StageLayout direct soft-fail: " + ex.Message);
+            SoftInvokePromote("PromoteStageLayoutIntoResources", p);
+        }
     }
 
     static void SoftPromoteSceneBackgroundIntoResources(SceneBackgroundProfile p)
     {
         if (p == null) { Debug.LogWarning("[DemonKnight] SoftPromote SceneBg soft-fail: null profile"); return; }
-        SoftInvokePromote("PromoteSceneBackgroundIntoResources", p);
+        try
+        {
+            ArthurianArchitectBuildPersist.PromoteSceneBackgroundIntoResources(p, swapLiveRefs: false);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] SoftPromote SceneBg direct soft-fail: " + ex.Message);
+            SoftInvokePromote("PromoteSceneBackgroundIntoResources", p);
+        }
     }
 
     static void SoftPromoteClassPoolIntoResources(ClassSpritePoolProfile p)
     {
         if (p == null) { Debug.LogWarning("[DemonKnight] SoftPromote ClassPool soft-fail: null profile"); return; }
-        SoftInvokePromote("PromoteClassPoolIntoResources", p);
+        try
+        {
+            ArthurianArchitectBuildPersist.PromoteClassPoolIntoResources(p, swapLiveRefs: false);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] SoftPromote ClassPool direct soft-fail: " + ex.Message);
+            SoftInvokePromote("PromoteClassPoolIntoResources", p);
+        }
     }
 
     static void SoftPromoteLegendPewIntoResources(LegendPewPortraitProfile p)
     {
         if (p == null) { Debug.LogWarning("[DemonKnight] SoftPromote LegendPew soft-fail: null profile"); return; }
-        SoftInvokePromote("PromoteLegendPewIntoResources", p);
+        try
+        {
+            ArthurianArchitectBuildPersist.PromoteLegendPewIntoResources(p, swapLiveRefs: false);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] SoftPromote LegendPew direct soft-fail: " + ex.Message);
+            SoftInvokePromote("PromoteLegendPewIntoResources", p);
+        }
     }
 
     static void SoftPromoteBattleGoodEvilIntoResources(BattleGoodEvilSpritePoolProfile p)
     {
         if (p == null) { Debug.LogWarning("[DemonKnight] SoftPromote Battle soft-fail: null profile"); return; }
-        SoftInvokePromote("PromoteBattleGoodEvilIntoResources", p);
+        try
+        {
+            ArthurianArchitectBuildPersist.PromoteBattleGoodEvilIntoResources(p, swapLiveRefs: false);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] SoftPromote Battle direct soft-fail: " + ex.Message);
+            SoftInvokePromote("PromoteBattleGoodEvilIntoResources", p);
+        }
     }
 
 }
@@ -5466,6 +5517,9 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         string norm = src.Replace('\\', '/');
         if (norm.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
             return clip;
+        // tip: fix-architect-layout-editor-gone — ImportAsset / CopyAsset during Play exits Play Mode.
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return clip;
 
         try
         {
@@ -5581,6 +5635,9 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         string norm = src.Replace('\\', '/');
         if (norm.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
             return sp; // already build-safe
+        // tip: fix-architect-layout-editor-gone — ImportAsset / CopyAsset during Play exits Play Mode.
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return sp;
 
         try
         {

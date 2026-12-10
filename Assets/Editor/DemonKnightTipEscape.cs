@@ -114,6 +114,8 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("HardRestoreArchitectBuildPersist", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("SoftPromoteClassPoolIntoResources", StringComparison.Ordinal) < 0) return true;
+        // tip: fix-architect-layout-editor-gone — SoftPromote Persist must resolve Promote*(profile, bool).
+        if (archBody.IndexOf("SoftPromote optional bool swapLiveRefs", StringComparison.Ordinal) < 0) return true;
         string bpBody = File.ReadAllText(buildPersist);
         // Standalone must be stub (type embedded in Architect) — full class = CS0101 risk / stale.
         if (bpBody.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) >= 0) return true;
@@ -378,6 +380,7 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0
                         || body.IndexOf("SoftPromoteClassPoolIntoResources", StringComparison.Ordinal) < 0
+                        || body.IndexOf("SoftPromote optional bool swapLiveRefs", StringComparison.Ordinal) < 0
                         || body.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0))
                     throw new Exception("Architect missing embedded BuildPersist / SoftPromote");
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)

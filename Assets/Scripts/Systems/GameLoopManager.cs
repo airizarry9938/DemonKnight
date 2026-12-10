@@ -229,7 +229,8 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            Debug.LogError("[DemonKnight] MainMenuUI MISSING after EnsureExists — BootWithoutMenu fallback.");
+            // tip: fix-architect-layout-editor-gone — Error Pause regress: recoverable → LogWarning (not LogError).
+            Debug.LogWarning("[DemonKnight] MainMenuUI MISSING after EnsureExists — BootWithoutMenu fallback.");
             BootWithoutMenu();
         }
 
