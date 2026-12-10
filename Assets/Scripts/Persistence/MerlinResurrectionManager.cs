@@ -575,7 +575,8 @@ namespace ArthurianAutobattler
             Transform host = GetVictoryButtonHost();
             if (host == null)
             {
-                Debug.LogError("[DemonKnight] ForceVictoryNextNightVisible: no victory canvas host.");
+                // tip: fix-architect-layout-editor-gone — Error Pause: recoverable chrome race → LogWarning.
+                Debug.LogWarning("[DemonKnight] ForceVictoryNextNightVisible: no victory canvas host.");
                 return;
             }
 

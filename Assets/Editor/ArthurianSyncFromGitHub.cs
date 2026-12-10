@@ -24,14 +24,14 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (fix-architect-layout-editor-gone). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "eab997944e069f9356a6f6889abf9ebbabf1a5f5";
+    private const string FallbackCommitSha = "300c5925ac63b045185133b2504b9529c11fd9ed";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "eab997944e069f9356a6f6889abf9ebbabf1a5f5";
+    public const string HardTipCommitSha = "300c5925ac63b045185133b2504b9529c11fd9ed";
 
     private const string ExpectedPackageId = "fix-architect-layout-editor-gone";
 
@@ -1507,11 +1507,13 @@ public static class ArthurianSyncFromGitHub
             if (archBody.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("PromoteClassPoolIntoResources", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("SoftPromoteClassPoolIntoResources", StringComparison.Ordinal) < 0
+                || archBody.IndexOf("SoftPromote optional bool swapLiveRefs", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("PersistAllProfiles", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("SaveNamedClassPoolProfile", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("ArchitectPools", StringComparison.Ordinal) < 0
-                || (archBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
+                || (archBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
+                    && archBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-pew-body-pool-empty", StringComparison.Ordinal) < 0
@@ -1648,6 +1650,7 @@ public static class ArthurianSyncFromGitHub
         {
             if (Regex.IsMatch(body, @"FindFirstObjectByType\s*<\s*SomersetChurchUI\s*>\s*\(\s*\)[\s\S]{0,80}?SetNight"))
                 return false;
+            // tip: fix-architect-layout-editor-gone — reject Error Pause regress (milestone LogError).
             return body.Contains("WaveVictoryGold")
                    && body.Contains("EnsureDisbandedAfterWave")
                    && body.Contains("AutosaveWarband")
@@ -1669,7 +1672,10 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("DiceManager")
                    && body.Contains("DA-59 EMBEDDED StageParallaxController")
                    && body.Contains("MicroShake")
-                   && body.Contains("DkDeleteDuplicatePhase25Standalones");
+                   && body.Contains("DkDeleteDuplicatePhase25Standalones")
+                   && body.Contains("Error Pause regress")
+                   && !body.Contains("Debug.LogError(\"[DemonKnight] MARCH TO WAR")
+                   && !body.Contains("Debug.LogError(\"[DemonKnight] GameLoopManager.Awake");
         }
 
         if (rel.EndsWith("DemonKnightCompatApi.cs", StringComparison.OrdinalIgnoreCase))
@@ -1871,6 +1877,7 @@ public static class ArthurianSyncFromGitHub
         if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase))
         {
             // Must reference BattleBossDialogUI (CS0103 if that file is missing from Sync).
+            // tip: fix-architect-layout-editor-gone — EndBattle disband milestones stay Log (Error Pause).
             return body.Contains("DemonKnightCompatApi")
                    && body.Contains("BattleBossDialogUI")
                    && body.Contains("waveBoss") // CS0136 fix: no shadowed local `boss`
@@ -1881,7 +1888,9 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("RefreshTownAfterDisband")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
-                   && body.Contains("ApplyLinePierceSplash");
+                   && body.Contains("ApplyLinePierceSplash")
+                   && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")
+                   && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND DONE");
         }
 
         if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase))
@@ -1896,6 +1905,7 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: fix-architect-layout-editor-gone — victory chrome milestones stay Log (not LogError).
             return body.Contains("DemonKnightCompatApi")
                    && body.Contains("TriggerWaveVictoryScreen")
                    && body.Contains("ContinueAfterWaveVictory")
@@ -1911,7 +1921,9 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("RefreshDeathsSurvivorsMoralePanel")
                    && body.Contains("DeathsSurvivorsMorale")
                    && !body.Contains("nextRunButtonWired")
-                   && !body.Contains("endRunButtonWired");
+                   && !body.Contains("endRunButtonWired")
+                   && !body.Contains("Debug.LogError(\"[DemonKnight] Wave victory screen ready")
+                   && !body.Contains("Debug.LogError(\"[DemonKnight] Next Night button wired");
         }
 
         if (rel.EndsWith("PewSeatHoverHighlight.cs", StringComparison.OrdinalIgnoreCase))
@@ -2210,6 +2222,8 @@ public static class ArthurianSyncFromGitHub
         // Embed + SoftPromote belt (CS0103 after Force Sync wiping standalone BuildPersist).
         if (!body.Contains("class ArthurianArchitectBuildPersist")) return false;
         if (!body.Contains("SoftPromoteClassPoolIntoResources")) return false;
+        // tip: fix-architect-layout-editor-gone — SoftPromote optional bool swapLiveRefs (Persist must invoke Promote*).
+        if (!body.Contains("SoftPromote optional bool swapLiveRefs")) return false;
         if (!body.Contains("IPreprocessBuildWithReport")) return false;
         // tip: fix-architect-pool-load-list — named Save/Load Pool Profile UX.
         if (!body.Contains("SaveNamedClassPoolProfile")) return false;

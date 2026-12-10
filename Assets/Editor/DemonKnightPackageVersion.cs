@@ -13,13 +13,15 @@ public static class DemonKnightPackageVersion
 {
     public const string Id = "fix-architect-layout-editor-gone";
     public const string GitHint = "fix-architect-layout-editor-gone";
+    // tip: fix-architect-layout-editor-gone — SoftPromote Persist Promote*(profile,bool) + Error Pause demote regress.
     // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
-    public const string BuiltUtc = "2026-12-10T03:00:00Z";
+    // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
+    public const string BuiltUtc = "2026-12-10T03:20:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "eab997944e069f9356a6f6889abf9ebbabf1a5f5";
+    public const string HardTipSha = "300c5925ac63b045185133b2504b9529c11fd9ed";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -175,6 +177,7 @@ public static class DemonKnightPackageVersion
                         if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0
                                 || body.IndexOf("SoftPromoteClassPoolIntoResources", StringComparison.Ordinal) < 0
+                                || body.IndexOf("SoftPromote optional bool swapLiveRefs", StringComparison.Ordinal) < 0
                                 || body.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0
                                 || body.IndexOf("SaveNamedClassPoolProfile", StringComparison.Ordinal) < 0
                                 || body.IndexOf("SaveNamedStageLayoutProfile", StringComparison.Ordinal) < 0
