@@ -24,14 +24,14 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (architect-sprite-combat-anims). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "c9c2432c300784914179fc3dcc2840e51080b306";
+    private const string FallbackCommitSha = "9ae841c8fa8145c31b9254c8d9bdce25c0add6df";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "c9c2432c300784914179fc3dcc2840e51080b306";
+    public const string HardTipCommitSha = "9ae841c8fa8145c31b9254c8d9bdce25c0add6df";
 
     private const string ExpectedPackageId = "architect-sprite-combat-anims";
 
