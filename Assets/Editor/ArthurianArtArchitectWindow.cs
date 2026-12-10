@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-battlefield-visualizer-cs0103";
+    public const string UiBuildId = "fix-architect-layout-editor-gone";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -2956,6 +2956,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 float pw = size * 2.6f * Mathf.Max(0.5f, s.aspectMultiplier.x);
                 float ph = size * 3.2f * Mathf.Max(0.5f, s.aspectMultiplier.y);
                 Rect pr = new Rect(screen.x - pw * 0.5f, screen.y - ph * 0.88f, pw, ph);
+                // tip: fix-architect-layout-editor-gone — Art authored facing LEFT (Sync tip-shape).
                 // tip: fix-assets-wipe-each-play — art authored facing LEFT.
                 // Good needs mirror (face RIGHT); evil keeps natural left (no flip).
                 if (!evil)
@@ -5178,7 +5179,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "fix-battlefield-visualizer-cs0103";
+    public const string TipId = "fix-architect-layout-editor-gone";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

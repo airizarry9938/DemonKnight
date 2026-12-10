@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Video;
 
@@ -27,7 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
-    // tip: fix-battlefield-visualizer-cs0103 — MustRestore + HardRestore (Force Delete ValidateCritical rejected tip-less main → CS0103).
+    // tip: fix-architect-layout-editor-gone — MustRestore + HardRestore (Force Delete ValidateCritical rejected tip-less main → CS0103).
     public class BattlefieldVisualizer : MonoBehaviour
     {
         private static BattlefieldVisualizer _instance;

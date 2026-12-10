@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,7 +36,7 @@ namespace ArthurianAutobattler
         public GameObject paperDollSeatPrefab;
         /// <summary>~1.55× prior 56×72 — pew sprites read larger on church art.</summary>
         public Vector2 baseSeatSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview — 4 fit/pew
-        // tip: fix-battlefield-visualizer-cs0103
+        // tip: fix-architect-layout-editor-gone
         // tip: fix-assets-wipe-each-play — Stage Layout Save/Load SoftPromote prefs
 
         [Header("Modals (mutual exclusion)")]

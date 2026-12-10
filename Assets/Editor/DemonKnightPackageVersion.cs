@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,14 +11,15 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-battlefield-visualizer-cs0103";
-    public const string GitHint = "fix-battlefield-visualizer-cs0103";
+    public const string Id = "fix-architect-layout-editor-gone";
+    public const string GitHint = "fix-architect-layout-editor-gone";
+    // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
-    public const string BuiltUtc = "2026-12-08T01:45:00Z";
+    public const string BuiltUtc = "2026-12-10T03:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "ebffff57c4194944de5a831fa372ce39b20d744f";
+    public const string HardTipSha = "eab997944e069f9356a6f6889abf9ebbabf1a5f5";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

@@ -25,7 +25,8 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    const string TipPackageId = "fix-battlefield-visualizer-cs0103";
+    // tip: fix-architect-layout-editor-gone — multi-class GDT fileID (not 11500000→WaveCasualtyEntry).
+    const string TipPackageId = "fix-architect-layout-editor-gone";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -93,6 +94,8 @@ public static class ArthurianStageLayoutProfileEnsure
         "fix-battle-ground-layout",
         "fix-evil-facing-profile-build",
         "fix-error-pause-lognoise",
+        "fix-assets-wipe-each-play",
+        "fix-battlefield-visualizer-cs0103",
     };
 
     const string OnLoadSessionGate = "DemonKnight.Ensure.OnLoadDone." + TipPackageId;
@@ -331,10 +334,25 @@ public static class ArthurianStageLayoutProfileEnsure
                     return existing;
                 }
             }
+            // tip: fix-architect-layout-editor-gone — force MD4 multi-class fileID once more when idle.
+            if (TryForceMd4Remap(full, typeof(StageLayoutProfile)))
+            {
+                AssetDatabase.ImportAsset(AssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<StageLayoutProfile>(AssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureSlotCounts();
+                    existing.RematerializeSpritesFromPaths();
+                    Debug.Log(
+                        "[DemonKnight] StageLayoutProfile typed Load OK after MD4 fileID remap — tip "
+                        + TipPackageId);
+                    return existing;
+                }
+            }
             Debug.LogWarning(
                 "[DemonKnight] StageLayoutProfile.asset present but typed Load failed after remap — "
-                + "KEEPING YAML (no DeleteAsset wipe). Defer Ensure. tip " + TipPackageId);
-            ScheduleEnsureAfterCompile("StageLayoutProfile-keep-yaml");
+                + "KEEPING YAML (no DeleteAsset wipe). tip " + TipPackageId
+                + " (not re-deferring while idle — was infinite keep-yaml loop).");
             return null;
         }
 
@@ -392,10 +410,21 @@ public static class ArthurianStageLayoutProfileEnsure
                 ScheduleEnsureAfterCompile("SceneBackgroundProfile");
                 return null;
             }
+            // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
+            if (TryForceMd4Remap(full, typeof(SceneBackgroundProfile)))
+            {
+                AssetDatabase.ImportAsset(SceneBgAssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<SceneBackgroundProfile>(SceneBgAssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureDefaultEntries();
+                    existing.RematerializeSpritesFromPaths();
+                    return existing;
+                }
+            }
             Debug.LogWarning(
                 "[DemonKnight] SceneBackgroundProfile.asset keep-yaml (no DeleteAsset) — tip "
                 + TipPackageId);
-            ScheduleEnsureAfterCompile("SceneBackgroundProfile-keep-yaml");
             return null;
         }
 
@@ -467,10 +496,21 @@ public static class ArthurianStageLayoutProfileEnsure
                 ScheduleEnsureAfterCompile("ClassSpritePoolProfile");
                 return null;
             }
+            // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
+            if (TryForceMd4Remap(full, typeof(ClassSpritePoolProfile)))
+            {
+                AssetDatabase.ImportAsset(ClassPoolAssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<ClassSpritePoolProfile>(ClassPoolAssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureLists();
+                    existing.RematerializeSpritesFromPaths();
+                    return existing;
+                }
+            }
             Debug.LogWarning(
                 "[DemonKnight] ClassSpritePoolProfile.asset keep-yaml (no DeleteAsset) — tip "
                 + TipPackageId);
-            ScheduleEnsureAfterCompile("ClassSpritePoolProfile-keep-yaml");
             return null;
         }
 
@@ -533,10 +573,21 @@ public static class ArthurianStageLayoutProfileEnsure
                 ScheduleEnsureAfterCompile("LegendPewPortraitProfile");
                 return null;
             }
+            // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
+            if (TryForceMd4Remap(full, typeof(LegendPewPortraitProfile)))
+            {
+                AssetDatabase.ImportAsset(LegendPewAssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<LegendPewPortraitProfile>(LegendPewAssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureSlotsAndLists();
+                    existing.RematerializeSpritesFromPaths();
+                    return existing;
+                }
+            }
             Debug.LogWarning(
                 "[DemonKnight] LegendPewPortraitProfile.asset keep-yaml (no DeleteAsset) — tip "
                 + TipPackageId);
-            ScheduleEnsureAfterCompile("LegendPewPortraitProfile-keep-yaml");
             return null;
         }
 
@@ -601,10 +652,21 @@ public static class ArthurianStageLayoutProfileEnsure
                 ScheduleEnsureAfterCompile("BattleGoodEvilSpritePoolProfile");
                 return null;
             }
+            // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
+            if (TryForceMd4Remap(full, typeof(BattleGoodEvilSpritePoolProfile)))
+            {
+                AssetDatabase.ImportAsset(BattleGoodEvilAssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<BattleGoodEvilSpritePoolProfile>(BattleGoodEvilAssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureSlotsAndLists();
+                    existing.RematerializeSpritesFromPaths();
+                    return existing;
+                }
+            }
             Debug.LogWarning(
                 "[DemonKnight] BattleGoodEvilSpritePoolProfile.asset keep-yaml (no DeleteAsset) — tip "
                 + TipPackageId);
-            ScheduleEnsureAfterCompile("BattleGoodEvilSpritePoolProfile-keep-yaml");
             return null;
         }
 
@@ -712,8 +774,11 @@ public static class ArthurianStageLayoutProfileEnsure
     }
 
     /// <summary>
-    /// Remap every live Resources + ArchitectPools profile .asset whose m_Script is missing/wrong.
-    /// tip: fix-assets-wipe-each-play — call before Ensure so DeleteAsset never runs on recoverable YAML.
+    /// Remap every live Resources + ArchitectPools + ModularSpriteLibrary .asset whose m_Script is
+    /// missing/wrong. tip: fix-architect-layout-editor-gone — always prefer MD4 multi-class fileID
+    /// (never leave 11500000→WaveCasualtyEntry). tip: fix-assets-wipe-each-play — call before Ensure
+    /// so DeleteAsset never runs on recoverable YAML. DA-126: named Save/Load pools under
+    /// ArchitectPools must remap too or Tab 4/5/6 Load stays broken.
     /// </summary>
     public static int RemapAllBrokenProfileScripts(bool import = true)
     {
@@ -726,12 +791,16 @@ public static class ArthurianStageLayoutProfileEnsure
             ("Assets/Resources/ClassSpritePoolProfile.asset", typeof(ClassSpritePoolProfile)),
             ("Assets/Resources/LegendPewPortraitProfile.asset", typeof(LegendPewPortraitProfile)),
             ("Assets/Resources/BattleGoodEvilSpritePoolProfile.asset", typeof(BattleGoodEvilSpritePoolProfile)),
+            ("Assets/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
+            ("Assets/Resources/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
         };
         foreach (var job in jobs)
         {
             string full = Path.Combine(root, job.rel.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(full)) continue;
-            if (TryRemapScriptGuid(full, job.t))
+            // tip: fix-architect-layout-editor-gone — TryForceMd4Remap first so 11500000 never sticks
+            // when MonoScript GetClass is flaky; falls through to TryRemapScriptGuid via cache.
+            if (TryForceMd4Remap(full, job.t) || TryRemapScriptGuid(full, job.t))
             {
                 n++;
                 if (import) try { AssetDatabase.ImportAsset(job.rel); } catch { /* ignore */ }
@@ -746,7 +815,7 @@ public static class ArthurianStageLayoutProfileEnsure
             {
                 Type t = GuessPoolTypeFromPath(full);
                 if (t == null) continue;
-                if (!TryRemapScriptGuid(full, t)) continue;
+                if (!(TryForceMd4Remap(full, t) || TryRemapScriptGuid(full, t))) continue;
                 n++;
                 if (import)
                 {
@@ -795,12 +864,14 @@ public static class ArthurianStageLayoutProfileEnsure
     static void CacheScriptRef(Type soType, long localId, string guid)
     {
         if (soType == null || string.IsNullOrEmpty(guid)) return;
+        // tip: fix-architect-layout-editor-gone — never cache default 11500000 (binds WaveCasualtyEntry).
+        if (localId == 0 || localId == 11500000L) return;
         EditorPrefs.SetString(ScriptRefCachePrefix + soType.Name, localId + "|" + guid);
     }
 
     static bool TryReadCachedScriptRef(Type soType, out long localId, out string newGuid)
     {
-        localId = 11500000L;
+        localId = 0;
         newGuid = null;
         if (soType == null) return false;
         string raw = EditorPrefs.GetString(ScriptRefCachePrefix + soType.Name, "");
@@ -809,27 +880,71 @@ public static class ArthurianStageLayoutProfileEnsure
         if (bar <= 0 || bar >= raw.Length - 1) return false;
         if (!long.TryParse(raw.Substring(0, bar), out localId)) return false;
         newGuid = raw.Substring(bar + 1);
+        // Reject poisoned cache from prior false 11500000 fallback.
+        if (localId == 0 || localId == 11500000L) return false;
         return !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32;
+    }
+
+    /// <summary>
+    /// True when fileID is usable for a multi-class GameDataTypes ScriptableObject.
+    /// tip: fix-architect-layout-editor-gone — 11500000 resolves to WaveCasualtyEntry (first class)
+    /// → ExtensionOfNativeClass + typed Load null + Stage Placer gone.
+    /// </summary>
+    static bool IsValidMultiClassScriptFileId(long fileId)
+        => fileId != 0 && fileId != 11500000L;
+
+    /// <summary>
+    /// Unity YAML local fileID for a MonoScript class in a multi-class .cs file:
+    /// MD4("s\0\0\0" + Namespace + Name) first 4 bytes LE int32.
+    /// tip: fix-architect-layout-editor-gone
+    /// </summary>
+    public static int ComputeUnityYamlFileId(Type soType)
+    {
+        if (soType == null) return 0;
+        string ns = soType.Namespace ?? "";
+        return UnityYamlFileIdUtil.Compute(ns, soType.Name);
+    }
+
+    /// <summary>
+    /// Write GameDataTypes guid + MD4 class fileID into asset YAML (preserves assigns).
+    /// tip: fix-architect-layout-editor-gone
+    /// </summary>
+    static bool TryForceMd4Remap(string fullPath, Type soType)
+    {
+        try
+        {
+            string gdtGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Data/GameDataTypes.cs");
+            if (string.IsNullOrEmpty(gdtGuid) || gdtGuid.Length != 32) return false;
+            long fid = ComputeUnityYamlFileId(soType);
+            if (!IsValidMultiClassScriptFileId(fid)) return false;
+            CacheScriptRef(soType, fid, gdtGuid);
+            return TryRemapScriptGuid(fullPath, soType);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] TryForceMd4Remap: " + ex.Message);
+            return false;
+        }
     }
 
     /// <summary>
     /// Resolve GameDataTypes.cs MonoScript fileID+guid for an embedded Profile SO.
     /// Prefer MonoScript whose path is GameDataTypes.cs (named *Profile.cs stubs are #if false
     /// and produce m_Script:{fileID:0} if CreateAsset binds by filename).
-    /// Never CreateInstance during compile — use EditorPrefs cache / .meta GUID instead.
-    /// tip: fix-assets-wipe-each-play
+    /// Never CreateInstance during compile — use EditorPrefs cache / MD4 fileID instead.
+    /// tip: fix-architect-layout-editor-gone — never false-success with fileID 11500000.
     /// </summary>
     static bool TryResolveScriptRef(Type soType, out long localId, out string newGuid)
     {
-        localId = 11500000L;
+        localId = 0;
         newGuid = null;
 
-        // Mid-compile: never CreateInstance / CreateAsset — prefer cache.
+        // Mid-compile: never CreateInstance / CreateAsset — prefer cache or MD4.
         if (ScriptsBusy)
         {
             if (TryReadCachedScriptRef(soType, out localId, out newGuid))
                 return true;
-            return false;
+            return TryResolveMd4FileId(soType, out localId, out newGuid);
         }
 
         // 1) Prefer MonoScript living on GameDataTypes.cs with matching GetClass().
@@ -839,7 +954,7 @@ public static class ArthurianStageLayoutProfileEnsure
             return true;
         }
 
-        // 2) Probe CreateAsset — but reject results that land on named stub .cs or fileID 0.
+        // 2) Probe CreateAsset — but reject results that land on named stub .cs or fileID 0/11500000.
         const string probePath = "Assets/Resources/_DkScriptRemapProbe.asset";
         try
         {
@@ -866,8 +981,8 @@ public static class ArthurianStageLayoutProfileEnsure
                     long fid = long.Parse(m.Groups[1].Value);
                     string g = m.Groups[2].Value;
                     string gdtGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Data/GameDataTypes.cs");
-                    // Accept only when bound to GameDataTypes (not named stub) and non-zero fileID.
-                    if (fid != 0
+                    // Accept only GameDataTypes + non-default multi-class fileID.
+                    if (IsValidMultiClassScriptFileId(fid)
                         && !string.IsNullOrEmpty(g) && g.Length == 32
                         && (string.IsNullOrEmpty(gdtGuid)
                             || string.Equals(g, gdtGuid, StringComparison.OrdinalIgnoreCase)))
@@ -903,7 +1018,8 @@ public static class ArthurianStageLayoutProfileEnsure
                     .EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase);
                 if (onGdt
                     && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out newGuid, out localId)
-                    && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32 && localId != 0)
+                    && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32
+                    && IsValidMultiClassScriptFileId(localId))
                 {
                     CacheScriptRef(soType, localId, newGuid);
                     return true;
@@ -915,16 +1031,18 @@ public static class ArthurianStageLayoutProfileEnsure
             Debug.LogWarning("[DemonKnight] TryResolveScriptRef FromSO: " + ex.Message);
         }
 
-        return TryReadCachedScriptRef(soType, out localId, out newGuid);
+        if (TryReadCachedScriptRef(soType, out localId, out newGuid))
+            return true;
+        return TryResolveMd4FileId(soType, out localId, out newGuid);
     }
 
     /// <summary>
     /// Find the MonoScript asset at GameDataTypes.cs whose GetClass() equals soType.
-    /// tip: fix-assets-wipe-each-play
+    /// tip: fix-architect-layout-editor-gone — NO 11500000 false-success fallback.
     /// </summary>
     static bool TryResolveFromGameDataTypesMonoScript(Type soType, out long localId, out string newGuid)
     {
-        localId = 11500000L;
+        localId = 0;
         newGuid = null;
         const string gdtPath = "Assets/Scripts/Data/GameDataTypes.cs";
         try
@@ -939,20 +1057,91 @@ public static class ArthurianStageLayoutProfileEnsure
                 try { cls = ms.GetClass(); } catch { cls = null; }
                 if (cls == null || cls != soType) continue;
                 if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out newGuid, out localId)
-                    && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32 && localId != 0)
+                    && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32
+                    && IsValidMultiClassScriptFileId(localId))
                     return true;
             }
-
-            // Fallback: single-file guid + default fileID (wrong for multi-class, but better than 0).
-            newGuid = AssetDatabase.AssetPathToGUID(gdtPath);
-            localId = 11500000L;
-            return !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32;
+            // tip: fix-architect-layout-editor-gone — do NOT return 11500000 (WaveCasualtyEntry).
+            return false;
         }
         catch (Exception ex)
         {
             Debug.LogWarning("[DemonKnight] TryResolveFromGameDataTypesMonoScript: " + ex.Message);
             return false;
         }
+    }
+
+    /// <summary>
+    /// Deterministic multi-class MonoScript fileID from Unity's MD4 YAML algorithm + GDT guid.
+    /// tip: fix-architect-layout-editor-gone
+    /// </summary>
+    static bool TryResolveMd4FileId(Type soType, out long localId, out string newGuid)
+    {
+        localId = 0;
+        newGuid = null;
+        try
+        {
+            newGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Data/GameDataTypes.cs");
+            if (string.IsNullOrEmpty(newGuid) || newGuid.Length != 32) return false;
+            localId = ComputeUnityYamlFileId(soType);
+            if (!IsValidMultiClassScriptFileId(localId)) return false;
+            CacheScriptRef(soType, localId, newGuid);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Unity YAML FileIDUtil (MD4) for multi-class MonoScript local identifiers.</summary>
+    static class UnityYamlFileIdUtil
+    {
+        public static int Compute(string typeNamespace, string typeName)
+        {
+            byte[] input = Encoding.UTF8.GetBytes("s\0\0\0" + (typeNamespace ?? "") + (typeName ?? ""));
+            uint a = 0x67452301u, b = 0xefcdab89u, c = 0x98badcfeu, d = 0x10325476u;
+            int orig = input.Length;
+            int padLen = (56 - ((orig + 1) % 64) + 64) % 64;
+            byte[] padded = new byte[orig + 1 + padLen + 8];
+            Buffer.BlockCopy(input, 0, padded, 0, orig);
+            padded[orig] = 0x80;
+            ulong bits = (ulong)orig * 8UL;
+            for (int i = 0; i < 8; i++)
+                padded[padded.Length - 8 + i] = (byte)((bits >> (8 * i)) & 0xff);
+            for (int off = 0; off < padded.Length; off += 64)
+            {
+                uint[] X = new uint[16];
+                for (int i = 0; i < 16; i++)
+                    X[i] = BitConverter.ToUInt32(padded, off + i * 4);
+                uint aa = a, bb = b, cc = c, dd = d;
+                int[] i1 = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+                int[] s1 = { 3, 7, 11, 19, 3, 7, 11, 19, 3, 7, 11, 19, 3, 7, 11, 19 };
+                for (int i = 0; i < 16; i++)
+                {
+                    a = RL(a + ((b & c) | ((~b) & d)) + X[i1[i]], s1[i]);
+                    uint t = d; d = c; c = b; b = a; a = t;
+                }
+                int[] i2 = { 0, 4, 8, 12, 1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15 };
+                int[] s2 = { 3, 5, 9, 13, 3, 5, 9, 13, 3, 5, 9, 13, 3, 5, 9, 13 };
+                for (int i = 0; i < 16; i++)
+                {
+                    a = RL(a + ((b & c) | (b & d) | (c & d)) + X[i2[i]] + 0x5a827999u, s2[i]);
+                    uint t = d; d = c; c = b; b = a; a = t;
+                }
+                int[] i3 = { 0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15 };
+                int[] s3 = { 3, 9, 11, 15, 3, 9, 11, 15, 3, 9, 11, 15, 3, 9, 11, 15 };
+                for (int i = 0; i < 16; i++)
+                {
+                    a = RL(a + (b ^ c ^ d) + X[i3[i]] + 0x6ed9eba1u, s3[i]);
+                    uint t = d; d = c; c = b; b = a; a = t;
+                }
+                a += aa; b += bb; c += cc; d += dd;
+            }
+            return (int)a;
+        }
+
+        static uint RL(uint x, int n) => (x << n) | (x >> (32 - n));
     }
 
     /// <summary>Never hand Architect a CreateInstance stand-in — Persist would SetDirty a non-asset.</summary>
