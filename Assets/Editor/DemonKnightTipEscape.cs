@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Net;
@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "fix-battlefield-visualizer-cs0103";
+    public const string TipPackageId = "fix-architect-layout-editor-gone";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -32,7 +32,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
         "Assets/Scripts/UI/SomersetChurchUI.cs",
-        // tip: fix-battlefield-visualizer-cs0103 — Force Delete ValidateCritical tip-reject wiped BV → CS0103.
+        // tip: fix-architect-layout-editor-gone — Force Delete ValidateCritical tip-reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
@@ -50,7 +50,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-battlefield-visualizer-cs0103)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-architect-layout-editor-gone)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -193,6 +193,7 @@ public static class DemonKnightTipEscape
             "fix-evil-facing-profile-build",
             "fix-error-pause-lognoise",
             "fix-assets-wipe-each-play",
+            "fix-battlefield-visualizer-cs0103",
         };
         foreach (string s in stale)
         {
@@ -254,7 +255,7 @@ public static class DemonKnightTipEscape
         if (!File.Exists(bootPath)) return true;
         string bootBody = File.ReadAllText(bootPath);
         if (bootBody.IndexOf("NukeNamedProfileFiles", StringComparison.Ordinal) < 0
-            && bootBody.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
+            && bootBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
             && bootBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0) return true;
@@ -270,8 +271,13 @@ public static class DemonKnightTipEscape
         // tip: fix-assets-wipe-each-play — remap m_Script:{fileID:0} before Ensure wipe.
         if (ensureBody.IndexOf("RemapAllBrokenProfileScripts", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf("TryResolveFromGameDataTypesMonoScript", StringComparison.Ordinal) < 0) return true;
+        // tip: fix-architect-layout-editor-gone — MD4 multi-class fileID (reject 11500000→WaveCasualtyEntry).
+        if (ensureBody.IndexOf("ComputeUnityYamlFileId", StringComparison.Ordinal) < 0) return true;
+        if (ensureBody.IndexOf("TryForceMd4Remap", StringComparison.Ordinal) < 0) return true;
+        if (ensureBody.IndexOf("IsValidMultiClassScriptFileId", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
-        if (archBody.IndexOf("Art authored facing LEFT", StringComparison.Ordinal) < 0) return true;
+        if (archBody.IndexOf("authored facing LEFT", StringComparison.OrdinalIgnoreCase) < 0) return true;
+        if (archBody.IndexOf("DrawStagePlacerTab", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("PersistAllProfiles", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("TryPewBodyFallbackFromGoodTroops", StringComparison.Ordinal) < 0
             && File.ReadAllText(Path.Combine(root, "Assets", "Scripts", "Data", "GameDataTypes.cs"))
@@ -282,10 +288,14 @@ public static class DemonKnightTipEscape
         if (!File.Exists(churchPath)) return true;
         string churchBody = File.ReadAllText(churchPath);
         if (churchBody.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0) return true;
-        if (churchBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
+        if (churchBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && churchBody.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
+            && churchBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && churchBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
             && churchBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0) return true;
-        if (gdtBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
+        if (gdtBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && gdtBody.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
+            && gdtBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && gdtBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
             && gdtBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0) return true;
         // tip: fix-architect-48-seat-preview — CS0104 TownRNG Random belt (Force Sync / Escape).
@@ -299,13 +309,14 @@ public static class DemonKnightTipEscape
         if (!File.Exists(builderPath)) return true;
         string builderBody = File.ReadAllText(builderPath);
         if (builderBody.IndexOf("AddHudLayoutElement", StringComparison.Ordinal) < 0) return true;
-        // tip: fix-battlefield-visualizer-cs0103 — BattlefieldVisualizer must exist (Force Sync tip-marker reject → missing file).
+        // tip: fix-architect-layout-editor-gone — BattlefieldVisualizer must exist (Force Sync tip-marker reject → missing file).
         string bvPath = Path.Combine(root, "Assets", "Scripts", "Combat", "BattlefieldVisualizer.cs");
         if (!File.Exists(bvPath)) return true;
         string bvBody = File.ReadAllText(bvPath);
         if (bvBody.IndexOf("class BattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;
         if (bvBody.IndexOf("ResolveArenaBindings", StringComparison.Ordinal) < 0) return true;
-        if (bvBody.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
+        if (bvBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && bvBody.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
             && bvBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && bvBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("HardRestoreBattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;

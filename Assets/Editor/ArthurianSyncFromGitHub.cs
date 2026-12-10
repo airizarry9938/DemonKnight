@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -23,7 +23,7 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-battlefield-visualizer-cs0103). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-architect-layout-editor-gone). Prefer API tip / raw@main FIRST.
     private const string FallbackCommitSha = "ebffff57c4194944de5a831fa372ce39b20d744f";
 
     /// <summary>
@@ -33,7 +33,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "709eee3d773b299316702d2d073589e20be70949";
 
-    private const string ExpectedPackageId = "fix-battlefield-visualizer-cs0103";
+    private const string ExpectedPackageId = "fix-architect-layout-editor-gone";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
@@ -100,6 +100,7 @@ public static class ArthurianSyncFromGitHub
         "fix-evil-facing-profile-build",
             "fix-error-pause-lognoise",
         "fix-assets-wipe-each-play",
+        "fix-battlefield-visualizer-cs0103",
     };
 
     /// <summary>
@@ -338,7 +339,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
         // Church stage type — Force Delete wiped this while GameLoop/ChurchStage stayed → CS0246.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
-        // tip: fix-battlefield-visualizer-cs0103 — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
+        // tip: fix-architect-layout-editor-gone — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
     };
 
@@ -997,7 +998,7 @@ public static class ArthurianSyncFromGitHub
                     if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // Never wipe ArchitectBuildPersist — ForceOverwrite host + Force Delete skip race → CS0103.
                     if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)) continue;
-                    // tip: fix-battlefield-visualizer-cs0103 — never wipe BattlefieldVisualizer (ValidateCritical tip-reject left hole → CS0103).
+                    // tip: fix-architect-layout-editor-gone — never wipe BattlefieldVisualizer (ValidateCritical tip-reject left hole → CS0103).
                     if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     TryDeleteFile(Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
                 }
@@ -1456,7 +1457,7 @@ public static class ArthurianSyncFromGitHub
     /// Last-resort: re-download BattlefieldVisualizer after every Force Sync.
     /// Independent of MustRestore so a stale compiled Sync that wiped BV (or rejected
     /// tip-less main via ValidateCritical) still re-lands the type before AutoBattler /
-    /// CompatApi / GameLoop compile (CS0103/CS0246). tip: fix-battlefield-visualizer-cs0103
+    /// CompatApi / GameLoop compile (CS0103/CS0246). tip: fix-architect-layout-editor-gone
     /// </summary>
     static void HardRestoreBattlefieldVisualizer(
         string projectRoot,
@@ -1474,7 +1475,8 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("ApplyBackgroundArt", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
-                || (text.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
+                || (text.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
+                    && text.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-error-pause-lognoise", StringComparison.Ordinal) < 0))
@@ -2011,14 +2013,15 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-battlefield-visualizer-cs0103 — accept current OR prior tip markers (PR #72 required tip string
+            // tip: fix-architect-layout-editor-gone — accept current OR prior tip markers (PR #72 required tip string
             // that was never written into BattlefieldVisualizer.cs → Force Delete left a hole).
             return body.Contains("ResolveArenaBindings")
                    && body.Contains("ApplyBackgroundArt")
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
-                   && (body.Contains("fix-battlefield-visualizer-cs0103")
+                   && (body.Contains("fix-architect-layout-editor-gone")
+                       || body.Contains("fix-battlefield-visualizer-cs0103")
                        || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-error-pause-lognoise"));
@@ -2185,7 +2188,9 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("fix-assets-wipe-each-play")
+        if (!body.Contains("fix-architect-layout-editor-gone")
+            && !body.Contains("fix-battlefield-visualizer-cs0103")
+            && !body.Contains("fix-assets-wipe-each-play")
             && !body.Contains("fix-battle-ground-layout")
             && !body.Contains("fix-architect-48-seat-preview")
             && !body.Contains("fix-architect-save-load-pool-ux")
@@ -2223,10 +2228,14 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("t:StageLayoutProfile")) return false;
         // tip: fix-assets-wipe-each-play — mini battle layout + aisle-outward.
         if (!body.Contains("DrawBattleMiniLayout")) return false;
-        // tip: fix-assets-wipe-each-play — good mirror / Ensure defer.
-        if (!body.Contains("Art authored facing LEFT")) return false;
+        // tip: fix-architect-layout-editor-gone — case-insensitive (comment is "art authored…").
+        // Prior Sync required exact "Art authored facing LEFT" → tip Architect never passed → FORCE overwrite failed.
+        if (body.IndexOf("authored facing LEFT", StringComparison.OrdinalIgnoreCase) < 0) return false;
         if (!body.Contains("skipped during compile/import")) return false;
         if (!body.Contains("Auto-Arrange 48/20 Aisle-Outward")) return false;
+        // tip: fix-architect-layout-editor-gone — Stage Placer present.
+        if (!body.Contains("DrawStagePlacerTab")) return false;
+        if (!body.Contains("2 · Stage Placer & Parallax")) return false;
         // Reject stale paperdoll multi-category bodies (this was blocking tip Sync).
         if (body.Contains("Paper-Doll Unit Generator")) return false;
         if (body.Contains("enum SheetCategory")) return false;
