@@ -1667,6 +1667,9 @@ namespace ArthurianAutobattler
                 viz?.ResolveArenaBindings();
             }
             catch { /* soft */ }
+            // tip: tab6-battle-combat-legend — combat verb legend + relic indicators on March.
+            try { BattleCombatLegendHUD.Ensure()?.ShowForBattle(); }
+            catch { /* soft */ }
             Debug.Log($"[DemonKnight] MARCH TO WAR — party {recruitedParty.Count}, wave {battleEngine.currentBattleNumber}.");
             battleEngine.StartAutoBattle(recruitedParty);
         }

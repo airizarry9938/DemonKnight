@@ -11,18 +11,19 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "horde-timer-5min";
-    public const string GitHint = "horde-timer-5min";
+    public const string Id = "tab6-battle-combat-legend";
+    public const string GitHint = "tab6-battle-combat-legend";
+    // tip: tab6-battle-combat-legend — SoftPromote Persist → Play; Tab 6 recovery; battle combat legend HUD.
     // tip: horde-timer-5min — Horde Arrives countdown fixed at exactly 5:00 every night.
     // tip: fix-architect-layout-editor-gone — SoftPromote Persist Promote*(profile,bool) + Error Pause demote regress.
     // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T02:00:00Z";
+    public const string BuiltUtc = "2026-12-11T03:10:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "958f1ea6d098fd0f23f9420c9fade285ebbc4a23";
+    public const string HardTipSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -393,6 +394,7 @@ public static class DemonKnightPackageVersion
             "fix-assets-wipe-each-play",
             "fix-architect-layout-editor-gone",
             "architect-sprite-combat-anims",
+            "horde-timer-5min",
         };
         foreach (string s in stale)
         {

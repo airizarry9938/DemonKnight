@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "horde-timer-5min";
+    public const string TipPackageId = "tab6-battle-combat-legend";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -34,6 +34,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         // tip: fix-architect-layout-editor-gone — Force Delete ValidateCritical tip-reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
+        "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: fix-architect-48-seat-preview — CS0104 Random + name pools; Escape must land with hosts.
@@ -50,7 +51,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (horde-timer-5min)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab6-battle-combat-legend)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -196,7 +197,9 @@ public static class DemonKnightTipEscape
             "fix-error-pause-lognoise",
             "fix-assets-wipe-each-play",
             "fix-battlefield-visualizer-cs0103",
+            "fix-architect-layout-editor-gone",
             "architect-sprite-combat-anims",
+            "horde-timer-5min",
             "fix-intel-selected-only",
             "intel-reveal-tiers",
             "warband-hero-unlocks",
@@ -212,6 +215,9 @@ public static class DemonKnightTipEscape
         if (archBody.IndexOf("ClassPoolKind.Warrior => UnitType.Warrior", StringComparison.Ordinal) < 0) return true;
         // tip: fix-architect-pool-load-list — SoftPromote videos + ApplyOnSceneEnter + facing.
         if (archBody.IndexOf("PromoteVideoClip", StringComparison.Ordinal) < 0) return true;
+        // tip: tab6-battle-combat-legend — SoftPromote Persist must land Resources for Play.
+        if (archBody.IndexOf("FlushDeferredSoftPromoteImports", StringComparison.Ordinal) < 0) return true;
+        if (archBody.IndexOf("AdoptTypedProfilesFromDisk", StringComparison.Ordinal) < 0) return true;
         // tip: fix-architect-pool-load-list — explicit Save/Load Pool Profile UX on Tabs 4/5/6.
         if (archBody.IndexOf("Save Pool Profile", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("Load Pool Profile", StringComparison.Ordinal) < 0) return true;
@@ -389,8 +395,10 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0
                         || body.IndexOf("DrawBattleSpriteCombatAnims", StringComparison.Ordinal) < 0
                         || body.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
+                        || body.IndexOf("FlushDeferredSoftPromoteImports", StringComparison.Ordinal) < 0
+                        || body.IndexOf("AdoptTypedProfilesFromDisk", StringComparison.Ordinal) < 0
                         || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
-                    throw new Exception("Architect missing embedded BuildPersist / SoftPromote / combat anims");
+                    throw new Exception("Architect missing embedded BuildPersist / SoftPromote Persist Play");
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
@@ -426,11 +434,18 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ResolveArenaBindings", StringComparison.Ordinal) < 0
                         || body.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                         || body.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
+                        || body.IndexOf("BattleCombatLegendHUD", StringComparison.Ordinal) < 0
                         || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0)))
                     throw new Exception("BattlefieldVisualizer missing tip arena/visual markers");
+                if (rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                        || body.IndexOf("NotifyPopup", StringComparison.Ordinal) < 0
+                        || body.IndexOf("NotifyMirrorClone", StringComparison.Ordinal) < 0
+                        || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
+                    throw new Exception("BattleCombatLegendHUD missing combat legend / relic indicators");
                 if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                         || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0

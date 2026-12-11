@@ -27,7 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
-    // tip: horde-timer-5min — Force Sync tip marker (dossier intel retune host belt).
+    // tip: tab6-battle-combat-legend — SoftPromote Persist Play landing + combat legend HUD.
     // tip: architect-sprite-combat-anims — Tab 6 per-sprite Attack/Defend played via UnitVisualActor.
     // tip: fix-architect-layout-editor-gone — MustRestore + HardRestore (Force Delete ValidateCritical rejected tip-less main → CS0103).
     public class BattlefieldVisualizer : MonoBehaviour
@@ -465,6 +465,9 @@ namespace ArthurianAutobattler
         public void SpawnPopup(CombatUnit targetUnit, string text, Color color)
         {
             if (this == null || !isActiveAndEnabled) return;
+            // tip: tab6-battle-combat-legend — feed combat legend / relic indicators from live popups.
+            try { BattleCombatLegendHUD.Ensure()?.NotifyPopup(text, color); }
+            catch { /* soft */ }
             if (combatTextPrefab == null || targetUnit == null) return;
             if (activeActors.TryGetValue(targetUnit.unitID, out var actor) && actor != null)
             {

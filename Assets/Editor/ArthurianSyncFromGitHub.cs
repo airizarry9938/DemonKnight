@@ -23,17 +23,17 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (horde-timer-5min). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "958f1ea6d098fd0f23f9420c9fade285ebbc4a23";
+    // Ship pin = this tip feature SHA (tab6-battle-combat-legend). Prefer API tip / raw@main FIRST.
+    private const string FallbackCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "958f1ea6d098fd0f23f9420c9fade285ebbc4a23";
+    public const string HardTipCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
 
-    private const string ExpectedPackageId = "horde-timer-5min";
+    private const string ExpectedPackageId = "tab6-battle-combat-legend";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
@@ -106,6 +106,7 @@ public static class ArthurianSyncFromGitHub
         "fix-battlefield-visualizer-cs0103",
         "fix-architect-layout-editor-gone",
         "architect-sprite-combat-anims",
+        "horde-timer-5min",
     };
 
     /// <summary>
@@ -240,6 +241,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Combat/BattleBossDialogUI.cs",
         "Assets/Scripts/Combat/DemonHordeGenerator.cs",
         "Assets/Scripts/Combat/FloatingCombatText.cs",
+        "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/Data/TownsfolkAppearance.cs",
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
@@ -308,6 +310,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
+        "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/Combat/BattleBossDialogUI.cs",
         "Assets/Scripts/Persistence/LegendUnlockManager.cs",
@@ -1355,7 +1358,7 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
-                || (text.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0
+                || (text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -1484,7 +1487,8 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("ApplyBackgroundArt", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
-                || (text.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0
+                || text.IndexOf("BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                || (text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -1524,14 +1528,16 @@ public static class ArthurianSyncFromGitHub
                 || archBody.IndexOf("ArchitectPools", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("DrawBattleSpriteCombatAnims", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
-                || (archBody.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0
+                || archBody.IndexOf("FlushDeferredSoftPromoteImports", StringComparison.Ordinal) < 0
+                || archBody.IndexOf("AdoptTypedProfilesFromDisk", StringComparison.Ordinal) < 0
+                || (archBody.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-pew-body-pool-empty", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-build-persist-embed", StringComparison.Ordinal) < 0))
-                throw new Exception("Architect missing embedded BuildPersist / Save Pool Profile (" + source + ")");
+                throw new Exception("Architect missing embedded BuildPersist / SoftPromote Persist Play (" + source + ")");
             WriteReplacing(archDest, archBody, deleteFirst: true);
             VerifyOnDisk(archRel, archDest, relaxPackageId: true);
             if (!okFiles.Contains(archRel)) okFiles.Add(archRel);
@@ -1675,7 +1681,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("PruneDeadFromWarbandAndPews")
                    && body.Contains("SyncNightToCombatWave")
                    && body.Contains("fix-architect-48-seat-preview")
-                   && body.Contains("horde-timer-5min")
+                   && body.Contains("tab6-battle-combat-legend")
                    && body.Contains("heroes purged")
                    && body.Contains("AwardWaveVictoryVeteranRanks")
                    && body.Contains("RedrawVeteranStarIcons")
@@ -1773,7 +1779,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class ClassSpritePoolApplier")
                    && body.Contains("PickForRecruit")
                    && body.Contains("force-sync-appliers-hardfix EMBEDDED Appliers")
-                   && (body.Contains("horde-timer-5min")
+                   && (body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview"));
@@ -1913,7 +1919,7 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: horde-timer-5min — warband gate + wave-only heroes (no fuse consume).
+            // tip: tab6-battle-combat-legend — warband gate + wave-only heroes (no fuse consume).
             return body.Contains("CanFuseLegacy")
                    && body.Contains("CountType(p, UnitType.Peasant) >= 2")
                    && body.Contains("public static void SanitizeBaseUnitFusionFlags")
@@ -1924,7 +1930,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("FormatNeedLine")
                    && body.Contains("Need: 2 Peasants")
                    && body.Contains("HasDarkhorseLabel")
-                   && body.Contains("horde-timer-5min")
+                   && body.Contains("tab6-battle-combat-legend")
                    && !body.Contains("CharacterDatabase.SanitizeBaseUnitFusionFlags")
                    && !body.Contains("!HasType(p, UnitType.Priest)")
                    && !body.Contains("!HasType(p, UnitType.Merlin)");
@@ -2034,21 +2040,21 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ExecuteRecruit")
                    && body.Contains("Need:")
                    && body.Contains("FormatNeedLine")
-                   && body.Contains("horde-timer-5min")
+                   && body.Contains("tab6-battle-combat-legend")
                    && !body.Contains("READY TO FUSE")
                    && !body.Contains("(MenuListSortMode.Default, \"Default\")");
         }
 
         if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: horde-timer-5min — requirement check only (no ingredient consume).
+            // tip: tab6-battle-combat-legend — requirement check only (no ingredient consume).
             return body.Contains("TryPickIngredients")
                    && body.Contains("CreateLegendRecruit")
                    && body.Contains("LogFuseBlocked")
                    && body.Contains("CardFusionSystem.SanitizeBaseUnitFusionFlags")
                    && body.Contains("LegendPewPortraitApplier.GetLegendFace")
                    && body.Contains("MeetsWarbandRequirements")
-                   && body.Contains("horde-timer-5min")
+                   && body.Contains("tab6-battle-combat-legend")
                    && !Regex.IsMatch(
                        body,
                        @"CanFuse\s*\([^)]*\)[\s\S]{0,200}?HasUnitType\s*\(\s*party\s*,\s*def\.unitType\s*\)");
@@ -2069,12 +2075,21 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
-                   && (body.Contains("horde-timer-5min")
+                   && body.Contains("BattleCombatLegendHUD")
+                   && (body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-architect-layout-editor-gone")
                        || body.Contains("fix-battlefield-visualizer-cs0103")
                        || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-error-pause-lognoise"));
+        }
+
+        if (rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            return body.Contains("class BattleCombatLegendHUD")
+                   && body.Contains("NotifyPopup")
+                   && body.Contains("NotifyMirrorClone")
+                   && body.Contains("tab6-battle-combat-legend");
         }
 
         if (rel.EndsWith("BattleBossDialogUI.cs", StringComparison.OrdinalIgnoreCase))
@@ -2240,7 +2255,7 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("horde-timer-5min")
+        if (!body.Contains("tab6-battle-combat-legend")
             && !body.Contains("fix-architect-layout-editor-gone")
             && !body.Contains("fix-battlefield-visualizer-cs0103")
             && !body.Contains("fix-assets-wipe-each-play")
@@ -2265,6 +2280,10 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("SoftPromoteClassPoolIntoResources")) return false;
         // tip: fix-architect-layout-editor-gone — SoftPromote optional bool swapLiveRefs (Persist must invoke Promote*).
         if (!body.Contains("SoftPromote optional bool swapLiveRefs")) return false;
+        // tip: tab6-battle-combat-legend — SoftPromote Persist lands Resources for Play Mode.
+        if (!body.Contains("FlushDeferredSoftPromoteImports")) return false;
+        if (!body.Contains("SoftPromote Persist → Play")) return false;
+        if (!body.Contains("AdoptTypedProfilesFromDisk")) return false;
         if (!body.Contains("IPreprocessBuildWithReport")) return false;
         // tip: fix-architect-pool-load-list — named Save/Load Pool Profile UX.
         if (!body.Contains("SaveNamedClassPoolProfile")) return false;
