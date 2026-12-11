@@ -1261,7 +1261,14 @@ namespace ArthurianAutobattler
 
         public bool enableRainFX;
         public bool enableLightningFlashes;
-        public bool enableCandleFlicker = true;
+        // tip: battleground-yellow-boxes — default OFF; SoftQuad candle sprites read as yellow debug boxes.
+        public bool enableCandleFlicker = false;
+        /// <summary>
+        /// When Candle Flicker is on, also spawn solid yellow SoftQuad sprites (debug placeholders).
+        /// Defaults OFF — Play Mode battleground must not show yellow boxes.
+        /// tip: battleground-yellow-boxes
+        /// </summary>
+        public bool showDebugCandleSprites = false;
 
         // tip: fix-architect-48-seat-preview — Architect Layout tab prefs (SoftPromote Persist).
         [Tooltip("Church pew hitbox size in UI pixels (4 must fit per pew strip).")]

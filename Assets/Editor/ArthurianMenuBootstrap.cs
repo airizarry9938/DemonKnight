@@ -17,6 +17,7 @@ using UnityEngine;
 public static class ArthurianMenuBootstrap
 {
     // tip: force-profile-monoscript-remap — SoftPromote-safe; named Profile MonoScripts HardWrite.
+    // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     /// <summary>
     /// Package tip with Modular/Battle importers + Art Tools.

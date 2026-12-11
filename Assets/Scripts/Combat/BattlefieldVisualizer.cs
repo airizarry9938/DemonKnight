@@ -27,6 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
+    // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-characterdatabase-cs0246 — SoftPromote-safe; CharacterDatabase HardRestore companion tip.
     // tip: tab6-battle-combat-legend — SoftPromote Persist Play landing + combat legend HUD.
@@ -323,6 +324,8 @@ namespace ArthurianAutobattler
             }
             else
             {
+                // tip: battleground-yellow-boxes — CreatePrimitive default mat can flash a bright
+                // placeholder quad; start inactive + black Unlit until a video RT is bound.
                 quadGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 quadGo.name = "BattleVideoBackground";
                 quadGo.transform.SetParent(arena, false);
@@ -331,6 +334,7 @@ namespace ArthurianAutobattler
                 quadGo.transform.localScale = new Vector3(14f, 8f, 1f);
                 var col = quadGo.GetComponent<Collider>();
                 if (col != null) Destroy(col);
+                quadGo.SetActive(false);
             }
 
             videoQuadRenderer = quadGo.GetComponent<MeshRenderer>();
@@ -344,6 +348,8 @@ namespace ArthurianAutobattler
             {
                 var mat = new Material(sh != null ? sh : Shader.Find("Hidden/InternalErrorShader"));
                 mat.name = "BattleVideoMat";
+                if (mat.HasProperty("_Color"))
+                    mat.color = Color.black;
                 videoQuadRenderer.material = mat;
             }
         }

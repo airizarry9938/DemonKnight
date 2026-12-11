@@ -6,6 +6,7 @@ using UnityEngine.UI;
 namespace ArthurianAutobattler
 {
     /// <summary>tip: fix-architect-48-seat-preview — Force Sync AtomicCritical tip marker (HardWrite/Escape coherent).</summary>
+    // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class GameLoopManager : MonoBehaviour
@@ -2011,18 +2012,26 @@ namespace ArthurianAutobattler
             candleLights.Clear();
             if (!enable) return;
 
+            // tip: battleground-yellow-boxes — solid SoftQuad candles look like yellow debug boxes
+            // on the battleground. Spawn them only when showDebugCandleSprites is on.
+            bool spawnDebugSprites = profile != null && profile.showDebugCandleSprites;
+
             // Up to 4 candle flickers along the stage.
             for (int i = 0; i < 4; i++)
             {
                 var go = new GameObject($"Candle_{i}");
                 go.transform.SetParent(transform, false);
                 go.transform.localPosition = new Vector3(-4.5f + i * 3f, -1.2f, 0f);
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = WhiteSprite();
-                sr.color = new Color(1f, 0.72f, 0.35f, 0.85f);
-                sr.sortingOrder = 40;
-                go.transform.localScale = new Vector3(0.15f, 0.35f, 1f);
-                candleSprites.Add(sr);
+
+                if (spawnDebugSprites)
+                {
+                    var sr = go.AddComponent<SpriteRenderer>();
+                    sr.sprite = WhiteSprite();
+                    sr.color = new Color(1f, 0.72f, 0.35f, 0.85f);
+                    sr.sortingOrder = 40;
+                    go.transform.localScale = new Vector3(0.15f, 0.35f, 1f);
+                    candleSprites.Add(sr);
+                }
 
                 // Optional URP Light2D via reflection (no hard asmdef dependency).
                 var lightType = System.Type.GetType(
@@ -2040,15 +2049,21 @@ namespace ArthurianAutobattler
         void TickCandles(float dt)
         {
             float time = Time.time;
-            for (int i = 0; i < candleSprites.Count; i++)
+            int n = Mathf.Max(candleSprites.Count, candleLights.Count);
+            for (int i = 0; i < n; i++)
             {
-                var sr = candleSprites[i];
-                if (sr == null) continue;
                 float flicker = 0.75f + 0.25f * Mathf.PerlinNoise(time * 3.5f, i * 1.7f);
-                var c = sr.color;
-                c.a = 0.55f + 0.35f * flicker;
-                sr.color = c;
-                sr.transform.localScale = new Vector3(0.15f * flicker, 0.35f * flicker, 1f);
+                if (i < candleSprites.Count)
+                {
+                    var sr = candleSprites[i];
+                    if (sr != null)
+                    {
+                        var c = sr.color;
+                        c.a = 0.55f + 0.35f * flicker;
+                        sr.color = c;
+                        sr.transform.localScale = new Vector3(0.15f * flicker, 0.35f * flicker, 1f);
+                    }
+                }
                 if (i < candleLights.Count && candleLights[i] != null)
                     TrySetLightFloat(candleLights[i], "intensity", 0.5f + 0.6f * flicker);
             }

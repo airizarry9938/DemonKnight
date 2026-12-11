@@ -26,6 +26,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     // tip: force-profile-monoscript-remap — prefer named MonoScript remap (fileID 11500000); GDT partial bodies.
+    // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     const string TipPackageId = "force-profile-monoscript-remap";
@@ -39,6 +40,7 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "battleground-yellow-boxes",
         "force-fusion-legend-gdt-embed",
         "fix-townrng-name-pools",
         "architect-breakglass-hosts",

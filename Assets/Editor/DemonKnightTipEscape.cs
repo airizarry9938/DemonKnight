@@ -62,7 +62,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-fusion-legend-gdt-embed)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (battleground-yellow-boxes)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

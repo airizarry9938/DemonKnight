@@ -14,6 +14,7 @@ public static class DemonKnightPackageVersion
     public const string Id = "force-profile-monoscript-remap";
     public const string GitHint = "force-profile-monoscript-remap";
     // tip: force-profile-monoscript-remap — named Profile/ModularSpriteLibrary MonoScripts (thin partial) + GDT partial bodies.
+    // tip: battleground-yellow-boxes — hide Play Mode battleground yellow SoftQuad candle boxes (debug flag off).
     // tip: force-fusion-legend-gdt-embed — CardFusionSystem + BattleCombatLegendHUD embed in GameDataTypes ForceOverwrite (CS0103).
     // tip: force-chardb-gdt-embed — CharacterDatabase embed in GameDataTypes ForceOverwrite (TownRNG CS0246).
     // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore/HardRestore (TownRNG CS0246).
@@ -385,6 +386,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "battleground-yellow-boxes",
             "force-fusion-legend-gdt-embed",
             "fix-intel-selected-only",
             "fix-townrng-name-pools",
@@ -449,6 +451,7 @@ public static class DemonKnightPackageVersion
             "horde-timer-5min",
             "tab6-battle-combat-legend",
             "fix-characterdatabase-cs0246",
+            "force-fusion-legend-gdt-embed",
         };
         foreach (string s in stale)
         {
