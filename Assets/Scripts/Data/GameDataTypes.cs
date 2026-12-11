@@ -2160,7 +2160,7 @@ namespace ArthurianAutobattler
     /// Architect Tab 6 — Autobattle Good vs Evil battle sprites for UnitVisualActor.
     /// Distinct from Tab 4 pew BODY pools and Tab 5 FACE portraits. Resources path:
     /// BattleGoodEvilSpritePoolProfile. tip: battle-good-evil-sprite-pools
-    /// tip: horde-timer-5min — per-sprite Attack/Defend flipbooks.
+    /// tip: tab6-battle-combat-legend — per-sprite Attack/Defend flipbooks + SoftPromote Persist.
     /// </summary>
     [CreateAssetMenu(fileName = "BattleGoodEvilSpritePoolProfile", menuName = "DemonKnight/Battle Good Evil Sprite Pool Profile")]
     public class BattleGoodEvilSpritePoolProfile : ScriptableObject

@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "horde-timer-5min";
+    public const string UiBuildId = "tab6-battle-combat-legend";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -91,7 +91,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
-    // tip: horde-timer-5min — Tab 6 Attack/Defend per exact sprite.
+    // tip: tab6-battle-combat-legend — Tab 6 Attack/Defend + SoftPromote Persist recovery.
     Vector2 battleCombatAnimScroll;
     int selectedCombatAnimIndex = -1;
     Sprite combatAnimPickSprite;
@@ -261,25 +261,71 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     /// <summary>
     /// Flush every Architect profile to disk + SoftPromote into Resources/ArchitectArt.
-    /// tip: fix-architect-pool-load-list — ClassPoolKind→UnitType CS0019 fix; assigns survive close.
+    /// tip: tab6-battle-combat-legend — Remap+Adopt typed Resources profiles first (no empty stand-in wipe);
+    /// SoftPromote must land so Play Mode / player builds read Architect edits.
     /// </summary>
     void PersistAllProfiles(string reason)
     {
+        // tip: tab6-battle-combat-legend — Persist must land typed profiles (Missing Script → Remap).
+        try
+        {
+            bool allowImport = !EditorApplication.isPlayingOrWillChangePlaymode;
+            ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: allowImport);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Persist RemapAll soft-fail: " + ex.Message);
+        }
+        AdoptTypedProfilesFromDisk(reason);
+
         PersistStageProfile(reason);
         PersistSceneBgProfile(reason);
         PersistClassPoolProfile(reason);
         PersistLegendPewProfile(reason);
         PersistBattleGoodEvilProfile(reason);
+
+        try { ArthurianArchitectBuildPersist.FlushDeferredSoftPromoteImports(); }
+        catch { /* soft */ }
+    }
+
+    /// <summary>
+    /// tip: tab6-battle-combat-legend — window fields must point at typed Resources assets before SoftPromote.
+    /// </summary>
+    void AdoptTypedProfilesFromDisk(string reason)
+    {
+        if (stageProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(stageProfile)))
+            stageProfile = ArthurianStageLayoutProfileEnsure.EnsureAsset();
+        if (sceneBgProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(sceneBgProfile)))
+            sceneBgProfile = ArthurianStageLayoutProfileEnsure.EnsureSceneBackgroundAsset();
+        if (classPoolProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(classPoolProfile)))
+            classPoolProfile = ArthurianStageLayoutProfileEnsure.EnsureClassSpritePoolAsset();
+        if (legendPewProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(legendPewProfile)))
+            legendPewProfile = ArthurianStageLayoutProfileEnsure.EnsureLegendPewPortraitAsset();
+        if (battleGoodEvilProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(battleGoodEvilProfile)))
+            battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
+        Debug.Log(
+            "[DemonKnight] SoftPromote Persist adopt typed profiles (" + reason + "): "
+            + "Stage=" + (stageProfile != null)
+            + " SceneBg=" + (sceneBgProfile != null)
+            + " Body=" + (classPoolProfile != null)
+            + " Face=" + (legendPewProfile != null)
+            + " Battle=" + (battleGoodEvilProfile != null));
     }
 
     void OnArchitectPlayModeChanged(PlayModeStateChange state)
     {
-        if (state == PlayModeStateChange.ExitingEditMode
-            || state == PlayModeStateChange.EnteredEditMode)
+        if (state == PlayModeStateChange.ExitingEditMode)
         {
-            PersistAllProfiles("PlayMode:" + state);
-            if (state == PlayModeStateChange.EnteredEditMode)
-                ReloadProfilesFromDisk("PlayModeEnteredEdit");
+            // tip: tab6-battle-combat-legend — SoftPromote filesystem copy + path backups BEFORE Play
+            // (ImportAsset during Play exits Play Mode; deferred import flushes on return).
+            PersistAllProfiles("PlayMode:ExitingEditMode");
+        }
+        else if (state == PlayModeStateChange.EnteredEditMode)
+        {
+            try { ArthurianArchitectBuildPersist.FlushDeferredSoftPromoteImports(); }
+            catch { /* soft */ }
+            PersistAllProfiles("PlayMode:EnteredEditMode");
+            ReloadProfilesFromDisk("PlayModeEnteredEdit");
         }
     }
 
@@ -315,6 +361,17 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (GUILayout.Toggle(tab == ArchitectTab.BattleGoodEvil, "6 · Battle Good / Evil", EditorStyles.toolbarButton))
             tab = ArchitectTab.BattleGoodEvil;
         GUILayout.FlexibleSpace();
+        // tip: tab6-battle-combat-legend — SoftPromote Persist lands typed Resources for Play.
+        if (GUILayout.Button("SoftPromote Persist → Play", EditorStyles.toolbarButton, GUILayout.Width(180)))
+        {
+            PersistAllProfiles("ToolbarSoftPromotePlay");
+            EditorUtility.DisplayDialog(
+                "SoftPromote Persist → Play",
+                "Remapped + SoftPromoted Stage / SceneBg / Body / Face / Battle into Resources.\n"
+                + "Path backups written under ArchitectArt. Play Mode + player builds rematerialize from these.\n"
+                + "tip: " + UiBuildId,
+                "OK");
+        }
         GUILayout.Label(UiBuildId, EditorStyles.miniLabel);
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.LabelField(
@@ -365,15 +422,22 @@ public class ArthurianArtArchitectWindow : EditorWindow
         string path = AssetDatabase.GetAssetPath(sceneBgProfile);
         if (string.IsNullOrEmpty(path))
         {
-            // Non-asset CreateInstance stand-in — copy entries into disk asset (Stage Persist lesson).
+            // tip: tab6-battle-combat-legend — refuse empty stand-in overwrite of assigned scene BGs.
             var disk = ArthurianStageLayoutProfileEnsure.EnsureSceneBackgroundAsset();
             if (disk != null && !ReferenceEquals(disk, sceneBgProfile))
             {
-                CopySceneBgEntries(sceneBgProfile, disk);
+                int standInN = CountSceneBgAssigned(sceneBgProfile);
+                int diskN = CountSceneBgAssigned(disk);
+                if (standInN > 0 || diskN == 0)
+                    CopySceneBgEntries(sceneBgProfile, disk);
+                else
+                    Debug.LogWarning(
+                        "[DemonKnight] Persist refused empty stand-in overwrite of SceneBackgroundProfile "
+                        + "(disk assigned=" + diskN + ") — tip tab6-battle-combat-legend (" + reason + ").");
                 sceneBgProfile = disk;
                 path = AssetDatabase.GetAssetPath(sceneBgProfile);
                 Debug.LogWarning(
-                    "[DemonKnight] Architect was editing a non-asset SceneBackgroundProfile — copied into "
+                    "[DemonKnight] Architect was editing a non-asset SceneBackgroundProfile — adopted "
                     + path + " (" + reason + ").");
             }
         }
@@ -482,14 +546,22 @@ public class ArthurianArtArchitectWindow : EditorWindow
         string path = AssetDatabase.GetAssetPath(legendPewProfile);
         if (string.IsNullOrEmpty(path))
         {
+            // tip: tab6-battle-combat-legend — refuse empty stand-in overwrite of FACE pools.
             var disk = ArthurianStageLayoutProfileEnsure.EnsureLegendPewPortraitAsset();
             if (disk != null && !ReferenceEquals(disk, legendPewProfile))
             {
-                CopyLegendPewLists(legendPewProfile, disk);
+                int standInN = CountLegendPewUsable(legendPewProfile);
+                int diskN = CountLegendPewUsable(disk);
+                if (standInN > 0 || diskN == 0)
+                    CopyLegendPewLists(legendPewProfile, disk);
+                else
+                    Debug.LogWarning(
+                        "[DemonKnight] Persist refused empty stand-in overwrite of LegendPewPortraitProfile "
+                        + "(disk usable=" + diskN + ") — tip tab6-battle-combat-legend (" + reason + ").");
                 legendPewProfile = disk;
                 path = AssetDatabase.GetAssetPath(legendPewProfile);
                 Debug.LogWarning(
-                    "[DemonKnight] Architect was editing a non-asset LegendPewPortraitProfile — copied into "
+                    "[DemonKnight] Architect was editing a non-asset LegendPewPortraitProfile — adopted "
                     + path + " (" + reason + ").");
             }
         }
@@ -512,20 +584,35 @@ public class ArthurianArtArchitectWindow : EditorWindow
         string path = AssetDatabase.GetAssetPath(battleGoodEvilProfile);
         if (string.IsNullOrEmpty(path))
         {
+            // tip: tab6-battle-combat-legend — NEVER copy an empty stand-in over a populated disk Tab 6 pool.
             var disk = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
             if (disk != null && !ReferenceEquals(disk, battleGoodEvilProfile))
             {
-                CopyBattleGoodEvilLists(battleGoodEvilProfile, disk);
+                int standInUsable = CountBattleProfileUsable(battleGoodEvilProfile);
+                int diskUsable = 0;
+                try
+                {
+                    disk.RematerializeSpritesFromPaths();
+                    diskUsable = CountBattleProfileUsable(disk);
+                }
+                catch { diskUsable = 0; }
+                if (standInUsable > 0 || diskUsable == 0)
+                    CopyBattleGoodEvilLists(battleGoodEvilProfile, disk);
+                else
+                    Debug.LogWarning(
+                        "[DemonKnight] Persist refused empty stand-in overwrite of BattleGoodEvilSpritePoolProfile "
+                        + "(disk usable=" + diskUsable + ") — tip tab6-battle-combat-legend (" + reason + ").");
                 battleGoodEvilProfile = disk;
                 path = AssetDatabase.GetAssetPath(battleGoodEvilProfile);
                 Debug.LogWarning(
-                    "[DemonKnight] Architect was editing a non-asset BattleGoodEvilSpritePoolProfile — copied into "
+                    "[DemonKnight] Architect was editing a non-asset BattleGoodEvilSpritePoolProfile — adopted "
                     + path + " (" + reason + ").");
             }
         }
         if (battleGoodEvilProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(battleGoodEvilProfile)))
             return;
         // tip: fix-architect-pool-load-list — Sync → SoftPromote → Rematerialize (no clear).
+        // tip: tab6-battle-combat-legend — SoftPromote Persist PromoteBattle*(profile,bool); combat anims included.
         SyncBattleGoodEvilAssetPaths(battleGoodEvilProfile);
         SoftPromoteBattleGoodEvilIntoResources(battleGoodEvilProfile);
         SyncBattleGoodEvilAssetPaths(battleGoodEvilProfile);
@@ -533,6 +620,63 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorUtility.SetDirty(battleGoodEvilProfile);
         AssetDatabase.SaveAssets();
         try { BattleGoodEvilSpritePoolApplier.InvalidateCache(); } catch { /* ignore */ }
+    }
+
+    /// <summary>tip: tab6-battle-combat-legend — troop/legend/boss/anim assigns that block empty Persist wipe.</summary>
+    static int CountBattleProfileUsable(BattleGoodEvilSpritePoolProfile p)
+    {
+        if (p == null) return 0;
+        try
+        {
+            p.EnsureSlotsAndLists();
+            return p.CountUsablePool(UnitType.Peasant)
+                   + p.CountUsablePool(UnitType.Warrior)
+                   + p.CountUsablePool(UnitType.Knight)
+                   + p.CountUsablePool(UnitType.Priest)
+                   + p.CountUsablePool(UnitType.DemonImp)
+                   + p.CountUsablePool(UnitType.DemonHellhound)
+                   + p.CountUsablePool(UnitType.DemonDreadLord)
+                   + p.CountAssignedLegendBattles()
+                   + p.CountAssignedBossBattles()
+                   + p.CountCombatAnimBindings();
+        }
+        catch { return 0; }
+    }
+
+    static int CountSceneBgAssigned(SceneBackgroundProfile p)
+    {
+        if (p == null) return 0;
+        try
+        {
+            p.EnsureDefaultEntries();
+            int n = 0;
+            if (p.entries == null) return 0;
+            for (int i = 0; i < p.entries.Count; i++)
+            {
+                var e = p.entries[i];
+                if (e == null) continue;
+                if (e.imageSprite != null || e.videoClip != null
+                    || !string.IsNullOrEmpty(e.imageAssetPath)
+                    || !string.IsNullOrEmpty(e.videoAssetPath))
+                    n++;
+            }
+            return n;
+        }
+        catch { return 0; }
+    }
+
+    static int CountLegendPewUsable(LegendPewPortraitProfile p)
+    {
+        if (p == null) return 0;
+        try
+        {
+            p.EnsureSlotsAndLists();
+            return p.CountUsablePewFaces(UnitType.Peasant)
+                   + p.CountUsablePewFaces(UnitType.Warrior)
+                   + p.CountUsablePewFaces(UnitType.Knight)
+                   + p.CountAssignedLegendFaces();
+        }
+        catch { return 0; }
     }
 
     static void CopyBattleGoodEvilLists(BattleGoodEvilSpritePoolProfile from, BattleGoodEvilSpritePoolProfile to)
@@ -3926,16 +4070,46 @@ public class ArthurianArtArchitectWindow : EditorWindow
             + "Distinct from Tab 4 BODY (pew) and Tab 5 FACE — cross-assign soft-fails. "
             + "Persists on " + BattleGoodEvilProfilePath + " (must ship in player builds under Resources). "
             + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ". "
-            + "tip: horde-timer-5min",
+            + "tip: tab6-battle-combat-legend",
             MessageType.Info);
 
+        EditorGUILayout.BeginHorizontal();
         battleGoodEvilProfile = (BattleGoodEvilSpritePoolProfile)EditorGUILayout.ObjectField(
             "BattleGoodEvilSpritePoolProfile", battleGoodEvilProfile, typeof(BattleGoodEvilSpritePoolProfile), false);
+        if (GUILayout.Button("Reload from disk", GUILayout.Width(120)))
+            ReloadProfilesFromDisk("Tab6Reload");
+        EditorGUILayout.EndHorizontal();
+
+        // tip: tab6-battle-combat-legend — recover null / Missing Script ObjectField without wipe.
         if (battleGoodEvilProfile == null
             || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(battleGoodEvilProfile)))
         {
-            if (GUILayout.Button("Ensure Battle Good/Evil Pool Profile Asset"))
+            EditorGUILayout.HelpBox(
+                "Tab 6 profile is null or Missing Script (empty ObjectField). "
+                + "Remap Broken Profile Scripts + Ensure recovers YAML without DeleteAsset wipe. "
+                + "SoftPromote Persist then keeps SoftInvoke PromoteBattleGoodEvilIntoResources(profile, bool).",
+                MessageType.Warning);
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Remap Broken Profile Scripts", GUILayout.Height(26)))
+            {
+                try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: true); }
+                catch (Exception ex) { Debug.LogWarning("[DemonKnight] Tab 6 RemapAll: " + ex.Message); }
                 battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
+            }
+            if (GUILayout.Button("Ensure Battle Good/Evil Pool Profile Asset", GUILayout.Height(26)))
+            {
+                try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: true); }
+                catch { /* soft */ }
+                battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
+            }
+            EditorGUILayout.EndHorizontal();
+            if (battleGoodEvilProfile == null)
+            {
+                // One soft auto-retry so Tab 6 loads after Force Sync without a second click.
+                try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: false); }
+                catch { /* soft */ }
+                battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
+            }
             if (battleGoodEvilProfile == null) return;
         }
         battleGoodEvilProfile.EnsureSlotsAndLists();
@@ -4228,16 +4402,24 @@ public class ArthurianArtArchitectWindow : EditorWindow
     }
 
     /// <summary>
-    /// tip: horde-timer-5min — attach Attack / Defend flipbooks to an exact battle sprite.
+    /// tip: tab6-battle-combat-legend — attach Attack / Defend flipbooks to an exact battle sprite.
     /// </summary>
     void DrawBattleSpriteCombatAnims()
     {
+        if (battleGoodEvilProfile == null)
+        {
+            EditorGUILayout.HelpBox(
+                "BattleGoodEvilSpritePoolProfile missing — use Remap/Ensure on Tab 6 root first.",
+                MessageType.Warning);
+            return;
+        }
         EditorGUILayout.HelpBox(
             "Attach Attack and/or Defend animations to one exact battle sprite (not a whole class).\n"
             + "1) Pick the idle/body sprite used in a troop pool or Legend/Boss slot.\n"
             + "2) Add Attack frames and/or Defend frames (from Object fields or Tab 1 selected splices).\n"
             + "3) SoftPromote Persist saves into BattleGoodEvilSpritePoolProfile — Force Sync keeps path backups.\n"
-            + "Play: UnitVisualActor → ModularSpriteAnimator plays these on Attack lunge / Hit flash.",
+            + "Play: UnitVisualActor → ModularSpriteAnimator plays these on Attack lunge / Hit flash.\n"
+            + "tip: tab6-battle-combat-legend",
             MessageType.Info);
 
         battleGoodEvilProfile.EnsureSlotsAndLists();
@@ -5544,7 +5726,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "horde-timer-5min";
+    public const string TipId = "tab6-battle-combat-legend";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";
@@ -5676,7 +5858,14 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             {
                 var e = p.legendPortraits[i];
                 if (e == null || e.facePortrait == null) continue;
-                Sprite promoted = PromoteSprite(e.facePortrait, "Face/Legend/" + e.unitType);
+                Sprite original = e.facePortrait;
+                Sprite promoted = PromoteSprite(original, "Face/Legend/" + e.unitType);
+                if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                    && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    e.assetPath = deferred;
+                    n++;
+                }
                 if (promoted != null)
                 {
                     string ap = AssetDatabase.GetAssetPath(promoted);
@@ -5719,7 +5908,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         return n;
     }
 
-    /// <summary>tip: horde-timer-5min — SoftPromote Attack/Defend frames into ArchitectArt/Battle.</summary>
+    /// <summary>tip: tab6-battle-combat-legend — SoftPromote Attack/Defend frames into ArchitectArt/Battle.</summary>
     static int PromoteSpriteCombatAnims(List<SpriteCombatAnimBinding> bindings, bool swapLiveRefs)
     {
         if (bindings == null) return 0;
@@ -5728,11 +5917,24 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         {
             var b = bindings[i];
             if (b == null) continue;
+            // SoftPromote belt: null clips after Force Sync rematerialize must not NRE SoftInvoke.
             b.EnsureLists();
+            if (b.attackClip == null || b.defendClip == null) continue;
+            b.attackClip.frames ??= new List<Sprite>();
+            b.defendClip.frames ??= new List<Sprite>();
+            b.attackFramePaths ??= new List<string>();
+            b.defendFramePaths ??= new List<string>();
             string sub = "Battle/CombatAnim/" + i;
             if (b.anchorSprite != null)
             {
-                Sprite promoted = PromoteSprite(b.anchorSprite, sub + "/Anchor");
+                Sprite original = b.anchorSprite;
+                Sprite promoted = PromoteSprite(original, sub + "/Anchor");
+                if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                    && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    b.anchorAssetPath = deferred;
+                    n++;
+                }
                 if (promoted != null)
                 {
                     string ap = AssetDatabase.GetAssetPath(promoted);
@@ -5765,7 +5967,14 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         {
             var e = slots[i];
             if (e == null || e.battleSprite == null) continue;
-            Sprite promoted = PromoteSprite(e.battleSprite, sub + "/" + e.unitType);
+            Sprite original = e.battleSprite;
+            Sprite promoted = PromoteSprite(original, sub + "/" + e.unitType);
+            if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                e.assetPath = deferred;
+                n++;
+            }
             if (promoted != null)
             {
                 string ap = AssetDatabase.GetAssetPath(promoted);
@@ -5811,7 +6020,14 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             if (e == null) continue;
             if (e.imageSprite != null)
             {
-                Sprite promoted = PromoteSprite(e.imageSprite, "SceneBg/" + e.slot);
+                Sprite original = e.imageSprite;
+                Sprite promoted = PromoteSprite(original, "SceneBg/" + e.slot);
+                if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                    && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    e.imageAssetPath = deferred;
+                    n++;
+                }
                 if (promoted != null)
                 {
                     string ap = AssetDatabase.GetAssetPath(promoted);
@@ -5834,7 +6050,14 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             // (layouts/videos were not reaching scene slots after exit / player build).
             if (e.videoClip != null)
             {
-                VideoClip promotedVid = PromoteVideoClip(e.videoClip, "SceneBg/" + e.slot);
+                VideoClip originalVid = e.videoClip;
+                VideoClip promotedVid = PromoteVideoClip(originalVid, "SceneBg/" + e.slot);
+                if (TryTakeDeferredPromotePath(originalVid.GetInstanceID(), out string deferredVid)
+                    && deferredVid.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    e.videoAssetPath = deferredVid;
+                    n++;
+                }
                 if (promotedVid != null)
                 {
                     string vp = AssetDatabase.GetAssetPath(promotedVid);
@@ -5870,23 +6093,22 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         string norm = src.Replace('\\', '/');
         if (norm.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
             return clip;
-        // tip: fix-architect-layout-editor-gone — ImportAsset / CopyAsset during Play exits Play Mode.
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        // tip: tab6-battle-combat-legend — mid-Play: never Import. ExitingEditMode: filesystem SoftPromote.
+        if (EditorApplication.isPlaying)
             return clip;
 
         try
         {
-            string ext = Path.GetExtension(norm);
-            if (string.IsNullOrEmpty(ext)) ext = ".mp4";
-            string safe = Sanitize(logicalSubPath) + "_video" + ext;
-            string destFolder = ArchitectArtRoot + "/" + Path.GetDirectoryName(logicalSubPath)!.Replace('\\', '/');
-            EnsureFolder(destFolder);
-            string dest = destFolder + "/" + Path.GetFileName(safe);
-            string guid = AssetDatabase.AssetPathToGUID(norm);
-            if (!string.IsNullOrEmpty(guid) && guid.Length >= 8)
+            string dest = ComputePromoteDestPath(norm, logicalSubPath, "_video", ".mp4");
+            if (string.IsNullOrEmpty(dest)) return clip;
+
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                string baseName = Path.GetFileNameWithoutExtension(safe);
-                dest = destFolder + "/" + baseName + "_" + guid.Substring(0, 8) + ext;
+                // ExitingEditMode SoftPromote: File.Copy without ImportAsset (keeps Play Mode).
+                if (!FilesystemCopyIfMissing(norm, dest)) return clip;
+                RememberDeferredPromotePath(clip.GetInstanceID(), dest);
+                EnqueueDeferredImport(dest);
+                return clip;
             }
 
             if (!File.Exists(DestFull(dest)))
@@ -5917,7 +6139,14 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         {
             var s = slots[i];
             if (s == null || s.previewOrOverrideSprite == null) continue;
-            Sprite promoted = PromoteSprite(s.previewOrOverrideSprite, sub + "/Seat" + i);
+            Sprite original = s.previewOrOverrideSprite;
+            Sprite promoted = PromoteSprite(original, sub + "/Seat" + i);
+            if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                s.previewAssetPath = deferred;
+                n++;
+            }
             if (promoted != null)
             {
                 string ap = AssetDatabase.GetAssetPath(promoted);
@@ -5954,6 +6183,14 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             // keep the live ObjectField sprite when it is still valid (SoftPromote used to swap
             // to a mid-import Missing Sprite → picks stuck briefly then vanished).
             // Build prepare passes swapLiveRefs:true so player builds bind Resources copies.
+            // tip: tab6-battle-combat-legend — ExitingEditMode deferred SoftPromote still writes Resources path.
+            if (TryTakeDeferredPromotePath(original != null ? original.GetInstanceID() : 0, out string deferredPath)
+                && !string.IsNullOrEmpty(deferredPath)
+                && deferredPath.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                paths[i] = deferredPath;
+                n++;
+            }
             if (promoted != null)
             {
                 string promotedPath = AssetDatabase.GetAssetPath(promoted);
@@ -5975,10 +6212,109 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         return n;
     }
 
+    // ===== tip: tab6-battle-combat-legend — SoftPromote Persist lands into Play =====
+    // ExitingEditMode sets isPlayingOrWillChangePlaymode=true; ImportAsset/CopyAsset there exits Play.
+    // Filesystem SoftPromote still copies into Resources/ArchitectArt + writes path backups so Play
+    // rematerialize / player builds see Architect edits. ImportAsset flushes on EnteredEditMode.
+    static readonly List<string> DeferredSoftPromoteImports = new List<string>();
+    static readonly Dictionary<int, string> DeferredPromotePathByInstance = new Dictionary<int, string>();
+
+    static void EnqueueDeferredImport(string dest)
+    {
+        if (string.IsNullOrEmpty(dest)) return;
+        if (!DeferredSoftPromoteImports.Contains(dest))
+            DeferredSoftPromoteImports.Add(dest);
+    }
+
+    static void RememberDeferredPromotePath(int instanceId, string dest)
+    {
+        if (instanceId == 0 || string.IsNullOrEmpty(dest)) return;
+        DeferredPromotePathByInstance[instanceId] = dest;
+    }
+
+    static bool TryTakeDeferredPromotePath(int instanceId, out string dest)
+    {
+        dest = null;
+        if (instanceId == 0) return false;
+        if (!DeferredPromotePathByInstance.TryGetValue(instanceId, out dest)) return false;
+        DeferredPromotePathByInstance.Remove(instanceId);
+        return !string.IsNullOrEmpty(dest);
+    }
+
+    /// <summary>Import SoftPromote copies deferred across Play Mode entry. tip: tab6-battle-combat-legend</summary>
+    public static int FlushDeferredSoftPromoteImports()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return 0;
+        int n = 0;
+        for (int i = 0; i < DeferredSoftPromoteImports.Count; i++)
+        {
+            string dest = DeferredSoftPromoteImports[i];
+            if (string.IsNullOrEmpty(dest) || !File.Exists(DestFull(dest))) continue;
+            try
+            {
+                EnsureSpriteImporter(dest, null);
+                AssetDatabase.ImportAsset(dest, ImportAssetOptions.ForceUpdate);
+                n++;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Deferred SoftPromote Import soft-fail: " + dest + " — " + ex.Message);
+            }
+        }
+        DeferredSoftPromoteImports.Clear();
+        DeferredPromotePathByInstance.Clear();
+        if (n > 0)
+        {
+            AssetDatabase.SaveAssets();
+            Debug.Log("[DemonKnight] SoftPromote Persist flushed " + n + " deferred Resources import(s) (" + TipId + ").");
+        }
+        return n;
+    }
+
+    static string ComputePromoteDestPath(string srcNorm, string logicalSubPath, string nameSuffix, string defaultExt)
+    {
+        if (string.IsNullOrEmpty(srcNorm) || string.IsNullOrEmpty(logicalSubPath)) return null;
+        string ext = Path.GetExtension(srcNorm);
+        if (string.IsNullOrEmpty(ext)) ext = defaultExt;
+        string safe = Sanitize(logicalSubPath) + (nameSuffix ?? "") + ext;
+        string destFolder = ArchitectArtRoot + "/" + Path.GetDirectoryName(logicalSubPath)!.Replace('\\', '/');
+        EnsureFolder(destFolder);
+        string dest = destFolder + "/" + Path.GetFileName(safe);
+        string guid = AssetDatabase.AssetPathToGUID(srcNorm);
+        if (!string.IsNullOrEmpty(guid) && guid.Length >= 8)
+        {
+            string baseName = Path.GetFileNameWithoutExtension(safe);
+            dest = destFolder + "/" + baseName + "_" + guid.Substring(0, 8) + ext;
+        }
+        return dest;
+    }
+
+    static bool FilesystemCopyIfMissing(string srcNorm, string dest)
+    {
+        try
+        {
+            string fullDest = DestFull(dest);
+            if (File.Exists(fullDest)) return true;
+            string fullSrc = DestFull(srcNorm);
+            if (!File.Exists(fullSrc)) return false;
+            string parent = Path.GetDirectoryName(fullDest);
+            if (!string.IsNullOrEmpty(parent) && !Directory.Exists(parent))
+                Directory.CreateDirectory(parent);
+            File.Copy(fullSrc, fullDest, overwrite: false);
+            return File.Exists(fullDest);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] SoftPromote filesystem copy soft-fail: " + ex.Message);
+            return false;
+        }
+    }
+
     /// <summary>
     /// Copy sprite texture into Resources/ArchitectArt if it is not already under Resources.
     /// Returns the Resources sprite (or original when already in Resources / copy fails).
     /// Soft-fail — never clears the source assignment.
+    /// tip: tab6-battle-combat-legend — ExitingEditMode still SoftPromotes via filesystem + path backups.
     /// </summary>
     public static Sprite PromoteSprite(Sprite sp, string logicalSubPath)
     {
@@ -5988,24 +6324,21 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         string norm = src.Replace('\\', '/');
         if (norm.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
             return sp; // already build-safe
-        // tip: fix-architect-layout-editor-gone — ImportAsset / CopyAsset during Play exits Play Mode.
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        // tip: tab6-battle-combat-legend — mid-Play never Import; ExitingEditMode filesystem SoftPromote.
+        if (EditorApplication.isPlaying)
             return sp;
 
         try
         {
-            string ext = Path.GetExtension(norm);
-            if (string.IsNullOrEmpty(ext)) ext = ".png";
-            string safe = Sanitize(logicalSubPath) + ext;
-            string destFolder = ArchitectArtRoot + "/" + Path.GetDirectoryName(logicalSubPath)!.Replace('\\', '/');
-            EnsureFolder(destFolder);
-            string dest = destFolder + "/" + Path.GetFileName(safe);
-            // Avoid clobbering distinct sprites that share a name — include guid suffix.
-            string guid = AssetDatabase.AssetPathToGUID(norm);
-            if (!string.IsNullOrEmpty(guid) && guid.Length >= 8)
+            string dest = ComputePromoteDestPath(norm, logicalSubPath, "", ".png");
+            if (string.IsNullOrEmpty(dest)) return sp;
+
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                string baseName = Path.GetFileNameWithoutExtension(safe);
-                dest = destFolder + "/" + baseName + "_" + guid.Substring(0, 8) + ext;
+                if (!FilesystemCopyIfMissing(norm, dest)) return sp;
+                RememberDeferredPromotePath(sp.GetInstanceID(), dest);
+                EnqueueDeferredImport(dest);
+                return sp; // keep live ObjectField; path backup written by PromoteList
             }
 
             if (!File.Exists(DestFull(dest)))

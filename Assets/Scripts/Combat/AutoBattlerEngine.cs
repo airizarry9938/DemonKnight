@@ -1089,6 +1089,8 @@ namespace ArthurianAutobattler
         private void EndBattleBody(bool playerWon)
         {
             BattleBossDialogUI.Hide();
+            try { BattleCombatLegendHUD.Ensure()?.HideAfterBattle(); }
+            catch { /* soft */ }
             BattlefieldVisualizer.Instance?.ClearAllActors();
             BattlefieldVisualizer.Instance?.StopBattleVideo();
 

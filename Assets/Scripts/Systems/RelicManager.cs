@@ -105,6 +105,9 @@ namespace ArthurianAutobattler
                 intelTierUnlocked = 3,
                 canAttackFromBack = best.canAttackFromBack
             });
+            // tip: tab6-battle-combat-legend — relic indicator when Mirror fires at battle start.
+            try { BattleCombatLegendHUD.Ensure()?.NotifyMirrorClone(best.characterName); }
+            catch { /* soft */ }
         }
     }
 }
