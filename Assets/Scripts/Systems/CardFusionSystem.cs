@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ArthurianAutobattler
 {
     /// <summary>
-    /// tip: warband-hero-unlocks — Heroes unlock from warband requirements (no fuse/consume).
+    /// tip: fix-intel-selected-only — Heroes unlock from warband requirements (no fuse/consume).
     /// Unlocked for the current wave only; hero units never carry into the next night.
     /// Regular troops keep stars/XP and return to pews as usual.
     /// Class name kept for scene refs / Force Sync AtomicCritical path.
@@ -96,7 +96,7 @@ namespace ArthurianAutobattler
             type = NormalizeHeroType(type);
             if (type == UnitType.Merlin) return false;
             SanitizeBaseUnitFusionFlags(party);
-            // tip: warband-hero-unlocks — concrete designer table is authoritative for now
+            // tip: fix-intel-selected-only — concrete designer table is authoritative for now
             // (SO fusionRecipe kept for later Architect tuning; not required to unlock).
             return MeetsLegacyRequirements(type, party);
         }
@@ -183,7 +183,7 @@ namespace ArthurianAutobattler
             hero.pewSeatIndex = AllocateHeroSeat(party);
             hero.intelTierUnlocked = 3;
             hero.isScouted = true;
-            // tip: warband-hero-unlocks — warband composition is the cost; recruit is free this wave.
+            // tip: fix-intel-selected-only — warband composition is the cost; recruit is free this wave.
             hero.hireCostForcedZero = true;
             hero.baseHireCost = 0;
 
@@ -210,7 +210,7 @@ namespace ArthurianAutobattler
 
         public static bool IsFusionUnlocked(UnitType type)
         {
-            // tip: warband-hero-unlocks — meta gate removed; wave warband unlock is authoritative.
+            // tip: fix-intel-selected-only — meta gate removed; wave warband unlock is authoritative.
             var sys = Ensure();
             return sys != null && sys.IsUnlockedThisWave(type);
         }
@@ -274,7 +274,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Wave-end returnees: expand any legacy fused products to leaf troops,
         /// drop all heroes/legends (wave-only — they do not return to pews or next night).
-        /// tip: warband-hero-unlocks
+        /// tip: fix-intel-selected-only
         /// </summary>
         public static List<RecruitInstance> UnfusePartyToOriginals(List<RecruitInstance> party)
         {
@@ -310,7 +310,7 @@ namespace ArthurianAutobattler
                     ExpandForWaveReturn(ing, into);
                 return;
             }
-            // tip: warband-hero-unlocks — heroes never carry to next night.
+            // tip: fix-intel-selected-only — heroes never carry to next night.
             if (RecruitInstance.IsLegendUnit(r.unitType))
                 return;
             into.Add(r);
@@ -319,7 +319,7 @@ namespace ArthurianAutobattler
         /// <summary>No-op spark path kept for callers; fuse bonuses removed.</summary>
         public static void ApplyLegendSparkBonus(RecruitInstance product, List<RecruitInstance> ingredients)
         {
-            // tip: warband-hero-unlocks — fuse spark path retired (no ingredient consume).
+            // tip: fix-intel-selected-only — fuse spark path retired (no ingredient consume).
         }
 
         /// <summary>Deep clone for battle/autosave (sprites by reference). No fusion memory on new heroes.</summary>
@@ -414,7 +414,7 @@ namespace ArthurianAutobattler
         // —— Concrete warband requirements (designer-friendly; fine-tune later) ——
 
         /// <summary>
-        /// tip: warband-hero-unlocks — CountType(p, UnitType.Peasant) &gt;= 2 is the Arch-Priest / Priest default.
+        /// tip: fix-intel-selected-only — CountType(p, UnitType.Peasant) &gt;= 2 is the Arch-Priest / Priest default.
         /// Other heroes gate on trait / secret labels (Coward, Darkhorse, Noble, …).
         /// </summary>
         bool MeetsLegacyRequirements(UnitType type, List<RecruitInstance> p) => NormalizeHeroType(type) switch
@@ -449,7 +449,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Player-facing requirement copy (always shown as "Need: …" in Legends UI).
-        /// tip: warband-hero-unlocks
+        /// tip: fix-intel-selected-only
         /// </summary>
         public static string FormatLegacyRequirementLine(UnitType type) => NormalizeHeroType(type) switch
         {

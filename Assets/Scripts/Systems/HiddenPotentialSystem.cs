@@ -113,6 +113,76 @@ namespace ArthurianAutobattler
             return Mathf.RoundToInt((trainedStat + Mathf.Max(0, veteranStarBonus)) * mult);
         }
 
+        /// <summary>
+        /// Investigate-tier Potential: archetype class ceiling as a growth band (not the exact roll).
+        /// Matches <see cref="RollOnto"/> ranges so players see the bucket without the precise ×mult.
+        /// </summary>
+        public static void GetArchetypeBand(SecretArchetype arch, out float minMult, out float maxMult)
+        {
+            switch (arch)
+            {
+                case SecretArchetype.Liability:
+                    minMult = 0.80f;
+                    maxMult = 0.95f;
+                    break;
+                case SecretArchetype.Darkhorse:
+                    minMult = 1.35f;
+                    maxMult = 1.60f;
+                    break;
+                case SecretArchetype.GoldenEgg:
+                    minMult = 1.80f;
+                    maxMult = 2.00f;
+                    break;
+                case SecretArchetype.MythicVessel:
+                    minMult = 2.15f;
+                    maxMult = 2.50f;
+                    break;
+                default:
+                    minMult = 0.95f;
+                    maxMult = 1.10f;
+                    break;
+            }
+        }
+
+        /// <summary>Player-facing Potential line (Investigate): band / class ceiling only.</summary>
+        public static string FormatPotentialBand(SecretArchetype arch)
+        {
+            GetArchetypeBand(arch, out float min, out float max);
+            return $"{arch} · band ×{min:F2}–{max:F2}";
+        }
+
+        /// <summary>
+        /// Player-facing Full Potential line (Full Report): exact rolled ×mult + projected combat sheet.
+        /// </summary>
+        public static string FormatFullPotentialLine(RecruitInstance r)
+        {
+            if (r == null) return "Full Potential: —";
+            float mult = r.potentialMultiplier > 0.01f ? r.potentialMultiplier : 1f;
+            string line =
+                $"<color=#55FF55>Full Potential: ×{mult:F2} exact → "
+                + $"HP {r.GetEffectiveMaxHealth()} · ATK {r.GetEffectiveAttackDamage()} · "
+                + $"SPD {r.GetEffectiveAttackSpeed():F1}/s</color>";
+            if (r.trainedHP + r.trainedATK + r.trainedSPD > 0 || r.EffectiveVeteranRank > 0)
+            {
+                line += $"\n<color=#B8E986>(base {r.maxHealth}/{r.attackDamage}/{r.attackSpeed:F1}"
+                        + $" + growth×{mult:F2}"
+                        + (r.EffectiveVeteranRank > 0 ? $" +{r.EffectiveVeteranRank}★" : "")
+                        + ")</color>";
+            }
+
+            if (r.trainedHP + r.trainedATK + r.trainedSPD > 0)
+                line += $"\nTrained: HP+{r.trainedHP} ATK+{r.trainedATK} SPD+{r.trainedSPD}";
+
+            if (IsAscensionEligible(r.secretArchetype))
+            {
+                line += r.hasAscended
+                    ? "\n<color=#FFAA66>Ascended (+25% sheet)</color>"
+                    : $"\nAscends after 3 waves (+25% sheet) — survived {Mathf.Max(0, r.wavesSurvived)}/3";
+            }
+
+            return line;
+        }
+
         /// <summary>Apply trained + star growth onto a battle clone (base stats already copied).</summary>
         public static void ApplyGrowthToClone(RecruitInstance clone, RecruitInstance canonical)
         {

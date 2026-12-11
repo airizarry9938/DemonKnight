@@ -199,7 +199,7 @@ namespace ArthurianAutobattler
             float hpMult = MerlinResurrectionManager.Instance != null
                 ? MerlinResurrectionManager.Instance.GetBonusHealthMultiplier()
                 : 1f;
-            // Tier 1 Scout is free (0g) but NOT auto-unlocked — HP/ATK stay ??? until purchased.
+            // Tier 1 Scout costs 10g and is NOT auto-unlocked — HP/ATK stay ??? until purchased.
             // Royal Scouting Decree still unlocks Tier 1 on current + future townsfolk.
             bool unlockTier1 = PerkDraftManager.Instance != null
                 && PerkDraftManager.Instance.unlockedPerks.Contains(RunPerkID.RoyalScoutingDecree);

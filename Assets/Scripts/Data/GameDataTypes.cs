@@ -163,7 +163,7 @@ namespace ArthurianAutobattler
         /// <summary>When false, unit stays in pew reserve and does not march.</summary>
         public bool isDeployed = true;
 
-        /// <summary>Intel / gossip scouted — reveals Potential, archetype, trait + hire discount.</summary>
+        /// <summary>Intel / gossip scouted — hire −30% (min 5g). Dossier Potential/traits gate on intelTierUnlocked.</summary>
         public bool isScouted;
 
         /// <summary>Combat trait id (MartyrsWard, SleeperSpike, PendragonBlood, …).</summary>
@@ -301,7 +301,10 @@ namespace ArthurianAutobattler
         public const int KnightHireFloor = 110;
         public const int KnightHireCeil = 160;
 
-        /// <summary>Intel costs: Scout 10g, Investigate 20g, Full Report 30g.</summary>
+        /// <summary>
+        /// Intel costs (tip: fix-intel-selected-only):
+        /// Scout 10g → HP/ATK; Investigate 20g → traits + Potential band; Full Report 30g → exact Full Potential.
+        /// </summary>
         public const int IntelTier1Cost = 10;
         public const int IntelTier2Cost = 20;
         public const int IntelTier3Cost = 30;
@@ -700,30 +703,33 @@ namespace ArthurianAutobattler
                 info += "\n";
             }
 
+            // tip: fix-intel-selected-only — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
             if (intelTierUnlocked >= 1 || isScouted)
             {
-                info += $"HP: {GetEffectiveMaxHealth()} | ATK: {GetEffectiveAttackDamage()} | SPD: {GetEffectiveAttackSpeed():F1}/s\n";
-                if (trainedHP + trainedATK + trainedSPD > 0 || EffectiveVeteranRank > 0)
-                    info += $"<color=#B8E986>(base {maxHealth}/{attackDamage}/{attackSpeed:F1} + growth)</color>\n";
+                // Base sheet only — growth×potential stays behind Full Report so Scout cannot leak the roll.
+                info += $"HP: {maxHealth} | ATK: {attackDamage}\n";
             }
             else
                 info += $"HP: ??? | ATK: ??? (Scout {IntelTier1Cost}g)\n";
 
-            if (isScouted)
+            if (intelTierUnlocked >= 2)
             {
-                info += $"<color=#FFD700>Potential: ×{potentialMultiplier:F2} ({secretArchetype})</color>\n";
+                info += $"<color=#FFD700>Potential: {HiddenPotentialSystem.FormatPotentialBand(secretArchetype)}</color>\n";
+                info += $"Trait: {primaryTrait} | Loves: {lovedTrait} | Hates: {hatedTrait}\n";
                 if (!string.IsNullOrEmpty(hiddenTraitId))
-                    info += $"<color=#FFD700>Trait: {hiddenTraitId}</color>"
+                {
+                    info += $"<color=#FFD700>Spark: {hiddenTraitId}</color>"
                             + (traitAwakened ? " <color=#FFE066>[AWAKENED]</color>" : "")
                             + (hasAscended ? " <color=#FFAA66>[ASCENDED]</color>" : "")
                             + "\n";
-                if (trainedHP + trainedATK + trainedSPD > 0)
-                    info += $"Trained: HP+{trainedHP} ATK+{trainedATK} SPD+{trainedSPD}\n";
+                }
+                else
+                    info += "Spark: —\n";
             }
             else
             {
-                info += "Potential: ??? (Scout to reveal)\n";
-                info += "Trait: ???\n";
+                info += $"Potential: ??? (Investigate {IntelTier2Cost}g)\n";
+                info += $"Traits: ??? (Investigate {IntelTier2Cost}g)\n";
             }
 
             // Hire add-ons / subtractions — same math as Recruit (Ng).
@@ -733,13 +739,8 @@ namespace ArthurianAutobattler
             if (intelTierUnlocked >= 1 || isScouted)
                 info += FormatBattleBonusLines();
 
-            if (intelTierUnlocked >= 2)
-                info += $"<color=#FF5555>Rival: Hates {hatedTrait}</color>\n";
-            else
-                info += $"Disadvantages: ??? (Investigate {IntelTier2Cost}g)\n";
-
             if (intelTierUnlocked >= 3)
-                info += $"<color=#55FF55>Trait: {primaryTrait} | Loves: {lovedTrait}</color>";
+                info += HiddenPotentialSystem.FormatFullPotentialLine(this);
             else
                 info += $"Full Potential: ??? (Full Report {IntelTier3Cost}g)";
 
@@ -1017,22 +1018,28 @@ namespace ArthurianAutobattler
         }
     }
 
-    /// <summary>Phase 5 — Intel purchase marks scouted + gossip-adjacent pew neighbors.</summary>
+    /// <summary>
+    /// Intel purchase / scout markers.
+    /// tip: fix-intel-selected-only — purchase applies ONLY to the selected unit (no adjacent leak).
+    /// </summary>
     public static class IntelGossip
     {
         /// <summary>
-        /// Same as StageLayoutProfile.PewRowSize (4 seats/pew). Local const (kept for call sites).
-        /// tip: fix-townrng-name-pools — Gossip adjacency groups by pew (pewSeatIndex / 4).
+        /// Same as StageLayoutProfile.PewRowSize (4 seats/pew). Kept for pew-row math call sites.
         /// </summary>
         public const int PewRowSize = 4;
 
+        /// <summary>
+        /// Unlock intel tier on <paramref name="target"/> only.
+        /// <paramref name="townPool"/> is ignored (API kept for call sites) — never iterates neighbors.
+        /// </summary>
         public static void ApplyIntelPurchase(RecruitInstance target, int tier, List<RecruitInstance> townPool)
         {
             if (target == null) return;
+            _ = townPool; // tip: fix-intel-selected-only — do not gossip / fan-out to other seats.
             target.intelTierUnlocked = Mathf.Max(target.intelTierUnlocked, tier);
             MarkScouted(target);
             GrudgeSaveManager.Instance?.RememberIntel(target.unitID, target.intelTierUnlocked);
-            GossipAdjacentSameRow(target, townPool);
         }
 
         public static void MarkScouted(RecruitInstance r)
@@ -1051,25 +1058,6 @@ namespace ArthurianAutobattler
                     && HiddenPotentialSystem.IsPositiveCombatTrait(r.hiddenTraitId))
                     r.traitAwakened = true;
                 LegendUnlockManager.Ensure()?.NotifyHiddenPotentialAwakened(r);
-            }
-        }
-
-        /// <summary>
-        /// Auto-scout pewSeatIndex ±1 within the same pew (pewSeatIndex / 4).
-        /// </summary>
-        public static void GossipAdjacentSameRow(RecruitInstance center, List<RecruitInstance> townPool)
-        {
-            if (center == null || townPool == null) return;
-            int row = center.pewSeatIndex / PewRowSize;
-            foreach (var other in townPool)
-            {
-                if (other == null || other == center) continue;
-                if (other.pewSeatIndex / PewRowSize != row) continue;
-                int delta = Mathf.Abs(other.pewSeatIndex - center.pewSeatIndex);
-                if (delta != 1) continue;
-                MarkScouted(other);
-                GrudgeSaveManager.Instance?.RememberIntel(
-                    other.unitID, Mathf.Max(other.intelTierUnlocked, 1));
             }
         }
     }
@@ -1174,7 +1162,7 @@ namespace ArthurianAutobattler
 
     /// <summary>
     /// Architect Tab 6 — Attack / Defend flipbook bound to one exact battle sprite
-    /// (not a whole class). tip: warband-hero-unlocks
+    /// (not a whole class). tip: fix-intel-selected-only
     /// </summary>
     [Serializable]
     public class SpriteCombatAnimBinding
@@ -2172,7 +2160,7 @@ namespace ArthurianAutobattler
     /// Architect Tab 6 — Autobattle Good vs Evil battle sprites for UnitVisualActor.
     /// Distinct from Tab 4 pew BODY pools and Tab 5 FACE portraits. Resources path:
     /// BattleGoodEvilSpritePoolProfile. tip: battle-good-evil-sprite-pools
-    /// tip: warband-hero-unlocks — per-sprite Attack/Defend flipbooks.
+    /// tip: fix-intel-selected-only — per-sprite Attack/Defend flipbooks.
     /// </summary>
     [CreateAssetMenu(fileName = "BattleGoodEvilSpritePoolProfile", menuName = "DemonKnight/Battle Good Evil Sprite Pool Profile")]
     public class BattleGoodEvilSpritePoolProfile : ScriptableObject
@@ -2222,7 +2210,7 @@ namespace ArthurianAutobattler
         public List<BattleSpriteSlotEntry> evilBossSlots = new List<BattleSpriteSlotEntry>();
 
         [Header("Per-sprite Attack / Defend (exact sprite, not whole class)")]
-        [Tooltip("tip: warband-hero-unlocks — UnitVisualActor looks these up by anchorSprite.")]
+        [Tooltip("tip: fix-intel-selected-only — UnitVisualActor looks these up by anchorSprite.")]
         public List<SpriteCombatAnimBinding> spriteCombatAnims = new List<SpriteCombatAnimBinding>();
 
         [System.NonSerialized] public bool isRuntimeStandIn;
@@ -2573,7 +2561,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Multi-frame clip for modular paper-doll parts (Pose / Outfit / Head / Weapon / EnemyBoss).
     /// Standard clip names: "Idle", "Attack", "Hit"/"Defend", "Death".
-    /// tip: warband-hero-unlocks — Defend is the designer label for battle hit/guard.
+    /// tip: fix-intel-selected-only — Defend is the designer label for battle hit/guard.
     /// </summary>
     [Serializable]
     public class SpriteAnimClip
@@ -3539,7 +3527,7 @@ namespace ArthurianAutobattler
     /// Resolves Architect Tab 6 battle sprites for BattlefieldVisualizer / UnitVisualActor.
     /// Soft-fails when empty — callers keep CharacterDatabase / demon fallbacks.
     /// Embedded in GameDataTypes (Force Sync CS0103 lesson). tip: battle-good-evil-sprite-pools
-    /// tip: warband-hero-unlocks — FindCombatAnimBinding for per-sprite Attack/Defend.
+    /// tip: fix-intel-selected-only — FindCombatAnimBinding for per-sprite Attack/Defend.
     /// </summary>
     public static class BattleGoodEvilSpritePoolApplier
     {
@@ -3746,7 +3734,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Per-sprite Attack/Defend flipbooks from Architect Tab 6.
         /// Returns null when unbound — ModularSpriteAnimator falls back to library / procedural.
-        /// tip: warband-hero-unlocks
+        /// tip: fix-intel-selected-only
         /// </summary>
         public static SpriteCombatAnimBinding FindCombatAnimBinding(Sprite sp)
         {

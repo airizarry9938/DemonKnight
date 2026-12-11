@@ -898,7 +898,7 @@ namespace ArthurianAutobattler
             tavernDiceButton.interactable = true;
         }
 
-        /// <summary>Large centered Legends codex — warband requirement rows + Recruit (tip: warband-hero-unlocks).</summary>
+        /// <summary>Large centered Legends codex — warband requirement rows + Recruit (tip: fix-intel-selected-only).</summary>
         public void EnsureCodexModalLarge()
         {
             if (codexModal == null)
@@ -2714,10 +2714,9 @@ namespace ArthurianAutobattler
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (Town.playerGold < cost || selected.intelTierUnlocked >= tier) return;
             Town.playerGold -= cost;
-            // Phase 5: scout + reveal spark + gossip adjacent same pew row.
+            // tip: fix-intel-selected-only — unlock ONLY the selected recruit (no adjacent seats).
             var pool = GameLoopManager.Instance?.currentTownPool;
             IntelGossip.ApplyIntelPurchase(selected, tier, pool);
-            // Refresh pew tint for gossip neighbors.
             if (pool != null) PopulatePews(pool);
             RefreshDossier();
             RefreshHUD();
@@ -2846,7 +2845,7 @@ namespace ArthurianAutobattler
                 party.Add(selected);
                 GameLoopManager.Instance.currentTownPool?.Remove(selected);
                 Town.NotifyHiredFromChurch(selected);
-                // tip: warband-hero-unlocks — hiring troops may meet hero requirements this wave.
+                // tip: fix-intel-selected-only — hiring troops may meet hero requirements this wave.
                 CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);
