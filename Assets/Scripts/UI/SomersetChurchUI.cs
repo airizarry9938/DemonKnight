@@ -898,7 +898,7 @@ namespace ArthurianAutobattler
             tavernDiceButton.interactable = true;
         }
 
-        /// <summary>Large centered Codex so all 10 fusion rows + Fuse buttons are readable.</summary>
+        /// <summary>Large centered Legends codex — warband requirement rows + Recruit (tip: warband-hero-unlocks).</summary>
         public void EnsureCodexModalLarge()
         {
             if (codexModal == null)
@@ -2846,6 +2846,8 @@ namespace ArthurianAutobattler
                 party.Add(selected);
                 GameLoopManager.Instance.currentTownPool?.Remove(selected);
                 Town.NotifyHiredFromChurch(selected);
+                // tip: warband-hero-unlocks — hiring troops may meet hero requirements this wave.
+                CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);
                 CloseAllModals();

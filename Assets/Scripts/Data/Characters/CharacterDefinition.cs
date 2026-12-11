@@ -98,9 +98,10 @@ namespace ArthurianAutobattler
         [Tooltip("Horde spawn budget cost (demons).")]
         public int powerCost = 3;
 
-        [Header("Fusion / Wave Rules")]
+        [Header("Warband Requirements / Wave Rules")]
+        [Tooltip("tip: warband-hero-unlocks — class/trait counts that unlock this hero for the current wave (no fuse consume).")]
         public List<FusionIngredientRule> fusionRecipe = new List<FusionIngredientRule>();
-        [Tooltip("True for Mordred — stays hired across waves.")]
+        [Tooltip("Deprecated — heroes are wave-only and never carry to the next night.")]
         public bool persistsAcrossWaves;
         [Tooltip("Boss schedule wave (3=Black Knight … 10=Nimue). 0 = not a scheduled boss.")]
         public int bossWaveNumber;
@@ -119,6 +120,8 @@ namespace ArthurianAutobattler
 
         public bool HasFusionRecipe => fusionRecipe != null && fusionRecipe.Count > 0;
 
+        public bool HasWarbandRequirements => HasFusionRecipe;
+
         public CombatRole ToCombatRole() => role switch
         {
             CharacterCombatRole.Backline => CombatRole.BacklineRanged,
@@ -128,7 +131,7 @@ namespace ArthurianAutobattler
 
         public string FormatRecipeLine()
         {
-            if (!HasFusionRecipe) return "(no fusion)";
+            if (!HasFusionRecipe) return "(no requirements)";
             var parts = new List<string>();
             foreach (var rule in fusionRecipe)
             {
@@ -137,6 +140,8 @@ namespace ArthurianAutobattler
             }
             return string.Join(" + ", parts);
         }
+
+        public string FormatWarbandRequirementLine() => FormatRecipeLine();
 
         public string FormatBossTooltip(float mult = 1f)
         {
@@ -155,7 +160,7 @@ namespace ArthurianAutobattler
             bool ranged = canAttackFromBack
                           || roleCombat == CombatRole.BacklineRanged
                           || RecruitInstance.IsRangedUnitType(unitType);
-            // Unique id every fuse — repeated Priest/etc. must not share one unitID.
+            // Unique id every recruit — wave heroes must not collide with prior nights.
             string baseId = string.IsNullOrEmpty(characterId) ? "hero_" + unitType : characterId;
             string uniqueId = $"{baseId}_{System.Guid.NewGuid().ToString("N").Substring(0, 8)}";
             return new RecruitInstance

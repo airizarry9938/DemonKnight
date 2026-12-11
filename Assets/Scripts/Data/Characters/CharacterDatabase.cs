@@ -105,9 +105,11 @@ namespace ArthurianAutobattler
 
         public bool PersistsAcrossWaves(UnitType type)
         {
+            // tip: warband-hero-unlocks — heroes are wave-only; never persist across nights.
+            if (RecruitInstance.IsLegendUnit(type)) return false;
             var def = GetByUnitType(type);
             if (def != null) return def.persistsAcrossWaves;
-            return type == UnitType.Mordred;
+            return false;
         }
 
         public string DescribeWave(int wave)
@@ -120,11 +122,13 @@ namespace ArthurianAutobattler
             return $"Wave {wave}: {name}";
         }
 
+        /// <summary>
+        /// tip: warband-hero-unlocks — warband requirement check (no consume).
+        /// Keeps CanFuse / LogFuseBlocked names for Force Sync validators.
+        /// </summary>
         public bool CanFuse(CharacterDefinition def, List<RecruitInstance> party)
         {
             if (def == null || !def.HasFusionRecipe || party == null) return false;
-            // Allow multiple of the same legend (e.g. second Priest) whenever ingredients remain.
-            // Never gate on HasUnitType / party already containing the product.
             CardFusionSystem.SanitizeBaseUnitFusionFlags(party);
             bool ok = TryPickIngredients(party, def.fusionRecipe, out _);
             if (!ok)
@@ -132,35 +136,20 @@ namespace ArthurianAutobattler
             return ok;
         }
 
+        public bool MeetsWarbandRequirements(CharacterDefinition def, List<RecruitInstance> party) =>
+            CanFuse(def, party);
+
+        /// <summary>
+        /// Retired fuse consume path — redirects to CardFusionSystem wave recruit (no consume).
+        /// Hero factory remains CharacterDefinition.CreateLegendRecruit (Force Sync marker).
+        /// </summary>
         public bool TryFuse(CharacterDefinition def, List<RecruitInstance> party, out RecruitInstance product)
         {
             product = null;
-            if (def == null || party == null || !def.HasFusionRecipe) return false;
-            CardFusionSystem.SanitizeBaseUnitFusionFlags(party);
-            if (!TryPickIngredients(party, def.fusionRecipe, out var chosen))
-            {
-                LogFuseBlocked(def, party);
-                return false;
-            }
-
-            foreach (var r in chosen)
-                party.Remove(r);
-
-            product = def.CreateLegendRecruit();
-            product.fusionIngredients = new List<RecruitInstance>(chosen.Count);
-            foreach (var r in chosen)
-                product.fusionIngredients.Add(CardFusionSystem.CloneForFusionMemory(r));
-
-            CardFusionSystem.ApplyLegendSparkBonus(product, chosen);
-            HiddenPotentialSystem.InheritBloodline(product, chosen);
-
-            party.Add(product);
-            LegendUnlockManager.Ensure()?.NotifyFusionWithIngredients(product.unitType, chosen);
-            StageParallaxController.MicroShake();
-            Debug.Log(
-                $"[DemonKnight] Fused {product.characterName} via CharacterDatabase: consumed {chosen.Count}, party={party.Count} " +
-                $"(product already in party before fuse was OK — multi-fuse allowed).");
-            return true;
+            if (def == null || party == null) return false;
+            var sys = CardFusionSystem.Ensure();
+            if (sys == null) return false;
+            return sys.TryRecruitHero(def.unitType, party, out product, out _);
         }
 
         static void LogFuseBlocked(CharacterDefinition def, List<RecruitInstance> party)
@@ -175,24 +164,33 @@ namespace ArthurianAutobattler
                     if (r.unitType == UnitType.Peasant) peasants++;
                     else if (r.unitType == UnitType.Warrior) warriors++;
                     else if (r.unitType == UnitType.Knight) knights++;
-                    else if (r.unitType == UnitType.Priest) priests++;
+                    else if (r.unitType == UnitType.Priest || r.unitType == UnitType.ArchPriestOfGlastonbury) priests++;
                 }
             }
             string recipe = def.FormatRecipeLine();
             Debug.LogWarning(
-                $"[DemonKnight] Fuse BLOCKED for {def.displayName}/{def.unitType}: recipe=[{recipe}] " +
+                $"[DemonKnight] Warband req BLOCKED for {def.displayName}/{def.unitType}: need=[{recipe}] " +
                 $"partyCounts peasant={peasants} warrior={warriors} knight={knights} priest={priests} " +
-                $"partySize={party?.Count ?? 0}. Need ingredients still in recruitedParty (pew-only does not count).");
+                $"partySize={party?.Count ?? 0}. Requirements check hired warband (recruitedParty).");
         }
 
         public List<CharacterDefinition> GetReadyFusions(List<RecruitInstance> party)
         {
             var ready = new List<CharacterDefinition>();
             if (legends == null) return ready;
+            var sys = CardFusionSystem.Ensure();
             foreach (var def in legends)
             {
-                if (def != null && CanFuse(def, party))
+                if (def == null) continue;
+                if (sys != null)
+                {
+                    if (sys.CanRecruitHero(def.unitType, party))
+                        ready.Add(def);
+                }
+                else if (CanFuse(def, party))
+                {
                     ready.Add(def);
+                }
             }
             return ready;
         }

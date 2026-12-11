@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "architect-sprite-combat-anims";
+    public const string UiBuildId = "warband-hero-unlocks";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -91,7 +91,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
-    // tip: architect-sprite-combat-anims — Tab 6 Attack/Defend per exact sprite.
+    // tip: warband-hero-unlocks — Tab 6 Attack/Defend per exact sprite.
     Vector2 battleCombatAnimScroll;
     int selectedCombatAnimIndex = -1;
     Sprite combatAnimPickSprite;
@@ -3926,7 +3926,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             + "Distinct from Tab 4 BODY (pew) and Tab 5 FACE — cross-assign soft-fails. "
             + "Persists on " + BattleGoodEvilProfilePath + " (must ship in player builds under Resources). "
             + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ". "
-            + "tip: architect-sprite-combat-anims",
+            + "tip: warband-hero-unlocks",
             MessageType.Info);
 
         battleGoodEvilProfile = (BattleGoodEvilSpritePoolProfile)EditorGUILayout.ObjectField(
@@ -4228,7 +4228,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     }
 
     /// <summary>
-    /// tip: architect-sprite-combat-anims — attach Attack / Defend flipbooks to an exact battle sprite.
+    /// tip: warband-hero-unlocks — attach Attack / Defend flipbooks to an exact battle sprite.
     /// </summary>
     void DrawBattleSpriteCombatAnims()
     {
@@ -5544,7 +5544,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "architect-sprite-combat-anims";
+    public const string TipId = "warband-hero-unlocks";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";
@@ -5719,7 +5719,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         return n;
     }
 
-    /// <summary>tip: architect-sprite-combat-anims — SoftPromote Attack/Defend frames into ArchitectArt/Battle.</summary>
+    /// <summary>tip: warband-hero-unlocks — SoftPromote Attack/Defend frames into ArchitectArt/Battle.</summary>
     static int PromoteSpriteCombatAnims(List<SpriteCombatAnimBinding> bindings, bool swapLiveRefs)
     {
         if (bindings == null) return 0;

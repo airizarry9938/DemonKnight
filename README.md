@@ -84,7 +84,7 @@ Then Unity compile → Bootstrap → Force Delete+Sync. **Do not** rebuild scene
 - 52 persistent pew seats + 3-layer paper-doll tells  
 - Bank upgrades + uncapped Runes (Gossip / Gambler / Blood-Oath / Peasant's Crown)  
 - Mid-run Relics, Demonic Pacts, Sin Runes (Jealousy / Lust)  
-- 10 Arthurian fusions + 5 corrupted bosses (Nimue finale)  
+- Warband-gated heroes (wave-only, no fuse) + 5 corrupted bosses (Nimue finale)  
 - Staged grudge JSON committed only on full run end  
 
 ## Script Map

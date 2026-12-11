@@ -361,6 +361,8 @@ namespace ArthurianAutobattler
             // Meta unlocks persist; only per-run counters reset.
             LegendUnlockManager.Ensure()?.ResetRunCounters();
             LegendUnlockManager.Ensure()?.LoadOrCreate();
+            // tip: warband-hero-unlocks — wave hero unlocks clear on New Game.
+            CardFusionSystem.Ensure()?.ResetWaveUnlocks();
 
             if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
             if (battleEngine != null)
@@ -1026,9 +1028,9 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// After every AutoBattle WAVE: entire party returns to recruitment pews with
-        /// kept stats/upgrades/intel. Living: win → hire discount, loss → higher cost.
-        /// Dead already recorded via RecordArmyDeath.
+        /// After every AutoBattle WAVE: regular troops return to pews with kept stats/★.
+        /// tip: warband-hero-unlocks — heroes are wave-only (never carry to next night);
+        /// wave unlocks reset so they must meet warband requirements again.
         /// </summary>
         public void DisbandPartyAfterMarch(HashSet<string> deadUnitIds = null, bool? waveWon = null)
         {
@@ -1041,33 +1043,22 @@ namespace ArthurianAutobattler
                 mustDisbandPartyAfterCurrentWave = false;
                 rivalriesSuspendedThisWave = false;
                 tavernRoundHireDiscountActive = false;
+                CardFusionSystem.Ensure()?.ResetWaveUnlocks();
+                CardFusionSystem.PurgeHeroesFromTownPool(currentTownPool);
                 return;
             }
 
             int before = recruitedParty.Count;
 
-            // Combat deaths on fused products → leaf pew ids (for hire tax only).
+            // Legacy fused-product leaf death tax (old saves only).
             var combatDead = deadUnitIds ?? new HashSet<string>();
             var fusionLeafDead = new HashSet<string>();
             CollectFusionLeafDeaths(combatDead, fusionLeafDead);
 
-            // Persist-across-waves legends (Mordred by default) stay hired until killed.
-            var persistKeepers = new List<RecruitInstance>();
-            for (int i = recruitedParty.Count - 1; i >= 0; i--)
-            {
-                var r = recruitedParty[i];
-                if (r == null || !UnitPersistsAcrossWaves(r.unitType)) continue;
-                bool dead = !string.IsNullOrEmpty(r.unitID) && combatDead.Contains(r.unitID);
-                if (!dead)
-                    persistKeepers.Add(r);
-                recruitedParty.RemoveAt(i);
-            }
-
-            // Fused Legends → original pre-fusion pew units (recursive). Product discarded.
+            // tip: warband-hero-unlocks — no persist keepers; heroes never carry across nights.
+            // Expand legacy fuse leaves + keep base troops only (heroes dropped).
             var returning = CardFusionSystem.UnfusePartyToOriginals(recruitedParty);
             recruitedParty.Clear();
-            foreach (var m in persistKeepers)
-                recruitedParty.Add(m);
 
             if (currentTownPool == null)
                 currentTownPool = new List<RecruitInstance>();
@@ -1082,12 +1073,14 @@ namespace ArthurianAutobattler
             foreach (var r in returning)
             {
                 if (r == null) continue;
+                if (RecruitInstance.IsLegendUnit(r.unitType))
+                    continue; // belt: heroes never reseat
                 if (r.IsFusedLegend)
                 {
                     foreach (var leaf in CardFusionSystem.UnfusePartyToOriginals(
                                  new List<RecruitInstance> { r }))
                     {
-                        if (leaf != null)
+                        if (leaf != null && !RecruitInstance.IsLegendUnit(leaf.unitType))
                             ReturnOneToPew(leaf, combatDead, fusionLeafDead, livingDelta, won, seenIds, ref returned);
                     }
                     continue;
@@ -1095,13 +1088,16 @@ namespace ArthurianAutobattler
                 ReturnOneToPew(r, combatDead, fusionLeafDead, livingDelta, won, seenIds, ref returned);
             }
 
+            CardFusionSystem.PurgeHeroesFromTownPool(currentTownPool);
+            CardFusionSystem.Ensure()?.ResetWaveUnlocks();
+
             // Rivalries / Mediate / Tavern Round hire discount are per-wave — expire when the wave ends.
             rivalriesSuspendedThisWave = false;
             tavernRoundHireDiscountActive = false;
 
             mustDisbandPartyAfterCurrentWave = false;
             Debug.Log(
-                $"[DemonKnight] WAVE disband ({(won ? "WIN −10 hire" : "LOSS +0 hire")}; persist kept={persistKeepers.Count}): party {before} → pews += {returned}, hired={recruitedParty.Count}.");
+                $"[DemonKnight] WAVE disband ({(won ? "WIN −10 hire" : "LOSS +0 hire")}; heroes purged): party {before} → pews += {returned}, hired={recruitedParty.Count}.");
             RefreshTownAfterDisband();
         }
 
@@ -1122,10 +1118,10 @@ namespace ArthurianAutobattler
             ref int returned)
         {
             if (r == null) return;
-            // Persist legends are fuse-only — never seat in pews.
-            if (UnitPersistsAcrossWaves(r.unitType))
+            // tip: warband-hero-unlocks — heroes are wave-only; never reseat for next night.
+            if (RecruitInstance.IsLegendUnit(r.unitType) || UnitPersistsAcrossWaves(r.unitType))
             {
-                Debug.Log($"[DemonKnight] {r.characterName} discarded on disband — never returns to a pew.");
+                Debug.Log($"[DemonKnight] {r.characterName} discarded on disband — wave hero / no pew carry.");
                 return;
             }
             if (!string.IsNullOrEmpty(r.unitID) && !seenIds.Add(r.unitID))

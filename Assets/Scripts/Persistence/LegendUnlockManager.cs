@@ -242,7 +242,7 @@ namespace ArthurianAutobattler
             "SirPercival" =>
                 "Raised in the Welsh woods knowing nothing of knights, he walked into Camelot in rough clothes and became a Grail hero.",
             "Merlin" =>
-                "Missing from Somerset. A prophet born of a demon father — bound to Arthur's bloodline, yet absent from the pews and the fusion circle.",
+                "Missing from Somerset. A prophet born of a demon father — bound to Arthur's bloodline, yet absent from the pews and the warband roster.",
             "Nimue" =>
                 "An enchantress from Avalon who gave Arthur Excalibur and its magic scabbard, which stops its wearer from ever bleeding to death.",
             "Mordred" =>
@@ -254,20 +254,27 @@ namespace ArthurianAutobattler
             _ => ""
         };
 
+        /// <summary>
+        /// tip: warband-hero-unlocks — riddles are warband requirement copy (wave-only heroes).
+        /// </summary>
         public static string RiddleFor(string legendId) => legendId switch
         {
-            "SirGawain" => "Locked: Slay the lord of the fourth night.",
-            "SirTristan" => "Locked: Survive the sixth night's slaughter.",
-            "SirLancelot" => "Locked: Conquer the eighth night's champion.",
-            "KingArthur" => "Locked: Endure all nights and claim victory.",
-            "SirGalahad" => "Locked: Reach the fifth night without losing a single soul.",
-            "SirPercival" => "Locked: Awaken the hidden spark inside a Darkhorse recruit.",
-            "Merlin" => "Missing — Merlin cannot be fused or summoned.",
-            "Nimue" => "Locked: Fuse a Grail-Touched soul or complete five fusions in one run.",
-            "Mordred" => "Locked: Carry three or more bitter grudges to the end of a run.",
-            "MorganLeFay" => "Locked: Win a battle burdened by three grudges or a flawed recruit.",
-            "TheGreenKnight" => "Locked: Win three wagers at the church dice table in a single run.",
-            _ => ""
+            "SirKay" => "Need: Warrior + 2× Peasant (wave only).",
+            "SirBedivere" => "Need: Knight + Warrior (wave only).",
+            "LadyGuinevere" => "Need: Noble + Priest (wave only).",
+            "ArchPriestOfGlastonbury" => "Need: 2× Peasant (wave only).",
+            "SirGawain" => "Need: 2× Warrior + Knight (wave only).",
+            "SirTristan" => "Need: Knight + Outlaw/Noble Peasant (wave only).",
+            "SirLancelot" => "Need: 2× Knight (1 Noble) + Warrior (wave only).",
+            "KingArthur" => "Need: 2× Knight + Captain (wave only).",
+            "SirGalahad" => "Need: Zealot/Loyalist Knight + Priest + Warrior (wave only).",
+            "SirPercival" => "Need: Zealot Knight + Peasant (wave only).",
+            "Merlin" => "Missing — Merlin cannot be unlocked or recruited.",
+            "Nimue" => "Need: 2× Priest + Captain (wave only).",
+            "Mordred" => "Need: 2× Knight + Outlaw (wave only).",
+            "MorganLeFay" => "Need: 2× Priest + Outlaw (wave only).",
+            "TheGreenKnight" => "Need: 2× Warrior + Loyalist Knight (wave only).",
+            _ => "Meet warband requirements this wave to unlock."
         };
 
         // —— Trigger hooks ——

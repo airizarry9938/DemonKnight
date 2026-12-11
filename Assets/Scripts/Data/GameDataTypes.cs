@@ -1174,7 +1174,7 @@ namespace ArthurianAutobattler
 
     /// <summary>
     /// Architect Tab 6 — Attack / Defend flipbook bound to one exact battle sprite
-    /// (not a whole class). tip: architect-sprite-combat-anims
+    /// (not a whole class). tip: warband-hero-unlocks
     /// </summary>
     [Serializable]
     public class SpriteCombatAnimBinding
@@ -2172,7 +2172,7 @@ namespace ArthurianAutobattler
     /// Architect Tab 6 — Autobattle Good vs Evil battle sprites for UnitVisualActor.
     /// Distinct from Tab 4 pew BODY pools and Tab 5 FACE portraits. Resources path:
     /// BattleGoodEvilSpritePoolProfile. tip: battle-good-evil-sprite-pools
-    /// tip: architect-sprite-combat-anims — per-sprite Attack/Defend flipbooks.
+    /// tip: warband-hero-unlocks — per-sprite Attack/Defend flipbooks.
     /// </summary>
     [CreateAssetMenu(fileName = "BattleGoodEvilSpritePoolProfile", menuName = "DemonKnight/Battle Good Evil Sprite Pool Profile")]
     public class BattleGoodEvilSpritePoolProfile : ScriptableObject
@@ -2222,7 +2222,7 @@ namespace ArthurianAutobattler
         public List<BattleSpriteSlotEntry> evilBossSlots = new List<BattleSpriteSlotEntry>();
 
         [Header("Per-sprite Attack / Defend (exact sprite, not whole class)")]
-        [Tooltip("tip: architect-sprite-combat-anims — UnitVisualActor looks these up by anchorSprite.")]
+        [Tooltip("tip: warband-hero-unlocks — UnitVisualActor looks these up by anchorSprite.")]
         public List<SpriteCombatAnimBinding> spriteCombatAnims = new List<SpriteCombatAnimBinding>();
 
         [System.NonSerialized] public bool isRuntimeStandIn;
@@ -2573,7 +2573,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Multi-frame clip for modular paper-doll parts (Pose / Outfit / Head / Weapon / EnemyBoss).
     /// Standard clip names: "Idle", "Attack", "Hit"/"Defend", "Death".
-    /// tip: architect-sprite-combat-anims — Defend is the designer label for battle hit/guard.
+    /// tip: warband-hero-unlocks — Defend is the designer label for battle hit/guard.
     /// </summary>
     [Serializable]
     public class SpriteAnimClip
@@ -3539,7 +3539,7 @@ namespace ArthurianAutobattler
     /// Resolves Architect Tab 6 battle sprites for BattlefieldVisualizer / UnitVisualActor.
     /// Soft-fails when empty — callers keep CharacterDatabase / demon fallbacks.
     /// Embedded in GameDataTypes (Force Sync CS0103 lesson). tip: battle-good-evil-sprite-pools
-    /// tip: architect-sprite-combat-anims — FindCombatAnimBinding for per-sprite Attack/Defend.
+    /// tip: warband-hero-unlocks — FindCombatAnimBinding for per-sprite Attack/Defend.
     /// </summary>
     public static class BattleGoodEvilSpritePoolApplier
     {
@@ -3746,7 +3746,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Per-sprite Attack/Defend flipbooks from Architect Tab 6.
         /// Returns null when unbound — ModularSpriteAnimator falls back to library / procedural.
-        /// tip: architect-sprite-combat-anims
+        /// tip: warband-hero-unlocks
         /// </summary>
         public static SpriteCombatAnimBinding FindCombatAnimBinding(Sprite sp)
         {
