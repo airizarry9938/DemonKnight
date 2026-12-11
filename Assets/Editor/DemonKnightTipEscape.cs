@@ -14,10 +14,11 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: force-autorepair-gate-embed — AutoRepairGate embed in PackageVersion; standalone stub MustRestore/HardWrite.
+    // tip: force-autorepair-gate-editor — AutoRepairGate embed in ArthurianMenuBootstrap; standalone stub MustRestore/HardWrite.
+    // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-autorepair-gate-embed";
+    public const string TipPackageId = "force-autorepair-gate-editor";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -66,7 +67,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-autorepair-gate-embed)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-autorepair-gate-editor)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -133,6 +134,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "force-autorepair-gate-embed",
             "force-compile-thrash-kill",
             "force-compile-loop-halt",
             "force-profile-monoscript-remap",
@@ -289,13 +291,16 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf("ProfilesTypedLoadIdleOk", StringComparison.Ordinal) < 0) return true;
-        // tip: force-autorepair-gate-embed — gate type lives in PackageVersion ForceOverwrite host.
+        // tip: force-autorepair-gate-editor — gate type lives in ArthurianMenuBootstrap ForceOverwrite host.
+        string bootBodyForGate = File.ReadAllText(bootPath);
+        if (bootBodyForGate.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) < 0) return true;
+        if (bootBodyForGate.IndexOf("AutoRepairAllowed", StringComparison.Ordinal) < 0) return true;
+        if (bootBodyForGate.IndexOf("ArmFromDiagnose", StringComparison.Ordinal) < 0) return true;
+        if (bootBodyForGate.IndexOf("force-autorepair-gate-editor", StringComparison.Ordinal) < 0) return true;
+        // PackageVersion must NOT still redefine the gate (CS0101 vs MenuBootstrap embed).
         string pvBodyForGate = File.ReadAllText(pv);
-        if (pvBodyForGate.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) < 0) return true;
-        if (pvBodyForGate.IndexOf("AutoRepairAllowed", StringComparison.Ordinal) < 0) return true;
-        if (pvBodyForGate.IndexOf("ArmFromDiagnose", StringComparison.Ordinal) < 0) return true;
-        if (pvBodyForGate.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0) return true;
-        // Standalone must be stub (full class → CS0101 vs PackageVersion embed).
+        if (pvBodyForGate.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
+        // Standalone must be stub (full class → CS0101 vs MenuBootstrap embed).
         string gatePath = Path.Combine(root, "Assets", "Editor", "DemonKnightAutoRepairGate.cs");
         if (File.Exists(gatePath))
         {
@@ -304,6 +309,7 @@ public static class DemonKnightTipEscape
         }
         else return true;
         if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("force-autorepair-gate-editor", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) < 0)
             return true;
@@ -459,8 +465,8 @@ public static class DemonKnightTipEscape
     /// SoftPromote-safe. Call before/after Escape downloads so dependents never CS0103/CS0101.
     /// </summary>
     /// <summary>
-    /// tip: force-autorepair-gate-embed — offline stub write for AutoRepairGate standalone (no CDN).
-    /// Type lives in DemonKnightPackageVersion ForceOverwrite host. SoftPromote-safe.
+    /// tip: force-autorepair-gate-editor — offline stub write for AutoRepairGate standalone (no CDN).
+    /// Type lives in ArthurianMenuBootstrap ForceOverwrite host. SoftPromote-safe.
     /// </summary>
     public static int HardWriteAutoRepairGateStub(string root = null, StringBuilder log = null)
     {
@@ -479,17 +485,17 @@ public static class DemonKnightTipEscape
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
                 string stub =
                     "#if UNITY_EDITOR" + "\n"
-                    + "// Type lives in DemonKnightPackageVersion.cs (Force Sync embed — tip: force-autorepair-gate-embed)." + "\n"
-                    + "// Standalone wiped/rejected under stale Sync → CS0103; PackageVersion ForceOverwrite always lands the type." + "\n"
+                    + "// Type lives in ArthurianMenuBootstrap.cs (Force Sync embed — tip: force-autorepair-gate-editor)." + "\n"
+                    + "// Standalone wiped/rejected under stale Sync → CS0103; MenuBootstrap ForceOverwrite always lands the type." + "\n"
                     + "// This stub overwrites any leftover full copy so we never get CS0101 duplicates." + "\n"
                     + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API)." + "\n"
                     + "// Was: DemonKnightAutoRepairGate.cs" + "\n"
-                    + "// tip: force-autorepair-gate-embed" + "\n"
+                    + "// tip: force-autorepair-gate-editor" + "\n"
                     + "namespace ArthurianAutobattler" + "\n{\n}\n"
                     + "#endif" + "\n";
                 string cur = File.Exists(dest) ? File.ReadAllText(dest) : "";
                 if (cur.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0
-                    || cur.IndexOf("DemonKnightPackageVersion.cs", StringComparison.Ordinal) < 0)
+                    || cur.IndexOf("ArthurianMenuBootstrap.cs", StringComparison.Ordinal) < 0)
                 {
                     File.WriteAllText(dest, stub);
                     n = 1;
