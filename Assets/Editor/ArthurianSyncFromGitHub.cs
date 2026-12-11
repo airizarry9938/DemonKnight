@@ -23,7 +23,7 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (intel-reveal-tiers). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-intel-selected-only). Prefer API tip / raw@main FIRST.
     private const string FallbackCommitSha = "9ae841c8fa8145c31b9254c8d9bdce25c0add6df";
 
     /// <summary>
@@ -33,11 +33,12 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "b8329cedcb5924afd0826d769aabc1f4a12df898";
 
-    private const string ExpectedPackageId = "intel-reveal-tiers";
+    private const string ExpectedPackageId = "fix-intel-selected-only";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "intel-reveal-tiers",
         "warband-hero-unlocks",
         "fix-townrng-name-pools",
         "fix-48-pew-seats",
@@ -1353,7 +1354,7 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
-                || (text.IndexOf("intel-reveal-tiers", StringComparison.Ordinal) < 0
+                || (text.IndexOf("fix-intel-selected-only", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -1482,7 +1483,7 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("ApplyBackgroundArt", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
-                || (text.IndexOf("intel-reveal-tiers", StringComparison.Ordinal) < 0
+                || (text.IndexOf("fix-intel-selected-only", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -1522,7 +1523,7 @@ public static class ArthurianSyncFromGitHub
                 || archBody.IndexOf("ArchitectPools", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("DrawBattleSpriteCombatAnims", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
-                || (archBody.IndexOf("intel-reveal-tiers", StringComparison.Ordinal) < 0
+                || (archBody.IndexOf("fix-intel-selected-only", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
@@ -1673,7 +1674,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("PruneDeadFromWarbandAndPews")
                    && body.Contains("SyncNightToCombatWave")
                    && body.Contains("fix-architect-48-seat-preview")
-                   && body.Contains("intel-reveal-tiers")
+                   && body.Contains("fix-intel-selected-only")
                    && body.Contains("heroes purged")
                    && body.Contains("AwardWaveVictoryVeteranRanks")
                    && body.Contains("RedrawVeteranStarIcons")
@@ -1771,7 +1772,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class ClassSpritePoolApplier")
                    && body.Contains("PickForRecruit")
                    && body.Contains("force-sync-appliers-hardfix EMBEDDED Appliers")
-                   && (body.Contains("intel-reveal-tiers")
+                   && (body.Contains("fix-intel-selected-only")
                        || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview"));
@@ -1911,7 +1912,7 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: intel-reveal-tiers — warband gate + wave-only heroes (no fuse consume).
+            // tip: fix-intel-selected-only — warband gate + wave-only heroes (no fuse consume).
             return body.Contains("CanFuseLegacy")
                    && body.Contains("CountType(p, UnitType.Peasant) >= 2")
                    && body.Contains("public static void SanitizeBaseUnitFusionFlags")
@@ -1922,7 +1923,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("FormatNeedLine")
                    && body.Contains("Need: 2 Peasants")
                    && body.Contains("HasDarkhorseLabel")
-                   && body.Contains("intel-reveal-tiers")
+                   && body.Contains("fix-intel-selected-only")
                    && !body.Contains("CharacterDatabase.SanitizeBaseUnitFusionFlags")
                    && !body.Contains("!HasType(p, UnitType.Priest)")
                    && !body.Contains("!HasType(p, UnitType.Merlin)");
@@ -2032,21 +2033,21 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ExecuteRecruit")
                    && body.Contains("Need:")
                    && body.Contains("FormatNeedLine")
-                   && body.Contains("intel-reveal-tiers")
+                   && body.Contains("fix-intel-selected-only")
                    && !body.Contains("READY TO FUSE")
                    && !body.Contains("(MenuListSortMode.Default, \"Default\")");
         }
 
         if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: intel-reveal-tiers — requirement check only (no ingredient consume).
+            // tip: fix-intel-selected-only — requirement check only (no ingredient consume).
             return body.Contains("TryPickIngredients")
                    && body.Contains("CreateLegendRecruit")
                    && body.Contains("LogFuseBlocked")
                    && body.Contains("CardFusionSystem.SanitizeBaseUnitFusionFlags")
                    && body.Contains("LegendPewPortraitApplier.GetLegendFace")
                    && body.Contains("MeetsWarbandRequirements")
-                   && body.Contains("intel-reveal-tiers")
+                   && body.Contains("fix-intel-selected-only")
                    && !Regex.IsMatch(
                        body,
                        @"CanFuse\s*\([^)]*\)[\s\S]{0,200}?HasUnitType\s*\(\s*party\s*,\s*def\.unitType\s*\)");
@@ -2067,7 +2068,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
-                   && (body.Contains("intel-reveal-tiers")
+                   && (body.Contains("fix-intel-selected-only")
                        || body.Contains("fix-architect-layout-editor-gone")
                        || body.Contains("fix-battlefield-visualizer-cs0103")
                        || body.Contains("fix-assets-wipe-each-play")
@@ -2238,7 +2239,7 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("intel-reveal-tiers")
+        if (!body.Contains("fix-intel-selected-only")
             && !body.Contains("fix-architect-layout-editor-gone")
             && !body.Contains("fix-battlefield-visualizer-cs0103")
             && !body.Contains("fix-assets-wipe-each-play")

@@ -26,7 +26,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID (not 11500000→WaveCasualtyEntry).
-    const string TipPackageId = "intel-reveal-tiers";
+    const string TipPackageId = "fix-intel-selected-only";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";

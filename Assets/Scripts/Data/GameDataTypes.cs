@@ -302,7 +302,7 @@ namespace ArthurianAutobattler
         public const int KnightHireCeil = 160;
 
         /// <summary>
-        /// Intel costs (tip: intel-reveal-tiers):
+        /// Intel costs (tip: fix-intel-selected-only):
         /// Scout 10g → HP/ATK; Investigate 20g → traits + Potential band; Full Report 30g → exact Full Potential.
         /// </summary>
         public const int IntelTier1Cost = 10;
@@ -703,7 +703,7 @@ namespace ArthurianAutobattler
                 info += "\n";
             }
 
-            // tip: intel-reveal-tiers — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
+            // tip: fix-intel-selected-only — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
             if (intelTierUnlocked >= 1 || isScouted)
             {
                 // Base sheet only — growth×potential stays behind Full Report so Scout cannot leak the roll.
@@ -1018,22 +1018,28 @@ namespace ArthurianAutobattler
         }
     }
 
-    /// <summary>Phase 5 — Intel purchase marks scouted + gossip-adjacent pew neighbors.</summary>
+    /// <summary>
+    /// Intel purchase / scout markers.
+    /// tip: fix-intel-selected-only — purchase applies ONLY to the selected unit (no adjacent leak).
+    /// </summary>
     public static class IntelGossip
     {
         /// <summary>
-        /// Same as StageLayoutProfile.PewRowSize (4 seats/pew). Local const (kept for call sites).
-        /// tip: fix-townrng-name-pools — Gossip adjacency groups by pew (pewSeatIndex / 4).
+        /// Same as StageLayoutProfile.PewRowSize (4 seats/pew). Kept for pew-row math call sites.
         /// </summary>
         public const int PewRowSize = 4;
 
+        /// <summary>
+        /// Unlock intel tier on <paramref name="target"/> only.
+        /// <paramref name="townPool"/> is ignored (API kept for call sites) — never iterates neighbors.
+        /// </summary>
         public static void ApplyIntelPurchase(RecruitInstance target, int tier, List<RecruitInstance> townPool)
         {
             if (target == null) return;
+            _ = townPool; // tip: fix-intel-selected-only — do not gossip / fan-out to other seats.
             target.intelTierUnlocked = Mathf.Max(target.intelTierUnlocked, tier);
             MarkScouted(target);
             GrudgeSaveManager.Instance?.RememberIntel(target.unitID, target.intelTierUnlocked);
-            GossipAdjacentSameRow(target, townPool);
         }
 
         public static void MarkScouted(RecruitInstance r)
@@ -1052,25 +1058,6 @@ namespace ArthurianAutobattler
                     && HiddenPotentialSystem.IsPositiveCombatTrait(r.hiddenTraitId))
                     r.traitAwakened = true;
                 LegendUnlockManager.Ensure()?.NotifyHiddenPotentialAwakened(r);
-            }
-        }
-
-        /// <summary>
-        /// Auto-scout pewSeatIndex ±1 within the same pew (pewSeatIndex / 4).
-        /// </summary>
-        public static void GossipAdjacentSameRow(RecruitInstance center, List<RecruitInstance> townPool)
-        {
-            if (center == null || townPool == null) return;
-            int row = center.pewSeatIndex / PewRowSize;
-            foreach (var other in townPool)
-            {
-                if (other == null || other == center) continue;
-                if (other.pewSeatIndex / PewRowSize != row) continue;
-                int delta = Mathf.Abs(other.pewSeatIndex - center.pewSeatIndex);
-                if (delta != 1) continue;
-                MarkScouted(other);
-                GrudgeSaveManager.Instance?.RememberIntel(
-                    other.unitID, Mathf.Max(other.intelTierUnlocked, 1));
             }
         }
     }
@@ -1175,7 +1162,7 @@ namespace ArthurianAutobattler
 
     /// <summary>
     /// Architect Tab 6 — Attack / Defend flipbook bound to one exact battle sprite
-    /// (not a whole class). tip: intel-reveal-tiers
+    /// (not a whole class). tip: fix-intel-selected-only
     /// </summary>
     [Serializable]
     public class SpriteCombatAnimBinding
@@ -2173,7 +2160,7 @@ namespace ArthurianAutobattler
     /// Architect Tab 6 — Autobattle Good vs Evil battle sprites for UnitVisualActor.
     /// Distinct from Tab 4 pew BODY pools and Tab 5 FACE portraits. Resources path:
     /// BattleGoodEvilSpritePoolProfile. tip: battle-good-evil-sprite-pools
-    /// tip: intel-reveal-tiers — per-sprite Attack/Defend flipbooks.
+    /// tip: fix-intel-selected-only — per-sprite Attack/Defend flipbooks.
     /// </summary>
     [CreateAssetMenu(fileName = "BattleGoodEvilSpritePoolProfile", menuName = "DemonKnight/Battle Good Evil Sprite Pool Profile")]
     public class BattleGoodEvilSpritePoolProfile : ScriptableObject
@@ -2223,7 +2210,7 @@ namespace ArthurianAutobattler
         public List<BattleSpriteSlotEntry> evilBossSlots = new List<BattleSpriteSlotEntry>();
 
         [Header("Per-sprite Attack / Defend (exact sprite, not whole class)")]
-        [Tooltip("tip: intel-reveal-tiers — UnitVisualActor looks these up by anchorSprite.")]
+        [Tooltip("tip: fix-intel-selected-only — UnitVisualActor looks these up by anchorSprite.")]
         public List<SpriteCombatAnimBinding> spriteCombatAnims = new List<SpriteCombatAnimBinding>();
 
         [System.NonSerialized] public bool isRuntimeStandIn;
@@ -2574,7 +2561,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Multi-frame clip for modular paper-doll parts (Pose / Outfit / Head / Weapon / EnemyBoss).
     /// Standard clip names: "Idle", "Attack", "Hit"/"Defend", "Death".
-    /// tip: intel-reveal-tiers — Defend is the designer label for battle hit/guard.
+    /// tip: fix-intel-selected-only — Defend is the designer label for battle hit/guard.
     /// </summary>
     [Serializable]
     public class SpriteAnimClip
@@ -3540,7 +3527,7 @@ namespace ArthurianAutobattler
     /// Resolves Architect Tab 6 battle sprites for BattlefieldVisualizer / UnitVisualActor.
     /// Soft-fails when empty — callers keep CharacterDatabase / demon fallbacks.
     /// Embedded in GameDataTypes (Force Sync CS0103 lesson). tip: battle-good-evil-sprite-pools
-    /// tip: intel-reveal-tiers — FindCombatAnimBinding for per-sprite Attack/Defend.
+    /// tip: fix-intel-selected-only — FindCombatAnimBinding for per-sprite Attack/Defend.
     /// </summary>
     public static class BattleGoodEvilSpritePoolApplier
     {
@@ -3747,7 +3734,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Per-sprite Attack/Defend flipbooks from Architect Tab 6.
         /// Returns null when unbound — ModularSpriteAnimator falls back to library / procedural.
-        /// tip: intel-reveal-tiers
+        /// tip: fix-intel-selected-only
         /// </summary>
         public static SpriteCombatAnimBinding FindCombatAnimBinding(Sprite sp)
         {

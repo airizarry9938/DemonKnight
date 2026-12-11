@@ -162,7 +162,7 @@ namespace ArthurianAutobattler
 
                 string legendId = LegendUnlockManager.LegendIdFor(entry.resultingType);
                 UnitType heroType = CardFusionSystem.NormalizeHeroType(entry.resultingType);
-                // tip: intel-reveal-tiers — always use concrete Need: copy (ignore stale SO fuse text).
+                // tip: fix-intel-selected-only — always use concrete Need: copy (ignore stale SO fuse text).
                 string reqLine = CardFusionSystem.FormatLegacyRequirementLine(heroType);
                 string needLine = CardFusionSystem.FormatNeedLine(heroType);
                 bool unlocked = fusion != null && fusion.IsUnlockedThisWave(heroType);
@@ -213,7 +213,7 @@ namespace ArthurianAutobattler
                 }
                 if (recipeTmp != null)
                 {
-                    // tip: intel-reveal-tiers — always readable Need: line (wave-only note).
+                    // tip: fix-intel-selected-only — always readable Need: line (wave-only note).
                     recipeTmp.text = unlocked
                         ? $"{needLine}  ·  Wave only"
                         : needLine;
@@ -615,7 +615,7 @@ namespace ArthurianAutobattler
             rt.offsetMax = new Vector2(-130f, -2f);
         }
 
-        /// <summary>Legacy preview retired — tip: intel-reveal-tiers (requirements live on each row).</summary>
+        /// <summary>Legacy preview retired — tip: fix-intel-selected-only (requirements live on each row).</summary>
         void RefreshFusionPreview(List<RecruitInstance> party)
         {
             if (fusionPreviewRoot != null)

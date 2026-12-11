@@ -11,15 +11,15 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "intel-reveal-tiers";
-    public const string GitHint = "intel-reveal-tiers";
-    // tip: intel-reveal-tiers — Scout HP/ATK; Investigate traits+band; Full Report exact ×mult.
+    public const string Id = "fix-intel-selected-only";
+    public const string GitHint = "fix-intel-selected-only";
+    // tip: fix-intel-selected-only — intel purchase applies to selected unit only (no adjacent leak).
     // tip: fix-architect-layout-editor-gone — SoftPromote Persist Promote*(profile,bool) + Error Pause demote regress.
     // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T01:32:00Z";
+    public const string BuiltUtc = "2026-12-11T01:37:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "b8329cedcb5924afd0826d769aabc1f4a12df898";
