@@ -24,21 +24,23 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-compile-loop-halt). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "2a50d3d5e0383b54c75e9338a8cafd82bcd9cd32";
+    // Ship pin = this tip feature SHA (force-compile-thrash-kill). Prefer API tip / raw@main FIRST.
+    // Updated to feature SHA after first push; HardTip pin commit follows.
+    private const string FallbackCommitSha = "5fa8e9672482a9d67f7981c4a27ef464440f15be";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "2a50d3d5e0383b54c75e9338a8cafd82bcd9cd32";
+    public const string HardTipCommitSha = "5fa8e9672482a9d67f7981c4a27ef464440f15be";
 
-    private const string ExpectedPackageId = "force-compile-loop-halt";
+    private const string ExpectedPackageId = "force-compile-thrash-kill";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-compile-loop-halt",
         "force-profile-monoscript-remap",
         "battleground-yellow-boxes",
         "force-fusion-legend-gdt-embed",
@@ -149,37 +151,17 @@ public static class ArthurianSyncFromGitHub
     };
 
     /// <summary>
-    /// EDITOR InitializeOnLoad — runs even when runtime Assembly-CSharp is CS0101-broken
-    /// (GameLoopManager Init never runs in that state). Nukes Phase 2–5 standalones on disk.
-    /// tip: fix-architect-pool-load-list — never Refresh unless bytes actually changed.
+    /// tip: force-compile-thrash-kill — DELETED Sync OnLoad HardWrite/Nuke/Refresh.
+    /// HardWriteNamedProfiles + Phase25 stubs + Applier stubs every domain reload → compile thrash.
+    /// Manual Force Sync / Diagnose / Escape still call these helpers after the gate arms.
     /// </summary>
     [InitializeOnLoadMethod]
     static void DkEditorNukePhase25StandalonesOnLoad()
     {
-        try
-        {
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
-            // SET GATE FIRST — Refresh after nuke must not re-enter OnLoad nuke.
-            if (SessionState.GetBool(gate, false)) return;
-            SessionState.SetBool(gate, true);
-
-            string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
-            // tip: force-profile-monoscript-remap — HardWrite thin partial MonoScripts (never delete).
-            int hw = 0;
-            try { hw = NukeNamedProfileFiles(projectRoot); } catch { /* ignore */ }
-            int n = NukePhase25Standalones(projectRoot, writeStubIfNeeded: true, errors: null);
-            int a = StubApplierStandalonesOver(projectRoot, errors: null);
-            if (hw > 0 || n > 0 || a > 0)
-            {
-                Debug.Log($"[DemonKnight] Editor OnLoad nuked Profiles={hw} Phase25={n} Appliers={a} (CS0101 guard).");
-                EditorApplication.delayCall += () => AssetDatabase.Refresh();
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning("[DemonKnight] DA-59 Editor OnLoad nuke skipped: " + ex.Message);
-        }
+        const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
+        if (SessionState.GetBool(gate, false)) return;
+        SessionState.SetBool(gate, true);
+        // No .cs/.meta/.asset writes from InitializeOnLoad (tip force-compile-thrash-kill).
     }
 
     /// <summary>
@@ -265,6 +247,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Editor/ArthurianFixMisplacedScripts.cs",
     };
 
@@ -276,6 +259,8 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightPackageVersion.cs",
         // TipEscape early — OnLoad can HardRestore Profiles even when Sync assembly is stale.
         "Assets/Editor/DemonKnightTipEscape.cs",
+        // tip: force-compile-thrash-kill — central Diagnose/idle gate (never writes from EditorUpdate).
+        "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
         // tip: force-profile-monoscript-remap — DO download ModularSpriteLibrary + *Profile thin partials.
         // Still do NOT download SpriteAnimClip/ModularSpriteAnimator/StageParallaxController/DiceManager (CS0101).
@@ -2178,7 +2163,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("force-chardb-gdt-embed EMBEDDED")
                    && body.Contains("partial class StageLayoutProfile")
                    && body.Contains("partial class ModularSpriteLibrary")
-                   && (body.Contains("force-compile-loop-halt")
+                   && (body.Contains("force-compile-thrash-kill")
+                   || body.Contains("force-compile-loop-halt")
                    || body.Contains("force-profile-monoscript-remap")
                        || body.Contains("force-fusion-legend-gdt-embed")
                        || body.Contains("force-chardb-gdt-embed")
@@ -2199,7 +2185,8 @@ public static class ArthurianSyncFromGitHub
             // tip: force-profile-monoscript-remap — thin partial MonoScript (body in GameDataTypes).
             string cn = Path.GetFileNameWithoutExtension(rel);
             return body.IndexOf("partial class " + cn, StringComparison.Ordinal) >= 0
-                   && (body.IndexOf("force-compile-loop-halt", StringComparison.Ordinal) >= 0
+                   && (body.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) >= 0
+                   || body.IndexOf("force-compile-loop-halt", StringComparison.Ordinal) >= 0
                    || body.IndexOf("force-profile-monoscript-remap", StringComparison.Ordinal) >= 0);
         }
 

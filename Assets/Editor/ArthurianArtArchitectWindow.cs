@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-compile-loop-halt";
+    public const string UiBuildId = "force-compile-thrash-kill";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -92,6 +92,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
+    // tip: force-compile-thrash-kill — SoftPromote Persist skip OnDisable/OnDestroy/PlayMode while tip mismatch/compile.
     // tip: force-compile-loop-halt — SoftPromote Persist skip mid-compile; Remap only when typed Load broken.
     // tip: force-profile-monoscript-remap — named Profile MonoScripts; SoftPromote Persist unchanged.
     // tip: force-fusion-legend-gdt-embed — CardFusion/BattleLegend GDT embed SoftPromote-safe companion tip.
@@ -268,26 +269,47 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// Flush every Architect profile to disk + SoftPromote into Resources/ArchitectArt.
     /// tip: tab6-battle-combat-legend — Remap+Adopt typed Resources profiles first (no empty stand-in wipe);
     /// SoftPromote must land so Play Mode / player builds read Architect edits.
-    /// tip: force-compile-loop-halt — skip during compile/domain-reload; Remap only when typed Load broken.
-    /// SoftPromote Persist button/API strings unchanged.
+    /// tip: force-compile-thrash-kill — skip OnDisable/OnDestroy/PlayMode while compiling OR tip mismatch;
+    /// never Remap/write from OnGUI. SoftPromote Persist button/API strings unchanged.
     /// </summary>
     void PersistAllProfiles(string reason)
     {
-        // tip: force-compile-loop-halt — domain reload closes Architect → OnDisable/OnDestroy.
-        // Remap+SaveAssets mid-compile reimports forever; leave SoftPromote Persist strings alone.
+        bool lifecycle = reason == "OnDisable"
+                         || reason == "OnDestroy"
+                         || reason.StartsWith("PlayMode", StringComparison.Ordinal);
+
+        // tip: force-compile-thrash-kill — domain reload / PlayMode must not Remap+SaveAssets mid-compile.
         if (EditorApplication.isCompiling || EditorApplication.isUpdating)
         {
             Debug.LogWarning(
                 "[DemonKnight] SoftPromote Persist skipped during compile/import (" + reason
-                + ") — tip force-compile-loop-halt.");
+                + ") — tip force-compile-thrash-kill.");
+            return;
+        }
+
+        // tip: force-compile-thrash-kill — tip mismatch (Force Sync mid-upgrade) → no SoftPromote Persist.
+        if (DemonKnightAutoRepairGate.TipMismatch())
+        {
+            Debug.LogWarning(
+                "[DemonKnight] SoftPromote Persist skipped tip-mismatch (" + reason
+                + ") — tip force-compile-thrash-kill.");
+            return;
+        }
+
+        if (lifecycle && !DemonKnightAutoRepairGate.AutoRepairAllowed)
+        {
+            Debug.LogWarning(
+                "[DemonKnight] SoftPromote Persist skipped lifecycle until Diagnose/idle (" + reason
+                + ") — tip force-compile-thrash-kill.");
             return;
         }
 
         // tip: tab6-battle-combat-legend — Persist must land typed profiles (Missing Script → Remap).
-        // tip: force-compile-loop-halt — Remap only when a live Resources typed Load is broken.
+        // tip: force-compile-thrash-kill — Remap only when gate armed AND typed Load broken (never OnGUI).
         try
         {
-            if (!ArthurianStageLayoutProfileEnsure.ProfilesTypedLoadIdleOk())
+            if (DemonKnightAutoRepairGate.AutoRepairAllowed
+                && !ArthurianStageLayoutProfileEnsure.ProfilesTypedLoadIdleOk())
             {
                 bool allowImport = !EditorApplication.isPlayingOrWillChangePlaymode;
                 ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: allowImport);
@@ -385,6 +407,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: tab6-battle-combat-legend — SoftPromote Persist lands typed Resources for Play.
         if (GUILayout.Button("SoftPromote Persist → Play", EditorStyles.toolbarButton, GUILayout.Width(180)))
         {
+            DemonKnightAutoRepairGate.ArmFromManualMenu("SoftPromote Persist → Play");
             PersistAllProfiles("ToolbarSoftPromotePlay");
             EditorUtility.DisplayDialog(
                 "SoftPromote Persist → Play",
@@ -4115,27 +4138,21 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Remap Broken Profile Scripts", GUILayout.Height(26)))
             {
+                DemonKnightAutoRepairGate.ArmFromManualMenu("Tab6 Remap");
                 try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: true); }
                 catch (Exception ex) { Debug.LogWarning("[DemonKnight] Tab 6 RemapAll: " + ex.Message); }
                 battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
             }
             if (GUILayout.Button("Ensure Battle Good/Evil Pool Profile Asset", GUILayout.Height(26)))
             {
+                DemonKnightAutoRepairGate.ArmFromManualMenu("Tab6 Ensure");
                 try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: true); }
                 catch { /* soft */ }
                 battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
             }
             EditorGUILayout.EndHorizontal();
-            if (battleGoodEvilProfile == null
-                && !EditorApplication.isCompiling
-                && !EditorApplication.isUpdating)
-            {
-                // One soft auto-retry so Tab 6 loads after Force Sync without a second click.
-                // tip: force-compile-loop-halt — never Remap every OnGUI frame mid-compile.
-                try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: false); }
-                catch { /* soft */ }
-                battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
-            }
+            // tip: force-compile-thrash-kill — NEVER Remap/Ensure/write .asset from OnGUI (compile thrash).
+            // Use the Remap / Ensure buttons above after Diagnose.
             if (battleGoodEvilProfile == null) return;
         }
         battleGoodEvilProfile.EnsureSlotsAndLists();
@@ -5761,7 +5778,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-compile-loop-halt";
+    public const string TipId = "force-compile-thrash-kill";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

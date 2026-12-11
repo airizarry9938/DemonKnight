@@ -14,8 +14,9 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit.
-    public const string TipPackageId = "force-compile-loop-halt";
+    // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
+    // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
+    public const string TipPackageId = "force-compile-thrash-kill";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -59,14 +60,16 @@ public static class DemonKnightTipEscape
         "Assets/Editor/ArthurianArchitectBuildPersist.cs",
         "Assets/Editor/ArthurianFixMisplacedScripts.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-compile-loop-halt)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-compile-thrash-kill)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
+        DemonKnightAutoRepairGate.ArmFromManualMenu("Escape to Tip");
         SessionState.EraseBool(OnLoadSessionGate);
         SessionState.EraseBool("DemonKnight.PackageVersion.OnLoadDone." + TipPackageId);
         SessionState.EraseBool("DemonKnight.Ensure.OnLoadDone." + TipPackageId);
@@ -81,30 +84,9 @@ public static class DemonKnightTipEscape
             "OK");
     }
 
-    [InitializeOnLoadMethod]
-    static void OnLoadEscape()
-    {
-        EditorApplication.delayCall += () =>
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            // tip: fix-architect-pool-load-list — one-shot; SET GATE BEFORE EscapeNow (Refresh mid-Escape = loop).
-            if (SessionState.GetBool(OnLoadSessionGate, false)) return;
-            SessionState.SetBool(OnLoadSessionGate, true);
-            try
-            {
-                if (!NeedsEscape()) return;
-                Debug.LogWarning(
-                    "[DemonKnight] TipEscape OnLoad: hosts still breakglass/disk-tip-proof/stale — "
-                    + "pulling " + TipPackageId + " from raw@main (never HardTip).");
-                EscapeNow(force: false);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] TipEscape OnLoad: " + ex.Message);
-            }
-        };
-    }
+    // tip: force-compile-thrash-kill — OnLoad TipEscape / HardWrite DELETED.
+    // Auto EscapeNow every domain reload caused Refresh → compile forever on Downloads Force Sync.
+    // Repair only via Arthurian → Diagnose / Escape menu / Force Sync (after gate arms).
 
     public static bool NeedsEscape()
     {
@@ -150,6 +132,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "force-compile-loop-halt",
             "force-profile-monoscript-remap",
             "battleground-yellow-boxes",
             "force-fusion-legend-gdt-embed",
@@ -304,6 +287,15 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf("ProfilesTypedLoadIdleOk", StringComparison.Ordinal) < 0) return true;
+        // tip: force-compile-thrash-kill — Diagnose/idle gate + deleted TipEscape OnLoad.
+        string gatePath = Path.Combine(root, "Assets", "Editor", "DemonKnightAutoRepairGate.cs");
+        if (!File.Exists(gatePath)) return true;
+        string gateBody = File.ReadAllText(gatePath);
+        if (gateBody.IndexOf("AutoRepairAllowed", StringComparison.Ordinal) < 0) return true;
+        if (gateBody.IndexOf("ArmFromDiagnose", StringComparison.Ordinal) < 0) return true;
+        if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) < 0)
+            return true;
 
         if (ensureBody.IndexOf("TryResolveFromGameDataTypesMonoScript", StringComparison.Ordinal) < 0) return true;
         // tip: fix-architect-layout-editor-gone — MD4 multi-class fileID (reject 11500000→WaveCasualtyEntry).

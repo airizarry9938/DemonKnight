@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-compile-loop-halt";
-    public const string GitHint = "force-compile-loop-halt";
+    public const string Id = "force-compile-thrash-kill";
+    public const string GitHint = "force-compile-thrash-kill";
+    // tip: force-compile-thrash-kill — DELETE TipEscape/HardWrite/Ensure OnLoad auto-repair; Diagnose or idle 10s gate.
     // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle short-circuit).
     // tip: force-profile-monoscript-remap — named Profile/ModularSpriteLibrary MonoScripts (thin partial) + GDT partial bodies.
     // tip: battleground-yellow-boxes — hide Play Mode battleground yellow SoftQuad candle boxes (debug flag off).
@@ -26,10 +27,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T04:00:00Z";
+    public const string BuiltUtc = "2026-12-11T05:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "2a50d3d5e0383b54c75e9338a8cafd82bcd9cd32";
+    public const string HardTipSha = "5fa8e9672482a9d67f7981c4a27ef464440f15be";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -40,253 +41,20 @@ public static class DemonKnightPackageVersion
 
     public static string LastWipeReport { get; private set; } = "(wipe not run this session)";
 
+    // tip: force-compile-thrash-kill — DELETED PackageVersion OnLoad HardWrite / tip-host download / Refresh.
+    // ContainsStaleMarker bare tip-comment matches kept need=true forever → download → Refresh → compile thrash.
+    // NukeNamedProfileFiles + WipeModularPaperdollAssets + host pull now only via Diagnose / Force Sync / Escape.
     [InitializeOnLoadMethod]
     static void DkForceTipHostsAndWipeLibrary()
     {
-        EditorApplication.delayCall += () =>
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            // tip: fix-assets-wipe-each-play — one-shot per editor session (domain reload still
-            // re-enters InitializeOnLoad; SessionState survives domain reload within a session).
-            // SET GATE FIRST — WipeModularPaperdollAssets used to Refresh before gate → endless loop.
-            if (SessionState.GetBool(OnLoadSessionGate, false)) return;
-            SessionState.SetBool(OnLoadSessionGate, true);
-            try
-            {
-                // CS0436: PackageVersion must live ONLY under Assets/Editor (not Scripts/).
-                int dupNuked = NukeDuplicatePackageVersionOutsideEditor(refreshIfChanged: false);
-
-                // OnLoad: wipe library slots but NEVER Refresh here (Refresh → domain reload → loop).
-                LastWipeReport = WipeModularPaperdollAssets(refresh: false);
-                Debug.Log("[DemonKnight] PackageVersion OnLoad library wipe:\n" + LastWipeReport);
-
-                string root = Directory.GetParent(Application.dataPath)!.FullName;
-                string syncPath = Path.Combine(root, "Assets", "Editor", "ArthurianSyncFromGitHub.cs");
-                string archPath = Path.Combine(root, "Assets", "Editor", "ArthurianArtArchitectWindow.cs");
-                string bootPath = Path.Combine(root, "Assets", "Editor", "ArthurianMenuBootstrap.cs");
-                bool need = !File.Exists(syncPath) || !File.Exists(archPath) || !File.Exists(bootPath);
-
-                string tipEscapePath = Path.Combine(root, "Assets", "Editor", "DemonKnightTipEscape.cs");
-                if (!File.Exists(tipEscapePath)) need = true;
-
-                if (!need)
-                {
-                    string arch = File.ReadAllText(archPath);
-                    string sync = File.ReadAllText(syncPath);
-                    string boot = File.ReadAllText(bootPath);
-                    if (arch.IndexOf(Id, StringComparison.Ordinal) < 0) need = true;
-                    if (sync.IndexOf(Id, StringComparison.Ordinal) < 0) need = true;
-                    if (ContainsStaleMarker(arch) || ContainsStaleMarker(sync) || ContainsStaleMarker(boot))
-                        need = true;
-                    if (sync.IndexOf("LooksLikeHttpFailureBody", StringComparison.Ordinal) < 0) need = true;
-                    if (sync.IndexOf("StalePackageIds", StringComparison.Ordinal) < 0) need = true;
-                    if (sync.IndexOf("HardRestoreNamedProfileScripts", StringComparison.Ordinal) < 0) need = true;
-                    if (sync.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) < 0) need = true;
-                    if (sync.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) need = true;
-                    if (boot.IndexOf("Clear Paperdoll Library", StringComparison.Ordinal) < 0) need = true;
-                    // CS0117 chicken-egg: Architect must not call PackageVersion.Wipe*
-                    if (arch.IndexOf("WipeModularPaperdollAssets", StringComparison.Ordinal) >= 0) need = true;
-                }
-
-                // CS0246 belt: Force Sync under stale Sync can land tip PackageVersion/GameDataTypes
-                // while wiping/never pulling named MonoScript Profiles + shared types.
-                if (NamedProfileScriptsNeedRestore(root)) need = true;
-
-                // Soft Nuke once — no-op when already stubbed (never triple-write).
-                int nukedProfiles = 0;
-                try { nukedProfiles = ArthurianSyncFromGitHub.NukeNamedProfileFiles(root); }
-                catch { /* Sync may lack Nuke until next compile */ }
-
-                if (!need)
-                {
-                    // Only Refresh if duplicate PackageVersion or profile stubs actually changed.
-                    if (dupNuked > 0 || nukedProfiles > 0)
-                        AssetDatabase.Refresh();
-                    return;
-                }
-
-                Debug.LogWarning(
-                    "[DemonKnight] PackageVersion OnLoad: pull tip hosts (want Id=" + Id
-                    + "; tip/main FIRST — never HardTip-first breakglass).");
-
-                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-                string tip = TryResolveTipSha() ?? "main";
-                string[] rels =
-                {
-                    "Assets/Editor/DemonKnightTipEscape.cs",
-                    "Assets/Scripts/UI/SomersetPewLayout.cs",
-                    // Named MonoScript Profile SOs + shared types BEFORE GameDataTypes Appliers.
-                    // tip: fix-architect-pool-load-list
-                    // Applier embed host — Appliers stay here; Profiles are named files.
-                    "Assets/Scripts/Data/GameDataTypes.cs",
-                    "Assets/Scripts/UI/SomersetChurchUI.cs",
-                    // tip: fix-characterdatabase-cs0246 — BEFORE TownRNG (CS0246 belt).
-                    "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
-                    "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
-                    // tip: force-fusion-legend-gdt-embed — stubs (types in GameDataTypes).
-                    "Assets/Scripts/Systems/CardFusionSystem.cs",
-                    "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
-                    // tip: fix-architect-48-seat-preview — CS0104 UnityEngine.Random belt.
-                    "Assets/Scripts/Systems/TownRNGGenerator.cs",
-                    "Assets/Scripts/UI/SceneBackgroundApplier.cs",
-                    "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
-                    "Assets/Editor/ArthurianSceneBuilder.cs",
-                    "Assets/Editor/ArthurianSyncFromGitHub.cs",
-                    "Assets/Editor/ArthurianMenuBootstrap.cs",
-                    "Assets/Editor/ArthurianArtArchitectWindow.cs",
-                    "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
-                    "Assets/Editor/ArthurianArchitectBuildPersist.cs",
-                    "Assets/Editor/DemonKnightPackageVersion.cs",
-                };
-                int ok = 0;
-                foreach (string rel in rels)
-                {
-                    try
-                    {
-                        string body = DownloadTip(rel, tip);
-                        if (string.IsNullOrEmpty(body) || body.Length < 80 || IsTiny404(body))
-                            throw new Exception("bad body");
-                        if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
-                        {
-                            if (body.Length < 500) throw new Exception("PackageVersion too small " + body.Length);
-                            if (body.IndexOf(Id, StringComparison.Ordinal) < 0)
-                                throw new Exception("missing tip Id " + Id);
-                            if (body.IndexOf("Id = \"architect-breakglass-hosts\"", StringComparison.Ordinal) >= 0)
-                                throw new Exception("rejected breakglass PackageVersion");
-                        }
-                        if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
-                            && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class LegendPewPortraitApplier", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class BattleGoodEvilSpritePoolApplier", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class StageLayoutProfile", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class SceneBackgroundProfile", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
-                                || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
-                                || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
-                                || body.IndexOf(Id, StringComparison.Ordinal) < 0))
-                            throw new Exception("GameDataTypes must keep Appliers + Profile SOs + CharacterDatabase/CardFusion/BattleLegend embed (" + Id + ")");
-                        if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
-                            && (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
-                                || body.IndexOf("520f, 560f", StringComparison.Ordinal) < 0
-                                || body.IndexOf("TrainATK", StringComparison.Ordinal) < 0
-                                || body.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0
-                                || body.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
-                                || (body.IndexOf(Id, StringComparison.Ordinal) < 0
-                                && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
-                                && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)))
-                            throw new Exception("SomersetChurchUI missing tip church/HUD markers");
-                        if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
-                            || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
-                        {
-                            // tip: force-chardb-gdt-embed — stubs only (types in GameDataTypes).
-                            if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
-                                || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
-                                throw new Exception("rejected full Character* standalone (want stub → GameDataTypes)");
-                            if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
-                                throw new Exception("Character* stub missing GameDataTypes embed marker");
-                        }
-                        if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase)
-                            || rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase))
-                        {
-                            // tip: force-fusion-legend-gdt-embed — stubs only (types in GameDataTypes).
-                            if (body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) >= 0
-                                || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) >= 0)
-                                throw new Exception("rejected full CardFusion/BattleLegend standalone (want stub → GameDataTypes)");
-                            if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
-                                throw new Exception("CardFusion/BattleLegend stub missing GameDataTypes embed marker");
-                        }
-                        if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
-                            && (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
-                                || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
-                                || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
-                                || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0))
-                            throw new Exception("GameDataTypes must embed CharacterDatabase/CardFusion/BattleLegend (" + Id + ")");
-                        if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
-                            && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
-                                || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0
-                                || body.IndexOf("UnityEngine.Random.Range", StringComparison.Ordinal) < 0
-                                || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
-                                || System.Text.RegularExpressions.Regex.IsMatch(
-                                    body, @"(?<!UnityEngine\.)Random\.(Range|value)")))
-                            throw new Exception("TownRNGGenerator missing UnityEngine.Random CS0104 belt");
-                        if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)
-                            && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) >= 0
-                                || body.IndexOf("ArthurianArtArchitectWindow.cs", StringComparison.Ordinal) < 0))
-                            throw new Exception("ArthurianArchitectBuildPersist must be stub → Architect embed");
-                        if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
-                            && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0
-                                || body.IndexOf("SoftPromoteClassPoolIntoResources", StringComparison.Ordinal) < 0
-                                || body.IndexOf("SoftPromote optional bool swapLiveRefs", StringComparison.Ordinal) < 0
-                                || body.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0
-                                || body.IndexOf("SaveNamedClassPoolProfile", StringComparison.Ordinal) < 0
-                                || body.IndexOf("SaveNamedStageLayoutProfile", StringComparison.Ordinal) < 0
-                                || body.IndexOf("ArchitectPoolsStageFolder", StringComparison.Ordinal) < 0
-                                || body.IndexOf("DrawBattleMiniLayout", StringComparison.Ordinal) < 0
-                                || body.IndexOf("Art authored facing LEFT", StringComparison.Ordinal) < 0
-                                || body.IndexOf("skipped during compile/import", StringComparison.Ordinal) < 0
-                                || body.IndexOf("ArchitectPools", StringComparison.Ordinal) < 0))
-                            throw new Exception("Architect missing embedded BuildPersist / SoftPromote / Save Stage / Battle Mini");
-                        // Never re-land full standalone Applier bodies (CS0101 vs GameDataTypes embed).
-                        if (rel.EndsWith("SceneBackgroundApplier.cs", StringComparison.OrdinalIgnoreCase)
-                            || rel.EndsWith("ClassSpritePoolApplier.cs", StringComparison.OrdinalIgnoreCase))
-                        {
-                            if (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) >= 0
-                                || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) >= 0)
-                                throw new Exception("rejected full Applier standalone (want stub → GameDataTypes embed)");
-                            if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
-                                throw new Exception("Applier stub missing GameDataTypes embed marker");
-                        }
-                        string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
-                        if (ArthurianSyncFromGitHub.WriteTextIfChanged(dest, body))
-                        {
-                            ok++;
-                            Debug.Log($"[DemonKnight] PackageVersion OnLoad wrote {rel} ({body.Length} bytes)");
-                        }
-                        else
-                        {
-                            Debug.Log($"[DemonKnight] PackageVersion OnLoad unchanged {rel}");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.LogWarning($"[DemonKnight] PackageVersion OnLoad miss {rel}: {ex.Message}");
-                    }
-                }
-
-                // Nuclear: stub leftover named Profiles (no-op when already stubbed).
-                try
-                {
-                    int hw = ArthurianSyncFromGitHub.NukeNamedProfileFiles(root);
-                    if (hw > 0)
-                    {
-                        ok += hw;
-                        Debug.Log("[DemonKnight] PackageVersion OnLoad NukeNamedProfiles wrote " + hw);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogWarning("[DemonKnight] PackageVersion NukeNamedProfiles: " + ex.Message);
-                }
-
-                // Belt: stub any leftover full Applier standalones after tip pull.
-                try { ok += ArthurianSyncFromGitHub.StubApplierStandalonesOver(root, null); } catch { /* Sync type may be stale */ }
-                if (ok > 0) AssetDatabase.Refresh();
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] PackageVersion OnLoad skipped: " + ex.Message);
-            }
-        };
+        // Intentionally empty — tip force-compile-thrash-kill.
+        // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
+        if (SessionState.GetBool(OnLoadSessionGate, false)) return;
+        SessionState.SetBool(OnLoadSessionGate, true);
+        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-compile-thrash-kill; use Diagnose / Force Sync)";
+        Debug.Log(
+            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-compile-thrash-kill). "
+            + "Wait compile → Diagnose or idle 10s.");
     }
 
     /// <summary>
@@ -383,11 +151,17 @@ public static class DemonKnightPackageVersion
         return false;
     }
 
+    /// <summary>
+    /// tip: force-compile-thrash-kill — ONLY Id / UiBuildId / ExpectedPackageId assignments.
+    /// Bare IndexOf on tip-comment history (force-profile-monoscript-remap etc.) was always true
+    /// after those tips were marked stale → OnLoad download forever.
+    /// </summary>
     static bool ContainsStaleMarker(string body)
     {
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "force-compile-loop-halt",
             "force-profile-monoscript-remap",
             "battleground-yellow-boxes",
             "force-fusion-legend-gdt-embed",

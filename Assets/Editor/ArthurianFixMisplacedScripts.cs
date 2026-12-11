@@ -9,7 +9,7 @@ using UnityEngine;
 /// Any gameplay script dropped into Editor (TownSplitUIController, GameLoopManager, …)
 /// is moved to Scripts/ or deleted if Scripts/ already has it — stops CS0029 duplicate-type errors.
 /// </summary>
-[InitializeOnLoad]
+// tip: force-compile-thrash-kill — no InitializeOnLoad auto move/delete of .cs/.meta.
 public static class ArthurianFixMisplacedScripts
 {
     private static readonly HashSet<string> AllowedEditorScripts = new HashSet<string>
@@ -109,10 +109,8 @@ public static class ArthurianFixMisplacedScripts
         return map;
     }
 
-    static ArthurianFixMisplacedScripts()
-    {
-        EditorApplication.delayCall += Run;
-    }
+    // tip: force-compile-thrash-kill — DELETED InitializeOnLoad auto Run (moved/deleted .cs+.meta every reload).
+    // Manual menu + Force Sync still call Run().
 
     [MenuItem("Arthurian/Fix Misplaced Scripts", false, 12)]
     public static void Run()
