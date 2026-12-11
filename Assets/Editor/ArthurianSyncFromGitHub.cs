@@ -33,11 +33,12 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "6ca04d2602842916f3687f06a37f482344183aa0";
 
-    private const string ExpectedPackageId = "battleground-yellow-boxes";
+    private const string ExpectedPackageId = "force-profile-monoscript-remap";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "battleground-yellow-boxes",
         "force-fusion-legend-gdt-embed",
         "force-chardb-gdt-embed",
         "fix-characterdatabase-cs0246",
@@ -130,6 +131,13 @@ public static class ArthurianSyncFromGitHub
         // Applier embed host for SceneBackgroundApplier + ClassSpritePoolApplier (CS0103 hard fix).
         // tip: force-chardb-gdt-embed — CharacterDatabase / Definition types live HERE (ForceOverwrite).
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // tip: force-profile-monoscript-remap — classic MonoScript filenames (thin partials; bodies in GDT).
+        "Assets/Scripts/Data/StageLayoutProfile.cs",
+        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
+        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
+        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
+        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // Stub paths — ForceOverwrite stubs so leftover full Character* never CS0101 vs GDT embed.
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
@@ -155,7 +163,7 @@ public static class ArthurianSyncFromGitHub
             SessionState.SetBool(gate, true);
 
             string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
-            // Precompile belt: stub leftover named Profiles (no-op when already stubbed).
+            // tip: force-profile-monoscript-remap — HardWrite thin partial MonoScripts (never delete).
             int hw = 0;
             try { hw = NukeNamedProfileFiles(projectRoot); } catch { /* ignore */ }
             int n = NukePhase25Standalones(projectRoot, writeStubIfNeeded: true, errors: null);
@@ -228,9 +236,16 @@ public static class ArthurianSyncFromGitHub
         // TipEscape early — OnLoad can HardRestore Profiles even when Sync assembly is stale.
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
-        // Still do NOT download SpriteAnimClip/ModularSpriteLibrary/
-        // ModularSpriteAnimator/StageParallaxController/DiceManager standalones (CS0101).
+        // tip: force-profile-monoscript-remap — DO download ModularSpriteLibrary + *Profile thin partials.
+        // Still do NOT download SpriteAnimClip/ModularSpriteAnimator/StageParallaxController/DiceManager (CS0101).
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // tip: force-profile-monoscript-remap — named MonoScripts survive Force Delete.
+        "Assets/Scripts/Data/StageLayoutProfile.cs",
+        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
+        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
+        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
+        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         // BuildPersist early — before Architect Save Promote* consumer (CS0103).
         "Assets/Editor/ArthurianArchitectBuildPersist.cs",
@@ -302,6 +317,13 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // tip: force-profile-monoscript-remap — named MonoScripts AtomicCritical (typed Load).
+        "Assets/Scripts/Data/StageLayoutProfile.cs",
+        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
+        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
+        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
+        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // Stub paths only — real Appliers live in GameDataTypes (AtomicCritical via embed host).
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
@@ -348,6 +370,13 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightTipEscape.cs",
         // PRIMARY Applier embed host — must survive every Force Delete (DA-59 + hardfix).
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // tip: force-profile-monoscript-remap — thin partial MonoScripts MustRestore after Force Delete.
+        "Assets/Scripts/Data/StageLayoutProfile.cs",
+        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
+        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
+        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
+        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // Stub paths — rewrite leftovers so CS0101 cannot win against GameDataTypes embeds.
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
@@ -380,16 +409,10 @@ public static class ArthurianSyncFromGitHub
     public static readonly string[] Phase25StandaloneKillList =
     {
         "Assets/Scripts/Data/SpriteAnimClip.cs",
-        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        // tip: force-profile-monoscript-remap — ModularSpriteLibrary + *Profile named MonoScripts MUST survive.
         "Assets/Scripts/UI/ModularSpriteAnimator.cs",
         "Assets/Scripts/Systems/StageParallaxController.cs",
         "Assets/Scripts/Systems/DiceManager.cs",
-        // tip: fix-architect-pool-load-list — Profiles in GameDataTypes; nuke leftover named files (CS0101).
-        "Assets/Scripts/Data/StageLayoutProfile.cs",
-        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
-        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
-        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
-        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
     };
 
     /// <summary>
@@ -524,7 +547,7 @@ public static class ArthurianSyncFromGitHub
 
         var errors = new List<string>();
         int ok = 0;
-        // DA-59 FIRST: Editor path — delete ModularSpriteLibrary.cs before any compile attempt.
+        // DA-59 FIRST: Editor path — nuke Phase25 kill-list (NOT named Profile/ModularSpriteLibrary MonoScripts).
         NukePhase25Standalones(projectRoot, writeStubIfNeeded: true, errors: errors);
         // CRITICAL: hosts from raw @main ONLY — never FallbackCommitSha (stale pin trap).
         ok += ForceOverwriteSyncHostsFromMain(errors);
@@ -622,6 +645,8 @@ public static class ArthurianSyncFromGitHub
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class StageLayoutProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class ModularSpriteLibrary", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed (" + source + ")");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
@@ -643,6 +668,22 @@ public static class ArthurianSyncFromGitHub
                         throw new Exception("rejected full CardFusion/BattleLegend standalone (want stub → GameDataTypes embed)");
                     if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
                         throw new Exception("CardFusion/BattleLegend stub missing GameDataTypes embed marker");
+                }
+                if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("SceneBackgroundProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("ClassSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("LegendPewPortraitProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("BattleGoodEvilSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("ModularSpriteLibrary.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    // tip: force-profile-monoscript-remap — thin partial MonoScript only (body in GDT).
+                    string cn = Path.GetFileNameWithoutExtension(rel);
+                    if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                        throw new Exception("named MonoScript missing partial class " + cn);
+                    // Reject accidental full non-partial duplicates (CS0260/CS0101).
+                    if (body.IndexOf("public class " + cn, StringComparison.Ordinal) >= 0
+                        && body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                        throw new Exception("rejected full non-partial " + cn + " (want thin partial MonoScript)");
                 }
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
@@ -899,7 +940,7 @@ public static class ArthurianSyncFromGitHub
 
     /// <summary>
     /// During Sync of GameDataTypes: overwrite kill-list paths with comment stubs (or delete).
-    /// Guarantees ModularSpriteLibrary.cs cannot keep a public class beside the embed.
+    /// tip: force-profile-monoscript-remap — kill-list only (Profiles/ModularSpriteLibrary survive as thin partials).
     /// </summary>
     public static int StubPhase25StandalonesOver(string projectRoot = null, List<string> errors = null)
     {
@@ -1023,9 +1064,8 @@ public static class ArthurianSyncFromGitHub
         var okFiles = new List<string>();
         string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
 
-        // NUCLEAR: HardWrite named Profile MonoScripts from embeds BEFORE Nuke/Delete/download.
-        // Sync host is already compiled — offline embeds break the TipEscape chicken-egg (CS0246).
-        // tip: fix-architect-pool-load-list
+        // NUCLEAR: HardWrite named Profile MonoScripts (thin partials) BEFORE Nuke/Delete/download.
+        // tip: force-profile-monoscript-remap — offline HardWrite; SoftPromote Persist unchanged.
         try
         {
             int hw = NukeNamedProfileFiles(projectRoot);
@@ -1039,7 +1079,7 @@ public static class ArthurianSyncFromGitHub
 
         try
         {
-            // DA-59 FIRST (before compile / before any download): kill ModularSpriteLibrary.cs etc.
+            // DA-59 FIRST (before compile / before any download): nuke Phase25 kill-list only.
             // Runs in Editor menu path — does not need runtime Assembly-CSharp to compile.
             EditorUtility.DisplayProgressBar("DemonKnight Sync", "Nuking Phase 2–5 CS0101 standalones…", 0f);
             NukePhase25Standalones(projectRoot, writeStubIfNeeded: true, errors: errors);
@@ -1150,7 +1190,7 @@ public static class ArthurianSyncFromGitHub
             StubApplierStandalonesOver(projectRoot, errors);
             HardRestoreNamedProfileScripts(projectRoot, sha, errors, okFiles);
             // Embed belt if CDN miss left Profiles short/corrupt.
-            try { NukeNamedProfileFiles(projectRoot); } catch { /* ignore */ }
+            try { NukeNamedProfileFiles(projectRoot); } catch { /* ignore */ } // HardWrite thin partials
             HardRestoreApplierEmbedHost(projectRoot, sha, errors, okFiles);
             HardRestoreSomersetChurchUI(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
@@ -1475,8 +1515,9 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: fix-architect-pool-load-list — Profiles live in GameDataTypes; nuke named leftovers.
-    /// Independent of MustRestore so a stale Sync cannot leave CS0101 named Profile files.
+    /// tip: force-profile-monoscript-remap — HardWrite thin partial MonoScripts + verify GDT partial bodies.
+    /// Independent of MustRestore so a stale Sync cannot leave Missing Script Profile assets.
+    /// SoftPromote Persist unchanged.
     /// </summary>
     static void HardRestoreNamedProfileScripts(
         string projectRoot,
@@ -1484,24 +1525,37 @@ public static class ArthurianSyncFromGitHub
         List<string> errors,
         List<string> okFiles)
     {
-        try { NukeNamedProfileFiles(projectRoot); }
-        catch (Exception ex) { errors?.Add("NukeNamedProfile: " + ex.Message); }
+        try
+        {
+            int n = NukeNamedProfileFiles(projectRoot);
+            Debug.Log("[DemonKnight] HardRestoreNamedProfileScripts wrote/verified " + n + " MonoScript(s)");
+        }
+        catch (Exception ex) { errors?.Add("HardWriteNamedProfile: " + ex.Message); }
+
+        foreach (string rel in NamedProfileMonoScriptPaths)
+        {
+            if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(dest))
+                errors?.Add("HardRestore: missing named MonoScript " + rel);
+        }
 
         string gdtRel = "Assets/Scripts/Data/GameDataTypes.cs";
         string gdtPath = Path.Combine(projectRoot, gdtRel.Replace('/', Path.DirectorySeparatorChar));
         if (!File.Exists(gdtPath))
         {
-            errors?.Add("HardRestore: GameDataTypes.cs missing (Profile SO host)");
+            errors?.Add("HardRestore: GameDataTypes.cs missing (Profile SO partial host)");
             return;
         }
         string g = File.ReadAllText(gdtPath);
         string[] need =
         {
-            "class StageLayoutProfile",
-            "class SceneBackgroundProfile",
-            "class ClassSpritePoolProfile",
-            "class LegendPewPortraitProfile",
-            "class BattleGoodEvilSpritePoolProfile",
+            "partial class StageLayoutProfile",
+            "partial class SceneBackgroundProfile",
+            "partial class ClassSpritePoolProfile",
+            "partial class LegendPewPortraitProfile",
+            "partial class BattleGoodEvilSpritePoolProfile",
+            "partial class ModularSpriteLibrary",
             "class SpriteCombatAnimBinding",
             "FindCombatAnimBinding",
         };
@@ -1511,7 +1565,7 @@ public static class ArthurianSyncFromGitHub
                 errors?.Add("HardRestore: GameDataTypes missing " + marker);
         }
         if (g.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-            && g.IndexOf("fix-profiles-in-gdt-always", StringComparison.Ordinal) < 0)
+            && g.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0)
             errors?.Add("HardRestore: GameDataTypes missing tip " + ExpectedPackageId);
         if (g.IndexOf("IsLiveResourcesPool", StringComparison.Ordinal) < 0)
             errors?.Add("HardRestore: GameDataTypes missing IsLiveResourcesPool (ArchitectPools skip)");
@@ -2075,7 +2129,10 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class BattleCombatLegendHUD")
                    && body.Contains("force-fusion-legend-gdt-embed EMBEDDED")
                    && body.Contains("force-chardb-gdt-embed EMBEDDED")
-                   && (body.Contains("force-fusion-legend-gdt-embed")
+                   && body.Contains("partial class StageLayoutProfile")
+                   && body.Contains("partial class ModularSpriteLibrary")
+                   && (body.Contains("force-profile-monoscript-remap")
+                       || body.Contains("force-fusion-legend-gdt-embed")
                        || body.Contains("force-chardb-gdt-embed")
                        || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")
@@ -2084,35 +2141,17 @@ public static class ArthurianSyncFromGitHub
                        || body.Contains("fix-architect-48-seat-preview"));
         }
 
-        if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase))
+        if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("SceneBackgroundProfile.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("ClassSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("LegendPewPortraitProfile.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("BattleGoodEvilSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("ModularSpriteLibrary.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-architect-pool-load-list — named file must be #if false stub (SO in GameDataTypes).
-            return body.IndexOf("#if false", StringComparison.Ordinal) >= 0
-                   || body.IndexOf("public class StageLayoutProfile", StringComparison.Ordinal) < 0;
-        }
-        if (rel.EndsWith("SceneBackgroundProfile.cs", StringComparison.OrdinalIgnoreCase))
-        {
-            // tip: fix-architect-pool-load-list — named file must be #if false stub (SO in GameDataTypes).
-            return body.IndexOf("#if false", StringComparison.Ordinal) >= 0
-                   || body.IndexOf("public class SceneBackgroundProfile", StringComparison.Ordinal) < 0;
-        }
-        if (rel.EndsWith("ClassSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase))
-        {
-            // tip: fix-architect-pool-load-list — named file must be #if false stub (SO in GameDataTypes).
-            return body.IndexOf("#if false", StringComparison.Ordinal) >= 0
-                   || body.IndexOf("public class ClassSpritePoolProfile", StringComparison.Ordinal) < 0;
-        }
-        if (rel.EndsWith("LegendPewPortraitProfile.cs", StringComparison.OrdinalIgnoreCase))
-        {
-            // tip: fix-architect-pool-load-list — named file must be #if false stub (SO in GameDataTypes).
-            return body.IndexOf("#if false", StringComparison.Ordinal) >= 0
-                   || body.IndexOf("public class LegendPewPortraitProfile", StringComparison.Ordinal) < 0;
-        }
-        if (rel.EndsWith("BattleGoodEvilSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase))
-        {
-            // tip: fix-architect-pool-load-list — named file must be #if false stub (SO in GameDataTypes).
-            return body.IndexOf("#if false", StringComparison.Ordinal) >= 0
-                   || body.IndexOf("public class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0;
+            // tip: force-profile-monoscript-remap — thin partial MonoScript (body in GameDataTypes).
+            string cn = Path.GetFileNameWithoutExtension(rel);
+            return body.IndexOf("partial class " + cn, StringComparison.Ordinal) >= 0
+                   && body.IndexOf("force-profile-monoscript-remap", StringComparison.Ordinal) >= 0;
         }
 
         if (rel.EndsWith("SceneBackgroundApplier.cs", StringComparison.OrdinalIgnoreCase))
@@ -2802,67 +2841,60 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// Nuclear CS0246 belt (tip fix-architect-pool-load-list): Profile SO classes live ONLY in
-    /// MustRestore GameDataTypes. Stub leftover named *Profile.cs so Force Sync never depends
-    /// on separate MonoScripts / HardWrite embeds (which failed on Andrew disk).
-    /// tip: fix-architect-pool-load-list — NEVER rewrite when already a matching stub (no mtime churn).
+    /// tip: force-profile-monoscript-remap — HardWrite thin partial MonoScripts named after each SO class.
+    /// Bodies stay in GameDataTypes as `partial` (ForceOverwrite). Named files give Unity classic
+    /// m_Script fileID 11500000 binding so typed Load / Architect Tab 6 stop keep-yaml Missing Script.
+    /// SoftPromote Persist unchanged. Kept name NukeNamedProfileFiles for TipEscape/Bootstrap callers.
     /// </summary>
+    public static readonly string[] NamedProfileMonoScriptPaths =
+    {
+        "Assets/Scripts/Data/StageLayoutProfile.cs",
+        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
+        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
+        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
+        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+    };
+
+    public static string BuildThinPartialMonoScript(string className)
+    {
+        return
+            "// tip: " + ExpectedPackageId + " — Classic Unity MonoScript filename for ScriptableObject m_Script.\n"
+            + "// Full members live as `partial` in GameDataTypes.cs (ForceOverwrite / MustRestore host).\n"
+            + "// SoftPromote Persist path unchanged — do not stub-delete this file.\n"
+            + "namespace ArthurianAutobattler\n"
+            + "{\n"
+            + "    // Filename MUST match class name so .asset m_Script binds (fileID 11500000).\n"
+            + "    public partial class " + className + "\n"
+            + "    {\n"
+            + "    }\n"
+            + "}\n";
+    }
+
     public static int NukeNamedProfileFiles(string root = null, System.Text.StringBuilder log = null)
     {
         if (string.IsNullOrEmpty(root))
             root = Directory.GetParent(Application.dataPath)!.FullName;
-        string[] rels =
-        {
-            "Assets/Scripts/Data/StageLayoutProfile.cs",
-            "Assets/Scripts/Data/SceneBackgroundProfile.cs",
-            "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
-            "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
-            "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
-        };
-        // tip: fix-assets-wipe-each-play — DELETE named *Profile.cs (+ .meta), do NOT rewrite
-        // #if false stubs. Empty stubs still create MonoScripts Unity binds by filename →
-        // Resources/*.asset get m_Script:{fileID:0} (Missing Script) and typed Load fails.
         int touched = 0;
-        foreach (string rel in rels)
+        foreach (string rel in NamedProfileMonoScriptPaths)
         {
             try
             {
+                string className = Path.GetFileNameWithoutExtension(rel);
+                string body = BuildThinPartialMonoScript(className);
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
-                if (!File.Exists(dest) && !File.Exists(dest + ".meta"))
-                    continue;
-                try
+                if (WriteTextIfChanged(dest, body))
                 {
-                    if (File.Exists(dest))
-                    {
-                        File.SetAttributes(dest, FileAttributes.Normal);
-                        File.Delete(dest);
-                    }
+                    touched++;
+                    string line = "HardWriteNamedProfile MonoScript " + rel;
+                    log?.AppendLine(line);
+                    Debug.Log("[DemonKnight] " + line);
                 }
-                catch { /* ignore */ }
-                string meta = dest + ".meta";
-                if (File.Exists(meta))
-                {
-                    try
-                    {
-                        File.SetAttributes(meta, FileAttributes.Normal);
-                        File.Delete(meta);
-                    }
-                    catch { /* ignore */ }
-                }
-                if (File.Exists(dest) || File.Exists(meta))
-                {
-                    log?.AppendLine("NukeNamedProfile FAIL still-present " + rel);
-                    continue;
-                }
-                touched++;
-                string line = "NukeNamedProfile DELETE " + rel + " (no stub rewrite)";
-                log?.AppendLine(line);
-                Debug.Log("[DemonKnight] " + line);
             }
             catch (System.Exception ex)
             {
-                log?.AppendLine("NukeNamedProfile FAIL " + rel + ": " + ex.Message);
-                Debug.LogWarning("[DemonKnight] NukeNamedProfile FAIL " + rel + ": " + ex.Message);
+                log?.AppendLine("HardWriteNamedProfile FAIL " + rel + ": " + ex.Message);
+                Debug.LogWarning("[DemonKnight] HardWriteNamedProfile FAIL " + rel + ": " + ex.Message);
             }
         }
         return touched;

@@ -1,0 +1,10 @@
+// tip: force-profile-monoscript-remap — Classic Unity MonoScript filename for ScriptableObject m_Script.
+// Full members live as `partial` in GameDataTypes.cs (ForceOverwrite / MustRestore host).
+// SoftPromote Persist path unchanged — do not stub-delete this file (CS0101 only if non-partial duplicate).
+namespace ArthurianAutobattler
+{
+    // Filename MUST match class name so .asset m_Script binds (fileID 11500000).
+    public partial class BattleGoodEvilSpritePoolProfile
+    {
+    }
+}

@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "battleground-yellow-boxes";
-    public const string GitHint = "battleground-yellow-boxes";
+    public const string Id = "force-profile-monoscript-remap";
+    public const string GitHint = "force-profile-monoscript-remap";
+    // tip: force-profile-monoscript-remap — named Profile/ModularSpriteLibrary MonoScripts (thin partial) + GDT partial bodies.
     // tip: battleground-yellow-boxes — hide Play Mode battleground yellow SoftQuad candle boxes (debug flag off).
     // tip: force-fusion-legend-gdt-embed — CardFusionSystem + BattleCombatLegendHUD embed in GameDataTypes ForceOverwrite (CS0103).
     // tip: force-chardb-gdt-embed — CharacterDatabase embed in GameDataTypes ForceOverwrite (TownRNG CS0246).
@@ -24,10 +25,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T05:10:00Z";
+    public const string BuiltUtc = "2026-12-11T03:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "6ca04d2602842916f3687f06a37f482344183aa0";
+    public const string HardTipSha = "93804d34d8390fb32d7707dc44226050237ac31b";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -331,7 +332,7 @@ public static class DemonKnightPackageVersion
     /// </summary>
     public static bool NamedProfileScriptsNeedRestore(string root = null)
     {
-        // tip: fix-architect-pool-load-list — Profiles live in GameDataTypes; named files must not redefine them.
+        // tip: force-profile-monoscript-remap — GDT partial bodies + named thin partial MonoScripts required.
         if (string.IsNullOrEmpty(root))
             root = System.IO.Directory.GetParent(UnityEngine.Application.dataPath)!.FullName;
         string gdt = System.IO.Path.Combine(root, "Assets", "Scripts", "Data", "GameDataTypes.cs");
@@ -339,11 +340,12 @@ public static class DemonKnightPackageVersion
         string g = System.IO.File.ReadAllText(gdt);
         string[] need =
         {
-            "class StageLayoutProfile",
-            "class SceneBackgroundProfile",
-            "class ClassSpritePoolProfile",
-            "class LegendPewPortraitProfile",
-            "class BattleGoodEvilSpritePoolProfile",
+            "partial class StageLayoutProfile",
+            "partial class SceneBackgroundProfile",
+            "partial class ClassSpritePoolProfile",
+            "partial class LegendPewPortraitProfile",
+            "partial class BattleGoodEvilSpritePoolProfile",
+            "partial class ModularSpriteLibrary",
             "class SlotTransformConfig",
             "class StageParallaxLayer",
             "enum SceneBackgroundSlot",
@@ -361,14 +363,20 @@ public static class DemonKnightPackageVersion
             "ClassSpritePoolProfile.cs",
             "LegendPewPortraitProfile.cs",
             "BattleGoodEvilSpritePoolProfile.cs",
+            "ModularSpriteLibrary.cs",
         };
         foreach (string file in named)
         {
-            string p = System.IO.Path.Combine(root, "Assets", "Scripts", "Data", file);
-            if (!System.IO.File.Exists(p)) continue;
-            string body = System.IO.File.ReadAllText(p);
-            if (body.IndexOf("public class ", System.StringComparison.Ordinal) >= 0)
-                return true; // leftover real class → CS0101
+            string path = System.IO.Path.Combine(root, "Assets", "Scripts", "Data", file);
+            if (!System.IO.File.Exists(path)) return true; // missing MonoScript → No script asset
+            string body = System.IO.File.ReadAllText(path);
+            string cn = System.IO.Path.GetFileNameWithoutExtension(file);
+            if (body.IndexOf("partial class " + cn, System.StringComparison.Ordinal) < 0)
+                return true;
+            // leftover full non-partial class body (not thin) → CS0260/CS0101 risk
+            if (body.IndexOf("public class " + cn, System.StringComparison.Ordinal) >= 0
+                && body.IndexOf("partial class " + cn, System.StringComparison.Ordinal) < 0)
+                return true;
         }
         return false;
     }
@@ -378,6 +386,8 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "battleground-yellow-boxes",
+            "force-fusion-legend-gdt-embed",
             "fix-intel-selected-only",
             "fix-townrng-name-pools",
             "fix-48-pew-seats",
