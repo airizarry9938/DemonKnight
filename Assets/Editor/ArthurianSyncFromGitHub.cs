@@ -23,7 +23,7 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-characterdatabase-cs0246). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-chardb-gdt-embed). Prefer API tip / raw@main FIRST.
     private const string FallbackCommitSha = "dd3f8098c2a82c4c3662c32736d5b9e45fcdc114";
 
     /// <summary>
@@ -33,11 +33,12 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "dd3f8098c2a82c4c3662c32736d5b9e45fcdc114";
 
-    private const string ExpectedPackageId = "fix-characterdatabase-cs0246";
+    private const string ExpectedPackageId = "force-chardb-gdt-embed";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-characterdatabase-cs0246",
         "tab6-battle-combat-legend",
         "fix-intel-selected-only",
         "intel-reveal-tiers",
@@ -125,7 +126,11 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/ArthurianArchitectBuildPersist.cs", // stub — type embedded in ArchitectWindow
         // Applier embed host for SceneBackgroundApplier + ClassSpritePoolApplier (CS0103 hard fix).
+        // tip: force-chardb-gdt-embed — CharacterDatabase / Definition types live HERE (ForceOverwrite).
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // Stub paths — ForceOverwrite stubs so leftover full Character* never CS0101 vs GDT embed.
+        "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+        "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
     };
 
     /// <summary>
@@ -389,6 +394,16 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
     };
 
+    /// <summary>
+    /// tip: force-chardb-gdt-embed — Character* standalones must be stubs (types in GameDataTypes).
+    /// Full class bodies here → CS0101 against the ForceOverwrite embed.
+    /// </summary>
+    public static readonly string[] CharacterRegistryStubPaths =
+    {
+        "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+        "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+    };
+
     [MenuItem("Arthurian/Sync All Scripts From GitHub", false, 0)]
     public static void SyncAll()
     {
@@ -582,8 +597,21 @@ public static class ArthurianSyncFromGitHub
                     throw new Exception("Architect body still paperdoll / missing Sprite category (" + source + ")");
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
-                        || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing embedded Appliers (" + source + ")");
+                        || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing Appliers / CharacterDatabase embed (" + source + ")");
+                if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    // ForceOverwrite must land STUBS only (types in GameDataTypes).
+                    if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
+                        throw new Exception("rejected full Character* standalone (want stub → GameDataTypes embed)");
+                    if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                        throw new Exception("Character* stub missing GameDataTypes embed marker");
+                }
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 // Always delete+rewrite Architect — never leave a stale paperdoll body.
@@ -992,10 +1020,15 @@ public static class ArthurianSyncFromGitHub
             foreach (string h in SyncHostForceOverwritePaths)
                 if (!okFiles.Contains(h)) okFiles.Add(h);
 
+            // tip: force-chardb-gdt-embed — AFTER ForceOverwrite GDT embed, ALWAYS stub Character* (offline).
+            // Stale Sync may skip this call — TipEscape OnLoad / HardRestore also stub.
+            StubCharacterRegistryStandalonesOver(projectRoot, errors);
+
             // BEFORE Force Delete: land embeds + stubs so CS0103 never wins a race.
             EnsureUiHelpersPresent(projectRoot, sha, errors, okFiles);
             // Belt: even if MustRestore arrays are stale in a mid-upgrade host, stub Appliers now.
             StubApplierStandalonesOver(projectRoot, errors);
+            StubCharacterRegistryStandalonesOver(projectRoot, errors);
 
             if (preDeleteAll)
             {
@@ -1084,6 +1117,7 @@ public static class ArthurianSyncFromGitHub
             HardRestoreSomersetChurchUI(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
+            StubCharacterRegistryStandalonesOver(projectRoot, errors);
             HardRestoreArchitectBuildPersist(projectRoot, sha, errors, okFiles);
             TryFetchPhase25Insurance(errors, okFiles);
         }
@@ -1369,16 +1403,21 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
-                || (text.IndexOf("fix-characterdatabase-cs0246", StringComparison.Ordinal) < 0
+                || text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                || text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                || text.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
+                || (text.IndexOf("force-chardb-gdt-embed", StringComparison.Ordinal) < 0
+                    && text.IndexOf("fix-characterdatabase-cs0246", StringComparison.Ordinal) < 0
                     && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
-                throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/tip markers bad (" + source + ")");
+                throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/CharacterDatabase embed bad (" + source + ")");
             WriteReplacing(dest, text, deleteFirst: true);
             VerifyOnDisk(gdt, dest, relaxPackageId: true);
             if (!okFiles.Contains(gdt)) okFiles.Add(gdt);
             StubApplierStandalonesOver(projectRoot, errors);
+            StubCharacterRegistryStandalonesOver(projectRoot, errors);
             Debug.Log($"[DemonKnight] HardRestore Applier embed host via {source} @ {sha}");
         }
         catch (Exception ex)
@@ -1478,11 +1517,9 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
 
     /// <summary>
-    /// Last-resort: re-download CharacterDatabase + CharacterDefinition after every Force Sync.
-    /// Independent of MustRestore so a stale Sync that wiped the registry (or rejected tip via
-    /// ValidateCritical tip-marker hole) still re-lands before TownRNG / CardFusion / Horde /
-    /// LegendCodex compile (CS0246). SoftPromote-safe — registry only, no SoftPromote calls.
-    /// tip: fix-characterdatabase-cs0246
+    /// tip: force-chardb-gdt-embed — types live in GameDataTypes (ForceOverwrite). Standalones are stubs.
+    /// Always stub Character* after Force Sync so CS0101 cannot win; verify GDT embed present.
+    /// SoftPromote-safe — no SoftPromote API calls. Offline stub write (no CDN required).
     /// </summary>
     static void HardRestoreCharacterDatabase(
         string projectRoot,
@@ -1490,46 +1527,86 @@ public static class ArthurianSyncFromGitHub
         List<string> errors,
         List<string> okFiles)
     {
-        string[] rels =
+        // Prefer offline stub write — never depend on CDN for TownRNG CS0246 belt.
+        int stubbed = StubCharacterRegistryStandalonesOver(projectRoot, errors);
+        foreach (string rel in CharacterRegistryStubPaths)
+            if (!okFiles.Contains(rel)) okFiles.Add(rel);
+
+        // Prove GameDataTypes embed survived ForceOverwrite (type TownRNG needs).
+        try
         {
-            "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
-            "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
-        };
-        foreach (string rel in rels)
+            string gdtRel = "Assets/Scripts/Data/GameDataTypes.cs";
+            string gdtDest = Path.Combine(projectRoot, gdtRel.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(gdtDest))
+                throw new Exception("GameDataTypes missing after Force Sync");
+            string g = File.ReadAllText(gdtDest);
+            if (g.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                || g.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                || g.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0
+                || g.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0)
+            {
+                // Re-pull GDT tip so embed lands even if ForceOverwrite skipped.
+                string text = DownloadPinned(gdtRel, sha, out string source, relaxPackageId: true);
+                if (text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                    || text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0)
+                    throw new Exception("tip GameDataTypes missing CharacterDatabase embed (" + source + ")");
+                WriteReplacing(gdtDest, text, deleteFirst: true);
+                if (!okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
+                StubCharacterRegistryStandalonesOver(projectRoot, errors);
+                Debug.Log($"[DemonKnight] HardRestore CharacterDatabase via GDT embed re-pull {source} @ {sha}");
+            }
+            else
+            {
+                Debug.Log($"[DemonKnight] HardRestore CharacterDatabase OK (GDT embed present; stubs={stubbed})");
+            }
+        }
+        catch (Exception ex)
+        {
+            errors.Add($"CharacterDatabase (gdt-embed hard-restore): {ex.Message}");
+            Debug.LogError($"[DemonKnight] HardRestore CharacterDatabase FAILED: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// tip: force-chardb-gdt-embed — offline stub write for Character* standalones (no CDN).
+    /// Types live in GameDataTypes ForceOverwrite host. SoftPromote-safe.
+    /// </summary>
+    public static int StubCharacterRegistryStandalonesOver(string projectRoot = null, List<string> errors = null)
+    {
+        projectRoot ??= Directory.GetParent(Application.dataPath)!.FullName;
+        int n = 0;
+        foreach (string rel in CharacterRegistryStubPaths)
         {
             try
             {
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
-                if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
-                        || text.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0)
-                        throw new Exception("CharacterDefinition missing tip markers (" + source + ")");
-                }
-                else
-                {
-                    if (text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
-                        || text.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0
-                        || text.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0
-                        || text.IndexOf("MeetsWarbandRequirements", StringComparison.Ordinal) < 0
-                        || text.IndexOf("CardFusionSystem.SanitizeBaseUnitFusionFlags", StringComparison.Ordinal) < 0
-                        || (text.IndexOf("fix-characterdatabase-cs0246", StringComparison.Ordinal) < 0
-                            && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
-                            && text.IndexOf("LogFuseBlocked", StringComparison.Ordinal) < 0))
-                        throw new Exception("CharacterDatabase missing tip registry markers (" + source + ")");
-                }
-                WriteReplacing(dest, text, deleteFirst: true);
-                VerifyOnDisk(rel, dest, relaxPackageId: true);
-                if (!okFiles.Contains(rel)) okFiles.Add(rel);
-                Debug.Log($"[DemonKnight] HardRestore {Path.GetFileName(rel)} via {source} @ {sha}");
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                string stub = CharacterRegistryStandaloneStub(rel);
+                if (!WriteTextIfChanged(dest, stub))
+                    continue;
+                n++;
+                Debug.Log($"[DemonKnight] Stubbed Character registry standalone {rel} (embed lives in GameDataTypes)");
             }
             catch (Exception ex)
             {
-                errors.Add($"{rel} (character-database hard-restore): {ex.Message}");
-                Debug.LogError($"[DemonKnight] HardRestore {rel} FAILED: {ex.Message}");
+                errors?.Add($"{rel} (character-registry-stub): {ex.Message}");
+                Debug.LogWarning($"[DemonKnight] Could not stub Character registry {rel}: {ex.Message}");
             }
         }
+        return n;
+    }
+
+    static string CharacterRegistryStandaloneStub(string rel)
+    {
+        string name = Path.GetFileName(rel);
+        return "// Types live in GameDataTypes.cs (Force Sync embed — tip: force-chardb-gdt-embed).\n"
+               + "// Standalone wiped/rejected under stale Sync → TownRNG CS0246; embed host always ForceOverwrites.\n"
+               + "// This stub overwrites any leftover full copy so we never get CS0101 duplicates.\n"
+               + "// SoftPromote Persist path unchanged — registry SoftPromote-safe (no SoftPromote API).\n"
+               + "// Was: " + name + "\n"
+               + "// tip: force-chardb-gdt-embed\n"
+               + "// tip: fix-characterdatabase-cs0246\n"
+               + "namespace ArthurianAutobattler\n{\n}\n";
     }
 
     /// <summary>
@@ -1847,7 +1924,13 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class ClassSpritePoolApplier")
                    && body.Contains("PickForRecruit")
                    && body.Contains("force-sync-appliers-hardfix EMBEDDED Appliers")
-                   && (body.Contains("fix-characterdatabase-cs0246")
+                   && body.Contains("class CharacterDatabase")
+                   && body.Contains("class CharacterDefinition")
+                   && body.Contains("CreateLegendRecruit")
+                   && body.Contains("TryPickIngredients")
+                   && body.Contains("force-chardb-gdt-embed EMBEDDED")
+                   && (body.Contains("force-chardb-gdt-embed")
+                       || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
@@ -2118,30 +2201,18 @@ public static class ArthurianSyncFromGitHub
                    && !body.Contains("(MenuListSortMode.Default, \"Default\")");
         }
 
-        if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
+        if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-characterdatabase-cs0246 — structural only (never tip-marker-only reject).
-            return body.Contains("class CharacterDefinition")
-                   && body.Contains("CreateLegendRecruit");
-        }
-
-        if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase))
-        {
-            // tip: fix-characterdatabase-cs0246 — accept current OR prior tip markers (no single-tip hole).
-            // Prior tip ValidateCritical required tab6-battle-combat-legend but tip body lacked it → Force Delete hole → TownRNG CS0246.
+            // tip: force-chardb-gdt-embed — STUB only (types in GameDataTypes). Never tip-marker reject.
+            // Full class body here → CS0101 vs GDT embed. Accept stub OR (legacy) full body during upgrade.
+            if (body.Contains("GameDataTypes.cs")
+                && !body.Contains("class CharacterDatabase")
+                && !body.Contains("class CharacterDefinition"))
+                return true;
+            // Legacy full-file accept during mid-upgrade Force Sync (before stub lands).
             return body.Contains("class CharacterDatabase")
-                   && body.Contains("TryPickIngredients")
-                   && body.Contains("CreateLegendRecruit")
-                   && body.Contains("LogFuseBlocked")
-                   && body.Contains("CardFusionSystem.SanitizeBaseUnitFusionFlags")
-                   && body.Contains("LegendPewPortraitApplier.GetLegendFace")
-                   && body.Contains("MeetsWarbandRequirements")
-                   && (body.Contains("fix-characterdatabase-cs0246")
-                       || body.Contains("tab6-battle-combat-legend")
-                       || body.Contains("horde-timer-5min"))
-                   && !Regex.IsMatch(
-                       body,
-                       @"CanFuse\s*\([^)]*\)[\s\S]{0,200}?HasUnitType\s*\(\s*party\s*,\s*def\.unitType\s*\)");
+                   || body.Contains("class CharacterDefinition");
         }
 
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
@@ -2341,7 +2412,8 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("fix-characterdatabase-cs0246")
+        if (!body.Contains("force-chardb-gdt-embed")
+            && !body.Contains("fix-characterdatabase-cs0246")
             && !body.Contains("tab6-battle-combat-legend")
             && !body.Contains("fix-architect-layout-editor-gone")
             && !body.Contains("fix-battlefield-visualizer-cs0103")

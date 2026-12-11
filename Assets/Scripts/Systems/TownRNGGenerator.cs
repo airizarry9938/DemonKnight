@@ -69,6 +69,7 @@ namespace ArthurianAutobattler
         [Header("Modular townsfolk (preferred)")]
         public ModularSpriteLibrary modularLibrary;
 
+        // tip: force-chardb-gdt-embed — CharacterDatabase type lives in GameDataTypes ForceOverwrite host.
         // tip: fix-characterdatabase-cs0246 — CharacterDatabase MustRestore/HardRestore (Force Sync CS0246).
         [Header("Character registry (optional troop portrait overrides)")]
         public CharacterDatabase characterDatabase;
