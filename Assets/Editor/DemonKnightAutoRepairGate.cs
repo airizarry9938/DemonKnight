@@ -1,10 +1,10 @@
 #if UNITY_EDITOR
-// TYPE DELETED — tip: force-nuclear-silence-onload / force-strip-hosts-once.
+// TYPE DELETED — tip: force-gameloop-da59-dead / force-strip-hosts-once.
 // Callers use local ScriptsCompiling/ScriptsBusy.
 // This stub overwrites any leftover full copy so we never get CS0101 / CS0103.
 // SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).
 // Was: DemonKnightAutoRepairGate.cs
-// tip: force-nuclear-silence-onload
+// tip: force-gameloop-da59-dead
 // tip: force-strip-hosts-once
 // tip: force-sync-host-strip-apis
 // tip: force-escape-strip-autorepair

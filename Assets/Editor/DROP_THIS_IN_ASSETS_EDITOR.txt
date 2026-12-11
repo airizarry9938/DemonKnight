@@ -1,18 +1,22 @@
 STOP hand-copying random files.
 
-=== IF INFINITE COMPILE / OnLoad rewrite loop (after #94) ===
-NO InitializeOnLoad / DidReloadScripts / EditorApplication.update / delayCall may
-write/delete .cs/.meta/.asset — Sync, TipEscape, Ensure, PackageVersion, SoftPromote hosts,
-PaperDoll TipEscape hook, OR GameLoop DA-59 Profile DELETE. SoftPromote Persist untouched.
+=== IF GameLoop DA-59 still DELETES Profile MonoScripts (tip logs force-strip-hosts-once) ===
+#95 emptied OnLoad on main, but Downloads may still run stale force-strip-hosts-once.
+SoftPromote Persist untouched. Ensure ScheduleEnsureAfterCompile WaitGate kept.
 Do this with Unity CLOSED if spinner never stops:
 
 1) Quit Unity completely (kill if needed)
 2) Reopen → wait compile spinner to finish and STAY finished
 3) Arthurian → Force Delete+Sync ALL Scripts  ONCE
    (OR Tip Escape / FORCE Upgrade Sync Hosts From main)
-4) Wait compile → Diagnose must show: force-nuclear-silence-onload
+4) Wait compile → Diagnose must show: force-gameloop-da59-dead
    AutoRepairGate disk probe: ALL false
 
+Force Sync ForceOverwrites GameLoopManager + Ensure + PaperDoll FIRST (after Sync host).
+DkDeleteDuplicatePhase25Standalones stays permanently empty. SoftPromote Persist untouched.
+
+=== IF INFINITE COMPILE / OnLoad rewrite loop ===
+NO InitializeOnLoad may File.Delete Profile MonoScripts / TipEscape EscapeNow / Refresh.
 Host HardWrite is menu-only (Force Sync / Tip Escape / Diagnose). Never OnLoad.
 
 === IF CS0117 Sync strip APIs (TipEscape/MenuBootstrap restored, Sync stale) ===
@@ -24,10 +28,10 @@ Editor red → menus vanish. SoftPromote Persist untouched. Do this with Unity C
    OR delete TipEscape + MenuBootstrap temporarily so Editor compiles
 3) Reopen Unity → wait compile
 4) Arthurian → FORCE Upgrade Sync Hosts From main  (or Tip Escape / Force Delete+Sync)
-5) Diagnose must show: force-nuclear-silence-onload
+5) Diagnose must show: force-gameloop-da59-dead
    AutoRepairGate disk probe: ALL false
 
-Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST before TipEscape.
+Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST, then GameLoop+Ensure+PaperDoll.
 
 === IF TIP ESCAPE / ARTHURIAN MENUS MISSING (CS0103 AutoRepairGate) ===
 1) Quit Unity completely
@@ -38,14 +42,5 @@ Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST before TipEscape.
      Assets/Editor/DemonKnightTipEscape.cs
 3) Optional: delete Library/BurstCache (clears Burst error 4551)
 4) Reopen Unity → wait for compile
-5) Arthurian → Force Delete+Sync ALL Scripts  (OR Tip Escape if visible)
-6) Diagnose must show: force-nuclear-silence-onload
-   AutoRepairGate disk probe: ALL false
-
-=== PREFERRED (menus already work) ===
-1) Quit Unity
-2) Tip Escape OR Force Delete+Sync ALL Scripts once
-3) Wait compile → Diagnose → force-nuclear-silence-onload
-   AutoRepairGate=false on all 4 hosts
-
-SoftPromote Persist → Play is untouched.
+5) Arthurian → Force Delete+Sync ALL Scripts once
+6) Diagnose → force-gameloop-da59-dead; AutoRepairGate ALL false

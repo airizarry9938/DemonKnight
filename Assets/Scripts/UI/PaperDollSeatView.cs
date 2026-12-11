@@ -1094,7 +1094,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
 /// <summary>
-/// tip: force-nuclear-silence-onload — PaperDoll TipEscape OnLoad DISABLED.
+/// tip: force-gameloop-da59-dead — PaperDoll TipEscape OnLoad DISABLED (ForceOverwrite FIRST on Sync).
 /// Prior OnLoad delayCall EscapeNow / raw@main WriteAllText + Refresh caused compile thrash
 /// after #94 emptied Editor TipEscape OnLoad. SoftPromote Persist untouched. Menu Force Sync only.
 /// </summary>
@@ -1103,11 +1103,11 @@ static class DemonKnightPaperDollTipEscapeHook
     [UnityEditor.InitializeOnLoadMethod]
     static void Hook()
     {
-        // Intentionally empty — tip force-nuclear-silence-onload.
+        // Intentionally empty — tip force-gameloop-da59-dead.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         // NEVER EscapeNow / DownloadString / WriteAllText / AssetDatabase.Refresh from OnLoad / delayCall.
         UnityEngine.Debug.Log(
-            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-nuclear-silence-onload). "
+            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-gameloop-da59-dead). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 }
