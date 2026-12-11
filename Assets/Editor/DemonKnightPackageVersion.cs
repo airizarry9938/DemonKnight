@@ -11,15 +11,15 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-intel-selected-only";
-    public const string GitHint = "fix-intel-selected-only";
-    // tip: fix-intel-selected-only — intel purchase applies to selected unit only (no adjacent leak).
+    public const string Id = "horde-timer-5min";
+    public const string GitHint = "horde-timer-5min";
+    // tip: horde-timer-5min — Horde Arrives countdown fixed at exactly 5:00 every night.
     // tip: fix-architect-layout-editor-gone — SoftPromote Persist Promote*(profile,bool) + Error Pause demote regress.
     // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T01:37:00Z";
+    public const string BuiltUtc = "2026-12-11T02:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "53de67e636fa0d489682b24f85f7976cd97c6062";
@@ -333,6 +333,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "fix-intel-selected-only",
             "fix-townrng-name-pools",
             "fix-48-pew-seats",
             "architect-breakglass-hosts",

@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: horde-timer-5min
+
     /// <summary>
     /// tip: fix-intel-selected-only — Heroes unlock from warband requirements (no fuse/consume).
     /// Unlocked for the current wave only; hero units never carry into the next night.

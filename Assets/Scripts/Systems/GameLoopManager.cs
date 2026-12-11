@@ -80,10 +80,15 @@ namespace ArthurianAutobattler
         }
 #endif
 
+        /// <summary>
+        /// tip: horde-timer-5min — exact Horde Arrives countdown every night/wave (5:00).
+        /// </summary>
+        public const float HordeArrivalSeconds = 300f;
+
         [Header("Timer Settings")]
-        [Tooltip("Town recruitment countdown. Start between 300–600s; perk drafts can shrink toward 180s.")]
+        [Tooltip("Town recruitment countdown before Horde Arrives. Fixed at exactly 5:00 (300s) every night.")]
         [Range(180f, 600f)]
-        public float townTimeLimit = 420f;
+        public float townTimeLimit = HordeArrivalSeconds;
         private float currentTimer;
         public bool isTimerRunning = false;
         public bool disableTownTimer = false;
@@ -356,7 +361,8 @@ namespace ArthurianAutobattler
             lastWaveDeaths.Clear();
             lastWaveSurvivors.Clear();
             lastFlockUpkeepBreakdown = "";
-            townTimeLimit = UnityEngine.Random.Range(300f, 600f);
+            // tip: horde-timer-5min — every night starts at exactly 5:00.
+            townTimeLimit = HordeArrivalSeconds;
             DiceManager.Ensure().freeRollsRemaining = 0;
             // Meta unlocks persist; only per-run counters reset.
             LegendUnlockManager.Ensure()?.ResetRunCounters();
@@ -490,7 +496,8 @@ namespace ArthurianAutobattler
                 AutosaveWarband(gold);
 
                 // Mid-run: keep perks; only defeat/New Game clears them.
-                townTimeLimit = UnityEngine.Random.Range(300f, 600f);
+                // tip: horde-timer-5min — every night starts at exactly 5:00.
+                townTimeLimit = HordeArrivalSeconds;
 
                 if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(false);
                 if (townCanvasObj != null) townCanvasObj.SetActive(true);
@@ -802,7 +809,8 @@ namespace ArthurianAutobattler
                 if (PerkDraftManager.Instance != null)
                     PerkDraftManager.Instance.unlockedPerks.Clear();
 
-                townTimeLimit = UnityEngine.Random.Range(300f, 600f);
+                // tip: horde-timer-5min — every night starts at exactly 5:00.
+                townTimeLimit = HordeArrivalSeconds;
 
                 if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(false);
                 if (townCanvasObj != null) townCanvasObj.SetActive(true);
@@ -1568,7 +1576,9 @@ namespace ArthurianAutobattler
             }
 
             currentPhase = GamePhase.TownRecruit;
-            currentTimer = townTimeLimit;
+            // tip: horde-timer-5min — clamp playable town/horde countdown to exactly 5:00 every night.
+            townTimeLimit = HordeArrivalSeconds;
+            currentTimer = HordeArrivalSeconds;
             isTimerRunning = !disableTownTimer;
             townSecondsSpentThisPhase = 0f;
             if (townCanvasObj != null) townCanvasObj.SetActive(true);

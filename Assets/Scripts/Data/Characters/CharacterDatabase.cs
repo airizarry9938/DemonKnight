@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: horde-timer-5min
+
     /// <summary>
     /// Central registry of CharacterDefinition assets.
     /// Stored at Resources/Data/CharacterDatabase (auto-created by editor seed/collect).
