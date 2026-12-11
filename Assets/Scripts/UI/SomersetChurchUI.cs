@@ -36,7 +36,8 @@ namespace ArthurianAutobattler
         public GameObject paperDollSeatPrefab;
         /// <summary>~1.55× prior 56×72 — pew sprites read larger on church art.</summary>
         public Vector2 baseSeatSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview — 4 fit/pew
-    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
+        // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
+        // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
         // tip: force-chardb-gdt-embed — CharacterDatabase embed in GameDataTypes ForceOverwrite.
         // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore/HardRestore (TownRNG CS0246).
         // tip: tab6-battle-combat-legend — SoftPromote Persist Play landing + Tab 6 recovery.

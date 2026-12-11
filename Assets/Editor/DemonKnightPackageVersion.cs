@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-fusion-legend-gdt-embed";
-    public const string GitHint = "force-fusion-legend-gdt-embed";
+    public const string Id = "battleground-yellow-boxes";
+    public const string GitHint = "battleground-yellow-boxes";
+    // tip: battleground-yellow-boxes — hide Play Mode battleground yellow SoftQuad candle boxes (debug flag off).
     // tip: force-fusion-legend-gdt-embed — CardFusionSystem + BattleCombatLegendHUD embed in GameDataTypes ForceOverwrite (CS0103).
     // tip: force-chardb-gdt-embed — CharacterDatabase embed in GameDataTypes ForceOverwrite (TownRNG CS0246).
     // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore/HardRestore (TownRNG CS0246).
@@ -23,7 +24,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T04:40:00Z";
+    public const string BuiltUtc = "2026-12-11T05:10:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "184c72edc5694a036ac4f5a9fd06f72db75a7cd6";
@@ -440,6 +441,7 @@ public static class DemonKnightPackageVersion
             "horde-timer-5min",
             "tab6-battle-combat-legend",
             "fix-characterdatabase-cs0246",
+            "force-fusion-legend-gdt-embed",
         };
         foreach (string s in stale)
         {
