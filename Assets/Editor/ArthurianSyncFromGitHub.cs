@@ -24,23 +24,23 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-autorepair-gate-inline). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-escape-strip-autorepair). Prefer API tip / raw@main FIRST.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "674f64d6f68bdacb2fbbc7a0c44b4dce9749e965";
+    private const string FallbackCommitSha = "aa8e32bbbafe80e30b9677779565b105be5bf98b";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "674f64d6f68bdacb2fbbc7a0c44b4dce9749e965";
+    public const string HardTipCommitSha = "aa8e32bbbafe80e30b9677779565b105be5bf98b";
 
-    private const string ExpectedPackageId = "force-autorepair-gate-inline";
+    private const string ExpectedPackageId = "force-escape-strip-autorepair";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-autorepair-gate-inline",
         "force-autorepair-gate-editor",
         "force-autorepair-gate-embed",
         "force-compile-thrash-kill",
@@ -131,7 +131,7 @@ public static class ArthurianSyncFromGitHub
     {
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
-        // tip: force-autorepair-gate-inline — stub only (TYPE DELETED; callers use local ScriptsBusy).
+        // tip: force-escape-strip-autorepair — stub only (TYPE DELETED; callers use local ScriptsBusy).
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
@@ -157,9 +157,23 @@ public static class ArthurianSyncFromGitHub
     };
 
     /// <summary>
-    /// tip: force-compile-thrash-kill — DELETED Sync OnLoad HardWrite/Nuke/Refresh.
-    /// HardWriteNamedProfiles + Phase25 stubs + Applier stubs every domain reload → compile thrash.
-    /// Manual Force Sync / Diagnose / Escape still call these helpers after the gate arms.
+    /// tip: force-escape-strip-autorepair — the 4 Editor hosts that still carried PRE-#90
+    /// DemonKnightAutoRepairGate callers on Andrew's Downloads project. Force Sync / TipEscape
+    /// MUST unconditionally overwrite these from tip bytes (never content-equal skip).
+    /// </summary>
+    public static readonly string[] Cs0103StripEditorHostPaths =
+    {
+        "Assets/Editor/ArthurianMenuBootstrap.cs",
+        "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+    };
+
+    /// <summary>
+    /// tip: force-escape-strip-autorepair — ONE-SHOT restore of the 4 CS0103 hosts when missing
+    /// (delete-4-files recovery) OR still contain AutoRepairGate call sites. Does NOT thrash:
+    /// session-gated; only writes when NeedForceWrite is true; no write → no Refresh.
+    /// Runs even when Tip Escape menu is missing — Sync open path after delete-4 recovery.
     /// </summary>
     [InitializeOnLoadMethod]
     static void DkEditorNukePhase25StandalonesOnLoad()
@@ -167,7 +181,162 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // No .cs/.meta/.asset writes from InitializeOnLoad (tip force-compile-thrash-kill).
+        // tip: force-compile-thrash-kill — no Phase25 HardWrite/Nuke/Refresh every reload.
+        // tip: force-escape-strip-autorepair — ONLY the 4 CS0103 strip hosts, and ONLY when needed.
+        try
+        {
+            if (!Cs0103StripHostsNeedForceWrite())
+                return;
+            var errors = new List<string>();
+            int n = ForceOverwriteCs0103StripHostsFromMain(errors);
+            if (n > 0)
+            {
+                Debug.Log("[DemonKnight] OnLoad CS0103 strip ForceOverwrite wrote " + n + "/"
+                          + Cs0103StripEditorHostPaths.Length + " (tip " + ExpectedPackageId + ").");
+                AssetDatabase.Refresh();
+            }
+            if (errors != null && errors.Count > 0)
+                Debug.LogWarning("[DemonKnight] OnLoad CS0103 strip errors:\n" + string.Join("\n", errors));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] OnLoad CS0103 strip skip: " + ex.Message);
+        }
+    }
+
+    public static bool IsCs0103StripEditorHost(string rel)
+    {
+        if (string.IsNullOrEmpty(rel)) return false;
+        foreach (string h in Cs0103StripEditorHostPaths)
+            if (string.Equals(h, rel, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// tip: force-escape-strip-autorepair — true when disk body still has gate class / real call sites.
+    /// String probes in TipEscape/Sync use "DemonKnightAutoRepairGate" + "." so they do NOT match.
+    /// </summary>
+    public static bool EditorHostContainsAutoRepairGateRef(string body)
+    {
+        if (string.IsNullOrEmpty(body)) return false;
+        if (body.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
+        // Real call sites only (Arm*/Auto*/Tip*/Is*/Scripts*).
+        if (body.IndexOf("DemonKnightAutoRepairGate.Arm", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate.Auto", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate.Tip", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate.Is", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate.Scripts", StringComparison.Ordinal) >= 0) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// tip: force-escape-strip-autorepair — missing file OR tip marker missing OR gate refs remain.
+    /// </summary>
+    public static bool Cs0103StripHostsNeedForceWrite(string projectRoot = null)
+    {
+        if (string.IsNullOrEmpty(projectRoot))
+            projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        foreach (string rel in Cs0103StripEditorHostPaths)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(dest)) return true;
+            string body;
+            try { body = File.ReadAllText(dest); }
+            catch { return true; }
+            if (EditorHostContainsAutoRepairGateRef(body)) return true;
+            if (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
+                && body.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) < 0)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// tip: force-escape-strip-autorepair — Diagnose lines: each of 4 hosts AutoRepairGate=true/false (want false).
+    /// </summary>
+    public static string AutoRepairGateDiskReport(string projectRoot = null)
+    {
+        if (string.IsNullOrEmpty(projectRoot))
+            projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        var sb = new StringBuilder();
+        sb.AppendLine("AutoRepairGate disk probe (want ALL false) — tip " + ExpectedPackageId + ":");
+        foreach (string rel in Cs0103StripEditorHostPaths)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            string name = Path.GetFileName(rel);
+            if (!File.Exists(dest))
+            {
+                sb.AppendLine("  " + name + ": MISSING (delete-4 recovery / Force Sync will restore)");
+                continue;
+            }
+            string body;
+            try { body = File.ReadAllText(dest); }
+            catch (Exception ex)
+            {
+                sb.AppendLine("  " + name + ": READ FAIL " + ex.Message);
+                continue;
+            }
+            bool has = EditorHostContainsAutoRepairGateRef(body);
+            bool tip = body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0;
+            sb.AppendLine("  " + name + ": AutoRepairGate=" + (has ? "TRUE" : "false")
+                          + " tipMarker=" + (tip ? "yes" : "NO"));
+        }
+        return sb.ToString().TrimEnd();
+    }
+
+    /// <summary>
+    /// tip: force-escape-strip-autorepair — UNCONDITIONAL raw HTTP overwrite of the 4 CS0103 hosts.
+    /// Never content-equal skip. Never WriteTextIfChanged. Always delete+rewrite tip bytes.
+    /// Call FIRST on every Force Sync / Bootstrap / TipEscape so stale Sync cannot leave PRE-#90 callers.
+    /// </summary>
+    public static int ForceOverwriteCs0103StripHostsFromMain(List<string> errors = null)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        foreach (string rel in Cs0103StripEditorHostPaths)
+        {
+            try
+            {
+                string body = DownloadRawMainOnly(rel, out string source);
+                if (string.IsNullOrEmpty(body) || body.Length < 80)
+                    throw new Exception("empty body from " + source);
+                if (EditorHostContainsAutoRepairGateRef(body))
+                    throw new Exception("tip body still has AutoRepairGate refs (" + source + ")");
+                if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase)
+                    && !body.Contains("Diagnose Project"))
+                    throw new Exception("MenuBootstrap body missing Diagnose (" + source + ")");
+                if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
+                    && !IsTipArchitectBody(body))
+                    throw new Exception("Architect body still paperdoll / missing Sprite category (" + source + ")");
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("ScriptsBusy", StringComparison.Ordinal) < 0)
+                    throw new Exception("Ensure body missing ScriptsBusy (" + source + ")");
+                if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("EscapeNow", StringComparison.Ordinal) < 0)
+                    throw new Exception("TipEscape body missing EscapeNow (" + source + ")");
+
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                // UNCONDITIONAL — tip force-escape-strip-autorepair (no content-equal skip).
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    TryDeleteFile(dest);
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] CS0103 strip ALWAYS wrote " + rel + " via " + source
+                          + " (" + body.Length + " bytes) tip " + ExpectedPackageId);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] CS0103 strip ForceOverwrite FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        return ok;
     }
 
     /// <summary>
@@ -647,9 +816,16 @@ public static class ArthurianSyncFromGitHub
         // Always clear stale Architect/PaperDoll editor copies before host overwrite.
         NukeStaleArchitectAndPaperDollEditors(projectRoot);
         CloseOpenArchitectWindows();
-        int ok = 0;
+        // tip: force-escape-strip-autorepair — FIRST: unconditional raw HTTP write of the 4 CS0103 hosts.
+        // Content-equal skip left PRE-#90 AutoRepairGate callers on Downloads forever.
+        int stripOk = ForceOverwriteCs0103StripHostsFromMain(errors);
+        Debug.Log("[DemonKnight] CS0103 strip hosts ALWAYS wrote " + stripOk + "/"
+                  + Cs0103StripEditorHostPaths.Length + " before SyncHost ForceOverwrite");
+        int ok = stripOk;
         foreach (string rel in SyncHostForceOverwritePaths)
         {
+            // Already unconditional-wrote the 4 strip hosts above — do not content-equal skip them.
+            if (IsCs0103StripEditorHost(rel)) continue;
             try
             {
                 string body = DownloadRawMainOnly(rel, out string source);
@@ -657,11 +833,9 @@ public static class ArthurianSyncFromGitHub
                     throw new Exception("empty body from " + source);
                 // Minimal markers — do NOT gate on ExpectedPackageId (that blocked tip upgrades).
                 if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
-                    && !(body.Contains("ForceDeleteSyncAll") && body.Contains("BootstrapCompatAndSyncTools")))
-                    throw new Exception("Sync host body missing menus (" + source + ")");
-                if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase)
-                    && !body.Contains("Diagnose Project"))
-                    throw new Exception("MenuBootstrap body missing Diagnose (" + source + ")");
+                    && !(body.Contains("ForceDeleteSyncAll") && body.Contains("BootstrapCompatAndSyncTools")
+                         && body.Contains("ForceOverwriteCs0103StripHostsFromMain")))
+                    throw new Exception("Sync host body missing menus / CS0103 strip (" + source + ")");
                 if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
                 {
                     if (!body.Contains("public const string Id"))
@@ -670,9 +844,6 @@ public static class ArthurianSyncFromGitHub
                         throw new Exception("PackageVersion too small " + body.Length + "B from " + source
                                             + " (want OnLoad break-glass ≥500B)");
                 }
-                if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
-                    && !IsTipArchitectBody(body))
-                    throw new Exception("Architect body still paperdoll / missing Sprite category (" + source + ")");
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
@@ -723,25 +894,6 @@ public static class ArthurianSyncFromGitHub
                 }
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                // Always delete+rewrite Architect — never leave a stale paperdoll body.
-                if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
-                {
-                    NukeStaleArchitectAndPaperDollEditors(projectRoot);
-                    // Only delete if content will differ — avoid mtime churn on identical tip body.
-                    if (File.Exists(dest))
-                    {
-                        try
-                        {
-                            if (string.Equals(File.ReadAllText(dest), body, StringComparison.Ordinal))
-                            {
-                                Debug.Log($"[DemonKnight] FORCE host unchanged {rel}");
-                                continue;
-                            }
-                        }
-                        catch { /* fall through */ }
-                    }
-                    TryDeleteFile(dest);
-                }
                 if (!WriteReplacing(dest, body, deleteFirst: true))
                 {
                     Debug.Log($"[DemonKnight] FORCE host unchanged {rel}");
@@ -1119,6 +1271,16 @@ public static class ArthurianSyncFromGitHub
             // Runs in Editor menu path — does not need runtime Assembly-CSharp to compile.
             EditorUtility.DisplayProgressBar("DemonKnight Sync", "Nuking Phase 2–5 CS0101 standalones…", 0f);
             NukePhase25Standalones(projectRoot, writeStubIfNeeded: true, errors: errors);
+
+            // tip: force-escape-strip-autorepair — FIRST: unconditional raw HTTP write of the 4 CS0103 hosts
+            // (MenuBootstrap / Architect / Ensure / TipEscape). Runs before full host ForceOverwrite so
+            // even a stale Sync client that somehow reaches RunSync strips PRE-#90 AutoRepairGate callers.
+            EditorUtility.DisplayProgressBar("DemonKnight Sync", "FORCE CS0103 strip 4 Editor hosts…", 0f);
+            int stripOk = ForceOverwriteCs0103StripHostsFromMain(errors);
+            Debug.Log("[DemonKnight] Force Sync CS0103 strip: " + stripOk + "/"
+                      + Cs0103StripEditorHostPaths.Length);
+            foreach (string h in Cs0103StripEditorHostPaths)
+                if (!okFiles.Contains(h)) okFiles.Add(h);
 
             // NEVER skip-self: overwrite Sync / MenuBootstrap / PackageVersion from raw @main FIRST.
             // Old hosts used FallbackCommitSha after tip CDN 404 → stuck on sync-keep-editor-menus.
@@ -1835,9 +1997,9 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: force-autorepair-gate-inline — guarantee ZERO DemonKnightAutoRepairGate type + stub standalone.
+    /// tip: force-escape-strip-autorepair — guarantee ZERO DemonKnightAutoRepairGate type + stub standalone.
     /// Independent of MustRestore so stale Sync cannot reintroduce CS0103 via gate callers.
-    /// SoftPromote Persist untouched.
+    /// SoftPromote Persist untouched. Prefers unconditional Cs0103 strip ForceOverwrite for the 4 hosts.
     /// </summary>
     static void HardRestoreAutoRepairGate(
         string projectRoot, string sha, List<string> errors, List<string> okFiles)
@@ -1845,6 +2007,10 @@ public static class ArthurianSyncFromGitHub
         try
         {
             int stubbed = StubAutoRepairGateStandaloneOver(projectRoot, errors);
+            // tip: force-escape-strip-autorepair — ALWAYS unconditional-write the 4 hosts (belt after Force Sync).
+            int stripOk = ForceOverwriteCs0103StripHostsFromMain(errors);
+            if (stripOk > 0)
+                Debug.Log("[DemonKnight] HardRestore CS0103 strip ALWAYS wrote " + stripOk);
             string[] hostRels =
             {
                 "Assets/Editor/ArthurianMenuBootstrap.cs",
@@ -1860,13 +2026,10 @@ public static class ArthurianSyncFromGitHub
                 string body = File.Exists(hostPath) ? File.ReadAllText(hostPath) : "";
                 bool hasClass = body.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0;
                 // Real call sites only — TipEscape/Sync string probes use "DemonKnightAutoRepairGate" + ".".
-                bool hasCall = body.IndexOf("DemonKnightAutoRepairGate.Arm", StringComparison.Ordinal) >= 0
-                               || body.IndexOf("DemonKnightAutoRepairGate.Auto", StringComparison.Ordinal) >= 0
-                               || body.IndexOf("DemonKnightAutoRepairGate.Tip", StringComparison.Ordinal) >= 0
-                               || body.IndexOf("DemonKnightAutoRepairGate.Is", StringComparison.Ordinal) >= 0
-                               || body.IndexOf("DemonKnightAutoRepairGate.Scripts", StringComparison.Ordinal) >= 0;
-                bool tipOk = body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0
-                             || body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0;
+                bool hasCall = EditorHostContainsAutoRepairGateRef(body);
+                bool tipOk = body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0
+                             || body.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) >= 0
+                             || body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0;
                 if (hasClass || hasCall || !tipOk || body.Length < 200)
                 {
                     needRepull = true;
@@ -1920,14 +2083,16 @@ public static class ArthurianSyncFromGitHub
             string cur = File.Exists(dest) ? File.ReadAllText(dest) : "";
             if (!string.IsNullOrEmpty(cur)
                 && IsSafeEmbedNamespaceStub(cur)
-                && cur.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0
+                && (cur.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0
+                    || cur.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) >= 0
+                    || cur.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0)
                 && cur.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) < 0)
                 return 0;
             string stub = AutoRepairGateStandaloneStub();
             if (!WriteTextIfChanged(dest, stub))
                 return 0;
             n = 1;
-            Debug.Log($"[DemonKnight] Stubbed AutoRepairGate standalone {rel} (TYPE DELETED — tip force-autorepair-gate-inline)");
+            Debug.Log($"[DemonKnight] Stubbed AutoRepairGate standalone {rel} (TYPE DELETED — tip {ExpectedPackageId})");
         }
         catch (Exception ex)
         {
@@ -1940,10 +2105,11 @@ public static class ArthurianSyncFromGitHub
     static string AutoRepairGateStandaloneStub()
     {
         return "#if UNITY_EDITOR\n"
-               + "// TYPE DELETED — tip: force-autorepair-gate-inline. Callers use local ScriptsCompiling/ScriptsBusy.\n"
+               + "// TYPE DELETED — tip: force-escape-strip-autorepair. Callers use local ScriptsCompiling/ScriptsBusy.\n"
                + "// This stub overwrites any leftover full copy so we never get CS0101 / CS0103.\n"
                + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).\n"
                + "// Was: DemonKnightAutoRepairGate.cs\n"
+               + "// tip: force-escape-strip-autorepair\n"
                + "// tip: force-autorepair-gate-inline\n"
                + "// tip: force-autorepair-gate-editor\n"
                + "// tip: force-autorepair-gate-embed\n"
@@ -2341,18 +2507,20 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("DemonKnightAutoRepairGate.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-autorepair-gate-inline — stub only; TYPE DELETED.
+            // tip: force-escape-strip-autorepair — stub only; TYPE DELETED.
             return !body.Contains("class DemonKnightAutoRepairGate")
-                   && (body.Contains("force-autorepair-gate-inline")
+                   && (body.Contains("force-escape-strip-autorepair")
+                       || body.Contains("force-autorepair-gate-inline")
                        || body.Contains(ExpectedPackageId));
         }
 
         if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-autorepair-gate-inline — PackageVersion must not host gate type.
+            // tip: force-escape-strip-autorepair — PackageVersion must not host gate type.
             return body.Contains("class DemonKnightPackageVersion")
                    && !body.Contains("class DemonKnightAutoRepairGate")
-                   && (body.Contains("force-autorepair-gate-inline")
+                   && (body.Contains("force-escape-strip-autorepair")
+                       || body.Contains("force-autorepair-gate-inline")
                        || body.Contains(ExpectedPackageId));
         }
 

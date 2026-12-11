@@ -1,18 +1,27 @@
 STOP hand-copying random files.
 
-=== PREFERRED (one path) ===
-1) Compile
-2) Arthurian → Bootstrap CompatApi + Sync Tools (pinned)   [only if Sync menus missing]
-3) Arthurian → Force Delete+Sync ALL Scripts
-4) Diagnose → force-sync-main-landed
+=== IF TIP ESCAPE / ARTHURIAN MENUS MISSING (CS0103 AutoRepairGate) ===
+Editor won't compile → menus vanish. Do this with Unity CLOSED:
 
-This landed main tip includes:
-- Flat fusionParts autosave (no Serialization depth cycle)
-- Investigate 20g · Full Report 30g · Scout free
-- Night HUD 1→2→3 (no skip-by-2)
-- Warriors cannot Train Ranged (BACK = NO REACH); Knights can
-- Modular townsfolk + Art Tools whitelist
-- Character registry / battle sprites / End Run
+1) Quit Unity completely
+2) DELETE these 4 files from your project:
+     Assets/Editor/ArthurianMenuBootstrap.cs
+     Assets/Editor/ArthurianArtArchitectWindow.cs
+     Assets/Editor/ArthurianStageLayoutProfileEnsure.cs
+     Assets/Editor/DemonKnightTipEscape.cs
+3) Optional: delete Library/BurstCache (clears Burst error 4551)
+4) Reopen Unity → wait for compile
+5) Arthurian → Force Delete+Sync ALL Scripts  (OR Tip Escape if visible)
+6) Diagnose must show: force-escape-strip-autorepair
+   AutoRepairGate disk probe: ALL false
 
-If menus missing: overwrite ArthurianSyncFromGitHub.cs + ArthurianMenuBootstrap.cs
-from jsDelivr @pinned SHA (never @main), Refresh, then Bootstrap.
+If Force Sync client is stale, Tip Escape still HardWrites those 4 files.
+Sync open path ALWAYS raw-HTTP overwrites the 4 hosts (no content-equal skip).
+
+=== PREFERRED (menus already work) ===
+1) Quit Unity
+2) Tip Escape OR Force Delete+Sync ALL Scripts once
+3) Wait compile → Diagnose → force-escape-strip-autorepair
+   AutoRepairGate=false on all 4 hosts
+
+SoftPromote Persist → Play is untouched.

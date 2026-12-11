@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host; Diagnose lists AutoRepairGate=false.
     // tip: force-autorepair-gate-inline — ZERO DemonKnightAutoRepairGate type; local EditorApplication.isCompiling guards.
     // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still stripped → CS0103).
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
@@ -62,7 +63,7 @@ public static class ArthurianMenuBootstrap
     [MenuItem("Arthurian/Diagnose Project", false, 1)]
     public static void DiagnoseProject()
     {
-        // tip: force-autorepair-gate-inline — no DemonKnightAutoRepairGate type; local compile guards only.
+        // tip: force-escape-strip-autorepair — no DemonKnightAutoRepairGate type; local compile guards only.
         // tip: force-compile-thrash-kill — Diagnose remains the manual repair entry (TipEscape / report).
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.
@@ -178,6 +179,7 @@ public static class ArthurianMenuBootstrap
             + (packageStale
                 ? "\n⚠ STALE COMPILE — disk ≠ compiled. Run Arthurian → FORCE Upgrade Sync Hosts From main, wait for compile."
                 : "") + "\n" +
+            ArthurianSyncFromGitHub.AutoRepairGateDiskReport() + "\n" +
             ArthurianSyncFromGitHub.ArchitectTipMarkersReport() + "\n" +
             PackageVersionDiskReport() + "\n" +
             DemonKnightPackageVersion.WipeStatusForDiagnose() + "\n" +
@@ -865,8 +867,8 @@ public static class ArthurianMenuBootstrap
                 "FORCE Upgrade → Tip Escape",
                 "Pull PackageVersion / Sync / Bootstrap / Architect / TipEscape / PaperDoll\n"
                 + "from GitHub tip of main (never HardTip).\n\n"
-                + "Diagnose after compile must show: lore-boss-wave-order\n"
-                + "(compiled Id == disk Id).",
+                + "Diagnose after compile must show: force-escape-strip-autorepair\n"
+                + "(compiled Id == disk Id). AutoRepairGate probe ALL false.",
                 "Escape Now", "Cancel"))
             return;
 
@@ -975,7 +977,8 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show lore-boss-wave-order compiled=disk.");
+        log.AppendLine("Diagnose must show force-escape-strip-autorepair compiled=disk.");
+        log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();
     }
 
