@@ -96,23 +96,23 @@ namespace ArthurianAutobattler
             type = NormalizeHeroType(type);
             if (type == UnitType.Merlin) return false;
             SanitizeBaseUnitFusionFlags(party);
-
-            var db = CharacterDatabase.Load();
-            var def = db?.GetByUnitType(type);
-            if (def != null && def.HasFusionRecipe)
-                return CharacterDatabase.TryPickIngredients(party, def.fusionRecipe, out _);
-
+            // tip: warband-hero-unlocks — concrete designer table is authoritative for now
+            // (SO fusionRecipe kept for later Architect tuning; not required to unlock).
             return MeetsLegacyRequirements(type, party);
         }
 
-        public string FormatRequirementLine(UnitType type)
+        /// <summary>Player-facing requirement text without the "Need:" prefix.</summary>
+        public string FormatRequirementLine(UnitType type) => FormatLegacyRequirementLine(type);
+
+        /// <summary>Always-readable panel line, e.g. Need: 2 Peasants.</summary>
+        public static string FormatNeedLine(UnitType type)
         {
-            type = NormalizeHeroType(type);
-            var db = CharacterDatabase.Load();
-            var def = db?.GetByUnitType(type);
-            if (def != null && def.HasFusionRecipe)
-                return def.FormatRecipeLine();
-            return FormatLegacyRequirementLine(type);
+            // Sync / tip marker — Priest default copy must stay literal for Force Sync.
+            const string priestNeed = "Need: 2 Peasants";
+            if (NormalizeHeroType(type) == UnitType.ArchPriestOfGlastonbury
+                || type == UnitType.Priest)
+                return priestNeed;
+            return "Need: " + FormatLegacyRequirementLine(type);
         }
 
         /// <summary>True when the hero can be recruited this wave (unlocked + not already present).</summary>
@@ -411,80 +411,101 @@ namespace ArthurianAutobattler
             return c;
         }
 
-        // —— Requirements (legacy defaults when CharacterDefinition has no recipe) ——
+        // —— Concrete warband requirements (designer-friendly; fine-tune later) ——
 
         /// <summary>
-        /// tip: warband-hero-unlocks — CountType(p, UnitType.Peasant) &gt;= 2 is the Arch-Priest default.
-        /// Kept as a Sync validator marker string via this method body.
+        /// tip: warband-hero-unlocks — CountType(p, UnitType.Peasant) &gt;= 2 is the Arch-Priest / Priest default.
+        /// Other heroes gate on trait / secret labels (Coward, Darkhorse, Noble, …).
         /// </summary>
-        bool MeetsLegacyRequirements(UnitType type, List<RecruitInstance> p) => type switch
+        bool MeetsLegacyRequirements(UnitType type, List<RecruitInstance> p) => NormalizeHeroType(type) switch
         {
+            // Andrew: Priest unlocks with two Peasants.
             UnitType.Priest => CountType(p, UnitType.Peasant) >= 2,
             UnitType.ArchPriestOfGlastonbury => CountType(p, UnitType.Peasant) >= 2,
             UnitType.Captain => CountType(p, UnitType.Warrior) >= 2,
-            UnitType.KingArthur => CountType(p, UnitType.Knight) >= 2
-                                  && CountType(p, UnitType.Captain) >= 1,
+            UnitType.SirKay => HasPrimaryTrait(p, TraitTag.Coward),
+            UnitType.SirBedivere => HasPrimaryTrait(p, TraitTag.Loyalist),
+            UnitType.LadyGuinevere => HasPrimaryTrait(p, TraitTag.Noble),
+            UnitType.Guinevere => HasPrimaryTrait(p, TraitTag.Noble),
+            UnitType.SirGawain => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Warrior) >= 1,
+            UnitType.SirTristan => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Noble),
+            UnitType.SirLancelot => HasPrimaryTrait(p, TraitTag.Noble) && CountType(p, UnitType.Knight) >= 1,
+            UnitType.KingArthur => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Knight) >= 2,
+            UnitType.SirGalahad => HasPrimaryTrait(p, TraitTag.Zealot),
+            UnitType.SirPercival => HasDarkhorseLabel(p),
+            UnitType.Nimue => HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched)
+                              || HasSecretArchetype(p, SecretArchetype.MythicVessel)
+                              || HasSecretArchetype(p, SecretArchetype.GoldenEgg),
+            UnitType.Mordred => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Coward),
+            UnitType.MorganLeFay => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Drunkard),
+            UnitType.TheGreenKnight => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Knight) >= 1,
+            UnitType.LadyOfTheLake => HasPrimaryTrait(p, TraitTag.Zealot) || HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched),
             UnitType.Merlin => false,
-            UnitType.SirLancelot => CountType(p, UnitType.Knight) >= 2
-                                    && CountType(p, UnitType.Warrior) >= 1
-                                    && p != null && p.Any(u => u != null && u.unitType == UnitType.Knight && u.primaryTrait == TraitTag.Noble),
-            UnitType.MorganLeFay => CanPickDistinct(p, r => r.unitType == UnitType.Priest, 2, r => r.primaryTrait == TraitTag.Outlaw, 1),
-            UnitType.LadyOfTheLake => CountType(p, UnitType.Priest) >= 2
-                                      && CountType(p, UnitType.Captain) >= 1,
-            UnitType.SirGawain => CountType(p, UnitType.Warrior) >= 2
-                                  && CountType(p, UnitType.Knight) >= 1,
-            UnitType.Mordred => CanPickDistinct(p, r => r.unitType == UnitType.Knight, 2, r => r.primaryTrait == TraitTag.Outlaw, 1),
-            UnitType.SirGalahad => CountWhere(p, r => r.unitType == UnitType.Knight
-                                                     && (r.primaryTrait == TraitTag.Zealot || r.primaryTrait == TraitTag.Loyalist)) >= 1
-                                   && CountType(p, UnitType.Priest) >= 1
-                                   && CountType(p, UnitType.Warrior) >= 1,
-            UnitType.SirTristan => CountType(p, UnitType.Knight) >= 1
-                                   && CountWhere(p, r => r.unitType == UnitType.Peasant
-                                                         && (r.primaryTrait == TraitTag.Outlaw || r.primaryTrait == TraitTag.Noble)) >= 1,
-            UnitType.SirPercival => CountWhere(p, r => r.unitType == UnitType.Knight && r.primaryTrait == TraitTag.Zealot) >= 1
-                                    && CountType(p, UnitType.Peasant) >= 1,
-            UnitType.SirKay => CountType(p, UnitType.Warrior) >= 1
-                               && CountType(p, UnitType.Peasant) >= 2,
-            UnitType.SirBedivere => CountType(p, UnitType.Knight) >= 1
-                                    && CountType(p, UnitType.Warrior) >= 1,
-            UnitType.Guinevere => CountWhere(p, r => r.primaryTrait == TraitTag.Noble) >= 1
-                                  && CountType(p, UnitType.Priest) >= 1,
-            UnitType.LadyGuinevere => CountWhere(p, r => r.primaryTrait == TraitTag.Noble) >= 1
-                                      && CountType(p, UnitType.Priest) >= 1,
-            UnitType.Nimue => CountType(p, UnitType.Priest) >= 2
-                              && CountType(p, UnitType.Captain) >= 1,
-            UnitType.TheGreenKnight => CountType(p, UnitType.Warrior) >= 2
-                                       && CountWhere(p, r => r.unitType == UnitType.Knight
-                                                             && r.primaryTrait == TraitTag.Loyalist) >= 1,
             _ => false
         };
 
         // Sync validator still looks for CanFuseLegacy symbol — keep as alias.
         bool CanFuseLegacy(UnitType type, List<RecruitInstance> p) => MeetsLegacyRequirements(type, p);
 
+        /// <summary>
+        /// Player-facing requirement copy (always shown as "Need: …" in Legends UI).
+        /// tip: warband-hero-unlocks
+        /// </summary>
         public static string FormatLegacyRequirementLine(UnitType type) => NormalizeHeroType(type) switch
         {
-            UnitType.ArchPriestOfGlastonbury => "2× Peasant",
-            UnitType.Priest => "2× Peasant",
-            UnitType.Captain => "2× Warrior",
-            UnitType.KingArthur => "2× Knight + Captain",
-            UnitType.SirLancelot => "2× Knight (1 Noble) + Warrior",
-            UnitType.MorganLeFay => "2× Priest + Outlaw",
-            UnitType.LadyOfTheLake => "2× Priest + Captain",
-            UnitType.SirGawain => "2× Warrior + Knight",
-            UnitType.Mordred => "2× Knight + Outlaw",
-            UnitType.SirGalahad => "Zealot/Loyalist Knight + Priest + Warrior",
-            UnitType.SirTristan => "Knight + Outlaw/Noble Peasant",
-            UnitType.SirPercival => "Zealot Knight + Peasant",
-            UnitType.SirKay => "Warrior + 2× Peasant",
-            UnitType.SirBedivere => "Knight + Warrior",
-            UnitType.Guinevere => "Noble + Priest",
-            UnitType.LadyGuinevere => "Noble + Priest",
-            UnitType.Nimue => "2× Priest + Captain",
-            UnitType.TheGreenKnight => "2× Warrior + Loyalist Knight",
+            UnitType.ArchPriestOfGlastonbury => "2 Peasants",
+            UnitType.Priest => "2 Peasants",
+            UnitType.Captain => "2 Warriors",
+            UnitType.SirKay => "Coward",
+            UnitType.SirBedivere => "Loyalist",
+            UnitType.LadyGuinevere => "Noble",
+            UnitType.Guinevere => "Noble",
+            UnitType.SirGawain => "Loyalist + Warrior",
+            UnitType.SirTristan => "Outlaw or Noble",
+            UnitType.SirLancelot => "Noble Knight",
+            UnitType.KingArthur => "Loyalist + 2 Knights",
+            UnitType.SirGalahad => "Zealot",
+            UnitType.SirPercival => "Darkhorse",
+            UnitType.Nimue => "Grail-Touched / Mythic",
+            UnitType.Mordred => "Outlaw or Coward",
+            UnitType.MorganLeFay => "Outlaw or Drunkard",
+            UnitType.TheGreenKnight => "Loyalist Knight",
+            UnitType.LadyOfTheLake => "Zealot or Grail-Touched",
             UnitType.Merlin => "Missing — cannot unlock",
             _ => "(no requirements)"
         };
+
+        static bool HasPrimaryTrait(List<RecruitInstance> p, TraitTag trait) =>
+            CountWhere(p, r => r != null
+                               && !RecruitInstance.IsLegendUnit(r.unitType)
+                               && r.primaryTrait == trait) >= 1;
+
+        static bool HasSecretArchetype(List<RecruitInstance> p, SecretArchetype arch) =>
+            CountWhere(p, r =>
+            {
+                if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) return false;
+                HiddenPotentialSystem.MigrateLegacySpark(r);
+                return r.secretArchetype == arch;
+            }) >= 1;
+
+        static bool HasDarkhorseLabel(List<RecruitInstance> p) =>
+            CountWhere(p, r =>
+            {
+                if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) return false;
+                HiddenPotentialSystem.MigrateLegacySpark(r);
+                if (r.secretArchetype == SecretArchetype.Darkhorse) return true;
+                return string.Equals(r.hiddenTraitId, RecruitInstance.DarkhorseId, StringComparison.Ordinal)
+                       || string.Equals(r.hiddenTraitId, RecruitInstance.LegendSparkId, StringComparison.Ordinal);
+            }) >= 1;
+
+        static bool HasHiddenOrArchetypeLabel(List<RecruitInstance> p, string label) =>
+            CountWhere(p, r =>
+            {
+                if (r == null || RecruitInstance.IsLegendUnit(r.unitType) || string.IsNullOrEmpty(label))
+                    return false;
+                HiddenPotentialSystem.MigrateLegacySpark(r);
+                return string.Equals(r.hiddenTraitId, label, StringComparison.OrdinalIgnoreCase);
+            }) >= 1;
 
         static IEnumerable<UnitType> AllRecruitableHeroes()
         {

@@ -255,25 +255,25 @@ namespace ArthurianAutobattler
         };
 
         /// <summary>
-        /// tip: warband-hero-unlocks — riddles are warband requirement copy (wave-only heroes).
+        /// tip: warband-hero-unlocks — riddles mirror concrete Need: copy (wave-only heroes).
         /// </summary>
         public static string RiddleFor(string legendId) => legendId switch
         {
-            "SirKay" => "Need: Warrior + 2× Peasant (wave only).",
-            "SirBedivere" => "Need: Knight + Warrior (wave only).",
-            "LadyGuinevere" => "Need: Noble + Priest (wave only).",
-            "ArchPriestOfGlastonbury" => "Need: 2× Peasant (wave only).",
-            "SirGawain" => "Need: 2× Warrior + Knight (wave only).",
-            "SirTristan" => "Need: Knight + Outlaw/Noble Peasant (wave only).",
-            "SirLancelot" => "Need: 2× Knight (1 Noble) + Warrior (wave only).",
-            "KingArthur" => "Need: 2× Knight + Captain (wave only).",
-            "SirGalahad" => "Need: Zealot/Loyalist Knight + Priest + Warrior (wave only).",
-            "SirPercival" => "Need: Zealot Knight + Peasant (wave only).",
+            "SirKay" => "Need: Coward (wave only).",
+            "SirBedivere" => "Need: Loyalist (wave only).",
+            "LadyGuinevere" => "Need: Noble (wave only).",
+            "ArchPriestOfGlastonbury" => "Need: 2 Peasants (wave only).",
+            "SirGawain" => "Need: Loyalist + Warrior (wave only).",
+            "SirTristan" => "Need: Outlaw or Noble (wave only).",
+            "SirLancelot" => "Need: Noble Knight (wave only).",
+            "KingArthur" => "Need: Loyalist + 2 Knights (wave only).",
+            "SirGalahad" => "Need: Zealot (wave only).",
+            "SirPercival" => "Need: Darkhorse (wave only).",
             "Merlin" => "Missing — Merlin cannot be unlocked or recruited.",
-            "Nimue" => "Need: 2× Priest + Captain (wave only).",
-            "Mordred" => "Need: 2× Knight + Outlaw (wave only).",
-            "MorganLeFay" => "Need: 2× Priest + Outlaw (wave only).",
-            "TheGreenKnight" => "Need: 2× Warrior + Loyalist Knight (wave only).",
+            "Nimue" => "Need: Grail-Touched / Mythic (wave only).",
+            "Mordred" => "Need: Outlaw or Coward (wave only).",
+            "MorganLeFay" => "Need: Outlaw or Drunkard (wave only).",
+            "TheGreenKnight" => "Need: Loyalist Knight (wave only).",
             _ => "Meet warband requirements this wave to unlock."
         };
 

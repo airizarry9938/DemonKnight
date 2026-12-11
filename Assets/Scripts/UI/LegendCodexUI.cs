@@ -162,9 +162,9 @@ namespace ArthurianAutobattler
 
                 string legendId = LegendUnlockManager.LegendIdFor(entry.resultingType);
                 UnitType heroType = CardFusionSystem.NormalizeHeroType(entry.resultingType);
-                string reqLine = string.IsNullOrWhiteSpace(entry.ingredientFormula)
-                    ? CardFusionSystem.FormatLegacyRequirementLine(heroType)
-                    : entry.ingredientFormula;
+                // tip: warband-hero-unlocks — always use concrete Need: copy (ignore stale SO fuse text).
+                string reqLine = CardFusionSystem.FormatLegacyRequirementLine(heroType);
+                string needLine = CardFusionSystem.FormatNeedLine(heroType);
                 bool unlocked = fusion != null && fusion.IsUnlockedThisWave(heroType);
                 bool ready = fusion != null && fusion.CanRecruitHero(heroType, party);
                 bool alreadyHired = unlocked && !ready
@@ -192,24 +192,31 @@ namespace ArthurianAutobattler
 
                 if (nameTmp != null)
                 {
+                    // Always show Need: next to the hero label (locked or unlocked).
+                    string status;
+                    if (!unlocked) status = "[LOCKED]";
+                    else if (ready) status = "[READY]";
+                    else if (alreadyHired) status = "[IN WARBAND]";
+                    else status = "";
+                    string statusBit = string.IsNullOrEmpty(status) ? "" : $"  {status}";
                     if (!unlocked)
-                        nameTmp.text = $"<color=#888899>{entry.heroName}  [LOCKED]</color>";
+                        nameTmp.text = $"<color=#888899>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
                     else if (ready)
-                        nameTmp.text = $"<color=#7CFF9A>{entry.heroName}  [READY]</color>";
+                        nameTmp.text = $"<color=#7CFF9A>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
                     else if (alreadyHired)
-                        nameTmp.text = $"<color=#A8C4FF>{entry.heroName}  [IN WARBAND]</color>";
+                        nameTmp.text = $"<color=#A8C4FF>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
                     else
-                        nameTmp.text = entry.heroName;
-                    nameTmp.fontSize = 22f;
+                        nameTmp.text = $"{entry.heroName}  <color=#C8B89A>{needLine}</color>";
+                    nameTmp.fontSize = 20f;
                     nameTmp.textWrappingMode = TextWrappingModes.Normal;
                     nameTmp.overflowMode = TextOverflowModes.Overflow;
                 }
                 if (recipeTmp != null)
                 {
-                    // tip: warband-hero-unlocks — always show readable warband requirements.
+                    // tip: warband-hero-unlocks — always readable Need: line (wave-only note).
                     recipeTmp.text = unlocked
-                        ? $"Warband: {reqLine}  ·  Wave only"
-                        : $"Need: {reqLine}";
+                        ? $"{needLine}  ·  Wave only"
+                        : needLine;
                     recipeTmp.fontSize = 17f;
                     recipeTmp.textWrappingMode = TextWrappingModes.Normal;
                     recipeTmp.overflowMode = TextOverflowModes.Overflow;
@@ -218,7 +225,7 @@ namespace ArthurianAutobattler
                 string loreBody;
                 if (!unlocked)
                 {
-                    loreBody = $"Locked until warband has: {reqLine}."
+                    loreBody = $"Locked — {needLine}."
                                + (string.IsNullOrWhiteSpace(lore) ? "" : $"\n\n{lore}");
                 }
                 else if (!string.IsNullOrEmpty(lore))
@@ -226,12 +233,12 @@ namespace ArthurianAutobattler
                     loreBody = lore + (string.IsNullOrWhiteSpace(entry.combatPerkSummary)
                         ? ""
                         : $"\n\n<color=#B8C4A8>Perk: {entry.combatPerkSummary}</color>");
-                    loreBody += "\n\n<color=#C8B89A>Wave only — clears after the night.</color>";
+                    loreBody += $"\n\n<color=#C8B89A>{needLine} · Wave only — clears after the night.</color>";
                 }
                 else
                 {
                     loreBody = $"Perk: {entry.combatPerkSummary}"
-                               + "\n\n<color=#C8B89A>Wave only — clears after the night.</color>";
+                               + $"\n\n<color=#C8B89A>{needLine} · Wave only — clears after the night.</color>";
                 }
 
                 if (loreTmp != null)
@@ -654,9 +661,7 @@ namespace ArthurianAutobattler
                 if (type == UnitType.Merlin) return;
                 if (!seen.Add(type)) return;
                 string id = LegendUnlockManager.LegendIdFor(type);
-                string formula = def != null && def.HasFusionRecipe
-                    ? def.FormatRecipeLine()
-                    : CardFusionSystem.FormatLegacyRequirementLine(type);
+                string formula = CardFusionSystem.FormatLegacyRequirementLine(type);
                 allRecipes.Add(new CodexRecipeEntry
                 {
                     heroName = def != null && !string.IsNullOrEmpty(def.displayName)

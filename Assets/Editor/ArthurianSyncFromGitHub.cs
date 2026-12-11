@@ -1918,6 +1918,9 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("TryRecruitHero")
                    && body.Contains("ResetWaveUnlocks")
                    && body.Contains("PurgeHeroesFromTownPool")
+                   && body.Contains("FormatNeedLine")
+                   && body.Contains("Need: 2 Peasants")
+                   && body.Contains("HasDarkhorseLabel")
                    && body.Contains("warband-hero-unlocks")
                    && !body.Contains("CharacterDatabase.SanitizeBaseUnitFusionFlags")
                    && !body.Contains("!HasType(p, UnitType.Priest)")
@@ -2027,6 +2030,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("LegendPewPortraitApplier.GetLegendFace")
                    && body.Contains("ExecuteRecruit")
                    && body.Contains("Need:")
+                   && body.Contains("FormatNeedLine")
                    && body.Contains("warband-hero-unlocks")
                    && !body.Contains("READY TO FUSE")
                    && !body.Contains("(MenuListSortMode.Default, \"Default\")");
