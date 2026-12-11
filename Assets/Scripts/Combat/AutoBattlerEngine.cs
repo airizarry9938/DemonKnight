@@ -1315,30 +1315,29 @@ namespace ArthurianAutobattler
                 && loop.recruitedParty.Any(r => r != null && r.unitType != UnitType.Mordred))
             {
                 Debug.LogWarning(
-                    $"[DemonKnight] NUCLEAR CLEAR — unfuse + DisbandPartyAfterMarch still needed.");
+                    $"[DemonKnight] NUCLEAR CLEAR — wave hero purge + DisbandPartyAfterMarch still needed.");
                 DemonKnightCompatApi.EnsureDisbandedAfterWave(loop, deadIds, waveWon);
                 if (loop.recruitedParty != null
-                    && loop.recruitedParty.Any(r => r != null && r.unitType != UnitType.Mordred))
+                    && loop.recruitedParty.Any(r => r != null && !RecruitInstance.IsBaseTroopType(r.unitType)))
                 {
-                    var mordred = loop.recruitedParty.FindAll(r => r != null && r.unitType == UnitType.Mordred);
-                    var leaves = CardFusionSystem.UnfusePartyToOriginals(
-                        loop.recruitedParty.FindAll(r => r != null && r.unitType != UnitType.Mordred));
+                    // tip: warband-hero-unlocks — keep base troops only; purge all heroes.
+                    var leaves = CardFusionSystem.UnfusePartyToOriginals(loop.recruitedParty);
                     loop.recruitedParty.Clear();
-                    foreach (var m in mordred) loop.recruitedParty.Add(m);
                     if (loop.currentTownPool == null)
                         loop.currentTownPool = new List<RecruitInstance>();
                     foreach (var r in leaves)
                     {
-                        if (r == null) continue;
+                        if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) continue;
                         r.intelTierUnlocked = Mathf.Max(r.intelTierUnlocked, 3);
                         r.fusionIngredients = null;
-                        // ★ already applied via AwardWaveVictoryVeteranRanks on product/leaves.
                         r.SyncVeteranRankFields();
                         if (!string.IsNullOrEmpty(r.unitID))
                             loop.currentTownPool.RemoveAll(t => t != null && t.unitID == r.unitID && t != r);
                         if (!loop.currentTownPool.Contains(r))
                             loop.currentTownPool.Add(r);
                     }
+                    CardFusionSystem.PurgeHeroesFromTownPool(loop.currentTownPool);
+                    CardFusionSystem.Ensure()?.ResetWaveUnlocks();
                     DemonKnightCompatApi.RefreshTownAfterDisband(loop);
                 }
             }

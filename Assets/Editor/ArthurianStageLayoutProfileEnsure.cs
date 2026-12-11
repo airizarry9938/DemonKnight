@@ -26,7 +26,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID (not 11500000→WaveCasualtyEntry).
-    const string TipPackageId = "architect-sprite-combat-anims";
+    const string TipPackageId = "warband-hero-unlocks";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -96,6 +96,7 @@ public static class ArthurianStageLayoutProfileEnsure
         "fix-error-pause-lognoise",
         "fix-assets-wipe-each-play",
         "fix-battlefield-visualizer-cs0103",
+        "architect-sprite-combat-anims",
     };
 
     const string OnLoadSessionGate = "DemonKnight.Ensure.OnLoadDone." + TipPackageId;

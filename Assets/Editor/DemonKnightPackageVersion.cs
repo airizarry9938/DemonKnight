@@ -11,15 +11,15 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "architect-sprite-combat-anims";
-    public const string GitHint = "architect-sprite-combat-anims";
-    // tip: architect-sprite-combat-anims — Tab 6 per-sprite Attack/Defend + ModularSpriteAnimator bind.
+    public const string Id = "warband-hero-unlocks";
+    public const string GitHint = "warband-hero-unlocks";
+    // tip: warband-hero-unlocks — remove fuse; Need: labels; wave-only heroes (Priest=2 Peasants).
     // tip: fix-architect-layout-editor-gone — SoftPromote Persist Promote*(profile,bool) + Error Pause demote regress.
     // tip: fix-architect-layout-editor-gone — Stage Placer typed Load via MD4 GameDataTypes MonoScript fileID.
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-10T06:05:00Z";
+    public const string BuiltUtc = "2026-12-11T01:25:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "9ae841c8fa8145c31b9254c8d9bdce25c0add6df";
@@ -391,6 +391,7 @@ public static class DemonKnightPackageVersion
             "fix-error-pause-lognoise",
             "fix-assets-wipe-each-play",
             "fix-architect-layout-editor-gone",
+            "architect-sprite-combat-anims",
         };
         foreach (string s in stale)
         {

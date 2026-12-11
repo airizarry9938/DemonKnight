@@ -29,7 +29,7 @@ namespace ArthurianAutobattler
         public GameObject recipeRowPrefab;
         public List<CodexRecipeEntry> allRecipes = new List<CodexRecipeEntry>();
 
-        [Header("Fusion preview (runtime)")]
+        [Header("Warband unlock preview (runtime — unused; kept for scene refs)")]
         public Transform fusionPreviewRoot;
         public Image fusionPreviewPortrait;
         public TextMeshProUGUI fusionPreviewStats;
@@ -123,9 +123,12 @@ namespace ArthurianAutobattler
                 allRecipes.RemoveAll(e => e == null || e.resultingType == UnitType.Merlin);
             FillRecipeSortStats();
             MenuListSortBar.SortRecipes(allRecipes, legendsSortMode);
-            // Legends list only — hide party fusion preview strip (party info).
+            // Legends list only — hide legacy preview strip.
             if (fusionPreviewRoot != null)
                 fusionPreviewRoot.gameObject.SetActive(false);
+
+            var fusion = CardFusionSystem.Ensure();
+            fusion?.EvaluateWarbandUnlocks(party);
 
             foreach (var entry in allRecipes)
             {
@@ -158,16 +161,19 @@ namespace ArthurianAutobattler
                 le.flexibleHeight = 0f;
 
                 string legendId = LegendUnlockManager.LegendIdFor(entry.resultingType);
-                bool gated = LegendUnlockManager.IsGatedLegend(entry.resultingType);
-                bool unlocked = !gated || LegendUnlockManager.Ensure().IsLegendUnlocked(legendId);
-                bool ready = unlocked && CheckRecipeReady(entry.resultingType, party);
+                UnitType heroType = CardFusionSystem.NormalizeHeroType(entry.resultingType);
+                // tip: warband-hero-unlocks — always use concrete Need: copy (ignore stale SO fuse text).
+                string reqLine = CardFusionSystem.FormatLegacyRequirementLine(heroType);
+                string needLine = CardFusionSystem.FormatNeedLine(heroType);
+                bool unlocked = fusion != null && fusion.IsUnlockedThisWave(heroType);
+                bool ready = fusion != null && fusion.CanRecruitHero(heroType, party);
+                bool alreadyHired = unlocked && !ready
+                    && (party != null && party.Exists(m =>
+                        m != null && CardFusionSystem.NormalizeHeroType(m.unitType) == heroType));
 
                 string lore = entry.loreDescription;
                 if (string.IsNullOrWhiteSpace(lore))
                     lore = LegendUnlockManager.LoreFor(legendId);
-                string riddle = entry.unlockRiddle;
-                if (string.IsNullOrWhiteSpace(riddle))
-                    riddle = LegendUnlockManager.RiddleFor(legendId);
 
                 Sprite portrait = ResolveLegendPortrait(entry);
                 ApplyFacePortrait(row, portrait, unlocked, ready);
@@ -186,21 +192,31 @@ namespace ArthurianAutobattler
 
                 if (nameTmp != null)
                 {
+                    // Always show Need: next to the hero label (locked or unlocked).
+                    string status;
+                    if (!unlocked) status = "[LOCKED]";
+                    else if (ready) status = "[READY]";
+                    else if (alreadyHired) status = "[IN WARBAND]";
+                    else status = "";
+                    string statusBit = string.IsNullOrEmpty(status) ? "" : $"  {status}";
                     if (!unlocked)
-                        nameTmp.text = $"<color=#888899>{entry.heroName}  [LOCKED]</color>";
+                        nameTmp.text = $"<color=#888899>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
                     else if (ready)
-                        nameTmp.text = $"<color=#7CFF9A>{entry.heroName}  [READY TO FUSE]</color>";
+                        nameTmp.text = $"<color=#7CFF9A>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
+                    else if (alreadyHired)
+                        nameTmp.text = $"<color=#A8C4FF>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
                     else
-                        nameTmp.text = entry.heroName;
-                    nameTmp.fontSize = 22f;
+                        nameTmp.text = $"{entry.heroName}  <color=#C8B89A>{needLine}</color>";
+                    nameTmp.fontSize = 20f;
                     nameTmp.textWrappingMode = TextWrappingModes.Normal;
                     nameTmp.overflowMode = TextOverflowModes.Overflow;
                 }
                 if (recipeTmp != null)
                 {
+                    // tip: warband-hero-unlocks — always readable Need: line (wave-only note).
                     recipeTmp.text = unlocked
-                        ? $"Recipe: {entry.ingredientFormula}"
-                        : "Recipe: ???";
+                        ? $"{needLine}  ·  Wave only"
+                        : needLine;
                     recipeTmp.fontSize = 17f;
                     recipeTmp.textWrappingMode = TextWrappingModes.Normal;
                     recipeTmp.overflowMode = TextOverflowModes.Overflow;
@@ -208,13 +224,22 @@ namespace ArthurianAutobattler
 
                 string loreBody;
                 if (!unlocked)
-                    loreBody = string.IsNullOrEmpty(riddle) ? "Locked." : riddle;
+                {
+                    loreBody = $"Locked — {needLine}."
+                               + (string.IsNullOrWhiteSpace(lore) ? "" : $"\n\n{lore}");
+                }
                 else if (!string.IsNullOrEmpty(lore))
+                {
                     loreBody = lore + (string.IsNullOrWhiteSpace(entry.combatPerkSummary)
                         ? ""
                         : $"\n\n<color=#B8C4A8>Perk: {entry.combatPerkSummary}</color>");
+                    loreBody += $"\n\n<color=#C8B89A>{needLine} · Wave only — clears after the night.</color>";
+                }
                 else
-                    loreBody = $"Perk: {entry.combatPerkSummary}";
+                {
+                    loreBody = $"Perk: {entry.combatPerkSummary}"
+                               + $"\n\n<color=#C8B89A>{needLine} · Wave only — clears after the night.</color>";
+                }
 
                 if (loreTmp != null)
                 {
@@ -238,16 +263,28 @@ namespace ArthurianAutobattler
                         bg.color = new Color(0.12f, 0.14f, 0.18f, 0.95f);
                 }
 
-                Button fuseBtn = FindNamedButton(row, "Fuse") ?? FindNamedButton(row, "FuseButton")
-                                 ?? row.GetComponentInChildren<Button>(true);
-                if (fuseBtn != null && fuseBtn.gameObject.name.IndexOf("Expand", StringComparison.OrdinalIgnoreCase) < 0)
+                Button recruitBtn = FindNamedButton(row, "Recruit")
+                                    ?? FindNamedButton(row, "Fuse")
+                                    ?? FindNamedButton(row, "FuseButton")
+                                    ?? row.GetComponentInChildren<Button>(true);
+                if (recruitBtn != null
+                    && recruitBtn.gameObject.name.IndexOf("Expand", StringComparison.OrdinalIgnoreCase) < 0)
                 {
                     UnitType type = entry.resultingType;
-                    fuseBtn.interactable = ready;
-                    var label = fuseBtn.GetComponentInChildren<TextMeshProUGUI>();
-                    if (label != null) label.text = !unlocked ? "Locked" : (ready ? "Fuse" : "Need");
-                    fuseBtn.onClick.RemoveAllListeners();
-                    fuseBtn.onClick.AddListener(() => ExecuteFusion(type));
+                    recruitBtn.interactable = ready;
+                    var label = recruitBtn.GetComponentInChildren<TextMeshProUGUI>();
+                    if (label != null)
+                    {
+                        if (!unlocked) label.text = "Locked";
+                        else if (ready) label.text = "Recruit";
+                        else if (alreadyHired) label.text = "Hired";
+                        else label.text = "Need";
+                    }
+                    // Prefab may still be named Fuse — treat as Recruit.
+                    if (recruitBtn.gameObject.name.IndexOf("Fuse", StringComparison.OrdinalIgnoreCase) >= 0)
+                        recruitBtn.gameObject.name = "Recruit";
+                    recruitBtn.onClick.RemoveAllListeners();
+                    recruitBtn.onClick.AddListener(() => ExecuteRecruit(type));
                 }
 
                 WireExpandLoreButton(row, entry.resultingType, loreExpanded);
@@ -540,7 +577,7 @@ namespace ArthurianAutobattler
             NudgeLabelPastPortrait(row.transform.Find("Name"), 0.72f, 1f);
             NudgeLabelPastPortrait(row.transform.Find("Recipe"), 0.55f, 0.72f);
 
-            // Expand lore toggle (above Fuse).
+            // Expand lore toggle (above Recruit).
             if (row.transform.Find("ExpandLore") == null)
             {
                 var btnGo = new GameObject("ExpandLore", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -578,105 +615,17 @@ namespace ArthurianAutobattler
             rt.offsetMax = new Vector2(-130f, -2f);
         }
 
-        /// <summary>
-        /// When pew party matches a fusion recipe, show that CharacterDefinition's
-        /// portrait, resulting stats, and passive before confirm.
-        /// </summary>
+        /// <summary>Legacy preview retired — tip: warband-hero-unlocks (requirements live on each row).</summary>
         void RefreshFusionPreview(List<RecruitInstance> party)
         {
-            var db = CharacterDatabase.Load();
-            CharacterDefinition ready = null;
-            if (db?.legends != null)
-            {
-                foreach (var def in db.legends)
-                {
-                    if (def != null && def.HasFusionRecipe && db.CanFuse(def, party))
-                    {
-                        ready = def;
-                        break;
-                    }
-                }
-            }
-
-            EnsureFusionPreviewWidgets();
-            if (fusionPreviewRoot == null) return;
-
-            if (ready == null)
-            {
+            if (fusionPreviewRoot != null)
                 fusionPreviewRoot.gameObject.SetActive(false);
-                return;
-            }
-
-            fusionPreviewRoot.gameObject.SetActive(true);
-            Sprite sp = ready.portraitSprite != null ? ready.portraitSprite : ready.battleSprite;
-            if (fusionPreviewPortrait != null)
-            {
-                fusionPreviewPortrait.sprite = sp;
-                fusionPreviewPortrait.enabled = sp != null;
-                fusionPreviewPortrait.preserveAspect = true;
-            }
-            if (fusionPreviewStats != null)
-            {
-                fusionPreviewStats.text =
-                    $"<b>{ready.displayName}</b>\nHP {ready.baseHP} · ATK {ready.baseATK} · APS {ready.baseAPS:F1}\n" +
-                    $"Recipe: {ready.FormatRecipeLine()}";
-            }
-            if (fusionPreviewPassive != null)
-            {
-                fusionPreviewPassive.text = string.IsNullOrWhiteSpace(ready.passiveDescription)
-                    ? ready.passiveType.ToString()
-                    : ready.passiveDescription;
-            }
         }
 
         void EnsureFusionPreviewWidgets()
         {
-            if (codexPanel == null) return;
-            if (fusionPreviewRoot != null) return;
-
-            var go = new GameObject("FusionPreview", typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(codexPanel.transform, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -8f);
-            rt.sizeDelta = new Vector2(-24f, 96f);
-            go.GetComponent<Image>().color = new Color(0.14f, 0.22f, 0.16f, 0.95f);
-            fusionPreviewRoot = go.transform;
-
-            var portraitGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
-            portraitGo.transform.SetParent(go.transform, false);
-            var prt = portraitGo.GetComponent<RectTransform>();
-            prt.anchorMin = new Vector2(0f, 0.5f);
-            prt.anchorMax = new Vector2(0f, 0.5f);
-            prt.pivot = new Vector2(0f, 0.5f);
-            prt.anchoredPosition = new Vector2(12f, 0f);
-            prt.sizeDelta = new Vector2(72f, 72f);
-            fusionPreviewPortrait = portraitGo.GetComponent<Image>();
-            fusionPreviewPortrait.preserveAspect = true;
-
-            var statsGo = new GameObject("Stats", typeof(RectTransform), typeof(TextMeshProUGUI));
-            statsGo.transform.SetParent(go.transform, false);
-            var srt = statsGo.GetComponent<RectTransform>();
-            srt.anchorMin = new Vector2(0f, 0.35f);
-            srt.anchorMax = new Vector2(1f, 1f);
-            srt.offsetMin = new Vector2(96f, 4f);
-            srt.offsetMax = new Vector2(-12f, -6f);
-            fusionPreviewStats = statsGo.GetComponent<TextMeshProUGUI>();
-            fusionPreviewStats.fontSize = 16f;
-            fusionPreviewStats.color = new Color(0.95f, 0.92f, 0.82f);
-
-            var passGo = new GameObject("Passive", typeof(RectTransform), typeof(TextMeshProUGUI));
-            passGo.transform.SetParent(go.transform, false);
-            var prt2 = passGo.GetComponent<RectTransform>();
-            prt2.anchorMin = new Vector2(0f, 0f);
-            prt2.anchorMax = new Vector2(1f, 0.4f);
-            prt2.offsetMin = new Vector2(96f, 6f);
-            prt2.offsetMax = new Vector2(-12f, -2f);
-            fusionPreviewPassive = passGo.GetComponent<TextMeshProUGUI>();
-            fusionPreviewPassive.fontSize = 15f;
-            fusionPreviewPassive.color = new Color(0.75f, 0.9f, 0.75f);
+            if (fusionPreviewRoot != null)
+                fusionPreviewRoot.gameObject.SetActive(false);
         }
 
         void EnsureLegendsSortBar()
@@ -702,40 +651,65 @@ namespace ArthurianAutobattler
 
         void EnsureRecipesFromDatabase()
         {
-            var db = CharacterDatabase.Load();
-            if (db?.legends == null || db.legends.Count == 0) return;
-
             allRecipes = new List<CodexRecipeEntry>();
-            foreach (var def in db.legends)
+            var db = CharacterDatabase.Load();
+            var seen = new HashSet<UnitType>();
+
+            void AddEntry(UnitType type, CharacterDefinition def)
             {
-                if (def == null || !def.HasFusionRecipe) continue;
-                // Merlin is narrative-only — never list in playable Codex.
-                if (def.unitType == UnitType.Merlin) continue;
-                string id = LegendUnlockManager.LegendIdFor(def.unitType);
+                type = CardFusionSystem.NormalizeHeroType(type);
+                if (type == UnitType.Merlin) return;
+                if (!seen.Add(type)) return;
+                string id = LegendUnlockManager.LegendIdFor(type);
+                string formula = CardFusionSystem.FormatLegacyRequirementLine(type);
                 allRecipes.Add(new CodexRecipeEntry
                 {
-                    heroName = string.IsNullOrEmpty(def.displayName) ? def.unitType.ToString() : def.displayName,
-                    heroPortrait = def.portraitSprite != null
-                        ? def.portraitSprite
-                        : (def.battleSprite != null
-                            ? def.battleSprite
-                            : CharacterDatabase.Load()?.GetPortrait(def.unitType)),
-                    ingredientFormula = def.FormatRecipeLine(),
-                    combatPerkSummary = string.IsNullOrWhiteSpace(def.passiveDescription)
-                        ? def.passiveType.ToString()
-                        : def.passiveDescription,
-                    resultingType = def.unitType,
-                    sortHp = def.baseHP,
-                    sortSpeed = def.baseAPS,
-                    sortAttack = def.baseATK,
-                    loreDescription = string.IsNullOrWhiteSpace(def.loreDescription)
-                        ? LegendUnlockManager.LoreFor(id)
-                        : def.loreDescription,
-                    unlockRiddle = string.IsNullOrWhiteSpace(def.unlockRiddle)
-                        ? LegendUnlockManager.RiddleFor(id)
-                        : def.unlockRiddle
+                    heroName = def != null && !string.IsNullOrEmpty(def.displayName)
+                        ? def.displayName
+                        : type.ToString(),
+                    heroPortrait = def != null
+                        ? (def.portraitSprite != null
+                            ? def.portraitSprite
+                            : (def.battleSprite != null ? def.battleSprite : db?.GetPortrait(type)))
+                        : db?.GetPortrait(type),
+                    ingredientFormula = formula,
+                    combatPerkSummary = def != null
+                        ? (string.IsNullOrWhiteSpace(def.passiveDescription)
+                            ? def.passiveType.ToString()
+                            : def.passiveDescription)
+                        : "",
+                    resultingType = type,
+                    sortHp = def != null ? def.baseHP : 100,
+                    sortSpeed = def != null ? def.baseAPS : 1.5f,
+                    sortAttack = def != null ? def.baseATK : 10,
+                    loreDescription = def != null && !string.IsNullOrWhiteSpace(def.loreDescription)
+                        ? def.loreDescription
+                        : LegendUnlockManager.LoreFor(id),
+                    unlockRiddle = $"Need: {formula}"
                 });
             }
+
+            if (db?.legends != null)
+            {
+                foreach (var def in db.legends)
+                {
+                    if (def == null) continue;
+                    AddEntry(def.unitType, def);
+                }
+            }
+
+            // Ensure legacy roster rows even when CharacterDatabase is empty/partial.
+            UnitType[] fallback =
+            {
+                UnitType.ArchPriestOfGlastonbury, UnitType.Captain, UnitType.SirKay,
+                UnitType.SirBedivere, UnitType.LadyGuinevere, UnitType.SirGawain,
+                UnitType.SirTristan, UnitType.SirLancelot, UnitType.KingArthur,
+                UnitType.SirGalahad, UnitType.SirPercival, UnitType.Nimue,
+                UnitType.Mordred, UnitType.MorganLeFay, UnitType.TheGreenKnight,
+                UnitType.LadyOfTheLake
+            };
+            foreach (var t in fallback)
+                AddEntry(t, db?.GetByUnitType(t));
         }
 
         void FillRecipeSortStats()
@@ -766,7 +740,7 @@ namespace ArthurianAutobattler
             le.minHeight = RowHeightCollapsed - 8f;
             le.flexibleWidth = 1f;
 
-            // Face frame built by EnsureRowChrome; seed Name/Recipe + Fuse here.
+            // Face frame built by EnsureRowChrome; seed Name/Recipe + Recruit here.
             void MakeLabel(string name, Vector2 anchorMin, Vector2 anchorMax)
             {
                 var tGo = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -786,7 +760,7 @@ namespace ArthurianAutobattler
             MakeLabel("Recipe", new Vector2(0f, 0.55f), new Vector2(1f, 0.72f));
             // Lore TMP is created inside LoreScroll by EnsureRowChrome.
 
-            var btnGo = new GameObject("Fuse", typeof(RectTransform), typeof(Image), typeof(Button));
+            var btnGo = new GameObject("Recruit", typeof(RectTransform), typeof(Image), typeof(Button));
             btnGo.transform.SetParent(go.transform, false);
             var brt = btnGo.GetComponent<RectTransform>();
             brt.anchorMin = new Vector2(1f, 0.5f);
@@ -803,9 +777,9 @@ namespace ArthurianAutobattler
             lrt.offsetMin = Vector2.zero;
             lrt.offsetMax = Vector2.zero;
             var ltmp = btnLabel.GetComponent<TextMeshProUGUI>();
-            ltmp.text = "Fuse";
+            ltmp.text = "Recruit";
             ltmp.alignment = TextAlignmentOptions.Center;
-            ltmp.fontSize = 20f;
+            ltmp.fontSize = 18f;
             ltmp.color = Color.white;
 
             return go;
@@ -813,34 +787,30 @@ namespace ArthurianAutobattler
 
         private bool CheckRecipeReady(UnitType t, List<RecruitInstance> p)
         {
-            var f = CardFusionSystem.Instance;
+            var f = CardFusionSystem.Ensure();
             if (f == null)
             {
-                Debug.LogWarning("[DemonKnight] Fuse check: CardFusionSystem.Instance missing.");
+                Debug.LogWarning("[DemonKnight] Recruit check: CardFusionSystem missing.");
                 return false;
             }
-            return f.CanFuseType(t, p);
+            return f.CanRecruitHero(t, p);
         }
 
-        private void ExecuteFusion(UnitType t)
+        private void ExecuteRecruit(UnitType t)
         {
-            var f = CardFusionSystem.Instance;
+            var f = CardFusionSystem.Ensure();
             var loop = GameLoopManager.Instance;
             if (f == null || loop == null) return;
 
+            if (loop.recruitedParty == null)
+                loop.recruitedParty = new List<RecruitInstance>();
             List<RecruitInstance> p = loop.recruitedParty;
-            int before = p?.Count ?? 0;
-            int peasants = 0;
-            if (p != null)
-                foreach (var r in p)
-                    if (r != null && r.unitType == UnitType.Peasant) peasants++;
+            int before = p.Count;
 
-            bool ok = f.FuseType(t, p);
-
-            if (ok)
+            bool ok = f.TryRecruitHero(t, p, out var hero, out string fail);
+            if (ok && hero != null)
             {
-                Debug.Log($"[DemonKnight] Legend fuse {t}: party {before} → {p.Count}");
-                SomersetRunes.NotifyLegendFused();
+                Debug.Log($"[DemonKnight] Wave hero recruit {t}: party {before} → {p.Count}");
                 DemonKnightCompatApi.AutosaveWarband(loop);
                 RefreshCodexList();
                 FindFirstObjectByType<TownSplitUIController>()?.UpdateHUD();
@@ -852,8 +822,8 @@ namespace ArthurianAutobattler
             else
             {
                 Debug.LogWarning(
-                    $"[DemonKnight] Fuse FAILED for {t}: partySize={before} peasantsInParty={peasants}. " +
-                    "Peasants must be hired into the warband (recruitedParty), not only sitting on pews.");
+                    $"[DemonKnight] Recruit FAILED for {t}: {fail ?? "unknown"} partySize={before}. " +
+                    "Hire the required troops into the warband (recruitedParty), then Recruit.");
             }
         }
     }
