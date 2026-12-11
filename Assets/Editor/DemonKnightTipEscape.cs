@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "fix-characterdatabase-cs0246";
+    public const string TipPackageId = "force-chardb-gdt-embed";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -54,7 +54,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-characterdatabase-cs0246)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-chardb-gdt-embed)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -204,6 +204,7 @@ public static class DemonKnightTipEscape
             "architect-sprite-combat-anims",
             "horde-timer-5min",
             "tab6-battle-combat-legend",
+            "fix-characterdatabase-cs0246",
             "fix-intel-selected-only",
             "intel-reveal-tiers",
             "warband-hero-unlocks",
@@ -337,21 +338,76 @@ public static class DemonKnightTipEscape
             && bvBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && bvBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("HardRestoreBattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;
-        // tip: fix-characterdatabase-cs0246 — CharacterDatabase must exist (Force Sync tip-marker reject → TownRNG CS0246).
+        // tip: force-chardb-gdt-embed — CharacterDatabase type must live in GameDataTypes ForceOverwrite host.
+        if (gdtBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+            || gdtBody.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+            || gdtBody.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0) return true;
         string charDbPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDatabase.cs");
         string charDefPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDefinition.cs");
-        if (!File.Exists(charDbPath) || !File.Exists(charDefPath)) return true;
-        string charDbBody = File.ReadAllText(charDbPath);
-        if (charDbBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0) return true;
-        if (charDbBody.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0) return true;
-        if (charDbBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
-            && charDbBody.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
-            && charDbBody.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0) return true;
-        if (File.ReadAllText(charDefPath).IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0) return true;
-        if (syncBody.IndexOf("HardRestoreCharacterDatabase", StringComparison.Ordinal) < 0) return true;
-        if (townRngBody.IndexOf("CharacterDatabase", StringComparison.Ordinal) >= 0
-            && charDbBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0) return true;
+        // Leftover FULL standalone → CS0101 vs GDT embed — must Escape stub.
+        if (File.Exists(charDbPath)
+            && File.ReadAllText(charDbPath).IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0)
+            return true;
+        if (File.Exists(charDefPath)
+            && File.ReadAllText(charDefPath).IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
+            return true;
+        if (syncBody.IndexOf("StubCharacterRegistryStandalonesOver", StringComparison.Ordinal) < 0
+            && syncBody.IndexOf("HardRestoreCharacterDatabase", StringComparison.Ordinal) < 0) return true;
         return false;
+    }
+
+    /// <summary>
+    /// tip: force-chardb-gdt-embed — offline stub write (no CDN). Types in GameDataTypes.
+    /// SoftPromote-safe. Call before/after Escape downloads so TownRNG never CS0246/CS0101.
+    /// </summary>
+    public static int HardWriteCharacterRegistryStubs(string root = null, StringBuilder log = null)
+    {
+        if (string.IsNullOrEmpty(root))
+            root = Directory.GetParent(Application.dataPath)!.FullName;
+        int n = 0;
+        try
+        {
+            // Prefer Sync helper when compiled tip is available.
+            n = ArthurianSyncFromGitHub.StubCharacterRegistryStandalonesOver(root, null);
+            log?.AppendLine("StubCharacterRegistry via Sync wrote " + n);
+            return n;
+        }
+        catch
+        {
+            // Offline belt when Sync assembly still stale mid-upgrade.
+        }
+        string[] rels =
+        {
+            "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+            "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+        };
+        foreach (string rel in rels)
+        {
+            try
+            {
+                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                string stub =
+                    "// Types live in GameDataTypes.cs (Force Sync embed — tip: force-chardb-gdt-embed).\n"
+                    + "// Standalone wiped/rejected under stale Sync → TownRNG CS0246; embed host always ForceOverwrites.\n"
+                    + "// This stub overwrites any leftover full copy so we never get CS0101 duplicates.\n"
+                    + "// SoftPromote Persist path unchanged — registry SoftPromote-safe (no SoftPromote API).\n"
+                    + "// Was: " + Path.GetFileName(rel) + "\n"
+                    + "// tip: force-chardb-gdt-embed\n"
+                    + "// tip: fix-characterdatabase-cs0246\n"
+                    + "namespace ArthurianAutobattler\n{\n}\n";
+                if (ArthurianSyncFromGitHub.WriteTextIfChanged(dest, stub))
+                {
+                    n++;
+                    log?.AppendLine("HardWrite stub OK " + rel);
+                }
+            }
+            catch (Exception ex)
+            {
+                log?.AppendLine("HardWrite stub FAIL " + rel + ": " + ex.Message);
+            }
+        }
+        return n;
     }
 
 
@@ -385,6 +441,14 @@ public static class DemonKnightTipEscape
             if (hw > 0) log.AppendLine("HardWriteNamedProfiles wrote " + hw + " file(s).");
         }
         catch (Exception ex) { log.AppendLine("HardWriteNamedProfiles: " + ex.Message); }
+
+        // tip: force-chardb-gdt-embed — Character* stubs BEFORE host downloads (TownRNG CS0246/CS0101).
+        try
+        {
+            int cs = HardWriteCharacterRegistryStubs(root, log);
+            if (cs > 0) log.AppendLine("HardWriteCharacterRegistryStubs wrote " + cs);
+        }
+        catch (Exception ex) { log.AppendLine("HardWriteCharacterRegistryStubs: " + ex.Message); }
 
         int ok = 0;
         foreach (string rel in HostRels)
@@ -434,8 +498,11 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                         || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing helpers/Appliers/Profile SOs (" + TipPackageId + ")");
+                    throw new Exception("GameDataTypes missing helpers/Appliers/Profile SOs/CharacterDatabase embed (" + TipPackageId + ")");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
                         || body.IndexOf("520f, 560f", StringComparison.Ordinal) < 0
@@ -465,17 +532,15 @@ public static class DemonKnightTipEscape
                         || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
                     throw new Exception("BattleCombatLegendHUD missing combat legend / relic indicators");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
-                    && (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
-                        || body.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0
-                        || body.IndexOf("MeetsWarbandRequirements", StringComparison.Ordinal) < 0
-                        || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
-                            && body.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
-                            && body.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0)))
-                    throw new Exception("CharacterDatabase missing tip registry markers");
-                if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)
-                    && (body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
-                        || body.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0))
-                    throw new Exception("CharacterDefinition missing tip markers");
+                    || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    // tip: force-chardb-gdt-embed — stubs only (types in GameDataTypes).
+                    if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
+                        throw new Exception("rejected full Character* standalone (want stub → GameDataTypes)");
+                    if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                        throw new Exception("Character* stub missing GameDataTypes embed marker");
+                }
                 if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                         || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0
@@ -550,6 +615,14 @@ public static class DemonKnightTipEscape
             if (nuked > 0) { ok += nuked; log.AppendLine("Nuked " + nuked + " duplicate PackageVersion (CS0436)."); }
         }
         catch (Exception ex) { log.AppendLine("PV nuke: " + ex.Message); }
+
+        // tip: force-chardb-gdt-embed — final Character* stub belt after host downloads.
+        try
+        {
+            int cs = HardWriteCharacterRegistryStubs(root, log);
+            if (cs > 0) ok += cs;
+        }
+        catch (Exception ex) { log.AppendLine("HardWriteCharacterRegistryStubs end: " + ex.Message); }
 
         // tip: fix-architect-pool-load-list — Refresh ONLY when bytes changed.
         if (ok > 0) AssetDatabase.Refresh();

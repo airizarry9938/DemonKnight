@@ -2160,6 +2160,7 @@ namespace ArthurianAutobattler
     /// Architect Tab 6 — Autobattle Good vs Evil battle sprites for UnitVisualActor.
     /// Distinct from Tab 4 pew BODY pools and Tab 5 FACE portraits. Resources path:
     /// BattleGoodEvilSpritePoolProfile. tip: battle-good-evil-sprite-pools
+    /// tip: force-chardb-gdt-embed — CharacterDatabase / Definition ForceOverwrite embed (TownRNG CS0246).
     /// tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore/HardRestore (TownRNG CS0246).
     /// tip: tab6-battle-combat-legend — per-sprite Attack/Defend flipbooks + SoftPromote Persist.
     /// </summary>
@@ -3771,4 +3772,487 @@ namespace ArthurianAutobattler
         }
     }
 
+
+    // ===== force-chardb-gdt-embed EMBEDDED CharacterDefinition + CharacterDatabase =====
+    // tip: force-chardb-gdt-embed — ForceOverwrite GameDataTypes always lands these types
+    // even when stale Sync Force-Deletes Characters/*.cs and rejects stub re-download.
+    // Standalone CharacterDefinition.cs / CharacterDatabase.cs are stubs only (CS0101).
+    // SoftPromote Persist path unchanged.
+
+    // tip: fix-characterdatabase-cs0246 — MustRestore with CharacterDatabase (TownRNG CS0246 belt).
+
+    public enum CharacterCategory
+    {
+        Legend,
+        Boss,
+        Demon
+    }
+
+    public enum CharacterCombatRole
+    {
+        Tank,
+        Backline,
+        Hybrid
+    }
+
+    public enum CharacterPassiveType
+    {
+        None,
+        SurviveFirstLethalAt1Hp,
+        HealAlliesOnHit,
+        ExtraDamageVsFront,
+        CharmChance,
+        PetrifyChance,
+        AuraAtkBuff,
+        AuraHpBuff,
+        ReviveOnce,
+        PersistAcrossWaves,
+        Custom
+    }
+
+    /// <summary>
+    /// One ingredient line for a fusion recipe (type and/or trait match).
+    /// </summary>
+    [Serializable]
+    public class FusionIngredientRule
+    {
+        [Tooltip("When false, any unit type matches (trait-only pick).")]
+        public bool matchUnitType = true;
+        public UnitType unitType = UnitType.Peasant;
+        [Tooltip("TraitTag.None = ignore trait.")]
+        public TraitTag requiredTrait = TraitTag.None;
+        [Tooltip("Optional second trait (OR). TraitTag.None = unused.")]
+        public TraitTag alternateTrait = TraitTag.None;
+        public int count = 1;
+
+        public bool Matches(RecruitInstance r)
+        {
+            if (r == null) return false;
+            if (matchUnitType && r.unitType != unitType) return false;
+            if (requiredTrait == TraitTag.None) return true;
+            if (r.primaryTrait == requiredTrait) return true;
+            if (alternateTrait != TraitTag.None && r.primaryTrait == alternateTrait) return true;
+            return false;
+        }
+
+        public string FormatShort()
+        {
+            string typePart = matchUnitType ? unitType.ToString() : "Any";
+            if (requiredTrait == TraitTag.None) return count > 1 ? $"{count}× {typePart}" : typePart;
+            string traitPart = alternateTrait != TraitTag.None
+                ? $"{requiredTrait}/{alternateTrait}"
+                : requiredTrait.ToString();
+            return count > 1 ? $"{count}× {typePart} ({traitPart})" : $"{typePart} ({traitPart})";
+        }
+    }
+
+    /// <summary>
+    /// Plug-and-play character data for Legends, Wave Bosses, and Demons.
+    /// Create via Assets → Create → DemonKnight → Character Definition.
+    /// </summary>
+    [CreateAssetMenu(fileName = "CharacterDefinition", menuName = "DemonKnight/Character Definition", order = 10)]
+    public class CharacterDefinition : ScriptableObject
+    {
+        [Header("Identity")]
+        public string characterId;
+        public string displayName;
+        public CharacterCategory category = CharacterCategory.Legend;
+        public UnitType unitType;
+        public CharacterCombatRole role = CharacterCombatRole.Tank;
+        public TraitTag trait = TraitTag.None;
+
+        [Header("Visuals")]
+        public Sprite portraitSprite;
+        public Sprite battleSprite;
+        [Tooltip("1.0 standard; 1.8–2.2 towering wave bosses.")]
+        public float visualScale = 1f;
+
+        [Header("Base Stats")]
+        public int baseHP = 100;
+        public int baseATK = 10;
+        public float baseAPS = 1.5f;
+        public bool canAttackFromBack;
+        [Tooltip("Horde spawn budget cost (demons).")]
+        public int powerCost = 3;
+
+        [Header("Warband Requirements / Wave Rules")]
+        [Tooltip("tip: warband-hero-unlocks — class/trait counts that unlock this hero for the current wave (no fuse consume).")]
+        public List<FusionIngredientRule> fusionRecipe = new List<FusionIngredientRule>();
+        [Tooltip("Deprecated — heroes are wave-only and never carry to the next night.")]
+        public bool persistsAcrossWaves;
+        [Tooltip("Boss schedule wave (3=Black Knight … 10=Nimue). 0 = not a scheduled boss.")]
+        public int bossWaveNumber;
+
+        [Header("Passive")]
+        public CharacterPassiveType passiveType = CharacterPassiveType.None;
+        public float passiveValue;
+        [TextArea(2, 4)]
+        public string passiveDescription;
+
+        [Header("Codex / Meta-Unlock")]
+        [TextArea(2, 5)]
+        public string loreDescription;
+        [TextArea(1, 3)]
+        public string unlockRiddle;
+
+        public bool HasFusionRecipe => fusionRecipe != null && fusionRecipe.Count > 0;
+
+        public bool HasWarbandRequirements => HasFusionRecipe;
+
+        public CombatRole ToCombatRole() => role switch
+        {
+            CharacterCombatRole.Backline => CombatRole.BacklineRanged,
+            CharacterCombatRole.Hybrid => CombatRole.BacklineRanged,
+            _ => CombatRole.FrontlineTank
+        };
+
+        public string FormatRecipeLine()
+        {
+            if (!HasFusionRecipe) return "(no requirements)";
+            var parts = new List<string>();
+            foreach (var rule in fusionRecipe)
+            {
+                if (rule == null) continue;
+                parts.Add(rule.FormatShort());
+            }
+            return string.Join(" + ", parts);
+        }
+
+        public string FormatWarbandRequirementLine() => FormatRecipeLine();
+
+        public string FormatBossTooltip(float mult = 1f)
+        {
+            int hp = Mathf.RoundToInt(baseHP * mult);
+            int atk = Mathf.RoundToInt(baseATK * mult);
+            string passive = string.IsNullOrWhiteSpace(passiveDescription)
+                ? (passiveType == CharacterPassiveType.None ? "No special trait." : passiveType.ToString())
+                : passiveDescription;
+            return $"<b>{displayName}</b>\nHP {hp} · ATK {atk} · APS {baseAPS:F1}\n{passive}";
+        }
+
+        public RecruitInstance CreateLegendRecruit(Sprite fallbackSprite = null)
+        {
+            var sp = portraitSprite != null ? portraitSprite : (battleSprite != null ? battleSprite : fallbackSprite);
+            var roleCombat = ToCombatRole();
+            bool ranged = canAttackFromBack
+                          || roleCombat == CombatRole.BacklineRanged
+                          || RecruitInstance.IsRangedUnitType(unitType);
+            // Unique id every recruit — wave heroes must not collide with prior nights.
+            string baseId = string.IsNullOrEmpty(characterId) ? "hero_" + unitType : characterId;
+            string uniqueId = $"{baseId}_{System.Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            return new RecruitInstance
+            {
+                unitID = uniqueId,
+                characterName = string.IsNullOrEmpty(displayName) ? unitType.ToString() : displayName,
+                unitType = unitType,
+                randomAvatar = sp,
+                headSprite = sp,
+                bodySprite = battleSprite != null ? battleSprite : sp,
+                maxHealth = baseHP,
+                attackDamage = baseATK,
+                attackSpeed = baseAPS,
+                primaryTrait = trait,
+                assignedRole = roleCombat,
+                intelTierUnlocked = 3,
+                baseHireCost = Mathf.Max(40, baseHP / 2),
+                canAttackFromBack = ranged
+            };
+        }
+
+        public CombatUnit CreateCombatUnit(float mult, int index = 0)
+        {
+            int h = Mathf.RoundToInt(baseHP * mult);
+            int a = Mathf.RoundToInt(baseATK * mult);
+            string id = string.IsNullOrEmpty(characterId)
+                ? $"{category.ToString().ToLowerInvariant()}_{unitType}_{index}"
+                : $"{characterId}_{index}";
+            return new CombatUnit
+            {
+                unitID = id,
+                unitName = string.IsNullOrEmpty(displayName) ? unitType.ToString() : displayName,
+                unitType = unitType,
+                isDemon = category == CharacterCategory.Boss || category == CharacterCategory.Demon,
+                isUnorganized = category == CharacterCategory.Demon,
+                powerValue = Mathf.Max(1, powerCost),
+                maxHealth = h,
+                currentHealth = h,
+                attackDamage = a,
+                attacksPerSecond = baseAPS,
+                primaryTrait = trait,
+                assignedRole = ToCombatRole(),
+                canAttackFromBack = canAttackFromBack
+            };
+        }
+    }
+
+    // tip: fix-characterdatabase-cs0246 — Force Sync MustRestore + tip marker (ValidateCritical hole).
+    // tip: horde-timer-5min
+    // tip: tab6-battle-combat-legend — warband req check (no fuse consume); SoftPromote-safe registry.
+
+    /// <summary>
+    /// Central registry of CharacterDefinition assets.
+    /// Stored at Resources/Data/CharacterDatabase (auto-created by editor seed/collect).
+    /// </summary>
+    [CreateAssetMenu(fileName = "CharacterDatabase", menuName = "DemonKnight/Character Database", order = 11)]
+    public class CharacterDatabase : ScriptableObject
+    {
+        public const string ResourcesPath = "Data/CharacterDatabase";
+
+        public List<CharacterDefinition> legends = new List<CharacterDefinition>();
+        public List<CharacterDefinition> bosses = new List<CharacterDefinition>();
+        public List<CharacterDefinition> demons = new List<CharacterDefinition>();
+
+        static CharacterDatabase _cached;
+
+        public static CharacterDatabase Load()
+        {
+            if (_cached != null) return _cached;
+            _cached = Resources.Load<CharacterDatabase>(ResourcesPath);
+            return _cached;
+        }
+
+        public static void InvalidateCache() => _cached = null;
+
+        public IEnumerable<CharacterDefinition> All()
+        {
+            if (legends != null) foreach (var c in legends) if (c != null) yield return c;
+            if (bosses != null) foreach (var c in bosses) if (c != null) yield return c;
+            if (demons != null) foreach (var c in demons) if (c != null) yield return c;
+        }
+
+        public CharacterDefinition GetById(string characterId)
+        {
+            if (string.IsNullOrEmpty(characterId)) return null;
+            foreach (var c in All())
+            {
+                if (c != null && string.Equals(c.characterId, characterId, StringComparison.OrdinalIgnoreCase))
+                    return c;
+            }
+            return null;
+        }
+
+        public CharacterDefinition GetByUnitType(UnitType type)
+        {
+            foreach (var c in All())
+            {
+                if (c != null && c.unitType == type) return c;
+            }
+            return null;
+        }
+
+        public CharacterDefinition GetBossForWave(int waveNumber)
+        {
+            waveNumber = Mathf.Max(1, waveNumber);
+            CharacterDefinition best = null;
+            int bestWave = -1;
+            // Exact match first; for wave 10+ prefer highest bossWaveNumber ≤ wave (Nimue=10).
+            foreach (var b in bosses)
+            {
+                if (b == null || b.bossWaveNumber <= 0) continue;
+                if (b.bossWaveNumber == waveNumber) return b;
+                if (b.bossWaveNumber <= waveNumber && b.bossWaveNumber > bestWave)
+                {
+                    bestWave = b.bossWaveNumber;
+                    best = b;
+                }
+            }
+            // Waves 1–2: no boss scheduled (bossWaveNumber starts at 3).
+            if (waveNumber < 3) return null;
+            return best;
+        }
+
+        public Sprite GetPortrait(UnitType type)
+        {
+            // Architect Tab 5 legend face assignment wins when present.
+            try
+            {
+                Sprite assigned = LegendPewPortraitApplier.GetLegendFace(type);
+                if (assigned != null) return assigned;
+            }
+            catch { /* soft-fail to catalog */ }
+            var def = GetByUnitType(type);
+            if (def == null) return null;
+            return def.portraitSprite != null ? def.portraitSprite : def.battleSprite;
+        }
+
+        public Sprite GetBattleSprite(UnitType type)
+        {
+            var def = GetByUnitType(type);
+            if (def == null) return null;
+            return def.battleSprite != null ? def.battleSprite : def.portraitSprite;
+        }
+
+        public float GetVisualScale(UnitType type)
+        {
+            var def = GetByUnitType(type);
+            return def != null ? Mathf.Max(0.1f, def.visualScale) : 1f;
+        }
+
+        public bool PersistsAcrossWaves(UnitType type)
+        {
+            // tip: fix-intel-selected-only — heroes are wave-only; never persist across nights.
+            if (RecruitInstance.IsLegendUnit(type)) return false;
+            var def = GetByUnitType(type);
+            if (def != null) return def.persistsAcrossWaves;
+            return false;
+        }
+
+        public string DescribeWave(int wave)
+        {
+            wave = Mathf.Max(1, wave);
+            var boss = GetBossForWave(wave);
+            if (wave < 3 || boss == null)
+                return $"Wave {wave} (Horde)";
+            string name = string.IsNullOrEmpty(boss.displayName) ? boss.unitType.ToString() : boss.displayName;
+            return $"Wave {wave}: {name}";
+        }
+
+        /// <summary>
+        /// tip: fix-intel-selected-only — warband requirement check (no consume).
+        /// Keeps CanFuse / LogFuseBlocked names for Force Sync validators.
+        /// </summary>
+        public bool CanFuse(CharacterDefinition def, List<RecruitInstance> party)
+        {
+            if (def == null || !def.HasFusionRecipe || party == null) return false;
+            CardFusionSystem.SanitizeBaseUnitFusionFlags(party);
+            bool ok = TryPickIngredients(party, def.fusionRecipe, out _);
+            if (!ok)
+                LogFuseBlocked(def, party);
+            return ok;
+        }
+
+        public bool MeetsWarbandRequirements(CharacterDefinition def, List<RecruitInstance> party) =>
+            CanFuse(def, party);
+
+        /// <summary>
+        /// Retired fuse consume path — redirects to CardFusionSystem wave recruit (no consume).
+        /// Hero factory remains CharacterDefinition.CreateLegendRecruit (Force Sync marker).
+        /// </summary>
+        public bool TryFuse(CharacterDefinition def, List<RecruitInstance> party, out RecruitInstance product)
+        {
+            product = null;
+            if (def == null || party == null) return false;
+            var sys = CardFusionSystem.Ensure();
+            if (sys == null) return false;
+            return sys.TryRecruitHero(def.unitType, party, out product, out _);
+        }
+
+        static void LogFuseBlocked(CharacterDefinition def, List<RecruitInstance> party)
+        {
+            if (def == null) return;
+            int peasants = 0, warriors = 0, knights = 0, priests = 0;
+            if (party != null)
+            {
+                foreach (var r in party)
+                {
+                    if (r == null) continue;
+                    if (r.unitType == UnitType.Peasant) peasants++;
+                    else if (r.unitType == UnitType.Warrior) warriors++;
+                    else if (r.unitType == UnitType.Knight) knights++;
+                    else if (r.unitType == UnitType.Priest || r.unitType == UnitType.ArchPriestOfGlastonbury) priests++;
+                }
+            }
+            string recipe = def.FormatRecipeLine();
+            Debug.LogWarning(
+                $"[DemonKnight] Warband req BLOCKED for {def.displayName}/{def.unitType}: need=[{recipe}] " +
+                $"partyCounts peasant={peasants} warrior={warriors} knight={knights} priest={priests} " +
+                $"partySize={party?.Count ?? 0}. Requirements check hired warband (recruitedParty).");
+        }
+
+        public List<CharacterDefinition> GetReadyFusions(List<RecruitInstance> party)
+        {
+            var ready = new List<CharacterDefinition>();
+            if (legends == null) return ready;
+            var sys = CardFusionSystem.Ensure();
+            foreach (var def in legends)
+            {
+                if (def == null) continue;
+                if (sys != null)
+                {
+                    if (sys.CanRecruitHero(def.unitType, party))
+                        ready.Add(def);
+                }
+                else if (CanFuse(def, party))
+                {
+                    ready.Add(def);
+                }
+            }
+            return ready;
+        }
+
+        public static bool TryPickIngredients(
+            List<RecruitInstance> party,
+            List<FusionIngredientRule> rules,
+            out List<RecruitInstance> chosen)
+        {
+            chosen = new List<RecruitInstance>();
+            if (party == null || rules == null || rules.Count == 0) return false;
+
+            var used = new HashSet<RecruitInstance>();
+            foreach (var rule in rules)
+            {
+                if (rule == null || rule.count <= 0) continue;
+                int got = 0;
+                for (int i = party.Count - 1; i >= 0 && got < rule.count; i--)
+                {
+                    var r = party[i];
+                    if (r == null || used.Contains(r)) continue;
+                    // Matches() already requires unitType — a Priest never fills a Peasant slot.
+                    // Do NOT skip base units via IsFusedLegend (bogus fusionIngredients caused that).
+                    if (rule.matchUnitType
+                        && (rule.unitType == UnitType.Peasant
+                            || rule.unitType == UnitType.Warrior
+                            || rule.unitType == UnitType.Knight)
+                        && RecruitInstance.IsLegendUnit(r.unitType))
+                        continue;
+                    if (!rule.Matches(r)) continue;
+                    chosen.Add(r);
+                    used.Add(r);
+                    got++;
+                }
+                if (got < rule.count)
+                {
+                    chosen.Clear();
+                    return false;
+                }
+            }
+            return chosen.Count > 0;
+        }
+
+        /// <summary>Register a definition into the correct category list (no duplicates).</summary>
+        public void Register(CharacterDefinition def)
+        {
+            if (def == null) return;
+            Remove(def);
+            switch (def.category)
+            {
+                case CharacterCategory.Boss:
+                    if (bosses == null) bosses = new List<CharacterDefinition>();
+                    bosses.Add(def);
+                    break;
+                case CharacterCategory.Demon:
+                    if (demons == null) demons = new List<CharacterDefinition>();
+                    demons.Add(def);
+                    break;
+                default:
+                    if (legends == null) legends = new List<CharacterDefinition>();
+                    legends.Add(def);
+                    break;
+            }
+        }
+
+        public void Remove(CharacterDefinition def)
+        {
+            legends?.RemoveAll(c => c == null || c == def);
+            bosses?.RemoveAll(c => c == null || c == def);
+            demons?.RemoveAll(c => c == null || c == def);
+        }
+
+        public void ClearNulls()
+        {
+            legends?.RemoveAll(c => c == null);
+            bosses?.RemoveAll(c => c == null);
+            demons?.RemoveAll(c => c == null);
+        }
+    }
 }

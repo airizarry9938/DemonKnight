@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-characterdatabase-cs0246";
-    public const string GitHint = "fix-characterdatabase-cs0246";
+    public const string Id = "force-chardb-gdt-embed";
+    public const string GitHint = "force-chardb-gdt-embed";
+    // tip: force-chardb-gdt-embed — CharacterDatabase embed in GameDataTypes ForceOverwrite (TownRNG CS0246).
     // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore/HardRestore (TownRNG CS0246).
     // tip: tab6-battle-combat-legend — SoftPromote Persist → Play; Tab 6 recovery; battle combat legend HUD.
     // tip: horde-timer-5min — Horde Arrives countdown fixed at exactly 5:00 every night.
@@ -21,10 +22,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T02:30:00Z";
+    public const string BuiltUtc = "2026-12-11T02:40:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "dd3f8098c2a82c4c3662c32736d5b9e45fcdc114";
+    public const string HardTipSha = "310e3210b4021b1a99d00077aa37004b71b09830";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -156,8 +157,11 @@ public static class DemonKnightPackageVersion
                                 || body.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                                 || body.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                                 || body.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
+                                || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                                || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                                || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                                 || body.IndexOf(Id, StringComparison.Ordinal) < 0))
-                            throw new Exception("GameDataTypes must keep Appliers + Profile SOs (" + Id + ")");
+                            throw new Exception("GameDataTypes must keep Appliers + Profile SOs + CharacterDatabase embed (" + Id + ")");
                         if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
                                 || body.IndexOf("520f, 560f", StringComparison.Ordinal) < 0
@@ -169,17 +173,20 @@ public static class DemonKnightPackageVersion
                                 && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)))
                             throw new Exception("SomersetChurchUI missing tip church/HUD markers");
                         if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
+                            || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
+                        {
+                            // tip: force-chardb-gdt-embed — stubs only (types in GameDataTypes).
+                            if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
+                                || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
+                                throw new Exception("rejected full Character* standalone (want stub → GameDataTypes)");
+                            if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                                throw new Exception("Character* stub missing GameDataTypes embed marker");
+                        }
+                        if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
-                                || body.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0
-                                || body.IndexOf("MeetsWarbandRequirements", StringComparison.Ordinal) < 0
-                                || (body.IndexOf(Id, StringComparison.Ordinal) < 0
-                                    && body.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
-                                    && body.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0)))
-                            throw new Exception("CharacterDatabase missing tip registry markers");
-                        if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)
-                            && (body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
-                                || body.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0))
-                            throw new Exception("CharacterDefinition missing tip markers");
+                                || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                                || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0))
+                            throw new Exception("GameDataTypes must embed CharacterDatabase (" + Id + ")");
                         if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                                 || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0
@@ -412,6 +419,7 @@ public static class DemonKnightPackageVersion
             "architect-sprite-combat-anims",
             "horde-timer-5min",
             "tab6-battle-combat-legend",
+            "fix-characterdatabase-cs0246",
         };
         foreach (string s in stale)
         {
