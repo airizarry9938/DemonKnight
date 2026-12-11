@@ -25,14 +25,14 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (force-compile-loop-halt). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "6ca04d2602842916f3687f06a37f482344183aa0";
+    private const string FallbackCommitSha = "2a50d3d5e0383b54c75e9338a8cafd82bcd9cd32";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "6ca04d2602842916f3687f06a37f482344183aa0";
+    public const string HardTipCommitSha = "2a50d3d5e0383b54c75e9338a8cafd82bcd9cd32";
 
     private const string ExpectedPackageId = "force-compile-loop-halt";
 
