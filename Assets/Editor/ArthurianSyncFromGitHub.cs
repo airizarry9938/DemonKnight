@@ -24,15 +24,14 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (fix-characterdatabase-cs0246). Prefer API tip / raw@main FIRST.
-    // PINNED AFTER PUSH — placeholder keeps last good tip until follow-up pin commit.
-    private const string FallbackCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
+    private const string FallbackCommitSha = "dd3f8098c2a82c4c3662c32736d5b9e45fcdc114";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
+    public const string HardTipCommitSha = "dd3f8098c2a82c4c3662c32736d5b9e45fcdc114";
 
     private const string ExpectedPackageId = "fix-characterdatabase-cs0246";
 
