@@ -1,15 +1,16 @@
 STOP hand-copying random files.
 
-=== IF INFINITE COMPILE / TipEscape-Sync OnLoad rewrite loop ===
+=== IF INFINITE COMPILE / OnLoad rewrite loop (after #94) ===
 NO InitializeOnLoad / DidReloadScripts / EditorApplication.update / delayCall may
-HardWrite TipEscape / Sync / Ensure hosts. SoftPromote Persist untouched.
+write/delete .cs/.meta/.asset — Sync, TipEscape, Ensure, PackageVersion, SoftPromote hosts,
+PaperDoll TipEscape hook, OR GameLoop DA-59 Profile DELETE. SoftPromote Persist untouched.
 Do this with Unity CLOSED if spinner never stops:
 
 1) Quit Unity completely (kill if needed)
 2) Reopen → wait compile spinner to finish and STAY finished
 3) Arthurian → Force Delete+Sync ALL Scripts  ONCE
    (OR Tip Escape / FORCE Upgrade Sync Hosts From main)
-4) Wait compile → Diagnose must show: force-disable-tipescape-onload
+4) Wait compile → Diagnose must show: force-nuclear-silence-onload
    AutoRepairGate disk probe: ALL false
 
 Host HardWrite is menu-only (Force Sync / Tip Escape / Diagnose). Never OnLoad.
@@ -23,7 +24,7 @@ Editor red → menus vanish. SoftPromote Persist untouched. Do this with Unity C
    OR delete TipEscape + MenuBootstrap temporarily so Editor compiles
 3) Reopen Unity → wait compile
 4) Arthurian → FORCE Upgrade Sync Hosts From main  (or Tip Escape / Force Delete+Sync)
-5) Diagnose must show: force-disable-tipescape-onload
+5) Diagnose must show: force-nuclear-silence-onload
    AutoRepairGate disk probe: ALL false
 
 Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST before TipEscape.
@@ -38,13 +39,13 @@ Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST before TipEscape.
 3) Optional: delete Library/BurstCache (clears Burst error 4551)
 4) Reopen Unity → wait for compile
 5) Arthurian → Force Delete+Sync ALL Scripts  (OR Tip Escape if visible)
-6) Diagnose must show: force-disable-tipescape-onload
+6) Diagnose must show: force-nuclear-silence-onload
    AutoRepairGate disk probe: ALL false
 
 === PREFERRED (menus already work) ===
 1) Quit Unity
 2) Tip Escape OR Force Delete+Sync ALL Scripts once
-3) Wait compile → Diagnose → force-disable-tipescape-onload
+3) Wait compile → Diagnose → force-nuclear-silence-onload
    AutoRepairGate=false on all 4 hosts
 
 SoftPromote Persist → Play is untouched.
