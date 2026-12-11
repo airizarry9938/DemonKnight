@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-disable-tipescape-onload — ZERO InitializeOnLoad/DidReload/update/delayCall TipEscape writes.
     // tip: force-strip-hosts-once — HardWrite Sync/4 hosts ONLY from Tip Escape / Force Sync menu (never OnLoad).
     // tip: force-sync-host-strip-apis — ForceOverwrite ArthurianSyncFromGitHub FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS HardWrite 4 CS0103 hosts (no content-equal skip).
@@ -22,7 +23,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-strip-hosts-once";
+    public const string TipPackageId = "force-disable-tipescape-onload";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -72,11 +73,11 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-strip-hosts-once)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-disable-tipescape-onload)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
-        // tip: force-strip-hosts-once — explicit menu SoftPromote Persist untouched; clear strip latches.
+        // tip: force-disable-tipescape-onload — explicit menu SoftPromote Persist untouched; clear strip latches.
         SessionState.EraseBool(OnLoadSessionGate);
         SessionState.EraseBool("DemonKnight.PackageVersion.OnLoadDone." + TipPackageId);
         SessionState.EraseBool("DemonKnight.Ensure.OnLoadDone." + TipPackageId);
@@ -94,8 +95,17 @@ public static class DemonKnightTipEscape
     }
 
     // tip: force-compile-thrash-kill — OnLoad TipEscape / HardWrite DELETED.
-    // Auto EscapeNow every domain reload caused Refresh → compile forever on Downloads Force Sync.
-    // Repair only via Arthurian → Diagnose / Escape menu / Force Sync (after gate arms).
+    // tip: force-disable-tipescape-onload — ZERO InitializeOnLoad / DidReloadScripts / update / delayCall
+    // TipEscape HardWrite. Auto EscapeNow every domain reload caused Refresh → compile forever.
+    // Repair only via Arthurian → Diagnose / Escape menu / Force Sync.
+
+#if false // tip: force-disable-tipescape-onload — keep attribute shape for stale hosts; never enable.
+    [InitializeOnLoadMethod]
+    static void OnLoadEscape_DISABLED()
+    {
+        // Intentionally never compiled — TipEscape writes are menu-only.
+    }
+#endif
 
     public static bool NeedsEscape()
     {
@@ -141,6 +151,10 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "force-strip-hosts-once",
+            "force-sync-host-strip-apis",
+            "force-escape-strip-autorepair",
+            "force-autorepair-gate-inline",
             "force-autorepair-gate-editor",
             "force-autorepair-gate-embed",
             "force-compile-thrash-kill",
@@ -331,9 +345,12 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("ClearStripHostsHardWriteLatches", StringComparison.Ordinal) < 0) return true;
+        // tip: force-disable-tipescape-onload — menu-only HardWrite (return fromExplicitMenu).
+        if (syncBody.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) < 0
@@ -342,8 +359,10 @@ public static class DemonKnightTipEscape
             && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) < 0)
             return true;
-        if (ensureBody.IndexOf("still-busy", StringComparison.Ordinal) < 0
-            && ensureBody.IndexOf("Ensure defer aborted", StringComparison.Ordinal) < 0)
+        // tip: force-disable-tipescape-onload — Ensure OnLoad / Schedule must be DISABLED.
+        if (ensureBody.IndexOf("Ensure OnLoad DISABLED", StringComparison.Ordinal) < 0
+            && ensureBody.IndexOf("Ensure Schedule DISABLED", StringComparison.Ordinal) < 0
+            && ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
 
         if (ensureBody.IndexOf("TryResolveFromGameDataTypesMonoScript", StringComparison.Ordinal) < 0) return true;
@@ -618,10 +637,10 @@ public static class DemonKnightTipEscape
 
         int ok = 0;
 
-        // tip: force-strip-hosts-once — FIRST: overwrite ArthurianSyncFromGitHub (explicit Escape menu only).
+        // tip: force-disable-tipescape-onload — FIRST: overwrite ArthurianSyncFromGitHub (explicit Escape menu only).
         // SoftPromote Persist untouched. Local TipEscape download (no Sync-member dependency) so mid-upgrade
         // Sync hosts without ForceOverwriteArthurianSyncHostFromMain still compile.
-        // NEVER InitializeOnLoad / DelayCall / DidReloadScripts.
+        // NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update.
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
@@ -636,8 +655,9 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("Cs0103StripEditorHostPaths", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0
                 || body.IndexOf("ForceOverwriteArthurianSyncHostFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0)
-                throw new Exception("Sync body missing strip / Sync-first / once-gate APIs");
+                || body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
+                || body.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0)
+                throw new Exception("Sync body missing strip / Sync-first / menu-only gate APIs");
             string dest = Path.Combine(root, syncRel.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
             if (File.Exists(dest))
@@ -652,7 +672,7 @@ public static class DemonKnightTipEscape
         }
         catch (Exception ex) { log.AppendLine("Sync host FIRST: " + ex.Message); }
 
-        // tip: force-strip-hosts-once — THEN: 4 CS0103 hosts (explicit Escape / Force Sync only).
+        // tip: force-disable-tipescape-onload — THEN: 4 CS0103 hosts (explicit Escape / Force Sync only).
         // SoftPromote Persist untouched.
         try
         {
