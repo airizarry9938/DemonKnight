@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "force-fusion-legend-gdt-embed";
+    public const string TipPackageId = "force-profile-monoscript-remap";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -29,6 +29,13 @@ public static class DemonKnightTipEscape
         // tip: fix-architect-pool-load-list — Force Sync wipe/never-pull → CS0246.
         // Applier embed host — Appliers stay in GameDataTypes.
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // tip: force-profile-monoscript-remap — classic MonoScript filenames (thin partials).
+        "Assets/Scripts/Data/StageLayoutProfile.cs",
+        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
+        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
+        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
+        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
         "Assets/Scripts/UI/SomersetChurchUI.cs",
@@ -257,7 +264,7 @@ public static class DemonKnightTipEscape
         // tip: fix-assets-wipe-each-play
         if (File.ReadAllText(uvaPath).IndexOf("Art faces LEFT by default", StringComparison.Ordinal) < 0) return true;
         if (gdtBody.IndexOf("IsLiveResourcesPool", StringComparison.Ordinal) < 0) return true;
-        // tip: fix-architect-pool-load-list — TipEscape delegates NukeNamedProfileFiles; GDT must hold Profile SOs.
+        // tip: force-profile-monoscript-remap — TipEscape HardWrites named MonoScripts; GDT holds partial bodies.
         string tipEscapePath = Path.Combine(root, "Assets", "Editor", "DemonKnightTipEscape.cs");
         if (!File.Exists(tipEscapePath)) return true;
         string tipEscapeBody = File.ReadAllText(tipEscapePath);
@@ -481,7 +488,8 @@ public static class DemonKnightTipEscape
     }
 
     /// <summary>
-    /// tip: fix-architect-pool-load-list — Profiles live in GameDataTypes. Delegate to Sync Nuke.
+    /// tip: force-profile-monoscript-remap — HardWrite thin partial MonoScripts (bodies stay in GDT).
+    /// SoftPromote Persist unchanged. Delegates to Sync HardWrite (legacy name NukeNamedProfileFiles).
     /// </summary>
     public static int HardWriteNamedProfilesIfMissing(string root = null, System.Text.StringBuilder log = null)
     {
@@ -570,11 +578,12 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("class BattleSpriteSlotEntry", StringComparison.Ordinal) < 0
                         || body.IndexOf("class SpriteCombatAnimBinding", StringComparison.Ordinal) < 0
                         || body.IndexOf("FindCombatAnimBinding", StringComparison.Ordinal) < 0
-                        || body.IndexOf("class StageLayoutProfile", StringComparison.Ordinal) < 0
-                        || body.IndexOf("class SceneBackgroundProfile", StringComparison.Ordinal) < 0
-                        || body.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
-                        || body.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
-                        || body.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class StageLayoutProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class SceneBackgroundProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class ModularSpriteLibrary", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
@@ -614,6 +623,17 @@ public static class DemonKnightTipEscape
                         throw new Exception("rejected full CardFusion/BattleLegend standalone (want stub → GameDataTypes)");
                     if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
                         throw new Exception("CardFusion/BattleLegend stub missing GameDataTypes embed marker");
+                }
+                if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("SceneBackgroundProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("ClassSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("LegendPewPortraitProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("BattleGoodEvilSpritePoolProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("ModularSpriteLibrary.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    string cn = System.IO.Path.GetFileNameWithoutExtension(rel);
+                    if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                        throw new Exception("named MonoScript missing partial class " + cn + " (" + TipPackageId + ")");
                 }
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))

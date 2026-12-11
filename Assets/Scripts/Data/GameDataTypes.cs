@@ -1223,8 +1223,9 @@ namespace ArthurianAutobattler
 
 
     // ===== Architect Profile ScriptableObjects LIVE HERE (MustRestore) =====
-    // tip: fix-architect-pool-load-list — named *Profile.cs removed from Sync/HardWrite.
-    // Ensure remaps YAML m_Script via CreateInstance probe (multi-class MonoScript fileID).
+    // tip: force-profile-monoscript-remap — bodies stay ForceOverwrite-safe in GDT as `partial`;
+    // classic MonoScript filenames live in Assets/Scripts/Data/<Type>.cs (thin partials).
+    // SoftPromote Persist strings untouched.
 
     // ===== StageLayoutProfile (moved into GameDataTypes — tip fix-architect-pool-load-list) =====
     // tip: fix-architect-pool-load-list — SO lives in MustRestore GameDataTypes (no named MonoScript)
@@ -1236,7 +1237,7 @@ namespace ArthurianAutobattler
     /// tip: fix-assets-wipe-each-play — front fills from aisle/inside outward; art faces left: good flipped (−x) faces right; evil natural left.
     /// </summary>
     [CreateAssetMenu(fileName = "StageLayoutProfile", menuName = "DemonKnight/Stage Layout Profile")]
-    public class StageLayoutProfile : ScriptableObject
+    public partial class StageLayoutProfile : ScriptableObject
     {
         public const string ResourcesPath = "StageLayoutProfile";
         public const int ChurchPewCount = 48;
@@ -1564,7 +1565,7 @@ namespace ArthurianAutobattler
     /// Assign-only — empty slots keep each screen's built-in default art.
     /// </summary>
     [CreateAssetMenu(fileName = "SceneBackgroundProfile", menuName = "DemonKnight/Scene Background Profile")]
-    public class SceneBackgroundProfile : ScriptableObject
+    public partial class SceneBackgroundProfile : ScriptableObject
     {
         public const string ResourcesPath = "SceneBackgroundProfile";
 
@@ -1684,7 +1685,7 @@ namespace ArthurianAutobattler
     /// church/combat visuals pick from these pools by unit class.
     /// </summary>
     [CreateAssetMenu(fileName = "ClassSpritePoolProfile", menuName = "DemonKnight/Class Sprite Pool Profile")]
-    public class ClassSpritePoolProfile : ScriptableObject
+    public partial class ClassSpritePoolProfile : ScriptableObject
     {
         public const string ResourcesPath = "ClassSpritePoolProfile";
 
@@ -1935,7 +1936,7 @@ namespace ArthurianAutobattler
     /// LegendPewPortraitProfile. Never assign these as bodySprite.
     /// </summary>
     [CreateAssetMenu(fileName = "LegendPewPortraitProfile", menuName = "DemonKnight/Legend Pew Portrait Profile")]
-    public class LegendPewPortraitProfile : ScriptableObject
+    public partial class LegendPewPortraitProfile : ScriptableObject
     {
         public const string ResourcesPath = "LegendPewPortraitProfile";
 
@@ -2167,7 +2168,7 @@ namespace ArthurianAutobattler
     /// tip: tab6-battle-combat-legend — per-sprite Attack/Defend flipbooks + SoftPromote Persist.
     /// </summary>
     [CreateAssetMenu(fileName = "BattleGoodEvilSpritePoolProfile", menuName = "DemonKnight/Battle Good Evil Sprite Pool Profile")]
-    public class BattleGoodEvilSpritePoolProfile : ScriptableObject
+    public partial class BattleGoodEvilSpritePoolProfile : ScriptableObject
     {
         public const string ResourcesPath = "BattleGoodEvilSpritePoolProfile";
 
@@ -2615,7 +2616,7 @@ namespace ArthurianAutobattler
     /// or helms (untinted); props are pre-colored.
     /// </summary>
     [CreateAssetMenu(fileName = "ModularSpriteLibrary", menuName = "DemonKnight/Modular Sprite Library")]
-    public class ModularSpriteLibrary : ScriptableObject
+    public partial class ModularSpriteLibrary : ScriptableObject
     {
         public const string ResourcesPath = "Art/Modular/ModularSpriteLibrary";
 

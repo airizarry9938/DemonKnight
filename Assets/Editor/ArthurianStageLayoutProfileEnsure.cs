@@ -11,9 +11,9 @@ using UnityEngine;
 
 /// <summary>
 /// Ensures Assets/Resources/StageLayoutProfile.asset exists with 48/48/20 slots (12×4 pews).
-/// Profile SOs live in GameDataTypes (tip fix-architect-pool-load-list).
-/// Ensure CreateInstance via Type.GetType + probe remap for multi-class MonoScript fileID.
-/// tip: fix-architect-pool-load-list
+/// Profile SO bodies live as partial in GameDataTypes; classic MonoScripts are named files
+/// (tip force-profile-monoscript-remap). Prefer named MonoScript m_Script remap (fileID 11500000).
+/// SoftPromote Persist unchanged.
 ///
 /// ALSO: chicken-egg escape from architect-breakglass-hosts. This file is Force-Synced via
 /// tip SHA (not HardTip host overwrite). OnLoad pulls tip PackageVersion/Sync/Bootstrap/Architect
@@ -25,9 +25,10 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: force-profile-monoscript-remap — prefer named MonoScript remap (fileID 11500000); GDT partial bodies.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
-    // tip: fix-architect-layout-editor-gone — multi-class GDT fileID (not 11500000→WaveCasualtyEntry).
-    const string TipPackageId = "force-fusion-legend-gdt-embed";
+    // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
+    const string TipPackageId = "force-profile-monoscript-remap";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -38,6 +39,7 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-fusion-legend-gdt-embed",
         "fix-townrng-name-pools",
         "architect-breakglass-hosts",
         "architect-disk-tip-proof",
@@ -339,7 +341,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 }
             }
             // tip: fix-architect-layout-editor-gone — force MD4 multi-class fileID once more when idle.
-            if (TryForceMd4Remap(full, typeof(StageLayoutProfile)))
+            if (TryForceNamedMonoScriptRemap(full, typeof(StageLayoutProfile)) || TryForceMd4Remap(full, typeof(StageLayoutProfile)))
             {
                 AssetDatabase.ImportAsset(AssetPath);
                 existing = AssetDatabase.LoadAssetAtPath<StageLayoutProfile>(AssetPath);
@@ -415,7 +417,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 return null;
             }
             // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
-            if (TryForceMd4Remap(full, typeof(SceneBackgroundProfile)))
+            if (TryForceNamedMonoScriptRemap(full, typeof(SceneBackgroundProfile)) || TryForceMd4Remap(full, typeof(SceneBackgroundProfile)))
             {
                 AssetDatabase.ImportAsset(SceneBgAssetPath);
                 existing = AssetDatabase.LoadAssetAtPath<SceneBackgroundProfile>(SceneBgAssetPath);
@@ -501,7 +503,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 return null;
             }
             // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
-            if (TryForceMd4Remap(full, typeof(ClassSpritePoolProfile)))
+            if (TryForceNamedMonoScriptRemap(full, typeof(ClassSpritePoolProfile)) || TryForceMd4Remap(full, typeof(ClassSpritePoolProfile)))
             {
                 AssetDatabase.ImportAsset(ClassPoolAssetPath);
                 existing = AssetDatabase.LoadAssetAtPath<ClassSpritePoolProfile>(ClassPoolAssetPath);
@@ -578,7 +580,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 return null;
             }
             // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
-            if (TryForceMd4Remap(full, typeof(LegendPewPortraitProfile)))
+            if (TryForceNamedMonoScriptRemap(full, typeof(LegendPewPortraitProfile)) || TryForceMd4Remap(full, typeof(LegendPewPortraitProfile)))
             {
                 AssetDatabase.ImportAsset(LegendPewAssetPath);
                 existing = AssetDatabase.LoadAssetAtPath<LegendPewPortraitProfile>(LegendPewAssetPath);
@@ -657,7 +659,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 return null;
             }
             // tip: fix-architect-layout-editor-gone — MD4 fileID; no idle keep-yaml loop.
-            if (TryForceMd4Remap(full, typeof(BattleGoodEvilSpritePoolProfile)))
+            if (TryForceNamedMonoScriptRemap(full, typeof(BattleGoodEvilSpritePoolProfile)) || TryForceMd4Remap(full, typeof(BattleGoodEvilSpritePoolProfile)))
             {
                 AssetDatabase.ImportAsset(BattleGoodEvilAssetPath);
                 existing = AssetDatabase.LoadAssetAtPath<BattleGoodEvilSpritePoolProfile>(BattleGoodEvilAssetPath);
@@ -804,7 +806,7 @@ public static class ArthurianStageLayoutProfileEnsure
             if (!File.Exists(full)) continue;
             // tip: fix-architect-layout-editor-gone — TryForceMd4Remap first so 11500000 never sticks
             // when MonoScript GetClass is flaky; falls through to TryRemapScriptGuid via cache.
-            if (TryForceMd4Remap(full, job.t) || TryRemapScriptGuid(full, job.t))
+            if (TryForceNamedMonoScriptRemap(full, job.t) || TryForceMd4Remap(full, job.t) || TryRemapScriptGuid(full, job.t))
             {
                 n++;
                 if (import) try { AssetDatabase.ImportAsset(job.rel); } catch { /* ignore */ }
@@ -819,7 +821,7 @@ public static class ArthurianStageLayoutProfileEnsure
             {
                 Type t = GuessPoolTypeFromPath(full);
                 if (t == null) continue;
-                if (!(TryForceMd4Remap(full, t) || TryRemapScriptGuid(full, t))) continue;
+                if (!(TryForceNamedMonoScriptRemap(full, t) || TryForceMd4Remap(full, t) || TryRemapScriptGuid(full, t))) continue;
                 n++;
                 if (import)
                 {
@@ -868,9 +870,19 @@ public static class ArthurianStageLayoutProfileEnsure
     static void CacheScriptRef(Type soType, long localId, string guid)
     {
         if (soType == null || string.IsNullOrEmpty(guid)) return;
-        // tip: fix-architect-layout-editor-gone — never cache default 11500000 (binds WaveCasualtyEntry).
-        if (localId == 0 || localId == 11500000L) return;
+        if (localId == 0) return;
+        // tip: force-profile-monoscript-remap — 11500000 valid on named MonoScripts only.
+        // 11500000 + GameDataTypes guid still poisons to WaveCasualtyEntry — reject that pair.
+        if (localId == 11500000L && IsGameDataTypesGuid(guid)) return;
         EditorPrefs.SetString(ScriptRefCachePrefix + soType.Name, localId + "|" + guid);
+    }
+
+    static bool IsGameDataTypesGuid(string guid)
+    {
+        if (string.IsNullOrEmpty(guid)) return false;
+        string gdtGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Data/GameDataTypes.cs");
+        return !string.IsNullOrEmpty(gdtGuid)
+               && string.Equals(guid, gdtGuid, StringComparison.OrdinalIgnoreCase);
     }
 
     static bool TryReadCachedScriptRef(Type soType, out long localId, out string newGuid)
@@ -884,8 +896,8 @@ public static class ArthurianStageLayoutProfileEnsure
         if (bar <= 0 || bar >= raw.Length - 1) return false;
         if (!long.TryParse(raw.Substring(0, bar), out localId)) return false;
         newGuid = raw.Substring(bar + 1);
-        // Reject poisoned cache from prior false 11500000 fallback.
-        if (localId == 0 || localId == 11500000L) return false;
+        if (localId == 0) return false;
+        if (localId == 11500000L && IsGameDataTypesGuid(newGuid)) return false;
         return !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32;
     }
 
@@ -909,9 +921,64 @@ public static class ArthurianStageLayoutProfileEnsure
         return UnityYamlFileIdUtil.Compute(ns, soType.Name);
     }
 
+    static string NamedMonoScriptAssetPath(Type soType)
+        => soType == null ? null : "Assets/Scripts/Data/" + soType.Name + ".cs";
+
+    /// <summary>
+    /// tip: force-profile-monoscript-remap — resolve classic named MonoScript (fileID 11500000).
+    /// </summary>
+    static bool TryResolveFromNamedMonoScript(Type soType, out long localId, out string newGuid)
+    {
+        localId = 0;
+        newGuid = null;
+        try
+        {
+            string path = NamedMonoScriptAssetPath(soType);
+            if (string.IsNullOrEmpty(path)) return false;
+            newGuid = AssetDatabase.AssetPathToGUID(path);
+            if (string.IsNullOrEmpty(newGuid) || newGuid.Length != 32) return false;
+            var ms = AssetDatabase.LoadAssetAtPath<MonoScript>(path);
+            if (ms != null
+                && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out string g2, out long fid)
+                && !string.IsNullOrEmpty(g2) && g2.Length == 32 && fid != 0
+                && !(fid == 11500000L && IsGameDataTypesGuid(g2)))
+            {
+                localId = fid;
+                newGuid = g2;
+                return true;
+            }
+            localId = 11500000L;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] TryResolveFromNamedMonoScript: " + ex.Message);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// tip: force-profile-monoscript-remap — write named MonoScript guid + 11500000 into asset YAML.
+    /// </summary>
+    static bool TryForceNamedMonoScriptRemap(string fullPath, Type soType)
+    {
+        try
+        {
+            if (!TryResolveFromNamedMonoScript(soType, out long fid, out string guid))
+                return false;
+            CacheScriptRef(soType, fid, guid);
+            return TryRemapScriptGuid(fullPath, soType);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] TryForceNamedMonoScriptRemap: " + ex.Message);
+            return false;
+        }
+    }
+
     /// <summary>
     /// Write GameDataTypes guid + MD4 class fileID into asset YAML (preserves assigns).
-    /// tip: fix-architect-layout-editor-gone
+    /// tip: fix-architect-layout-editor-gone — fallback when named MonoScript not imported yet.
     /// </summary>
     static bool TryForceMd4Remap(string fullPath, Type soType)
     {
@@ -932,33 +999,44 @@ public static class ArthurianStageLayoutProfileEnsure
     }
 
     /// <summary>
-    /// Resolve GameDataTypes.cs MonoScript fileID+guid for an embedded Profile SO.
-    /// Prefer MonoScript whose path is GameDataTypes.cs (named *Profile.cs stubs are #if false
-    /// and produce m_Script:{fileID:0} if CreateAsset binds by filename).
-    /// Never CreateInstance during compile — use EditorPrefs cache / MD4 fileID instead.
-    /// tip: fix-architect-layout-editor-gone — never false-success with fileID 11500000.
+    /// Resolve MonoScript fileID+guid for a Profile SO.
+    /// tip: force-profile-monoscript-remap — PREFER named Assets/Scripts/Data/&lt;Type&gt;.cs (fileID 11500000).
+    /// Fall back to GameDataTypes multi-class MD4 fileID only when named MonoScript missing.
+    /// SoftPromote Persist unchanged.
     /// </summary>
     static bool TryResolveScriptRef(Type soType, out long localId, out string newGuid)
     {
         localId = 0;
         newGuid = null;
 
-        // Mid-compile: never CreateInstance / CreateAsset — prefer cache or MD4.
+        // Mid-compile: never CreateInstance / CreateAsset — prefer cache / named / MD4.
         if (ScriptsBusy)
         {
             if (TryReadCachedScriptRef(soType, out localId, out newGuid))
                 return true;
+            if (TryResolveFromNamedMonoScript(soType, out localId, out newGuid))
+            {
+                CacheScriptRef(soType, localId, newGuid);
+                return true;
+            }
             return TryResolveMd4FileId(soType, out localId, out newGuid);
         }
 
-        // 1) Prefer MonoScript living on GameDataTypes.cs with matching GetClass().
+        // 1) Prefer classic named MonoScript (filename == class).
+        if (TryResolveFromNamedMonoScript(soType, out localId, out newGuid))
+        {
+            CacheScriptRef(soType, localId, newGuid);
+            return true;
+        }
+
+        // 2) Fall back: MonoScript living on GameDataTypes.cs with matching GetClass().
         if (TryResolveFromGameDataTypesMonoScript(soType, out localId, out newGuid))
         {
             CacheScriptRef(soType, localId, newGuid);
             return true;
         }
 
-        // 2) Probe CreateAsset — but reject results that land on named stub .cs or fileID 0/11500000.
+        // 3) Probe CreateAsset — accept named MonoScript 11500000; reject GDT+11500000 poison.
         const string probePath = "Assets/Resources/_DkScriptRemapProbe.asset";
         try
         {
@@ -985,11 +1063,16 @@ public static class ArthurianStageLayoutProfileEnsure
                     long fid = long.Parse(m.Groups[1].Value);
                     string g = m.Groups[2].Value;
                     string gdtGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Data/GameDataTypes.cs");
-                    // Accept only GameDataTypes + non-default multi-class fileID.
-                    if (IsValidMultiClassScriptFileId(fid)
+                    // tip: force-profile-monoscript-remap — accept named MonoScript (11500000) OR GDT MD4.
+                    string namedGuid = AssetDatabase.AssetPathToGUID(NamedMonoScriptAssetPath(soType) ?? "");
+                    bool namedHit = fid == 11500000L
+                        && !string.IsNullOrEmpty(namedGuid)
+                        && string.Equals(g, namedGuid, StringComparison.OrdinalIgnoreCase);
+                    bool gdtHit = IsValidMultiClassScriptFileId(fid)
                         && !string.IsNullOrEmpty(g) && g.Length == 32
                         && (string.IsNullOrEmpty(gdtGuid)
-                            || string.Equals(g, gdtGuid, StringComparison.OrdinalIgnoreCase)))
+                            || string.Equals(g, gdtGuid, StringComparison.OrdinalIgnoreCase));
+                    if ((namedHit || gdtHit) && !string.IsNullOrEmpty(g) && g.Length == 32)
                     {
                         localId = fid;
                         newGuid = g;
@@ -1009,7 +1092,7 @@ public static class ArthurianStageLayoutProfileEnsure
             try { AssetDatabase.DeleteAsset(probePath); } catch { /* ignore */ }
         }
 
-        // 3) MonoScript.FromScriptableObject — still filter to GameDataTypes when possible.
+        // 4) MonoScript.FromScriptableObject — prefer named path; else GameDataTypes multi-class.
         try
         {
             var tmp = ScriptableObject.CreateInstance(soType);
@@ -1018,12 +1101,16 @@ public static class ArthurianStageLayoutProfileEnsure
             if (ms != null)
             {
                 string scriptPath = AssetDatabase.GetAssetPath(ms) ?? "";
+                bool onNamed = soType != null
+                    && scriptPath.Replace('\\', '/')
+                        .EndsWith("/" + soType.Name + ".cs", StringComparison.OrdinalIgnoreCase);
                 bool onGdt = scriptPath.Replace('\\', '/')
                     .EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase);
-                if (onGdt
-                    && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out newGuid, out localId)
+                if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ms, out newGuid, out localId)
                     && !string.IsNullOrEmpty(newGuid) && newGuid.Length == 32
-                    && IsValidMultiClassScriptFileId(localId))
+                    && localId != 0
+                    && !(localId == 11500000L && IsGameDataTypesGuid(newGuid))
+                    && (onNamed || (onGdt && IsValidMultiClassScriptFileId(localId))))
                 {
                     CacheScriptRef(soType, localId, newGuid);
                     return true;

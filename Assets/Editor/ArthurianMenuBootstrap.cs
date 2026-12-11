@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: force-profile-monoscript-remap — SoftPromote-safe; named Profile MonoScripts HardWrite.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     /// <summary>
     /// Package tip with Modular/Battle importers + Art Tools.
@@ -39,16 +40,10 @@ public static class ArthurianMenuBootstrap
     public static readonly string[] Phase25StandaloneKillList =
     {
         "Assets/Scripts/Data/SpriteAnimClip.cs",
-        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        // tip: force-profile-monoscript-remap — ModularSpriteLibrary + *Profile named MonoScripts MUST survive.
         "Assets/Scripts/UI/ModularSpriteAnimator.cs",
         "Assets/Scripts/Systems/StageParallaxController.cs",
         "Assets/Scripts/Systems/DiceManager.cs",
-        // tip: fix-architect-pool-load-list — Profiles in GameDataTypes; nuke leftover named files.
-        "Assets/Scripts/Data/StageLayoutProfile.cs",
-        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
-        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
-        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
-        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
     };
 
     /// <summary>Editor helpers only — never the six embedded-type standalones.</summary>
@@ -484,14 +479,14 @@ public static class ArthurianMenuBootstrap
         try
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-fusion-legend-gdt-embed";
+            const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-profile-monoscript-remap";
             if (SessionState.GetBool(gate, false)) return;
             SessionState.SetBool(gate, true);
             string root = Directory.GetParent(Application.dataPath)!.FullName;
             int n = HardWriteNamedProfilesFromEmbeds(root);
             if (n > 0)
             {
-                Debug.Log("[DemonKnight] MenuBootstrap OnLoad NukeNamedProfiles wrote " + n);
+                Debug.Log("[DemonKnight] MenuBootstrap OnLoad HardWriteNamedProfiles wrote " + n);
                 EditorApplication.delayCall += () => AssetDatabase.Refresh();
             }
         }
@@ -509,7 +504,7 @@ public static class ArthurianMenuBootstrap
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
             // tip: fix-architect-pool-load-list — ForceArchitectTipIfStale + Refresh every reload = loop.
-            const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-fusion-legend-gdt-embed";
+            const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-profile-monoscript-remap";
             if (SessionState.GetBool(gate, false)) return;
             SessionState.SetBool(gate, true);
             try

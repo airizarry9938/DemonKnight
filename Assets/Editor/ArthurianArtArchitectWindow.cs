@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-fusion-legend-gdt-embed";
+    public const string UiBuildId = "force-profile-monoscript-remap";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -91,6 +91,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
+    // tip: force-profile-monoscript-remap — named Profile MonoScripts; SoftPromote Persist unchanged.
     // tip: force-fusion-legend-gdt-embed — CardFusion/BattleLegend GDT embed SoftPromote-safe companion tip.
     // tip: force-chardb-gdt-embed — CharacterDatabase embed SoftPromote-safe companion tip.
     // tip: tab6-battle-combat-legend — Tab 6 Attack/Defend + SoftPromote Persist recovery.
@@ -5728,7 +5729,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-fusion-legend-gdt-embed";
+    public const string TipId = "force-profile-monoscript-remap";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";
