@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "force-chardb-gdt-embed";
+    public const string TipPackageId = "force-fusion-legend-gdt-embed";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -35,6 +35,7 @@ public static class DemonKnightTipEscape
         // tip: fix-architect-layout-editor-gone — Force Delete ValidateCritical tip-reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
+        "Assets/Scripts/Systems/CardFusionSystem.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: fix-characterdatabase-cs0246 — BEFORE TownRNG (Force Sync tip-marker reject → CS0246).
@@ -54,7 +55,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-chardb-gdt-embed)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-fusion-legend-gdt-embed)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -339,8 +340,12 @@ public static class DemonKnightTipEscape
             && bvBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("HardRestoreBattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;
         // tip: force-chardb-gdt-embed — CharacterDatabase type must live in GameDataTypes ForceOverwrite host.
+        // tip: force-fusion-legend-gdt-embed — CardFusion / BattleLegend must live in GameDataTypes too.
         if (gdtBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
             || gdtBody.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+            || gdtBody.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+            || gdtBody.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+            || gdtBody.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
             || gdtBody.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0) return true;
         string charDbPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDatabase.cs");
         string charDefPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDefinition.cs");
@@ -351,8 +356,18 @@ public static class DemonKnightTipEscape
         if (File.Exists(charDefPath)
             && File.ReadAllText(charDefPath).IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
             return true;
+        string fusionPath = Path.Combine(root, "Assets", "Scripts", "Systems", "CardFusionSystem.cs");
+        string legendPath = Path.Combine(root, "Assets", "Scripts", "Combat", "BattleCombatLegendHUD.cs");
+        if (File.Exists(fusionPath)
+            && File.ReadAllText(fusionPath).IndexOf("class CardFusionSystem", StringComparison.Ordinal) >= 0)
+            return true;
+        if (File.Exists(legendPath)
+            && File.ReadAllText(legendPath).IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) >= 0)
+            return true;
         if (syncBody.IndexOf("StubCharacterRegistryStandalonesOver", StringComparison.Ordinal) < 0
             && syncBody.IndexOf("HardRestoreCharacterDatabase", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("StubFusionLegendStandalonesOver", StringComparison.Ordinal) < 0
+            && syncBody.IndexOf("HardRestoreFusionLegend", StringComparison.Ordinal) < 0) return true;
         return false;
     }
 
@@ -412,6 +427,60 @@ public static class DemonKnightTipEscape
 
 
     /// <summary>
+    /// tip: force-fusion-legend-gdt-embed — offline stub write (no CDN). Types in GameDataTypes.
+    /// SoftPromote-safe. Call before/after Escape downloads so dependents never CS0103/CS0101.
+    /// </summary>
+    public static int HardWriteFusionLegendStubs(string root = null, StringBuilder log = null)
+    {
+        if (string.IsNullOrEmpty(root))
+            root = Directory.GetParent(Application.dataPath)!.FullName;
+        int n = 0;
+        try
+        {
+            n = ArthurianSyncFromGitHub.StubFusionLegendStandalonesOver(root, null);
+            log?.AppendLine("StubFusionLegend via Sync wrote " + n);
+            return n;
+        }
+        catch
+        {
+            // Offline belt when Sync assembly still stale mid-upgrade.
+        }
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/CardFusionSystem.cs",
+            "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
+        };
+        foreach (string rel in rels)
+        {
+            try
+            {
+                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                string stub =
+                    "// Types live in GameDataTypes.cs (Force Sync embed — tip: force-fusion-legend-gdt-embed).\n"
+                    + "// Standalone wiped/rejected under stale Sync → CS0103; embed host always ForceOverwrites.\n"
+                    + "// This stub overwrites any leftover full copy so we never get CS0101 duplicates.\n"
+                    + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).\n"
+                    + "// Was: " + Path.GetFileName(rel) + "\n"
+                    + "// tip: force-fusion-legend-gdt-embed\n"
+                    + "// tip: force-chardb-gdt-embed\n"
+                    + "// tip: tab6-battle-combat-legend\n"
+                    + "namespace ArthurianAutobattler\n{\n}\n";
+                if (ArthurianSyncFromGitHub.WriteTextIfChanged(dest, stub))
+                {
+                    n++;
+                    log?.AppendLine("HardWrite fusion-legend stub OK " + rel);
+                }
+            }
+            catch (Exception ex)
+            {
+                log?.AppendLine("HardWrite fusion-legend stub FAIL " + rel + ": " + ex.Message);
+            }
+        }
+        return n;
+    }
+
+    /// <summary>
     /// tip: fix-architect-pool-load-list — Profiles live in GameDataTypes. Delegate to Sync Nuke.
     /// </summary>
     public static int HardWriteNamedProfilesIfMissing(string root = null, System.Text.StringBuilder log = null)
@@ -449,6 +518,14 @@ public static class DemonKnightTipEscape
             if (cs > 0) log.AppendLine("HardWriteCharacterRegistryStubs wrote " + cs);
         }
         catch (Exception ex) { log.AppendLine("HardWriteCharacterRegistryStubs: " + ex.Message); }
+
+        // tip: force-fusion-legend-gdt-embed — CardFusion / BattleLegend stubs BEFORE host downloads (CS0103).
+        try
+        {
+            int fl = HardWriteFusionLegendStubs(root, log);
+            if (fl > 0) log.AppendLine("HardWriteFusionLegendStubs wrote " + fl);
+        }
+        catch (Exception ex) { log.AppendLine("HardWriteFusionLegendStubs: " + ex.Message); }
 
         int ok = 0;
         foreach (string rel in HostRels)
@@ -500,9 +577,12 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                        || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                         || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing helpers/Appliers/Profile SOs/CharacterDatabase embed (" + TipPackageId + ")");
+                    throw new Exception("GameDataTypes missing helpers/Appliers/Profile SOs/CharacterDatabase/CardFusion/BattleLegend embed (" + TipPackageId + ")");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
                         || body.IndexOf("520f, 560f", StringComparison.Ordinal) < 0
@@ -526,11 +606,15 @@ public static class DemonKnightTipEscape
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0)))
                     throw new Exception("BattlefieldVisualizer missing tip arena/visual markers");
                 if (rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase)
-                    && (body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
-                        || body.IndexOf("NotifyPopup", StringComparison.Ordinal) < 0
-                        || body.IndexOf("NotifyMirrorClone", StringComparison.Ordinal) < 0
-                        || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
-                    throw new Exception("BattleCombatLegendHUD missing combat legend / relic indicators");
+                    || rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    // tip: force-fusion-legend-gdt-embed — stubs only (types in GameDataTypes).
+                    if (body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) >= 0)
+                        throw new Exception("rejected full CardFusion/BattleLegend standalone (want stub → GameDataTypes)");
+                    if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                        throw new Exception("CardFusion/BattleLegend stub missing GameDataTypes embed marker");
+                }
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
                 {
@@ -623,6 +707,14 @@ public static class DemonKnightTipEscape
             if (cs > 0) ok += cs;
         }
         catch (Exception ex) { log.AppendLine("HardWriteCharacterRegistryStubs end: " + ex.Message); }
+
+        // tip: force-fusion-legend-gdt-embed — final CardFusion / BattleLegend stub belt.
+        try
+        {
+            int fl = HardWriteFusionLegendStubs(root, log);
+            if (fl > 0) log.AppendLine("HardWriteFusionLegendStubs end wrote " + fl);
+        }
+        catch (Exception ex) { log.AppendLine("HardWriteFusionLegendStubs end: " + ex.Message); }
 
         // tip: fix-architect-pool-load-list — Refresh ONLY when bytes changed.
         if (ok > 0) AssetDatabase.Refresh();

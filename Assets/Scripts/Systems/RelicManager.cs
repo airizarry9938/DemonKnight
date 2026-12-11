@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     public class RelicManager : MonoBehaviour
     {
         public static RelicManager Instance;
