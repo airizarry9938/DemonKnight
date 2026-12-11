@@ -47,6 +47,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-escape-strip-autorepair",
+        "force-autorepair-gate-inline",
         "force-autorepair-gate-editor",
         "force-autorepair-gate-embed",
         "force-compile-thrash-kill",

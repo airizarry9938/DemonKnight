@@ -26,14 +26,14 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     // Ship pin = this tip feature SHA (force-sync-host-strip-apis). Prefer API tip / raw@main FIRST.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "aa8e32bbbafe80e30b9677779565b105be5bf98b";
+    private const string FallbackCommitSha = "35ca97fa976644ad878783ec5f25ce6b4aca7c92";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "aa8e32bbbafe80e30b9677779565b105be5bf98b";
+    public const string HardTipCommitSha = "35ca97fa976644ad878783ec5f25ce6b4aca7c92";
 
     private const string ExpectedPackageId = "force-sync-host-strip-apis";
 
