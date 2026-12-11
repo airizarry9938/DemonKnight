@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Cache;
+using System.Text;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -23,21 +24,22 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (battleground-yellow-boxes). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "6ca04d2602842916f3687f06a37f482344183aa0";
+    // Ship pin = this tip feature SHA (force-compile-loop-halt). Prefer API tip / raw@main FIRST.
+    private const string FallbackCommitSha = "2a50d3d5e0383b54c75e9338a8cafd82bcd9cd32";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "6ca04d2602842916f3687f06a37f482344183aa0";
+    public const string HardTipCommitSha = "2a50d3d5e0383b54c75e9338a8cafd82bcd9cd32";
 
-    private const string ExpectedPackageId = "force-profile-monoscript-remap";
+    private const string ExpectedPackageId = "force-compile-loop-halt";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-profile-monoscript-remap",
         "battleground-yellow-boxes",
         "force-fusion-legend-gdt-embed",
         "force-chardb-gdt-embed",
@@ -181,8 +183,8 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: fix-architect-pool-load-list — write only when missing or content differs.
-    /// Never rewrite identical bytes (mtime churn → AssetDatabase refresh → compile loop).
+    /// tip: force-compile-loop-halt — write only when missing or normalized content differs.
+    /// Strip UTF-8 BOM + normalize newlines so tip-comment/BOM churn cannot reimport forever.
     /// </summary>
     public static bool WriteTextIfChanged(string dest, string body)
     {
@@ -192,7 +194,7 @@ public static class ArthurianSyncFromGitHub
             if (File.Exists(dest))
             {
                 string existing = File.ReadAllText(dest);
-                if (string.Equals(existing, body, StringComparison.Ordinal))
+                if (string.Equals(NormalizeTextForCompare(existing), NormalizeTextForCompare(body), StringComparison.Ordinal))
                     return false;
                 try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
             }
@@ -202,7 +204,8 @@ public static class ArthurianSyncFromGitHub
                 if (!string.IsNullOrEmpty(dir))
                     Directory.CreateDirectory(dir);
             }
-            File.WriteAllText(dest, body);
+            // UTF-8 no BOM — Unity reimport-stable.
+            File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             return true;
         }
         catch (Exception ex)
@@ -210,6 +213,44 @@ public static class ArthurianSyncFromGitHub
             Debug.LogWarning("[DemonKnight] WriteTextIfChanged FAIL " + dest + ": " + ex.Message);
             return false;
         }
+    }
+
+    /// <summary>tip: force-compile-loop-halt — BOM/newline-insensitive compare for WriteTextIfChanged.</summary>
+    public static string NormalizeTextForCompare(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        if (text.Length > 0 && text[0] == '\uFEFF')
+            text = text.Substring(1);
+        return text.Replace("\r\n", "\n").Replace('\r', '\n');
+    }
+
+    /// <summary>
+    /// tip: force-compile-loop-halt — true when named MonoScript is already a safe thin partial
+    /// (no full body / ScriptableObject inheritance). Tip-comment differences must NOT rewrite.
+    /// </summary>
+    public static bool IsValidThinPartialMonoScript(string body, string className)
+    {
+        if (string.IsNullOrEmpty(body) || string.IsNullOrEmpty(className)) return false;
+        if (body.IndexOf("partial class " + className, StringComparison.Ordinal) < 0) return false;
+        // Leftover full class (non-partial) → CS0101 vs GDT.
+        if (body.IndexOf("public class " + className, StringComparison.Ordinal) >= 0) return false;
+        // Full SO body belongs in GameDataTypes — named file must stay thin.
+        if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0) return false;
+        if (body.IndexOf("CreateAssetMenu", StringComparison.Ordinal) >= 0) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// tip: force-compile-loop-halt — Character*/FusionLegend embed stubs: empty namespace only.
+    /// Tip-comment drift must not HardWrite every reload.
+    /// </summary>
+    public static bool IsSafeEmbedNamespaceStub(string body)
+    {
+        if (string.IsNullOrEmpty(body)) return false;
+        if (body.IndexOf("public class ", StringComparison.Ordinal) >= 0) return false;
+        if (body.IndexOf("public partial class ", StringComparison.Ordinal) >= 0) return false;
+        if (body.IndexOf("namespace ArthurianAutobattler", StringComparison.Ordinal) < 0) return false;
+        return true;
     }
 
     /// <summary>
@@ -1682,6 +1723,9 @@ public static class ArthurianSyncFromGitHub
             {
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                // tip: force-compile-loop-halt — skip already-safe empty namespace stubs (no tip-comment rewrite).
+                if (File.Exists(dest) && IsSafeEmbedNamespaceStub(File.ReadAllText(dest)))
+                    continue;
                 string stub = CharacterRegistryStandaloneStub(rel);
                 if (!WriteTextIfChanged(dest, stub))
                     continue;
@@ -1773,6 +1817,9 @@ public static class ArthurianSyncFromGitHub
             {
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                // tip: force-compile-loop-halt — skip already-safe empty namespace stubs (no tip-comment rewrite).
+                if (File.Exists(dest) && IsSafeEmbedNamespaceStub(File.ReadAllText(dest)))
+                    continue;
                 string stub = FusionLegendStandaloneStub(rel);
                 if (!WriteTextIfChanged(dest, stub))
                     continue;
@@ -2131,7 +2178,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("force-chardb-gdt-embed EMBEDDED")
                    && body.Contains("partial class StageLayoutProfile")
                    && body.Contains("partial class ModularSpriteLibrary")
-                   && (body.Contains("force-profile-monoscript-remap")
+                   && (body.Contains("force-compile-loop-halt")
+                   || body.Contains("force-profile-monoscript-remap")
                        || body.Contains("force-fusion-legend-gdt-embed")
                        || body.Contains("force-chardb-gdt-embed")
                        || body.Contains("fix-characterdatabase-cs0246")
@@ -2151,7 +2199,8 @@ public static class ArthurianSyncFromGitHub
             // tip: force-profile-monoscript-remap — thin partial MonoScript (body in GameDataTypes).
             string cn = Path.GetFileNameWithoutExtension(rel);
             return body.IndexOf("partial class " + cn, StringComparison.Ordinal) >= 0
-                   && body.IndexOf("force-profile-monoscript-remap", StringComparison.Ordinal) >= 0;
+                   && (body.IndexOf("force-compile-loop-halt", StringComparison.Ordinal) >= 0
+                   || body.IndexOf("force-profile-monoscript-remap", StringComparison.Ordinal) >= 0);
         }
 
         if (rel.EndsWith("SceneBackgroundApplier.cs", StringComparison.OrdinalIgnoreCase))
@@ -2881,8 +2930,19 @@ public static class ArthurianSyncFromGitHub
             try
             {
                 string className = Path.GetFileNameWithoutExtension(rel);
-                string body = BuildThinPartialMonoScript(className);
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                // tip: force-compile-loop-halt — never HardWrite already-correct thin partials
+                // (tip-comment churn → mtime → reimport → compile forever).
+                if (File.Exists(dest))
+                {
+                    string existing = File.ReadAllText(dest);
+                    if (IsValidThinPartialMonoScript(existing, className))
+                    {
+                        log?.AppendLine("HardWriteNamedProfile skip OK " + rel);
+                        continue;
+                    }
+                }
+                string body = BuildThinPartialMonoScript(className);
                 if (WriteTextIfChanged(dest, body))
                 {
                     touched++;

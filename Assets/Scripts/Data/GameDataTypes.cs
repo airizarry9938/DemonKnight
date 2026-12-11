@@ -1223,6 +1223,7 @@ namespace ArthurianAutobattler
 
 
     // ===== Architect Profile ScriptableObjects LIVE HERE (MustRestore) =====
+    // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle).
     // tip: force-profile-monoscript-remap — bodies stay ForceOverwrite-safe in GDT as `partial`;
     // classic MonoScript filenames live in Assets/Scripts/Data/<Type>.cs (thin partials).
     // SoftPromote Persist strings untouched.

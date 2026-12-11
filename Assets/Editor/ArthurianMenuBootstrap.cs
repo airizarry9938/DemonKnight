@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle short-circuit).
     // tip: force-profile-monoscript-remap — SoftPromote-safe; named Profile MonoScripts HardWrite.
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
@@ -480,7 +481,7 @@ public static class ArthurianMenuBootstrap
         try
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-profile-monoscript-remap";
+            const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-compile-loop-halt";
             if (SessionState.GetBool(gate, false)) return;
             SessionState.SetBool(gate, true);
             string root = Directory.GetParent(Application.dataPath)!.FullName;
@@ -505,7 +506,7 @@ public static class ArthurianMenuBootstrap
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
             // tip: fix-architect-pool-load-list — ForceArchitectTipIfStale + Refresh every reload = loop.
-            const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-profile-monoscript-remap";
+            const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-compile-loop-halt";
             if (SessionState.GetBool(gate, false)) return;
             SessionState.SetBool(gate, true);
             try

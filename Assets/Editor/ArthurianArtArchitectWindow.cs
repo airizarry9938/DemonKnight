@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-profile-monoscript-remap";
+    public const string UiBuildId = "force-compile-loop-halt";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -92,6 +92,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
+    // tip: force-compile-loop-halt — SoftPromote Persist skip mid-compile; Remap only when typed Load broken.
     // tip: force-profile-monoscript-remap — named Profile MonoScripts; SoftPromote Persist unchanged.
     // tip: force-fusion-legend-gdt-embed — CardFusion/BattleLegend GDT embed SoftPromote-safe companion tip.
     // tip: force-chardb-gdt-embed — CharacterDatabase embed SoftPromote-safe companion tip.
@@ -267,14 +268,30 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// Flush every Architect profile to disk + SoftPromote into Resources/ArchitectArt.
     /// tip: tab6-battle-combat-legend — Remap+Adopt typed Resources profiles first (no empty stand-in wipe);
     /// SoftPromote must land so Play Mode / player builds read Architect edits.
+    /// tip: force-compile-loop-halt — skip during compile/domain-reload; Remap only when typed Load broken.
+    /// SoftPromote Persist button/API strings unchanged.
     /// </summary>
     void PersistAllProfiles(string reason)
     {
+        // tip: force-compile-loop-halt — domain reload closes Architect → OnDisable/OnDestroy.
+        // Remap+SaveAssets mid-compile reimports forever; leave SoftPromote Persist strings alone.
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+        {
+            Debug.LogWarning(
+                "[DemonKnight] SoftPromote Persist skipped during compile/import (" + reason
+                + ") — tip force-compile-loop-halt.");
+            return;
+        }
+
         // tip: tab6-battle-combat-legend — Persist must land typed profiles (Missing Script → Remap).
+        // tip: force-compile-loop-halt — Remap only when a live Resources typed Load is broken.
         try
         {
-            bool allowImport = !EditorApplication.isPlayingOrWillChangePlaymode;
-            ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: allowImport);
+            if (!ArthurianStageLayoutProfileEnsure.ProfilesTypedLoadIdleOk())
+            {
+                bool allowImport = !EditorApplication.isPlayingOrWillChangePlaymode;
+                ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: allowImport);
+            }
         }
         catch (Exception ex)
         {
@@ -4109,9 +4126,12 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
             }
             EditorGUILayout.EndHorizontal();
-            if (battleGoodEvilProfile == null)
+            if (battleGoodEvilProfile == null
+                && !EditorApplication.isCompiling
+                && !EditorApplication.isUpdating)
             {
                 // One soft auto-retry so Tab 6 loads after Force Sync without a second click.
+                // tip: force-compile-loop-halt — never Remap every OnGUI frame mid-compile.
                 try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: false); }
                 catch { /* soft */ }
                 battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
@@ -5741,7 +5761,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-profile-monoscript-remap";
+    public const string TipId = "force-compile-loop-halt";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "force-profile-monoscript-remap";
+    // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit.
+    public const string TipPackageId = "force-compile-loop-halt";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -62,7 +63,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battleground-yellow-boxes)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-compile-loop-halt)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -149,6 +150,9 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "force-profile-monoscript-remap",
+            "battleground-yellow-boxes",
+            "force-fusion-legend-gdt-embed",
             "fix-townrng-name-pools",
             "fix-48-pew-seats",
             "architect-breakglass-hosts",
@@ -296,6 +300,11 @@ public static class DemonKnightTipEscape
         if (ensureBody.IndexOf("ScriptsBusy", StringComparison.Ordinal) < 0) return true;
         // tip: fix-assets-wipe-each-play — remap m_Script:{fileID:0} before Ensure wipe.
         if (ensureBody.IndexOf("RemapAllBrokenProfileScripts", StringComparison.Ordinal) < 0) return true;
+        // tip: force-compile-loop-halt — write-only-when-broken + typed-Load idle short-circuit.
+        if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;
+        if (ensureBody.IndexOf("ProfilesTypedLoadIdleOk", StringComparison.Ordinal) < 0) return true;
+
         if (ensureBody.IndexOf("TryResolveFromGameDataTypesMonoScript", StringComparison.Ordinal) < 0) return true;
         // tip: fix-architect-layout-editor-gone — MD4 multi-class fileID (reject 11500000→WaveCasualtyEntry).
         if (ensureBody.IndexOf("ComputeUnityYamlFileId", StringComparison.Ordinal) < 0) return true;
@@ -409,6 +418,10 @@ public static class DemonKnightTipEscape
             {
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                // tip: force-compile-loop-halt — no HardWrite of already-correct embed stubs.
+                if (File.Exists(dest)
+                    && ArthurianSyncFromGitHub.IsSafeEmbedNamespaceStub(File.ReadAllText(dest)))
+                    continue;
                 string stub =
                     "// Types live in GameDataTypes.cs (Force Sync embed — tip: force-chardb-gdt-embed).\n"
                     + "// Standalone wiped/rejected under stale Sync → TownRNG CS0246; embed host always ForceOverwrites.\n"
@@ -463,6 +476,10 @@ public static class DemonKnightTipEscape
             {
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                // tip: force-compile-loop-halt — no HardWrite of already-correct embed stubs.
+                if (File.Exists(dest)
+                    && ArthurianSyncFromGitHub.IsSafeEmbedNamespaceStub(File.ReadAllText(dest)))
+                    continue;
                 string stub =
                     "// Types live in GameDataTypes.cs (Force Sync embed — tip: force-fusion-legend-gdt-embed).\n"
                     + "// Standalone wiped/rejected under stale Sync → CS0103; embed host always ForceOverwrites.\n"
