@@ -25,6 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: force-strip-hosts-once — host HardWrite never from Ensure OnLoad; still-busy poll capped hard.
     // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host (no content-equal skip).
     // tip: force-autorepair-gate-inline — no gate type; ScriptsBusy / EditorApplication.isCompiling only.
@@ -36,7 +37,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-sync-host-strip-apis";
+    const string TipPackageId = "force-strip-hosts-once";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -47,6 +48,7 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-sync-host-strip-apis",
         "force-escape-strip-autorepair",
         "force-autorepair-gate-inline",
         "force-autorepair-gate-editor",
@@ -162,8 +164,9 @@ public static class ArthurianStageLayoutProfileEnsure
         // tip: force-autorepair-gate-inline — max re-arms / still-busy polls then STOP (no forever compile wait).
         const string deferCountKey = "DemonKnight.Ensure.DeferCount." + TipPackageId;
         const string pollCountKey = "DemonKnight.Ensure.StillBusyPoll." + TipPackageId;
-        const int MaxDeferArms = 8;
-        const int MaxStillBusyPolls = 900; // ~15s @60fps; then abort without re-arm
+        // tip: force-strip-hosts-once — hard cap still-busy wait (no forever poll while compile loops).
+        const int MaxDeferArms = 4;
+        const int MaxStillBusyPolls = 360; // ~6s @60fps; then abort without re-arm
         int deferCount = SessionState.GetInt(deferCountKey, 0);
         if (deferCount > MaxDeferArms)
         {
