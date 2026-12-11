@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class AutoBattlerEngine : MonoBehaviour
     {

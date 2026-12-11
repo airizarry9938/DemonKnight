@@ -10,6 +10,7 @@ namespace ArthurianAutobattler
         public List<Sprite> warriorAvatars;
         public List<Sprite> peasantAvatars;
 
+    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
         // tip: fix-architect-48-seat-preview — CS0104 belt: UnityEngine.Random only (System.Random clash from HashSet usings).
         // tip: fix-townrng-name-pools — 48 first names (exact order).
         private readonly string[] firstNames =

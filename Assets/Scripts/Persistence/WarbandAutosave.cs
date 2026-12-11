@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     /// <summary>
     /// Automatic warband + veteran persistence. No Save menu — writes JSON whenever
     /// the party changes, a wave ends, or Merlin advances the timeline.

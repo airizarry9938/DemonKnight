@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-chardb-gdt-embed";
-    public const string GitHint = "force-chardb-gdt-embed";
+    public const string Id = "force-fusion-legend-gdt-embed";
+    public const string GitHint = "force-fusion-legend-gdt-embed";
+    // tip: force-fusion-legend-gdt-embed — CardFusionSystem + BattleCombatLegendHUD embed in GameDataTypes ForceOverwrite (CS0103).
     // tip: force-chardb-gdt-embed — CharacterDatabase embed in GameDataTypes ForceOverwrite (TownRNG CS0246).
     // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore/HardRestore (TownRNG CS0246).
     // tip: tab6-battle-combat-legend — SoftPromote Persist → Play; Tab 6 recovery; battle combat legend HUD.
@@ -22,10 +23,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T02:40:00Z";
+    public const string BuiltUtc = "2026-12-11T04:40:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "310e3210b4021b1a99d00077aa37004b71b09830";
+    public const string HardTipSha = "184c72edc5694a036ac4f5a9fd06f72db75a7cd6";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -119,6 +120,9 @@ public static class DemonKnightPackageVersion
                     // tip: fix-characterdatabase-cs0246 — BEFORE TownRNG (CS0246 belt).
                     "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
                     "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+                    // tip: force-fusion-legend-gdt-embed — stubs (types in GameDataTypes).
+                    "Assets/Scripts/Systems/CardFusionSystem.cs",
+                    "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
                     // tip: fix-architect-48-seat-preview — CS0104 UnityEngine.Random belt.
                     "Assets/Scripts/Systems/TownRNGGenerator.cs",
                     "Assets/Scripts/UI/SceneBackgroundApplier.cs",
@@ -159,9 +163,12 @@ public static class DemonKnightPackageVersion
                                 || body.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
                                 || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                                 || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                                || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+                                || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                                || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                                 || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                                 || body.IndexOf(Id, StringComparison.Ordinal) < 0))
-                            throw new Exception("GameDataTypes must keep Appliers + Profile SOs + CharacterDatabase embed (" + Id + ")");
+                            throw new Exception("GameDataTypes must keep Appliers + Profile SOs + CharacterDatabase/CardFusion/BattleLegend embed (" + Id + ")");
                         if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
                                 || body.IndexOf("520f, 560f", StringComparison.Ordinal) < 0
@@ -182,11 +189,24 @@ public static class DemonKnightPackageVersion
                             if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
                                 throw new Exception("Character* stub missing GameDataTypes embed marker");
                         }
+                        if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase)
+                            || rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase))
+                        {
+                            // tip: force-fusion-legend-gdt-embed — stubs only (types in GameDataTypes).
+                            if (body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) >= 0
+                                || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) >= 0)
+                                throw new Exception("rejected full CardFusion/BattleLegend standalone (want stub → GameDataTypes)");
+                            if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                                throw new Exception("CardFusion/BattleLegend stub missing GameDataTypes embed marker");
+                        }
                         if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                                 || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                                || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+                                || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                                || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                                 || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0))
-                            throw new Exception("GameDataTypes must embed CharacterDatabase (" + Id + ")");
+                            throw new Exception("GameDataTypes must embed CharacterDatabase/CardFusion/BattleLegend (" + Id + ")");
                         if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                                 || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0

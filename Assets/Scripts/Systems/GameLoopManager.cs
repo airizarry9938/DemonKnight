@@ -6,6 +6,7 @@ using UnityEngine.UI;
 namespace ArthurianAutobattler
 {
     /// <summary>tip: fix-architect-48-seat-preview — Force Sync AtomicCritical tip marker (HardWrite/Escape coherent).</summary>
+    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class GameLoopManager : MonoBehaviour
     {

@@ -23,21 +23,22 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-chardb-gdt-embed). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "310e3210b4021b1a99d00077aa37004b71b09830";
+    // Ship pin = this tip feature SHA (force-fusion-legend-gdt-embed). Prefer API tip / raw@main FIRST.
+    private const string FallbackCommitSha = "184c72edc5694a036ac4f5a9fd06f72db75a7cd6";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "310e3210b4021b1a99d00077aa37004b71b09830";
+    public const string HardTipCommitSha = "184c72edc5694a036ac4f5a9fd06f72db75a7cd6";
 
-    private const string ExpectedPackageId = "force-chardb-gdt-embed";
+    private const string ExpectedPackageId = "force-fusion-legend-gdt-embed";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-chardb-gdt-embed",
         "fix-characterdatabase-cs0246",
         "tab6-battle-combat-legend",
         "fix-intel-selected-only",
@@ -131,6 +132,9 @@ public static class ArthurianSyncFromGitHub
         // Stub paths — ForceOverwrite stubs so leftover full Character* never CS0101 vs GDT embed.
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+        // tip: force-fusion-legend-gdt-embed — stubs (types in GameDataTypes ForceOverwrite).
+        "Assets/Scripts/Systems/CardFusionSystem.cs",
+        "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
     };
 
     /// <summary>
@@ -328,6 +332,9 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-characterdatabase-cs0246 — AtomicCritical so Force Sync cannot leave TownRNG hole.
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+        // tip: force-fusion-legend-gdt-embed — Force Delete wipe → CS0103 dependents.
+        "Assets/Scripts/Systems/CardFusionSystem.cs",
+        "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
     };
 
     /// <summary>
@@ -402,6 +409,17 @@ public static class ArthurianSyncFromGitHub
     {
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+    };
+
+    /// <summary>
+    /// tip: force-fusion-legend-gdt-embed — CardFusion / BattleLegend standalones must be stubs
+    /// (types in GameDataTypes). Full class bodies here → CS0101 against the ForceOverwrite embed.
+    /// SoftPromote-safe.
+    /// </summary>
+    public static readonly string[] FusionLegendStubPaths =
+    {
+        "Assets/Scripts/Systems/CardFusionSystem.cs",
+        "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
     };
 
     [MenuItem("Arthurian/Sync All Scripts From GitHub", false, 0)]
@@ -600,8 +618,11 @@ public static class ArthurianSyncFromGitHub
                         || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                        || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing Appliers / CharacterDatabase embed (" + source + ")");
+                    throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed (" + source + ")");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
                 {
@@ -611,6 +632,16 @@ public static class ArthurianSyncFromGitHub
                         throw new Exception("rejected full Character* standalone (want stub → GameDataTypes embed)");
                     if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
                         throw new Exception("Character* stub missing GameDataTypes embed marker");
+                }
+                if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase)
+                    || rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    // tip: force-fusion-legend-gdt-embed — stubs only (types in GameDataTypes).
+                    if (body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) >= 0)
+                        throw new Exception("rejected full CardFusion/BattleLegend standalone (want stub → GameDataTypes embed)");
+                    if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                        throw new Exception("CardFusion/BattleLegend stub missing GameDataTypes embed marker");
                 }
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
@@ -1021,14 +1052,17 @@ public static class ArthurianSyncFromGitHub
                 if (!okFiles.Contains(h)) okFiles.Add(h);
 
             // tip: force-chardb-gdt-embed — AFTER ForceOverwrite GDT embed, ALWAYS stub Character* (offline).
+            // tip: force-fusion-legend-gdt-embed — ALSO stub CardFusion / BattleLegend (offline).
             // Stale Sync may skip this call — TipEscape OnLoad / HardRestore also stub.
             StubCharacterRegistryStandalonesOver(projectRoot, errors);
+            StubFusionLegendStandalonesOver(projectRoot, errors);
 
             // BEFORE Force Delete: land embeds + stubs so CS0103 never wins a race.
             EnsureUiHelpersPresent(projectRoot, sha, errors, okFiles);
             // Belt: even if MustRestore arrays are stale in a mid-upgrade host, stub Appliers now.
             StubApplierStandalonesOver(projectRoot, errors);
             StubCharacterRegistryStandalonesOver(projectRoot, errors);
+            StubFusionLegendStandalonesOver(projectRoot, errors);
 
             if (preDeleteAll)
             {
@@ -1051,6 +1085,9 @@ public static class ArthurianSyncFromGitHub
                     // tip: fix-characterdatabase-cs0246 — never wipe CharacterDatabase / Definition (tip-marker reject → TownRNG CS0246).
                     if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: force-fusion-legend-gdt-embed — never wipe CardFusion / BattleLegend (stub or embed race → CS0103).
+                    if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     TryDeleteFile(Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
                 }
                 // Force Delete must not leave Phase 2–5 standalones either.
@@ -1118,6 +1155,8 @@ public static class ArthurianSyncFromGitHub
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
             StubCharacterRegistryStandalonesOver(projectRoot, errors);
+            HardRestoreFusionLegend(projectRoot, sha, errors, okFiles);
+            StubFusionLegendStandalonesOver(projectRoot, errors);
             HardRestoreArchitectBuildPersist(projectRoot, sha, errors, okFiles);
             TryFetchPhase25Insurance(errors, okFiles);
         }
@@ -1362,6 +1401,8 @@ public static class ArthurianSyncFromGitHub
                 {
                     StubPhase25StandalonesOver(projectRoot, errors);
                     StubApplierStandalonesOver(projectRoot, errors);
+                    StubCharacterRegistryStandalonesOver(projectRoot, errors);
+                    StubFusionLegendStandalonesOver(projectRoot, errors);
                 }
             }
             catch (Exception ex)
@@ -1405,8 +1446,12 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                 || text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                || text.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+                || text.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                || text.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                 || text.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
-                || (text.IndexOf("force-chardb-gdt-embed", StringComparison.Ordinal) < 0
+                || (text.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0
+                && text.IndexOf("force-chardb-gdt-embed", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-characterdatabase-cs0246", StringComparison.Ordinal) < 0
                     && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -1418,6 +1463,7 @@ public static class ArthurianSyncFromGitHub
             if (!okFiles.Contains(gdt)) okFiles.Add(gdt);
             StubApplierStandalonesOver(projectRoot, errors);
             StubCharacterRegistryStandalonesOver(projectRoot, errors);
+            StubFusionLegendStandalonesOver(projectRoot, errors);
             Debug.Log($"[DemonKnight] HardRestore Applier embed host via {source} @ {sha}");
         }
         catch (Exception ex)
@@ -1610,6 +1656,98 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
+    /// tip: force-fusion-legend-gdt-embed — types live in GameDataTypes (ForceOverwrite). Standalones are stubs.
+    /// Always stub CardFusion / BattleLegend after Force Sync so CS0101 cannot win; verify GDT embed present.
+    /// SoftPromote-safe — no SoftPromote API calls. Offline stub write (no CDN required).
+    /// </summary>
+    static void HardRestoreFusionLegend(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        int stubbed = StubFusionLegendStandalonesOver(projectRoot, errors);
+        foreach (string rel in FusionLegendStubPaths)
+            if (!okFiles.Contains(rel)) okFiles.Add(rel);
+
+        try
+        {
+            string gdtRel = "Assets/Scripts/Data/GameDataTypes.cs";
+            string gdtDest = Path.Combine(projectRoot, gdtRel.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(gdtDest))
+                throw new Exception("GameDataTypes missing after Force Sync");
+            string g = File.ReadAllText(gdtDest);
+            if (g.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+                || g.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                || g.IndexOf("SanitizeBaseUnitFusionFlags", StringComparison.Ordinal) < 0
+                || g.IndexOf("NotifyMirrorClone", StringComparison.Ordinal) < 0
+                || g.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0)
+            {
+                string text = DownloadPinned(gdtRel, sha, out string source, relaxPackageId: true);
+                if (text.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
+                    || text.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0)
+                    throw new Exception("tip GameDataTypes missing CardFusion/BattleLegend embed (" + source + ")");
+                WriteReplacing(gdtDest, text, deleteFirst: true);
+                if (!okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
+                StubFusionLegendStandalonesOver(projectRoot, errors);
+                Debug.Log($"[DemonKnight] HardRestore FusionLegend via GDT embed re-pull {source} @ {sha}");
+            }
+            else
+            {
+                Debug.Log($"[DemonKnight] HardRestore FusionLegend OK (GDT embed present; stubs={stubbed})");
+            }
+        }
+        catch (Exception ex)
+        {
+            errors.Add($"FusionLegend (gdt-embed hard-restore): {ex.Message}");
+            Debug.LogError($"[DemonKnight] HardRestore FusionLegend FAILED: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// tip: force-fusion-legend-gdt-embed — offline stub write for CardFusion / BattleLegend (no CDN).
+    /// Types live in GameDataTypes ForceOverwrite host. SoftPromote-safe.
+    /// </summary>
+    public static int StubFusionLegendStandalonesOver(string projectRoot = null, List<string> errors = null)
+    {
+        projectRoot ??= Directory.GetParent(Application.dataPath)!.FullName;
+        int n = 0;
+        foreach (string rel in FusionLegendStubPaths)
+        {
+            try
+            {
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                string stub = FusionLegendStandaloneStub(rel);
+                if (!WriteTextIfChanged(dest, stub))
+                    continue;
+                n++;
+                Debug.Log($"[DemonKnight] Stubbed FusionLegend standalone {rel} (embed lives in GameDataTypes)");
+            }
+            catch (Exception ex)
+            {
+                errors?.Add($"{rel} (fusion-legend-stub): {ex.Message}");
+                Debug.LogWarning($"[DemonKnight] Could not stub FusionLegend {rel}: {ex.Message}");
+            }
+        }
+        return n;
+    }
+
+    static string FusionLegendStandaloneStub(string rel)
+    {
+        string name = Path.GetFileName(rel);
+        return "// Types live in GameDataTypes.cs (Force Sync embed — tip: force-fusion-legend-gdt-embed).\n"
+               + "// Standalone wiped/rejected under stale Sync → CS0103; embed host always ForceOverwrites.\n"
+               + "// This stub overwrites any leftover full copy so we never get CS0101 duplicates.\n"
+               + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).\n"
+               + "// Was: " + name + "\n"
+               + "// tip: force-fusion-legend-gdt-embed\n"
+               + "// tip: force-chardb-gdt-embed\n"
+               + "// tip: tab6-battle-combat-legend\n"
+               + "namespace ArthurianAutobattler\n{\n}\n";
+    }
+
+    /// <summary>
     /// Last-resort: re-download BattlefieldVisualizer after every Force Sync.
     /// Independent of MustRestore so a stale compiled Sync that wiped BV (or rejected
     /// tip-less main via ValidateCritical) still re-lands the type before AutoBattler /
@@ -1632,7 +1770,9 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleCombatLegendHUD", StringComparison.Ordinal) < 0
-                || (text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
+                || (text.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0
+                    && text.IndexOf("force-chardb-gdt-embed", StringComparison.Ordinal) < 0
+                    && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battlefield-visualizer-cs0103", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -1674,7 +1814,9 @@ public static class ArthurianSyncFromGitHub
                 || archBody.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("FlushDeferredSoftPromoteImports", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("AdoptTypedProfilesFromDisk", StringComparison.Ordinal) < 0
-                || (archBody.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
+                || (archBody.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0
+                    && archBody.IndexOf("force-chardb-gdt-embed", StringComparison.Ordinal) < 0
+                    && archBody.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
@@ -1928,8 +2070,12 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class CharacterDefinition")
                    && body.Contains("CreateLegendRecruit")
                    && body.Contains("TryPickIngredients")
+                   && body.Contains("class CardFusionSystem")
+                   && body.Contains("class BattleCombatLegendHUD")
+                   && body.Contains("force-fusion-legend-gdt-embed EMBEDDED")
                    && body.Contains("force-chardb-gdt-embed EMBEDDED")
-                   && (body.Contains("force-chardb-gdt-embed")
+                   && (body.Contains("force-fusion-legend-gdt-embed")
+                       || body.Contains("force-chardb-gdt-embed")
                        || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-assets-wipe-each-play")
@@ -2071,7 +2217,10 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-characterdatabase-cs0246 — accept current OR prior tip markers (no single-tip hole).
+            // tip: force-fusion-legend-gdt-embed — STUB only (type in GameDataTypes). Never tip-marker reject.
+            if (body.Contains("GameDataTypes.cs") && !body.Contains("class CardFusionSystem"))
+                return true;
+            // Legacy full-file accept during mid-upgrade Force Sync (before stub lands).
             return body.Contains("CanFuseLegacy")
                    && body.Contains("CountType(p, UnitType.Peasant) >= 2")
                    && body.Contains("public static void SanitizeBaseUnitFusionFlags")
@@ -2082,7 +2231,9 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("FormatNeedLine")
                    && body.Contains("Need: 2 Peasants")
                    && body.Contains("HasDarkhorseLabel")
-                   && (body.Contains("fix-characterdatabase-cs0246")
+                   && (body.Contains("force-fusion-legend-gdt-embed")
+                       || body.Contains("force-chardb-gdt-embed")
+                       || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-intel-selected-only"))
                    && !body.Contains("CharacterDatabase.SanitizeBaseUnitFusionFlags")
@@ -2194,7 +2345,9 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ExecuteRecruit")
                    && body.Contains("Need:")
                    && body.Contains("FormatNeedLine")
-                   && (body.Contains("fix-characterdatabase-cs0246")
+                   && (body.Contains("force-fusion-legend-gdt-embed")
+                       || body.Contains("force-chardb-gdt-embed")
+                       || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-intel-selected-only"))
                    && !body.Contains("READY TO FUSE")
@@ -2231,7 +2384,9 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("fix-characterdatabase-cs0246")
+                   && (body.Contains("force-fusion-legend-gdt-embed")
+                       || body.Contains("force-chardb-gdt-embed")
+                       || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-architect-layout-editor-gone")
                        || body.Contains("fix-battlefield-visualizer-cs0103")
@@ -2242,10 +2397,15 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: force-fusion-legend-gdt-embed — STUB only (type in GameDataTypes). Never tip-marker reject.
+            if (body.Contains("GameDataTypes.cs") && !body.Contains("class BattleCombatLegendHUD"))
+                return true;
             return body.Contains("class BattleCombatLegendHUD")
                    && body.Contains("NotifyPopup")
                    && body.Contains("NotifyMirrorClone")
-                   && (body.Contains("fix-characterdatabase-cs0246")
+                   && (body.Contains("force-fusion-legend-gdt-embed")
+                       || body.Contains("force-chardb-gdt-embed")
+                       || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend"));
         }
 
@@ -2412,7 +2572,8 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("force-chardb-gdt-embed")
+        if (!body.Contains("force-fusion-legend-gdt-embed")
+            && !body.Contains("force-chardb-gdt-embed")
             && !body.Contains("fix-characterdatabase-cs0246")
             && !body.Contains("tab6-battle-combat-legend")
             && !body.Contains("fix-architect-layout-editor-gone")

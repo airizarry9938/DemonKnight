@@ -27,6 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
+    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-characterdatabase-cs0246 — SoftPromote-safe; CharacterDatabase HardRestore companion tip.
     // tip: tab6-battle-combat-legend — SoftPromote Persist Play landing + combat legend HUD.
     // tip: architect-sprite-combat-anims — Tab 6 per-sprite Attack/Defend played via UnitVisualActor.

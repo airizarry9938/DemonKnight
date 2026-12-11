@@ -6,6 +6,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-characterdatabase-cs0246 — Force Sync AtomicCritical tip marker (CharacterDatabase belt).
     // tip: tab6-battle-combat-legend — Need: lines + warband unlock (fuse-ready banner retired).
     // tip: horde-timer-5min

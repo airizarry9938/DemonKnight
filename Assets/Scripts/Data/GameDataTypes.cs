@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using System.Linq;
+using TMPro;
 
 namespace ArthurianAutobattler
 {
@@ -4255,4 +4257,1066 @@ namespace ArthurianAutobattler
             demons?.RemoveAll(c => c == null);
         }
     }
+
+    // ===== force-fusion-legend-gdt-embed EMBEDDED CardFusionSystem + BattleCombatLegendHUD =====
+    // tip: force-fusion-legend-gdt-embed — ForceOverwrite GameDataTypes always lands these types
+    // even when stale Sync Force-Deletes standalones (Characters-style wipe).
+    // Standalone CardFusionSystem.cs / BattleCombatLegendHUD.cs are stubs only (CS0101).
+    // SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).
+    // tip: force-chardb-gdt-embed — companion CharacterDatabase GDT embed pattern.
+    // tip: tab6-battle-combat-legend — BattleCombatLegendHUD origin tip.
+
+    // tip: force-fusion-legend-gdt-embed — ForceOverwrite GameDataTypes embed (CS0103 wipe belt).
+    // tip: fix-characterdatabase-cs0246 — Force Sync AtomicCritical tip marker (CharacterDatabase belt).
+    // tip: tab6-battle-combat-legend — warband gate + wave-only heroes (no fuse consume).
+    // tip: horde-timer-5min
+
+    /// <summary>
+    /// tip: fix-intel-selected-only — Heroes unlock from warband requirements (no fuse/consume).
+    /// Unlocked for the current wave only; hero units never carry into the next night.
+    /// Regular troops keep stars/XP and return to pews as usual.
+    /// Class name kept for scene refs / Force Sync AtomicCritical path.
+    /// </summary>
+    public class CardFusionSystem : MonoBehaviour
+    {
+        public static CardFusionSystem Instance;
+
+        [Header("Hero Sprites")]
+        public Sprite priestSprite;
+        public Sprite captainSprite;
+        public Sprite kingArthurSprite;
+        public Sprite merlinSprite;
+        public Sprite lancelotSprite;
+        public Sprite morganSprite;
+        public Sprite ladyOfLakeSprite;
+        public Sprite gawainSprite;
+        public Sprite mordredSprite;
+        public Sprite galahadSprite;
+        public Sprite tristanSprite;
+        public Sprite percivalSprite;
+        public Sprite kaySprite;
+        public Sprite bedivereSprite;
+        public Sprite guinevereSprite;
+
+        /// <summary>Wave-scoped unlocks — cleared on New Game and after each wave disband.</summary>
+        readonly HashSet<UnitType> unlockedThisWave = new HashSet<UnitType>();
+
+        private void Awake()
+        {
+            if (Instance == null) Instance = this;
+        }
+
+        public static CardFusionSystem Ensure()
+        {
+            if (Instance != null) return Instance;
+            Instance = FindFirstObjectByType<CardFusionSystem>();
+            if (Instance != null) return Instance;
+            var go = new GameObject("CardFusionSystem");
+            Instance = go.AddComponent<CardFusionSystem>();
+            return Instance;
+        }
+
+        public void ResetWaveUnlocks()
+        {
+            unlockedThisWave.Clear();
+            Debug.Log("[DemonKnight] Wave hero unlocks cleared.");
+        }
+
+        public bool IsUnlockedThisWave(UnitType type)
+        {
+            type = NormalizeHeroType(type);
+            return unlockedThisWave.Contains(type);
+        }
+
+        /// <summary>
+        /// Scan warband; unlock any hero whose requirements are currently met (wave-scoped).
+        /// Does not consume units.
+        /// </summary>
+        public int EvaluateWarbandUnlocks(List<RecruitInstance> party)
+        {
+            int newly = 0;
+            foreach (UnitType type in AllRecruitableHeroes())
+            {
+                if (type == UnitType.Merlin) continue;
+                if (unlockedThisWave.Contains(NormalizeHeroType(type))) continue;
+                if (!MeetsWarbandRequirements(type, party)) continue;
+                if (UnlockForWave(type, "warband requirements met"))
+                    newly++;
+            }
+            return newly;
+        }
+
+        public bool UnlockForWave(UnitType type, string reason = null)
+        {
+            type = NormalizeHeroType(type);
+            if (type == UnitType.Merlin) return false;
+            if (!unlockedThisWave.Add(type)) return false;
+            Debug.Log(
+                $"[DemonKnight] Hero unlocked for this wave: {type}"
+                + (string.IsNullOrEmpty(reason) ? "" : $" ({reason})"));
+            return true;
+        }
+
+        public bool MeetsWarbandRequirements(UnitType type, List<RecruitInstance> party)
+        {
+            type = NormalizeHeroType(type);
+            if (type == UnitType.Merlin) return false;
+            SanitizeBaseUnitFusionFlags(party);
+            // tip: fix-intel-selected-only — concrete designer table is authoritative for now
+            // (SO fusionRecipe kept for later Architect tuning; not required to unlock).
+            return MeetsLegacyRequirements(type, party);
+        }
+
+        /// <summary>Player-facing requirement text without the "Need:" prefix.</summary>
+        public string FormatRequirementLine(UnitType type) => FormatLegacyRequirementLine(type);
+
+        /// <summary>Always-readable panel line, e.g. Need: 2 Peasants.</summary>
+        public static string FormatNeedLine(UnitType type)
+        {
+            // Sync / tip marker — Priest default copy must stay literal for Force Sync.
+            const string priestNeed = "Need: 2 Peasants";
+            if (NormalizeHeroType(type) == UnitType.ArchPriestOfGlastonbury
+                || type == UnitType.Priest)
+                return priestNeed;
+            return "Need: " + FormatLegacyRequirementLine(type);
+        }
+
+        /// <summary>True when the hero can be recruited this wave (unlocked + not already present).</summary>
+        public bool CanRecruitHero(UnitType type, List<RecruitInstance> party)
+        {
+            type = NormalizeHeroType(type);
+            if (type == UnitType.Merlin) return false;
+            EvaluateWarbandUnlocks(party);
+            if (!IsUnlockedThisWave(type)) return false;
+            return !PartyHasHero(party, type);
+        }
+
+        /// <summary>
+        /// Recruit unlocked hero into the warband as a normal unit (no ingredient consume).
+        /// Heroes are wave-only — purged on disband; do not write fusionIngredients.
+        /// </summary>
+        public bool TryRecruitHero(UnitType type, List<RecruitInstance> party, out RecruitInstance hero, out string failReason)
+        {
+            hero = null;
+            failReason = null;
+            type = NormalizeHeroType(type);
+            if (type == UnitType.Merlin)
+            {
+                failReason = "Merlin cannot be recruited.";
+                return false;
+            }
+            if (party == null)
+            {
+                failReason = "No warband.";
+                return false;
+            }
+
+            EvaluateWarbandUnlocks(party);
+            if (!IsUnlockedThisWave(type))
+            {
+                failReason = "Warband requirements not met this wave.";
+                return false;
+            }
+            if (PartyHasHero(party, type))
+            {
+                failReason = "Already in warband this wave.";
+                return false;
+            }
+
+            var db = CharacterDatabase.Load();
+            var def = db?.GetByUnitType(type);
+            if (def != null)
+            {
+                if (def.portraitSprite == null)
+                    def.portraitSprite = LegacySpriteFor(type);
+                if (def.battleSprite == null && def.portraitSprite != null)
+                    def.battleSprite = def.portraitSprite;
+                hero = def.CreateLegendRecruit(LegacySpriteFor(type));
+            }
+            else
+            {
+                hero = CreateHeroLegacy(type);
+            }
+
+            if (hero == null)
+            {
+                failReason = "Could not create hero.";
+                return false;
+            }
+
+            // Never fusion-memory — heroes sit alongside troops as normal units this wave only.
+            hero.fusionIngredients = null;
+            hero.pewSeatIndex = AllocateHeroSeat(party);
+            hero.intelTierUnlocked = 3;
+            hero.isScouted = true;
+            // tip: fix-intel-selected-only — warband composition is the cost; recruit is free this wave.
+            hero.hireCostForcedZero = true;
+            hero.baseHireCost = 0;
+
+            party.Add(hero);
+            StageParallaxController.MicroShake();
+            Debug.Log(
+                $"[DemonKnight] Recruited wave hero {hero.characterName} (seat {hero.pewSeatIndex}). " +
+                $"Party={party.Count}. Wave-only — clears after night.");
+            return true;
+        }
+
+        // —— Compatibility shims (old Fuse API → warband recruit) ——
+
+        public bool CanFuseDefinition(CharacterDefinition def, List<RecruitInstance> p) =>
+            def != null && CanRecruitHero(def.unitType, p);
+
+        public bool FuseDefinition(CharacterDefinition def, List<RecruitInstance> p) =>
+            def != null && TryRecruitHero(def.unitType, p, out _, out _);
+
+        public bool CanFuseType(UnitType type, List<RecruitInstance> p) => CanRecruitHero(type, p);
+
+        public bool FuseType(UnitType type, List<RecruitInstance> p) =>
+            TryRecruitHero(type, p, out _, out _);
+
+        public static bool IsFusionUnlocked(UnitType type)
+        {
+            // tip: fix-intel-selected-only — meta gate removed; wave warband unlock is authoritative.
+            var sys = Ensure();
+            return sys != null && sys.IsUnlockedThisWave(type);
+        }
+
+        public bool CanFusePriest(List<RecruitInstance> p) => CanFuseType(UnitType.Priest, p);
+        public bool CanFuseCaptain(List<RecruitInstance> p) => CanFuseType(UnitType.Captain, p);
+        public bool CanFuseKingArthur(List<RecruitInstance> p) => CanFuseType(UnitType.KingArthur, p);
+        public bool CanFuseMerlin(List<RecruitInstance> p) => false;
+        public bool CanFuseLancelot(List<RecruitInstance> p) => CanFuseType(UnitType.SirLancelot, p);
+        public bool CanFuseMorganLeFay(List<RecruitInstance> p) => CanFuseType(UnitType.MorganLeFay, p);
+        public bool CanFuseLadyOfTheLake(List<RecruitInstance> p) => CanFuseType(UnitType.LadyOfTheLake, p);
+        public bool CanFuseGawain(List<RecruitInstance> p) => CanFuseType(UnitType.SirGawain, p);
+        public bool CanFuseMordred(List<RecruitInstance> p) => CanFuseType(UnitType.Mordred, p);
+        public bool CanFuseGalahad(List<RecruitInstance> p) => CanFuseType(UnitType.SirGalahad, p);
+        public bool CanFuseTristan(List<RecruitInstance> p) => CanFuseType(UnitType.SirTristan, p);
+        public bool CanFusePercival(List<RecruitInstance> p) => CanFuseType(UnitType.SirPercival, p);
+        public bool CanFuseKay(List<RecruitInstance> p) => CanFuseType(UnitType.SirKay, p);
+        public bool CanFuseBedivere(List<RecruitInstance> p) => CanFuseType(UnitType.SirBedivere, p);
+        public bool CanFuseGuinevere(List<RecruitInstance> p) => CanFuseType(UnitType.Guinevere, p);
+
+        public bool FusePriest(List<RecruitInstance> p) => FuseType(UnitType.Priest, p);
+        public bool FuseCaptain(List<RecruitInstance> p) => FuseType(UnitType.Captain, p);
+        public bool FuseKingArthur(List<RecruitInstance> p) => FuseType(UnitType.KingArthur, p);
+        public bool FuseMerlin(List<RecruitInstance> p) => false;
+        public bool FuseLancelot(List<RecruitInstance> p) => FuseType(UnitType.SirLancelot, p);
+        public bool FuseMorganLeFay(List<RecruitInstance> p) => FuseType(UnitType.MorganLeFay, p);
+        public bool FuseLadyOfTheLake(List<RecruitInstance> p) => FuseType(UnitType.LadyOfTheLake, p);
+        public bool FuseGawain(List<RecruitInstance> p) => FuseType(UnitType.SirGawain, p);
+        public bool FuseMordred(List<RecruitInstance> p) => FuseType(UnitType.Mordred, p);
+        public bool FuseGalahad(List<RecruitInstance> p) => FuseType(UnitType.SirGalahad, p);
+        public bool FuseTristan(List<RecruitInstance> p) => FuseType(UnitType.SirTristan, p);
+        public bool FusePercival(List<RecruitInstance> p) => FuseType(UnitType.SirPercival, p);
+        public bool FuseKay(List<RecruitInstance> p) => FuseType(UnitType.SirKay, p);
+        public bool FuseBedivere(List<RecruitInstance> p) => FuseType(UnitType.SirBedivere, p);
+        public bool FuseGuinevere(List<RecruitInstance> p) => FuseType(UnitType.Guinevere, p);
+
+        /// <summary>
+        /// Lives on CardFusionSystem so Force Sync cannot CS0117 when CharacterDatabase.cs
+        /// lags one pass behind. Invariant: base troops never carry fusion memory.
+        /// </summary>
+        public static void SanitizeBaseUnitFusionFlags(List<RecruitInstance> party)
+        {
+            if (party == null) return;
+            for (int i = 0; i < party.Count; i++)
+                SanitizeBaseUnitFusionFlags(party[i]);
+        }
+
+        public static void SanitizeBaseUnitFusionFlags(RecruitInstance r)
+        {
+            if (r == null) return;
+            if (!RecruitInstance.IsBaseTroopType(r.unitType)) return;
+            if (r.fusionIngredients != null && r.fusionIngredients.Count > 0)
+            {
+                Debug.LogWarning(
+                    $"[DemonKnight] Cleared bogus fusionIngredients on base unit " +
+                    $"{r.characterName} ({r.unitType}).");
+            }
+            r.fusionIngredients = null;
+        }
+
+        /// <summary>
+        /// Wave-end returnees: expand any legacy fused products to leaf troops,
+        /// drop all heroes/legends (wave-only — they do not return to pews or next night).
+        /// tip: fix-intel-selected-only
+        /// </summary>
+        public static List<RecruitInstance> UnfusePartyToOriginals(List<RecruitInstance> party)
+        {
+            var result = new List<RecruitInstance>();
+            if (party == null) return result;
+            foreach (var r in party)
+            {
+                if (r == null) continue;
+                ExpandForWaveReturn(r, result);
+            }
+            return result;
+        }
+
+        /// <summary>Purge hero units from town pews after a wave (wave-only).</summary>
+        public static int PurgeHeroesFromTownPool(List<RecruitInstance> townPool)
+        {
+            if (townPool == null) return 0;
+            int before = townPool.Count;
+            townPool.RemoveAll(r => r != null && RecruitInstance.IsLegendUnit(r.unitType));
+            int removed = before - townPool.Count;
+            if (removed > 0)
+                Debug.Log($"[DemonKnight] Purged {removed} wave hero(es) from pews for next night.");
+            return removed;
+        }
+
+        static void ExpandForWaveReturn(RecruitInstance r, List<RecruitInstance> into)
+        {
+            if (r == null) return;
+            // Legacy fuse products → leaf troops only (heroes discarded).
+            if (r.IsFusedLegend)
+            {
+                foreach (var ing in r.fusionIngredients)
+                    ExpandForWaveReturn(ing, into);
+                return;
+            }
+            // tip: fix-intel-selected-only — heroes never carry to next night.
+            if (RecruitInstance.IsLegendUnit(r.unitType))
+                return;
+            into.Add(r);
+        }
+
+        /// <summary>No-op spark path kept for callers; fuse bonuses removed.</summary>
+        public static void ApplyLegendSparkBonus(RecruitInstance product, List<RecruitInstance> ingredients)
+        {
+            // tip: fix-intel-selected-only — fuse spark path retired (no ingredient consume).
+        }
+
+        /// <summary>Deep clone for battle/autosave (sprites by reference). No fusion memory on new heroes.</summary>
+        public static RecruitInstance CloneForFusionMemory(RecruitInstance src) =>
+            CloneForFusionMemory(src, 0, null);
+
+        static RecruitInstance CloneForFusionMemory(RecruitInstance src, int depth, HashSet<string> visited)
+        {
+            if (src == null) return null;
+            if (depth >= 8) return null;
+            visited ??= new HashSet<string>();
+            if (!string.IsNullOrEmpty(src.unitID) && !visited.Add(src.unitID))
+                return null;
+
+            var c = new RecruitInstance
+            {
+                unitID = src.unitID,
+                characterName = src.characterName,
+                unitType = src.unitType,
+                randomAvatar = src.randomAvatar,
+                assignedRole = src.assignedRole,
+                maxHealth = src.maxHealth,
+                attackDamage = src.attackDamage,
+                attackSpeed = src.attackSpeed,
+                baseHireCost = src.baseHireCost,
+                primaryTrait = src.primaryTrait,
+                hatedTrait = src.hatedTrait,
+                lovedTrait = src.lovedTrait,
+                intelTierUnlocked = src.intelTierUnlocked,
+                pewSeatIndex = src.pewSeatIndex,
+                bodyPosture = src.bodyPosture,
+                bodySprite = src.bodySprite,
+                headSprite = src.headSprite,
+                moodOverlaySprite = src.moodOverlaySprite,
+                isSirenEnchantress = src.isSirenEnchantress,
+                victoryStars = src.EffectiveVeteranRank,
+                veteranRank = src.EffectiveVeteranRank,
+                battleSlotIndex = src.battleSlotIndex,
+                isDeployed = src.isDeployed,
+                isScouted = src.isScouted,
+                hiddenTraitId = src.hiddenTraitId,
+                secretArchetype = src.secretArchetype,
+                potentialMultiplier = src.potentialMultiplier,
+                traitAwakened = src.traitAwakened,
+                hasAscended = src.hasAscended,
+                wavesSurvived = src.wavesSurvived,
+                trainedHP = src.trainedHP,
+                trainedATK = src.trainedATK,
+                trainedSPD = src.trainedSPD,
+                lastTrainWaveNumber = src.lastTrainWaveNumber,
+                hireCostForcedZero = src.hireCostForcedZero,
+                modularPoseId = src.modularPoseId,
+                modularOutfitId = src.modularOutfitId,
+                modularHeadId = src.modularHeadId,
+                modularWeaponId = src.modularWeaponId,
+                skinTint = src.skinTint,
+                hairTint = src.hairTint,
+                armorTint = src.armorTint,
+                canAttackFromBack = src.canAttackFromBack,
+                appearance = src.appearance == null ? null : new TownsfolkAppearance
+                {
+                    tier = src.appearance.tier,
+                    seed = src.appearance.seed,
+                    skinToneIndex = src.appearance.skinToneIndex,
+                    hairColorIndex = src.appearance.hairColorIndex,
+                    poseIndex = src.appearance.poseIndex,
+                    outfitIndex = src.appearance.outfitIndex,
+                    headIndex = src.appearance.headIndex,
+                    propIndex = src.appearance.propIndex
+                }
+            };
+            SanitizeBaseUnitFusionFlags(c);
+            // Only preserve legacy fusionIngredients for autosave of old saves; new heroes stay null.
+            if (src.fusionIngredients != null && src.fusionIngredients.Count > 0
+                && !RecruitInstance.IsLegendUnit(src.unitType))
+            {
+                c.fusionIngredients = new List<RecruitInstance>(src.fusionIngredients.Count);
+                foreach (var ing in src.fusionIngredients)
+                {
+                    var cloned = CloneForFusionMemory(ing, depth + 1, visited);
+                    if (cloned != null)
+                        c.fusionIngredients.Add(cloned);
+                }
+            }
+            else
+            {
+                c.fusionIngredients = null;
+            }
+            return c;
+        }
+
+        // —— Concrete warband requirements (designer-friendly; fine-tune later) ——
+
+        /// <summary>
+        /// tip: fix-intel-selected-only — CountType(p, UnitType.Peasant) &gt;= 2 is the Arch-Priest / Priest default.
+        /// Other heroes gate on trait / secret labels (Coward, Darkhorse, Noble, …).
+        /// </summary>
+        bool MeetsLegacyRequirements(UnitType type, List<RecruitInstance> p) => NormalizeHeroType(type) switch
+        {
+            // Andrew: Priest unlocks with two Peasants.
+            UnitType.Priest => CountType(p, UnitType.Peasant) >= 2,
+            UnitType.ArchPriestOfGlastonbury => CountType(p, UnitType.Peasant) >= 2,
+            UnitType.Captain => CountType(p, UnitType.Warrior) >= 2,
+            UnitType.SirKay => HasPrimaryTrait(p, TraitTag.Coward),
+            UnitType.SirBedivere => HasPrimaryTrait(p, TraitTag.Loyalist),
+            UnitType.LadyGuinevere => HasPrimaryTrait(p, TraitTag.Noble),
+            UnitType.Guinevere => HasPrimaryTrait(p, TraitTag.Noble),
+            UnitType.SirGawain => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Warrior) >= 1,
+            UnitType.SirTristan => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Noble),
+            UnitType.SirLancelot => HasPrimaryTrait(p, TraitTag.Noble) && CountType(p, UnitType.Knight) >= 1,
+            UnitType.KingArthur => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Knight) >= 2,
+            UnitType.SirGalahad => HasPrimaryTrait(p, TraitTag.Zealot),
+            UnitType.SirPercival => HasDarkhorseLabel(p),
+            UnitType.Nimue => HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched)
+                              || HasSecretArchetype(p, SecretArchetype.MythicVessel)
+                              || HasSecretArchetype(p, SecretArchetype.GoldenEgg),
+            UnitType.Mordred => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Coward),
+            UnitType.MorganLeFay => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Drunkard),
+            UnitType.TheGreenKnight => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Knight) >= 1,
+            UnitType.LadyOfTheLake => HasPrimaryTrait(p, TraitTag.Zealot) || HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched),
+            UnitType.Merlin => false,
+            _ => false
+        };
+
+        // Sync validator still looks for CanFuseLegacy symbol — keep as alias.
+        bool CanFuseLegacy(UnitType type, List<RecruitInstance> p) => MeetsLegacyRequirements(type, p);
+
+        /// <summary>
+        /// Player-facing requirement copy (always shown as "Need: …" in Legends UI).
+        /// tip: fix-intel-selected-only
+        /// </summary>
+        public static string FormatLegacyRequirementLine(UnitType type) => NormalizeHeroType(type) switch
+        {
+            UnitType.ArchPriestOfGlastonbury => "2 Peasants",
+            UnitType.Priest => "2 Peasants",
+            UnitType.Captain => "2 Warriors",
+            UnitType.SirKay => "Coward",
+            UnitType.SirBedivere => "Loyalist",
+            UnitType.LadyGuinevere => "Noble",
+            UnitType.Guinevere => "Noble",
+            UnitType.SirGawain => "Loyalist + Warrior",
+            UnitType.SirTristan => "Outlaw or Noble",
+            UnitType.SirLancelot => "Noble Knight",
+            UnitType.KingArthur => "Loyalist + 2 Knights",
+            UnitType.SirGalahad => "Zealot",
+            UnitType.SirPercival => "Darkhorse",
+            UnitType.Nimue => "Grail-Touched / Mythic",
+            UnitType.Mordred => "Outlaw or Coward",
+            UnitType.MorganLeFay => "Outlaw or Drunkard",
+            UnitType.TheGreenKnight => "Loyalist Knight",
+            UnitType.LadyOfTheLake => "Zealot or Grail-Touched",
+            UnitType.Merlin => "Missing — cannot unlock",
+            _ => "(no requirements)"
+        };
+
+        static bool HasPrimaryTrait(List<RecruitInstance> p, TraitTag trait) =>
+            CountWhere(p, r => r != null
+                               && !RecruitInstance.IsLegendUnit(r.unitType)
+                               && r.primaryTrait == trait) >= 1;
+
+        static bool HasSecretArchetype(List<RecruitInstance> p, SecretArchetype arch) =>
+            CountWhere(p, r =>
+            {
+                if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) return false;
+                HiddenPotentialSystem.MigrateLegacySpark(r);
+                return r.secretArchetype == arch;
+            }) >= 1;
+
+        static bool HasDarkhorseLabel(List<RecruitInstance> p) =>
+            CountWhere(p, r =>
+            {
+                if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) return false;
+                HiddenPotentialSystem.MigrateLegacySpark(r);
+                if (r.secretArchetype == SecretArchetype.Darkhorse) return true;
+                return string.Equals(r.hiddenTraitId, RecruitInstance.DarkhorseId, StringComparison.Ordinal)
+                       || string.Equals(r.hiddenTraitId, RecruitInstance.LegendSparkId, StringComparison.Ordinal);
+            }) >= 1;
+
+        static bool HasHiddenOrArchetypeLabel(List<RecruitInstance> p, string label) =>
+            CountWhere(p, r =>
+            {
+                if (r == null || RecruitInstance.IsLegendUnit(r.unitType) || string.IsNullOrEmpty(label))
+                    return false;
+                HiddenPotentialSystem.MigrateLegacySpark(r);
+                return string.Equals(r.hiddenTraitId, label, StringComparison.OrdinalIgnoreCase);
+            }) >= 1;
+
+        static IEnumerable<UnitType> AllRecruitableHeroes()
+        {
+            yield return UnitType.ArchPriestOfGlastonbury;
+            yield return UnitType.Captain;
+            yield return UnitType.SirKay;
+            yield return UnitType.SirBedivere;
+            yield return UnitType.LadyGuinevere;
+            yield return UnitType.SirGawain;
+            yield return UnitType.SirTristan;
+            yield return UnitType.SirLancelot;
+            yield return UnitType.KingArthur;
+            yield return UnitType.SirGalahad;
+            yield return UnitType.SirPercival;
+            yield return UnitType.Nimue;
+            yield return UnitType.Mordred;
+            yield return UnitType.MorganLeFay;
+            yield return UnitType.TheGreenKnight;
+            yield return UnitType.LadyOfTheLake;
+        }
+
+        public static UnitType NormalizeHeroType(UnitType type) => type switch
+        {
+            UnitType.Priest => UnitType.ArchPriestOfGlastonbury,
+            UnitType.Guinevere => UnitType.LadyGuinevere,
+            _ => type
+        };
+
+        static bool PartyHasHero(List<RecruitInstance> party, UnitType type)
+        {
+            if (party == null) return false;
+            type = NormalizeHeroType(type);
+            foreach (var r in party)
+            {
+                if (r == null) continue;
+                if (NormalizeHeroType(r.unitType) == type) return true;
+            }
+            // Also treat town-pool heroes as present for this wave.
+            var loop = GameLoopManager.Instance;
+            if (loop?.currentTownPool != null)
+            {
+                foreach (var r in loop.currentTownPool)
+                {
+                    if (r == null) continue;
+                    if (NormalizeHeroType(r.unitType) == type) return true;
+                }
+            }
+            return false;
+        }
+
+        static int AllocateHeroSeat(List<RecruitInstance> party)
+        {
+            var used = new HashSet<int>();
+            void Mark(IList<RecruitInstance> list)
+            {
+                if (list == null) return;
+                foreach (var r in list)
+                {
+                    if (r == null) continue;
+                    used.Add(Mathf.Clamp(r.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1));
+                }
+            }
+            Mark(party);
+            Mark(GameLoopManager.Instance?.currentTownPool);
+            for (int i = 0; i < SomersetPewLayout.TotalSeats; i++)
+            {
+                if (!used.Contains(i)) return i;
+            }
+            return 0;
+        }
+
+        Sprite LegacySpriteFor(UnitType type) => type switch
+        {
+            UnitType.Priest => priestSprite,
+            UnitType.ArchPriestOfGlastonbury => priestSprite,
+            UnitType.Captain => captainSprite,
+            UnitType.KingArthur => kingArthurSprite,
+            UnitType.Merlin => merlinSprite,
+            UnitType.SirLancelot => lancelotSprite,
+            UnitType.MorganLeFay => morganSprite,
+            UnitType.LadyOfTheLake => ladyOfLakeSprite,
+            UnitType.SirGawain => gawainSprite,
+            UnitType.Mordred => mordredSprite,
+            UnitType.SirGalahad => galahadSprite,
+            UnitType.SirTristan => tristanSprite,
+            UnitType.SirPercival => percivalSprite,
+            UnitType.SirKay => kaySprite,
+            UnitType.SirBedivere => bedivereSprite,
+            UnitType.Guinevere => guinevereSprite,
+            UnitType.LadyGuinevere => guinevereSprite,
+            UnitType.Nimue => ladyOfLakeSprite,
+            UnitType.TheGreenKnight => gawainSprite,
+            _ => null
+        };
+
+        RecruitInstance CreateHeroLegacy(UnitType type) => type switch
+        {
+            UnitType.Priest => CreateHero("unit_priest", "Town Priest", UnitType.Priest, priestSprite, 40, 9, 1.4f, TraitTag.Zealot, CombatRole.BacklineRanged),
+            UnitType.ArchPriestOfGlastonbury => CreateHero("hero_archpriest", "Arch Priest of Glastonbury", UnitType.ArchPriestOfGlastonbury, priestSprite, 55, 11, 1.4f, TraitTag.Zealot, CombatRole.BacklineRanged),
+            UnitType.Captain => CreateHero("unit_captain", "Vanguard Captain", UnitType.Captain, captainSprite, 110, 16, 1.6f, TraitTag.Noble, CombatRole.FrontlineTank),
+            UnitType.KingArthur => CreateHero("hero_arthur", "King Arthur", UnitType.KingArthur, kingArthurSprite, 290, 34, 1.9f, TraitTag.Loyalist, CombatRole.FrontlineTank),
+            UnitType.SirLancelot => CreateHero("hero_lancelot", "Sir Lancelot", UnitType.SirLancelot, lancelotSprite, 240, 29, 2.0f, TraitTag.Noble, CombatRole.FrontlineTank),
+            UnitType.MorganLeFay => CreateHero("hero_morgan", "Morgan le Fay", UnitType.MorganLeFay, morganSprite, 175, 24, 1.5f, TraitTag.Outlaw, CombatRole.BacklineRanged),
+            UnitType.LadyOfTheLake => CreateHero("hero_lady_lake", "Lady of the Lake", UnitType.LadyOfTheLake, ladyOfLakeSprite, 210, 18, 1.4f, TraitTag.Zealot, CombatRole.BacklineRanged),
+            UnitType.SirGawain => CreateHero("hero_gawain", "Sir Gawain", UnitType.SirGawain, gawainSprite, 245, 26, 1.6f, TraitTag.Loyalist, CombatRole.FrontlineTank),
+            UnitType.Mordred => CreateHero("hero_mordred", "Mordred", UnitType.Mordred, mordredSprite, 260, 36, 1.8f, TraitTag.Outlaw, CombatRole.FrontlineTank),
+            UnitType.SirGalahad => CreateHero("hero_galahad", "Sir Galahad", UnitType.SirGalahad, galahadSprite, 270, 27, 1.7f, TraitTag.Loyalist, CombatRole.FrontlineTank),
+            UnitType.SirTristan => CreateHero("hero_tristan", "Sir Tristan", UnitType.SirTristan, tristanSprite, 185, 23, 1.8f, TraitTag.Noble, CombatRole.BacklineRanged),
+            UnitType.SirPercival => CreateHero("hero_percival", "Sir Percival", UnitType.SirPercival, percivalSprite, 200, 22, 1.6f, TraitTag.Zealot, CombatRole.FrontlineTank),
+            UnitType.SirKay => CreateHero("hero_kay", "Sir Kay", UnitType.SirKay, kaySprite, 135, 17, 1.5f, TraitTag.Loyalist, CombatRole.FrontlineTank),
+            UnitType.SirBedivere => CreateHero("hero_bedivere", "Sir Bedivere", UnitType.SirBedivere, bedivereSprite, 190, 21, 1.7f, TraitTag.Loyalist, CombatRole.FrontlineTank),
+            UnitType.Guinevere => CreateHero("hero_guinevere", "Lady Guinevere", UnitType.Guinevere, guinevereSprite, 140, 12, 1.4f, TraitTag.Noble, CombatRole.BacklineRanged),
+            UnitType.LadyGuinevere => CreateHero("hero_guinevere", "Lady Guinevere", UnitType.LadyGuinevere, guinevereSprite, 140, 12, 1.4f, TraitTag.Noble, CombatRole.BacklineRanged),
+            UnitType.Nimue => CreateHero("hero_nimue", "Nimue", UnitType.Nimue, ladyOfLakeSprite, 200, 20, 1.5f, TraitTag.Zealot, CombatRole.BacklineRanged),
+            UnitType.TheGreenKnight => CreateHero("hero_green_knight", "The Green Knight", UnitType.TheGreenKnight, gawainSprite, 280, 28, 1.5f, TraitTag.Loyalist, CombatRole.FrontlineTank),
+            _ => null
+        };
+
+        private static bool CanPickDistinct(
+            List<RecruitInstance> p,
+            Func<RecruitInstance, bool> first,
+            int firstCount,
+            Func<RecruitInstance, bool> second,
+            int secondCount)
+        {
+            if (p == null) return false;
+            var used = new HashSet<RecruitInstance>();
+            int got = 0;
+            for (int i = p.Count - 1; i >= 0 && got < firstCount; i--)
+            {
+                var r = p[i];
+                if (r == null || used.Contains(r)) continue;
+                if (!first(r)) continue;
+                used.Add(r);
+                got++;
+            }
+            if (got < firstCount) return false;
+            got = 0;
+            for (int i = p.Count - 1; i >= 0 && got < secondCount; i--)
+            {
+                var r = p[i];
+                if (r == null || used.Contains(r)) continue;
+                if (!second(r)) continue;
+                used.Add(r);
+                got++;
+            }
+            return got >= secondCount;
+        }
+
+        private static int CountType(List<RecruitInstance> p, UnitType t) =>
+            CountWhere(p, r => r.unitType == t);
+
+        private static int CountWhere(List<RecruitInstance> p, Func<RecruitInstance, bool> pred)
+        {
+            if (p == null || pred == null) return 0;
+            int n = 0;
+            foreach (var r in p)
+            {
+                if (r != null && pred(r)) n++;
+            }
+            return n;
+        }
+
+        private RecruitInstance CreateHero(string id, string name, UnitType type, Sprite sp, int hp, int atk, float aps, TraitTag trait, CombatRole role)
+        {
+            string uniqueId = $"{id}_{System.Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            var h = new RecruitInstance
+            {
+                unitID = uniqueId,
+                characterName = name,
+                unitType = type,
+                randomAvatar = sp,
+                headSprite = sp,
+                maxHealth = hp,
+                attackDamage = atk,
+                attackSpeed = aps,
+                primaryTrait = trait,
+                assignedRole = role,
+                intelTierUnlocked = 3,
+                baseHireCost = Mathf.Max(40, hp / 2),
+                canAttackFromBack = RecruitInstance.IsRangedUnitType(type) || role == CombatRole.BacklineRanged,
+                fusionIngredients = null
+            };
+            if (type == UnitType.SirTristan)
+                h.canAttackFromBack = true;
+            return h;
+        }
+    }
+
+    // tip: force-fusion-legend-gdt-embed — ForceOverwrite GameDataTypes embed (CS0103 wipe belt).
+    /// <summary>
+    /// In-battle compact legend: combat verbs (Attack / Defend / Heal / Hex / Shield / Drain)
+    /// plus relic availability and recent superpower / relic triggers.
+    /// tip: fix-characterdatabase-cs0246 — SoftPromote-safe companion tip for Force Sync package bump.
+    /// tip: tab6-battle-combat-legend — mirrors live AutoBattlerEngine / UnitVisualActor verbs only.
+    /// </summary>
+    public class BattleCombatLegendHUD : MonoBehaviour
+    {
+        public static BattleCombatLegendHUD Instance { get; private set; }
+
+        const int MaxFeed = 5;
+        const float FlashSeconds = 1.35f;
+
+        Canvas rootCanvas;
+        RectTransform panelRt;
+        TextMeshProUGUI verbBody;
+        TextMeshProUGUI relicBody;
+        TextMeshProUGUI feedBody;
+        TextMeshProUGUI toggleLabel;
+        Button toggleButton;
+        bool expanded = true;
+        bool visible;
+
+        readonly List<string> feed = new List<string>(MaxFeed);
+        readonly HashSet<RelicID> ownedAtBattleStart = new HashSet<RelicID>();
+        readonly HashSet<RelicID> usedThisBattle = new HashSet<RelicID>();
+        readonly Dictionary<RelicID, float> relicFlashUntil = new Dictionary<RelicID, float>();
+        float powerFlashUntil;
+        string lastPowerLabel = "";
+        bool hellfireDrainLive;
+        bool mirrorAppliedThisBattle;
+
+        /// <summary>Create or reuse screen overlay; call on March / battle start.</summary>
+        public static BattleCombatLegendHUD Ensure()
+        {
+            if (Instance != null) return Instance;
+            var existing = FindFirstObjectByType<BattleCombatLegendHUD>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return existing;
+            }
+
+            var go = new GameObject("BattleCombatLegendHUD", typeof(RectTransform));
+            var hud = go.AddComponent<BattleCombatLegendHUD>();
+            Instance = hud;
+            hud.BuildUi();
+            return hud;
+        }
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            if (rootCanvas == null) BuildUi();
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        void Update()
+        {
+            var engine = FindFirstObjectByType<AutoBattlerEngine>();
+            bool battling = engine != null && engine.isBattling;
+            if (battling != visible)
+            {
+                visible = battling;
+                if (rootCanvas != null) rootCanvas.gameObject.SetActive(visible);
+                if (visible) BeginBattle();
+            }
+            if (!visible) return;
+            RefreshTexts();
+        }
+
+        public void ShowForBattle()
+        {
+            Ensure();
+            BeginBattle();
+            visible = true;
+            if (rootCanvas != null) rootCanvas.gameObject.SetActive(true);
+            RefreshTexts();
+        }
+
+        public void HideAfterBattle()
+        {
+            visible = false;
+            if (rootCanvas != null) rootCanvas.gameObject.SetActive(false);
+            feed.Clear();
+            usedThisBattle.Clear();
+            relicFlashUntil.Clear();
+            lastPowerLabel = "";
+        }
+
+        void BeginBattle()
+        {
+            feed.Clear();
+            usedThisBattle.Clear();
+            relicFlashUntil.Clear();
+            ownedAtBattleStart.Clear();
+            lastPowerLabel = "";
+            powerFlashUntil = 0f;
+            mirrorAppliedThisBattle = false;
+            hellfireDrainLive = SomersetRunes.IsPact(DemonicPactID.HellfireSteel);
+
+            foreach (RelicID id in System.Enum.GetValues(typeof(RelicID)))
+            {
+                if (id == RelicID.None) continue;
+                if (SomersetRunes.HasRelic(id)) ownedAtBattleStart.Add(id);
+            }
+
+            if (ownedAtBattleStart.Contains(RelicID.MorganasBlackMirror))
+            {
+                // Mirror clones at battle start via RelicManager — mark available + note.
+                PushFeed("Mirror ready (clone best Peasant)", new Color(0.75f, 0.55f, 1f));
+            }
+            if (ownedAtBattleStart.Contains(RelicID.ScabbardOfExcalibur))
+                PushFeed("Scabbard ready (Arthur/Knights)", new Color(1f, 0.9f, 0.35f));
+            if (ownedAtBattleStart.Contains(RelicID.ChaliceOfTheGrail))
+                PushFeed("Chalice ready (extra heals)", new Color(0.55f, 0.9f, 1f));
+        }
+
+        /// <summary>Called from BattlefieldVisualizer.SpawnPopup — classifies live combat verbs.</summary>
+        public void NotifyPopup(string text, Color color)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            string t = text.Trim();
+            string upper = t.ToUpperInvariant();
+
+            if (upper.Contains("SCABBARD"))
+                MarkRelicUsed(RelicID.ScabbardOfExcalibur, "Scabbard saved a knight!");
+            else if (upper.Contains("HEXED"))
+                FlashPower("Hex — APS halved", color);
+            else if (upper.Contains("WARD") || upper.Contains("MARTYR"))
+                FlashPower(upper.Contains("MARTYR") ? "Martyr Ward — survive lethal" : "Ward applied", color);
+            else if (upper.StartsWith("+") && (color.g > color.r && color.g > color.b || upper.Contains("HEAL")))
+                FlashPower("Heal " + t, color);
+            else if (upper.Contains("SHIELD"))
+                FlashPower("Shield absorb " + t, color);
+            else if (upper.Contains("PENDRAGON") || upper.Contains("GRAIL!") || upper.Contains("FAE!")
+                     || upper.Contains("AWAKENED") || upper.Contains("REVIVED") || upper.Contains("CHARMED")
+                     || upper.Contains("PETRIFIED") || upper.Contains("SEDUCED") || upper.Contains("TURNCOAT")
+                     || upper.Contains("ENDURE") || upper.Contains("FEAR") || upper.Contains("FLINCH")
+                     || upper.Contains("PIERCE") || upper.Contains("TITHE"))
+                FlashPower(t, color);
+            else if (t.StartsWith("-") || t.StartsWith("+"))
+                PushFeed(t, color); // damage / heal numbers
+            else
+                PushFeed(t, color);
+
+            // Chalice: extra green heal popups while relic owned — light the chip.
+            if (ownedAtBattleStart.Contains(RelicID.ChaliceOfTheGrail)
+                && t.StartsWith("+") && color.g >= 0.7f)
+                MarkRelicUsed(RelicID.ChaliceOfTheGrail, null);
+        }
+
+        /// <summary>Black Mirror clone applied at battle start.</summary>
+        public void NotifyMirrorClone(string peasantName)
+        {
+            mirrorAppliedThisBattle = true;
+            MarkRelicUsed(RelicID.MorganasBlackMirror,
+                "Mirror cloned " + (string.IsNullOrEmpty(peasantName) ? "Peasant" : peasantName));
+        }
+
+        void MarkRelicUsed(RelicID id, string feedLine)
+        {
+            usedThisBattle.Add(id);
+            relicFlashUntil[id] = Time.unscaledTime + FlashSeconds;
+            if (!string.IsNullOrEmpty(feedLine))
+                PushFeed(feedLine, RelicColor(id));
+        }
+
+        void FlashPower(string label, Color color)
+        {
+            lastPowerLabel = label;
+            powerFlashUntil = Time.unscaledTime + FlashSeconds;
+            PushFeed(label, color);
+        }
+
+        void PushFeed(string line, Color color)
+        {
+            string tinted = $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{line}</color>";
+            feed.Insert(0, tinted);
+            while (feed.Count > MaxFeed) feed.RemoveAt(feed.Count - 1);
+        }
+
+        void RefreshTexts()
+        {
+            if (verbBody != null)
+            {
+                hellfireDrainLive = SomersetRunes.IsPact(DemonicPactID.HellfireSteel);
+                verbBody.text =
+                    "<b>Your army · Enemy</b>\n"
+                    + "<color=#E85A4F>● Attack</color>  strike / damage (red −N)\n"
+                    + "<color=#F0C040>● Defend</color>  hit flash · Tab 6 Defend clip\n"
+                    + "<color=#4FD67A>● Heal</color>  Priest / Guinevere / Chalice / lifesteal\n"
+                    + "<color=#B84DFF>● Hex</color>  Morgan — target APS ×0.5\n"
+                    + "<color=#4EC8E8>● Shield</color>  absorbs damage before HP\n"
+                    + (hellfireDrainLive
+                        ? "<color=#C45A2A>● Drain</color>  Hellfire Steel — Warrior/Knight HP/s\n"
+                        : "<color=#888888>● Drain</color>  (Hellfire pact only)\n")
+                    + "<size=85%><color=#AAAAAA>No poison verb in engine — Hex / Drain are the DoT-likes.</color></size>";
+            }
+
+            if (relicBody != null)
+                relicBody.text = BuildRelicLine();
+
+            if (feedBody != null)
+            {
+                if (feed.Count == 0)
+                    feedBody.text = "<color=#888888>Powers / relics fire here…</color>";
+                else
+                    feedBody.text = string.Join("\n", feed);
+            }
+
+            if (panelRt != null)
+                panelRt.gameObject.SetActive(expanded);
+            if (toggleLabel != null)
+                toggleLabel.text = expanded ? "Legend ▾" : "Legend ▸";
+        }
+
+        string BuildRelicLine()
+        {
+            var parts = new List<string>(5);
+            parts.Add(FormatRelicChip(RelicID.ScabbardOfExcalibur, "Scabbard", "once-fatal Arthur/Knight"));
+            parts.Add(FormatRelicChip(RelicID.ChaliceOfTheGrail, "Chalice", "extra heals"));
+            parts.Add(FormatRelicChip(RelicID.MorganasBlackMirror, "Mirror",
+                mirrorAppliedThisBattle ? "cloned" : "clone best Peasant"));
+            // Horn + Cursed Dice are not battle-cast — show as meta if owned.
+            if (ownedAtBattleStart.Contains(RelicID.HornOfCamelot) || SomersetRunes.HasRelic(RelicID.HornOfCamelot))
+                parts.Add("<color=#888888>Horn</color><size=80%> town</size>");
+            if (ownedAtBattleStart.Contains(RelicID.CursedDiceOfCaerleon) || SomersetRunes.HasRelic(RelicID.CursedDiceOfCaerleon))
+                parts.Add("<color=#888888>Dice</color><size=80%> tavern</size>");
+            return "<b>Relics</b>  " + string.Join("   ", parts);
+        }
+
+        string FormatRelicChip(RelicID id, string shortName, string hint)
+        {
+            bool owned = ownedAtBattleStart.Contains(id) || SomersetRunes.HasRelic(id);
+            if (!owned)
+                return $"<color=#555555>{shortName}</color>";
+
+            bool flashing = relicFlashUntil.TryGetValue(id, out float until) && Time.unscaledTime < until;
+            bool used = usedThisBattle.Contains(id);
+            string col = flashing ? "#FFE566" : (used ? "#9BE89A" : "#E8E0C8");
+            string mark = used ? "✓ " : "○ ";
+            return $"<color={col}>{mark}{shortName}</color><size=80%> {hint}</size>";
+        }
+
+        static Color RelicColor(RelicID id) => id switch
+        {
+            RelicID.ScabbardOfExcalibur => new Color(1f, 0.9f, 0.35f),
+            RelicID.ChaliceOfTheGrail => new Color(0.55f, 0.9f, 1f),
+            RelicID.MorganasBlackMirror => new Color(0.75f, 0.55f, 1f),
+            _ => Color.white
+        };
+
+        void BuildUi()
+        {
+            var canvasGo = new GameObject("BattleCombatLegendCanvas",
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            DontDestroyOnLoad(canvasGo);
+            rootCanvas = canvasGo.GetComponent<Canvas>();
+            rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            rootCanvas.sortingOrder = 320;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            transform.SetParent(canvasGo.transform, false);
+
+            // Toggle chip — bottom-left, always visible while battling.
+            var toggleGo = new GameObject("LegendToggle", typeof(RectTransform), typeof(Image), typeof(Button));
+            toggleGo.transform.SetParent(canvasGo.transform, false);
+            var toggleRt = toggleGo.GetComponent<RectTransform>();
+            toggleRt.anchorMin = new Vector2(0f, 0f);
+            toggleRt.anchorMax = new Vector2(0f, 0f);
+            toggleRt.pivot = new Vector2(0f, 0f);
+            toggleRt.anchoredPosition = new Vector2(16f, 16f);
+            toggleRt.sizeDelta = new Vector2(120f, 36f);
+            var toggleImg = toggleGo.GetComponent<Image>();
+            toggleImg.color = new Color(0.08f, 0.07f, 0.06f, 0.82f);
+            toggleButton = toggleGo.GetComponent<Button>();
+            toggleButton.onClick.AddListener(() => { expanded = !expanded; RefreshTexts(); });
+            toggleLabel = CreateTmp(toggleGo.transform, "Label", 16, TextAlignmentOptions.Center,
+                new Color(0.92f, 0.88f, 0.78f));
+            StretchFull((RectTransform)toggleLabel.transform);
+
+            // Panel
+            var panelGo = new GameObject("LegendPanel", typeof(RectTransform), typeof(Image));
+            panelGo.transform.SetParent(canvasGo.transform, false);
+            panelRt = panelGo.GetComponent<RectTransform>();
+            panelRt.anchorMin = new Vector2(0f, 0f);
+            panelRt.anchorMax = new Vector2(0f, 0f);
+            panelRt.pivot = new Vector2(0f, 0f);
+            panelRt.anchoredPosition = new Vector2(16f, 58f);
+            panelRt.sizeDelta = new Vector2(420f, 268f);
+            panelGo.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.05f, 0.78f);
+
+            verbBody = CreateTmp(panelGo.transform, "Verbs", 15, TextAlignmentOptions.TopLeft,
+                new Color(0.92f, 0.9f, 0.85f));
+            var verbRt = (RectTransform)verbBody.transform;
+            verbRt.anchorMin = new Vector2(0f, 0.42f);
+            verbRt.anchorMax = new Vector2(1f, 1f);
+            verbRt.offsetMin = new Vector2(12f, 4f);
+            verbRt.offsetMax = new Vector2(-12f, -10f);
+
+            relicBody = CreateTmp(panelGo.transform, "Relics", 14, TextAlignmentOptions.TopLeft,
+                new Color(0.9f, 0.88f, 0.8f));
+            var relicRt = (RectTransform)relicBody.transform;
+            relicRt.anchorMin = new Vector2(0f, 0.22f);
+            relicRt.anchorMax = new Vector2(1f, 0.42f);
+            relicRt.offsetMin = new Vector2(12f, 2f);
+            relicRt.offsetMax = new Vector2(-12f, -2f);
+
+            feedBody = CreateTmp(panelGo.transform, "Feed", 13, TextAlignmentOptions.TopLeft,
+                new Color(0.85f, 0.85f, 0.8f));
+            var feedRt = (RectTransform)feedBody.transform;
+            feedRt.anchorMin = new Vector2(0f, 0f);
+            feedRt.anchorMax = new Vector2(1f, 0.22f);
+            feedRt.offsetMin = new Vector2(12f, 8f);
+            feedRt.offsetMax = new Vector2(-12f, -2f);
+
+            rootCanvas.gameObject.SetActive(false);
+            RefreshTexts();
+        }
+
+        static TextMeshProUGUI CreateTmp(Transform parent, string name, float size,
+            TextAlignmentOptions align, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.fontSize = size;
+            tmp.alignment = align;
+            tmp.color = color;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.richText = true;
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
+        static void StretchFull(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+    }
+
 }
