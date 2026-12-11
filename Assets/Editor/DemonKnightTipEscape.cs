@@ -14,9 +14,10 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-autorepair-gate-embed — AutoRepairGate embed in PackageVersion; standalone stub MustRestore/HardWrite.
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-compile-thrash-kill";
+    public const string TipPackageId = "force-autorepair-gate-embed";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -65,7 +66,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-compile-thrash-kill)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-autorepair-gate-embed)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -132,6 +133,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "force-compile-thrash-kill",
             "force-compile-loop-halt",
             "force-profile-monoscript-remap",
             "battleground-yellow-boxes",
@@ -287,14 +289,26 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf("ProfilesTypedLoadIdleOk", StringComparison.Ordinal) < 0) return true;
-        // tip: force-compile-thrash-kill — Diagnose/idle gate + deleted TipEscape OnLoad.
+        // tip: force-autorepair-gate-embed — gate type lives in PackageVersion ForceOverwrite host.
+        string pvBodyForGate = File.ReadAllText(pv);
+        if (pvBodyForGate.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) < 0) return true;
+        if (pvBodyForGate.IndexOf("AutoRepairAllowed", StringComparison.Ordinal) < 0) return true;
+        if (pvBodyForGate.IndexOf("ArmFromDiagnose", StringComparison.Ordinal) < 0) return true;
+        if (pvBodyForGate.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0) return true;
+        // Standalone must be stub (full class → CS0101 vs PackageVersion embed).
         string gatePath = Path.Combine(root, "Assets", "Editor", "DemonKnightAutoRepairGate.cs");
-        if (!File.Exists(gatePath)) return true;
-        string gateBody = File.ReadAllText(gatePath);
-        if (gateBody.IndexOf("AutoRepairAllowed", StringComparison.Ordinal) < 0) return true;
-        if (gateBody.IndexOf("ArmFromDiagnose", StringComparison.Ordinal) < 0) return true;
+        if (File.Exists(gatePath))
+        {
+            string gateBody = File.ReadAllText(gatePath);
+            if (gateBody.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
+        }
+        else return true;
         if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) < 0)
+            return true;
+        if (ensureBody.IndexOf("still-busy", StringComparison.Ordinal) < 0
+            && ensureBody.IndexOf("Ensure defer aborted", StringComparison.Ordinal) < 0)
             return true;
 
         if (ensureBody.IndexOf("TryResolveFromGameDataTypesMonoScript", StringComparison.Ordinal) < 0) return true;
@@ -376,6 +390,8 @@ public static class DemonKnightTipEscape
             && syncBody.IndexOf("HardRestoreCharacterDatabase", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("StubFusionLegendStandalonesOver", StringComparison.Ordinal) < 0
             && syncBody.IndexOf("HardRestoreFusionLegend", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("HardRestoreAutoRepairGate", StringComparison.Ordinal) < 0
+            || syncBody.IndexOf("StubAutoRepairGateStandaloneOver", StringComparison.Ordinal) < 0) return true;
         return false;
     }
 
@@ -442,6 +458,52 @@ public static class DemonKnightTipEscape
     /// tip: force-fusion-legend-gdt-embed — offline stub write (no CDN). Types in GameDataTypes.
     /// SoftPromote-safe. Call before/after Escape downloads so dependents never CS0103/CS0101.
     /// </summary>
+    /// <summary>
+    /// tip: force-autorepair-gate-embed — offline stub write for AutoRepairGate standalone (no CDN).
+    /// Type lives in DemonKnightPackageVersion ForceOverwrite host. SoftPromote-safe.
+    /// </summary>
+    public static int HardWriteAutoRepairGateStub(string root = null, StringBuilder log = null)
+    {
+        root ??= Directory.GetParent(Application.dataPath)!.FullName;
+        int n = 0;
+        try
+        {
+            n = ArthurianSyncFromGitHub.StubAutoRepairGateStandaloneOver(root, null);
+            log?.AppendLine("StubAutoRepairGate via Sync wrote " + n);
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                string dest = Path.Combine(root, "Assets", "Editor", "DemonKnightAutoRepairGate.cs");
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                string stub =
+                    "#if UNITY_EDITOR" + "\n"
+                    + "// Type lives in DemonKnightPackageVersion.cs (Force Sync embed — tip: force-autorepair-gate-embed)." + "\n"
+                    + "// Standalone wiped/rejected under stale Sync → CS0103; PackageVersion ForceOverwrite always lands the type." + "\n"
+                    + "// This stub overwrites any leftover full copy so we never get CS0101 duplicates." + "\n"
+                    + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API)." + "\n"
+                    + "// Was: DemonKnightAutoRepairGate.cs" + "\n"
+                    + "// tip: force-autorepair-gate-embed" + "\n"
+                    + "namespace ArthurianAutobattler" + "\n{\n}\n"
+                    + "#endif" + "\n";
+                string cur = File.Exists(dest) ? File.ReadAllText(dest) : "";
+                if (cur.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0
+                    || cur.IndexOf("DemonKnightPackageVersion.cs", StringComparison.Ordinal) < 0)
+                {
+                    File.WriteAllText(dest, stub);
+                    n = 1;
+                    log?.AppendLine("HardWriteAutoRepairGateStub offline wrote 1");
+                }
+            }
+            catch (Exception ex2)
+            {
+                log?.AppendLine("HardWriteAutoRepairGateStub: " + ex.Message + " / " + ex2.Message);
+            }
+        }
+        return n;
+    }
+
     public static int HardWriteFusionLegendStubs(string root = null, StringBuilder log = null)
     {
         if (string.IsNullOrEmpty(root))
@@ -539,6 +601,8 @@ public static class DemonKnightTipEscape
         // tip: force-fusion-legend-gdt-embed — CardFusion / BattleLegend stubs BEFORE host downloads (CS0103).
         try
         {
+            int gateStub = HardWriteAutoRepairGateStub(root, log);
+            if (gateStub > 0) log.AppendLine("HardWriteAutoRepairGateStub wrote " + gateStub);
             int fl = HardWriteFusionLegendStubs(root, log);
             if (fl > 0) log.AppendLine("HardWriteFusionLegendStubs wrote " + fl);
         }
@@ -740,6 +804,8 @@ public static class DemonKnightTipEscape
         // tip: force-fusion-legend-gdt-embed — final CardFusion / BattleLegend stub belt.
         try
         {
+            int gateStubEnd = HardWriteAutoRepairGateStub(root, log);
+            if (gateStubEnd > 0) log.AppendLine("HardWriteAutoRepairGateStub end wrote " + gateStubEnd);
             int fl = HardWriteFusionLegendStubs(root, log);
             if (fl > 0) log.AppendLine("HardWriteFusionLegendStubs end wrote " + fl);
         }

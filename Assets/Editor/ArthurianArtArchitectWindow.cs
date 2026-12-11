@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-compile-thrash-kill";
+    public const string UiBuildId = "force-autorepair-gate-embed";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -92,6 +92,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
+    // tip: force-autorepair-gate-embed — AutoRepairGate embed in PackageVersion; SoftPromote Persist strings untouched.
     // tip: force-compile-thrash-kill — SoftPromote Persist skip OnDisable/OnDestroy/PlayMode while tip mismatch/compile.
     // tip: force-compile-loop-halt — SoftPromote Persist skip mid-compile; Remap only when typed Load broken.
     // tip: force-profile-monoscript-remap — named Profile MonoScripts; SoftPromote Persist unchanged.
@@ -5778,7 +5779,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-compile-thrash-kill";
+    public const string TipId = "force-autorepair-gate-embed";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

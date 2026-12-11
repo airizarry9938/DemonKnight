@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-compile-thrash-kill";
-    public const string GitHint = "force-compile-thrash-kill";
+    public const string Id = "force-autorepair-gate-embed";
+    public const string GitHint = "force-autorepair-gate-embed";
+    // tip: force-autorepair-gate-embed — AutoRepairGate embedded here (ForceOverwrite MustRestore); standalone stub.
     // tip: force-compile-thrash-kill — DELETE TipEscape/HardWrite/Ensure OnLoad auto-repair; Diagnose or idle 10s gate.
     // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle short-circuit).
     // tip: force-profile-monoscript-remap — named Profile/ModularSpriteLibrary MonoScripts (thin partial) + GDT partial bodies.
@@ -27,7 +28,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T05:00:00Z";
+    public const string BuiltUtc = "2026-12-11T06:10:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "5fa8e9672482a9d67f7981c4a27ef464440f15be";
@@ -161,6 +162,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "force-compile-thrash-kill",
             "force-compile-loop-halt",
             "force-profile-monoscript-remap",
             "battleground-yellow-boxes",
@@ -638,4 +640,146 @@ public static class DemonKnightPackageVersion
         throw last ?? new Exception("download failed " + rel);
     }
 }
+
+// ===== DemonKnightAutoRepairGate LIVE HERE (MustRestore / ForceOverwrite host) =====
+// tip: force-autorepair-gate-embed — embed in PackageVersion so stale Sync Force Delete
+// cannot wipe the type before MustRestore (standalone → stub; callers stay CS0103-free).
+/// <summary>
+/// tip: force-autorepair-gate-embed — central kill-switch for TipEscape / HardWrite / Remap / Ensure
+/// auto-repair. Never writes .cs / .meta / .asset from EditorUpdate.
+/// Auto-repair stays OFF until scripts finish compiling AND
+/// (Arthurian → Diagnose one-shot OR first idle 10s post-compile).
+/// SoftPromote Persist lifecycle paths also consult TipMismatch.
+/// </summary>
+public static class DemonKnightAutoRepairGate
+{
+    public const string TipId = "force-autorepair-gate-embed";
+
+    const string ArmedKey = "DemonKnight.AutoRepair.Armed." + TipId;
+    const string IdleArmedKey = "DemonKnight.AutoRepair.IdleArmed." + TipId;
+    const string WatchingKey = "DemonKnight.AutoRepair.Watching." + TipId;
+    const string CompileEndTicksKey = "DemonKnight.AutoRepair.CompileEndTicks." + TipId;
+
+    const double IdleSeconds = 10.0;
+
+    static bool s_updateHooked;
+    static bool s_wasBusy = true;
+
+    /// <summary>True while Unity is compiling or importing — never auto-repair.</summary>
+    public static bool ScriptsBusy =>
+        EditorApplication.isCompiling || EditorApplication.isUpdating;
+
+    /// <summary>
+    /// Armed by Diagnose menu, or by first uninterrupted 10s idle after compile finishes.
+    /// </summary>
+    public static bool IsArmed =>
+        SessionState.GetBool(ArmedKey, false) || SessionState.GetBool(IdleArmedKey, false);
+
+    /// <summary>
+    /// Auto TipEscape / HardWrite / Remap / Ensure may run only when idle AND armed.
+    /// Manual menus may still call repair helpers when !ScriptsBusy (they arm first).
+    /// </summary>
+    public static bool AutoRepairAllowed => !ScriptsBusy && IsArmed;
+
+    /// <summary>Compiled vs disk tip Id mismatch — SoftPromote lifecycle must no-op.</summary>
+    public static bool TipMismatch()
+    {
+        try
+        {
+            string diskId = DemonKnightPackageVersion.Id;
+            var verType = Type.GetType("DemonKnightPackageVersion")
+                          ?? Type.GetType("DemonKnightPackageVersion, Assembly-CSharp-Editor");
+            string compiled = verType?.GetField("Id")?.GetValue(null) as string;
+            if (!string.IsNullOrEmpty(compiled)
+                && !string.Equals(compiled, diskId, StringComparison.Ordinal))
+                return true;
+
+            var archType = Type.GetType("ArthurianArtArchitectWindow")
+                           ?? Type.GetType("ArthurianArtArchitectWindow, Assembly-CSharp-Editor");
+            string ui = archType?.GetField("UiBuildId")?.GetValue(null) as string;
+            if (!string.IsNullOrEmpty(ui)
+                && !string.Equals(ui, diskId, StringComparison.Ordinal))
+                return true;
+        }
+        catch
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Arthurian → Diagnose one-shot unlock (also clears TipEscape session gates).</summary>
+    public static void ArmFromDiagnose()
+    {
+        SessionState.SetBool(ArmedKey, true);
+        SessionState.SetBool(IdleArmedKey, true);
+        Debug.Log(
+            "[DemonKnight] AutoRepair ARMED by Diagnose (tip " + TipId
+            + ") — TipEscape/HardWrite/Remap/Ensure may run once idle.");
+    }
+
+    /// <summary>Manual Escape / Remap / Ensure menus arm the gate (user intent).</summary>
+    public static void ArmFromManualMenu(string reason)
+    {
+        SessionState.SetBool(ArmedKey, true);
+        SessionState.SetBool(IdleArmedKey, true);
+        Debug.Log("[DemonKnight] AutoRepair ARMED by menu (" + reason + ") — tip " + TipId);
+    }
+
+    [InitializeOnLoadMethod]
+    static void HookIdleWatcher()
+    {
+        // NEVER write files from this hook — only SessionState timestamps / arm flags.
+        if (s_updateHooked) return;
+        s_updateHooked = true;
+        s_wasBusy = true;
+        EditorApplication.update += TickIdleWatcher;
+        if (!SessionState.GetBool(WatchingKey, false))
+        {
+            SessionState.SetBool(WatchingKey, true);
+            // Fresh domain: treat as busy until we observe a clear idle stretch.
+            SessionState.SetString(CompileEndTicksKey, "0");
+        }
+    }
+
+    static void TickIdleWatcher()
+    {
+        bool busy = ScriptsBusy;
+        if (busy)
+        {
+            if (!s_wasBusy)
+                SessionState.SetString(CompileEndTicksKey, "0");
+            s_wasBusy = true;
+            return;
+        }
+
+        if (s_wasBusy)
+        {
+            // Transition compile/import → idle.
+            s_wasBusy = false;
+            SessionState.SetString(
+                CompileEndTicksKey,
+                DateTime.UtcNow.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            return;
+        }
+
+        if (IsArmed) return;
+
+        string ticksStr = SessionState.GetString(CompileEndTicksKey, "0");
+        if (!long.TryParse(ticksStr, System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out long ticks)
+            || ticks <= 0)
+            return;
+
+        double elapsed = (DateTime.UtcNow - new DateTime(ticks, DateTimeKind.Utc)).TotalSeconds;
+        if (elapsed < IdleSeconds) return;
+
+        SessionState.SetBool(IdleArmedKey, true);
+        Debug.Log(
+            "[DemonKnight] AutoRepair ARMED after " + IdleSeconds
+            + "s idle post-compile (tip " + TipId + ").");
+    }
+}
+
 #endif

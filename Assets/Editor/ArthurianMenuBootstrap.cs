@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: force-autorepair-gate-embed — AutoRepairGate PackageVersion embed; Diagnose arms gate.
     // tip: force-compile-thrash-kill — Diagnose arms AutoRepairGate; OnLoad HardWrite/AutoVerify DELETED.
     // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle short-circuit).
     // tip: force-profile-monoscript-remap — SoftPromote-safe; named Profile MonoScripts HardWrite.
@@ -481,7 +482,7 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkHardWriteNamedProfilesOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-compile-thrash-kill";
+        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-autorepair-gate-embed";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs writes / Refresh from InitializeOnLoad.
@@ -493,7 +494,7 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkAutoVerifyModularOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-compile-thrash-kill";
+        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-autorepair-gate-embed";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs/.asset writes from InitializeOnLoad (tip force-compile-thrash-kill).
