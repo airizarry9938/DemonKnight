@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: force-disable-tipescape-onload — ZERO InitializeOnLoad/DidReload/update/delayCall TipEscape writes.
+    // tip: force-nuclear-silence-onload — ZERO InitializeOnLoad/DidReload/update/delayCall TipEscape writes.
     // tip: force-strip-hosts-once — HardWrite Sync/4 hosts ONLY from Tip Escape / Force Sync menu (never OnLoad).
     // tip: force-sync-host-strip-apis — ForceOverwrite ArthurianSyncFromGitHub FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS HardWrite 4 CS0103 hosts (no content-equal skip).
@@ -23,7 +23,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-disable-tipescape-onload";
+    public const string TipPackageId = "force-nuclear-silence-onload";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -70,14 +70,16 @@ public static class DemonKnightTipEscape
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
+        // tip: force-nuclear-silence-onload — Escape must land silenced DA-59 OnLoad (no Profile DELETE).
+        "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-disable-tipescape-onload)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-nuclear-silence-onload)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
-        // tip: force-disable-tipescape-onload — explicit menu SoftPromote Persist untouched; clear strip latches.
+        // tip: force-nuclear-silence-onload — explicit menu SoftPromote Persist untouched; clear strip latches.
         SessionState.EraseBool(OnLoadSessionGate);
         SessionState.EraseBool("DemonKnight.PackageVersion.OnLoadDone." + TipPackageId);
         SessionState.EraseBool("DemonKnight.Ensure.OnLoadDone." + TipPackageId);
@@ -95,11 +97,11 @@ public static class DemonKnightTipEscape
     }
 
     // tip: force-compile-thrash-kill — OnLoad TipEscape / HardWrite DELETED.
-    // tip: force-disable-tipescape-onload — ZERO InitializeOnLoad / DidReloadScripts / update / delayCall
+    // tip: force-nuclear-silence-onload — ZERO InitializeOnLoad / DidReloadScripts / update / delayCall
     // TipEscape HardWrite. Auto EscapeNow every domain reload caused Refresh → compile forever.
     // Repair only via Arthurian → Diagnose / Escape menu / Force Sync.
 
-#if false // tip: force-disable-tipescape-onload — keep attribute shape for stale hosts; never enable.
+#if false // tip: force-nuclear-silence-onload — keep attribute shape for stale hosts; never enable.
     [InitializeOnLoadMethod]
     static void OnLoadEscape_DISABLED()
     {
@@ -345,11 +347,12 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("ClearStripHostsHardWriteLatches", StringComparison.Ordinal) < 0) return true;
-        // tip: force-disable-tipescape-onload — menu-only HardWrite (return fromExplicitMenu).
+        // tip: force-nuclear-silence-onload — menu-only HardWrite (return fromExplicitMenu).
         if (syncBody.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) < 0
@@ -359,10 +362,22 @@ public static class DemonKnightTipEscape
             && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) < 0)
             return true;
-        // tip: force-disable-tipescape-onload — Ensure OnLoad / Schedule must be DISABLED.
+        // tip: force-nuclear-silence-onload — Ensure OnLoad / Schedule must be DISABLED.
         if (ensureBody.IndexOf("Ensure OnLoad DISABLED", StringComparison.Ordinal) < 0
             && ensureBody.IndexOf("Ensure Schedule DISABLED", StringComparison.Ordinal) < 0
             && ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+            return true;
+        // tip: force-nuclear-silence-onload — PaperDoll TipEscape OnLoad + GameLoop DA-59 OnLoad DELETE silenced.
+        string paperDollPath = Path.Combine(root, "Assets", "Scripts", "UI", "PaperDollSeatView.cs");
+        string gameLoopPath = Path.Combine(root, "Assets", "Scripts", "Systems", "GameLoopManager.cs");
+        if (!File.Exists(paperDollPath) || !File.Exists(gameLoopPath)) return true;
+        string paperDollBody = File.ReadAllText(paperDollPath);
+        string gameLoopBody = File.ReadAllText(gameLoopPath);
+        if (paperDollBody.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0
+            && paperDollBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+            return true;
+        if (gameLoopBody.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
+            && gameLoopBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
 
         if (ensureBody.IndexOf("TryResolveFromGameDataTypesMonoScript", StringComparison.Ordinal) < 0) return true;
@@ -637,7 +652,7 @@ public static class DemonKnightTipEscape
 
         int ok = 0;
 
-        // tip: force-disable-tipescape-onload — FIRST: overwrite ArthurianSyncFromGitHub (explicit Escape menu only).
+        // tip: force-nuclear-silence-onload — FIRST: overwrite ArthurianSyncFromGitHub (explicit Escape menu only).
         // SoftPromote Persist untouched. Local TipEscape download (no Sync-member dependency) so mid-upgrade
         // Sync hosts without ForceOverwriteArthurianSyncHostFromMain still compile.
         // NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update.
@@ -672,7 +687,7 @@ public static class DemonKnightTipEscape
         }
         catch (Exception ex) { log.AppendLine("Sync host FIRST: " + ex.Message); }
 
-        // tip: force-disable-tipescape-onload — THEN: 4 CS0103 hosts (explicit Escape / Force Sync only).
+        // tip: force-nuclear-silence-onload — THEN: 4 CS0103 hosts (explicit Escape / Force Sync only).
         // SoftPromote Persist untouched.
         try
         {
@@ -833,6 +848,13 @@ public static class DemonKnightTipEscape
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")))
                     throw new Exception("TownRNGGenerator missing UnityEngine.Random CS0104 belt");
+                // tip: force-nuclear-silence-onload — reject PaperDoll/GameLoop OnLoad disk writers.
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
+                    throw new Exception("PaperDoll TipEscape OnLoad not silenced (" + TipPackageId + ")");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
+                    throw new Exception("GameLoop DA-59 OnLoad DELETE not silenced (" + TipPackageId + ")");
                 if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) >= 0
                         || body.IndexOf("ArthurianArtArchitectWindow.cs", StringComparison.Ordinal) < 0))

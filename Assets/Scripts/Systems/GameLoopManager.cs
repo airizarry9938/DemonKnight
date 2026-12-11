@@ -15,70 +15,20 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
-        /// DA-59: DELETE Phase 2–5 standalones if they contain public class (CS0101).
-        /// Types live in GameDataTypes / PaperDollSeatView / GameLoopManager / TavernDiceMinigame.
-        /// Sync no longer downloads these paths; this cleans leftovers from old pins.
+        /// tip: force-nuclear-silence-onload — DA-59 OnLoad DELETE DISABLED.
+        /// Prior OnLoad deleted thin `public partial class` Profile MonoScripts every domain reload
+        /// (force-profile-monoscript-remap) → Refresh → TipEscape/HardWrite restored them → compile forever.
+        /// SoftPromote Persist untouched. Menu Force Sync only.
         /// </summary>
         [UnityEditor.InitializeOnLoadMethod]
         static void DkDeleteDuplicatePhase25Standalones()
         {
-            try
-            {
-                string data = Application.dataPath;
-                string[] rels =
-                {
-                    "Scripts/Data/SpriteAnimClip.cs",
-                    // tip: fix-profiles-in-gdt-always — Profiles in GameDataTypes; nuke leftover named files.
-                    "Scripts/Data/StageLayoutProfile.cs",
-                    "Scripts/Data/SceneBackgroundProfile.cs",
-                    "Scripts/Data/ClassSpritePoolProfile.cs",
-                    "Scripts/Data/LegendPewPortraitProfile.cs",
-                    "Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
-                    "Scripts/Data/ModularSpriteLibrary.cs",
-                    "Scripts/UI/ModularSpriteAnimator.cs",
-                    "Scripts/Systems/StageParallaxController.cs",
-                    "Scripts/Systems/DiceManager.cs",
-                };
-                bool any = false;
-                foreach (string rel in rels)
-                {
-                    string path = System.IO.Path.Combine(data, rel.Replace('/', System.IO.Path.DirectorySeparatorChar));
-                    if (!System.IO.File.Exists(path)) continue;
-                    string cur = System.IO.File.ReadAllText(path);
-                    bool hasType = cur.IndexOf("public class ", System.StringComparison.Ordinal) >= 0
-                                   || cur.IndexOf("public partial class ", System.StringComparison.Ordinal) >= 0
-                                   || cur.IndexOf("class ModularSpriteLibrary", System.StringComparison.Ordinal) >= 0
-                                   || cur.IndexOf("class StageLayoutProfile", System.StringComparison.Ordinal) >= 0
-                                   || cur.IndexOf("class SpriteAnimClip", System.StringComparison.Ordinal) >= 0
-                                   || cur.IndexOf("class ModularSpriteAnimator", System.StringComparison.Ordinal) >= 0
-                                   || cur.IndexOf("class StageParallaxController", System.StringComparison.Ordinal) >= 0
-                                   || cur.IndexOf("class DiceManager", System.StringComparison.Ordinal) >= 0;
-                    if (!hasType) continue;
-                    try
-                    {
-                        System.IO.File.SetAttributes(path, System.IO.FileAttributes.Normal);
-                        System.IO.File.Delete(path);
-                        string meta = path + ".meta";
-                        if (System.IO.File.Exists(meta))
-                        {
-                            try { System.IO.File.SetAttributes(meta, System.IO.FileAttributes.Normal); } catch { /* ignore */ }
-                            try { System.IO.File.Delete(meta); } catch { /* ignore */ }
-                        }
-                        any = true;
-                        Debug.Log("[DemonKnight] DA-59 DELETED duplicate standalone " + rel);
-                    }
-                    catch (System.Exception ex)
-                    {
-                        Debug.LogWarning("[DemonKnight] DA-59 delete failed " + rel + ": " + ex.Message);
-                    }
-                }
-                if (any)
-                    UnityEditor.AssetDatabase.Refresh();
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] DA-59 delete pass skipped: " + ex.Message);
-            }
+            // Intentionally empty — tip force-nuclear-silence-onload.
+            // Keep method + attribute so stale compiled hosts still bind; body must never write/delete .cs/.meta.
+            // NEVER File.Delete / AssetDatabase.Refresh from InitializeOnLoad.
+            Debug.Log(
+                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-nuclear-silence-onload). "
+                + "Use Force Sync / Tip Escape / Diagnose only.");
         }
 #endif
 

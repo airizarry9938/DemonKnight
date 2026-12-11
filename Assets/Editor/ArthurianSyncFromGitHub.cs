@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-disable-tipescape-onload). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-nuclear-silence-onload). Prefer API tip / raw@main FIRST.
+    // tip: force-nuclear-silence-onload — empty ALL OnLoad bodies that touch disk (PaperDoll/GameLoop too).
     // Updated to feature SHA after first push; HardTip pin commit follows.
     private const string FallbackCommitSha = "faa01470d19f97557e6d4dfb87aee0479fd775c2";
 
@@ -35,10 +36,10 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "faa01470d19f97557e6d4dfb87aee0479fd775c2";
 
-    private const string ExpectedPackageId = "force-disable-tipescape-onload";
+    private const string ExpectedPackageId = "force-nuclear-silence-onload";
 
     /// <summary>
-    /// tip: force-disable-tipescape-onload — latch keys retained for Clear/Mark API compatibility.
+    /// tip: force-nuclear-silence-onload — latch keys retained for Clear/Mark API compatibility.
     /// HardWrite allowed ONLY when fromExplicitMenu (Force Sync / Tip Escape / Diagnose).
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -48,6 +49,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-disable-tipescape-onload",
         "force-strip-hosts-once",
         "force-sync-host-strip-apis",
         "force-escape-strip-autorepair",
@@ -186,7 +188,7 @@ public static class ArthurianSyncFromGitHub
     };
 
     /// <summary>
-    /// tip: force-disable-tipescape-onload — NEVER ForceOverwrite Sync / 4 CS0103 hosts from InitializeOnLoad /
+    /// tip: force-nuclear-silence-onload — NEVER ForceOverwrite Sync / 4 CS0103 hosts from InitializeOnLoad /
     /// DelayCall / DidReloadScripts / EditorApplication.update. SoftPromote Persist untouched.
     /// Recovery: Arthurian → Force Delete+Sync / FORCE Upgrade Sync Hosts / Tip Escape / Diagnose only.
     /// </summary>
@@ -196,7 +198,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip force-disable-tipescape-onload.
+        // Intentionally empty — tip force-nuclear-silence-onload.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -204,7 +206,7 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: force-disable-tipescape-onload — HardWrite ONLY from explicit Arthurian menu
+    /// tip: force-nuclear-silence-onload — HardWrite ONLY from explicit Arthurian menu
     /// (Force Sync / Tip Escape / Diagnose). Never once/session auto. SoftPromote Persist untouched.
     /// </summary>
     public static bool StripHostsHardWriteAllowed(bool fromExplicitMenu)
@@ -219,7 +221,7 @@ public static class ArthurianSyncFromGitHub
         EditorPrefs.SetBool(StripHostsOncePrefsKey, true);
     }
 
-    /// <summary>tip: force-disable-tipescape-onload — Escape / Force Sync clear latches so menu can HardWrite again.</summary>
+    /// <summary>tip: force-nuclear-silence-onload — Escape / Force Sync clear latches so menu can HardWrite again.</summary>
     public static void ClearStripHostsHardWriteLatches()
     {
         SessionState.EraseBool(StripHostsOnceSessionKey);
@@ -248,7 +250,7 @@ public static class ArthurianSyncFromGitHub
         if (body.IndexOf("Cs0103StripEditorHostPaths", StringComparison.Ordinal) < 0) return true;
         if (body.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0) return true;
         if (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-            && body.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) < 0
+            && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
             && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
             return true;
         return false;
@@ -294,9 +296,9 @@ public static class ArthurianSyncFromGitHub
             try { body = File.ReadAllText(dest); }
             catch { return true; }
             if (EditorHostContainsAutoRepairGateRef(body)) return true;
-            // tip: force-disable-tipescape-onload — require NEW tip marker (prior strip tips are stale).
+            // tip: force-nuclear-silence-onload — require NEW tip marker (prior strip tips are stale).
             if (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                && body.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) < 0
+                && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
                 && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
                 return true;
         }
@@ -338,7 +340,7 @@ public static class ArthurianSyncFromGitHub
 
     /// <summary>
     /// tip: force-sync-host-strip-apis — raw HTTP overwrite of ArthurianSyncFromGitHub.cs.
-    /// tip: force-disable-tipescape-onload — ONLY from explicit menu (fromExplicitMenu:true).
+    /// tip: force-nuclear-silence-onload — ONLY from explicit menu (fromExplicitMenu:true).
     /// NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update. SoftPromote Persist untouched.
     /// </summary>
     public static int ForceOverwriteArthurianSyncHostFromMain(List<string> errors = null, bool fromExplicitMenu = false)
@@ -367,14 +369,14 @@ public static class ArthurianSyncFromGitHub
                   && body.Contains("Cs0103StripEditorHostPaths")
                   && body.Contains("IsCs0103StripEditorHost")
                   && body.Contains("StripHostsHardWriteAllowed")
-                  && (body.Contains("force-disable-tipescape-onload")
+                  && (body.Contains("force-nuclear-silence-onload")
                       || body.Contains("force-strip-hosts-once"))))
                 throw new Exception("Sync host missing strip APIs / menu-only gate (" + source + ")");
 
             string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
             string dir = Path.GetDirectoryName(dest);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            // UNCONDITIONAL when allowed — tip force-disable-tipescape-onload (no content-equal skip).
+            // UNCONDITIONAL when allowed — tip force-nuclear-silence-onload (no content-equal skip).
             if (File.Exists(dest))
             {
                 try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
@@ -397,7 +399,7 @@ public static class ArthurianSyncFromGitHub
 
     /// <summary>
     /// tip: force-escape-strip-autorepair — raw HTTP overwrite of the 4 CS0103 hosts.
-    /// tip: force-disable-tipescape-onload — ONLY from explicit menu (fromExplicitMenu:true).
+    /// tip: force-nuclear-silence-onload — ONLY from explicit menu (fromExplicitMenu:true).
     /// NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update. SoftPromote Persist untouched.
     /// </summary>
     public static int ForceOverwriteCs0103StripHostsFromMain(List<string> errors = null, bool fromExplicitMenu = false)
@@ -437,7 +439,7 @@ public static class ArthurianSyncFromGitHub
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                // UNCONDITIONAL when allowed — tip force-disable-tipescape-onload (no content-equal skip).
+                // UNCONDITIONAL when allowed — tip force-nuclear-silence-onload (no content-equal skip).
                 if (File.Exists(dest))
                 {
                     try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
@@ -937,7 +939,7 @@ public static class ArthurianSyncFromGitHub
         NukeStaleArchitectAndPaperDollEditors(projectRoot);
         CloseOpenArchitectWindows();
         // tip: force-sync-host-strip-apis — FIRST: Sync host (strip APIs), THEN TipEscape/strip hosts.
-        // tip: force-disable-tipescape-onload — explicit menu path (fromExplicitMenu:true).
+        // tip: force-nuclear-silence-onload — explicit menu path (fromExplicitMenu:true).
         // Manual restore of TipEscape/MenuBootstrap against stale Sync → CS0117 forever otherwise.
         ClearStripHostsHardWriteLatches();
         int syncOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
@@ -1104,20 +1106,20 @@ public static class ArthurianSyncFromGitHub
                         if (IsStaleArchitectUiBuild(body))
                             throw new Exception("Architect UiBuildId still stale (want " + ExpectedPackageId + ")");
                     }
-                    // tip: force-disable-tipescape-onload — reject pre-menu-only Sync so HardTip / tip SHA can win.
+                    // tip: force-nuclear-silence-onload — reject pre-menu-only Sync so HardTip / tip SHA can win.
                     if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
                     {
                         if (body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
                             || body.IndexOf("ClearStripHostsHardWriteLatches", StringComparison.Ordinal) < 0
                             || body.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0
                             || (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                                && body.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) < 0
+                                && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
                                 && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0))
                             throw new Exception("Sync host missing menu-only gate / tip " + ExpectedPackageId);
                     }
                     if (IsCs0103StripEditorHost(rel)
                         && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) < 0
+                        && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
                         && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
                         throw new Exception("strip host missing tip " + ExpectedPackageId + " (" + rel + ")");
                     source = labelList[i] + (attempt > 0 ? "#retry" + attempt : "");
@@ -1415,7 +1417,7 @@ public static class ArthurianSyncFromGitHub
             NukePhase25Standalones(projectRoot, writeStubIfNeeded: true, errors: errors);
 
             // tip: force-sync-host-strip-apis — Sync host FIRST (strip APIs), then TipEscape/CS0103 hosts.
-            // tip: force-disable-tipescape-onload — explicit Force Sync menu (fromExplicitMenu:true).
+            // tip: force-nuclear-silence-onload — explicit Force Sync menu (fromExplicitMenu:true).
             // SoftPromote Persist untouched.
             EditorUtility.DisplayProgressBar("DemonKnight Sync", "FORCE overwrite ArthurianSyncFromGitHub FIRST…", 0f);
             ClearStripHostsHardWriteLatches();
@@ -2158,7 +2160,7 @@ public static class ArthurianSyncFromGitHub
         {
             int stubbed = StubAutoRepairGateStandaloneOver(projectRoot, errors);
             // tip: force-sync-host-strip-apis — Sync FIRST (strip APIs) before TipEscape.
-            // tip: force-disable-tipescape-onload — HardRestore runs only under Force Sync menu path.
+            // tip: force-nuclear-silence-onload — HardRestore runs only under Force Sync menu path.
             ClearStripHostsHardWriteLatches();
             int syncOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
             if (syncOk > 0)
@@ -2187,7 +2189,7 @@ public static class ArthurianSyncFromGitHub
                 // Real call sites only — TipEscape/Sync string probes use "DemonKnightAutoRepairGate" + ".".
                 bool hasCall = EditorHostContainsAutoRepairGateRef(body);
                 bool tipOk = body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0
-                             || body.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) >= 0
+                             || body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) >= 0
                              || body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) >= 0
                              || body.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) >= 0
                              || body.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) >= 0
@@ -2246,7 +2248,7 @@ public static class ArthurianSyncFromGitHub
             if (!string.IsNullOrEmpty(cur)
                 && IsSafeEmbedNamespaceStub(cur)
                 && (cur.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0
-                    || cur.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) >= 0
+                    || cur.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) >= 0
@@ -2270,12 +2272,12 @@ public static class ArthurianSyncFromGitHub
     static string AutoRepairGateStandaloneStub()
     {
         return "#if UNITY_EDITOR\n"
-               + "// TYPE DELETED — tip: force-disable-tipescape-onload / force-strip-hosts-once.\n"
+               + "// TYPE DELETED — tip: force-nuclear-silence-onload / force-strip-hosts-once.\n"
                + "// Callers use local ScriptsCompiling/ScriptsBusy.\n"
                + "// This stub overwrites any leftover full copy so we never get CS0101 / CS0103.\n"
                + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).\n"
                + "// Was: DemonKnightAutoRepairGate.cs\n"
-               + "// tip: force-disable-tipescape-onload\n"
+               + "// tip: force-nuclear-silence-onload\n"
                + "// tip: force-sync-host-strip-apis\n"
                + "// tip: force-escape-strip-autorepair\n"
                + "// tip: force-autorepair-gate-inline\n"
@@ -2533,6 +2535,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("DA-59 EMBEDDED StageParallaxController")
                    && body.Contains("MicroShake")
                    && body.Contains("DkDeleteDuplicatePhase25Standalones")
+                   // tip: force-nuclear-silence-onload — OnLoad must NOT delete thin Profile MonoScripts.
+                   && body.Contains("DA-59 OnLoad DELETE DISABLED")
                    && body.Contains("Error Pause regress")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] MARCH TO WAR")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] GameLoopManager.Awake");
@@ -2675,9 +2679,9 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("DemonKnightAutoRepairGate.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-disable-tipescape-onload — stub only; TYPE DELETED.
+            // tip: force-nuclear-silence-onload — stub only; TYPE DELETED.
             return !body.Contains("class DemonKnightAutoRepairGate")
-                   && (body.Contains("force-disable-tipescape-onload")
+                   && (body.Contains("force-nuclear-silence-onload")
                        || body.Contains("force-strip-hosts-once")
                        || body.Contains("force-sync-host-strip-apis")
                        || body.Contains("force-escape-strip-autorepair")
@@ -2687,10 +2691,10 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-disable-tipescape-onload — PackageVersion must not host gate type.
+            // tip: force-nuclear-silence-onload — PackageVersion must not host gate type.
             return body.Contains("class DemonKnightPackageVersion")
                    && !body.Contains("class DemonKnightAutoRepairGate")
-                   && (body.Contains("force-disable-tipescape-onload")
+                   && (body.Contains("force-nuclear-silence-onload")
                        || body.Contains("force-strip-hosts-once")
                        || body.Contains("force-sync-host-strip-apis")
                        || body.Contains("force-escape-strip-autorepair")
@@ -2868,6 +2872,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("BindSpriteCombatAnims")
                    && body.Contains("TryBindCombatAnimsFromSprite")
                    && body.Contains("UnityEngine.Random.Range")
+                   // tip: force-nuclear-silence-onload — OnLoad must NOT EscapeNow / WriteAllText.
+                   && body.Contains("PaperDoll TipEscape OnLoad DISABLED")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
 
