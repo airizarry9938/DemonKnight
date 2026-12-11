@@ -27,14 +27,14 @@ public static class ArthurianSyncFromGitHub
     // Ship pin = this tip feature SHA (force-autorepair-gate-embed). Prefer API tip / raw@main FIRST.
     // Updated to feature SHA after first push; HardTip pin commit follows.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "5fa8e9672482a9d67f7981c4a27ef464440f15be";
+    private const string FallbackCommitSha = "a800f4ec11a6903a9f30e2ff12c11b645f2020d9";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "5fa8e9672482a9d67f7981c4a27ef464440f15be";
+    public const string HardTipCommitSha = "a800f4ec11a6903a9f30e2ff12c11b645f2020d9";
 
     private const string ExpectedPackageId = "force-autorepair-gate-embed";
 
