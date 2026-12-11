@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-fusion-legend-gdt-embed";
+    public const string UiBuildId = "battleground-yellow-boxes";
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -46,6 +46,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     const float ChurchRefWidth = 1408f;
     const float ChurchRefHeight = 768f;
     /// <summary>Fallback hitbox when StageLayoutProfile prefs missing (Architect Layout tab).</summary>
+    // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
     enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
@@ -1522,6 +1523,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         to.enableRainFX = from.enableRainFX;
         to.enableLightningFlashes = from.enableLightningFlashes;
         to.enableCandleFlicker = from.enableCandleFlicker;
+        // tip: battleground-yellow-boxes — SoftPromote Persist copies debug candle SoftQuad flag.
+        to.showDebugCandleSprites = from.showDebugCandleSprites;
         // tip: fix-stage-placer-profiles — layout prefs SoftPromote with named Save/Load.
         to.churchHitboxSize = from.churchHitboxSize;
         to.churchSpriteScale = from.churchSpriteScale;
@@ -5146,7 +5149,16 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUI.BeginChangeCheck();
         stageProfile.enableRainFX = EditorGUILayout.Toggle("Rain FX", stageProfile.enableRainFX);
         stageProfile.enableLightningFlashes = EditorGUILayout.Toggle("Lightning Flashes", stageProfile.enableLightningFlashes);
-        stageProfile.enableCandleFlicker = EditorGUILayout.Toggle("Candle Flicker", stageProfile.enableCandleFlicker);
+        stageProfile.enableCandleFlicker = EditorGUILayout.Toggle("Candle Flicker (lights)", stageProfile.enableCandleFlicker);
+        // tip: battleground-yellow-boxes — yellow SoftQuad candle boxes off unless debug flag.
+        using (new EditorGUI.DisabledScope(!stageProfile.enableCandleFlicker))
+        {
+            stageProfile.showDebugCandleSprites = EditorGUILayout.Toggle(
+                new GUIContent(
+                    "Debug Candle SoftQuads",
+                    "OFF by default. When on, spawns solid yellow SoftQuad placeholders (look like debug boxes on the battleground)."),
+                stageProfile.showDebugCandleSprites);
+        }
         if (EditorGUI.EndChangeCheck())
             EditorUtility.SetDirty(stageProfile);
 
@@ -5728,7 +5740,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-fusion-legend-gdt-embed";
+    public const string TipId = "battleground-yellow-boxes";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";
