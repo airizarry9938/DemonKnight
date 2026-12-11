@@ -27,14 +27,14 @@ public static class ArthurianSyncFromGitHub
     // Ship pin = this tip feature SHA (force-gameloop-da59-dead). Prefer API tip / raw@main FIRST.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "0fcdbf8113c36fc272406fe13f5b5cfb7f51e457";
+    private const string FallbackCommitSha = "ac1621401e34cbb966fc9df12a88e45161d6f98e";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0fcdbf8113c36fc272406fe13f5b5cfb7f51e457";
+    public const string HardTipCommitSha = "ac1621401e34cbb966fc9df12a88e45161d6f98e";
 
     private const string ExpectedPackageId = "force-gameloop-da59-dead";
 
