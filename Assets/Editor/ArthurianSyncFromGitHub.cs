@@ -24,7 +24,7 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-autorepair-gate-editor). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-autorepair-gate-inline). Prefer API tip / raw@main FIRST.
     // Updated to feature SHA after first push; HardTip pin commit follows.
     // Updated to feature SHA after first push; HardTip pin commit follows.
     private const string FallbackCommitSha = "0342e632a9d9e402b2bc4c95a81c6e439db16b55";
@@ -36,11 +36,12 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "0342e632a9d9e402b2bc4c95a81c6e439db16b55";
 
-    private const string ExpectedPackageId = "force-autorepair-gate-editor";
+    private const string ExpectedPackageId = "force-autorepair-gate-inline";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-autorepair-gate-editor",
         "force-autorepair-gate-embed",
         "force-compile-thrash-kill",
         "force-compile-loop-halt",
@@ -130,7 +131,7 @@ public static class ArthurianSyncFromGitHub
     {
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
-        // tip: force-autorepair-gate-editor — stub only (type embedded in ArthurianMenuBootstrap ForceOverwrite).
+        // tip: force-autorepair-gate-inline — stub only (TYPE DELETED; callers use local ScriptsBusy).
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
@@ -264,7 +265,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightPackageVersion.cs",
         // TipEscape early — OnLoad can HardRestore Profiles even when Sync assembly is stale.
         "Assets/Editor/DemonKnightTipEscape.cs",
-        // tip: force-autorepair-gate-editor — stub path (type in ArthurianMenuBootstrap); CS0101 belt.
+        // tip: force-autorepair-gate-inline — stub path (TYPE DELETED); CS0101 belt.
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
         // tip: force-profile-monoscript-remap — DO download ModularSpriteLibrary + *Profile thin partials.
@@ -399,7 +400,7 @@ public static class ArthurianSyncFromGitHub
     {
         // TipEscape host — OnLoad HardRestores Profiles when Sync assembly is still stale.
         "Assets/Editor/DemonKnightTipEscape.cs",
-        // tip: force-autorepair-gate-editor — MenuBootstrap embeds AutoRepairGate (Editor host Sync never deletes).
+        // tip: force-autorepair-gate-inline — MenuBootstrap has NO gate type (local compile guards).
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
@@ -1834,8 +1835,8 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: force-autorepair-gate-editor — guarantee MenuBootstrap embed + stub standalone.
-    /// Independent of MustRestore so stale Sync cannot leave CS0103 on gate callers.
+    /// tip: force-autorepair-gate-inline — guarantee ZERO DemonKnightAutoRepairGate type + stub standalone.
+    /// Independent of MustRestore so stale Sync cannot reintroduce CS0103 via gate callers.
     /// SoftPromote Persist untouched.
     /// </summary>
     static void HardRestoreAutoRepairGate(
@@ -1844,52 +1845,57 @@ public static class ArthurianSyncFromGitHub
         try
         {
             int stubbed = StubAutoRepairGateStandaloneOver(projectRoot, errors);
-            string hostRel = "Assets/Editor/ArthurianMenuBootstrap.cs";
-            string hostPath = Path.Combine(projectRoot, hostRel.Replace('/', Path.DirectorySeparatorChar));
-            string body = File.Exists(hostPath) ? File.ReadAllText(hostPath) : "";
-            bool ok = body.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0
-                      && body.IndexOf("AutoRepairAllowed", StringComparison.Ordinal) >= 0
-                      && body.IndexOf("ArmFromDiagnose", StringComparison.Ordinal) >= 0
-                      && (body.IndexOf("force-autorepair-gate-editor", StringComparison.Ordinal) >= 0
-                          || body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0);
-            // PackageVersion must NOT still redefine the gate (CS0101 vs MenuBootstrap embed).
-            string pvRel = "Assets/Editor/DemonKnightPackageVersion.cs";
-            string pvPath = Path.Combine(projectRoot, pvRel.Replace('/', Path.DirectorySeparatorChar));
-            string pvBody = File.Exists(pvPath) ? File.ReadAllText(pvPath) : "";
-            bool pvDup = pvBody.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0;
-            if (!ok || pvDup)
+            string[] hostRels =
             {
-                if (!ok)
+                "Assets/Editor/ArthurianMenuBootstrap.cs",
+                "Assets/Editor/ArthurianArtArchitectWindow.cs",
+                "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+                "Assets/Editor/DemonKnightTipEscape.cs",
+                "Assets/Editor/DemonKnightPackageVersion.cs",
+            };
+            bool needRepull = false;
+            foreach (string hostRel in hostRels)
+            {
+                string hostPath = Path.Combine(projectRoot, hostRel.Replace('/', Path.DirectorySeparatorChar));
+                string body = File.Exists(hostPath) ? File.ReadAllText(hostPath) : "";
+                bool hasClass = body.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0;
+                // Real call sites only — TipEscape/Sync string probes use "DemonKnightAutoRepairGate" + ".".
+                bool hasCall = body.IndexOf("DemonKnightAutoRepairGate.Arm", StringComparison.Ordinal) >= 0
+                               || body.IndexOf("DemonKnightAutoRepairGate.Auto", StringComparison.Ordinal) >= 0
+                               || body.IndexOf("DemonKnightAutoRepairGate.Tip", StringComparison.Ordinal) >= 0
+                               || body.IndexOf("DemonKnightAutoRepairGate.Is", StringComparison.Ordinal) >= 0
+                               || body.IndexOf("DemonKnightAutoRepairGate.Scripts", StringComparison.Ordinal) >= 0;
+                bool tipOk = body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0
+                             || body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0;
+                if (hasClass || hasCall || !tipOk || body.Length < 200)
                 {
+                    needRepull = true;
                     string src = DownloadPinned(hostRel, sha, out string source, relaxPackageId: true);
                     if (string.IsNullOrEmpty(src) || src.Length < 200)
-                        throw new Exception("MenuBootstrap download empty (" + source + ")");
-                    if (src.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) < 0)
-                        throw new Exception("MenuBootstrap missing AutoRepairGate embed (" + source + ")");
+                        throw new Exception(hostRel + " download empty (" + source + ")");
+                    if (src.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0)
+                        throw new Exception(hostRel + " still defines AutoRepairGate class (" + source + ")");
+                    bool srcCall = src.IndexOf("DemonKnightAutoRepairGate.Arm", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate.Auto", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate.Tip", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate.Is", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate.Scripts", StringComparison.Ordinal) >= 0;
+                    if (srcCall)
+                        throw new Exception(hostRel + " still calls AutoRepairGate (" + source + ")");
                     WriteReplacing(hostPath, src, deleteFirst: true);
                     if (!okFiles.Contains(hostRel)) okFiles.Add(hostRel);
-                    Debug.Log($"[DemonKnight] HardRestore AutoRepairGate via MenuBootstrap re-pull {source} @ {sha}");
+                    Debug.Log($"[DemonKnight] HardRestore inline-gate via {hostRel} re-pull {source} @ {sha}");
                 }
-                if (pvDup)
+                else if (!okFiles.Contains(hostRel))
                 {
-                    string srcPv = DownloadPinned(pvRel, sha, out string sourcePv, relaxPackageId: true);
-                    if (string.IsNullOrEmpty(srcPv) || srcPv.Length < 200)
-                        throw new Exception("PackageVersion download empty (" + sourcePv + ")");
-                    if (srcPv.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0)
-                        throw new Exception("PackageVersion still embeds AutoRepairGate (" + sourcePv + ")");
-                    WriteReplacing(pvPath, srcPv, deleteFirst: true);
-                    if (!okFiles.Contains(pvRel)) okFiles.Add(pvRel);
-                    Debug.Log($"[DemonKnight] HardRestore stripped PackageVersion AutoRepairGate dup via re-pull {sourcePv} @ {sha}");
+                    okFiles.Add(hostRel);
                 }
-                StubAutoRepairGateStandaloneOver(projectRoot, errors);
             }
-            else
-            {
-                if (!okFiles.Contains(hostRel)) okFiles.Add(hostRel);
-                Debug.Log($"[DemonKnight] HardRestore AutoRepairGate OK (MenuBootstrap embed present; stubs={stubbed})");
-            }
+            StubAutoRepairGateStandaloneOver(projectRoot, errors);
             const string stubRel = "Assets/Editor/DemonKnightAutoRepairGate.cs";
             if (!okFiles.Contains(stubRel)) okFiles.Add(stubRel);
+            if (!needRepull)
+                Debug.Log($"[DemonKnight] HardRestore AutoRepairGate OK (type deleted; stubs={stubbed})");
         }
         catch (Exception ex)
         {
@@ -1899,8 +1905,8 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: force-autorepair-gate-editor — offline stub write for AutoRepairGate standalone (no CDN).
-    /// Type lives in ArthurianMenuBootstrap ForceOverwrite host. SoftPromote-safe.
+    /// tip: force-autorepair-gate-inline — offline stub write for AutoRepairGate standalone (no CDN).
+    /// TYPE DELETED — callers use local ScriptsCompiling/ScriptsBusy. SoftPromote-safe.
     /// </summary>
     public static int StubAutoRepairGateStandaloneOver(string projectRoot = null, List<string> errors = null)
     {
@@ -1914,13 +1920,14 @@ public static class ArthurianSyncFromGitHub
             string cur = File.Exists(dest) ? File.ReadAllText(dest) : "";
             if (!string.IsNullOrEmpty(cur)
                 && IsSafeEmbedNamespaceStub(cur)
-                && cur.IndexOf("ArthurianMenuBootstrap.cs", StringComparison.Ordinal) >= 0)
+                && cur.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0
+                && cur.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) < 0)
                 return 0;
             string stub = AutoRepairGateStandaloneStub();
             if (!WriteTextIfChanged(dest, stub))
                 return 0;
             n = 1;
-            Debug.Log($"[DemonKnight] Stubbed AutoRepairGate standalone {rel} (embed lives in MenuBootstrap)");
+            Debug.Log($"[DemonKnight] Stubbed AutoRepairGate standalone {rel} (TYPE DELETED — tip force-autorepair-gate-inline)");
         }
         catch (Exception ex)
         {
@@ -1933,11 +1940,11 @@ public static class ArthurianSyncFromGitHub
     static string AutoRepairGateStandaloneStub()
     {
         return "#if UNITY_EDITOR\n"
-               + "// Type lives in ArthurianMenuBootstrap.cs (Force Sync embed — tip: force-autorepair-gate-editor).\n"
-               + "// Standalone wiped/rejected under stale Sync → CS0103; MenuBootstrap ForceOverwrite always lands the type.\n"
-               + "// This stub overwrites any leftover full copy so we never get CS0101 duplicates.\n"
+               + "// TYPE DELETED — tip: force-autorepair-gate-inline. Callers use local ScriptsCompiling/ScriptsBusy.\n"
+               + "// This stub overwrites any leftover full copy so we never get CS0101 / CS0103.\n"
                + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).\n"
                + "// Was: DemonKnightAutoRepairGate.cs\n"
+               + "// tip: force-autorepair-gate-inline\n"
                + "// tip: force-autorepair-gate-editor\n"
                + "// tip: force-autorepair-gate-embed\n"
                + "namespace ArthurianAutobattler\n{\n}\n"
@@ -2287,7 +2294,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("force-chardb-gdt-embed EMBEDDED")
                    && body.Contains("partial class StageLayoutProfile")
                    && body.Contains("partial class ModularSpriteLibrary")
-                   && (body.Contains("force-autorepair-gate-editor")
+                   && (body.Contains("force-autorepair-gate-inline")
+                   || body.Contains("force-autorepair-gate-editor")
                    || body.Contains("force-autorepair-gate-embed")
                    || body.Contains("force-compile-thrash-kill")
                    || body.Contains("force-compile-loop-halt")
@@ -2311,7 +2319,8 @@ public static class ArthurianSyncFromGitHub
             // tip: force-profile-monoscript-remap — thin partial MonoScript (body in GameDataTypes).
             string cn = Path.GetFileNameWithoutExtension(rel);
             return body.IndexOf("partial class " + cn, StringComparison.Ordinal) >= 0
-                   && (body.IndexOf("force-autorepair-gate-editor", StringComparison.Ordinal) >= 0
+                   && (body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0
+                   || body.IndexOf("force-autorepair-gate-editor", StringComparison.Ordinal) >= 0
                    || body.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) >= 0
                    || body.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) >= 0
                    || body.IndexOf("force-compile-loop-halt", StringComparison.Ordinal) >= 0
@@ -2332,17 +2341,18 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("DemonKnightAutoRepairGate.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-autorepair-gate-editor — stub only; type in ArthurianMenuBootstrap.
-            return body.Contains("ArthurianMenuBootstrap.cs")
-                   && !body.Contains("class DemonKnightAutoRepairGate");
+            // tip: force-autorepair-gate-inline — stub only; TYPE DELETED.
+            return !body.Contains("class DemonKnightAutoRepairGate")
+                   && (body.Contains("force-autorepair-gate-inline")
+                       || body.Contains(ExpectedPackageId));
         }
 
         if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-autorepair-gate-editor — gate moved out of PackageVersion (Editor MenuBootstrap host).
+            // tip: force-autorepair-gate-inline — PackageVersion must not host gate type.
             return body.Contains("class DemonKnightPackageVersion")
                    && !body.Contains("class DemonKnightAutoRepairGate")
-                   && (body.Contains("force-autorepair-gate-editor")
+                   && (body.Contains("force-autorepair-gate-inline")
                        || body.Contains(ExpectedPackageId));
         }
 
@@ -2741,15 +2751,14 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-autorepair-gate-editor — AutoRepairGate embed lives here (Editor ForceOverwrite MustRestore).
+            // tip: force-autorepair-gate-inline — NO gate type (local compile guards in callers).
             return body.Contains("Diagnose Project")
                    && body.Contains("DemonKnightPackageVersion")
                    && body.Contains("ForceUpgradeSyncHostsFromMain")
                    && body.Contains("Package Id on disk")
-                   && body.Contains("class DemonKnightAutoRepairGate")
-                   && body.Contains("AutoRepairAllowed")
-                   && body.Contains("ArmFromDiagnose")
-                   && (body.Contains("force-autorepair-gate-editor") || body.Contains(ExpectedPackageId));
+                   && !body.Contains("class DemonKnightAutoRepairGate")
+                   && !body.Contains("DemonKnightAutoRepairGate.")
+                   && (body.Contains("force-autorepair-gate-inline") || body.Contains(ExpectedPackageId));
         }
 
         // tip: fix-architect-48-seat-preview — CS0104: System + UnityEngine both expose Random.
@@ -2797,7 +2806,9 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("force-fusion-legend-gdt-embed")
+        if (!body.Contains("force-autorepair-gate-inline")
+            && !body.Contains("force-autorepair-gate-editor")
+            && !body.Contains("force-fusion-legend-gdt-embed")
             && !body.Contains("force-chardb-gdt-embed")
             && !body.Contains("fix-characterdatabase-cs0246")
             && !body.Contains("tab6-battle-combat-legend")

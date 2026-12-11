@@ -1223,7 +1223,7 @@ namespace ArthurianAutobattler
 
 
     // ===== Architect Profile ScriptableObjects LIVE HERE (MustRestore) =====
-    // tip: force-autorepair-gate-editor — AutoRepairGate lives in ArthurianMenuBootstrap ForceOverwrite (not GDT).
+    // tip: force-autorepair-gate-inline — no AutoRepairGate type; SoftPromote Persist untouched (not GDT).
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (not GDT).
     // tip: force-compile-thrash-kill — TipEscape/HardWrite/Ensure OnLoad auto-repair deleted; Diagnose/idle gate.
     // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle).

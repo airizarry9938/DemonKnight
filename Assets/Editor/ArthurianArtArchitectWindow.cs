@@ -21,7 +21,39 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-autorepair-gate-editor";
+    public const string UiBuildId = "force-autorepair-gate-inline";
+
+    // tip: force-autorepair-gate-inline — zero external gate type (CS0103 impossible).
+    static bool ScriptsCompiling => EditorApplication.isCompiling;
+    static bool ScriptsBusyLocal => EditorApplication.isCompiling || EditorApplication.isUpdating;
+
+    /// <summary>Compiled vs disk tip Id mismatch — SoftPromote lifecycle must no-op. Local only.</summary>
+    static bool TipPackageMismatch()
+    {
+        try
+        {
+            string diskId = DemonKnightPackageVersion.Id;
+            var verType = Type.GetType("DemonKnightPackageVersion")
+                          ?? Type.GetType("DemonKnightPackageVersion, Assembly-CSharp-Editor");
+            string compiled = verType?.GetField("Id")?.GetValue(null) as string;
+            if (!string.IsNullOrEmpty(compiled)
+                && !string.Equals(compiled, diskId, StringComparison.Ordinal))
+                return true;
+
+            var archType = Type.GetType("ArthurianArtArchitectWindow")
+                           ?? Type.GetType("ArthurianArtArchitectWindow, Assembly-CSharp-Editor");
+            string ui = archType?.GetField("UiBuildId")?.GetValue(null) as string;
+            if (!string.IsNullOrEmpty(ui)
+                && !string.Equals(ui, diskId, StringComparison.Ordinal))
+                return true;
+        }
+        catch
+        {
+            return true;
+        }
+        return false;
+    }
+
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -92,7 +124,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
-    // tip: force-autorepair-gate-editor — AutoRepairGate embed in ArthurianMenuBootstrap; SoftPromote Persist strings untouched.
+    // tip: force-autorepair-gate-inline — no gate type; SoftPromote Persist strings untouched.
+    // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still CS0103).
     // tip: force-autorepair-gate-embed — prior PackageVersion embed.
     // tip: force-compile-thrash-kill — SoftPromote Persist skip OnDisable/OnDestroy/PlayMode while tip mismatch/compile.
     // tip: force-compile-loop-halt — SoftPromote Persist skip mid-compile; Remap only when typed Load broken.
@@ -289,28 +322,28 @@ public class ArthurianArtArchitectWindow : EditorWindow
             return;
         }
 
-        // tip: force-compile-thrash-kill — tip mismatch (Force Sync mid-upgrade) → no SoftPromote Persist.
-        if (DemonKnightAutoRepairGate.TipMismatch())
+        // tip: force-autorepair-gate-inline — tip mismatch (Force Sync mid-upgrade) → no SoftPromote Persist.
+        if (TipPackageMismatch())
         {
             Debug.LogWarning(
                 "[DemonKnight] SoftPromote Persist skipped tip-mismatch (" + reason
-                + ") — tip force-compile-thrash-kill.");
+                + ") — tip force-autorepair-gate-inline.");
             return;
         }
 
-        if (lifecycle && !DemonKnightAutoRepairGate.AutoRepairAllowed)
+        if (lifecycle && ScriptsBusyLocal)
         {
             Debug.LogWarning(
-                "[DemonKnight] SoftPromote Persist skipped lifecycle until Diagnose/idle (" + reason
-                + ") — tip force-compile-thrash-kill.");
+                "[DemonKnight] SoftPromote Persist skipped lifecycle while compiling (" + reason
+                + ") — tip force-autorepair-gate-inline.");
             return;
         }
 
         // tip: tab6-battle-combat-legend — Persist must land typed profiles (Missing Script → Remap).
-        // tip: force-compile-thrash-kill — Remap only when gate armed AND typed Load broken (never OnGUI).
+        // tip: force-autorepair-gate-inline — Remap only when idle AND typed Load broken (never OnGUI).
         try
         {
-            if (DemonKnightAutoRepairGate.AutoRepairAllowed
+            if (!ScriptsBusyLocal
                 && !ArthurianStageLayoutProfileEnsure.ProfilesTypedLoadIdleOk())
             {
                 bool allowImport = !EditorApplication.isPlayingOrWillChangePlaymode;
@@ -409,7 +442,6 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: tab6-battle-combat-legend — SoftPromote Persist lands typed Resources for Play.
         if (GUILayout.Button("SoftPromote Persist → Play", EditorStyles.toolbarButton, GUILayout.Width(180)))
         {
-            DemonKnightAutoRepairGate.ArmFromManualMenu("SoftPromote Persist → Play");
             PersistAllProfiles("ToolbarSoftPromotePlay");
             EditorUtility.DisplayDialog(
                 "SoftPromote Persist → Play",
@@ -4140,14 +4172,12 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Remap Broken Profile Scripts", GUILayout.Height(26)))
             {
-                DemonKnightAutoRepairGate.ArmFromManualMenu("Tab6 Remap");
                 try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: true); }
                 catch (Exception ex) { Debug.LogWarning("[DemonKnight] Tab 6 RemapAll: " + ex.Message); }
                 battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
             }
             if (GUILayout.Button("Ensure Battle Good/Evil Pool Profile Asset", GUILayout.Height(26)))
             {
-                DemonKnightAutoRepairGate.ArmFromManualMenu("Tab6 Ensure");
                 try { ArthurianStageLayoutProfileEnsure.RemapAllBrokenProfileScripts(import: true); }
                 catch { /* soft */ }
                 battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
@@ -5780,7 +5810,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-autorepair-gate-editor";
+    public const string TipId = "force-autorepair-gate-inline";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

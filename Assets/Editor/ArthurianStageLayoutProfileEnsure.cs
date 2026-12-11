@@ -25,7 +25,8 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    // tip: force-autorepair-gate-editor — AutoRepairGate MenuBootstrap embed; Ensure still-busy max then stop.
+    // tip: force-autorepair-gate-inline — no gate type; ScriptsBusy / EditorApplication.isCompiling only.
+    // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync stripped → CS0103).
     // tip: force-autorepair-gate-embed — prior PackageVersion embed.
     // tip: force-compile-thrash-kill — Ensure/Remap OnLoad gated until Diagnose or idle 10s; no TipEscape auto.
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit; SoftPromote Persist unchanged.
@@ -33,7 +34,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-autorepair-gate-editor";
+    const string TipPackageId = "force-autorepair-gate-inline";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -44,6 +45,7 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-autorepair-gate-editor",
         "force-autorepair-gate-embed",
         "force-compile-thrash-kill",
         "force-compile-loop-halt",
@@ -153,7 +155,7 @@ public static class ArthurianStageLayoutProfileEnsure
     static void ScheduleEnsureAfterCompile(string reason)
     {
         if (SessionState.GetBool(EnsureDeferGate, false)) return;
-        // tip: force-autorepair-gate-editor — max re-arms / still-busy polls then STOP (no forever compile wait).
+        // tip: force-autorepair-gate-inline — max re-arms / still-busy polls then STOP (no forever compile wait).
         const string deferCountKey = "DemonKnight.Ensure.DeferCount." + TipPackageId;
         const string pollCountKey = "DemonKnight.Ensure.StillBusyPoll." + TipPackageId;
         const int MaxDeferArms = 8;
@@ -176,7 +178,7 @@ public static class ArthurianStageLayoutProfileEnsure
         EditorApplication.update += WaitGateThenEnsure;
         void WaitGateThenEnsure()
         {
-            bool busy = ScriptsBusy || !DemonKnightAutoRepairGate.AutoRepairAllowed;
+            bool busy = ScriptsBusy; // tip: force-autorepair-gate-inline — no external gate type
             if (busy)
             {
                 int polls = SessionState.GetInt(pollCountKey, 0) + 1;
@@ -249,7 +251,6 @@ public static class ArthurianStageLayoutProfileEnsure
     [MenuItem("Arthurian/Remap Broken Profile Scripts", false, 54)]
     public static void RemapBrokenProfileScriptsMenu()
     {
-        DemonKnightAutoRepairGate.ArmFromManualMenu("Remap Broken Profile Scripts");
         int n = RemapAllBrokenProfileScripts(import: true);
         EditorUtility.DisplayDialog(
             "Remap Profile Scripts",
@@ -262,7 +263,6 @@ public static class ArthurianStageLayoutProfileEnsure
     [MenuItem("Arthurian/Ensure Stage Layout Profile", false, 55)]
     public static void EnsureFromMenu()
     {
-        DemonKnightAutoRepairGate.ArmFromManualMenu("Ensure Stage Layout Profile");
         RemapAllBrokenProfileScripts(import: true);
         var p = EnsureAsset();
         var bg = EnsureSceneBackgroundAsset();
@@ -302,14 +302,14 @@ public static class ArthurianStageLayoutProfileEnsure
     [InitializeOnLoadMethod]
     static void EnsureOnLoad()
     {
-        // tip: force-compile-thrash-kill — NO Remap/Ensure/TipEscape/HardWrite/Refresh on domain reload.
-        // Schedule one soft Ensure only after Diagnose or idle 10s (AutoRepairAllowed).
+        // tip: force-autorepair-gate-inline — NO Remap/Ensure/TipEscape/HardWrite/Refresh while ScriptsBusy.
+        // Schedule one soft Ensure after compile/import idle (capped still-busy polls).
         EditorApplication.delayCall += () =>
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (SessionState.GetBool(OnLoadSessionGate, false)) return;
             SessionState.SetBool(OnLoadSessionGate, true);
-            if (ScriptsBusy || !DemonKnightAutoRepairGate.AutoRepairAllowed)
+            if (ScriptsBusy)
             {
                 ScheduleEnsureAfterCompile("EnsureOnLoad-await-gate");
                 return;
@@ -852,8 +852,7 @@ public static class ArthurianStageLayoutProfileEnsure
     {
         // Mid-compile typed Load fails even when YAML is correct — touching assets reimports forever.
         if (ScriptsBusy) return 0;
-        // tip: force-compile-thrash-kill — auto Remap stays off until Diagnose / idle 10s.
-        if (!DemonKnightAutoRepairGate.AutoRepairAllowed) return 0;
+        // tip: force-autorepair-gate-inline — auto Remap only when not compiling/importing.
 
         int n = 0;
         string root = Directory.GetParent(Application.dataPath)!.FullName;
