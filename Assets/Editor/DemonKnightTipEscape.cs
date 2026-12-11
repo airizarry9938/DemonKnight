@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "fix-intel-selected-only";
+    public const string TipPackageId = "horde-timer-5min";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -50,7 +50,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-intel-selected-only)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (horde-timer-5min)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -197,6 +197,9 @@ public static class DemonKnightTipEscape
             "fix-assets-wipe-each-play",
             "fix-battlefield-visualizer-cs0103",
             "architect-sprite-combat-anims",
+            "fix-intel-selected-only",
+            "intel-reveal-tiers",
+            "warband-hero-unlocks",
         };
         foreach (string s in stale)
         {

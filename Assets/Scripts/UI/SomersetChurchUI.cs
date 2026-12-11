@@ -898,7 +898,7 @@ namespace ArthurianAutobattler
             tavernDiceButton.interactable = true;
         }
 
-        /// <summary>Large centered Legends codex — warband requirement rows + Recruit (tip: fix-intel-selected-only).</summary>
+        /// <summary>Large centered Legends codex — warband requirement rows + Recruit (tip: horde-timer-5min).</summary>
         public void EnsureCodexModalLarge()
         {
             if (codexModal == null)
@@ -2714,7 +2714,7 @@ namespace ArthurianAutobattler
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (Town.playerGold < cost || selected.intelTierUnlocked >= tier) return;
             Town.playerGold -= cost;
-            // tip: fix-intel-selected-only — unlock ONLY the selected recruit (no adjacent seats).
+            // tip: horde-timer-5min — unlock ONLY the selected recruit (no adjacent seats).
             var pool = GameLoopManager.Instance?.currentTownPool;
             IntelGossip.ApplyIntelPurchase(selected, tier, pool);
             if (pool != null) PopulatePews(pool);
@@ -2845,7 +2845,7 @@ namespace ArthurianAutobattler
                 party.Add(selected);
                 GameLoopManager.Instance.currentTownPool?.Remove(selected);
                 Town.NotifyHiredFromChurch(selected);
-                // tip: fix-intel-selected-only — hiring troops may meet hero requirements this wave.
+                // tip: horde-timer-5min — hiring troops may meet hero requirements this wave.
                 CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);

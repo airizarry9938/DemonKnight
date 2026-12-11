@@ -6,6 +6,8 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: horde-timer-5min
+
     [Serializable]
     public class CodexRecipeEntry
     {

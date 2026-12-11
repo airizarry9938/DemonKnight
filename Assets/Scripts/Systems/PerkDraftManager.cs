@@ -351,8 +351,8 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            // Each wave win shortens the next town phase (floor 180s; initial range 300–600).
-            loop.townTimeLimit = Mathf.Clamp(loop.townTimeLimit - 30f, 180f, 600f);
+            // tip: horde-timer-5min — next night stays exactly 5:00 (no perk shrink).
+            loop.townTimeLimit = GameLoopManager.HordeArrivalSeconds;
             DemonKnightCompatApi.EnsureDisbandedAfterWave(loop);
             loop.StartTownPhase();
         }

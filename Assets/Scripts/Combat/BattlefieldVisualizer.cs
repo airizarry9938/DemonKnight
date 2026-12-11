@@ -27,7 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
-    // tip: fix-intel-selected-only — Force Sync tip marker (dossier intel retune host belt).
+    // tip: horde-timer-5min — Force Sync tip marker (dossier intel retune host belt).
     // tip: architect-sprite-combat-anims — Tab 6 per-sprite Attack/Defend played via UnitVisualActor.
     // tip: fix-architect-layout-editor-gone — MustRestore + HardRestore (Force Delete ValidateCritical rejected tip-less main → CS0103).
     public class BattlefieldVisualizer : MonoBehaviour

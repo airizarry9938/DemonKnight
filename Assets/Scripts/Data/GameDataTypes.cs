@@ -302,7 +302,7 @@ namespace ArthurianAutobattler
         public const int KnightHireCeil = 160;
 
         /// <summary>
-        /// Intel costs (tip: fix-intel-selected-only):
+        /// Intel costs (tip: horde-timer-5min):
         /// Scout 10g → HP/ATK; Investigate 20g → traits + Potential band; Full Report 30g → exact Full Potential.
         /// </summary>
         public const int IntelTier1Cost = 10;
@@ -703,7 +703,7 @@ namespace ArthurianAutobattler
                 info += "\n";
             }
 
-            // tip: fix-intel-selected-only — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
+            // tip: horde-timer-5min — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
             if (intelTierUnlocked >= 1 || isScouted)
             {
                 // Base sheet only — growth×potential stays behind Full Report so Scout cannot leak the roll.
@@ -1020,7 +1020,7 @@ namespace ArthurianAutobattler
 
     /// <summary>
     /// Intel purchase / scout markers.
-    /// tip: fix-intel-selected-only — purchase applies ONLY to the selected unit (no adjacent leak).
+    /// tip: horde-timer-5min — purchase applies ONLY to the selected unit (no adjacent leak).
     /// </summary>
     public static class IntelGossip
     {
@@ -1036,7 +1036,7 @@ namespace ArthurianAutobattler
         public static void ApplyIntelPurchase(RecruitInstance target, int tier, List<RecruitInstance> townPool)
         {
             if (target == null) return;
-            _ = townPool; // tip: fix-intel-selected-only — do not gossip / fan-out to other seats.
+            _ = townPool; // tip: horde-timer-5min — do not gossip / fan-out to other seats.
             target.intelTierUnlocked = Mathf.Max(target.intelTierUnlocked, tier);
             MarkScouted(target);
             GrudgeSaveManager.Instance?.RememberIntel(target.unitID, target.intelTierUnlocked);
@@ -1162,7 +1162,7 @@ namespace ArthurianAutobattler
 
     /// <summary>
     /// Architect Tab 6 — Attack / Defend flipbook bound to one exact battle sprite
-    /// (not a whole class). tip: fix-intel-selected-only
+    /// (not a whole class). tip: horde-timer-5min
     /// </summary>
     [Serializable]
     public class SpriteCombatAnimBinding
@@ -2160,7 +2160,7 @@ namespace ArthurianAutobattler
     /// Architect Tab 6 — Autobattle Good vs Evil battle sprites for UnitVisualActor.
     /// Distinct from Tab 4 pew BODY pools and Tab 5 FACE portraits. Resources path:
     /// BattleGoodEvilSpritePoolProfile. tip: battle-good-evil-sprite-pools
-    /// tip: fix-intel-selected-only — per-sprite Attack/Defend flipbooks.
+    /// tip: horde-timer-5min — per-sprite Attack/Defend flipbooks.
     /// </summary>
     [CreateAssetMenu(fileName = "BattleGoodEvilSpritePoolProfile", menuName = "DemonKnight/Battle Good Evil Sprite Pool Profile")]
     public class BattleGoodEvilSpritePoolProfile : ScriptableObject
@@ -2210,7 +2210,7 @@ namespace ArthurianAutobattler
         public List<BattleSpriteSlotEntry> evilBossSlots = new List<BattleSpriteSlotEntry>();
 
         [Header("Per-sprite Attack / Defend (exact sprite, not whole class)")]
-        [Tooltip("tip: fix-intel-selected-only — UnitVisualActor looks these up by anchorSprite.")]
+        [Tooltip("tip: horde-timer-5min — UnitVisualActor looks these up by anchorSprite.")]
         public List<SpriteCombatAnimBinding> spriteCombatAnims = new List<SpriteCombatAnimBinding>();
 
         [System.NonSerialized] public bool isRuntimeStandIn;
@@ -2561,7 +2561,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Multi-frame clip for modular paper-doll parts (Pose / Outfit / Head / Weapon / EnemyBoss).
     /// Standard clip names: "Idle", "Attack", "Hit"/"Defend", "Death".
-    /// tip: fix-intel-selected-only — Defend is the designer label for battle hit/guard.
+    /// tip: horde-timer-5min — Defend is the designer label for battle hit/guard.
     /// </summary>
     [Serializable]
     public class SpriteAnimClip
@@ -3527,7 +3527,7 @@ namespace ArthurianAutobattler
     /// Resolves Architect Tab 6 battle sprites for BattlefieldVisualizer / UnitVisualActor.
     /// Soft-fails when empty — callers keep CharacterDatabase / demon fallbacks.
     /// Embedded in GameDataTypes (Force Sync CS0103 lesson). tip: battle-good-evil-sprite-pools
-    /// tip: fix-intel-selected-only — FindCombatAnimBinding for per-sprite Attack/Defend.
+    /// tip: horde-timer-5min — FindCombatAnimBinding for per-sprite Attack/Defend.
     /// </summary>
     public static class BattleGoodEvilSpritePoolApplier
     {
@@ -3734,7 +3734,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Per-sprite Attack/Defend flipbooks from Architect Tab 6.
         /// Returns null when unbound — ModularSpriteAnimator falls back to library / procedural.
-        /// tip: fix-intel-selected-only
+        /// tip: horde-timer-5min
         /// </summary>
         public static SpriteCombatAnimBinding FindCombatAnimBinding(Sprite sp)
         {

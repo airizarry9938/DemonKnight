@@ -53,7 +53,8 @@ namespace ArthurianAutobattler
         {
             if (id == RelicID.HornOfCamelot && GameLoopManager.Instance != null)
             {
-                GameLoopManager.Instance.townTimeLimit = Mathf.Min(600f, GameLoopManager.Instance.townTimeLimit + 90f);
+                // tip: horde-timer-5min — Horde Arrives is fixed at 300s every night;
+                // Horn keeps the trait reroll, not a town-timer extension.
                 RerollThreeRandomTraits();
             }
         }
