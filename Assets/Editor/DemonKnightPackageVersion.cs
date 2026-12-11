@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-strip-hosts-once";
-    public const string GitHint = "force-strip-hosts-once";
+    public const string Id = "force-disable-tipescape-onload";
+    public const string GitHint = "force-disable-tipescape-onload";
+    // tip: force-disable-tipescape-onload — ZERO InitializeOnLoad/DidReload/update/delayCall TipEscape/Sync/Ensure writes.
     // tip: force-strip-hosts-once — HardWrite Sync/4 hosts ONLY once/session or Force Sync / Tip Escape (never OnLoad).
     // tip: force-sync-host-strip-apis — ForceOverwrite ArthurianSyncFromGitHub FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite 4 CS0103 Editor hosts (no content-equal skip).
@@ -33,10 +34,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T05:00:00Z";
+    public const string BuiltUtc = "2026-12-11T05:03:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "9b0c82737d88995a31f82ff3ba6a1074e9ae7851";
+    public const string HardTipSha = "faa01470d19f97557e6d4dfb87aee0479fd775c2";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -48,19 +49,20 @@ public static class DemonKnightPackageVersion
     public static string LastWipeReport { get; private set; } = "(wipe not run this session)";
 
     // tip: force-compile-thrash-kill — DELETED PackageVersion OnLoad HardWrite / tip-host download / Refresh.
+    // tip: force-disable-tipescape-onload — ZERO OnLoad script writes (Diagnose / Force Sync / Tip Escape only).
     // ContainsStaleMarker bare tip-comment matches kept need=true forever → download → Refresh → compile thrash.
     // NukeNamedProfileFiles + WipeModularPaperdollAssets + host pull now only via Diagnose / Force Sync / Escape.
     [InitializeOnLoadMethod]
     static void DkForceTipHostsAndWipeLibrary()
     {
-        // Intentionally empty — tip force-compile-thrash-kill.
+        // Intentionally empty — tip force-disable-tipescape-onload.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         if (SessionState.GetBool(OnLoadSessionGate, false)) return;
         SessionState.SetBool(OnLoadSessionGate, true);
-        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-compile-thrash-kill; use Diagnose / Force Sync)";
+        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-disable-tipescape-onload; use Diagnose / Force Sync / Tip Escape)";
         Debug.Log(
-            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-compile-thrash-kill). "
-            + "Wait compile → Diagnose or idle 10s.");
+            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-disable-tipescape-onload). "
+            + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 
     /// <summary>

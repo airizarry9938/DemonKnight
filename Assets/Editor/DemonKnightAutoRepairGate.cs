@@ -1,9 +1,10 @@
 #if UNITY_EDITOR
-// TYPE DELETED — tip: force-strip-hosts-once / force-sync-host-strip-apis.
+// TYPE DELETED — tip: force-disable-tipescape-onload / force-strip-hosts-once.
 // Callers use local ScriptsCompiling/ScriptsBusy.
 // This stub overwrites any leftover full copy so we never get CS0101 / CS0103.
 // SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).
 // Was: DemonKnightAutoRepairGate.cs
+// tip: force-disable-tipescape-onload
 // tip: force-strip-hosts-once
 // tip: force-sync-host-strip-apis
 // tip: force-escape-strip-autorepair
