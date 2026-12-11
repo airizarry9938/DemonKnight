@@ -53,7 +53,7 @@ After this PR merges, pin the **merge commit SHA** (or tip of `main`). Until the
 
 **Balance V2:** start 250g; Train Ranged = crossbow; Mordred persists; bosses 3–10+; new legends; survivor bounty +10; no death/loss +15 hire.
 
-**Intel:** Scout (Free, click to reveal HP/ATK) · Investigate **20g** · Full Report **30g** (was Dossier).
+**Intel:** Scout **10g** (HP/ATK only) · Investigate **20g** (traits + Potential band) · Full Report **30g** (exact Full Potential ×mult + projected sheet).
 
 **Floor (Sync tools that pin commits):** `d4c45c9` (prefer tip of `main` after merge)
 

@@ -105,7 +105,7 @@ namespace ArthurianAutobattler
 
         public bool PersistsAcrossWaves(UnitType type)
         {
-            // tip: warband-hero-unlocks — heroes are wave-only; never persist across nights.
+            // tip: intel-reveal-tiers — heroes are wave-only; never persist across nights.
             if (RecruitInstance.IsLegendUnit(type)) return false;
             var def = GetByUnitType(type);
             if (def != null) return def.persistsAcrossWaves;
@@ -123,7 +123,7 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: warband-hero-unlocks — warband requirement check (no consume).
+        /// tip: intel-reveal-tiers — warband requirement check (no consume).
         /// Keeps CanFuse / LogFuseBlocked names for Force Sync validators.
         /// </summary>
         public bool CanFuse(CharacterDefinition def, List<RecruitInstance> party)
