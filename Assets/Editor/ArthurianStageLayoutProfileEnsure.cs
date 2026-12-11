@@ -25,6 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host (no content-equal skip).
     // tip: force-autorepair-gate-inline — no gate type; ScriptsBusy / EditorApplication.isCompiling only.
     // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync stripped → CS0103).
@@ -35,7 +36,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-escape-strip-autorepair";
+    const string TipPackageId = "force-sync-host-strip-apis";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";

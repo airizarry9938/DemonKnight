@@ -14,13 +14,14 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-sync-host-strip-apis — ForceOverwrite ArthurianSyncFromGitHub FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS HardWrite 4 CS0103 hosts (no content-equal skip).
     // tip: force-autorepair-gate-inline — DELETE gate type; Force Sync still left PRE-#90 callers on Downloads.
     // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still CS0103).
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-escape-strip-autorepair";
+    public const string TipPackageId = "force-sync-host-strip-apis";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -28,6 +29,8 @@ public static class DemonKnightTipEscape
 
     static readonly string[] HostRels =
     {
+        // tip: force-sync-host-strip-apis — Sync FIRST so strip APIs exist before TipEscape rewrite.
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         // PewLayout before Architect — SeatShowsSprite must exist if Architect still calls it.
         "Assets/Scripts/UI/SomersetPewLayout.cs",
@@ -57,7 +60,6 @@ public static class DemonKnightTipEscape
         // tip: fix-architect-48-seat-preview — CS0104 Random + name pools; Escape must land with hosts.
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
         "Assets/Editor/ArthurianSceneBuilder.cs",
-        "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
@@ -69,11 +71,11 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-escape-strip-autorepair)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-host-strip-apis)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
-        // tip: force-escape-strip-autorepair — no gate Arm*; Escape is user intent; ALWAYS strip 4 hosts.
+        // tip: force-sync-host-strip-apis — Sync FIRST; SoftPromote Persist untouched.
         SessionState.EraseBool(OnLoadSessionGate);
         SessionState.EraseBool("DemonKnight.PackageVersion.OnLoadDone." + TipPackageId);
         SessionState.EraseBool("DemonKnight.Ensure.OnLoadDone." + TipPackageId);
@@ -296,7 +298,7 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf("ProfilesTypedLoadIdleOk", StringComparison.Ordinal) < 0) return true;
         // tip: force-escape-strip-autorepair — ZERO DemonKnightAutoRepairGate type anywhere (CS0103 kill).
-        // Also require Sync ForceOverwriteCs0103StripHostsFromMain + tip marker on the 4 hosts.
+        // tip: force-sync-host-strip-apis — also require Sync-first ForceOverwrite + strip APIs on Sync.
         string bootBodyForGate = File.ReadAllText(bootPath);
         if (ArthurianSyncFromGitHub.EditorHostContainsAutoRepairGateRef(bootBodyForGate)) return true;
         if (bootBodyForGate.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
@@ -321,9 +323,15 @@ public static class DemonKnightTipEscape
         if (ArthurianSyncFromGitHub.EditorHostContainsAutoRepairGateRef(tipEscapeBody)) return true;
         if (tipEscapeBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("ForceOverwriteCs0103StripHostsFromMain", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("ForceOverwriteArthurianSyncHostFromMain", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("Cs0103StripEditorHostPaths", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-autorepair-gate-editor", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
@@ -605,8 +613,38 @@ public static class DemonKnightTipEscape
 
         int ok = 0;
 
-        // tip: force-escape-strip-autorepair — FIRST: unconditional overwrite of the 4 CS0103 hosts.
-        // Even if Sync client is stale, Escape HardWrite must land tip bytes (no content-equal skip).
+        // tip: force-sync-host-strip-apis — FIRST: overwrite ArthurianSyncFromGitHub (strip APIs) before TipEscape.
+        // SoftPromote Persist untouched. Local TipEscape download (no Sync-member dependency) so mid-upgrade
+        // Sync hosts without ForceOverwriteArthurianSyncHostFromMain still compile.
+        try
+        {
+            const string syncRel = "Assets/Editor/ArthurianSyncFromGitHub.cs";
+            string body = DownloadTipMainOnly(syncRel, tip);
+            if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+                throw new Exception("bad Sync body");
+            if (body.IndexOf("ForceOverwriteCs0103StripHostsFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) < 0
+                || body.IndexOf("EditorHostContainsAutoRepairGateRef", StringComparison.Ordinal) < 0
+                || body.IndexOf("StubAutoRepairGateStandaloneOver", StringComparison.Ordinal) < 0
+                || body.IndexOf("Cs0103StripEditorHostPaths", StringComparison.Ordinal) < 0
+                || body.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0
+                || body.IndexOf("ForceOverwriteArthurianSyncHostFromMain", StringComparison.Ordinal) < 0)
+                throw new Exception("Sync body missing strip / Sync-first APIs");
+            string dest = Path.Combine(root, syncRel.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            if (File.Exists(dest))
+            {
+                try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                try { File.Delete(dest); } catch { /* ignore */ }
+            }
+            File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            ok++;
+            log.AppendLine("Sync host ALWAYS wrote via TipEscape (" + body.Length + " B) BEFORE TipEscape strip");
+        }
+        catch (Exception ex) { log.AppendLine("Sync host FIRST: " + ex.Message); }
+
+        // tip: force-escape-strip-autorepair — THEN: unconditional overwrite of the 4 CS0103 hosts.
+        // SoftPromote Persist untouched.
         try
         {
             var stripErrors = new System.Collections.Generic.List<string>();
@@ -649,6 +687,12 @@ public static class DemonKnightTipEscape
         {
             try
             {
+                // tip: force-sync-host-strip-apis — Sync already ALWAYS wrote above.
+                if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    log.AppendLine("SKIP Sync host (already ALWAYS wrote first) " + rel);
+                    continue;
+                }
                 // tip: force-escape-strip-autorepair — already unconditional-wrote the 4 hosts above.
                 if (ArthurianSyncFromGitHub.IsCs0103StripEditorHost(rel))
                 {
