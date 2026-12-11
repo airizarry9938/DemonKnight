@@ -21,8 +21,9 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-escape-strip-autorepair";
+    public const string UiBuildId = "force-sync-host-strip-apis";
 
+    // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host (no content-equal skip).
     // tip: force-autorepair-gate-inline — zero external gate type (CS0103 impossible).
     static bool ScriptsCompiling => EditorApplication.isCompiling;
@@ -125,6 +126,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
+    // tip: force-sync-host-strip-apis — SoftPromote Persist strings untouched; Sync ForceOverwrite first.
     // tip: force-escape-strip-autorepair — SoftPromote Persist strings untouched; strip host ForceOverwrite.
     // tip: force-autorepair-gate-inline — no gate type; SoftPromote Persist strings untouched.
     // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still CS0103).
@@ -5812,7 +5814,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-escape-strip-autorepair";
+    public const string TipId = "force-sync-host-strip-apis";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

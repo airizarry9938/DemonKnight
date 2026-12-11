@@ -1,8 +1,20 @@
 STOP hand-copying random files.
 
-=== IF TIP ESCAPE / ARTHURIAN MENUS MISSING (CS0103 AutoRepairGate) ===
-Editor won't compile → menus vanish. Do this with Unity CLOSED:
+=== IF CS0117 Sync strip APIs (TipEscape/MenuBootstrap restored, Sync stale) ===
+Editor red → menus vanish. SoftPromote Persist untouched. Do this with Unity CLOSED:
 
+1) Quit Unity completely
+2) OVERWRITE Assets/Editor/ArthurianSyncFromGitHub.cs from tip/main FIRST
+   (raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/ArthurianSyncFromGitHub.cs)
+   OR delete TipEscape + MenuBootstrap temporarily so Editor compiles
+3) Reopen Unity → wait compile
+4) Arthurian → FORCE Upgrade Sync Hosts From main  (or Tip Escape / Force Delete+Sync)
+5) Diagnose must show: force-sync-host-strip-apis
+   AutoRepairGate disk probe: ALL false
+
+Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST before TipEscape.
+
+=== IF TIP ESCAPE / ARTHURIAN MENUS MISSING (CS0103 AutoRepairGate) ===
 1) Quit Unity completely
 2) DELETE these 4 files from your project:
      Assets/Editor/ArthurianMenuBootstrap.cs
@@ -12,16 +24,13 @@ Editor won't compile → menus vanish. Do this with Unity CLOSED:
 3) Optional: delete Library/BurstCache (clears Burst error 4551)
 4) Reopen Unity → wait for compile
 5) Arthurian → Force Delete+Sync ALL Scripts  (OR Tip Escape if visible)
-6) Diagnose must show: force-escape-strip-autorepair
+6) Diagnose must show: force-sync-host-strip-apis
    AutoRepairGate disk probe: ALL false
-
-If Force Sync client is stale, Tip Escape still HardWrites those 4 files.
-Sync open path ALWAYS raw-HTTP overwrites the 4 hosts (no content-equal skip).
 
 === PREFERRED (menus already work) ===
 1) Quit Unity
 2) Tip Escape OR Force Delete+Sync ALL Scripts once
-3) Wait compile → Diagnose → force-escape-strip-autorepair
+3) Wait compile → Diagnose → force-sync-host-strip-apis
    AutoRepairGate=false on all 4 hosts
 
 SoftPromote Persist → Play is untouched.

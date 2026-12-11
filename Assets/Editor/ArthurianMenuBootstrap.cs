@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117 strip APIs).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host; Diagnose lists AutoRepairGate=false.
     // tip: force-autorepair-gate-inline — ZERO DemonKnightAutoRepairGate type; local EditorApplication.isCompiling guards.
     // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still stripped → CS0103).
@@ -867,8 +868,9 @@ public static class ArthurianMenuBootstrap
                 "FORCE Upgrade → Tip Escape",
                 "Pull PackageVersion / Sync / Bootstrap / Architect / TipEscape / PaperDoll\n"
                 + "from GitHub tip of main (never HardTip).\n\n"
-                + "Diagnose after compile must show: force-escape-strip-autorepair\n"
-                + "(compiled Id == disk Id). AutoRepairGate probe ALL false.",
+                + "Diagnose after compile must show: force-sync-host-strip-apis\n"
+                + "(compiled Id == disk Id). AutoRepairGate probe ALL false.\n"
+                + "Sync host ForceOverwrites FIRST before TipEscape.",
                 "Escape Now", "Cancel"))
             return;
 
@@ -909,6 +911,8 @@ public static class ArthurianMenuBootstrap
         string root = Directory.GetParent(Application.dataPath)!.FullName;
         string[] rels =
         {
+            // tip: force-sync-host-strip-apis — Sync FIRST before TipEscape (CS0117 strip APIs).
+            "Assets/Editor/ArthurianSyncFromGitHub.cs",
             "Assets/Editor/DemonKnightTipEscape.cs",
             "Assets/Editor/DemonKnightPackageVersion.cs",
             "Assets/Scripts/UI/SomersetPewLayout.cs",
@@ -917,7 +921,6 @@ public static class ArthurianMenuBootstrap
             "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
             "Assets/Scripts/UI/SomersetChurchUI.cs",
             "Assets/Scripts/UI/TownSplitUIController.cs",
-            "Assets/Editor/ArthurianSyncFromGitHub.cs",
             "Assets/Editor/ArthurianMenuBootstrap.cs",
             "Assets/Editor/ArthurianArtArchitectWindow.cs",
             "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
@@ -977,7 +980,8 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show force-escape-strip-autorepair compiled=disk.");
+        log.AppendLine("Diagnose must show force-sync-host-strip-apis compiled=disk.");
+        log.AppendLine("If CS0117 Sync APIs: overwrite ArthurianSyncFromGitHub.cs from tip/main FIRST, then Force Sync.");
         log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();
     }

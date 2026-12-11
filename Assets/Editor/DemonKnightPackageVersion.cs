@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-escape-strip-autorepair";
-    public const string GitHint = "force-escape-strip-autorepair";
+    public const string Id = "force-sync-host-strip-apis";
+    public const string GitHint = "force-sync-host-strip-apis";
+    // tip: force-sync-host-strip-apis — ForceOverwrite ArthurianSyncFromGitHub FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite 4 CS0103 Editor hosts (no content-equal skip).
     // tip: force-autorepair-gate-inline — DELETE DemonKnightAutoRepairGate type; Force Sync still left PRE-#90 callers.
     // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still CS0103).
@@ -31,10 +32,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T07:00:00Z";
+    public const string BuiltUtc = "2026-12-11T08:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "aa8e32bbbafe80e30b9677779565b105be5bf98b";
+    public const string HardTipSha = "35ca97fa976644ad878783ec5f25ce6b4aca7c92";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -165,6 +166,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "force-escape-strip-autorepair",
             "force-autorepair-gate-inline",
             "force-autorepair-gate-editor",
             "force-autorepair-gate-embed",
