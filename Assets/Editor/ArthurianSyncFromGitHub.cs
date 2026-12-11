@@ -27,14 +27,14 @@ public static class ArthurianSyncFromGitHub
     // Ship pin = this tip feature SHA (force-nuclear-silence-onload). Prefer API tip / raw@main FIRST.
     // tip: force-nuclear-silence-onload — empty ALL OnLoad bodies that touch disk (PaperDoll/GameLoop too).
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "faa01470d19f97557e6d4dfb87aee0479fd775c2";
+    private const string FallbackCommitSha = "0fcdbf8113c36fc272406fe13f5b5cfb7f51e457";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "faa01470d19f97557e6d4dfb87aee0479fd775c2";
+    public const string HardTipCommitSha = "0fcdbf8113c36fc272406fe13f5b5cfb7f51e457";
 
     private const string ExpectedPackageId = "force-nuclear-silence-onload";
 
