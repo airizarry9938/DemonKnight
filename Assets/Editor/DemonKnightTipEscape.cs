@@ -14,12 +14,13 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: force-autorepair-gate-inline — DELETE gate type dependency; callers use local ScriptsBusy/isCompiling.
+    // tip: force-escape-strip-autorepair — ALWAYS HardWrite 4 CS0103 hosts (no content-equal skip).
+    // tip: force-autorepair-gate-inline — DELETE gate type; Force Sync still left PRE-#90 callers on Downloads.
     // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still CS0103).
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-autorepair-gate-inline";
+    public const string TipPackageId = "force-escape-strip-autorepair";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -68,11 +69,11 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-autorepair-gate-inline)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-escape-strip-autorepair)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
-        // tip: force-autorepair-gate-inline — no gate Arm*; Escape is user intent.
+        // tip: force-escape-strip-autorepair — no gate Arm*; Escape is user intent; ALWAYS strip 4 hosts.
         SessionState.EraseBool(OnLoadSessionGate);
         SessionState.EraseBool("DemonKnight.PackageVersion.OnLoadDone." + TipPackageId);
         SessionState.EraseBool("DemonKnight.Ensure.OnLoadDone." + TipPackageId);
@@ -83,7 +84,8 @@ public static class DemonKnightTipEscape
         EditorUtility.DisplayDialog(
             "Escape to Tip",
             report + "\n\nWait for compile spinner → Arthurian → Diagnose Project.\n"
-            + "Must show Package compiled AND disk: " + TipPackageId,
+            + "Must show Package compiled AND disk: " + TipPackageId
+            + "\nAutoRepairGate disk probe must be ALL false.",
             "OK");
     }
 
@@ -293,17 +295,19 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf("ProfilesTypedLoadIdleOk", StringComparison.Ordinal) < 0) return true;
-        // tip: force-autorepair-gate-inline — ZERO DemonKnightAutoRepairGate type anywhere (CS0103 kill).
+        // tip: force-escape-strip-autorepair — ZERO DemonKnightAutoRepairGate type anywhere (CS0103 kill).
+        // Also require Sync ForceOverwriteCs0103StripHostsFromMain + tip marker on the 4 hosts.
         string bootBodyForGate = File.ReadAllText(bootPath);
-        if (bootBodyForGate.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
-        if (bootBodyForGate.IndexOf("DemonKnightAutoRepairGate" + ".", StringComparison.Ordinal) >= 0) return true;
-        if (bootBodyForGate.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0) return true;
+        if (ArthurianSyncFromGitHub.EditorHostContainsAutoRepairGateRef(bootBodyForGate)) return true;
+        if (bootBodyForGate.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         string archPathForGate = Path.Combine(root, "Assets", "Editor", "ArthurianArtArchitectWindow.cs");
         if (!File.Exists(archPathForGate)) return true;
         string archBodyForGate = File.ReadAllText(archPathForGate);
-        if (archBodyForGate.IndexOf("DemonKnightAutoRepairGate" + ".", StringComparison.Ordinal) >= 0) return true;
+        if (ArthurianSyncFromGitHub.EditorHostContainsAutoRepairGateRef(archBodyForGate)) return true;
         if (archBodyForGate.IndexOf("ScriptsCompiling", StringComparison.Ordinal) < 0) return true;
-        if (ensureBody.IndexOf("DemonKnightAutoRepairGate" + ".", StringComparison.Ordinal) >= 0) return true;
+        if (archBodyForGate.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
+        if (ArthurianSyncFromGitHub.EditorHostContainsAutoRepairGateRef(ensureBody)) return true;
+        if (ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         // PackageVersion / standalone must NOT redefine the gate class.
         string pvBodyForGate = File.ReadAllText(pv);
         if (pvBodyForGate.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
@@ -314,7 +318,12 @@ public static class DemonKnightTipEscape
             if (gateBody.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
         }
         else return true;
+        if (ArthurianSyncFromGitHub.EditorHostContainsAutoRepairGateRef(tipEscapeBody)) return true;
+        if (tipEscapeBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("ForceOverwriteCs0103StripHostsFromMain", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("Cs0103StripEditorHostPaths", StringComparison.Ordinal) < 0) return true;
         if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-autorepair-gate-editor", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
@@ -594,6 +603,22 @@ public static class DemonKnightTipEscape
         string tip = TryResolveTipSha() ?? "main";
         string root = Directory.GetParent(Application.dataPath)!.FullName;
 
+        int ok = 0;
+
+        // tip: force-escape-strip-autorepair — FIRST: unconditional overwrite of the 4 CS0103 hosts.
+        // Even if Sync client is stale, Escape HardWrite must land tip bytes (no content-equal skip).
+        try
+        {
+            var stripErrors = new System.Collections.Generic.List<string>();
+            int stripOk = ArthurianSyncFromGitHub.ForceOverwriteCs0103StripHostsFromMain(stripErrors);
+            ok += stripOk;
+            log.AppendLine("CS0103 strip ALWAYS wrote " + stripOk + "/"
+                           + ArthurianSyncFromGitHub.Cs0103StripEditorHostPaths.Length);
+            if (stripErrors.Count > 0)
+                log.AppendLine("CS0103 strip errors: " + string.Join(" | ", stripErrors));
+        }
+        catch (Exception ex) { log.AppendLine("CS0103 strip: " + ex.Message); }
+
         // Nuclear: Profiles FIRST from raw-or-embed (CS0246 belt — no GitHub required).
         try
         {
@@ -620,11 +645,16 @@ public static class DemonKnightTipEscape
         }
         catch (Exception ex) { log.AppendLine("HardWriteFusionLegendStubs: " + ex.Message); }
 
-        int ok = 0;
         foreach (string rel in HostRels)
         {
             try
             {
+                // tip: force-escape-strip-autorepair — already unconditional-wrote the 4 hosts above.
+                if (ArthurianSyncFromGitHub.IsCs0103StripEditorHost(rel))
+                {
+                    log.AppendLine("SKIP strip-host (already ALWAYS wrote) " + rel);
+                    continue;
+                }
                 string body = DownloadTipMainOnly(rel, tip);
                 if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
                     throw new Exception("bad body");
@@ -637,20 +667,6 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("Id = \"architect-disk-tip-proof\"", StringComparison.Ordinal) >= 0)
                         throw new Exception("rejected stale PackageVersion");
                 }
-                if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
-                    && body.IndexOf("WipeModularPaperdollAssets", StringComparison.Ordinal) >= 0)
-                    throw new Exception("Architect still calls PackageVersion.Wipe* (CS0117)");
-                if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
-                    && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0
-                        || body.IndexOf("SoftPromoteClassPoolIntoResources", StringComparison.Ordinal) < 0
-                        || body.IndexOf("SoftPromote optional bool swapLiveRefs", StringComparison.Ordinal) < 0
-                        || body.IndexOf("IPreprocessBuildWithReport", StringComparison.Ordinal) < 0
-                        || body.IndexOf("DrawBattleSpriteCombatAnims", StringComparison.Ordinal) < 0
-                        || body.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
-                        || body.IndexOf("FlushDeferredSoftPromoteImports", StringComparison.Ordinal) < 0
-                        || body.IndexOf("AdoptTypedProfilesFromDisk", StringComparison.Ordinal) < 0
-                        || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
-                    throw new Exception("Architect missing embedded BuildPersist / SoftPromote Persist Play");
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
@@ -675,7 +691,9 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
-                        || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
+                        || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                            && body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0
+                            && body.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0)))
                     throw new Exception("GameDataTypes missing helpers/Appliers/Profile SOs/CharacterDatabase/CardFusion/BattleLegend embed (" + TipPackageId + ")");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
@@ -684,6 +702,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0
                         || body.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
                         || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                            && body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)))
@@ -695,6 +714,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
                         || body.IndexOf("BattleCombatLegendHUD", StringComparison.Ordinal) < 0
                         || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                            && body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0)))
