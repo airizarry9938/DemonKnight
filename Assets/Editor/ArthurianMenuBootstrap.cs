@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: force-strip-hosts-once — host HardWrite only from Force Sync / Tip Escape (never OnLoad).
     // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117 strip APIs).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host; Diagnose lists AutoRepairGate=false.
     // tip: force-autorepair-gate-inline — ZERO DemonKnightAutoRepairGate type; local EditorApplication.isCompiling guards.
@@ -868,7 +869,7 @@ public static class ArthurianMenuBootstrap
                 "FORCE Upgrade → Tip Escape",
                 "Pull PackageVersion / Sync / Bootstrap / Architect / TipEscape / PaperDoll\n"
                 + "from GitHub tip of main (never HardTip).\n\n"
-                + "Diagnose after compile must show: force-sync-host-strip-apis\n"
+                + "Diagnose after compile must show: force-strip-hosts-once\n"
                 + "(compiled Id == disk Id). AutoRepairGate probe ALL false.\n"
                 + "Sync host ForceOverwrites FIRST before TipEscape.",
                 "Escape Now", "Cancel"))
@@ -980,7 +981,7 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show force-sync-host-strip-apis compiled=disk.");
+        log.AppendLine("Diagnose must show force-strip-hosts-once compiled=disk.");
         log.AppendLine("If CS0117 Sync APIs: overwrite ArthurianSyncFromGitHub.cs from tip/main FIRST, then Force Sync.");
         log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();

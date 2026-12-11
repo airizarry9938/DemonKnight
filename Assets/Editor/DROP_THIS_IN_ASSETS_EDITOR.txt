@@ -1,5 +1,18 @@
 STOP hand-copying random files.
 
+=== IF INFINITE COMPILE / host rewrite loop ===
+ForceOverwrite of Sync + 4 Editor hosts must NEVER run from OnLoad.
+SoftPromote Persist untouched. Do this with Unity CLOSED if spinner never stops:
+
+1) Quit Unity completely (kill if needed)
+2) Reopen → wait compile spinner to finish and STAY finished
+3) Arthurian → Force Delete+Sync ALL Scripts  ONCE
+   (OR Tip Escape / FORCE Upgrade Sync Hosts From main)
+4) Wait compile → Diagnose must show: force-strip-hosts-once
+   AutoRepairGate disk probe: ALL false
+
+Host HardWrite is menu-only (or once per Editor session latch). Never InitializeOnLoad.
+
 === IF CS0117 Sync strip APIs (TipEscape/MenuBootstrap restored, Sync stale) ===
 Editor red → menus vanish. SoftPromote Persist untouched. Do this with Unity CLOSED:
 
@@ -9,7 +22,7 @@ Editor red → menus vanish. SoftPromote Persist untouched. Do this with Unity C
    OR delete TipEscape + MenuBootstrap temporarily so Editor compiles
 3) Reopen Unity → wait compile
 4) Arthurian → FORCE Upgrade Sync Hosts From main  (or Tip Escape / Force Delete+Sync)
-5) Diagnose must show: force-sync-host-strip-apis
+5) Diagnose must show: force-strip-hosts-once
    AutoRepairGate disk probe: ALL false
 
 Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST before TipEscape.
@@ -24,13 +37,13 @@ Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST before TipEscape.
 3) Optional: delete Library/BurstCache (clears Burst error 4551)
 4) Reopen Unity → wait for compile
 5) Arthurian → Force Delete+Sync ALL Scripts  (OR Tip Escape if visible)
-6) Diagnose must show: force-sync-host-strip-apis
+6) Diagnose must show: force-strip-hosts-once
    AutoRepairGate disk probe: ALL false
 
 === PREFERRED (menus already work) ===
 1) Quit Unity
 2) Tip Escape OR Force Delete+Sync ALL Scripts once
-3) Wait compile → Diagnose → force-sync-host-strip-apis
+3) Wait compile → Diagnose → force-strip-hosts-once
    AutoRepairGate=false on all 4 hosts
 
 SoftPromote Persist → Play is untouched.
