@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: force-compile-thrash-kill — Diagnose arms AutoRepairGate; OnLoad HardWrite/AutoVerify DELETED.
     // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle short-circuit).
     // tip: force-profile-monoscript-remap — SoftPromote-safe; named Profile MonoScripts HardWrite.
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
@@ -58,6 +59,9 @@ public static class ArthurianMenuBootstrap
     [MenuItem("Arthurian/Diagnose Project", false, 1)]
     public static void DiagnoseProject()
     {
+        // tip: force-compile-thrash-kill — Diagnose is the one-shot manual unlock for auto-repair.
+        DemonKnightAutoRepairGate.ArmFromDiagnose();
+
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.
         try
         {
@@ -472,67 +476,27 @@ public static class ArthurianMenuBootstrap
     }
 
     /// <summary>
-    /// Precompile CS0246 belt: stub leftover named Profile MonoScripts when TipEscape/Sync
-    /// hosts are mid-upgrade. tip: fix-architect-pool-load-list — one-shot; no Refresh if unchanged.
+    /// tip: force-compile-thrash-kill — DELETED MenuBootstrap OnLoad HardWriteNamedProfiles.
     /// </summary>
     [InitializeOnLoadMethod]
     static void DkHardWriteNamedProfilesOnLoad()
     {
-        try
-        {
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-compile-loop-halt";
-            if (SessionState.GetBool(gate, false)) return;
-            SessionState.SetBool(gate, true);
-            string root = Directory.GetParent(Application.dataPath)!.FullName;
-            int n = HardWriteNamedProfilesFromEmbeds(root);
-            if (n > 0)
-            {
-                Debug.Log("[DemonKnight] MenuBootstrap OnLoad HardWriteNamedProfiles wrote " + n);
-                EditorApplication.delayCall += () => AssetDatabase.Refresh();
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning("[DemonKnight] MenuBootstrap HardWriteEmbed OnLoad: " + ex.Message);
-        }
+        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-compile-thrash-kill";
+        if (SessionState.GetBool(gate, false)) return;
+        SessionState.SetBool(gate, true);
+        // No .cs writes / Refresh from InitializeOnLoad.
     }
 
+    /// <summary>
+    /// tip: force-compile-thrash-kill — DELETED AutoVerify OnLoad (ClearPaperdoll / ForceArchitectTip / Refresh).
+    /// </summary>
     [InitializeOnLoadMethod]
     static void DkAutoVerifyModularOnLoad()
     {
-        EditorApplication.delayCall += () =>
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-            // tip: fix-architect-pool-load-list — ForceArchitectTipIfStale + Refresh every reload = loop.
-            const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-compile-loop-halt";
-            if (SessionState.GetBool(gate, false)) return;
-            SessionState.SetBool(gate, true);
-            try
-            {
-                const string resPath = "Assets/Resources/Art/Modular/ModularSpriteLibrary.asset";
-                var res = AssetDatabase.LoadAssetAtPath<ModularSpriteLibrary>(resPath);
-                int filled = res != null ? CountSprites(res.basePoses) : 0;
-                bool paperdoll = res != null && res.HasPaperdollResidue();
-                if (res == null || filled == 0 || paperdoll)
-                {
-                    Debug.Log(paperdoll
-                        ? "[DemonKnight] Auto Clear Paperdoll → Single Sprite (Resources still has Outfit/Head/Pose clips)."
-                        : "[DemonKnight] Auto Verify & Sync Modular Library (Resources missing/empty).");
-                    if (paperdoll)
-                        ClearPaperdollLibraryInternal(showDialog: false);
-                    else
-                        VerifyAndSyncModularLibraryInternal(showDialog: false);
-                }
-                DedupeArtToolScripts();
-                ForceArchitectTipIfStale();
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[DemonKnight] Auto modular verify skipped: " + ex.Message);
-            }
-        };
+        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-compile-thrash-kill";
+        if (SessionState.GetBool(gate, false)) return;
+        SessionState.SetBool(gate, true);
+        // No .cs/.asset writes from InitializeOnLoad (tip force-compile-thrash-kill).
     }
 
     /// <summary>

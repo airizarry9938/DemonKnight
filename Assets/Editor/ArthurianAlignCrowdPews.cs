@@ -12,18 +12,13 @@ using UnityEngine.UI;
 /// Intentionally avoids TMPro and hard gameplay usings so it still shows when
 /// ArthurianSceneBuilder fails to compile.
 /// </summary>
-[InitializeOnLoad]
+// tip: force-compile-thrash-kill — removed InitializeOnLoad .cs write (PatchObsoleteTmpWrapping).
 public static class ArthurianAlignCrowdPews
 {
-    static ArthurianAlignCrowdPews()
-    {
-        // Old first-build SceneBuilder still uses enableWordWrapping — patch on load.
-        EditorApplication.delayCall += PatchObsoleteTmpWrapping;
-    }
-
     [MenuItem("Arthurian/Fix Obsolete TMP Warning", false, 11)]
     public static void PatchObsoleteTmpWrapping()
     {
+        // Manual menu only — never write .cs from EditorUpdate / OnLoad (tip force-compile-thrash-kill).
         string path = Path.Combine(Application.dataPath, "Editor", "ArthurianSceneBuilder.cs");
         if (!File.Exists(path)) return;
 
