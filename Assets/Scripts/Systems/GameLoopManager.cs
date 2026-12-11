@@ -1667,6 +1667,7 @@ namespace ArthurianAutobattler
                 viz?.ResolveArenaBindings();
             }
             catch { /* soft */ }
+            // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore companion tip.
             // tip: tab6-battle-combat-legend — combat verb legend + relic indicators on March.
             try { BattleCombatLegendHUD.Ensure()?.ShowForBattle(); }
             catch { /* soft */ }

@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-characterdatabase-cs0246 — MustRestore with CharacterDatabase (TownRNG CS0246 belt).
+
     public enum CharacterCategory
     {
         Legend,
