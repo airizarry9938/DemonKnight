@@ -25,11 +25,12 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit; SoftPromote Persist unchanged.
     // tip: force-profile-monoscript-remap — prefer named MonoScript remap (fileID 11500000); GDT partial bodies.
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-profile-monoscript-remap";
+    const string TipPackageId = "force-compile-loop-halt";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -40,6 +41,7 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-profile-monoscript-remap",
         "battleground-yellow-boxes",
         "force-fusion-legend-gdt-embed",
         "fix-townrng-name-pools",
@@ -142,10 +144,21 @@ public static class ArthurianStageLayoutProfileEnsure
     static void ScheduleEnsureAfterCompile(string reason)
     {
         if (SessionState.GetBool(EnsureDeferGate, false)) return;
+        // tip: force-compile-loop-halt — cap re-arms so endless compile cannot thrash Ensure forever.
+        const string deferCountKey = "DemonKnight.Ensure.DeferCount." + TipPackageId;
+        int deferCount = SessionState.GetInt(deferCountKey, 0);
+        if (deferCount > 8)
+        {
+            Debug.LogWarning(
+                "[DemonKnight] Ensure defer aborted after " + deferCount
+                + " waits (" + reason + ") — tip " + TipPackageId);
+            return;
+        }
+        SessionState.SetInt(deferCountKey, deferCount + 1);
         SessionState.SetBool(EnsureDeferGate, true);
         Debug.LogWarning(
             "[DemonKnight] Ensure deferred until scripts finish compile (" + reason
-            + ") — tip fix-error-pause-lognoise.");
+            + ") — tip " + TipPackageId);
         EditorApplication.delayCall += () =>
         {
             if (ScriptsBusy)
@@ -156,8 +169,11 @@ public static class ArthurianStageLayoutProfileEnsure
                 return;
             }
             SessionState.EraseBool(EnsureDeferGate);
+            SessionState.EraseInt(deferCountKey);
             try
             {
+                // tip: force-compile-loop-halt — idle if typed Loads already OK.
+                if (ProfilesTypedLoadIdleOk()) return;
                 EnsureAsset();
                 EnsureSceneBackgroundAsset();
                 EnsureClassSpritePoolAsset();
@@ -246,6 +262,14 @@ public static class ArthurianStageLayoutProfileEnsure
             SessionState.SetBool(OnLoadSessionGate, true);
             try
             {
+                // tip: force-compile-loop-halt — idle short-circuit when typed Loads already succeed
+                // and hosts are tip-shaped. No Remap/Ensure/Escape asset or .cs touch.
+                if (ProfilesTypedLoadIdleOk() && !HostsLookStale())
+                {
+                    Debug.Log("[DemonKnight] StageLayoutEnsure idle — typed Loads OK (" + TipPackageId + ").");
+                    return;
+                }
+
                 // tip: fix-assets-wipe-each-play — remap m_Script:{fileID:0} BEFORE Ensure
                 // so typed Load succeeds and Ensure never DeleteAsset-wipes YAML assigns.
                 RemapAllBrokenProfileScripts(import: true);
@@ -783,13 +807,15 @@ public static class ArthurianStageLayoutProfileEnsure
 
     /// <summary>
     /// Remap every live Resources + ArchitectPools + ModularSpriteLibrary .asset whose m_Script is
-    /// missing/wrong. tip: fix-architect-layout-editor-gone — always prefer MD4 multi-class fileID
-    /// (never leave 11500000→WaveCasualtyEntry). tip: fix-assets-wipe-each-play — call before Ensure
-    /// so DeleteAsset never runs on recoverable YAML. DA-126: named Save/Load pools under
-    /// ArchitectPools must remap too or Tab 4/5/6 Load stays broken.
+    /// missing/wrong. tip: force-compile-loop-halt — idle short-circuit when typed Load succeeds
+    /// (no YAML touch / ImportAsset). Never remap while compiling (false Missing Script).
+    /// SoftPromote Persist unchanged.
     /// </summary>
     public static int RemapAllBrokenProfileScripts(bool import = true)
     {
+        // Mid-compile typed Load fails even when YAML is correct — touching assets reimports forever.
+        if (ScriptsBusy) return 0;
+
         int n = 0;
         string root = Directory.GetParent(Application.dataPath)!.FullName;
         var jobs = new (string rel, Type t)[]
@@ -806,8 +832,8 @@ public static class ArthurianStageLayoutProfileEnsure
         {
             string full = Path.Combine(root, job.rel.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(full)) continue;
-            // tip: fix-architect-layout-editor-gone — TryForceMd4Remap first so 11500000 never sticks
-            // when MonoScript GetClass is flaky; falls through to TryRemapScriptGuid via cache.
+            // tip: force-compile-loop-halt — typed Load OK → leave YAML alone (no named↔MD4 thrash).
+            if (TypedLoadOk(job.rel, job.t)) continue;
             if (TryForceNamedMonoScriptRemap(full, job.t) || TryForceMd4Remap(full, job.t) || TryRemapScriptGuid(full, job.t))
             {
                 n++;
@@ -823,12 +849,13 @@ public static class ArthurianStageLayoutProfileEnsure
             {
                 Type t = GuessPoolTypeFromPath(full);
                 if (t == null) continue;
+                string rel = full.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, '/', '\\')
+                    .Replace('\\', '/');
+                if (TypedLoadOk(rel, t)) continue;
                 if (!(TryForceNamedMonoScriptRemap(full, t) || TryForceMd4Remap(full, t) || TryRemapScriptGuid(full, t))) continue;
                 n++;
                 if (import)
                 {
-                    string rel = full.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, '/', '\\')
-                        .Replace('\\', '/');
                     try { AssetDatabase.ImportAsset(rel); } catch { /* ignore */ }
                 }
             }
@@ -837,6 +864,35 @@ public static class ArthurianStageLayoutProfileEnsure
         if (n > 0)
             Debug.Log("[DemonKnight] RemapAllBrokenProfileScripts fixed " + n + " asset(s) (" + TipPackageId + ").");
         return n;
+    }
+
+    /// <summary>tip: force-compile-loop-halt — true when AssetDatabase typed Load already succeeds.</summary>
+    static bool TypedLoadOk(string assetPath, Type soType)
+    {
+        if (string.IsNullOrEmpty(assetPath) || soType == null) return false;
+        try
+        {
+            var obj = AssetDatabase.LoadAssetAtPath(assetPath, soType);
+            return obj != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// tip: force-compile-loop-halt — all live Resources profile SOs typed-Load OK.
+    /// Used by Ensure OnLoad / SoftPromote Persist idle short-circuit.
+    /// </summary>
+    public static bool ProfilesTypedLoadIdleOk()
+    {
+        if (ScriptsBusy) return false;
+        return TypedLoadOk(AssetPath, typeof(StageLayoutProfile))
+               && TypedLoadOk(SceneBgAssetPath, typeof(SceneBackgroundProfile))
+               && TypedLoadOk(ClassPoolAssetPath, typeof(ClassSpritePoolProfile))
+               && TypedLoadOk(LegendPewAssetPath, typeof(LegendPewPortraitProfile))
+               && TypedLoadOk(BattleGoodEvilAssetPath, typeof(BattleGoodEvilSpritePoolProfile));
     }
 
     static Type GuessPoolTypeFromPath(string fullPath)

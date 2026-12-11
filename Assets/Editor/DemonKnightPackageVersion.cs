@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-profile-monoscript-remap";
-    public const string GitHint = "force-profile-monoscript-remap";
+    public const string Id = "force-compile-loop-halt";
+    public const string GitHint = "force-compile-loop-halt";
+    // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle short-circuit).
     // tip: force-profile-monoscript-remap — named Profile/ModularSpriteLibrary MonoScripts (thin partial) + GDT partial bodies.
     // tip: battleground-yellow-boxes — hide Play Mode battleground yellow SoftQuad candle boxes (debug flag off).
     // tip: force-fusion-legend-gdt-embed — CardFusionSystem + BattleCombatLegendHUD embed in GameDataTypes ForceOverwrite (CS0103).
@@ -25,7 +26,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T03:00:00Z";
+    public const string BuiltUtc = "2026-12-11T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "93804d34d8390fb32d7707dc44226050237ac31b";
@@ -82,6 +83,7 @@ public static class DemonKnightPackageVersion
                     if (sync.IndexOf("StalePackageIds", StringComparison.Ordinal) < 0) need = true;
                     if (sync.IndexOf("HardRestoreNamedProfileScripts", StringComparison.Ordinal) < 0) need = true;
                     if (sync.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) < 0) need = true;
+                    if (sync.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) need = true;
                     if (boot.IndexOf("Clear Paperdoll Library", StringComparison.Ordinal) < 0) need = true;
                     // CS0117 chicken-egg: Architect must not call PackageVersion.Wipe*
                     if (arch.IndexOf("WipeModularPaperdollAssets", StringComparison.Ordinal) >= 0) need = true;
@@ -386,6 +388,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "force-profile-monoscript-remap",
             "battleground-yellow-boxes",
             "force-fusion-legend-gdt-embed",
             "fix-intel-selected-only",
