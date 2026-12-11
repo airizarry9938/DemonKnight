@@ -11,9 +11,10 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-autorepair-gate-editor";
-    public const string GitHint = "force-autorepair-gate-editor";
-    // tip: force-autorepair-gate-editor — AutoRepairGate in ArthurianMenuBootstrap (Editor ForceOverwrite MustRestore); PackageVersion no longer hosts the type.
+    public const string Id = "force-autorepair-gate-inline";
+    public const string GitHint = "force-autorepair-gate-inline";
+    // tip: force-autorepair-gate-inline — DELETE DemonKnightAutoRepairGate type; local isCompiling/ScriptsBusy only.
+    // tip: force-autorepair-gate-editor — prior MenuBootstrap embed (Force Sync still CS0103).
     // tip: force-autorepair-gate-embed — prior PackageVersion embed; still CS0103 for Editor callers under some Sync shapes.
     // tip: force-compile-thrash-kill — DELETE TipEscape/HardWrite/Ensure OnLoad auto-repair; Diagnose or idle 10s gate.
     // tip: force-compile-loop-halt — halt Force Sync compile loop (write-only-when-broken; typed-Load idle short-circuit).
@@ -29,10 +30,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T06:25:00Z";
+    public const string BuiltUtc = "2026-12-11T06:40:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "0342e632a9d9e402b2bc4c95a81c6e439db16b55";
+    public const string HardTipSha = "674f64d6f68bdacb2fbbc7a0c44b4dce9749e965";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -163,6 +164,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "force-autorepair-gate-editor",
             "force-autorepair-gate-embed",
             "force-compile-thrash-kill",
             "force-compile-loop-halt",
