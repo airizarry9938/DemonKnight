@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    public const string TipPackageId = "tab6-battle-combat-legend";
+    public const string TipPackageId = "fix-characterdatabase-cs0246";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -37,6 +37,9 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
+        // tip: fix-characterdatabase-cs0246 — BEFORE TownRNG (Force Sync tip-marker reject → CS0246).
+        "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+        "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
         // tip: fix-architect-48-seat-preview — CS0104 Random + name pools; Escape must land with hosts.
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
         "Assets/Editor/ArthurianSceneBuilder.cs",
@@ -51,7 +54,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tab6-battle-combat-legend)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-characterdatabase-cs0246)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -200,6 +203,7 @@ public static class DemonKnightTipEscape
             "fix-architect-layout-editor-gone",
             "architect-sprite-combat-anims",
             "horde-timer-5min",
+            "tab6-battle-combat-legend",
             "fix-intel-selected-only",
             "intel-reveal-tiers",
             "warband-hero-unlocks",
@@ -333,6 +337,20 @@ public static class DemonKnightTipEscape
             && bvBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && bvBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("HardRestoreBattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;
+        // tip: fix-characterdatabase-cs0246 — CharacterDatabase must exist (Force Sync tip-marker reject → TownRNG CS0246).
+        string charDbPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDatabase.cs");
+        string charDefPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDefinition.cs");
+        if (!File.Exists(charDbPath) || !File.Exists(charDefPath)) return true;
+        string charDbBody = File.ReadAllText(charDbPath);
+        if (charDbBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0) return true;
+        if (charDbBody.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0) return true;
+        if (charDbBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && charDbBody.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
+            && charDbBody.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0) return true;
+        if (File.ReadAllText(charDefPath).IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("HardRestoreCharacterDatabase", StringComparison.Ordinal) < 0) return true;
+        if (townRngBody.IndexOf("CharacterDatabase", StringComparison.Ordinal) >= 0
+            && charDbBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0) return true;
         return false;
     }
 
@@ -446,6 +464,18 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("NotifyMirrorClone", StringComparison.Ordinal) < 0
                         || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
                     throw new Exception("BattleCombatLegendHUD missing combat legend / relic indicators");
+                if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || body.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0
+                        || body.IndexOf("MeetsWarbandRequirements", StringComparison.Ordinal) < 0
+                        || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                            && body.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
+                            && body.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0)))
+                    throw new Exception("CharacterDatabase missing tip registry markers");
+                if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || body.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0))
+                    throw new Exception("CharacterDefinition missing tip markers");
                 if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                         || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0

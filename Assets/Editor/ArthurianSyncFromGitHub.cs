@@ -23,7 +23,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (tab6-battle-combat-legend). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-characterdatabase-cs0246). Prefer API tip / raw@main FIRST.
+    // PINNED AFTER PUSH — placeholder keeps last good tip until follow-up pin commit.
     private const string FallbackCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
 
     /// <summary>
@@ -33,11 +34,12 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
 
-    private const string ExpectedPackageId = "tab6-battle-combat-legend";
+    private const string ExpectedPackageId = "fix-characterdatabase-cs0246";
 
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "tab6-battle-combat-legend",
         "fix-intel-selected-only",
         "intel-reveal-tiers",
         "warband-hero-unlocks",
@@ -244,6 +246,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/Data/TownsfolkAppearance.cs",
+        // tip: fix-characterdatabase-cs0246 — BEFORE TownRNG (CS0246 CharacterDatabase).
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
         "Assets/Scripts/Data/SomersetRunes.cs",
@@ -318,6 +321,8 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Systems/PerkDraftManager.cs",
         "Assets/Scripts/Systems/CardFusionSystem.cs",
         "Assets/Scripts/Systems/TavernDiceMinigame.cs",
+        // tip: fix-characterdatabase-cs0246 — AtomicCritical so Force Sync cannot leave TownRNG hole.
+        "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
     };
 
@@ -349,6 +354,9 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         // tip: fix-architect-layout-editor-gone — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
+        // tip: fix-characterdatabase-cs0246 — Force Delete + ValidateCritical tip-marker reject wiped DB → TownRNG CS0246.
+        "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+        "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
     };
 
     /// <summary>Standalone Phase 2–5 paths — never download; delete if they redefine embeds.</summary>
@@ -1008,6 +1016,9 @@ public static class ArthurianSyncFromGitHub
                     if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: fix-architect-layout-editor-gone — never wipe BattlefieldVisualizer (ValidateCritical tip-reject left hole → CS0103).
                     if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: fix-characterdatabase-cs0246 — never wipe CharacterDatabase / Definition (tip-marker reject → TownRNG CS0246).
+                    if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     TryDeleteFile(Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
                 }
                 // Force Delete must not leave Phase 2–5 standalones either.
@@ -1073,6 +1084,7 @@ public static class ArthurianSyncFromGitHub
             HardRestoreApplierEmbedHost(projectRoot, sha, errors, okFiles);
             HardRestoreSomersetChurchUI(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
+            HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
             HardRestoreArchitectBuildPersist(projectRoot, sha, errors, okFiles);
             TryFetchPhase25Insurance(errors, okFiles);
         }
@@ -1358,7 +1370,8 @@ public static class ArthurianSyncFromGitHub
                 || text.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
-                || (text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
+                || (text.IndexOf("fix-characterdatabase-cs0246", StringComparison.Ordinal) < 0
+                    && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -1464,6 +1477,61 @@ public static class ArthurianSyncFromGitHub
     /// Type lives in ArthurianArtArchitectWindow (MustRestore). Standalone is stub-only (CS0101).
     /// SoftPromote* reflection no-ops if type somehow missing. Independent of MustRestore arrays.
     /// </summary>
+
+    /// <summary>
+    /// Last-resort: re-download CharacterDatabase + CharacterDefinition after every Force Sync.
+    /// Independent of MustRestore so a stale Sync that wiped the registry (or rejected tip via
+    /// ValidateCritical tip-marker hole) still re-lands before TownRNG / CardFusion / Horde /
+    /// LegendCodex compile (CS0246). SoftPromote-safe — registry only, no SoftPromote calls.
+    /// tip: fix-characterdatabase-cs0246
+    /// </summary>
+    static void HardRestoreCharacterDatabase(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+            "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+        };
+        foreach (string rel in rels)
+        {
+            try
+            {
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || text.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0)
+                        throw new Exception("CharacterDefinition missing tip markers (" + source + ")");
+                }
+                else
+                {
+                    if (text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0
+                        || text.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("MeetsWarbandRequirements", StringComparison.Ordinal) < 0
+                        || text.IndexOf("CardFusionSystem.SanitizeBaseUnitFusionFlags", StringComparison.Ordinal) < 0
+                        || (text.IndexOf("fix-characterdatabase-cs0246", StringComparison.Ordinal) < 0
+                            && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
+                            && text.IndexOf("LogFuseBlocked", StringComparison.Ordinal) < 0))
+                        throw new Exception("CharacterDatabase missing tip registry markers (" + source + ")");
+                }
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (!okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log($"[DemonKnight] HardRestore {Path.GetFileName(rel)} via {source} @ {sha}");
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"{rel} (character-database hard-restore): {ex.Message}");
+                Debug.LogError($"[DemonKnight] HardRestore {rel} FAILED: {ex.Message}");
+            }
+        }
+    }
 
     /// <summary>
     /// Last-resort: re-download BattlefieldVisualizer after every Force Sync.
@@ -1681,7 +1749,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("PruneDeadFromWarbandAndPews")
                    && body.Contains("SyncNightToCombatWave")
                    && body.Contains("fix-architect-48-seat-preview")
-                   && body.Contains("tab6-battle-combat-legend")
+                   && (body.Contains("fix-characterdatabase-cs0246")
+                       || body.Contains("tab6-battle-combat-legend"))
                    && body.Contains("heroes purged")
                    && body.Contains("AwardWaveVictoryVeteranRanks")
                    && body.Contains("RedrawVeteranStarIcons")
@@ -1779,7 +1848,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("class ClassSpritePoolApplier")
                    && body.Contains("PickForRecruit")
                    && body.Contains("force-sync-appliers-hardfix EMBEDDED Appliers")
-                   && (body.Contains("tab6-battle-combat-legend")
+                   && (body.Contains("fix-characterdatabase-cs0246")
+                       || body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-assets-wipe-each-play")
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview"));
@@ -1919,7 +1989,7 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: tab6-battle-combat-legend — warband gate + wave-only heroes (no fuse consume).
+            // tip: fix-characterdatabase-cs0246 — accept current OR prior tip markers (no single-tip hole).
             return body.Contains("CanFuseLegacy")
                    && body.Contains("CountType(p, UnitType.Peasant) >= 2")
                    && body.Contains("public static void SanitizeBaseUnitFusionFlags")
@@ -1930,7 +2000,9 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("FormatNeedLine")
                    && body.Contains("Need: 2 Peasants")
                    && body.Contains("HasDarkhorseLabel")
-                   && body.Contains("tab6-battle-combat-legend")
+                   && (body.Contains("fix-characterdatabase-cs0246")
+                       || body.Contains("tab6-battle-combat-legend")
+                       || body.Contains("fix-intel-selected-only"))
                    && !body.Contains("CharacterDatabase.SanitizeBaseUnitFusionFlags")
                    && !body.Contains("!HasType(p, UnitType.Priest)")
                    && !body.Contains("!HasType(p, UnitType.Merlin)");
@@ -2040,21 +2112,34 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("ExecuteRecruit")
                    && body.Contains("Need:")
                    && body.Contains("FormatNeedLine")
-                   && body.Contains("tab6-battle-combat-legend")
+                   && (body.Contains("fix-characterdatabase-cs0246")
+                       || body.Contains("tab6-battle-combat-legend")
+                       || body.Contains("fix-intel-selected-only"))
                    && !body.Contains("READY TO FUSE")
                    && !body.Contains("(MenuListSortMode.Default, \"Default\")");
         }
 
+        if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: fix-characterdatabase-cs0246 — structural only (never tip-marker-only reject).
+            return body.Contains("class CharacterDefinition")
+                   && body.Contains("CreateLegendRecruit");
+        }
+
         if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: tab6-battle-combat-legend — requirement check only (no ingredient consume).
-            return body.Contains("TryPickIngredients")
+            // tip: fix-characterdatabase-cs0246 — accept current OR prior tip markers (no single-tip hole).
+            // Prior tip ValidateCritical required tab6-battle-combat-legend but tip body lacked it → Force Delete hole → TownRNG CS0246.
+            return body.Contains("class CharacterDatabase")
+                   && body.Contains("TryPickIngredients")
                    && body.Contains("CreateLegendRecruit")
                    && body.Contains("LogFuseBlocked")
                    && body.Contains("CardFusionSystem.SanitizeBaseUnitFusionFlags")
                    && body.Contains("LegendPewPortraitApplier.GetLegendFace")
                    && body.Contains("MeetsWarbandRequirements")
-                   && body.Contains("tab6-battle-combat-legend")
+                   && (body.Contains("fix-characterdatabase-cs0246")
+                       || body.Contains("tab6-battle-combat-legend")
+                       || body.Contains("horde-timer-5min"))
                    && !Regex.IsMatch(
                        body,
                        @"CanFuse\s*\([^)]*\)[\s\S]{0,200}?HasUnitType\s*\(\s*party\s*,\s*def\.unitType\s*\)");
@@ -2076,7 +2161,8 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("tab6-battle-combat-legend")
+                   && (body.Contains("fix-characterdatabase-cs0246")
+                       || body.Contains("tab6-battle-combat-legend")
                        || body.Contains("fix-architect-layout-editor-gone")
                        || body.Contains("fix-battlefield-visualizer-cs0103")
                        || body.Contains("fix-assets-wipe-each-play")
@@ -2089,7 +2175,8 @@ public static class ArthurianSyncFromGitHub
             return body.Contains("class BattleCombatLegendHUD")
                    && body.Contains("NotifyPopup")
                    && body.Contains("NotifyMirrorClone")
-                   && body.Contains("tab6-battle-combat-legend");
+                   && (body.Contains("fix-characterdatabase-cs0246")
+                       || body.Contains("tab6-battle-combat-legend"));
         }
 
         if (rel.EndsWith("BattleBossDialogUI.cs", StringComparison.OrdinalIgnoreCase))
@@ -2255,7 +2342,8 @@ public static class ArthurianSyncFromGitHub
         if (!body.Contains("TryAddBodyPoolSprite")) return false;
         if (!body.Contains("TryAddFacePoolSprite")) return false;
         if (!body.Contains("TryAddBattlePoolSprite")) return false;
-        if (!body.Contains("tab6-battle-combat-legend")
+        if (!body.Contains("fix-characterdatabase-cs0246")
+            && !body.Contains("tab6-battle-combat-legend")
             && !body.Contains("fix-architect-layout-editor-gone")
             && !body.Contains("fix-battlefield-visualizer-cs0103")
             && !body.Contains("fix-assets-wipe-each-play")

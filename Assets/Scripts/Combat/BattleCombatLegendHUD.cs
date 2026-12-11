@@ -8,6 +8,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// In-battle compact legend: combat verbs (Attack / Defend / Heal / Hex / Shield / Drain)
     /// plus relic availability and recent superpower / relic triggers.
+    /// tip: fix-characterdatabase-cs0246 — SoftPromote-safe companion tip for Force Sync package bump.
     /// tip: tab6-battle-combat-legend — mirrors live AutoBattlerEngine / UnitVisualActor verbs only.
     /// </summary>
     public class BattleCombatLegendHUD : MonoBehaviour

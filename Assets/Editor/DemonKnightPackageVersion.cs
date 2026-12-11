@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "tab6-battle-combat-legend";
-    public const string GitHint = "tab6-battle-combat-legend";
+    public const string Id = "fix-characterdatabase-cs0246";
+    public const string GitHint = "fix-characterdatabase-cs0246";
+    // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore/HardRestore (TownRNG CS0246).
     // tip: tab6-battle-combat-legend — SoftPromote Persist → Play; Tab 6 recovery; battle combat legend HUD.
     // tip: horde-timer-5min — Horde Arrives countdown fixed at exactly 5:00 every night.
     // tip: fix-architect-layout-editor-gone — SoftPromote Persist Promote*(profile,bool) + Error Pause demote regress.
@@ -20,7 +21,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T03:10:00Z";
+    public const string BuiltUtc = "2026-12-11T02:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
@@ -114,6 +115,9 @@ public static class DemonKnightPackageVersion
                     // Applier embed host — Appliers stay here; Profiles are named files.
                     "Assets/Scripts/Data/GameDataTypes.cs",
                     "Assets/Scripts/UI/SomersetChurchUI.cs",
+                    // tip: fix-characterdatabase-cs0246 — BEFORE TownRNG (CS0246 belt).
+                    "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+                    "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
                     // tip: fix-architect-48-seat-preview — CS0104 UnityEngine.Random belt.
                     "Assets/Scripts/Systems/TownRNGGenerator.cs",
                     "Assets/Scripts/UI/SceneBackgroundApplier.cs",
@@ -164,6 +168,18 @@ public static class DemonKnightPackageVersion
                                 && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                                 && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)))
                             throw new Exception("SomersetChurchUI missing tip church/HUD markers");
+                        if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
+                            && (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                                || body.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0
+                                || body.IndexOf("MeetsWarbandRequirements", StringComparison.Ordinal) < 0
+                                || (body.IndexOf(Id, StringComparison.Ordinal) < 0
+                                    && body.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
+                                    && body.IndexOf("horde-timer-5min", StringComparison.Ordinal) < 0)))
+                            throw new Exception("CharacterDatabase missing tip registry markers");
+                        if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)
+                            && (body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                                || body.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0))
+                            throw new Exception("CharacterDefinition missing tip markers");
                         if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                             && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                                 || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0
@@ -395,6 +411,7 @@ public static class DemonKnightPackageVersion
             "fix-architect-layout-editor-gone",
             "architect-sprite-combat-anims",
             "horde-timer-5min",
+            "tab6-battle-combat-legend",
         };
         foreach (string s in stale)
         {

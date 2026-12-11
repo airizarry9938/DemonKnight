@@ -4,7 +4,9 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-characterdatabase-cs0246 — Force Sync MustRestore + tip marker (ValidateCritical hole).
     // tip: horde-timer-5min
+    // tip: tab6-battle-combat-legend — warband req check (no fuse consume); SoftPromote-safe registry.
 
     /// <summary>
     /// Central registry of CharacterDefinition assets.

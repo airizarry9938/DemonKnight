@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-characterdatabase-cs0246 — Force Sync AtomicCritical tip marker (CharacterDatabase belt).
+    // tip: tab6-battle-combat-legend — warband gate + wave-only heroes (no fuse consume).
     // tip: horde-timer-5min
 
     /// <summary>
