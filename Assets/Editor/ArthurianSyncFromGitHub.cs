@@ -24,14 +24,14 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (tab6-battle-combat-legend). Prefer API tip / raw@main FIRST.
-    private const string FallbackCommitSha = "958f1ea6d098fd0f23f9420c9fade285ebbc4a23";
+    private const string FallbackCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "958f1ea6d098fd0f23f9420c9fade285ebbc4a23";
+    public const string HardTipCommitSha = "a7f0dd2f2eab66836886c18d6a8177beb7d120ce";
 
     private const string ExpectedPackageId = "tab6-battle-combat-legend";
 
