@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-chardb-partial";
-    public const string GitHint = "fix-chardb-partial";
+    public const string Id = "force-chardb-partial-gdt";
+    public const string GitHint = "force-chardb-partial-gdt";
+        // tip: force-chardb-partial-gdt — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
@@ -60,11 +61,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T05:00:00Z";
+    public const string BuiltUtc = "2026-12-12T05:10:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// Updated to feature SHA after first push (HardTip pin commit).
-    public const string HardTipSha = "23fd60325cdd0bf66b471090354d11db5ebe806c";
+    public const string HardTipSha = "8cd273aaa17944e5a3e2d5cfaffaa8055e9dd14f";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -198,6 +199,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "fix-chardb-partial",
             "fix-church-missing-scripts",
             "fix-church-stage-visuals",
             "fix-church-blue-chardb",

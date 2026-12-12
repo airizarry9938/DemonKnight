@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: force-chardb-partial-gdt — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
@@ -60,9 +61,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "23fd60325cdd0bf66b471090354d11db5ebe806c"; // pin → fix-chardb-partial feature
+    public const string HardTipCommitSha = "8cd273aaa17944e5a3e2d5cfaffaa8055e9dd14f"; // pin → force-chardb-partial-gdt feature
 
-    private const string ExpectedPackageId = "fix-chardb-partial";
+    private const string ExpectedPackageId = "force-chardb-partial-gdt";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -75,6 +76,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-chardb-partial",
         "fix-church-missing-scripts",
         "fix-church-stage-visuals",
         "fix-townrng-object-ambiguity",
@@ -508,6 +510,9 @@ public static class ArthurianSyncFromGitHub
                 Debug.LogError("[DemonKnight] TipLadder ForceOverwrite FAILED " + rel + ": " + ex.Message);
             }
         }
+        // tip: force-chardb-partial-gdt — even if TipLadder GDT download refused/failed, offline-patch disk.
+        try { EnsureGdtCharacterPartialsOnDisk(projectRoot); }
+        catch (Exception ex) { errors?.Add("EnsureGdtCharacterPartials after TipLadder: " + ex.Message); }
         if (ok > 0) MarkStripHostsHardWriteDone();
         return ok;
     }
@@ -773,10 +778,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: force-chardb-partial-gdt — refuse non-partial Character* embeds (CDN stale → CS0260).
             if (body.IndexOf("StageLayoutProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("NEVER Resources.LoadAll(\"\")", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes StageLayout Load missing LoadAll flood guard";
+                return false;
+            }
+            if (body.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing partial CharacterDatabase/CharacterDefinition (CS0260 belt)";
                 return false;
             }
             return true;
@@ -1565,7 +1577,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
-                        || body.IndexOf("fix-chardb-partial", StringComparison.Ordinal) < 0
+                        || body.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
@@ -2202,7 +2214,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreApplierEmbedHost(projectRoot, sha, errors, okFiles);
             HardRestoreSomersetChurchUI(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
+            try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
+            try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
             StubCharacterRegistryStandalonesOver(projectRoot, errors);
             HardRestoreFusionLegend(projectRoot, sha, errors, okFiles);
             StubFusionLegendStandalonesOver(projectRoot, errors);
@@ -2711,6 +2725,79 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// Always stub Character* after Force Sync so CS0101 cannot win; verify GDT embed present.
     /// SoftPromote-safe — no SoftPromote API calls. Offline stub write (no CDN required).
     /// </summary>
+
+    /// <summary>
+    /// tip: force-chardb-partial-gdt — OFFLINE HardWrite: ensure GDT Character* embeds are `partial class`.
+    /// Named Data/Character*.cs thin partials + non-partial GDT = CS0260. No CDN required.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int EnsureGdtCharacterPartialsOnDisk(string projectRoot = null, System.Text.StringBuilder log = null)
+    {
+        projectRoot ??= Directory.GetParent(Application.dataPath)!.FullName;
+        string rel = "Assets/Scripts/Data/GameDataTypes.cs";
+        string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(dest))
+        {
+            log?.AppendLine("EnsureGdtCharacterPartials MISSING " + rel);
+            Debug.LogWarning("[DemonKnight] EnsureGdtCharacterPartials: GameDataTypes.cs missing");
+            return 0;
+        }
+        string g = File.ReadAllText(dest);
+        bool hasDb = g.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) >= 0;
+        bool hasDef = g.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) >= 0;
+        if (hasDb && hasDef
+            && g.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) >= 0)
+        {
+            log?.AppendLine("EnsureGdtCharacterPartials OK (already partial)");
+            return 0;
+        }
+
+        string next = g;
+        if (next.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0)
+        {
+            const string a = "public class CharacterDefinition : ScriptableObject";
+            const string b = "public partial class CharacterDefinition : ScriptableObject";
+            if (next.IndexOf(a, StringComparison.Ordinal) >= 0)
+                next = next.Replace(a, b);
+        }
+        if (next.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0)
+        {
+            const string a = "public class CharacterDatabase : ScriptableObject";
+            const string b = "public partial class CharacterDatabase : ScriptableObject";
+            if (next.IndexOf(a, StringComparison.Ordinal) >= 0)
+                next = next.Replace(a, b);
+        }
+        if (next.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) < 0)
+        {
+            const string mark =
+                "    // tip: force-chardb-partial-gdt — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
+            int embed = next.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal);
+            if (embed >= 0)
+            {
+                int line = next.LastIndexOf('\n', embed);
+                if (line < 0) line = 0;
+                next = next.Insert(line + 1, mark);
+            }
+            else
+                next = mark + next;
+        }
+
+        if (next.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+            || next.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0)
+        {
+            log?.AppendLine("EnsureGdtCharacterPartials FAIL — could not inject partial");
+            Debug.LogError("[DemonKnight] EnsureGdtCharacterPartials FAIL — GDT still missing partial Character*");
+            return 0;
+        }
+
+        try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+        try { File.Delete(dest); } catch { /* ignore */ }
+        File.WriteAllText(dest, next, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        log?.AppendLine("EnsureGdtCharacterPartials HardWrite " + rel);
+        Debug.Log("[DemonKnight] EnsureGdtCharacterPartials HardWrite partial Character* into GameDataTypes (tip force-chardb-partial-gdt)");
+        return 1;
+    }
+
     static void HardRestoreCharacterDatabase(
         string projectRoot,
         string sha,
@@ -2722,7 +2809,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         foreach (string rel in CharacterRegistryStubPaths)
             if (!okFiles.Contains(rel)) okFiles.Add(rel);
 
-        // Prove GameDataTypes embed survived ForceOverwrite (type TownRNG needs).
+        // tip: force-chardb-partial-gdt — ALWAYS offline-patch GDT Character* to partial FIRST (no CDN).
+        try { EnsureGdtCharacterPartialsOnDisk(projectRoot); }
+        catch (Exception ex) { errors?.Add("EnsureGdtCharacterPartials: " + ex.Message); }
+
         try
         {
             string gdtRel = "Assets/Scripts/Data/GameDataTypes.cs";
@@ -2730,41 +2820,45 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (!File.Exists(gdtDest))
                 throw new Exception("GameDataTypes missing after Force Sync");
             string g = File.ReadAllText(gdtDest);
-            if (g.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
-                || g.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
+            bool partialOk = g.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) >= 0
+                && g.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) >= 0;
+            if (!partialOk
                 || g.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                 || g.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
                 || g.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0
                 || g.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0)
             {
-                // Re-pull GDT tip so embed lands even if ForceOverwrite skipped.
                 string text = DownloadPinned(gdtRel, sha, out string source, relaxPackageId: true);
                 if (text.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
                     || text.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
                     || text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                     || text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0)
-                    throw new Exception("tip GameDataTypes missing partial Character* embed (" + source + ")");
-                WriteReplacing(gdtDest, text, deleteFirst: true);
+                    throw new Exception("REFUSED non-partial tip GameDataTypes Character* embed (" + source + ")");
+                try { File.SetAttributes(gdtDest, FileAttributes.Normal); } catch { /* ignore */ }
+                TryDeleteFile(gdtDest);
+                File.WriteAllText(gdtDest, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                EnsureGdtCharacterPartialsOnDisk(projectRoot);
                 if (!okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
                 StubCharacterRegistryStandalonesOver(projectRoot, errors);
-                Debug.Log($"[DemonKnight] HardRestore CharacterDatabase via GDT embed re-pull {source} @ {sha}");
+                Debug.Log("[DemonKnight] HardRestore CharacterDatabase ALWAYS overwrote GDT via " + source + " @ " + sha);
             }
             else
             {
-                Debug.Log($"[DemonKnight] HardRestore CharacterDatabase OK (GDT embed present; stubs={stubbed})");
+                if (!okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
+                Debug.Log("[DemonKnight] HardRestore CharacterDatabase OK (GDT partial embed present; stubs=" + stubbed + ")");
             }
+            g = File.ReadAllText(gdtDest);
+            if (g.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                || g.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0)
+                throw new Exception("GameDataTypes still missing partial Character* after HardRestore");
         }
         catch (Exception ex)
         {
-            errors.Add($"CharacterDatabase (gdt-embed hard-restore): {ex.Message}");
-            Debug.LogError($"[DemonKnight] HardRestore CharacterDatabase FAILED: {ex.Message}");
+            errors.Add("CharacterDatabase (gdt-embed hard-restore): " + ex.Message);
+            Debug.LogError("[DemonKnight] HardRestore CharacterDatabase FAILED: " + ex.Message);
         }
     }
 
-    /// <summary>
-    /// tip: force-chardb-gdt-embed — offline stub write for Character* standalones (no CDN).
-    /// Types live in GameDataTypes ForceOverwrite host. SoftPromote-safe.
-    /// </summary>
     public static int StubCharacterRegistryStandalonesOver(string projectRoot = null, List<string> errors = null)
     {
         projectRoot ??= Directory.GetParent(Application.dataPath)!.FullName;
@@ -3911,7 +4005,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("UnityEngine.Object.DontDestroyOnLoad")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")
-                   && (body.Contains("fix-chardb-partial")
+                   && (body.Contains("force-chardb-partial-gdt")
                        || body.Contains("fix-church-stage-visuals")
                        || body.Contains("fix-townrng-object-ambiguity")
                        || body.Contains("fix-architect-48-seat-preview")
@@ -4253,6 +4347,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 log?.AppendLine("HardWriteNamedProfile FAIL " + rel + ": " + ex.Message);
                 Debug.LogWarning("[DemonKnight] HardWriteNamedProfile FAIL " + rel + ": " + ex.Message);
             }
+        }
+        // tip: force-chardb-partial-gdt — after thin Character* MonoScripts, force GDT embeds partial (CS0260).
+        try { touched += EnsureGdtCharacterPartialsOnDisk(root, log); }
+        catch (System.Exception ex)
+        {
+            log?.AppendLine("EnsureGdtCharacterPartials: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] EnsureGdtCharacterPartials: " + ex.Message);
         }
         return touched;
     }

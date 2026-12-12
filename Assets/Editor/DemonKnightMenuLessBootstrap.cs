@@ -15,7 +15,8 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
-/// tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
+/    // tip: force-chardb-partial-gdt — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
+    // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script companion; SoftPromote Persist untouched.
 /// tip: fix-church-stage-visuals — CharDB GDT MD4 + church BG + ResolveMainSha cache companion; SoftPromote Persist untouched.
 /// tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object companion; SoftPromote Persist untouched.
@@ -25,14 +26,14 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "fix-chardb-partial";
+    public const string TipPackageId = "force-chardb-partial-gdt";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>Updated to feature SHA after first push (HardTip pin). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "23fd60325cdd0bf66b471090354d11db5ebe806c";
+    public const string HardTipSha = "8cd273aaa17944e5a3e2d5cfaffaa8055e9dd14f";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -389,6 +390,13 @@ public static class DemonKnightMenuLessBootstrap
         {
             try { AssetDatabase.Refresh(); } catch { /* ignore */ }
         }
+
+        try
+        {
+            int gp = ArthurianSyncFromGitHub.EnsureGdtCharacterPartialsOnDisk(root);
+            if (gp > 0) { wrote += gp; log.AppendLine("EnsureGdtCharacterPartials HardWrite " + gp); }
+        }
+        catch (Exception ex) { log.AppendLine("EnsureGdtCharacterPartials: " + ex.Message); }
 
         log.AppendLine("full-tree ok=" + ok + "/" + FullScriptsAndEditorPaths.Length
                        + " wrote=" + wrote + " tipSha=" + tip);

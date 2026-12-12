@@ -1,3 +1,4 @@
+// tip: force-chardb-partial-gdt — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
 // tip: fix-chardb-partial — Character* GDT partial CS0260 belt; SoftPromote Persist untouched.
 ﻿using System;
 using System.Collections.Generic;

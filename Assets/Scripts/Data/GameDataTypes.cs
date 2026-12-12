@@ -3808,6 +3808,7 @@ namespace ArthurianAutobattler
 
 
     // ===== force-chardb-gdt-embed EMBEDDED CharacterDefinition + CharacterDatabase =====
+    // tip: force-chardb-partial-gdt — offline HardWrite + TipLadder refuse non-partial.
     // tip: fix-chardb-partial — BOTH embeds MUST stay `partial class` (named Data/Character*.cs are thin partials;
     // non-partial GDT + partial MonoScript = CS0260). SoftPromote Persist untouched.
     // tip: force-chardb-gdt-embed — ForceOverwrite GameDataTypes always lands these types
