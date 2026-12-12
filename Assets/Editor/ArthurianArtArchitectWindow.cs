@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "force-ensure-quiet-remap-api";
+    public const string UiBuildId = "force-sync-cs1003-fix";
 
     // tip: fix-church-stagelayout-remap — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
 // tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
@@ -129,6 +129,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
+    // tip: force-sync-cs1003-fix — SoftPromote Persist strings untouched (Id bumps only); Sync CS1003 companion.
     // tip: force-ensure-quiet-remap-api — SoftPromote Persist strings untouched (Id bumps only); Ensure+TipEscape pair companion.
     // tip: force-church-enter-hardwrite — SoftPromote Persist strings untouched (Id bumps only); TipEscape TipLadder HardWrite companion.
     // tip: force-sync-tip-latch — SoftPromote Persist strings untouched (Id bumps only); TipLadder ForceOverwrite companion.
@@ -5824,7 +5825,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "force-ensure-quiet-remap-api";
+    public const string TipId = "force-sync-cs1003-fix";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

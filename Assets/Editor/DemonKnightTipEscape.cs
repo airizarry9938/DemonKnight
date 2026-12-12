@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-sync-cs1003-fix — Sync CS1003 companion; SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous); SoftPromote Persist untouched.
     // tip: force-church-enter-hardwrite — TipEscape HardWrite TipLadder FIRST from tip/main (no Sync API); SoftPromote Persist untouched.
     // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST companion; SoftPromote Persist strings untouched.
@@ -29,7 +30,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-ensure-quiet-remap-api";
+    public const string TipPackageId = "force-sync-cs1003-fix";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -278,7 +279,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-ensure-quiet-remap-api)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-cs1003-fix)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
