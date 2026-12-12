@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+    // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + empty pool/church blue; SoftPromote Persist untouched.
 // tip: mainmenuui-full-host — PassesCritical FULL MainMenuUI+Sync (~47KB/~220KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor + ForceDelete invoke; StageParallax nested in GameLoop; SoftPromote Persist untouched.
@@ -58,7 +59,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "0de7e2075a845963f112f65ba87e4838b43727db";
 
-    private const string ExpectedPackageId = "fix-church-blue-chardb";
+    private const string ExpectedPackageId = "fix-townrng-object-ambiguity";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -71,6 +72,10 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-church-blue-chardb",
+        "mainmenuui-full-host",
+        "full-script-tree-sync",
+        "arthurian-menu-recovery",
         "fix-enter-church-full-hosts",
         "fix-enter-church-prefer-delete",
         "fix-enter-church-ensure-force",
@@ -3795,6 +3800,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && (body.Contains("force-autorepair-gate-inline") || body.Contains(ExpectedPackageId));
         }
 
+        // tip: fix-townrng-object-ambiguity — CS0104: System + UnityEngine both expose Object.
         // tip: fix-architect-48-seat-preview — CS0104: System + UnityEngine both expose Random.
         if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase))
         {
@@ -3803,8 +3809,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ReservedFullNames")
                    && body.Contains("UnityEngine.Random.Range")
                    && body.Contains("UnityEngine.Random.value")
+                   && body.Contains("UnityEngine.Object.FindFirstObjectByType")
+                   && body.Contains("UnityEngine.Object.DontDestroyOnLoad")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|value)")
-                   && (body.Contains("fix-architect-48-seat-preview")
+                   && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")
+                   && (body.Contains("fix-townrng-object-ambiguity")
+                       || body.Contains("fix-architect-48-seat-preview")
                        || body.Contains("fix-townrng-name-pools"));
         }
 

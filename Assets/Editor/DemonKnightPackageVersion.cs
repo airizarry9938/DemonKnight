@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-church-blue-chardb";
-    public const string GitHint = "fix-church-blue-chardb";
+    public const string Id = "fix-townrng-object-ambiguity";
+    public const string GitHint = "fix-townrng-object-ambiguity";
+    // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + empty pool/church blue belt; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — FULL MainMenuUI+GameLoop+Sync HardWrite (reject stubs); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree + core hosts; StageParallax nested in GameLoop; SoftPromote Persist untouched.
@@ -56,7 +57,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T04:15:00Z";
+    public const string BuiltUtc = "2026-12-12T04:25:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// Updated to feature SHA after first push (HardTip pin commit).
@@ -192,6 +193,10 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "fix-church-blue-chardb",
+            "mainmenuui-full-host",
+            "full-script-tree-sync",
+            "arthurian-menu-recovery",
             "force-sync-host-strip-apis",
             "force-escape-strip-autorepair",
             "force-autorepair-gate-inline",

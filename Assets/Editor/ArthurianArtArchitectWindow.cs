@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-church-blue-chardb";
+    public const string UiBuildId = "fix-townrng-object-ambiguity";
 
     // tip: fix-church-stagelayout-remap — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
 // tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).

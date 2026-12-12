@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
         public List<Sprite> peasantAvatars;
 
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
+        // tip: fix-townrng-object-ambiguity — CS0104 belt: UnityEngine.Object only (System.Object clash from using System).
         // tip: fix-architect-48-seat-preview — CS0104 belt: UnityEngine.Random only (System.Random clash from HashSet usings).
         // tip: fix-townrng-name-pools — 48 first names (exact order).
         private readonly string[] firstNames =
@@ -76,19 +77,22 @@ namespace ArthurianAutobattler
         [Header("Character registry (optional troop portrait overrides)")]
         public CharacterDatabase characterDatabase;
 
-        /// <summary>tip: fix-church-blue-chardb — create TownRNG on GameLoop when scene component Missing Script.</summary>
+        /// <summary>
+        /// tip: fix-townrng-object-ambiguity — CS0104: qualify UnityEngine.Object (System.Object clash from using System).
+        /// tip: fix-church-blue-chardb — create TownRNG on GameLoop when scene component Missing Script.
+        /// </summary>
         public static TownRNGGenerator EnsureExists()
         {
-            var existing = Object.FindFirstObjectByType<TownRNGGenerator>();
+            var existing = UnityEngine.Object.FindFirstObjectByType<TownRNGGenerator>();
             if (existing != null) return existing;
             var host = GameLoopManager.Instance != null
                 ? GameLoopManager.Instance.gameObject
                 : new GameObject("TownRNGGenerator");
             if (GameLoopManager.Instance == null)
-                Object.DontDestroyOnLoad(host);
+                UnityEngine.Object.DontDestroyOnLoad(host);
             var rng = host.GetComponent<TownRNGGenerator>();
             if (rng == null) rng = host.AddComponent<TownRNGGenerator>();
-            Debug.Log("[DemonKnight] TownRNGGenerator.EnsureExists — created (tip fix-church-blue-chardb)");
+            Debug.Log("[DemonKnight] TownRNGGenerator.EnsureExists — created (tip fix-townrng-object-ambiguity)");
             return rng;
         }
 
