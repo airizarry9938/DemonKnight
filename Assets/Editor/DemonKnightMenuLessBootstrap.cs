@@ -21,7 +21,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     /// <summary>Updated to feature SHA after first push (HardTip pin). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "dea7eff4a77b8cfd2407465df6b349d7997ddff1";
+    public const string HardTipSha = "140d9b6af47c6082b736cc2c66c6a7024530991d";
 
     /// <summary>Critical hosts restored without needing Arthurian menu already present.</summary>
     public static readonly string[] MenuRecoveryCorePaths =
