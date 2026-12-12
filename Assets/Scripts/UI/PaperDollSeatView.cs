@@ -1107,11 +1107,11 @@ static class DemonKnightPaperDollTipEscapeHook
     [UnityEditor.InitializeOnLoadMethod]
     static void Hook()
     {
-        // Intentionally empty — tip force-sync-cs1003-fix.
+        // Intentionally empty — tip force-tipescape-ensure-pair.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         // NEVER EscapeNow / DownloadString / WriteAllText / AssetDatabase.Refresh from OnLoad / delayCall.
         UnityEngine.Debug.Log(
-            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-sync-cs1003-fix). "
+            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-tipescape-ensure-pair). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 }

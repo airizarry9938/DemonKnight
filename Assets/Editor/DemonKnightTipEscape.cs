@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-tipescape-ensure-pair — restore HardWriteEnsureTipEscapePairFromMainLocal method def (CS0103); SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — Sync CS1003 companion; SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous); SoftPromote Persist untouched.
     // tip: force-church-enter-hardwrite — TipEscape HardWrite TipLadder FIRST from tip/main (no Sync API); SoftPromote Persist untouched.
@@ -30,7 +31,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-sync-cs1003-fix";
+    public const string TipPackageId = "force-tipescape-ensure-pair";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -111,6 +112,55 @@ public static class DemonKnightTipEscape
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
+
+    /// <summary>
+    /// tip: force-tipescape-ensure-pair — Ensure THEN TipEscape from tip/main (never HardTip).
+    /// MUST exist whenever EscapeNow calls HardWriteEnsureTipEscapePairFromMainLocal (CS0103 belt).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int HardWriteEnsureTipEscapePairFromMainLocal(System.Collections.Generic.List<string> errors = null)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        foreach (string rel in EnsureTipEscapePairPaths)
+        {
+            try
+            {
+                string body = DownloadTipLadderRawMainLocal(rel, tip);
+                if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+                    throw new Exception("empty/404 pair body");
+                if (!TipLadderBodyOkLocal(rel, body, out string why))
+                    throw new Exception(why);
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
+                    throw new Exception("Ensure missing RunQuietRemapSynchronous");
+                // TipEscape body must define THIS method (reject call-sites-only partials).
+                if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
+                    throw new Exception("TipEscape missing HardWriteEnsureTipEscapePairFromMainLocal method def");
+                string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    try { File.Delete(dest); } catch { /* ignore */ }
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] Ensure+TipEscape pair HardWrite " + rel
+                          + " (" + body.Length + " B) tip " + TipPackageId);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] Ensure+TipEscape pair FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        return ok;
+    }
 
     /// <summary>
     /// tip: force-church-enter-hardwrite — local TipLadder HardWrite from tip/main (never HardTip).
@@ -279,7 +329,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-cs1003-fix)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-tipescape-ensure-pair)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

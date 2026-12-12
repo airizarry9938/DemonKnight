@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-sync-cs1003-fix). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-tipescape-ensure-pair). Prefer API tip / raw@main FIRST.
+    // tip: force-tipescape-ensure-pair — TipEscape HardWriteEnsureTipEscapePairFromMainLocal method def + Ensure pair ForceOverwrite; SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — fix CS1003 IndexOf LoadAll empty-string literal (nested quotes); SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous mid-upgrade);
     //   SoftPromote Persist strings untouched (Id bumps only).
@@ -47,7 +48,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "93702677736ea7400ff8f3b3b02075d10d40e3ad";
 
-    private const string ExpectedPackageId = "force-sync-cs1003-fix";
+    private const string ExpectedPackageId = "force-tipescape-ensure-pair";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -60,6 +61,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-sync-cs1003-fix",
+        "force-ensure-quiet-remap-api",
         "force-ensure-quiet-remap-api",
         "force-church-enter-hardwrite",
         "force-church-enter-hardwrite",
@@ -265,7 +268,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip force-sync-cs1003-fix.
+        // Intentionally empty — tip force-tipescape-ensure-pair.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -643,11 +646,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             // tip: force-ensure-quiet-remap-api — TipEscape must HardWrite TipLadder + Ensure pair.
-            if (body.IndexOf("HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
-                && body.IndexOf("HardWriteTipLadderFromMainLocal", StringComparison.Ordinal) < 0
-                && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0)
+            if (body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
             {
-                why = "TipEscape missing Ensure+TipEscape pair / TipLadder HardWrite";
+                why = "TipEscape missing HardWriteEnsureTipEscapePairFromMainLocal method def (CS0103)";
                 return false;
             }
             return true;
