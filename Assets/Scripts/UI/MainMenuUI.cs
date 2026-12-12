@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
+    /// tip: fix-church-enter-remap-reload — parchment Enter Church EventSystem + LoadAll flood / Quiet Remap domain-reload.
     /// tip: fix-menu-eventsystem-raycast — ALL menu buttons dead: Ensure EventSystem + InputModule,
     /// raise canvas above VictoryStar(520)/Resurrection(5000), hide idle victory overlay blockers,
     /// keep GraphicRaycaster / CanvasGroup clickable. SoftPromote Persist untouched (tip hosts).
@@ -557,14 +558,32 @@ namespace ArthurianAutobattler
         void ShowParchment(bool startNewGameAfter)
         {
             EnsureBuilt();
+            EnsureParchmentBuilt();
+            WireButtons();
+            // tip: fix-church-enter-remap-reload — parchment Enter Church must receive clicks
+            // (EventSystem + demote idle overlays; same belt as ShowMenu).
+            EnsureEventSystem();
+            ClearClickBlockersForMenu();
             parchmentStartsNewGame = startNewGameAfter;
             if (menuRoot != null) menuRoot.SetActive(false);
-            if (parchmentRoot != null) parchmentRoot.SetActive(true);
+            if (parchmentRoot != null)
+            {
+                parchmentRoot.SetActive(true);
+                parchmentRoot.transform.SetAsLastSibling();
+                var cg = parchmentRoot.GetComponent<CanvasGroup>();
+                if (cg == null) cg = parchmentRoot.AddComponent<CanvasGroup>();
+                cg.alpha = 1f;
+                cg.interactable = true;
+                cg.blocksRaycasts = true;
+            }
             if (parchmentText != null)
             {
                 parchmentText.text = PrologueCrawl;
                 parchmentText.alpha = 0f;
+                parchmentText.raycastTarget = false;
             }
+            if (parchmentEnterButton != null) parchmentEnterButton.interactable = true;
+            if (parchmentSkipButton != null) parchmentSkipButton.interactable = true;
             if (parchmentRoutine != null) StopCoroutine(parchmentRoutine);
             parchmentRoutine = StartCoroutine(FadeParchmentIn());
             Debug.Log("[DemonKnight] Prologue parchment shown (skippable). startNewGame=" + startNewGameAfter);
@@ -610,6 +629,7 @@ namespace ArthurianAutobattler
 
         void BeginFreshCampaign()
         {
+            EnsureEventSystem();
             var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
             if (loop == null)
             {
@@ -621,7 +641,17 @@ namespace ArthurianAutobattler
             // Full wipe: bank runes, sin runes, relics, perks, pacts, autosave → StartingGold.
             DemonKnightCompatApi.SetMustDisband(loop, false);
             loop.recruitedParty?.Clear();
-            loop.InitializeFreshCampaign();
+            try
+            {
+                loop.InitializeFreshCampaign();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("[DemonKnight] InitializeFreshCampaign failed: " + ex.Message);
+                if (menuRoot != null) menuRoot.SetActive(true);
+                SetStatus("New Game failed — see Console.");
+                return;
+            }
             HideMenu();
             SetStatus(
                 $"New Game — {GameLoopManager.StartingGold}g; runes/perks/relics/sins/pacts off.");

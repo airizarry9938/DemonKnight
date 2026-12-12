@@ -1094,6 +1094,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
 /// <summary>
+/// tip: fix-church-enter-remap-reload — domain-reload Quiet Remap companion; SoftPromote Persist untouched.
 /// tip: fix-church-stagelayout-remap — Quiet Remap WaitGate companion; SoftPromote Persist untouched.
 /// tip: force-ensure-waitgate-quiet — PaperDoll TipEscape OnLoad DISABLED (ForceOverwrite FIRST on Sync).
 /// Prior OnLoad delayCall EscapeNow / raw@main WriteAllText + Refresh caused compile thrash

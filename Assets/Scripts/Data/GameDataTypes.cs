@@ -1331,9 +1331,22 @@ namespace ArthurianAutobattler
 
         public static StageLayoutProfile Load()
         {
+            // tip: fix-church-enter-remap-reload — NEVER Resources.LoadAll("") (Missing Script flood →
+            // Error Pause freezes Play before parchment Enter Church). SoftPromote Persist untouched.
             StageLayoutProfile p = null;
             try { p = Resources.Load<StageLayoutProfile>(ResourcesPath); }
             catch { /* missing MonoScript GUID after embed — fall through */ }
+#if UNITY_EDITOR
+            if (p == null)
+            {
+                try
+                {
+                    p = UnityEditor.AssetDatabase.LoadAssetAtPath<StageLayoutProfile>(
+                        "Assets/Resources/" + ResourcesPath + ".asset");
+                }
+                catch { /* broken m_Script */ }
+            }
+#endif
             if (p != null)
             {
                 p.EnsureSlotCounts();
@@ -1341,24 +1354,6 @@ namespace ArthurianAutobattler
                 p.RematerializeSpritesFromPaths();
                 return p;
             }
-            try
-            {
-                var all = Resources.LoadAll<StageLayoutProfile>("");
-                if (all != null)
-                {
-                    for (int i = 0; i < all.Length; i++)
-                    {
-                        if (all[i] == null) continue;
-                        // tip: fix-stage-placer-profiles — never bind named ArchitectPools/Stage snapshots.
-                        if (!ClassSpritePoolProfile.IsLiveResourcesPool(all[i], ResourcesPath)) continue;
-                        all[i].EnsureSlotCounts();
-                        all[i].isRuntimeStandIn = false;
-                        all[i].RematerializeSpritesFromPaths();
-                        return all[i];
-                    }
-                }
-            }
-            catch { /* broken Resources asset */ }
             // Runtime fallback when the Resources asset has a stale script GUID (Force Sync embed).
             // Never wipe authored Resources — stand-in is last resort only.
             p = CreateInstance<StageLayoutProfile>();
@@ -1598,22 +1593,25 @@ namespace ArthurianAutobattler
                 p.RematerializeSpritesFromPaths();
                 return p;
             }
-            try
+#if UNITY_EDITOR
+            // tip: fix-church-enter-remap-reload — no Resources.LoadAll("") Missing Script flood.
+            if (p == null)
             {
-                var all = Resources.LoadAll<SceneBackgroundProfile>("");
-                if (all != null)
+                try
                 {
-                    for (int i = 0; i < all.Length; i++)
-                    {
-                        if (all[i] == null) continue;
-                        all[i].EnsureDefaultEntries();
-                        all[i].isRuntimeStandIn = false;
-                        all[i].RematerializeSpritesFromPaths();
-                        return all[i];
-                    }
+                    p = UnityEditor.AssetDatabase.LoadAssetAtPath<SceneBackgroundProfile>(
+                        "Assets/Resources/" + ResourcesPath + ".asset");
+                }
+                catch { /* broken m_Script */ }
+                if (p != null)
+                {
+                    p.EnsureDefaultEntries();
+                    p.isRuntimeStandIn = false;
+                    p.RematerializeSpritesFromPaths();
+                    return p;
                 }
             }
-            catch { /* broken Resources asset / missing script spam — soft stand-in */ }
+#endif
             p = CreateInstance<SceneBackgroundProfile>();
             p.name = "SceneBackgroundProfile_Runtime";
             p.isRuntimeStandIn = true;
@@ -1727,23 +1725,25 @@ namespace ArthurianAutobattler
                 p.RematerializeSpritesFromPaths();
                 return p;
             }
-            try
+#if UNITY_EDITOR
+            // tip: fix-church-enter-remap-reload — no Resources.LoadAll("") Missing Script flood.
+            if (p == null)
             {
-                var all = Resources.LoadAll<ClassSpritePoolProfile>("");
-                if (all != null)
+                try
                 {
-                    for (int i = 0; i < all.Length; i++)
-                    {
-                        if (all[i] == null) continue;
-                        if (!IsLiveResourcesPool(all[i], ResourcesPath)) continue;
-                        all[i].EnsureLists();
-                        all[i].isRuntimeStandIn = false;
-                        all[i].RematerializeSpritesFromPaths();
-                        return all[i];
-                    }
+                    p = UnityEditor.AssetDatabase.LoadAssetAtPath<ClassSpritePoolProfile>(
+                        "Assets/Resources/" + ResourcesPath + ".asset");
+                }
+                catch { /* broken m_Script */ }
+                if (p != null)
+                {
+                    p.EnsureLists();
+                    p.isRuntimeStandIn = false;
+                    p.RematerializeSpritesFromPaths();
+                    return p;
                 }
             }
-            catch { /* broken Resources asset / missing script — soft stand-in */ }
+#endif
             p = CreateInstance<ClassSpritePoolProfile>();
             p.name = "ClassSpritePoolProfile_Runtime";
             p.isRuntimeStandIn = true;
@@ -1997,23 +1997,25 @@ namespace ArthurianAutobattler
                 p.RematerializeSpritesFromPaths();
                 return p;
             }
-            try
+#if UNITY_EDITOR
+            // tip: fix-church-enter-remap-reload — no Resources.LoadAll("") Missing Script flood.
+            if (p == null)
             {
-                var all = Resources.LoadAll<LegendPewPortraitProfile>("");
-                if (all != null)
+                try
                 {
-                    for (int i = 0; i < all.Length; i++)
-                    {
-                        if (all[i] == null) continue;
-                        if (!ClassSpritePoolProfile.IsLiveResourcesPool(all[i], ResourcesPath)) continue;
-                        all[i].EnsureSlotsAndLists();
-                        all[i].isRuntimeStandIn = false;
-                        all[i].RematerializeSpritesFromPaths();
-                        return all[i];
-                    }
+                    p = UnityEditor.AssetDatabase.LoadAssetAtPath<LegendPewPortraitProfile>(
+                        "Assets/Resources/" + ResourcesPath + ".asset");
+                }
+                catch { /* broken m_Script */ }
+                if (p != null)
+                {
+                    p.EnsureSlotsAndLists();
+                    p.isRuntimeStandIn = false;
+                    p.RematerializeSpritesFromPaths();
+                    return p;
                 }
             }
-            catch { /* broken Resources asset / missing script — soft stand-in */ }
+#endif
             p = CreateInstance<LegendPewPortraitProfile>();
             p.name = "LegendPewPortraitProfile_Runtime";
             p.isRuntimeStandIn = true;
@@ -2244,23 +2246,25 @@ namespace ArthurianAutobattler
                 p.RematerializeSpritesFromPaths();
                 return p;
             }
-            try
+#if UNITY_EDITOR
+            // tip: fix-church-enter-remap-reload — no Resources.LoadAll("") Missing Script flood.
+            if (p == null)
             {
-                var all = Resources.LoadAll<BattleGoodEvilSpritePoolProfile>("");
-                if (all != null)
+                try
                 {
-                    for (int i = 0; i < all.Length; i++)
-                    {
-                        if (all[i] == null) continue;
-                        if (!ClassSpritePoolProfile.IsLiveResourcesPool(all[i], ResourcesPath)) continue;
-                        all[i].EnsureSlotsAndLists();
-                        all[i].isRuntimeStandIn = false;
-                        all[i].RematerializeSpritesFromPaths();
-                        return all[i];
-                    }
+                    p = UnityEditor.AssetDatabase.LoadAssetAtPath<BattleGoodEvilSpritePoolProfile>(
+                        "Assets/Resources/" + ResourcesPath + ".asset");
+                }
+                catch { /* broken m_Script */ }
+                if (p != null)
+                {
+                    p.EnsureSlotsAndLists();
+                    p.isRuntimeStandIn = false;
+                    p.RematerializeSpritesFromPaths();
+                    return p;
                 }
             }
-            catch { /* broken Resources asset */ }
+#endif
             p = CreateInstance<BattleGoodEvilSpritePoolProfile>();
             p.name = "BattleGoodEvilSpritePoolProfile_Runtime";
             p.isRuntimeStandIn = true;
@@ -2690,15 +2694,21 @@ namespace ArthurianAutobattler
             ModularSpriteLibrary lib = null;
             try { lib = Resources.Load<ModularSpriteLibrary>(ResourcesPath); }
             catch { /* missing script / broken asset */ }
+#if UNITY_EDITOR
+            // tip: fix-church-enter-remap-reload — no Resources.LoadAll("") Missing Script flood.
             if (lib == null)
             {
                 try
                 {
-                    var all = Resources.LoadAll<ModularSpriteLibrary>("");
-                    if (all != null && all.Length > 0) lib = all[0];
+                    lib = UnityEditor.AssetDatabase.LoadAssetAtPath<ModularSpriteLibrary>(
+                        "Assets/Resources/Art/Modular/ModularSpriteLibrary.asset");
+                    if (lib == null)
+                        lib = UnityEditor.AssetDatabase.LoadAssetAtPath<ModularSpriteLibrary>(
+                            "Assets/Art/Modular/ModularSpriteLibrary.asset");
                 }
-                catch { /* ignore */ }
+                catch { /* broken m_Script */ }
             }
+#endif
             if (lib == null)
             {
                 // Runtime fallback so pews are never empty after Force Sync with no Resources asset.

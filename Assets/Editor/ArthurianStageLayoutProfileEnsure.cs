@@ -25,7 +25,9 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    // tip: fix-church-stagelayout-remap — WaitGate QUIET REMAP (RemapAll+Ensure once idle; no poll LogWarning);
+    // tip: fix-church-enter-remap-reload — Quiet Remap after domain reload (Force Sync Refresh killed update + stuck EnsureDeferGate);
+//   Load skips Resources.LoadAll("") Missing Script flood; parchment EnsureEventSystem on show.
+// tip: fix-church-stagelayout-remap — WaitGate QUIET REMAP (RemapAll+Ensure once idle; no poll LogWarning);
     //   church Missing Script StageLayoutProfile after #98 WaitGate SILENT NO-OP left SoftPromote assets broken.
     // tip: fix-menu-eventsystem-raycast — Ensure OnLoad stays DISABLED; prior WaitGate SILENT NO-OP broke church boot.
     // tip: force-gameloop-da59-dead — Ensure OnLoad stays empty; ScheduleEnsureAfterCompile WaitGate RESTORED (spam while busy).
@@ -42,7 +44,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "fix-church-stagelayout-remap";
+    const string TipPackageId = "fix-church-enter-remap-reload";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -53,6 +55,9 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "fix-church-stagelayout-remap",
+        "fix-menu-eventsystem-raycast",
+        "force-ensure-waitgate-quiet",
         "fix-menu-eventsystem-raycast",
         "force-ensure-waitgate-quiet",
         "force-gameloop-da59-dead",
@@ -175,7 +180,7 @@ public static class ArthurianStageLayoutProfileEnsure
     /// </summary>
     static void ScheduleEnsureAfterCompile(string reason)
     {
-        // WaitGate QUIET REMAP — tip fix-church-stagelayout-remap (NOT WaitGate SILENT NO-OP).
+        // WaitGate QUIET REMAP — tip fix-church-enter-remap-reload (NOT WaitGate SILENT NO-OP; gate cleared on domain reload).
         if (SessionState.GetBool(EnsureDeferGate, false)) return;
         const string pollCountKey = "DemonKnight.Ensure.QuietRemapPoll." + TipPackageId;
         // Quiet wait up to ~3 min @60fps — Force Sync + Burst can stay busy longer than the old 6s spam cap.
@@ -255,7 +260,12 @@ public static class ArthurianStageLayoutProfileEnsure
     /// SoftPromote Persist untouched.
     /// </summary>
     public static void ScheduleQuietRemapAfterSync()
-        => ScheduleEnsureAfterCompile("PostForceSync");
+    {
+        // tip: fix-church-enter-remap-reload — Force Sync Refresh kills update handlers; never trust stale gate.
+        SessionState.EraseBool(EnsureDeferGate);
+        SessionState.EraseInt("DemonKnight.Ensure.QuietRemapPoll." + TipPackageId);
+        ScheduleEnsureAfterCompile("PostForceSync");
+    }
 
     [MenuItem("Arthurian/Remap Broken Profile Scripts", false, 54)]
     public static void RemapBrokenProfileScriptsMenu()
@@ -311,13 +321,55 @@ public static class ArthurianStageLayoutProfileEnsure
     [InitializeOnLoadMethod]
     static void EnsureOnLoad()
     {
-        // tip: fix-menu-eventsystem-raycast — DELETED delayCall Ensure/Remap/Schedule.
-        // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.asset.
+        // tip: fix-church-enter-remap-reload — Ensure OnLoad DISABLED for .cs/.meta HardWrite (never compile thrash).
+        // Force Sync Refresh domain-reloads AFTER ScheduleQuietRemapAfterSync arms EditorApplication.update
+        // → handler dies, EnsureDeferGate stays true → Quiet Remap never runs this session → church stuck.
+        // Clear stuck gates every domain reload, then Remap profile .asset YAML only (no .cs writes).
+        SessionState.EraseBool(EnsureDeferGate);
+        SessionState.EraseInt("DemonKnight.Ensure.QuietRemapPoll." + TipPackageId);
+        // Also clear prior tip gate keys that could block after tip bump mid-session.
+        SessionState.EraseBool("DemonKnight.Ensure.DeferAfterCompile." + "fix-church-stagelayout-remap");
+        SessionState.EraseInt("DemonKnight.Ensure.QuietRemapPoll." + "fix-church-stagelayout-remap");
+
         if (SessionState.GetBool(OnLoadSessionGate, false)) return;
         SessionState.SetBool(OnLoadSessionGate, true);
         Debug.Log(
-            "[DemonKnight] Ensure OnLoad DISABLED (tip " + TipPackageId
-            + "). Use Ensure menu / Diagnose / Force Sync / Tip Escape.");
+            "[DemonKnight] Ensure OnLoad DISABLED for .cs HardWrite; Quiet Remap after domain reload armed (tip "
+            + TipPackageId + ").");
+
+        EditorApplication.delayCall += () =>
+        {
+            try
+            {
+                if (ScriptsBusy)
+                {
+                    ScheduleEnsureAfterCompile("DomainReload");
+                    return;
+                }
+                if (ProfilesTypedLoadIdleOk()) return;
+                int n = RemapAllBrokenProfileScripts(import: true);
+                if (!ProfilesTypedLoadIdleOk())
+                {
+                    EnsureAsset();
+                    EnsureSceneBackgroundAsset();
+                    EnsureClassSpritePoolAsset();
+                    EnsureLegendPewPortraitAsset();
+                    EnsureBattleGoodEvilSpritePoolAsset();
+                }
+                if (ProfilesTypedLoadIdleOk())
+                    Debug.Log(
+                        "[DemonKnight] Domain-reload Quiet Remap OK (fixed=" + n
+                        + ") — tip " + TipPackageId);
+                else
+                    Debug.LogWarning(
+                        "[DemonKnight] Domain-reload Quiet Remap still Missing Script — tip "
+                        + TipPackageId + ". Use Arthurian → Remap Broken Profile Scripts.");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Domain-reload Quiet Remap soft-fail: " + ex.Message);
+            }
+        };
     }
 
     public static StageLayoutProfile EnsureAsset()

@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
+        /// tip: fix-church-enter-remap-reload — domain-reload Quiet Remap companion; SoftPromote Persist untouched.
         /// tip: fix-church-stagelayout-remap — Quiet Remap WaitGate companion; SoftPromote Persist untouched.
         /// tip: force-ensure-waitgate-quiet — DA-59 OnLoad DELETE DISABLED permanently.
         /// Prior OnLoad deleted thin `public partial class` Profile MonoScripts every domain reload
@@ -1689,9 +1690,21 @@ namespace ArthurianAutobattler
         void Awake()
         {
             if (Instance == null) Instance = this;
-            if (profile == null) profile = StageLayoutProfile.Load();
+            // tip: fix-church-enter-remap-reload — Load must not throw / flood; stand-in OK until Remap.
+            try
+            {
+                if (profile == null) profile = StageLayoutProfile.Load();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] StageParallax StageLayoutProfile.Load soft-fail: " + ex.Message);
+            }
             shakeOrigin = transform.localPosition;
-            RebuildFromProfile();
+            try { RebuildFromProfile(); }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] StageParallax RebuildFromProfile soft-fail: " + ex.Message);
+            }
         }
 
         void OnDestroy()
