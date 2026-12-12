@@ -2,14 +2,14 @@ STOP hand-copying random files.
 
 === IF GameLoop DA-59 still DELETES Profile MonoScripts (tip logs force-strip-hosts-once) ===
 #95 emptied OnLoad on main, but Downloads may still run stale force-strip-hosts-once.
-SoftPromote Persist untouched. Ensure ScheduleEnsureAfterCompile WaitGate kept.
+SoftPromote Persist untouched. Ensure ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
 Do this with Unity CLOSED if spinner never stops:
 
 1) Quit Unity completely (kill if needed)
 2) Reopen → wait compile spinner to finish and STAY finished
 3) Arthurian → Force Delete+Sync ALL Scripts  ONCE
    (OR Tip Escape / FORCE Upgrade Sync Hosts From main)
-4) Wait compile → Diagnose must show: force-gameloop-da59-dead
+4) Wait compile → Diagnose must show: force-ensure-waitgate-quiet
    AutoRepairGate disk probe: ALL false
 
 Force Sync ForceOverwrites GameLoopManager + Ensure + PaperDoll FIRST (after Sync host).
@@ -28,7 +28,7 @@ Editor red → menus vanish. SoftPromote Persist untouched. Do this with Unity C
    OR delete TipEscape + MenuBootstrap temporarily so Editor compiles
 3) Reopen Unity → wait compile
 4) Arthurian → FORCE Upgrade Sync Hosts From main  (or Tip Escape / Force Delete+Sync)
-5) Diagnose must show: force-gameloop-da59-dead
+5) Diagnose must show: force-ensure-waitgate-quiet
    AutoRepairGate disk probe: ALL false
 
 Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST, then GameLoop+Ensure+PaperDoll.
@@ -43,4 +43,4 @@ Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST, then GameLoop+Ensure+Pape
 3) Optional: delete Library/BurstCache (clears Burst error 4551)
 4) Reopen Unity → wait for compile
 5) Arthurian → Force Delete+Sync ALL Scripts once
-6) Diagnose → force-gameloop-da59-dead; AutoRepairGate ALL false
+6) Diagnose → force-ensure-waitgate-quiet; AutoRepairGate ALL false

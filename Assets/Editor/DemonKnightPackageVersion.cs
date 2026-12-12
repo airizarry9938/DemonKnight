@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-gameloop-da59-dead";
-    public const string GitHint = "force-gameloop-da59-dead";
+    public const string Id = "force-ensure-waitgate-quiet";
+    public const string GitHint = "force-ensure-waitgate-quiet";
+    // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP (OnLoad Ensure stays DISABLED); SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // tip: force-nuclear-silence-onload — emptied PaperDoll/GameLoop OnLoad (Andrew still on force-strip-hosts-once).
     // tip: force-disable-tipescape-onload — ZERO InitializeOnLoad TipEscape/Sync/Ensure writes (still looped via PaperDoll/GameLoop).
@@ -37,10 +38,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-11T05:25:00Z";
+    public const string BuiltUtc = "2026-12-12T00:20:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "ac1621401e34cbb966fc9df12a88e45161d6f98e";
+    public const string HardTipSha = "d7a5018d141b7c40cc16ac920b1d5559280d4f2a";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -52,19 +53,19 @@ public static class DemonKnightPackageVersion
     public static string LastWipeReport { get; private set; } = "(wipe not run this session)";
 
     // tip: force-compile-thrash-kill — DELETED PackageVersion OnLoad HardWrite / tip-host download / Refresh.
-    // tip: force-gameloop-da59-dead — ZERO OnLoad script writes (Diagnose / Force Sync / Tip Escape only).
+    // tip: force-ensure-waitgate-quiet — ZERO OnLoad script writes (Diagnose / Force Sync / Tip Escape only).
     // ContainsStaleMarker bare tip-comment matches kept need=true forever → download → Refresh → compile thrash.
     // NukeNamedProfileFiles + WipeModularPaperdollAssets + host pull now only via Diagnose / Force Sync / Escape.
     [InitializeOnLoadMethod]
     static void DkForceTipHostsAndWipeLibrary()
     {
-        // Intentionally empty — tip force-gameloop-da59-dead.
+        // Intentionally empty — tip force-ensure-waitgate-quiet.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         if (SessionState.GetBool(OnLoadSessionGate, false)) return;
         SessionState.SetBool(OnLoadSessionGate, true);
-        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-gameloop-da59-dead; use Diagnose / Force Sync / Tip Escape)";
+        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-ensure-waitgate-quiet; use Diagnose / Force Sync / Tip Escape)";
         Debug.Log(
-            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-gameloop-da59-dead). "
+            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-ensure-waitgate-quiet). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 
