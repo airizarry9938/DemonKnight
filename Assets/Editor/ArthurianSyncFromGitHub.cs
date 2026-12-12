@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-ensure-quiet-remap-api). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-sync-cs1003-fix). Prefer API tip / raw@main FIRST.
+    // tip: force-sync-cs1003-fix — fix CS1003 IndexOf LoadAll empty-string literal (nested quotes); SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous mid-upgrade);
     //   SoftPromote Persist strings untouched (Id bumps only).
     // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST + MainMenu/GDT ForceOverwrite + Ensure Quiet Remap SYNCHRONOUS;
@@ -46,7 +47,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "82163f9576b7e4c9231afcc6fdf6543baa4a1c5d";
 
-    private const string ExpectedPackageId = "force-ensure-quiet-remap-api";
+    private const string ExpectedPackageId = "force-sync-cs1003-fix";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -59,6 +60,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-ensure-quiet-remap-api",
+        "force-church-enter-hardwrite",
         "force-church-enter-hardwrite",
         "force-sync-tip-latch",
         "force-ensure-waitgate-quiet",
@@ -262,7 +265,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip force-ensure-quiet-remap-api.
+        // Intentionally empty — tip force-sync-cs1003-fix.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -664,7 +667,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (body.IndexOf("StageLayoutProfile", StringComparison.Ordinal) < 0
-                || body.IndexOf("NEVER Resources.LoadAll("")", StringComparison.Ordinal) < 0)
+                || body.IndexOf("NEVER Resources.LoadAll(\"\")", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes StageLayout Load missing LoadAll flood guard";
                 return false;
