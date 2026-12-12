@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: fix-enter-church-silent-boot — GameLoop+MainMenuUI ForceOverwrite FIRST; step-log silent boot; SoftPromote Persist untouched.
+    // tip: fix-enter-church-ensure-loop — GameLoopManager.EnsureExists for Enter Church; SoftPromote Persist untouched.
+// tip: fix-enter-church-silent-boot — GameLoop+MainMenuUI ForceOverwrite FIRST; step-log silent boot; SoftPromote Persist untouched.
 // tip: fix-enter-church-trace-force — MainMenuUI ForceOverwrite FIRST; clear TipEscape AutoRepairGate false-positive; SoftPromote Persist untouched.
 // tip: fix-enter-church-menu-loop — Enter Church menu-loop TipLadder; SoftPromote Persist untouched.
 // tip: fix-parchment-enter-church — parchment Enter Church TipLadder; SoftPromote Persist untouched.
@@ -36,7 +37,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-enter-church-silent-boot";
+    public const string TipPackageId = "fix-enter-church-ensure-loop";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -190,10 +191,10 @@ public static class DemonKnightTipEscape
         if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
             throw new Exception("empty/404 MainMenuUI body");
         if (body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-            || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0
+            || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0
             || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
-            || body.IndexOf("BeginFreshCampaign OUTER EXCEPTION", StringComparison.Ordinal) < 0)
-            throw new Exception("MainMenuUI missing Enter Church silent-boot tip markers");
+            || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0)
+            throw new Exception("MainMenuUI missing Enter Church EnsureExists tip markers");
         string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -222,10 +223,11 @@ public static class DemonKnightTipEscape
         string body = DownloadTipLadderRawMainLocal(rel, tip);
         if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
             throw new Exception("empty/404 GameLoop body");
-        if (body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0
-            || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0
-            || body.IndexOf("BeginTownNight ENTER", StringComparison.Ordinal) < 0)
-            throw new Exception("GameLoop missing Enter Church silent-boot step-log tip markers");
+        if (body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0
+            || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
+            || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
+            || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0)
+            throw new Exception("GameLoop missing Enter Church EnsureExists tip markers");
         string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -393,28 +395,29 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-silent-boot — require step logs + ShowMenu suppress.
+            // tip: fix-enter-church-ensure-loop — require GameLoop EnsureExists call + ShowMenu suppress.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-                || body.IndexOf("BeginFreshCampaign OUTER EXCEPTION", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
+                || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing Enter Church silent-boot step logs / suppress";
+                why = "MainMenu missing Enter Church GameLoop EnsureExists";
                 return false;
             }
             return true;
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-silent-boot — require step logs + DA-59 silence.
+            // tip: fix-enter-church-ensure-loop — require EnsureExists + step logs + DA-59 silence.
             if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
-                || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
+                || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
+                || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop missing Enter Church silent-boot step logs";
+                why = "GameLoop missing Enter Church EnsureExists";
                 return false;
             }
             return true;
@@ -440,7 +443,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-silent-boot)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-ensure-loop)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
