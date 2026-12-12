@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (arthurian-menu-recovery). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+    // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor + ForceDelete invoke; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop+MainMenu FIRST + silent-boot step logs; SoftPromote Persist untouched.
@@ -53,9 +54,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "140d9b6af47c6082b736cc2c66c6a7024530991d";
+    public const string HardTipCommitSha = "2493c4ca1bdda311df362c9866de3769c9a648b4";
 
-    private const string ExpectedPackageId = "arthurian-menu-recovery";
+    private const string ExpectedPackageId = "full-script-tree-sync";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -701,10 +702,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: full-script-tree-sync — require FULL Scripts+Editor HardWrite (not 4-file-only).
             if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
                 || body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0)
             {
-                why = "MenuLessBootstrap not tip-shaped";
+                why = "MenuLessBootstrap not tip-shaped (full-tree)";
                 return false;
             }
             return true;

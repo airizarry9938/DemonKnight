@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "arthurian-menu-recovery";
-    public const string GitHint = "arthurian-menu-recovery";
+    public const string Id = "full-script-tree-sync";
+    public const string GitHint = "full-script-tree-sync";
+    // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree + core hosts; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists when scene missing loop; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop ForceOverwrite FIRST + BeginFreshCampaign step logs; SoftPromote Persist untouched.
@@ -53,11 +54,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T03:35:00Z";
+    public const string BuiltUtc = "2026-12-12T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// Updated to feature SHA after first push (HardTip pin commit).
-    public const string HardTipSha = "140d9b6af47c6082b736cc2c66c6a7024530991d";
+    public const string HardTipSha = "2493c4ca1bdda311df362c9866de3769c9a648b4";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
