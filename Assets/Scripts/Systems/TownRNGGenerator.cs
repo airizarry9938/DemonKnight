@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: force-chardb-partial-gdt — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
     // tip: fix-chardb-partial — Character* GDT partial + named thin MonoScript; SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Missing Script companion; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT remap companion; SoftPromote Persist untouched.

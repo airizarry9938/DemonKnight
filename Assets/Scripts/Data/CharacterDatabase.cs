@@ -1,3 +1,4 @@
+// tip: force-chardb-partial-gdt — thin named MonoScript; GDT body must be partial (offline HardWrite belt).
 // tip: fix-chardb-partial — thin named MonoScript; body is partial in GameDataTypes (CS0260 belt).
 // tip: fix-church-stage-visuals — Quiet Remap prefers GameDataTypes MD4 for .asset m_Script (named stub can yield "No script asset").
 // tip: fix-church-blue-chardb — Classic Unity MonoScript filename for ScriptableObject m_Script.
