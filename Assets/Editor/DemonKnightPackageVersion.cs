@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-church-stage-visuals";
-    public const string GitHint = "fix-church-stage-visuals";
+    public const string Id = "fix-church-missing-scripts";
+    public const string GitHint = "fix-church-missing-scripts";
+    // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
     // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + empty pool/church blue belt; SoftPromote Persist untouched.
@@ -58,7 +59,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T04:45:00Z";
+    public const string BuiltUtc = "2026-12-12T05:15:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// Updated to feature SHA after first push (HardTip pin commit).
@@ -194,6 +195,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "fix-church-stage-visuals",
             "fix-church-blue-chardb",
             "mainmenuui-full-host",
             "full-script-tree-sync",

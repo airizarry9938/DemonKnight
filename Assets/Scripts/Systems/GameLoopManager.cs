@@ -20,6 +20,7 @@ namespace ArthurianAutobattler
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.
         /// tip: fix-enter-church-full-hosts — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-townrng-object-ambiguity — TownRNG UnityEngine.Object CS0104; SoftPromote Persist untouched.
+        /// tip: fix-church-missing-scripts — EnsureChurchStageRoots + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
         /// tip: fix-church-blue-chardb — TownRNG EnsureExists + empty pool belt; church BG after Enter Church; SoftPromote Persist untouched.
         /// tip: fix-enter-church-silent-boot — step logs InitializeFreshCampaign/BeginTownNight/StartTownPhase; SoftPromote Persist untouched.
         /// tip: fix-enter-church-trace-force — StartTownPhase/ShowMenu trace; SoftPromote Persist untouched.
@@ -1653,7 +1654,7 @@ namespace ArthurianAutobattler
         {
             Debug.Log(
                 "[DemonKnight] StartTownPhase ENTER phaseWas=" + currentPhase
-                + " tip fix-enter-church-full-hosts");
+                + " tip fix-church-missing-scripts");
             // Safety net: win → perk → town must not keep a hired party if EndBattle
             // skipped disband (stale AutoBattlerEngine). Per-wave, not full-run only.
             if (mustDisbandPartyAfterCurrentWave
@@ -1664,21 +1665,34 @@ namespace ArthurianAutobattler
             }
 
             currentPhase = GamePhase.TownRecruit;
-            Debug.Log("[DemonKnight] StartTownPhase → TownRecruit tip fix-enter-church-full-hosts");
+            Debug.Log("[DemonKnight] StartTownPhase → TownRecruit tip fix-church-missing-scripts");
             // tip: horde-timer-5min — clamp playable town/horde countdown to exactly 5:00 every night.
             townTimeLimit = HordeArrivalSeconds;
             currentTimer = HordeArrivalSeconds;
             isTimerRunning = !disableTownTimer;
             townSecondsSpentThisPhase = 0f;
+
+            // tip: fix-church-missing-scripts — recreate ChurchStage/TownCanvas roots even when
+            // scene Behaviours are Missing Script (Force Sync GUID churn / empty named stubs).
+            try
+            {
+                Debug.Log("[DemonKnight] StartTownPhase step EnsureChurchStageRoots tip fix-church-missing-scripts");
+                EnsureChurchStageRoots();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] StartTownPhase EnsureChurchStageRoots soft-fail: " + ex.Message);
+            }
+
             if (townCanvasObj != null) townCanvasObj.SetActive(true);
             if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(false);
-            Debug.Log("[DemonKnight] StartTownPhase step EnsureOnStageRoots tip fix-church-blue-chardb");
+            Debug.Log("[DemonKnight] StartTownPhase step EnsureOnStageRoots tip fix-church-missing-scripts");
             try { StageParallaxController.EnsureOnStageRoots(); }
             catch (System.Exception ex)
             {
                 Debug.LogWarning("[DemonKnight] StartTownPhase EnsureOnStageRoots soft-fail: " + ex.Message);
             }
-            // tip: fix-church-stage-visuals / fix-church-blue-chardb — kill default blue camera clear when church BG/pews fail to bind.
+            // tip: fix-church-stage-visuals / fix-church-missing-scripts — kill default blue camera clear.
             try { StageParallaxController.EnsureChurchCameraNotBlueClear(); }
             catch (System.Exception ex)
             {
@@ -1687,7 +1701,7 @@ namespace ArthurianAutobattler
             // tip: fix-architect-apply-persist-facing — StageLayout + SceneBackground on town enter.
             try
             {
-                Debug.Log("[DemonKnight] StartTownPhase step ApplyArchitectOnTownEnter tip fix-church-stage-visuals");
+                Debug.Log("[DemonKnight] StartTownPhase step ApplyArchitectOnTownEnter tip fix-church-missing-scripts");
                 var church = ResolveChurchUI();
                 church?.ApplyArchitectOnTownEnter();
             }
@@ -1701,7 +1715,163 @@ namespace ArthurianAutobattler
 
             if (seatPopulateRoutine != null) StopCoroutine(seatPopulateRoutine);
             seatPopulateRoutine = StartCoroutine(PopulateTownSeatsNextFrame());
-            Debug.Log("[DemonKnight] StartTownPhase EXIT (PopulateTownSeatsNextFrame armed) tip fix-enter-church-full-hosts");
+            Debug.Log("[DemonKnight] StartTownPhase EXIT (PopulateTownSeatsNextFrame armed) tip fix-church-missing-scripts");
+        }
+
+        /// <summary>
+        /// tip: fix-church-missing-scripts — Downloads scenes often keep Missing Script slots on TownCanvas
+        /// (ChurchStageUIController / SomersetPewLayout / StageParallax / PaperDoll) after Force Sync GUID churn.
+        /// Create/repair roots + wire refs so Enter Church still paints (not Unity blue) even when Behaviours are Unknown.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public void EnsureChurchStageRoots()
+        {
+            GameObject canvas = townCanvasObj;
+            if (canvas == null)
+                canvas = GameObject.Find("TownCanvas");
+            if (canvas == null)
+            {
+                // Prefer any canvas that already hosts church UI (even if sibling Missing Scripts exist).
+                var existingChurch = Object.FindFirstObjectByType<SomersetChurchUI>()
+                                     ?? (SomersetChurchUI)Object.FindFirstObjectByType<ChurchStageUIController>();
+                if (existingChurch != null)
+                    canvas = existingChurch.gameObject;
+            }
+
+            if (canvas == null)
+            {
+                canvas = new GameObject("TownCanvas", typeof(RectTransform), typeof(Canvas),
+                    typeof(CanvasScaler), typeof(GraphicRaycaster));
+                var c = canvas.GetComponent<Canvas>();
+                c.renderMode = RenderMode.ScreenSpaceOverlay;
+                c.sortingOrder = 0;
+                var scaler = canvas.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.matchWidthOrHeight = 0.5f;
+                Debug.Log("[DemonKnight] EnsureChurchStageRoots created TownCanvas (tip fix-church-missing-scripts)");
+            }
+
+            canvas.SetActive(true);
+            townCanvasObj = canvas;
+
+            // Missing Script slots do NOT satisfy GetComponent — AddComponent restores live types.
+            var church = canvas.GetComponent<ChurchStageUIController>();
+            if (church == null)
+            {
+                var somerset = canvas.GetComponent<SomersetChurchUI>();
+                if (somerset != null)
+                    church = somerset as ChurchStageUIController;
+                if (church == null && somerset == null)
+                    church = canvas.AddComponent<ChurchStageUIController>();
+            }
+
+            var pew = canvas.GetComponent<SomersetPewLayout>();
+            if (pew == null)
+            {
+                var legacy = canvas.GetComponent<ChurchPewLayout>();
+                pew = legacy != null ? (SomersetPewLayout)legacy : canvas.AddComponent<SomersetPewLayout>();
+            }
+
+            var split = canvas.GetComponent<TownSplitUIController>();
+            if (split == null)
+                split = canvas.AddComponent<TownSplitUIController>();
+
+            // ChurchBackground Image — without this, Game view stays camera-clear blue.
+            Transform bgT = canvas.transform.Find("ChurchBackground");
+            Image bgImg = null;
+            if (bgT == null)
+            {
+                var bgGo = new GameObject("ChurchBackground", typeof(RectTransform), typeof(Image));
+                bgGo.transform.SetParent(canvas.transform, false);
+                bgGo.transform.SetAsFirstSibling();
+                var bgRt = bgGo.GetComponent<RectTransform>();
+                bgRt.anchorMin = Vector2.zero;
+                bgRt.anchorMax = Vector2.one;
+                bgRt.offsetMin = Vector2.zero;
+                bgRt.offsetMax = Vector2.zero;
+                bgImg = bgGo.GetComponent<Image>();
+                bgImg.color = new Color(0.14f, 0.11f, 0.09f, 1f);
+                bgImg.raycastTarget = false;
+                bgT = bgGo.transform;
+                Debug.Log("[DemonKnight] EnsureChurchStageRoots created ChurchBackground (tip fix-church-missing-scripts)");
+            }
+            else
+            {
+                bgImg = bgT.GetComponent<Image>();
+                if (bgImg == null) bgImg = bgT.gameObject.AddComponent<Image>();
+            }
+
+            Transform seatT = bgT != null ? bgT.Find("PewSeatLayer") : null;
+            if (seatT == null)
+                seatT = canvas.transform.Find("PewSeatLayer");
+            RectTransform seatRt;
+            if (seatT == null)
+            {
+                var seatGo = new GameObject("PewSeatLayer", typeof(RectTransform));
+                seatGo.transform.SetParent(bgT != null ? bgT : canvas.transform, false);
+                seatRt = seatGo.GetComponent<RectTransform>();
+                seatRt.anchorMin = Vector2.zero;
+                seatRt.anchorMax = Vector2.one;
+                seatRt.offsetMin = Vector2.zero;
+                seatRt.offsetMax = Vector2.zero;
+            }
+            else
+            {
+                seatRt = seatT as RectTransform ?? seatT.gameObject.AddComponent<RectTransform>();
+            }
+
+            if (pew != null)
+            {
+                if (pew.backgroundRect == null && bgT != null)
+                    pew.backgroundRect = bgT as RectTransform;
+                try { pew.ResetToChurchArtDefaults(); }
+                catch { /* soft */ }
+            }
+
+            if (church != null)
+            {
+                if (church.churchBackgroundImage == null) church.churchBackgroundImage = bgImg;
+                if (church.pewLayout == null) church.pewLayout = pew;
+                if (church.pewSeatLayer == null) church.pewSeatLayer = seatRt;
+                churchUI = church;
+            }
+            else
+            {
+                // SomersetChurchUI without ChurchStage alias (rare Downloads partial).
+                var somersetOnly = canvas.GetComponent<SomersetChurchUI>();
+                if (somersetOnly != null)
+                {
+                    if (somersetOnly.churchBackgroundImage == null) somersetOnly.churchBackgroundImage = bgImg;
+                    if (somersetOnly.pewLayout == null) somersetOnly.pewLayout = pew;
+                    if (somersetOnly.pewSeatLayer == null) somersetOnly.pewSeatLayer = seatRt;
+                    churchUI = somersetOnly;
+                }
+            }
+
+            if (split != null)
+            {
+                if (split.pewLayout == null) split.pewLayout = pew;
+                if (split.townGridContainer == null) split.townGridContainer = seatRt;
+                townUI = split;
+            }
+
+            // Also attach StageParallax on named stage roots (Missing Script safe via AddComponent).
+            TryEnsureStageParallax(canvas);
+            TryEnsureStageParallax(GameObject.Find("SomersetChurch"));
+            TryEnsureStageParallax(GameObject.Find("ChurchStage"));
+            TryEnsureStageParallax(GameObject.Find("Churchyard"));
+            TryEnsureStageParallax(battlefieldArenaObj);
+            TryEnsureStageParallax(GameObject.Find("BattlefieldArena"));
+
+            MainMenuUI.EnsureEventSystem();
+        }
+
+        static void TryEnsureStageParallax(GameObject go)
+        {
+            if (go == null) return;
+            if (go.GetComponent<StageParallaxController>() == null)
+                go.AddComponent<StageParallaxController>();
         }
 
         private System.Collections.IEnumerator PopulateTownSeatsNextFrame()
@@ -1793,14 +1963,15 @@ namespace ArthurianAutobattler
     }
 
     // ===== DA-59 EMBEDDED StageParallaxController (Force Sync nuclear — do not remove) =====
-    // tip: full-script-tree-sync — StageParallaxController lives HERE (nested class), not Assets/Scripts/.../StageParallaxController.cs
+    // tip: full-script-tree-sync — StageParallaxController body lives HERE; named thin MonoScript at Systems/StageParallaxController.cs
+    // tip: fix-church-missing-scripts — partial + named MonoScript so scene Behaviours stop Missing Script after Force Sync.
     /// <summary>
     /// Master Spec Phase 4 — parallax scroll/sway + atmosphere FX from StageLayoutProfile.
     /// Attach to Church stage root and/or Churchyard/Battlefield arena root.
     /// Also hosts a 0.15s micro-screen-shake used on Legend fuse, boss wave, and fatal blows.
     /// </summary>
     [DisallowMultipleComponent]
-    public class StageParallaxController : MonoBehaviour
+    public partial class StageParallaxController : MonoBehaviour
     {
         public static StageParallaxController Instance { get; private set; }
 

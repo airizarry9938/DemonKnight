@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
     // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + church blue/empty pool; SoftPromote Persist untouched.
@@ -46,7 +47,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-church-stage-visuals";
+    public const string TipPackageId = "fix-church-missing-scripts";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -186,8 +187,9 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                         || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                        || body.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0))
-                    throw new Exception("Ensure missing CharDB GDT remap (fix-church-stage-visuals)");
+                        || body.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0))
+                    throw new Exception("Ensure missing CharDB/FixMissing Remap (fix-church-missing-scripts)");
                 // TipEscape body must define THIS method (reject call-sites-only partials).
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
@@ -388,7 +390,9 @@ public static class DemonKnightTipEscape
             && body.IndexOf("BeginTownNight", StringComparison.Ordinal) >= 0
             && body.IndexOf("class StageParallaxController", StringComparison.Ordinal) >= 0
             && body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) >= 0
-            && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0
+            && body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) >= 0
+            && body.IndexOf("partial class StageParallaxController", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -777,12 +781,13 @@ public static class DemonKnightTipEscape
                 why = "Ensure missing RunQuietRemapSynchronous";
                 return false;
             }
-            // tip: fix-church-stage-visuals — CharDB must remap to GDT MD4 (not empty stub MonoScript).
+            // tip: fix-church-missing-scripts — CharDB GDT MD4 + Fix Missing Behaviour scripts.
             if (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0)
+                || body.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0
+                || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)
             {
-                why = "Ensure missing CharDB GDT remap (fix-church-stage-visuals)";
+                why = "Ensure missing CharDB/FixMissing Remap (fix-church-missing-scripts)";
                 return false;
             }
             return true;
@@ -854,7 +859,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-stage-visuals)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-missing-scripts)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -988,6 +993,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "fix-church-stage-visuals",
             "fix-townrng-object-ambiguity",
             "fix-church-blue-chardb",
             "mainmenuui-full-host",
@@ -1166,6 +1172,10 @@ public static class DemonKnightTipEscape
         if (ensureBody.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
             || ensureBody.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
             || ensureBody.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0)
+            return true;
+        // tip: fix-church-missing-scripts — Quiet Remap must also Fix Missing Behaviour scripts.
+        if (ensureBody.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0
+            || ensureBody.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0)
             return true;
         // tip: force-compile-loop-halt — write-only-when-broken + typed-Load idle short-circuit.
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
@@ -1841,7 +1851,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.DontDestroyOnLoad", StringComparison.Ordinal) < 0
-                        || body.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                         || System.Text.RegularExpressions.Regex.IsMatch(

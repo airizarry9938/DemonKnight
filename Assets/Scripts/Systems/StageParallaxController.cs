@@ -1,0 +1,10 @@
+// tip: fix-church-missing-scripts — Classic Unity MonoScript filename for MonoBehaviour m_Script.
+// Full members live as `partial` in GameLoopManager.cs (ForceOverwrite / MustRestore host).
+// SoftPromote Persist path unchanged — do not stub-delete this file (empty stub → Missing Script on Behaviour).
+namespace ArthurianAutobattler
+{
+    // Filename MUST match class name so scene/prefab m_Script binds (fileID 11500000).
+    public partial class StageParallaxController
+    {
+    }
+}

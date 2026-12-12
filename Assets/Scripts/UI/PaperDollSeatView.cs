@@ -295,11 +295,12 @@ namespace ArthurianAutobattler
 
     /// <summary>
     /// Embedded in PaperDollSeatView.cs so Force Sync always lands the type with an
-    /// AtomicCritical UI file (standalone PewSeatHoverHighlight.cs was missing on Downloads).
+    /// AtomicCritical UI file. Named thin MonoScript at PewSeatHoverHighlight.cs binds scene/prefab m_Script.
+    /// tip: fix-church-missing-scripts — empty stub previously → "referenced script (Unknown) on this Behaviour is missing!".
     /// Hover/select = thin gold outline frame (not an opaque fill) so the avatar stays visible.
     /// </summary>
     [DisallowMultipleComponent]
-    public class PewSeatHoverHighlight : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    public partial class PewSeatHoverHighlight : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         const string RimName = "PewHoverRim";
         const int OutlineTexSize = 32;
