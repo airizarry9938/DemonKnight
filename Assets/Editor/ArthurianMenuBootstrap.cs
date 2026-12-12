@@ -16,7 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
-    // tip: force-gameloop-da59-dead — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
+    // tip: force-ensure-waitgate-quiet — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
     // tip: force-strip-hosts-once — host HardWrite only from Force Sync / Tip Escape (never OnLoad).
     // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117 strip APIs).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host; Diagnose lists AutoRepairGate=false.
@@ -484,27 +484,27 @@ public static class ArthurianMenuBootstrap
     }
 
     /// <summary>
-    /// tip: force-gameloop-da59-dead — DELETED MenuBootstrap OnLoad HardWriteNamedProfiles.
+    /// tip: force-ensure-waitgate-quiet — DELETED MenuBootstrap OnLoad HardWriteNamedProfiles.
     /// </summary>
     [InitializeOnLoadMethod]
     static void DkHardWriteNamedProfilesOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-gameloop-da59-dead";
+        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-ensure-waitgate-quiet";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs writes / Refresh from InitializeOnLoad.
     }
 
     /// <summary>
-    /// tip: force-gameloop-da59-dead — DELETED AutoVerify OnLoad (ClearPaperdoll / ForceArchitectTip / Refresh).
+    /// tip: force-ensure-waitgate-quiet — DELETED AutoVerify OnLoad (ClearPaperdoll / ForceArchitectTip / Refresh).
     /// </summary>
     [InitializeOnLoadMethod]
     static void DkAutoVerifyModularOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-gameloop-da59-dead";
+        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-ensure-waitgate-quiet";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // No .cs/.asset writes from InitializeOnLoad (tip force-gameloop-da59-dead).
+        // No .cs/.asset writes from InitializeOnLoad (tip force-ensure-waitgate-quiet).
     }
 
     /// <summary>
@@ -870,7 +870,7 @@ public static class ArthurianMenuBootstrap
                 "FORCE Upgrade → Tip Escape",
                 "Pull PackageVersion / Sync / Bootstrap / Architect / TipEscape / PaperDoll\n"
                 + "from GitHub tip of main (never HardTip).\n\n"
-                + "Diagnose after compile must show: force-gameloop-da59-dead\n"
+                + "Diagnose after compile must show: force-ensure-waitgate-quiet\n"
                 + "(compiled Id == disk Id). AutoRepairGate probe ALL false.\n"
                 + "Sync host ForceOverwrites FIRST before TipEscape.",
                 "Escape Now", "Cancel"))
@@ -982,7 +982,7 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show force-gameloop-da59-dead compiled=disk.");
+        log.AppendLine("Diagnose must show force-ensure-waitgate-quiet compiled=disk.");
         log.AppendLine("If CS0117 Sync APIs: overwrite ArthurianSyncFromGitHub.cs from tip/main FIRST, then Force Sync.");
         log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();
