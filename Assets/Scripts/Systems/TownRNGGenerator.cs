@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-church-blue-chardb — never leave empty town pool when CharacterDatabase Missing Script.
     public class TownRNGGenerator : MonoBehaviour
     {
         public List<Sprite> knightAvatars;
@@ -75,6 +76,22 @@ namespace ArthurianAutobattler
         [Header("Character registry (optional troop portrait overrides)")]
         public CharacterDatabase characterDatabase;
 
+        /// <summary>tip: fix-church-blue-chardb — create TownRNG on GameLoop when scene component Missing Script.</summary>
+        public static TownRNGGenerator EnsureExists()
+        {
+            var existing = Object.FindFirstObjectByType<TownRNGGenerator>();
+            if (existing != null) return existing;
+            var host = GameLoopManager.Instance != null
+                ? GameLoopManager.Instance.gameObject
+                : new GameObject("TownRNGGenerator");
+            if (GameLoopManager.Instance == null)
+                Object.DontDestroyOnLoad(host);
+            var rng = host.GetComponent<TownRNGGenerator>();
+            if (rng == null) rng = host.AddComponent<TownRNGGenerator>();
+            Debug.Log("[DemonKnight] TownRNGGenerator.EnsureExists — created (tip fix-church-blue-chardb)");
+            return rng;
+        }
+
         public List<RecruitInstance> GenerateNewRunTown()
         {
             // tip: fix-townrng-name-pools — reset per-run name uniqueness before pew generation.
@@ -84,15 +101,63 @@ namespace ArthurianAutobattler
 
             // Persistent unitIDs for grudge memory; pew seats are shuffled each run.
             List<RecruitInstance> townList = new List<RecruitInstance>();
-            // tip: fix-townrng-name-pools — 12 knights + 14 warriors + 22 peasants = 48.
-            for (int i = 0; i < 12; i++) townList.Add(CreateRandomRecruit($"knight_{i}", UnitType.Knight, knightAvatars, i));
-            for (int i = 0; i < 14; i++) townList.Add(CreateRandomRecruit($"warrior_{i}", UnitType.Warrior, warriorAvatars, 12 + i));
-            for (int i = 0; i < 22; i++) townList.Add(CreateRandomRecruit($"peasant_{i}", UnitType.Peasant, peasantAvatars, 26 + i));
+            try
+            {
+                // tip: fix-townrng-name-pools — 12 knights + 14 warriors + 22 peasants = 48.
+                for (int i = 0; i < 12; i++) townList.Add(CreateRandomRecruit($"knight_{i}", UnitType.Knight, knightAvatars, i));
+                for (int i = 0; i < 14; i++) townList.Add(CreateRandomRecruit($"warrior_{i}", UnitType.Warrior, warriorAvatars, 12 + i));
+                for (int i = 0; i < 22; i++) townList.Add(CreateRandomRecruit($"peasant_{i}", UnitType.Peasant, peasantAvatars, 26 + i));
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("[DemonKnight] GenerateNewRunTown soft-fail mid-build: " + ex.Message
+                    + " — emergency pew fill (tip fix-church-blue-chardb)");
+            }
+
+            if (townList.Count == 0)
+            {
+                Debug.LogError(
+                    "[DemonKnight] GenerateNewRunTown poolCount=0 — emergency 48 pews without CharacterDatabase (tip fix-church-blue-chardb)");
+                townList = BuildEmergencyTownPool();
+            }
 
             ShufflePewSeats(townList);
             townList.Sort((a, b) => a.pewSeatIndex.CompareTo(b.pewSeatIndex));
             CardFusionSystem.SanitizeBaseUnitFusionFlags(townList);
             return townList;
+        }
+
+        /// <summary>tip: fix-church-blue-chardb — minimal pews when CreateRandomRecruit / CharacterDatabase path explodes.</summary>
+        List<RecruitInstance> BuildEmergencyTownPool()
+        {
+            var list = new List<RecruitInstance>(48);
+            void Add(string id, UnitType type, int seat, int hp, int atk, float spd, int hire)
+            {
+                var r = new RecruitInstance
+                {
+                    unitID = id,
+                    characterName = id.Replace('_', ' '),
+                    unitType = type,
+                    pewSeatIndex = seat,
+                    battleSlotIndex = seat,
+                    isDeployed = true,
+                    maxHealth = hp,
+                    attackDamage = atk,
+                    attackSpeed = spd,
+                    baseHireCost = hire,
+                    appearance = TownsfolkAppearance.Generate(type, id, seat, null)
+                };
+                CardFusionSystem.SanitizeBaseUnitFusionFlags(r);
+                r.SyncModularIdsFromAppearance();
+                list.Add(r);
+            }
+            for (int i = 0; i < 12; i++)
+                Add($"knight_{i}", UnitType.Knight, i, 130, 16, 1.8f, 130);
+            for (int i = 0; i < 14; i++)
+                Add($"warrior_{i}", UnitType.Warrior, 12 + i, 55, 8, 1.4f, 45);
+            for (int i = 0; i < 22; i++)
+                Add($"peasant_{i}", UnitType.Peasant, 26 + i, 30, 4, 1.2f, 15);
+            return list;
         }
 
         /// <summary>
@@ -235,10 +300,18 @@ namespace ArthurianAutobattler
             // Optional CharacterDefinition portrait when avatar pool is empty.
             if (r.randomAvatar == null)
             {
-                var db = characterDatabase != null ? characterDatabase : CharacterDatabase.Load();
-                var troopDef = db?.GetByUnitType(type);
-                if (troopDef != null)
-                    r.randomAvatar = troopDef.portraitSprite != null ? troopDef.portraitSprite : troopDef.battleSprite;
+                try
+                {
+                    var db = characterDatabase != null ? characterDatabase : CharacterDatabase.Load();
+                    var troopDef = db?.GetByUnitType(type);
+                    if (troopDef != null)
+                        r.randomAvatar = troopDef.portraitSprite != null ? troopDef.portraitSprite : troopDef.battleSprite;
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogWarning("[DemonKnight] TownRNG CharacterDatabase avatar soft-fail: " + ex.Message
+                        + " (tip fix-church-blue-chardb)");
+                }
             }
 
             // Keep scout/dossier reveals across nights/waves until WipeAllSavedMemory.

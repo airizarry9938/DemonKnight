@@ -25,7 +25,8 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    // tip: arthurian-menu-recovery — SoftPromote Persist strings untouched (Id bumps only); MenuLess companion.
+    // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + Ensure MonoScript; SoftPromote Persist untouched.
+// tip: arthurian-menu-recovery — SoftPromote Persist strings untouched (Id bumps only); MenuLess companion.
     // tip: fix-enter-church-full-hosts — SoftPromote Persist strings untouched (Id bumps only).
 // tip: fix-enter-church-silent-boot — SoftPromote Persist strings untouched (Id bumps only).
 // tip: fix-enter-church-trace-force — SoftPromote Persist strings untouched (Id bumps only).
@@ -55,17 +56,25 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "arthurian-menu-recovery";
+    const string TipPackageId = "fix-church-blue-chardb";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
     const string BattleGoodEvilAssetPath = "Assets/Resources/BattleGoodEvilSpritePoolProfile.asset";
+    // tip: fix-church-blue-chardb — CharacterDatabase Resources SO + named MonoScript Quiet Remap.
+    const string CharDbAssetPath = "Assets/Resources/Data/CharacterDatabase.asset";
+    const string CharDbNamedMono = "Assets/Scripts/Data/CharacterDatabase.cs";
+    const string CharDefNamedMono = "Assets/Scripts/Data/CharacterDefinition.cs";
     const string ArtLibPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string ResLibPath = "Assets/Resources/Art/Modular/ModularSpriteLibrary.asset";
     const string SplicedSpriteFolder = "Assets/Art/Spliced/Sprite";
 
     static readonly string[] StaleHostMarkers =
     {
+        "mainmenuui-full-host",
+        "full-script-tree-sync",
+        "arthurian-menu-recovery",
+        "fix-enter-church-full-hosts",
         "force-tipescape-ensure-pair",
         "force-sync-cs1003-fix",
         "force-ensure-quiet-remap-api",
@@ -243,6 +252,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 EnsureClassSpritePoolAsset();
                 EnsureLegendPewPortraitAsset();
                 EnsureBattleGoodEvilSpritePoolAsset();
+                try { EnsureCharacterDatabaseAsset(); } catch { /* ignore */ }
                 if (!ProfilesTypedLoadIdleOk())
                     Debug.LogWarning(
                         "[DemonKnight] Quiet Remap+Ensure still Missing Script after idle ("
@@ -297,6 +307,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 try { EnsureClassSpritePoolAsset(); } catch { /* ignore */ }
                 try { EnsureLegendPewPortraitAsset(); } catch { /* ignore */ }
                 try { EnsureBattleGoodEvilSpritePoolAsset(); } catch { /* ignore */ }
+                try { EnsureCharacterDatabaseAsset(); } catch { /* ignore */ }
             }
             if (ProfilesTypedLoadIdleOk())
                 Debug.Log(
@@ -350,6 +361,7 @@ public static class ArthurianStageLayoutProfileEnsure
         var pools = EnsureClassSpritePoolAsset();
         var legendPew = EnsureLegendPewPortraitAsset();
         var battle = EnsureBattleGoodEvilSpritePoolAsset();
+        var charDb = EnsureCharacterDatabaseAsset();
         Selection.activeObject = p;
         EditorGUIUtility.PingObject(p);
         int assigned = CountAssignedSprites(p);
@@ -941,6 +953,72 @@ public static class ArthurianStageLayoutProfileEnsure
     }
 
     /// <summary>
+    /// tip: fix-church-blue-chardb — remap or create Resources/Data/CharacterDatabase.asset so Load() stops Missing Script.
+    /// SoftPromote Persist untouched. Uses ArthurianCharacterDatabaseEditor.EnsureDatabaseAsset when present.
+    /// </summary>
+    public static CharacterDatabase EnsureCharacterDatabaseAsset()
+    {
+        if (ScriptsBusy) return AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharDbAssetPath);
+
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        string full = Path.Combine(root, CharDbAssetPath.Replace('/', Path.DirectorySeparatorChar));
+        if (File.Exists(full))
+        {
+            if (!TypedLoadOk(CharDbAssetPath, typeof(CharacterDatabase)))
+            {
+                TryForceNamedMonoScriptRemap(full, typeof(CharacterDatabase));
+                TryForceMd4Remap(full, typeof(CharacterDatabase));
+                TryRemapScriptGuid(full, typeof(CharacterDatabase));
+                try { AssetDatabase.ImportAsset(CharDbAssetPath); } catch { /* ignore */ }
+            }
+            var existing = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharDbAssetPath);
+            if (existing != null)
+            {
+                CharacterDatabase.InvalidateCache();
+                return existing;
+            }
+        }
+
+        try
+        {
+            var mi = typeof(ArthurianCharacterDatabaseEditor).GetMethod(
+                "EnsureDatabaseAsset", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (mi != null)
+            {
+                var db = mi.Invoke(null, null) as CharacterDatabase;
+                if (db != null)
+                {
+                    CharacterDatabase.InvalidateCache();
+                    Debug.Log("[DemonKnight] EnsureCharacterDatabaseAsset via Editor helper (tip " + TipPackageId + ")");
+                    return db;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] EnsureCharacterDatabaseAsset editor helper: " + ex.Message);
+        }
+
+        try
+        {
+            string dir = Path.GetDirectoryName(full)!;
+            if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+            var created = CreateProfileInstance<CharacterDatabase>();
+            if (created == null) created = ScriptableObject.CreateInstance<CharacterDatabase>();
+            AssetDatabase.CreateAsset(created, CharDbAssetPath);
+            AssetDatabase.SaveAssets();
+            CharacterDatabase.InvalidateCache();
+            Debug.Log("[DemonKnight] EnsureCharacterDatabaseAsset created " + CharDbAssetPath + " (tip " + TipPackageId + ")");
+            return created;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] EnsureCharacterDatabaseAsset create soft-fail: " + ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Remap every live Resources + ArchitectPools + ModularSpriteLibrary .asset whose m_Script is
     /// missing/wrong. tip: force-compile-loop-halt — idle short-circuit when typed Load succeeds
     /// (no YAML touch / ImportAsset). Never remap while compiling (false Missing Script).
@@ -963,6 +1041,8 @@ public static class ArthurianStageLayoutProfileEnsure
             ("Assets/Resources/BattleGoodEvilSpritePoolProfile.asset", typeof(BattleGoodEvilSpritePoolProfile)),
             ("Assets/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
             ("Assets/Resources/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
+            // tip: fix-church-blue-chardb — CharacterDatabase Missing Script after Force Sync → empty pews / blue church.
+            (CharDbAssetPath, typeof(CharacterDatabase)),
         };
         foreach (var job in jobs)
         {
@@ -997,7 +1077,28 @@ public static class ArthurianStageLayoutProfileEnsure
             }
         }
 
-        if (n > 0)
+        // tip: fix-church-blue-chardb — CharacterDefinition SOs under Resources/Data/Characters also Missing Script after stub nuke.
+        string charRoot = Path.Combine(root, "Assets", "Resources", "Data", "Characters");
+        if (Directory.Exists(charRoot))
+        {
+            foreach (string full in Directory.GetFiles(charRoot, "*.asset", SearchOption.AllDirectories))
+            {
+                string rel = full.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, '/', '\\')
+                    .Replace('\\', '/');
+                if (TypedLoadOk(rel, typeof(CharacterDefinition))) continue;
+                if (!(TryForceNamedMonoScriptRemap(full, typeof(CharacterDefinition))
+                      || TryForceMd4Remap(full, typeof(CharacterDefinition))
+                      || TryRemapScriptGuid(full, typeof(CharacterDefinition))))
+                    continue;
+                n++;
+                if (import)
+                {
+                    try { AssetDatabase.ImportAsset(rel); } catch { /* ignore */ }
+                }
+            }
+        }
+
+if (n > 0)
             Debug.Log("[DemonKnight] RemapAllBrokenProfileScripts fixed " + n + " asset(s) (" + TipPackageId + ").");
         return n;
     }
@@ -1056,6 +1157,10 @@ public static class ArthurianStageLayoutProfileEnsure
                 return typeof(StageLayoutProfile);
             if (yaml.IndexOf("SceneBackgroundProfile", StringComparison.Ordinal) >= 0)
                 return typeof(SceneBackgroundProfile);
+            if (yaml.IndexOf("CharacterDatabase", StringComparison.Ordinal) >= 0)
+                return typeof(CharacterDatabase);
+            if (yaml.IndexOf("CharacterDefinition", StringComparison.Ordinal) >= 0)
+                return typeof(CharacterDefinition);
         }
         catch { /* ignore */ }
         return null;

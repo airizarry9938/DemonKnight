@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + church blue/empty pool; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — reject stub Sync/MainMenuUI HardWrite; prefer raw tip sizes; SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess FULL Scripts+Editor HardWrite + ForceDelete; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop without Arthurian menu; SoftPromote Persist untouched.
@@ -43,7 +44,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "mainmenuui-full-host";
+    public const string TipPackageId = "fix-church-blue-chardb";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -90,6 +91,9 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        // tip: fix-church-blue-chardb — CharacterDatabase / Definition named MonoScripts (thin partials).
+        "Assets/Scripts/Data/CharacterDatabase.cs",
+        "Assets/Scripts/Data/CharacterDefinition.cs",
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
         "Assets/Scripts/UI/SomersetChurchUI.cs",
@@ -136,6 +140,11 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        // tip: fix-church-blue-chardb — named Character MonoScripts before Quiet Remap Ensure.
+        "Assets/Scripts/Data/CharacterDatabase.cs",
+        "Assets/Scripts/Data/CharacterDefinition.cs",
+        "Assets/Scripts/Systems/TownRNGGenerator.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
         // ATOMIC pair LAST among TipLadder: Ensure THEN TipEscape (RunQuietRemapSynchronous API).
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
@@ -1275,6 +1284,15 @@ public static class DemonKnightTipEscape
         if (File.Exists(charDefPath)
             && File.ReadAllText(charDefPath).IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
             return true;
+        // tip: fix-church-blue-chardb — named MonoScripts must exist for Quiet Remap (fileID 11500000).
+        string namedDb = Path.Combine(root, "Assets", "Scripts", "Data", "CharacterDatabase.cs");
+        string namedDef = Path.Combine(root, "Assets", "Scripts", "Data", "CharacterDefinition.cs");
+        if (!File.Exists(namedDb)
+            || File.ReadAllText(namedDb).IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0)
+            return true;
+        if (!File.Exists(namedDef)
+            || File.ReadAllText(namedDef).IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0)
+            return true;
         string fusionPath = Path.Combine(root, "Assets", "Scripts", "Systems", "CardFusionSystem.cs");
         string legendPath = Path.Combine(root, "Assets", "Scripts", "Combat", "BattleCombatLegendHUD.cs");
         if (File.Exists(fusionPath)
@@ -1710,7 +1728,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("partial class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class ModularSpriteLibrary", StringComparison.Ordinal) < 0
-                        || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
@@ -1768,12 +1786,25 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
                 {
-                    // tip: force-chardb-gdt-embed — stubs only (types in GameDataTypes).
-                    if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
-                        || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
-                        throw new Exception("rejected full Character* standalone (want stub → GameDataTypes)");
-                    if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
-                        throw new Exception("Character* stub missing GameDataTypes embed marker");
+                    bool underCharacters = rel.Replace('\\', '/').IndexOf("/Characters/", StringComparison.OrdinalIgnoreCase) >= 0;
+                    string cn = System.IO.Path.GetFileNameWithoutExtension(rel);
+                    if (underCharacters)
+                    {
+                        // tip: fix-church-blue-chardb — Characters/ empty-namespace stub only.
+                        if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
+                            || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
+                            throw new Exception("rejected full Character* under Characters/ (want stub → GameDataTypes)");
+                        if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                            throw new Exception("Character* stub missing GameDataTypes embed marker");
+                    }
+                    else
+                    {
+                        // tip: fix-church-blue-chardb — Data/Character*.cs thin partial MonoScript.
+                        if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                            throw new Exception("named Character MonoScript missing partial class " + cn + " (" + TipPackageId + ")");
+                        if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0)
+                            throw new Exception("rejected full Character* body in named MonoScript");
+                    }
                 }
                 if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
