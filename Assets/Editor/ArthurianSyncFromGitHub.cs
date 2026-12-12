@@ -24,7 +24,9 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-church-enter-hardwrite). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-ensure-quiet-remap-api). Prefer API tip / raw@main FIRST.
+    // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous mid-upgrade);
+    //   SoftPromote Persist strings untouched (Id bumps only).
     // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST + MainMenu/GDT ForceOverwrite + Ensure Quiet Remap SYNCHRONOUS;
     //   SoftPromote Persist strings untouched (Id bumps only).
     // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST (PackageVersion/Sync/Ensure/GameLoop/PaperDoll);
@@ -44,7 +46,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "6ac83fbf78783a412346bd90d7851dca642b76df";
 
-    private const string ExpectedPackageId = "force-church-enter-hardwrite";
+    private const string ExpectedPackageId = "force-ensure-quiet-remap-api";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -57,6 +59,9 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-church-enter-hardwrite",
+        "force-sync-tip-latch",
+        "force-ensure-waitgate-quiet",
         "force-sync-tip-latch",
         "force-ensure-waitgate-quiet",
         "fix-church-enter-remap-reload",
@@ -213,14 +218,22 @@ public static class ArthurianSyncFromGitHub
     {
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
-        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
-        "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        // tip: force-ensure-quiet-remap-api — Ensure THEN TipEscape last (atomic CS0117 belt).
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+    };
+
+    /// <summary>tip: force-ensure-quiet-remap-api — Ensure THEN TipEscape must land together.</summary>
+    public static readonly string[] EnsureTipEscapePairPaths =
+    {
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
     };
 
 
@@ -249,7 +262,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip force-church-enter-hardwrite.
+        // Intentionally empty — tip force-ensure-quiet-remap-api.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -454,7 +467,60 @@ public static class ArthurianSyncFromGitHub
     /// <summary>
     /// tip: force-sync-tip-latch — tip/main ONLY (never HardTip) so Downloads cannot re-land waitgate-quiet.
     /// </summary>
-    static string DownloadTipLadderRawMain(string rel, out string source)
+    
+    /// <summary>
+    /// tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure THEN TipEscape from tip/main.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int ForceOverwriteEnsureTipEscapePairFromMain(List<string> errors = null, bool fromExplicitMenu = false)
+    {
+        if (!StripHostsHardWriteAllowed(fromExplicitMenu))
+        {
+            Debug.Log(
+                "[DemonKnight] Ensure+TipEscape pair SKIPPED (menu-only; tip "
+                + ExpectedPackageId + "). Use Force Sync / Tip Escape / Diagnose.");
+            return 0;
+        }
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        foreach (string rel in EnsureTipEscapePairPaths)
+        {
+            try
+            {
+                string body = DownloadTipLadderRawMain(rel, out string source);
+                if (string.IsNullOrEmpty(body) || body.Length < 80)
+                    throw new Exception("empty body from " + source);
+                if (!TipLadderBodyAcceptable(rel, body, out string why))
+                    throw new Exception(why + " (" + source + ")");
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
+                    throw new Exception("Ensure missing RunQuietRemapSynchronous (" + source + ")");
+
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    TryDeleteFile(dest);
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] Ensure+TipEscape pair ALWAYS wrote " + rel + " via " + source
+                          + " (" + body.Length + " bytes) tip " + ExpectedPackageId);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] Ensure+TipEscape pair FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        if (ok > 0) MarkStripHostsHardWriteDone();
+        return ok;
+    }
+
+static string DownloadTipLadderRawMain(string rel, out string source)
     {
         Exception last = null;
         string tip = ResolveMainSha();
@@ -541,11 +607,9 @@ public static class ArthurianSyncFromGitHub
                 why = "Ensure missing ScheduleEnsureAfterCompile";
                 return false;
             }
-            if (body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0
-                && body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0
-                && body.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0)
+            if (body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
             {
-                why = "Ensure missing RunQuietRemapSynchronous / WaitGate QUIET REMAP";
+                why = "Ensure missing RunQuietRemapSynchronous (CS0117 belt)";
                 return false;
             }
             return true;
@@ -575,11 +639,12 @@ public static class ArthurianSyncFromGitHub
                 why = "TipEscape missing EscapeNow";
                 return false;
             }
-            // tip: force-church-enter-hardwrite — TipEscape must HardWrite TipLadder without Sync API.
-            if (body.IndexOf("HardWriteTipLadderFromMainLocal", StringComparison.Ordinal) < 0
+            // tip: force-ensure-quiet-remap-api — TipEscape must HardWrite TipLadder + Ensure pair.
+            if (body.IndexOf("HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
+                && body.IndexOf("HardWriteTipLadderFromMainLocal", StringComparison.Ordinal) < 0
                 && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0)
             {
-                why = "TipEscape missing TipLadder HardWrite";
+                why = "TipEscape missing Ensure+TipEscape pair / TipLadder HardWrite";
                 return false;
             }
             return true;
@@ -1326,6 +1391,8 @@ public static class ArthurianSyncFromGitHub
         int ladderOk = ForceOverwriteTipLadderFromMain(errors, fromExplicitMenu: true);
         Debug.Log("[DemonKnight] TipLadder ALWAYS wrote " + ladderOk + "/"
                   + TipLadderForceOverwritePaths.Length + " before Sync host");
+        int pairOk = ForceOverwriteEnsureTipEscapePairFromMain(errors, fromExplicitMenu: true);
+        Debug.Log("[DemonKnight] Ensure+TipEscape pair ALWAYS wrote " + pairOk + "/2 before Sync host");
         int syncOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
         Debug.Log("[DemonKnight] Sync host ALWAYS wrote " + syncOk + "/1 before TipEscape / CS0103 strip");
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST (kill OnLoad Profile DELETE).
@@ -1850,6 +1917,8 @@ public static class ArthurianSyncFromGitHub
             int ladderOk = ForceOverwriteTipLadderFromMain(errors, fromExplicitMenu: true);
             Debug.Log("[DemonKnight] Force Sync TipLadder FIRST: " + ladderOk + "/"
                       + TipLadderForceOverwritePaths.Length);
+            int pairOk = ForceOverwriteEnsureTipEscapePairFromMain(errors, fromExplicitMenu: true);
+            Debug.Log("[DemonKnight] Force Sync Ensure+TipEscape pair: " + pairOk + "/2");
             foreach (string h in TipLadderForceOverwritePaths)
                 if (!okFiles.Contains(h)) okFiles.Add(h);
             int syncHostOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);

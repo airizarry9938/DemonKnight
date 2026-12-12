@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous); SoftPromote Persist untouched.
     // tip: force-church-enter-hardwrite — TipEscape HardWrite TipLadder FIRST from tip/main (no Sync API); SoftPromote Persist untouched.
     // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST companion; SoftPromote Persist strings untouched.
     // tip: fix-church-enter-remap-reload — ZERO InitializeOnLoad TipEscape writes; domain-reload Quiet Remap companion.
@@ -28,7 +29,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-church-enter-hardwrite";
+    public const string TipPackageId = "force-ensure-quiet-remap-api";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -86,18 +87,28 @@ public static class DemonKnightTipEscape
     /// Does NOT call Sync.ForceOverwriteTipLadderFromMain — stale Sync lacks that API (waitgate chicken-egg).
     /// SoftPromote Persist untouched.
     /// </summary>
+    /// <summary>
+    /// tip: force-ensure-quiet-remap-api — Ensure immediately before TipEscape so CS0117 cannot land TipEscape alone.
+    /// </summary>
     public static readonly string[] TipLadderHardWritePaths =
     {
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
-        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
-        "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        // ATOMIC pair LAST among TipLadder: Ensure THEN TipEscape (RunQuietRemapSynchronous API).
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+    };
+
+    public static readonly string[] EnsureTipEscapePairPaths =
+    {
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
     };
 
     /// <summary>
@@ -228,6 +239,12 @@ public static class DemonKnightTipEscape
                 why = "Ensure missing ScheduleEnsureAfterCompile";
                 return false;
             }
+            // tip: force-ensure-quiet-remap-api — TipEscape calls this; reject Ensure without it.
+            if (body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
+            {
+                why = "Ensure missing RunQuietRemapSynchronous";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
@@ -261,7 +278,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-church-enter-hardwrite)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-ensure-quiet-remap-api)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -869,6 +886,10 @@ public static class DemonKnightTipEscape
                                + " FIRST from tip/main (no Sync API)");
                 if (ladderErrors.Count > 0)
                     log.AppendLine("TipLadder HardWrite errors: " + string.Join(" | ", ladderErrors));
+                // tip: force-ensure-quiet-remap-api — ALWAYS re-HardWrite Ensure THEN TipEscape together.
+                int pairOk = HardWriteEnsureTipEscapePairFromMainLocal(ladderErrors);
+                ok += pairOk;
+                log.AppendLine("Ensure+TipEscape pair HardWrite " + pairOk + "/2 (CS0117 belt)");
             }
             catch (Exception ex) { log.AppendLine("TipEscape TipLadder HardWrite FIRST: " + ex.Message); }
             // Best-effort Sync TipLadder too (when tip Sync already compiled).
@@ -1193,10 +1214,31 @@ public static class DemonKnightTipEscape
         // tip: fix-architect-pool-load-list — Refresh ONLY when bytes changed.
         if (ok > 0) AssetDatabase.Refresh();
         // tip: fix-church-stagelayout-remap — Quiet Remap WaitGate once idle (church StageLayoutProfile).
+        // tip: force-ensure-quiet-remap-api — HardWrite Ensure again BEFORE Quiet Remap (pair belt).
         try
         {
-            int rn = ArthurianStageLayoutProfileEnsure.RunQuietRemapSynchronous("TipEscape");
-            log.AppendLine("Quiet Remap SYNCHRONOUS fixed=" + rn);
+            var pairErr = new System.Collections.Generic.List<string>();
+            int pairOk = HardWriteEnsureTipEscapePairFromMainLocal(pairErr);
+            log.AppendLine("Pre-QuietRemap Ensure+TipEscape pair=" + pairOk + "/2");
+            if (pairErr.Count > 0)
+                log.AppendLine("pair errors: " + string.Join(" | ", pairErr));
+        }
+        catch (Exception ex) { log.AppendLine("Ensure+TipEscape pair pre-remap: " + ex.Message); }
+        try
+        {
+            // Reflection so TipEscape does not CS0117 against a stale Ensure mid-upgrade.
+            var mi = typeof(ArthurianStageLayoutProfileEnsure).GetMethod(
+                "RunQuietRemapSynchronous",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (mi != null)
+            {
+                object rnObj = mi.Invoke(null, new object[] { "TipEscape" });
+                log.AppendLine("Quiet Remap SYNCHRONOUS fixed=" + rnObj);
+            }
+            else
+            {
+                log.AppendLine("RunQuietRemapSynchronous missing on Ensure — ScheduleQuietRemapAfterSync only");
+            }
             ArthurianStageLayoutProfileEnsure.ScheduleQuietRemapAfterSync();
         }
         catch (Exception ex) { log.AppendLine("Quiet Remap TipEscape: " + ex.Message); }

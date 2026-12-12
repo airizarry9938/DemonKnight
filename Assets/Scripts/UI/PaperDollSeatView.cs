@@ -1107,11 +1107,11 @@ static class DemonKnightPaperDollTipEscapeHook
     [UnityEditor.InitializeOnLoadMethod]
     static void Hook()
     {
-        // Intentionally empty — tip force-church-enter-hardwrite.
+        // Intentionally empty — tip force-ensure-quiet-remap-api.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         // NEVER EscapeNow / DownloadString / WriteAllText / AssetDatabase.Refresh from OnLoad / delayCall.
         UnityEngine.Debug.Log(
-            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-church-enter-hardwrite). "
+            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-ensure-quiet-remap-api). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 }

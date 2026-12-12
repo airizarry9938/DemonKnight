@@ -25,6 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: force-ensure-quiet-remap-api — RunQuietRemapSynchronous API must land with TipEscape (CS0117 belt); SoftPromote Persist untouched.
     // tip: force-church-enter-hardwrite — Quiet Remap SYNCHRONOUS on Force Sync (not only update defer); TipEscape TipLadder HardWrite FIRST; SoftPromote Persist untouched.
     // tip: force-sync-tip-latch — TipLadder companion; Quiet Remap after domain reload (Force Sync Refresh killed update + stuck EnsureDeferGate);
 //   Load skips Resources.LoadAll("") Missing Script flood; parchment EnsureEventSystem on show.
@@ -45,7 +46,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-church-enter-hardwrite";
+    const string TipPackageId = "force-ensure-quiet-remap-api";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -56,6 +57,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-church-enter-hardwrite",
+        "force-sync-tip-latch",
         "force-sync-tip-latch",
         "force-ensure-waitgate-quiet",
         "fix-church-enter-remap-reload",
