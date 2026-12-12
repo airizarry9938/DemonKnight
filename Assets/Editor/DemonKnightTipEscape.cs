@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-church-enter-hardwrite — TipEscape HardWrite TipLadder FIRST from tip/main (no Sync API); SoftPromote Persist untouched.
     // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST companion; SoftPromote Persist strings untouched.
     // tip: fix-church-enter-remap-reload — ZERO InitializeOnLoad TipEscape writes; domain-reload Quiet Remap companion.
     // tip: fix-church-stagelayout-remap — ZERO InitializeOnLoad TipEscape writes; Ensure WaitGate QUIET REMAP companion (church StageLayout).
@@ -27,7 +28,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-sync-tip-latch";
+    public const string TipPackageId = "force-church-enter-hardwrite";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -79,7 +80,188 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-tip-latch)", false, 0)]
+
+    /// <summary>
+    /// tip: force-church-enter-hardwrite — TipLadder hosts HardWritten by TipEscape itself (tip/main ONLY).
+    /// Does NOT call Sync.ForceOverwriteTipLadderFromMain — stale Sync lacks that API (waitgate chicken-egg).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static readonly string[] TipLadderHardWritePaths =
+    {
+        "Assets/Editor/DemonKnightPackageVersion.cs",
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/Data/GameDataTypes.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/UI/PaperDollSeatView.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/ArthurianMenuBootstrap.cs",
+        "Assets/Editor/ArthurianArtArchitectWindow.cs",
+    };
+
+    /// <summary>
+    /// tip: force-church-enter-hardwrite — local TipLadder HardWrite from tip/main (never HardTip).
+    /// SoftPromote Persist button/API strings untouched.
+    /// </summary>
+    public static int HardWriteTipLadderFromMainLocal(System.Collections.Generic.List<string> errors = null)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        foreach (string rel in TipLadderHardWritePaths)
+        {
+            try
+            {
+                string body = DownloadTipLadderRawMainLocal(rel, tip);
+                if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+                    throw new Exception("empty/404 TipLadder body");
+                if (!TipLadderBodyOkLocal(rel, body, out string why))
+                    throw new Exception(why);
+                string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    try { File.Delete(dest); } catch { /* ignore */ }
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] TipEscape TipLadder HardWrite " + rel
+                          + " (" + body.Length + " B) tip " + TipPackageId + " FIRST");
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] TipEscape TipLadder HardWrite FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        return ok;
+    }
+
+    /// <summary>tip: force-church-enter-hardwrite — tip/main ONLY (never HardTip) for TipLadder SoftPromote latch.</summary>
+    static string DownloadTipLadderRawMainLocal(string rel, string tip)
+    {
+        Exception last = null;
+        string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
+        var shas = new System.Collections.Generic.List<string>();
+        if (!string.IsNullOrEmpty(tip) && tip.Length >= 7) shas.Add(tip);
+        shas.Add("main");
+        // Intentionally NO HardTip — HardTip of waitgate re-sticks SoftPromote / tip latch forever.
+        foreach (string sha in shas)
+        {
+            string[] urls =
+            {
+                RawBase + sha + "/" + rel + "?" + bust,
+                RawBase + sha + "/" + rel,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
+            };
+            foreach (string url in urls)
+            {
+                try
+                {
+                    using var wc = new WebClient();
+                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-TipLadder/" + TipPackageId);
+                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                    string body = wc.DownloadString(url);
+                    if (LooksTiny404(body) || body.Length <= 80)
+                    {
+                        last = new Exception("tiny/404");
+                        continue;
+                    }
+                    return body;
+                }
+                catch (Exception ex) { last = ex; }
+            }
+        }
+        throw last ?? new Exception("TipLadder tip/main download failed " + rel);
+    }
+
+    static bool TipLadderBodyOkLocal(string rel, string body, out string why)
+    {
+        why = null;
+        if (string.IsNullOrEmpty(body) || body.Length < 80)
+        {
+            why = "body too small";
+            return false;
+        }
+        if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.Length < 500 || body.IndexOf("public const string Id", StringComparison.Ordinal) < 0)
+            {
+                why = "PackageVersion not tip-shaped";
+                return false;
+            }
+            if (body.IndexOf("Id = \"force-ensure-waitgate-quiet\"", StringComparison.Ordinal) >= 0)
+            {
+                why = "rejected waitgate PackageVersion";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) < 0
+                || body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0)
+            {
+                why = "Sync missing ForceDelete / menu gate";
+                return false;
+            }
+            // Prefer TipLadder APIs; accept tip-latch Sync mid-upgrade.
+            if (body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
+                && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) < 0
+                && body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                && body.IndexOf("force-sync-tip-latch", StringComparison.Ordinal) < 0)
+            {
+                why = "Sync missing TipLadder / tip latch";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("ScheduleEnsureAfterCompile", StringComparison.Ordinal) < 0)
+            {
+                why = "Ensure missing ScheduleEnsureAfterCompile";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0)
+            {
+                why = "MainMenu missing parchment→church belt";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("StageLayoutProfile", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing StageLayoutProfile";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("SoftPromote Persist → Play", StringComparison.Ordinal) < 0)
+            {
+                why = "Architect missing SoftPromote Persist → Play";
+                return false;
+            }
+            return true;
+        }
+        return true;
+    }
+
+    [MenuItem("Arthurian/!!! Escape to Tip (force-church-enter-hardwrite)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -676,19 +858,33 @@ public static class DemonKnightTipEscape
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
+            // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST (tip/main, no Sync API).
             try
             {
                 var ladderErrors = new System.Collections.Generic.List<string>();
-                int ladderOk = ArthurianSyncFromGitHub.ForceOverwriteTipLadderFromMain(
-                    ladderErrors, fromExplicitMenu: true);
+                int ladderOk = HardWriteTipLadderFromMainLocal(ladderErrors);
                 ok += ladderOk;
-                log.AppendLine("TipLadder ALWAYS wrote " + ladderOk + "/"
-                               + ArthurianSyncFromGitHub.TipLadderForceOverwritePaths.Length
-                               + " FIRST (explicit Tip Escape)");
+                log.AppendLine("TipEscape TipLadder HardWrite " + ladderOk + "/"
+                               + TipLadderHardWritePaths.Length
+                               + " FIRST from tip/main (no Sync API)");
                 if (ladderErrors.Count > 0)
-                    log.AppendLine("TipLadder errors: " + string.Join(" | ", ladderErrors));
+                    log.AppendLine("TipLadder HardWrite errors: " + string.Join(" | ", ladderErrors));
             }
-            catch (Exception ex) { log.AppendLine("TipLadder FIRST: " + ex.Message); }
+            catch (Exception ex) { log.AppendLine("TipEscape TipLadder HardWrite FIRST: " + ex.Message); }
+            // Best-effort Sync TipLadder too (when tip Sync already compiled).
+            try
+            {
+                var ladderErrors2 = new System.Collections.Generic.List<string>();
+                int ladderOk2 = ArthurianSyncFromGitHub.ForceOverwriteTipLadderFromMain(
+                    ladderErrors2, fromExplicitMenu: true);
+                ok += ladderOk2;
+                log.AppendLine("Sync TipLadder ALWAYS wrote " + ladderOk2 + "/"
+                               + ArthurianSyncFromGitHub.TipLadderForceOverwritePaths.Length
+                               + " (after TipEscape HardWrite)");
+                if (ladderErrors2.Count > 0)
+                    log.AppendLine("Sync TipLadder errors: " + string.Join(" | ", ladderErrors2));
+            }
+            catch (Exception ex) { log.AppendLine("Sync TipLadder (optional): " + ex.Message); }
             const string syncRel = "Assets/Editor/ArthurianSyncFromGitHub.cs";
             string body = DownloadTipMainOnly(syncRel, tip);
             if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
@@ -997,8 +1193,13 @@ public static class DemonKnightTipEscape
         // tip: fix-architect-pool-load-list — Refresh ONLY when bytes changed.
         if (ok > 0) AssetDatabase.Refresh();
         // tip: fix-church-stagelayout-remap — Quiet Remap WaitGate once idle (church StageLayoutProfile).
-        try { ArthurianStageLayoutProfileEnsure.ScheduleQuietRemapAfterSync(); }
-        catch (Exception ex) { log.AppendLine("ScheduleQuietRemapAfterSync: " + ex.Message); }
+        try
+        {
+            int rn = ArthurianStageLayoutProfileEnsure.RunQuietRemapSynchronous("TipEscape");
+            log.AppendLine("Quiet Remap SYNCHRONOUS fixed=" + rn);
+            ArthurianStageLayoutProfileEnsure.ScheduleQuietRemapAfterSync();
+        }
+        catch (Exception ex) { log.AppendLine("Quiet Remap TipEscape: " + ex.Message); }
         EditorPrefs.SetString(PrefsKey, DateTime.UtcNow.ToString("o"));
         log.AppendLine($"Wrote {ok}/{HostRels.Length}. Wait compile → Diagnose: compiled=disk={TipPackageId}.");
         return log.ToString();
@@ -1072,9 +1273,11 @@ public static class DemonKnightTipEscape
                     // Prefer tip-shaped Sync / strip hosts when multiple SHAs available.
                     if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
                         && (body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
-                            || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
+                            || (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+                                && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
+                                && body.IndexOf("force-sync-tip-latch", StringComparison.Ordinal) < 0)))
                     {
-                        last = new Exception("Sync missing once-gate / tip");
+                        last = new Exception("Sync missing once-gate / TipLadder / tip");
                         continue;
                     }
                     if (ArthurianSyncFromGitHub.IsCs0103StripEditorHost(rel)

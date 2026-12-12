@@ -1094,7 +1094,8 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
 /// <summary>
-/// tip: force-sync-tip-latch — TipLadder companion; SoftPromote Persist untouched.
+/// tip: force-church-enter-hardwrite — TipEscape TipLadder / Quiet Remap sync companion; SoftPromote Persist untouched.
+        /// tip: force-sync-tip-latch — TipLadder companion; SoftPromote Persist untouched.
 /// tip: fix-church-enter-remap-reload — domain-reload Quiet Remap companion; SoftPromote Persist untouched.
 /// tip: fix-church-stagelayout-remap — Quiet Remap WaitGate companion; SoftPromote Persist untouched.
 /// tip: force-ensure-waitgate-quiet — PaperDoll TipEscape OnLoad DISABLED (ForceOverwrite FIRST on Sync).
@@ -1106,11 +1107,11 @@ static class DemonKnightPaperDollTipEscapeHook
     [UnityEditor.InitializeOnLoadMethod]
     static void Hook()
     {
-        // Intentionally empty — tip force-sync-tip-latch.
+        // Intentionally empty — tip force-church-enter-hardwrite.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         // NEVER EscapeNow / DownloadString / WriteAllText / AssetDatabase.Refresh from OnLoad / delayCall.
         UnityEngine.Debug.Log(
-            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-sync-tip-latch). "
+            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip force-church-enter-hardwrite). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 }

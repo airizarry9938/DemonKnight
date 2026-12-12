@@ -25,6 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: force-church-enter-hardwrite — Quiet Remap SYNCHRONOUS on Force Sync (not only update defer); TipEscape TipLadder HardWrite FIRST; SoftPromote Persist untouched.
     // tip: force-sync-tip-latch — TipLadder companion; Quiet Remap after domain reload (Force Sync Refresh killed update + stuck EnsureDeferGate);
 //   Load skips Resources.LoadAll("") Missing Script flood; parchment EnsureEventSystem on show.
 // tip: fix-church-stagelayout-remap — WaitGate QUIET REMAP (RemapAll+Ensure once idle; no poll LogWarning);
@@ -44,7 +45,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-sync-tip-latch";
+    const string TipPackageId = "force-church-enter-hardwrite";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -55,6 +56,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-sync-tip-latch",
+        "force-ensure-waitgate-quiet",
         "fix-church-enter-remap-reload",
         "force-ensure-waitgate-quiet",
         "fix-church-stagelayout-remap",
@@ -258,12 +261,57 @@ public static class ArthurianStageLayoutProfileEnsure
     /// tip: fix-church-stagelayout-remap — public Force Sync / Tip Escape hook for Quiet Remap WaitGate.
     /// SoftPromote Persist untouched.
     /// </summary>
+    /// <summary>
+    /// tip: force-church-enter-hardwrite — Remap/Ensure NOW (sync). WaitGate alone dies on Force Sync Refresh.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int RunQuietRemapSynchronous(string reason = "ForceSync")
+    {
+        SessionState.EraseBool(EnsureDeferGate);
+        SessionState.EraseInt("DemonKnight.Ensure.QuietRemapPoll." + TipPackageId);
+        string armedReason = string.IsNullOrEmpty(reason) ? "ForceSync" : reason;
+        int n = 0;
+        try
+        {
+            n = RemapAllBrokenProfileScripts(import: true);
+            if (!ProfilesTypedLoadIdleOk())
+            {
+                // Prefer Ensure even if ScriptsBusy — YAML remap already ran; typed Load may still bind.
+                try { EnsureAsset(); } catch { /* ignore */ }
+                try { EnsureSceneBackgroundAsset(); } catch { /* ignore */ }
+                try { EnsureClassSpritePoolAsset(); } catch { /* ignore */ }
+                try { EnsureLegendPewPortraitAsset(); } catch { /* ignore */ }
+                try { EnsureBattleGoodEvilSpritePoolAsset(); } catch { /* ignore */ }
+            }
+            if (ProfilesTypedLoadIdleOk())
+                Debug.Log(
+                    "[DemonKnight] Quiet Remap SYNCHRONOUS OK (fixed=" + n
+                    + ") (" + armedReason + ") — tip " + TipPackageId);
+            else
+                Debug.LogWarning(
+                    "[DemonKnight] Quiet Remap SYNCHRONOUS still Missing Script ("
+                    + armedReason + ") — tip " + TipPackageId
+                    + ". WaitGate will retry when idle.");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Quiet Remap SYNCHRONOUS soft-fail: " + ex.Message);
+        }
+        return n;
+    }
+
     public static void ScheduleQuietRemapAfterSync()
     {
+        // tip: force-church-enter-hardwrite — SYNCHRONOUS Remap FIRST (Force Sync Refresh kills update defer).
         // tip: fix-church-enter-remap-reload — Force Sync Refresh kills update handlers; never trust stale gate.
         SessionState.EraseBool(EnsureDeferGate);
         SessionState.EraseInt("DemonKnight.Ensure.QuietRemapPoll." + TipPackageId);
-        ScheduleEnsureAfterCompile("PostForceSync");
+        RunQuietRemapSynchronous("PostForceSync-sync");
+        // Backup WaitGate if typed Load still broken (post-compile).
+        if (!ProfilesTypedLoadIdleOk())
+            ScheduleEnsureAfterCompile("PostForceSync");
+        else
+            Debug.Log("[DemonKnight] Quiet Remap sync OK — WaitGate skip (tip " + TipPackageId + ").");
     }
 
     [MenuItem("Arthurian/Remap Broken Profile Scripts", false, 54)]

@@ -24,7 +24,9 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-sync-tip-latch). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-church-enter-hardwrite). Prefer API tip / raw@main FIRST.
+    // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST + MainMenu/GDT ForceOverwrite + Ensure Quiet Remap SYNCHRONOUS;
+    //   SoftPromote Persist strings untouched (Id bumps only).
     // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST (PackageVersion/Sync/Ensure/GameLoop/PaperDoll);
     //   Downloads stuck on force-ensure-waitgate-quiet; SoftPromote Persist strings untouched (Id bumps only).
     // tip: fix-church-enter-remap-reload — domain-reload Quiet Remap + no LoadAll flood; SoftPromote Persist untouched.
@@ -33,16 +35,16 @@ public static class ArthurianSyncFromGitHub
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "fa31438756ea309405877f5764fc1074b2e0314a";
+    private const string FallbackCommitSha = "6ac83fbf78783a412346bd90d7851dca642b76df";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "fa31438756ea309405877f5764fc1074b2e0314a";
+    public const string HardTipCommitSha = "6ac83fbf78783a412346bd90d7851dca642b76df";
 
-    private const string ExpectedPackageId = "force-sync-tip-latch";
+    private const string ExpectedPackageId = "force-church-enter-hardwrite";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -55,6 +57,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-sync-tip-latch",
+        "force-ensure-waitgate-quiet",
         "fix-church-enter-remap-reload",
         "fix-church-stagelayout-remap",
         "fix-menu-eventsystem-raycast",
@@ -202,7 +206,7 @@ public static class ArthurianSyncFromGitHub
     public const string ArthurianSyncHostRel = "Assets/Editor/ArthurianSyncFromGitHub.cs";
 
     /// <summary>
-    /// tip: force-sync-tip-latch — hosts that MUST land from tip/main FIRST so disk tip advances.
+    /// tip: force-church-enter-hardwrite — hosts that MUST land from tip/main FIRST (MainMenu parchment→church + GDT Load + TipEscape).
     /// SoftPromote Persist strings untouched (Architect Id/UiBuildId bumps only).
     /// </summary>
     public static readonly string[] TipLadderForceOverwritePaths =
@@ -210,6 +214,8 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
@@ -243,7 +249,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip force-sync-tip-latch.
+        // Intentionally empty — tip force-church-enter-hardwrite.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -529,16 +535,17 @@ public static class ArthurianSyncFromGitHub
         }
         if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // Accept QUIET REMAP (tip) OR SILENT NO-OP (so mid-ladder still writes).
+            // Prefer sync Remap API; still accept QUIET REMAP / SILENT NO-OP mid-ladder.
             if (body.IndexOf("ScheduleEnsureAfterCompile", StringComparison.Ordinal) < 0)
             {
                 why = "Ensure missing ScheduleEnsureAfterCompile";
                 return false;
             }
-            if (body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0
+            if (body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0
+                && body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0
                 && body.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0)
             {
-                why = "Ensure missing WaitGate QUIET REMAP / SILENT NO-OP";
+                why = "Ensure missing RunQuietRemapSynchronous / WaitGate QUIET REMAP";
                 return false;
             }
             return true;
@@ -566,6 +573,35 @@ public static class ArthurianSyncFromGitHub
             if (body.IndexOf("EscapeNow", StringComparison.Ordinal) < 0)
             {
                 why = "TipEscape missing EscapeNow";
+                return false;
+            }
+            // tip: force-church-enter-hardwrite — TipEscape must HardWrite TipLadder without Sync API.
+            if (body.IndexOf("HardWriteTipLadderFromMainLocal", StringComparison.Ordinal) < 0
+                && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing TipLadder HardWrite";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
+                || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
+                || body.IndexOf("ClearClickBlockersForMenu", StringComparison.Ordinal) < 0)
+            {
+                why = "MainMenu missing parchment→church click belt";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("StageLayoutProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("NEVER Resources.LoadAll("")", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes StageLayout Load missing LoadAll flood guard";
                 return false;
             }
             return true;

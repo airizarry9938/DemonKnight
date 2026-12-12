@@ -1331,7 +1331,7 @@ namespace ArthurianAutobattler
 
         public static StageLayoutProfile Load()
         {
-            // tip: force-sync-tip-latch / fix-church-enter-remap-reload — NEVER Resources.LoadAll("") (Missing Script flood →
+            // tip: force-church-enter-hardwrite / force-sync-tip-latch / fix-church-enter-remap-reload — NEVER Resources.LoadAll("") (Missing Script flood →
             // Error Pause freezes Play before parchment Enter Church). SoftPromote Persist untouched.
             StageLayoutProfile p = null;
             try { p = Resources.Load<StageLayoutProfile>(ResourcesPath); }
