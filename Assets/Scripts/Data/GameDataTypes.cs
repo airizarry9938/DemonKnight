@@ -1331,7 +1331,7 @@ namespace ArthurianAutobattler
 
         public static StageLayoutProfile Load()
         {
-            // tip: force-pair-method-def-live / force-tipescape-ensure-pair / force-sync-cs1003-fix / force-ensure-quiet-remap-api / force-church-enter-hardwrite / force-sync-tip-latch / fix-church-enter-remap-reload — NEVER Resources.LoadAll("") (Missing Script flood →
+            // tip: fix-parchment-enter-church / force-pair-method-def-live — NEVER Resources.LoadAll("") (Missing Script flood →
             // Error Pause freezes Play before parchment Enter Church). SoftPromote Persist untouched.
             StageLayoutProfile p = null;
             try { p = Resources.Load<StageLayoutProfile>(ResourcesPath); }
@@ -1349,10 +1349,18 @@ namespace ArthurianAutobattler
 #endif
             if (p != null)
             {
-                p.EnsureSlotCounts();
-                p.isRuntimeStandIn = false;
-                p.RematerializeSpritesFromPaths();
-                return p;
+                // tip: fix-parchment-enter-church — Missing Script SO may Load typed but throw on EnsureSlotCounts.
+                try
+                {
+                    p.EnsureSlotCounts();
+                    p.isRuntimeStandIn = false;
+                    try { p.RematerializeSpritesFromPaths(); } catch { /* soft */ }
+                    return p;
+                }
+                catch (System.Exception)
+                {
+                    p = null; // fall through to runtime stand-in
+                }
             }
             // Runtime fallback when the Resources asset has a stale script GUID (Force Sync embed).
             // Never wipe authored Resources — stand-in is last resort only.

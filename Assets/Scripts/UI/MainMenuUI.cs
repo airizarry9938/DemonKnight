@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
+    /// tip: fix-parchment-enter-church — runtime parchment Enter Church: click belt + Space/Enter + StageLayout soft-fail; SoftPromote Persist untouched.
     /// tip: force-pair-method-def-live / force-tipescape-ensure-pair / force-sync-cs1003-fix / force-ensure-quiet-remap-api / force-church-enter-hardwrite — ForceOverwrite parchment→church path; EnsureEventSystem on Enter Church; SoftPromote Persist untouched.
     /// tip: force-sync-tip-latch / fix-church-enter-remap-reload — parchment Enter Church EventSystem + LoadAll flood / Quiet Remap domain-reload.
     /// tip: fix-menu-eventsystem-raycast — ALL menu buttons dead: Ensure EventSystem + InputModule,
@@ -111,12 +112,23 @@ namespace ArthurianAutobattler
 
         private void Update()
         {
-            if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            // tip: fix-parchment-enter-church — keyboard belt when overlays steal UI clicks (Burst-only consoles).
             if (parchmentRoot != null && parchmentRoot.activeSelf)
             {
-                FinishParchment(enterChurch: false);
-                return;
+                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
+                    || Input.GetKeyDown(KeyCode.Space))
+                {
+                    FinishParchment(enterChurch: true);
+                    return;
+                }
+                if (Input.GetKeyDown(KeyCode.Escape))
+                {
+                    // New Game parchment: Esc still enters church (same as Skip). Story-only: Esc closes.
+                    FinishParchment(enterChurch: parchmentStartsNewGame);
+                    return;
+                }
             }
+            if (!Input.GetKeyDown(KeyCode.Escape)) return;
             HandleEscapeKey();
         }
 
@@ -481,6 +493,34 @@ namespace ArthurianAutobattler
             }
         }
 
+        /// <summary>
+        /// tip: fix-parchment-enter-church — demote victory / high-sort canvases that steal Enter Church.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        void ClearClickBlockersForParchment()
+        {
+            EnsureEventSystem();
+            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (canvases == null) return;
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                var c = canvases[i];
+                if (c == null || c.gameObject == gameObject) continue;
+                string n = c.gameObject.name ?? "";
+                // Name-only: do not blanket-hide high-sort town/church canvases.
+                bool steal =
+                    n.IndexOf("Victory", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || n.IndexOf("Resurrection", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || n.IndexOf("Merlin", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!steal) continue;
+                if (c.gameObject.activeSelf)
+                {
+                    c.gameObject.SetActive(false);
+                    Debug.Log("[DemonKnight] Parchment hid overlay " + n + " sort=" + c.sortingOrder);
+                }
+            }
+        }
+
         void ApplyArchitectMenuBackground()
         {
             if (menuRoot == null) return;
@@ -561,16 +601,29 @@ namespace ArthurianAutobattler
             EnsureBuilt();
             EnsureParchmentBuilt();
             WireButtons();
-            // tip: fix-church-enter-remap-reload — parchment Enter Church must receive clicks
-            // (EventSystem + demote idle overlays; same belt as ShowMenu).
+            // tip: fix-parchment-enter-church — EventSystem + demote overlays + raise canvas above stealers.
             EnsureEventSystem();
             ClearClickBlockersForMenu();
+            ClearClickBlockersForParchment();
             parchmentStartsNewGame = startNewGameAfter;
             if (menuRoot != null) menuRoot.SetActive(false);
+            // Keep MainMenuUI canvas on top of church/victory overlays for Enter Church hits.
+            transform.SetAsLastSibling();
+            var canvas = gameObject.GetComponent<Canvas>();
+            if (canvas != null)
+                canvas.sortingOrder = Mathf.Max(canvas.sortingOrder, MenuCanvasSortOrder);
             if (parchmentRoot != null)
             {
                 parchmentRoot.SetActive(true);
                 parchmentRoot.transform.SetAsLastSibling();
+                var dim = parchmentRoot.GetComponent<Image>();
+                if (dim != null) dim.raycastTarget = false; // only Enter/Skip buttons receive clicks
+                var sheet = parchmentRoot.transform.Find("Sheet");
+                if (sheet != null)
+                {
+                    var sheetImg = sheet.GetComponent<Image>();
+                    if (sheetImg != null) sheetImg.raycastTarget = false;
+                }
                 var cg = parchmentRoot.GetComponent<CanvasGroup>();
                 if (cg == null) cg = parchmentRoot.AddComponent<CanvasGroup>();
                 cg.alpha = 1f;
@@ -583,11 +636,23 @@ namespace ArthurianAutobattler
                 parchmentText.alpha = 0f;
                 parchmentText.raycastTarget = false;
             }
-            if (parchmentEnterButton != null) parchmentEnterButton.interactable = true;
-            if (parchmentSkipButton != null) parchmentSkipButton.interactable = true;
+            if (parchmentEnterButton != null)
+            {
+                parchmentEnterButton.gameObject.SetActive(true);
+                parchmentEnterButton.interactable = true;
+                parchmentEnterButton.transform.SetAsLastSibling();
+            }
+            if (parchmentSkipButton != null)
+            {
+                parchmentSkipButton.gameObject.SetActive(true);
+                parchmentSkipButton.interactable = true;
+                parchmentSkipButton.transform.SetAsLastSibling();
+            }
             if (parchmentRoutine != null) StopCoroutine(parchmentRoutine);
             parchmentRoutine = StartCoroutine(FadeParchmentIn());
-            Debug.Log("[DemonKnight] Prologue parchment shown (skippable). startNewGame=" + startNewGameAfter);
+            Debug.Log(
+                "[DemonKnight] Prologue parchment shown (skippable). startNewGame=" + startNewGameAfter
+                + " — click Enter Church or press Space/Enter. tip " + "fix-parchment-enter-church");
         }
 
         IEnumerator FadeParchmentIn()
@@ -618,9 +683,10 @@ namespace ArthurianAutobattler
 
             if (startRun)
             {
-                // tip: force-church-enter-hardwrite — re-arm click belt before town/church handoff.
+                // tip: fix-parchment-enter-church — re-arm click belt; enter town even if StageLayout SO broken.
                 EnsureEventSystem();
                 ClearClickBlockersForMenu();
+                ClearClickBlockersForParchment();
                 BeginFreshCampaign();
                 return;
             }
@@ -645,22 +711,39 @@ namespace ArthurianAutobattler
             // Full wipe: bank runes, sin runes, relics, perks, pacts, autosave → StartingGold.
             DemonKnightCompatApi.SetMustDisband(loop, false);
             loop.recruitedParty?.Clear();
+            bool ok = false;
             try
             {
                 loop.InitializeFreshCampaign();
+                ok = true;
             }
             catch (System.Exception ex)
             {
-                Debug.LogError("[DemonKnight] InitializeFreshCampaign failed: " + ex.Message);
+                Debug.LogWarning(
+                    "[DemonKnight] InitializeFreshCampaign soft-fail (tip fix-parchment-enter-church): "
+                    + ex.Message + " — trying StartTownPhase fallback.");
+                try
+                {
+                    loop.StartTownPhase();
+                    ok = true;
+                }
+                catch (System.Exception ex2)
+                {
+                    Debug.LogError("[DemonKnight] StartTownPhase fallback failed: " + ex2.Message);
+                }
+            }
+            if (!ok)
+            {
                 if (menuRoot != null) menuRoot.SetActive(true);
                 SetStatus("New Game failed — see Console.");
                 return;
             }
+            if (parchmentRoot != null) parchmentRoot.SetActive(false);
             HideMenu();
             SetStatus(
                 $"New Game — {GameLoopManager.StartingGold}g; runes/perks/relics/sins/pacts off.");
             Debug.Log(
-                $"[DemonKnight] === MAIN MENU NEW GAME — all modifiers wiped, gold={GameLoopManager.StartingGold}g ===");
+                "[DemonKnight] === MAIN MENU NEW GAME — Enter Church → town (tip fix-parchment-enter-church) ===");
         }
 
         private void OnContinue()
