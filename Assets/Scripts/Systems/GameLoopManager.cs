@@ -15,7 +15,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
-        /// tip: fix-enter-church-ensure-force — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
+        /// tip: fix-enter-church-prefer-delete — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-enter-church-silent-boot — step logs InitializeFreshCampaign/BeginTownNight/StartTownPhase; SoftPromote Persist untouched.
         /// tip: fix-enter-church-trace-force — StartTownPhase/ShowMenu trace; SoftPromote Persist untouched.
         /// tip: fix-enter-church-menu-loop — parchment Enter Church StageParallax soft-fail companion.
@@ -32,11 +32,11 @@ namespace ArthurianAutobattler
         [UnityEditor.InitializeOnLoadMethod]
         static void DkDeleteDuplicatePhase25Standalones()
         {
-            // Intentionally empty — tip fix-enter-church-ensure-force (permanent DA-59 OnLoad DELETE DISABLED).
+            // Intentionally empty — tip fix-enter-church-prefer-delete (permanent DA-59 OnLoad DELETE DISABLED).
             // Keep method + attribute so stale compiled hosts still bind; body must never write/delete .cs/.meta.
             // NEVER File.Delete / AssetDatabase.Refresh from InitializeOnLoad.
             Debug.Log(
-                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip fix-enter-church-ensure-force). "
+                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip fix-enter-church-prefer-delete). "
                 + "Use Force Sync / Tip Escape / Diagnose only.");
         }
 #endif
@@ -148,7 +148,7 @@ namespace ArthurianAutobattler
         public const int WaveLossGold = 100;
 
         /// <summary>
-        /// tip: fix-enter-church-ensure-force — set before EnsureExists creates a new GameLoop so Start()
+        /// tip: fix-enter-church-prefer-delete — set before EnsureExists creates a new GameLoop so Start()
         /// does not ShowMenu(boot) and undo Enter Church.
         /// </summary>
         public static bool SuppressBootMenuOnce;
@@ -161,7 +161,7 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: fix-enter-church-ensure-force — Downloads scenes often have MainMenuUI but no GameLoopManager.
+        /// tip: fix-enter-church-prefer-delete — Downloads scenes often have MainMenuUI but no GameLoopManager.
         /// Create one (DontDestroyOnLoad) like MainMenuUI.EnsureExists. SoftPromote Persist untouched.
         /// </summary>
         public static GameLoopManager EnsureExists()
@@ -176,7 +176,7 @@ namespace ArthurianAutobattler
             if (Instance == null) Instance = loop;
             Debug.Log(
                 "[DemonKnight] GameLoopManager.EnsureExists — created GameLoopManager (DontDestroyOnLoad) tip "
-                + "fix-enter-church-ensure-force");
+                + "fix-enter-church-prefer-delete");
             return Resolve() ?? loop;
         }
 
@@ -219,13 +219,13 @@ namespace ArthurianAutobattler
             var menu = MainMenuUI.EnsureExists();
             if (townCanvasObj != null) townCanvasObj.SetActive(true);
 
-            // tip: fix-enter-church-ensure-force — EnsureExists during Enter Church must NOT reopen Main Menu.
+            // tip: fix-enter-church-prefer-delete — EnsureExists during Enter Church must NOT reopen Main Menu.
             if (SuppressBootMenuOnce)
             {
                 SuppressBootMenuOnce = false;
                 Debug.Log(
                     "[DemonKnight] GameLoopManager.Start — boot menu SUPPRESSED (EnsureExists during Enter Church) tip "
-                    + "fix-enter-church-ensure-force");
+                    + "fix-enter-church-prefer-delete");
                 return;
             }
 
@@ -264,7 +264,7 @@ namespace ArthurianAutobattler
         public void InitializeFreshCampaign()
         {
             // tip: fix-enter-church-silent-boot — step logs (Andrew paste ended after BeginFreshCampaign ENTER).
-            Debug.Log("[DemonKnight] InitializeFreshCampaign ENTER tip fix-enter-church-ensure-force");
+            Debug.Log("[DemonKnight] InitializeFreshCampaign ENTER tip fix-enter-church-prefer-delete");
             Debug.Log("[DemonKnight] InitializeFreshCampaign step ResetEconomyForNewGame");
             ResetEconomyForNewGame();
             Debug.Log("[DemonKnight] InitializeFreshCampaign step Clear party/autosave");
@@ -293,7 +293,7 @@ namespace ArthurianAutobattler
             ForceStartingGoldExact();
             Debug.Log(
                 "[DemonKnight] New Game purse locked at " + StartingGold
-                + "g (bank/perks/relics wiped) tip fix-enter-church-ensure-force");
+                + "g (bank/perks/relics wiped) tip fix-enter-church-prefer-delete");
         }
 
         /// <summary>Legacy name — fresh start only (does not wipe an in-progress Merlin timeline).</summary>
@@ -908,7 +908,7 @@ namespace ArthurianAutobattler
                 "[DemonKnight] BeginTownNight ENTER keepSurvivors=" + keepSurvivors
                 + " restoreGold=" + restoreGoldFromSave
                 + " applyBankBonus=" + applyBankStartingBonus
-                + " tip fix-enter-church-ensure-force");
+                + " tip fix-enter-church-prefer-delete");
             disableTownTimer = false;
             townSecondsSpentThisPhase = 0f;
             SomersetRunes.SetGrudgeDeltaMultiplier(1f);
@@ -977,7 +977,7 @@ namespace ArthurianAutobattler
             Debug.Log(
                 "[DemonKnight] BeginTownNight freshNewGame=" + freshNewGame
                 + " gold=" + gold + " pool=" + (currentTownPool != null ? currentTownPool.Count : -1)
-                + " tip fix-enter-church-ensure-force");
+                + " tip fix-enter-church-prefer-delete");
             if (!freshNewGame
                 && currentTownPool.Count > 0
                 && IsTownCompletelyPricedOut(gold)
@@ -997,17 +997,17 @@ namespace ArthurianAutobattler
             {
                 Debug.LogWarning(
                     "[DemonKnight] Fresh New Game pews priced out of "
-                    + gold + "g — still entering TownRecruit (tip fix-enter-church-ensure-force).");
+                    + gold + "g — still entering TownRecruit (tip fix-enter-church-prefer-delete).");
             }
 
-            Debug.Log("[DemonKnight] BeginTownNight step StartTownPhase CALL tip fix-enter-church-ensure-force");
+            Debug.Log("[DemonKnight] BeginTownNight step StartTownPhase CALL tip fix-enter-church-prefer-delete");
             StartTownPhase();
-            Debug.Log("[DemonKnight] BeginTownNight step StartTownPhase RETURN tip fix-enter-church-ensure-force");
+            Debug.Log("[DemonKnight] BeginTownNight step StartTownPhase RETURN tip fix-enter-church-prefer-delete");
             // tip: fix-enter-church-silent-boot — ensure Main Menu stays closed when town boots from parchment.
             try { MainMenuUI.Instance?.HideMenu(); } catch { /* soft */ }
             RefreshNightHUD();
             AutosaveWarband(gold);
-            Debug.Log("[DemonKnight] BeginTownNight EXIT tip fix-enter-church-ensure-force");
+            Debug.Log("[DemonKnight] BeginTownNight EXIT tip fix-enter-church-prefer-delete");
         }
 
         /// <summary>Automatic snapshot — call after hire, battle, or Merlin advance. No UI.</summary>
@@ -1612,7 +1612,7 @@ namespace ArthurianAutobattler
         {
             Debug.Log(
                 "[DemonKnight] StartTownPhase ENTER phaseWas=" + currentPhase
-                + " tip fix-enter-church-ensure-force");
+                + " tip fix-enter-church-prefer-delete");
             // Safety net: win → perk → town must not keep a hired party if EndBattle
             // skipped disband (stale AutoBattlerEngine). Per-wave, not full-run only.
             if (mustDisbandPartyAfterCurrentWave
@@ -1623,7 +1623,7 @@ namespace ArthurianAutobattler
             }
 
             currentPhase = GamePhase.TownRecruit;
-            Debug.Log("[DemonKnight] StartTownPhase → TownRecruit tip fix-enter-church-ensure-force");
+            Debug.Log("[DemonKnight] StartTownPhase → TownRecruit tip fix-enter-church-prefer-delete");
             // tip: horde-timer-5min — clamp playable town/horde countdown to exactly 5:00 every night.
             townTimeLimit = HordeArrivalSeconds;
             currentTimer = HordeArrivalSeconds;
@@ -1651,7 +1651,7 @@ namespace ArthurianAutobattler
 
             if (seatPopulateRoutine != null) StopCoroutine(seatPopulateRoutine);
             seatPopulateRoutine = StartCoroutine(PopulateTownSeatsNextFrame());
-            Debug.Log("[DemonKnight] StartTownPhase EXIT (PopulateTownSeatsNextFrame armed) tip fix-enter-church-ensure-force");
+            Debug.Log("[DemonKnight] StartTownPhase EXIT (PopulateTownSeatsNextFrame armed) tip fix-enter-church-prefer-delete");
         }
 
         private System.Collections.IEnumerator PopulateTownSeatsNextFrame()
