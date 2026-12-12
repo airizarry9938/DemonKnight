@@ -177,6 +177,8 @@ namespace ArthurianAutobattler
             ResolveChurchUI();
             if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
 
+            // tip: fix-menu-eventsystem-raycast — belt before ShowMenu (Merlin may be missing in Downloads).
+            MainMenuUI.EnsureEventSystem();
             var menu = MainMenuUI.EnsureExists();
             if (townCanvasObj != null) townCanvasObj.SetActive(true);
             if (menu != null)

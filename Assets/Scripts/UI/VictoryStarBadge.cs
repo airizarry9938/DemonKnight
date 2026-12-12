@@ -85,8 +85,10 @@ namespace ArthurianAutobattler
                 rt.sizeDelta = new Vector2(48f, 22f);
 
                 var canvas = go.GetComponent<Canvas>();
+                // tip: fix-menu-eventsystem-raycast — was 520 (> MainMenu 500) so nested pew badges
+                // sorted above the boot menu and could steal overlay raycasts. Stay under menu (29000).
                 canvas.overrideSorting = true;
-                canvas.sortingOrder = 520;
+                canvas.sortingOrder = 40;
 
                 // Dark pill so the gold star reads on busy paper-doll art.
                 var bgGo = new GameObject("StarBg", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -146,7 +148,7 @@ namespace ArthurianAutobattler
             if (c != null)
             {
                 c.overrideSorting = true;
-                c.sortingOrder = 520;
+                c.sortingOrder = 40;
             }
             go.transform.SetAsLastSibling();
             return go;

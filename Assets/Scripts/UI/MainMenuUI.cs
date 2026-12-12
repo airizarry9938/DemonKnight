@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using TMPro;
 
@@ -11,11 +12,20 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
+    /// tip: fix-menu-eventsystem-raycast — ALL menu buttons dead: Ensure EventSystem + InputModule,
+    /// raise canvas above VictoryStar(520)/Resurrection(5000), hide idle victory overlay blockers,
+    /// keep GraphicRaycaster / CanvasGroup clickable. SoftPromote Persist untouched (tip hosts).
     /// tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     /// </summary>
     public class MainMenuUI : MonoBehaviour
     {
         public static MainMenuUI Instance;
+
+        /// <summary>
+        /// Must beat VictoryStarBadge nested override (520) and idle ResurrectionCanvas (5000).
+        /// PromoteVictoryCanvas uses 32000 so live victory still stacks above the pause menu.
+        /// </summary>
+        public const int MenuCanvasSortOrder = 29000;
 
         public GameObject menuRoot;
         public Button newGameButton;
@@ -155,12 +165,15 @@ namespace ArthurianAutobattler
 
         public void EnsureBuilt()
         {
+            // tip: fix-menu-eventsystem-raycast — clicks are globally dead without EventSystem.
+            EnsureEventSystem();
+
             var canvas = gameObject.GetComponent<Canvas>();
             if (canvas == null)
             {
                 canvas = gameObject.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 500;
+                canvas.sortingOrder = MenuCanvasSortOrder;
                 var scaler = gameObject.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -168,8 +181,18 @@ namespace ArthurianAutobattler
             }
             else
             {
-                canvas.sortingOrder = Mathf.Max(canvas.sortingOrder, 500);
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = Mathf.Max(canvas.sortingOrder, MenuCanvasSortOrder);
+                if (gameObject.GetComponent<GraphicRaycaster>() == null)
+                    gameObject.AddComponent<GraphicRaycaster>();
             }
+
+            var rootCg = gameObject.GetComponent<CanvasGroup>();
+            if (rootCg == null) rootCg = gameObject.AddComponent<CanvasGroup>();
+            rootCg.alpha = 1f;
+            rootCg.interactable = true;
+            rootCg.blocksRaycasts = true;
+            rootCg.ignoreParentGroups = true;
 
             if (menuRoot == null)
             {
@@ -328,15 +351,132 @@ namespace ArthurianAutobattler
         {
             EnsureBuilt();
             WireButtons();
+            // tip: fix-menu-eventsystem-raycast — demote invisible / leftover overlays that steal clicks.
+            ClearClickBlockersForMenu();
             ApplyArchitectMenuBackground();
             if (parchmentRoot != null) parchmentRoot.SetActive(false);
-            if (menuRoot != null) menuRoot.SetActive(true);
+            if (menuRoot != null)
+            {
+                menuRoot.SetActive(true);
+                var menuCg = menuRoot.GetComponent<CanvasGroup>();
+                if (menuCg == null) menuCg = menuRoot.AddComponent<CanvasGroup>();
+                menuCg.alpha = 1f;
+                menuCg.interactable = true;
+                menuCg.blocksRaycasts = true;
+            }
             if (slotsPanel != null) slotsPanel.SetActive(false);
+            transform.SetAsLastSibling();
             RefreshMainButtons();
             SetStatus(boot
                 ? "NEW GAME clears stale party. Esc = this menu (Quit / Restart / New / Load)."
                 : "Paused — Quit / Restart / New / Load / Save, or Return to Church.");
-            Debug.Log("[DemonKnight] MainMenuUI.ShowMenu visible=true");
+            Debug.Log("[DemonKnight] MainMenuUI.ShowMenu visible=true sort=" + MenuCanvasSortOrder);
+        }
+
+        /// <summary>
+        /// Exactly one active EventSystem with an InputModule. Downloads scenes / Force Sync
+        /// Missing Scripts / disabled leftovers make every Button look fine but receive zero clicks.
+        /// </summary>
+        public static void EnsureEventSystem()
+        {
+            var all = Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            EventSystem keep = null;
+            if (all != null)
+            {
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i] != null && all[i].isActiveAndEnabled)
+                    {
+                        keep = all[i];
+                        break;
+                    }
+                }
+                if (keep == null)
+                {
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        if (all[i] != null)
+                        {
+                            keep = all[i];
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (keep == null)
+            {
+                var go = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                go.name = "EventSystem";
+                keep = go.GetComponent<EventSystem>();
+                Debug.Log("[DemonKnight] MainMenuUI created EventSystem — UI clicks were dead without it.");
+            }
+            else
+            {
+                if (!keep.gameObject.activeSelf)
+                    keep.gameObject.SetActive(true);
+                if (!keep.enabled)
+                    keep.enabled = true;
+
+                if (all != null)
+                {
+                    int culled = 0;
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        if (all[i] == null || all[i] == keep) continue;
+                        culled++;
+                        if (Application.isPlaying) Object.Destroy(all[i].gameObject);
+                        else Object.DestroyImmediate(all[i].gameObject);
+                    }
+                    if (culled > 0)
+                        Debug.LogWarning($"[DemonKnight] MainMenuUI culled {culled} duplicate EventSystem(s).");
+                }
+            }
+
+            if (keep.GetComponent<BaseInputModule>() == null)
+            {
+                keep.gameObject.AddComponent<StandaloneInputModule>();
+                Debug.LogWarning("[DemonKnight] EventSystem missing InputModule — restored StandaloneInputModule.");
+            }
+        }
+
+        /// <summary>
+        /// Hide leftover Merlin / victory overlays that sit at sort 5000–32000 with full-screen
+        /// Images (sometimes alpha 0 / CanvasGroup) and swallow every menu raycast.
+        /// Live victory uses PromoteVictoryCanvas after battle — ShowMenu is boot / Esc / End Run.
+        /// </summary>
+        void ClearClickBlockersForMenu()
+        {
+            EnsureEventSystem();
+
+            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (canvases == null) return;
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                var c = canvases[i];
+                if (c == null || c.gameObject == gameObject) continue;
+                string n = c.gameObject.name ?? "";
+                bool merlinOverlay =
+                    n.Equals("ResurrectionCanvas", System.StringComparison.OrdinalIgnoreCase)
+                    || n.Equals("MerlinResurrection", System.StringComparison.OrdinalIgnoreCase);
+                if (!merlinOverlay) continue;
+                if (c.gameObject.activeSelf)
+                {
+                    c.gameObject.SetActive(false);
+                    Debug.Log("[DemonKnight] MainMenuUI hid idle " + n + " (was blocking menu clicks).");
+                }
+            }
+
+            // Architect video RawImage on menuRoot must never steal button hits.
+            if (menuRoot != null)
+            {
+                var video = menuRoot.transform.Find("ArchitectVideoBg");
+                if (video != null)
+                {
+                    var raw = video.GetComponent<RawImage>();
+                    if (raw != null) raw.raycastTarget = false;
+                }
+            }
         }
 
         void ApplyArchitectMenuBackground()
@@ -586,6 +726,7 @@ namespace ArthurianAutobattler
             tmp.text = text;
             tmp.fontSize = size;
             tmp.color = Color.white;
+            tmp.raycastTarget = false;
             return tmp;
         }
 
@@ -598,12 +739,18 @@ namespace ArthurianAutobattler
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = size ?? new Vector2(300f, 52f);
             rt.anchoredPosition = anchoredPos;
-            go.GetComponent<Image>().color = new Color(0.22f, 0.28f, 0.36f, 1f);
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.22f, 0.28f, 0.36f, 1f);
+            img.raycastTarget = true;
             var tmp = MakeTmp(go.transform, "Label", label, 22f, Vector2.zero, Vector2.one, Vector2.zero);
             Stretch(tmp.rectTransform);
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.fontSize = 22f;
-            return go.GetComponent<Button>();
+            tmp.raycastTarget = false;
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            btn.interactable = true;
+            return btn;
         }
     }
 }

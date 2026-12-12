@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-ensure-waitgate-quiet). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-menu-eventsystem-raycast). Prefer API tip / raw@main FIRST.
+    // tip: fix-menu-eventsystem-raycast — dead menu clicks: EventSystem + sort 29000 + hide idle Resurrection; WaitGate SILENT NO-OP kept; SoftPromote Persist untouched.
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // Updated to feature SHA after first push; HardTip pin commit follows.
@@ -37,10 +38,10 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "d7a5018d141b7c40cc16ac920b1d5559280d4f2a";
 
-    private const string ExpectedPackageId = "force-ensure-waitgate-quiet";
+    private const string ExpectedPackageId = "fix-menu-eventsystem-raycast";
 
     /// <summary>
-    /// tip: force-ensure-waitgate-quiet — latch keys retained for Clear/Mark API compatibility.
+    /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
     /// HardWrite allowed ONLY when fromExplicitMenu (Force Sync / Tip Escape / Diagnose).
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -50,6 +51,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-ensure-waitgate-quiet",
         "force-gameloop-da59-dead",
         "force-nuclear-silence-onload",
         "force-disable-tipescape-onload",
@@ -148,7 +150,7 @@ public static class ArthurianSyncFromGitHub
     {
         // tip: force-sync-host-strip-apis — Sync FIRST so TipEscape/MenuBootstrap CS0117 cannot win.
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
-        // tip: force-ensure-waitgate-quiet — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
+        // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
@@ -178,7 +180,7 @@ public static class ArthurianSyncFromGitHub
     };
 
     /// <summary>
-    /// tip: force-ensure-waitgate-quiet — ForceOverwrite these THREE FIRST on Sync (after Sync host).
+    /// tip: fix-menu-eventsystem-raycast — ForceOverwrite these THREE FIRST on Sync (after Sync host).
     /// Permanently empty DkDeleteDuplicatePhase25Standalones; PaperDoll TipEscape OnLoad silenced;
     /// Ensure ScheduleEnsureAfterCompile WaitGate SILENT NO-OP. SoftPromote Persist untouched.
     /// </summary>
@@ -206,7 +208,7 @@ public static class ArthurianSyncFromGitHub
     };
 
     /// <summary>
-    /// tip: force-ensure-waitgate-quiet — NEVER ForceOverwrite Sync / 4 CS0103 hosts from InitializeOnLoad /
+    /// tip: fix-menu-eventsystem-raycast — NEVER ForceOverwrite Sync / 4 CS0103 hosts from InitializeOnLoad /
     /// DelayCall / DidReloadScripts / EditorApplication.update. SoftPromote Persist untouched.
     /// Recovery: Arthurian → Force Delete+Sync / FORCE Upgrade Sync Hosts / Tip Escape / Diagnose only.
     /// </summary>
@@ -216,7 +218,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip force-ensure-waitgate-quiet.
+        // Intentionally empty — tip fix-menu-eventsystem-raycast.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -224,7 +226,7 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: force-ensure-waitgate-quiet — HardWrite ONLY from explicit Arthurian menu
+    /// tip: fix-menu-eventsystem-raycast — HardWrite ONLY from explicit Arthurian menu
     /// (Force Sync / Tip Escape / Diagnose). Never once/session auto. SoftPromote Persist untouched.
     /// </summary>
     public static bool StripHostsHardWriteAllowed(bool fromExplicitMenu)
@@ -239,7 +241,7 @@ public static class ArthurianSyncFromGitHub
         EditorPrefs.SetBool(StripHostsOncePrefsKey, true);
     }
 
-    /// <summary>tip: force-ensure-waitgate-quiet — Escape / Force Sync clear latches so menu can HardWrite again.</summary>
+    /// <summary>tip: fix-menu-eventsystem-raycast — Escape / Force Sync clear latches so menu can HardWrite again.</summary>
     public static void ClearStripHostsHardWriteLatches()
     {
         SessionState.EraseBool(StripHostsOnceSessionKey);
@@ -270,7 +272,7 @@ public static class ArthurianSyncFromGitHub
         if (body.IndexOf("Cs0103StripEditorHostPaths", StringComparison.Ordinal) < 0) return true;
         if (body.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0) return true;
         if (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-            && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0
+            && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
             && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
             && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
             && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
@@ -318,9 +320,9 @@ public static class ArthurianSyncFromGitHub
             try { body = File.ReadAllText(dest); }
             catch { return true; }
             if (EditorHostContainsAutoRepairGateRef(body)) return true;
-            // tip: force-ensure-waitgate-quiet — require NEW tip marker (prior strip tips are stale).
+            // tip: fix-menu-eventsystem-raycast — require NEW tip marker (prior strip tips are stale).
             if (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0
+                && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
                 && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
                 return true;
         }
@@ -362,7 +364,7 @@ public static class ArthurianSyncFromGitHub
 
     /// <summary>
     /// tip: force-sync-host-strip-apis — raw HTTP overwrite of ArthurianSyncFromGitHub.cs.
-    /// tip: force-ensure-waitgate-quiet — ONLY from explicit menu (fromExplicitMenu:true).
+    /// tip: fix-menu-eventsystem-raycast — ONLY from explicit menu (fromExplicitMenu:true).
     /// NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update. SoftPromote Persist untouched.
     /// </summary>
     public static int ForceOverwriteArthurianSyncHostFromMain(List<string> errors = null, bool fromExplicitMenu = false)
@@ -393,7 +395,7 @@ public static class ArthurianSyncFromGitHub
                   && body.Contains("Cs0103StripEditorHostPaths")
                   && body.Contains("IsCs0103StripEditorHost")
                   && body.Contains("StripHostsHardWriteAllowed")
-                  && (body.Contains("force-ensure-waitgate-quiet")
+                  && (body.Contains("fix-menu-eventsystem-raycast")
                       || body.Contains("force-gameloop-da59-dead")
                       || body.Contains("force-nuclear-silence-onload")
                       || body.Contains("force-strip-hosts-once"))))
@@ -402,7 +404,7 @@ public static class ArthurianSyncFromGitHub
             string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
             string dir = Path.GetDirectoryName(dest);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            // UNCONDITIONAL when allowed — tip force-ensure-waitgate-quiet (no content-equal skip).
+            // UNCONDITIONAL when allowed — tip fix-menu-eventsystem-raycast (no content-equal skip).
             if (File.Exists(dest))
             {
                 try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
@@ -425,7 +427,7 @@ public static class ArthurianSyncFromGitHub
 
     /// <summary>
     /// tip: force-escape-strip-autorepair — raw HTTP overwrite of the 4 CS0103 hosts.
-    /// tip: force-ensure-waitgate-quiet — ONLY from explicit menu (fromExplicitMenu:true).
+    /// tip: fix-menu-eventsystem-raycast — ONLY from explicit menu (fromExplicitMenu:true).
     /// NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update. SoftPromote Persist untouched.
     /// </summary>
     public static int ForceOverwriteCs0103StripHostsFromMain(List<string> errors = null, bool fromExplicitMenu = false)
@@ -465,7 +467,7 @@ public static class ArthurianSyncFromGitHub
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                // UNCONDITIONAL when allowed — tip force-ensure-waitgate-quiet (no content-equal skip).
+                // UNCONDITIONAL when allowed — tip fix-menu-eventsystem-raycast (no content-equal skip).
                 if (File.Exists(dest))
                 {
                     try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
@@ -496,7 +498,7 @@ public static class ArthurianSyncFromGitHub
     }
 
     /// <summary>
-    /// tip: force-ensure-waitgate-quiet — unconditional ForceOverwrite of GameLoopManager + Ensure + PaperDoll.
+    /// tip: fix-menu-eventsystem-raycast — unconditional ForceOverwrite of GameLoopManager + Ensure + PaperDoll.
     /// Call FIRST on Sync (after Sync host) so DA-59 OnLoad DELETE / PaperDoll Escape cannot win mid-upgrade.
     /// SoftPromote Persist untouched. ONLY fromExplicitMenu (Force Sync / Tip Escape / Diagnose).
     /// </summary>
@@ -553,7 +555,7 @@ public static class ArthurianSyncFromGitHub
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                // UNCONDITIONAL when allowed — tip force-ensure-waitgate-quiet (no content-equal skip).
+                // UNCONDITIONAL when allowed — tip fix-menu-eventsystem-raycast (no content-equal skip).
                 if (File.Exists(dest))
                 {
                     try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
@@ -1053,12 +1055,12 @@ public static class ArthurianSyncFromGitHub
         NukeStaleArchitectAndPaperDollEditors(projectRoot);
         CloseOpenArchitectWindows();
         // tip: force-sync-host-strip-apis — FIRST: Sync host (strip APIs), THEN TipEscape/strip hosts.
-        // tip: force-ensure-waitgate-quiet — explicit menu path (fromExplicitMenu:true).
+        // tip: fix-menu-eventsystem-raycast — explicit menu path (fromExplicitMenu:true).
         // Manual restore of TipEscape/MenuBootstrap against stale Sync → CS0117 forever otherwise.
         ClearStripHostsHardWriteLatches();
         int syncOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
         Debug.Log("[DemonKnight] Sync host ALWAYS wrote " + syncOk + "/1 before TipEscape / CS0103 strip");
-        // tip: force-ensure-waitgate-quiet — GameLoop + Ensure + PaperDoll FIRST (kill OnLoad Profile DELETE).
+        // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST (kill OnLoad Profile DELETE).
         int da59Ok = ForceOverwriteDa59DeadHostsFromMain(errors, fromExplicitMenu: true);
         Debug.Log("[DemonKnight] DA-59 dead hosts ALWAYS wrote " + da59Ok + "/"
                   + Da59DeadHostPaths.Length + " FIRST after Sync host");
@@ -1225,7 +1227,7 @@ public static class ArthurianSyncFromGitHub
                         if (IsStaleArchitectUiBuild(body))
                             throw new Exception("Architect UiBuildId still stale (want " + ExpectedPackageId + ")");
                     }
-                    // tip: force-ensure-waitgate-quiet — reject pre-menu-only Sync so HardTip / tip SHA can win.
+                    // tip: fix-menu-eventsystem-raycast — reject pre-menu-only Sync so HardTip / tip SHA can win.
                     if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
                     {
                         if (body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
@@ -1233,25 +1235,25 @@ public static class ArthurianSyncFromGitHub
                             || body.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0
                             || body.IndexOf("ForceOverwriteDa59DeadHostsFromMain", StringComparison.Ordinal) < 0
                             || (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                                && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0
+                                && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
                                 && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
                                 && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0))
                             throw new Exception("Sync host missing menu-only / DA-59-dead gate / tip " + ExpectedPackageId);
                     }
                     if (IsCs0103StripEditorHost(rel)
                         && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0
+                        && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
                         && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
                         && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
                         && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
                         throw new Exception("strip host missing tip " + ExpectedPackageId + " (" + rel + ")");
                     if (IsDa59DeadHost(rel)
                         && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0
+                        && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
                         && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
                         && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0)
                         throw new Exception("DA-59 dead host missing tip " + ExpectedPackageId + " (" + rel + ")");
-                    // tip: force-ensure-waitgate-quiet — reject WaitGateThenEnsure spam gates; require SILENT NO-OP.
+                    // tip: fix-menu-eventsystem-raycast — reject WaitGateThenEnsure spam gates; require SILENT NO-OP.
                     if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                         && body.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0)
                         throw new Exception("Ensure missing WaitGate SILENT NO-OP (OnLoad Ensure stays DISABLED)");
@@ -1567,7 +1569,7 @@ public static class ArthurianSyncFromGitHub
             NukePhase25Standalones(projectRoot, writeStubIfNeeded: true, errors: errors);
 
             // tip: force-sync-host-strip-apis — Sync host FIRST (strip APIs), then TipEscape/CS0103 hosts.
-            // tip: force-ensure-waitgate-quiet — explicit Force Sync menu (fromExplicitMenu:true).
+            // tip: fix-menu-eventsystem-raycast — explicit Force Sync menu (fromExplicitMenu:true).
             // SoftPromote Persist untouched.
             EditorUtility.DisplayProgressBar("DemonKnight Sync", "FORCE overwrite ArthurianSyncFromGitHub FIRST…", 0f);
             ClearStripHostsHardWriteLatches();
@@ -1576,7 +1578,7 @@ public static class ArthurianSyncFromGitHub
             if (syncHostOk > 0 && !okFiles.Contains(ArthurianSyncHostRel))
                 okFiles.Add(ArthurianSyncHostRel);
 
-            // tip: force-ensure-waitgate-quiet — GameLoop + Ensure + PaperDoll FIRST after Sync.
+            // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync.
             EditorUtility.DisplayProgressBar("DemonKnight Sync", "FORCE GameLoop+Ensure+PaperDoll DA-59 dead FIRST…", 0f);
             int da59Ok = ForceOverwriteDa59DeadHostsFromMain(errors, fromExplicitMenu: true);
             Debug.Log("[DemonKnight] Force Sync DA-59 dead hosts FIRST: " + da59Ok + "/"
@@ -2318,7 +2320,7 @@ public static class ArthurianSyncFromGitHub
         {
             int stubbed = StubAutoRepairGateStandaloneOver(projectRoot, errors);
             // tip: force-sync-host-strip-apis — Sync FIRST (strip APIs) before TipEscape.
-            // tip: force-ensure-waitgate-quiet — HardRestore runs only under Force Sync menu path.
+            // tip: fix-menu-eventsystem-raycast — HardRestore runs only under Force Sync menu path.
             ClearStripHostsHardWriteLatches();
             int syncOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
             if (syncOk > 0)
@@ -2347,7 +2349,7 @@ public static class ArthurianSyncFromGitHub
                 // Real call sites only — TipEscape/Sync string probes use "DemonKnightAutoRepairGate" + ".".
                 bool hasCall = EditorHostContainsAutoRepairGateRef(body);
                 bool tipOk = body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0
-                             || body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) >= 0
+                             || body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) >= 0
                              || body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) >= 0
                              || body.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) >= 0
                              || body.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) >= 0
@@ -2406,7 +2408,7 @@ public static class ArthurianSyncFromGitHub
             if (!string.IsNullOrEmpty(cur)
                 && IsSafeEmbedNamespaceStub(cur)
                 && (cur.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0
-                    || cur.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) >= 0
+                    || cur.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) >= 0
@@ -2430,12 +2432,12 @@ public static class ArthurianSyncFromGitHub
     static string AutoRepairGateStandaloneStub()
     {
         return "#if UNITY_EDITOR\n"
-               + "// TYPE DELETED — tip: force-ensure-waitgate-quiet / force-strip-hosts-once.\n"
+               + "// TYPE DELETED — tip: fix-menu-eventsystem-raycast / force-strip-hosts-once.\n"
                + "// Callers use local ScriptsCompiling/ScriptsBusy.\n"
                + "// This stub overwrites any leftover full copy so we never get CS0101 / CS0103.\n"
                + "// SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).\n"
                + "// Was: DemonKnightAutoRepairGate.cs\n"
-               + "// tip: force-ensure-waitgate-quiet\n"
+               + "// tip: fix-menu-eventsystem-raycast\n"
                + "// tip: force-sync-host-strip-apis\n"
                + "// tip: force-escape-strip-autorepair\n"
                + "// tip: force-autorepair-gate-inline\n"
@@ -2693,7 +2695,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("DA-59 EMBEDDED StageParallaxController")
                    && body.Contains("MicroShake")
                    && body.Contains("DkDeleteDuplicatePhase25Standalones")
-                   // tip: force-ensure-waitgate-quiet — OnLoad must NOT delete thin Profile MonoScripts.
+                   // tip: fix-menu-eventsystem-raycast — OnLoad must NOT delete thin Profile MonoScripts.
                    && body.Contains("DA-59 OnLoad DELETE DISABLED")
                    && body.Contains("Error Pause regress")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] MARCH TO WAR")
@@ -2727,10 +2729,11 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: fix-menu-eventsystem-raycast — sort 40 (was 520 above MainMenu).
             return body.Contains("class VictoryStarBadge")
                    && body.Contains("StarIcon")
                    && body.Contains("ChildName")
-                   && body.Contains("sortingOrder = 520")
+                   && body.Contains("sortingOrder = 40")
                    && body.Contains("anchoredPosition = new Vector2(-2f, -2f)");
         }
 
@@ -2837,9 +2840,9 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("DemonKnightAutoRepairGate.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-ensure-waitgate-quiet — stub only; TYPE DELETED.
+            // tip: fix-menu-eventsystem-raycast — stub only; TYPE DELETED.
             return !body.Contains("class DemonKnightAutoRepairGate")
-                   && (body.Contains("force-ensure-waitgate-quiet")
+                   && (body.Contains("fix-menu-eventsystem-raycast")
                        || body.Contains("force-strip-hosts-once")
                        || body.Contains("force-sync-host-strip-apis")
                        || body.Contains("force-escape-strip-autorepair")
@@ -2849,10 +2852,10 @@ public static class ArthurianSyncFromGitHub
 
         if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-ensure-waitgate-quiet — PackageVersion must not host gate type.
+            // tip: fix-menu-eventsystem-raycast — PackageVersion must not host gate type.
             return body.Contains("class DemonKnightPackageVersion")
                    && !body.Contains("class DemonKnightAutoRepairGate")
-                   && (body.Contains("force-ensure-waitgate-quiet")
+                   && (body.Contains("fix-menu-eventsystem-raycast")
                        || body.Contains("force-strip-hosts-once")
                        || body.Contains("force-sync-host-strip-apis")
                        || body.Contains("force-escape-strip-autorepair")
@@ -3030,7 +3033,7 @@ public static class ArthurianSyncFromGitHub
                    && body.Contains("BindSpriteCombatAnims")
                    && body.Contains("TryBindCombatAnimsFromSprite")
                    && body.Contains("UnityEngine.Random.Range")
-                   // tip: force-ensure-waitgate-quiet — OnLoad must NOT EscapeNow / WriteAllText.
+                   // tip: fix-menu-eventsystem-raycast — OnLoad must NOT EscapeNow / WriteAllText.
                    && body.Contains("PaperDoll TipEscape OnLoad DISABLED")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
@@ -3046,7 +3049,7 @@ public static class ArthurianSyncFromGitHub
         {
             return body.Contains("class ArthurianStageLayoutProfileEnsure")
                    && body.Contains("StageLayoutProfile.asset")
-                   // tip: force-ensure-waitgate-quiet — OnLoad silenced; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
+                   // tip: fix-menu-eventsystem-raycast — OnLoad silenced; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
                    && body.Contains("Ensure OnLoad DISABLED")
                    && body.Contains("WaitGate SILENT NO-OP")
                    && body.Contains("ScheduleEnsureAfterCompile");
@@ -3108,8 +3111,17 @@ public static class ArthurianSyncFromGitHub
                    || body.Contains("class CharacterDefinition");
         }
 
-        if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
-            || rel.EndsWith("PerkDraftManager.cs", StringComparison.OrdinalIgnoreCase))
+        if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: fix-menu-eventsystem-raycast — dead menu clicks = EventSystem + sort + overlay hide.
+            return body.Contains("DemonKnightCompatApi")
+                   && body.Contains("EnsureEventSystem")
+                   && body.Contains("MenuCanvasSortOrder")
+                   && body.Contains("ClearClickBlockersForMenu")
+                   && body.Contains("fix-menu-eventsystem-raycast");
+        }
+
+        if (rel.EndsWith("PerkDraftManager.cs", StringComparison.OrdinalIgnoreCase))
         {
             return body.Contains("DemonKnightCompatApi");
         }

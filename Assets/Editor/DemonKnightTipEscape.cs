@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: force-ensure-waitgate-quiet — ZERO InitializeOnLoad TipEscape writes; Ensure WaitGate SILENT NO-OP companion.
+    // tip: fix-menu-eventsystem-raycast — ZERO InitializeOnLoad TipEscape writes; Ensure WaitGate SILENT NO-OP companion.
     // tip: force-gameloop-da59-dead — ZERO InitializeOnLoad/DidReload/update/delayCall TipEscape writes.
     // tip: force-strip-hosts-once — HardWrite Sync/4 hosts ONLY from Tip Escape / Force Sync menu (never OnLoad).
     // tip: force-sync-host-strip-apis — ForceOverwrite ArthurianSyncFromGitHub FIRST before TipEscape (CS0117).
@@ -24,7 +24,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-ensure-waitgate-quiet";
+    public const string TipPackageId = "fix-menu-eventsystem-raycast";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -34,7 +34,7 @@ public static class DemonKnightTipEscape
     {
         // tip: force-sync-host-strip-apis — Sync FIRST so strip APIs exist before TipEscape rewrite.
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
-        // tip: force-ensure-waitgate-quiet — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
+        // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
@@ -76,11 +76,11 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-ensure-waitgate-quiet)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-menu-eventsystem-raycast)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
-        // tip: force-ensure-waitgate-quiet — explicit menu SoftPromote Persist untouched; clear strip latches.
+        // tip: fix-menu-eventsystem-raycast — explicit menu SoftPromote Persist untouched; clear strip latches.
         SessionState.EraseBool(OnLoadSessionGate);
         SessionState.EraseBool("DemonKnight.PackageVersion.OnLoadDone." + TipPackageId);
         SessionState.EraseBool("DemonKnight.Ensure.OnLoadDone." + TipPackageId);
@@ -98,11 +98,11 @@ public static class DemonKnightTipEscape
     }
 
     // tip: force-compile-thrash-kill — OnLoad TipEscape / HardWrite DELETED.
-    // tip: force-ensure-waitgate-quiet — ZERO InitializeOnLoad / DidReloadScripts / update / delayCall
+    // tip: fix-menu-eventsystem-raycast — ZERO InitializeOnLoad / DidReloadScripts / update / delayCall
     // TipEscape HardWrite. Auto EscapeNow every domain reload caused Refresh → compile forever.
     // Repair only via Arthurian → Diagnose / Escape menu / Force Sync.
 
-#if false // tip: force-ensure-waitgate-quiet — keep attribute shape for stale hosts; never enable.
+#if false // tip: fix-menu-eventsystem-raycast — keep attribute shape for stale hosts; never enable.
     [InitializeOnLoadMethod]
     static void OnLoadEscape_DISABLED()
     {
@@ -154,6 +154,8 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "force-ensure-waitgate-quiet",
+            "force-gameloop-da59-dead",
             "force-nuclear-silence-onload",
             "force-disable-tipescape-onload",
             "force-strip-hosts-once",
@@ -352,12 +354,12 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("IsCs0103StripEditorHost", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("ClearStripHostsHardWriteLatches", StringComparison.Ordinal) < 0) return true;
-        // tip: force-ensure-waitgate-quiet — menu-only HardWrite (return fromExplicitMenu).
+        // tip: fix-menu-eventsystem-raycast — menu-only HardWrite (return fromExplicitMenu).
         if (syncBody.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (tipEscapeBody.IndexOf("OnLoad TipEscape / HardWrite DELETED", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
-            && tipEscapeBody.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0
+            && tipEscapeBody.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-disable-tipescape-onload", StringComparison.Ordinal) < 0
@@ -369,14 +371,14 @@ public static class DemonKnightTipEscape
             && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) < 0)
             return true;
-        // tip: force-ensure-waitgate-quiet — Ensure OnLoad DISABLED; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
+        // tip: fix-menu-eventsystem-raycast — Ensure OnLoad DISABLED; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
         if (ensureBody.IndexOf("Ensure OnLoad DISABLED", StringComparison.Ordinal) < 0
             && ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
         if (ensureBody.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0
             && ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
-        // tip: force-ensure-waitgate-quiet — PaperDoll TipEscape OnLoad + GameLoop DA-59 OnLoad DELETE silenced permanently.
+        // tip: fix-menu-eventsystem-raycast — PaperDoll TipEscape OnLoad + GameLoop DA-59 OnLoad DELETE silenced permanently.
         string paperDollPath = Path.Combine(root, "Assets", "Scripts", "UI", "PaperDollSeatView.cs");
         string gameLoopPath = Path.Combine(root, "Assets", "Scripts", "Systems", "GameLoopManager.cs");
         if (!File.Exists(paperDollPath) || !File.Exists(gameLoopPath)) return true;
@@ -661,7 +663,7 @@ public static class DemonKnightTipEscape
 
         int ok = 0;
 
-        // tip: force-ensure-waitgate-quiet — FIRST: overwrite ArthurianSyncFromGitHub (explicit Escape menu only).
+        // tip: fix-menu-eventsystem-raycast — FIRST: overwrite ArthurianSyncFromGitHub (explicit Escape menu only).
         // SoftPromote Persist untouched. Local TipEscape download (no Sync-member dependency) so mid-upgrade
         // Sync hosts without ForceOverwriteArthurianSyncHostFromMain still compile.
         // NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update.
@@ -698,7 +700,7 @@ public static class DemonKnightTipEscape
         }
         catch (Exception ex) { log.AppendLine("Sync host FIRST: " + ex.Message); }
 
-        // tip: force-ensure-waitgate-quiet — THEN: GameLoop + Ensure + PaperDoll FIRST (kill OnLoad Profile DELETE).
+        // tip: fix-menu-eventsystem-raycast — THEN: GameLoop + Ensure + PaperDoll FIRST (kill OnLoad Profile DELETE).
         // SoftPromote Persist untouched.
         try
         {
@@ -714,7 +716,7 @@ public static class DemonKnightTipEscape
         }
         catch (Exception ex) { log.AppendLine("DA-59 dead hosts: " + ex.Message); }
 
-        // tip: force-ensure-waitgate-quiet — THEN: 4 CS0103 hosts (explicit Escape / Force Sync only).
+        // tip: fix-menu-eventsystem-raycast — THEN: 4 CS0103 hosts (explicit Escape / Force Sync only).
         // SoftPromote Persist untouched.
         try
         {
@@ -766,7 +768,7 @@ public static class DemonKnightTipEscape
                     log.AppendLine("SKIP Sync host (already ALWAYS wrote first) " + rel);
                     continue;
                 }
-                // tip: force-ensure-waitgate-quiet — already unconditional-wrote GameLoop+Ensure+PaperDoll FIRST.
+                // tip: fix-menu-eventsystem-raycast — already unconditional-wrote GameLoop+Ensure+PaperDoll FIRST.
                 if (ArthurianSyncFromGitHub.IsDa59DeadHost(rel))
                 {
                     log.AppendLine("SKIP DA-59 dead host (already ALWAYS wrote FIRST) " + rel);
@@ -881,7 +883,7 @@ public static class DemonKnightTipEscape
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")))
                     throw new Exception("TownRNGGenerator missing UnityEngine.Random CS0104 belt");
-                // tip: force-ensure-waitgate-quiet — reject PaperDoll/GameLoop OnLoad disk writers.
+                // tip: fix-menu-eventsystem-raycast — reject PaperDoll/GameLoop OnLoad disk writers.
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
                     throw new Exception("PaperDoll TipEscape OnLoad not silenced (" + TipPackageId + ")");

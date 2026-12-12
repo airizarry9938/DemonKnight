@@ -75,6 +75,11 @@ namespace ArthurianAutobattler
             CullDuplicateEventSystems();
             // Idle bind only (canvas stays hidden) — no PromoteVictoryCanvas.
             WireAbandonScreenButtons(promoteOverlay: false, force: false);
+            // tip: fix-menu-eventsystem-raycast — Wire* must never leave ResurrectionCanvas active at boot
+            // (sort 5000–32000 full-screen Image steals every Main Menu click).
+            if (resurrectionCanvas != null && resurrectionCanvas.activeSelf)
+                resurrectionCanvas.SetActive(false);
+            MainMenuUI.EnsureEventSystem();
         }
 
         /// <summary>
@@ -270,40 +275,13 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Exactly one EventSystem. Duplicates (domain reload / runtime create) make every
         /// UI click fire twice — Andrew's pause/play "double-click" feel.
+        /// tip: fix-menu-eventsystem-raycast — also re-activate a disabled keep + restore InputModule
+        /// (a disabled leftover EventSystem left ALL menu buttons looking fine but dead).
         /// </summary>
         static void CullDuplicateEventSystems()
         {
-            var all = FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            if (all == null || all.Length == 0)
-            {
-                var go = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-                go.name = "EventSystem";
-                Debug.Log("[DemonKnight] Created EventSystem for UI clicks.");
-                return;
-            }
-
-            // Keep the first enabled (or first overall); destroy the rest.
-            EventSystem keep = null;
-            for (int i = 0; i < all.Length; i++)
-            {
-                if (all[i] != null && all[i].isActiveAndEnabled)
-                {
-                    keep = all[i];
-                    break;
-                }
-            }
-            if (keep == null) keep = all[0];
-
-            int culled = 0;
-            for (int i = 0; i < all.Length; i++)
-            {
-                if (all[i] == null || all[i] == keep) continue;
-                culled++;
-                if (Application.isPlaying) Destroy(all[i].gameObject);
-                else DestroyImmediate(all[i].gameObject);
-            }
-            if (culled > 0)
-                Debug.LogWarning($"[DemonKnight] Culled {culled} duplicate EventSystem(s) (stops double-clicks).");
+            // Shared path with MainMenuUI so boot menu never depends on Merlin existing in scene.
+            MainMenuUI.EnsureEventSystem();
         }
 
         /// <summary>
