@@ -55,14 +55,14 @@ public static class ArthurianSyncFromGitHub
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // tip: hard-gdt-partial-land — Fallback MUST carry partial Character* (never enter-church 3888/4031 / 5b02fdd).
     // Updated to tip main merge #123; HardTip pin commit follows feature push.
-    private const string FallbackCommitSha = "fa219fb7054809a0be18721a31d44487a6c42ecf";
+    private const string FallbackCommitSha = "4017d0a5d76a00424a73d499939d217e52aa329f";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "fa219fb7054809a0be18721a31d44487a6c42ecf"; // interim tip main #123; pin → feature after push
+    public const string HardTipCommitSha = "4017d0a5d76a00424a73d499939d217e52aa329f"; // pin → hard-gdt-partial-land feature
 
     private const string ExpectedPackageId = "hard-gdt-partial-land";
 
