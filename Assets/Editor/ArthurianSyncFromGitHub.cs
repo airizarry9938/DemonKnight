@@ -25,7 +25,8 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
-    // tip: mainmenuui-full-host — PassesCritical FULL MainMenuUI+Sync (~47KB/~220KB); SoftPromote Persist untouched.
+    // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + empty pool/church blue; SoftPromote Persist untouched.
+// tip: mainmenuui-full-host — PassesCritical FULL MainMenuUI+Sync (~47KB/~220KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor + ForceDelete invoke; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
@@ -57,7 +58,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "0de7e2075a845963f112f65ba87e4838b43727db";
 
-    private const string ExpectedPackageId = "mainmenuui-full-host";
+    private const string ExpectedPackageId = "fix-church-blue-chardb";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -215,6 +216,9 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        // tip: fix-church-blue-chardb — named Character* MonoScripts (thin partials; bodies in GDT).
+        "Assets/Scripts/Data/CharacterDatabase.cs",
+        "Assets/Scripts/Data/CharacterDefinition.cs",
         // Stub paths — ForceOverwrite stubs so leftover full Character* never CS0101 vs GDT embed.
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
@@ -1112,6 +1116,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        "Assets/Scripts/Data/CharacterDatabase.cs",
+        "Assets/Scripts/Data/CharacterDefinition.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         // BuildPersist early — before Architect Save Promote* consumer (CS0103).
         "Assets/Editor/ArthurianArchitectBuildPersist.cs",
@@ -1191,6 +1197,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        "Assets/Scripts/Data/CharacterDatabase.cs",
+        "Assets/Scripts/Data/CharacterDefinition.cs",
         // Stub paths only — real Appliers live in GameDataTypes (AtomicCritical via embed host).
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
@@ -1250,6 +1258,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        // tip: fix-church-blue-chardb — CharacterDatabase named MonoScripts MustRestore after Force Delete.
+        "Assets/Scripts/Data/CharacterDatabase.cs",
+        "Assets/Scripts/Data/CharacterDefinition.cs",
+
         // Stub paths — rewrite leftovers so CS0101 cannot win against GameDataTypes embeds.
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
@@ -1531,6 +1543,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
@@ -1543,12 +1556,28 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
                 {
-                    // ForceOverwrite must land STUBS only (types in GameDataTypes).
-                    if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
-                        || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
-                        throw new Exception("rejected full Character* standalone (want stub → GameDataTypes embed)");
-                    if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
-                        throw new Exception("Character* stub missing GameDataTypes embed marker");
+                    bool underCharacters = rel.Replace('\\', '/').IndexOf("/Characters/", StringComparison.OrdinalIgnoreCase) >= 0;
+                    string cn = Path.GetFileNameWithoutExtension(rel);
+                    if (underCharacters)
+                    {
+                        // tip: fix-church-blue-chardb — Characters/ path stays empty-namespace stub (CS0101 belt).
+                        if (body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0
+                            || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
+                            throw new Exception("rejected full Character* under Characters/ (want stub → GameDataTypes embed)");
+                        if (body.IndexOf("GameDataTypes.cs", StringComparison.Ordinal) < 0)
+                            throw new Exception("Character* stub missing GameDataTypes embed marker");
+                    }
+                    else
+                    {
+                        // tip: fix-church-blue-chardb — Data/Character*.cs thin partial MonoScript (like StageLayoutProfile).
+                        if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                            throw new Exception("named Character MonoScript missing partial class " + cn);
+                        if (body.IndexOf("public class " + cn, StringComparison.Ordinal) >= 0
+                            && body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                            throw new Exception("rejected full non-partial " + cn + " (want thin partial MonoScript)");
+                        if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0)
+                            throw new Exception("rejected full Character* body in named MonoScript (want thin partial)");
+                    }
                 }
                 if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase))
@@ -3559,8 +3588,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)
             || rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-chardb-gdt-embed — STUB only (types in GameDataTypes). Never tip-marker reject.
-            // Full class body here → CS0101 vs GDT embed. Accept stub OR (legacy) full body during upgrade.
+            bool underCharacters = rel.Replace('\\', '/').IndexOf("/Characters/", StringComparison.OrdinalIgnoreCase) >= 0;
+            string cn = Path.GetFileNameWithoutExtension(rel);
+            if (!underCharacters)
+            {
+                // tip: fix-church-blue-chardb — Data/Character*.cs thin partial MonoScript (Quiet Remap).
+                return IsValidThinPartialMonoScript(body, cn);
+            }
+            // tip: force-chardb-gdt-embed — Characters/ STUB only. Never tip-marker reject.
             if (body.Contains("GameDataTypes.cs")
                 && !body.Contains("class CharacterDatabase")
                 && !body.Contains("class CharacterDefinition"))
@@ -4049,6 +4084,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        // tip: fix-church-blue-chardb — CharacterDatabase / Definition classic MonoScripts (thin partials).
+        "Assets/Scripts/Data/CharacterDatabase.cs",
+        "Assets/Scripts/Data/CharacterDefinition.cs",
     };
 
     public static string BuildThinPartialMonoScript(string className)

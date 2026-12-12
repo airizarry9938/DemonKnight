@@ -15,12 +15,13 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
-/// tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
+/// tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
+// tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
 /// tip: full-script-tree-sync
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "mainmenuui-full-host";
+    public const string TipPackageId = "fix-church-blue-chardb";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
@@ -125,7 +126,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (mainmenuui-full-host)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-church-blue-chardb)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);

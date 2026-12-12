@@ -3810,7 +3810,9 @@ namespace ArthurianAutobattler
     // ===== force-chardb-gdt-embed EMBEDDED CharacterDefinition + CharacterDatabase =====
     // tip: force-chardb-gdt-embed — ForceOverwrite GameDataTypes always lands these types
     // even when stale Sync Force-Deletes Characters/*.cs and rejects stub re-download.
-    // Standalone CharacterDefinition.cs / CharacterDatabase.cs are stubs only (CS0101).
+    // Standalone Characters/*.cs are stubs only (CS0101).
+    // tip: fix-church-blue-chardb — named MonoScripts at Assets/Scripts/Data/CharacterDatabase.cs +
+    // CharacterDefinition.cs are thin partials (fileID 11500000) for Quiet Remap.
     // SoftPromote Persist path unchanged.
 
     // tip: fix-characterdatabase-cs0246 — MustRestore with CharacterDatabase (TownRNG CS0246 belt).
@@ -3885,7 +3887,7 @@ namespace ArthurianAutobattler
     /// Create via Assets → Create → DemonKnight → Character Definition.
     /// </summary>
     [CreateAssetMenu(fileName = "CharacterDefinition", menuName = "DemonKnight/Character Definition", order = 10)]
-    public class CharacterDefinition : ScriptableObject
+    public partial class CharacterDefinition : ScriptableObject
     {
         [Header("Identity")]
         public string characterId;
@@ -4028,7 +4030,7 @@ namespace ArthurianAutobattler
     /// Stored at Resources/Data/CharacterDatabase (auto-created by editor seed/collect).
     /// </summary>
     [CreateAssetMenu(fileName = "CharacterDatabase", menuName = "DemonKnight/Character Database", order = 11)]
-    public class CharacterDatabase : ScriptableObject
+    public partial class CharacterDatabase : ScriptableObject
     {
         public const string ResourcesPath = "Data/CharacterDatabase";
 
@@ -4038,10 +4040,45 @@ namespace ArthurianAutobattler
 
         static CharacterDatabase _cached;
 
+        /// <summary>
+        /// tip: fix-church-blue-chardb — Resources/Data/CharacterDatabase may be Missing Script after Force Sync.
+        /// Soft-fail + InvalidateCache; never throw into town generation. Editor Quiet Remap restores SO.
+        /// </summary>
         public static CharacterDatabase Load()
         {
             if (_cached != null) return _cached;
-            _cached = Resources.Load<CharacterDatabase>(ResourcesPath);
+            try
+            {
+                _cached = Resources.Load<CharacterDatabase>(ResourcesPath);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Resources soft-fail: " + ex.Message
+                    + " (tip fix-church-blue-chardb)");
+                _cached = null;
+            }
+            // Typed Load can return a broken Missing Script wrapper that is non-null but unusable.
+            if (_cached != null)
+            {
+                try
+                {
+                    // Touch a field to force Missing Script to surface as null/exception.
+                    _ = _cached.legends;
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Missing Script asset: " + ex.Message
+                        + " — InvalidateCache (tip fix-church-blue-chardb)");
+                    _cached = null;
+                }
+            }
+            if (_cached == null)
+            {
+                Debug.LogWarning(
+                    "[DemonKnight] CharacterDatabase missing/broken at Resources/" + ResourcesPath
+                    + " — town pews still generate without catalog (tip fix-church-blue-chardb). "
+                    + "Run Arthurian → Remap Broken Profile Scripts / Force Sync.");
+            }
             return _cached;
         }
 
