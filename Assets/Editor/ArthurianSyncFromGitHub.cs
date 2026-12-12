@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (force-tipescape-ensure-pair). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-pair-method-def-live). Prefer API tip / raw@main FIRST.
+    // tip: force-pair-method-def-live — TipLadder reject stale raw@main TipEscape (PAIR_METHOD_DEF_LIVE); SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — TipEscape HardWriteEnsureTipEscapePairFromMainLocal method def + Ensure pair ForceOverwrite; SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — fix CS1003 IndexOf LoadAll empty-string literal (nested quotes); SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous mid-upgrade);
@@ -48,7 +49,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "440b2336012fcfd0043ebc213674581d26fd932b";
 
-    private const string ExpectedPackageId = "force-tipescape-ensure-pair";
+    private const string ExpectedPackageId = "force-pair-method-def-live";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -61,6 +62,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "force-tipescape-ensure-pair",
+        "force-sync-cs1003-fix",
         "force-sync-cs1003-fix",
         "force-ensure-quiet-remap-api",
         "force-ensure-quiet-remap-api",
@@ -268,7 +271,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip force-tipescape-ensure-pair.
+        // Intentionally empty — tip force-pair-method-def-live.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -556,6 +559,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     string body = DownloadString(urlList[i]);
                     if (LooksLikeHttpFailureBody(body))
                         throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
+                    // tip: force-pair-method-def-live — reject stale raw@main TipEscape (call sites only).
+                    if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
+                            || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
+                        throw new Exception("stale TipEscape missing PAIR_METHOD_DEF_LIVE");
                     source = labelList[i] + (attempt > 0 ? "#retry" + attempt : "");
                     return body;
                 }
@@ -646,9 +654,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             // tip: force-ensure-quiet-remap-api — TipEscape must HardWrite TipLadder + Ensure pair.
-            if (body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
+            if (body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0)
             {
-                why = "TipEscape missing HardWriteEnsureTipEscapePairFromMainLocal method def (CS0103)";
+                why = "TipEscape missing PAIR_METHOD_DEF_LIVE method body (stale CDN)";
                 return false;
             }
             return true;
