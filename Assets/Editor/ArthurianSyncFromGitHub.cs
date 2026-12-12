@@ -24,8 +24,9 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-enter-church-trace-force). Prefer API tip / raw@main FIRST.
-    // tip: fix-enter-church-trace-force — MainMenuUI FIRST TipEscape + ShowMenu suppress/trace; SoftPromote Persist untouched.
+    // Ship pin = this tip feature SHA (fix-enter-church-silent-boot). Prefer API tip / raw@main FIRST.
+    // tip: fix-enter-church-silent-boot — GameLoop+MainMenu FIRST + silent-boot step logs; SoftPromote Persist untouched.
+// tip: fix-enter-church-trace-force — MainMenuUI FIRST TipEscape + ShowMenu suppress/trace; SoftPromote Persist untouched.
 // tip: fix-enter-church-menu-loop — Enter Church menu-loop guard + fresh New Game priced-out; SoftPromote Persist untouched.
 // tip: fix-parchment-enter-church — parchment Enter Church runtime + TipLadder MainMenu ClearClickBlockersForParchment; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — TipLadder reject stale raw@main TipEscape (PAIR_METHOD_DEF_LIVE); SoftPromote Persist untouched.
@@ -52,7 +53,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "356669ba495d8585752402f4ddcb90f9cea31eaf";
 
-    private const string ExpectedPackageId = "fix-enter-church-trace-force";
+    private const string ExpectedPackageId = "fix-enter-church-silent-boot";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -65,6 +66,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-enter-church-trace-force",
         "fix-enter-church-menu-loop",
         "fix-parchment-enter-church",
         "force-pair-method-def-live",
@@ -231,12 +233,12 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public static readonly string[] TipLadderForceOverwritePaths =
     {
-        // tip: fix-enter-church-trace-force — MainMenuUI ALWAYS FIRST (Downloads stale Enter Church path).
+        // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
-        "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
@@ -639,9 +641,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
+            // tip: fix-enter-church-silent-boot — require step logs + DA-59 silence.
+            if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
+                || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop DA-59 OnLoad not silenced";
+                why = "GameLoop missing Enter Church silent-boot step logs";
                 return false;
             }
             return true;
@@ -673,7 +678,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-trace-force — require ShowMenu suppress + re-entry guard.
+            // tip: fix-enter-church-silent-boot — require step logs + ShowMenu suppress.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
@@ -681,9 +686,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-trace-force", StringComparison.Ordinal) < 0)
+                || body.IndexOf("BeginFreshCampaign OUTER EXCEPTION", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing Enter Church ShowMenu suppress / trace tip";
+                why = "MainMenu missing Enter Church silent-boot step logs / suppress";
                 return false;
             }
             return true;
