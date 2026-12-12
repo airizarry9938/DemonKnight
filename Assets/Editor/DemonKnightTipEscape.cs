@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + church blue/empty pool; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — reject stub Sync/MainMenuUI HardWrite; prefer raw tip sizes; SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess FULL Scripts+Editor HardWrite + ForceDelete; StageParallax nested in GameLoop; SoftPromote Persist untouched.
@@ -44,7 +45,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-church-blue-chardb";
+    public const string TipPackageId = "fix-townrng-object-ambiguity";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -836,7 +837,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (mainmenuui-full-host)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-townrng-object-ambiguity)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1811,9 +1812,14 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Random.Range", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
+                        || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
+                        || body.IndexOf("UnityEngine.Object.DontDestroyOnLoad", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-townrng-object-ambiguity", StringComparison.Ordinal) < 0
                         || System.Text.RegularExpressions.Regex.IsMatch(
-                            body, @"(?<!UnityEngine\.)Random\.(Range|value)")))
-                    throw new Exception("TownRNGGenerator missing UnityEngine.Random CS0104 belt");
+                            body, @"(?<!UnityEngine\.)Random\.(Range|value)")
+                        || System.Text.RegularExpressions.Regex.IsMatch(
+                            body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")))
+                    throw new Exception("TownRNGGenerator missing UnityEngine.Object/Random CS0104 belt");
                 // tip: fix-menu-eventsystem-raycast — reject PaperDoll/GameLoop OnLoad disk writers.
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
