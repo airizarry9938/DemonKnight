@@ -78,10 +78,12 @@ public static class ArthurianFixMisplacedScripts
         Add("ClassSpritePoolApplier.cs", "Scripts/UI/ClassSpritePoolApplier.cs");
 
         Add("GameLoopManager.cs", "Scripts/Systems/GameLoopManager.cs");
+        // tip: fix-church-missing-scripts — named thin MonoScript (body in GameLoop); not kill-listed.
+        Add("StageParallaxController.cs", "Scripts/Systems/StageParallaxController.cs");
         Add("TownRNGGenerator.cs", "Scripts/Systems/TownRNGGenerator.cs");
         Add("TavernDiceMinigame.cs", "Scripts/Systems/TavernDiceMinigame.cs");
         // DiceManager / StageLayoutProfile / SpriteAnimClip / ModularSpriteLibrary /
-        // ModularSpriteAnimator / StageParallaxController standalones REMOVED — embedded (CS0101).
+        // ModularSpriteAnimator standalones REMOVED — embedded (CS0101). StageParallax thin partial above.
         Add("CardFusionSystem.cs", "Scripts/Systems/CardFusionSystem.cs");
         Add("PerkDraftManager.cs", "Scripts/Systems/PerkDraftManager.cs");
         Add("DemonicPactManager.cs", "Scripts/Systems/DemonicPactManager.cs");

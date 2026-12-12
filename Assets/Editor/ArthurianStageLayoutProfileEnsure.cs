@@ -25,6 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: fix-church-missing-scripts — church Behaviour Missing Script + named StageParallax/PewSeatHover MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB remap prefer GDT MD4 (not empty stub .cs); SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + Ensure MonoScript; SoftPromote Persist untouched.
 // tip: arthurian-menu-recovery — SoftPromote Persist strings untouched (Id bumps only); MenuLess companion.
@@ -57,7 +58,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "fix-church-stage-visuals";
+    const string TipPackageId = "fix-church-missing-scripts";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -309,6 +310,16 @@ public static class ArthurianStageLayoutProfileEnsure
                 try { EnsureLegendPewPortraitAsset(); } catch { /* ignore */ }
                 try { EnsureBattleGoodEvilSpritePoolAsset(); } catch { /* ignore */ }
                 try { EnsureCharacterDatabaseAsset(); } catch { /* ignore */ }
+            }
+            // tip: fix-church-missing-scripts — also clear Behaviour Missing Script on church scene/prefabs.
+            try
+            {
+                var behaviour = ArthurianFixMissingScripts.RunQuiet(showDialog: false);
+                n += behaviour.removed + behaviour.remapped;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Quiet Remap FixMissingScripts soft-fail: " + ex.Message);
             }
             if (ProfilesTypedLoadIdleOk())
                 Debug.Log(

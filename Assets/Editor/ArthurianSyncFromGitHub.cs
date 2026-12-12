@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+    // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
     // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + empty pool/church blue; SoftPromote Persist untouched.
@@ -58,9 +59,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "4c95708da23dc7e6e35d18dc0d67e2ca6fee93d4";
+    public const string HardTipCommitSha = "71e5bbbfa0e9999143b57ddc90fa668a62204f02"; // pin updated after feature push
 
-    private const string ExpectedPackageId = "fix-church-stage-visuals";
+    private const string ExpectedPackageId = "fix-church-missing-scripts";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -73,6 +74,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-church-stage-visuals",
         "fix-townrng-object-ambiguity",
         "fix-church-blue-chardb",
         "mainmenuui-full-host",
@@ -1114,7 +1116,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
         // tip: force-profile-monoscript-remap — DO download ModularSpriteLibrary + *Profile thin partials.
-        // Still do NOT download SpriteAnimClip/ModularSpriteAnimator/StageParallaxController/DiceManager (CS0101).
+        // tip: fix-church-missing-scripts — StageParallaxController named thin partial (body in GameLoop).
+        // Still do NOT download SpriteAnimClip/ModularSpriteAnimator/DiceManager (CS0101).
         "Assets/Scripts/Data/GameDataTypes.cs",
         // tip: force-profile-monoscript-remap — named MonoScripts survive Force Delete.
         "Assets/Scripts/Data/StageLayoutProfile.cs",
@@ -1135,6 +1138,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
         "Assets/Scripts/UI/MenuListSortBar.cs",
         "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
+        // tip: fix-church-missing-scripts — named thin MonoScript for StageParallax (body in GameLoop).
+        "Assets/Scripts/Systems/StageParallaxController.cs",
         // SomersetChurchUI BEFORE GameLoop/ChurchStage consumers (CS0246 Force Delete race).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
@@ -1213,7 +1218,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // BuildPersist before Architect consumer (Force Delete+skip race → CS0103).
         "Assets/Editor/ArthurianArchitectBuildPersist.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
-        // PewSeatHoverHighlight + MenuListSortBar are EMBEDDED in these two files.
+        // PewSeatHoverHighlight body in PaperDoll; named thin MonoScript also AtomicCritical.
+        "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
+        "Assets/Scripts/Systems/StageParallaxController.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
@@ -1282,7 +1289,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/TavernDiceMinigame.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/MenuListSortBar.cs",
+        // tip: fix-church-missing-scripts — thin partial MonoScripts (not empty stubs).
         "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
+        "Assets/Scripts/Systems/StageParallaxController.cs",
         // Church stage type — Force Delete wiped this while GameLoop/ChurchStage stayed → CS0246.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         // tip: fix-architect-layout-editor-gone — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
@@ -1303,7 +1312,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/SpriteAnimClip.cs",
         // tip: force-profile-monoscript-remap — ModularSpriteLibrary + *Profile named MonoScripts MUST survive.
         "Assets/Scripts/UI/ModularSpriteAnimator.cs",
-        "Assets/Scripts/Systems/StageParallaxController.cs",
+        // tip: fix-church-missing-scripts — StageParallaxController.cs is named thin partial (NOT killed).
         "Assets/Scripts/Systems/DiceManager.cs",
     };
 
@@ -3254,6 +3263,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("CaptureWaveCasualties")
                    && body.Contains("DiceManager")
                    && body.Contains("DA-59 EMBEDDED StageParallaxController")
+                   && body.Contains("EnsureChurchStageRoots")
+                   && body.Contains("partial class StageParallaxController")
                    && body.Contains("MicroShake")
                    && body.Contains("DkDeleteDuplicatePhase25Standalones")
                    // tip: fix-menu-eventsystem-raycast — OnLoad must NOT delete thin Profile MonoScripts.
@@ -3429,11 +3440,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("SpriteAnimClip.cs", StringComparison.OrdinalIgnoreCase)
             || rel.EndsWith("ModularSpriteLibrary.cs", StringComparison.OrdinalIgnoreCase)
             || rel.EndsWith("ModularSpriteAnimator.cs", StringComparison.OrdinalIgnoreCase)
-            || rel.EndsWith("StageParallaxController.cs", StringComparison.OrdinalIgnoreCase)
             || rel.EndsWith("DiceManager.cs", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
+        // StageParallaxController.cs handled above as thin partial (tip fix-church-missing-scripts).
 
         if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase))
         {
@@ -3564,8 +3575,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("PewSeatHoverHighlight.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // Stub only — real class is embedded in PaperDollSeatView.cs.
-            return body.Contains("PaperDollSeatView.cs") && !body.Contains("class PewSeatHoverHighlight");
+            // tip: fix-church-missing-scripts — thin partial MonoScript (body in PaperDollSeatView).
+            return body.IndexOf("partial class PewSeatHoverHighlight", StringComparison.Ordinal) >= 0
+                   && body.IndexOf("public class PewSeatHoverHighlight", StringComparison.Ordinal) < 0;
+        }
+
+        if (rel.EndsWith("StageParallaxController.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: fix-church-missing-scripts — thin partial MonoScript (body in GameLoopManager).
+            return body.IndexOf("partial class StageParallaxController", StringComparison.Ordinal) >= 0
+                   && body.IndexOf("public class StageParallaxController", StringComparison.Ordinal) < 0;
         }
 
         if (rel.EndsWith("MenuListSortBar.cs", StringComparison.OrdinalIgnoreCase))
@@ -3577,7 +3596,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase))
         {
             return body.Contains("class PaperDollSeatView")
-                   && body.Contains("class PewSeatHoverHighlight")
+                   && (body.Contains("class PewSeatHoverHighlight") || body.Contains("partial class PewSeatHoverHighlight"))
                    && body.Contains("IPointerEnterHandler")
                    && body.Contains("onHoverInfo")
                    && body.Contains("onRightClick")
@@ -3882,7 +3901,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("UnityEngine.Object.DontDestroyOnLoad")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")
-                   && (body.Contains("fix-church-stage-visuals")
+                   && (body.Contains("fix-church-missing-scripts")
+                       || body.Contains("fix-church-stage-visuals")
                        || body.Contains("fix-townrng-object-ambiguity")
                        || body.Contains("fix-architect-48-seat-preview")
                        || body.Contains("fix-townrng-name-pools"));
@@ -4167,13 +4187,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: fix-church-blue-chardb — CharacterDatabase / Definition classic MonoScripts (thin partials).
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
+        // tip: fix-church-missing-scripts — church Behaviour MonoScripts (bodies in GameLoop / PaperDoll).
+        "Assets/Scripts/Systems/StageParallaxController.cs",
+        "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
     };
 
     public static string BuildThinPartialMonoScript(string className)
     {
         return
-            "// tip: " + ExpectedPackageId + " — Classic Unity MonoScript filename for ScriptableObject m_Script.\n"
-            + "// Full members live as `partial` in GameDataTypes.cs (ForceOverwrite / MustRestore host).\n"
+            "// tip: " + ExpectedPackageId + " — Classic Unity MonoScript filename for SO/Behaviour m_Script.\n"
+            + "// Full members live as `partial` in host file (GameDataTypes / GameLoop / PaperDoll).\n"
             + "// SoftPromote Persist path unchanged — do not stub-delete this file.\n"
             + "namespace ArthurianAutobattler\n"
             + "{\n"

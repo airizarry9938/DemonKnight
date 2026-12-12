@@ -1,6 +1,10 @@
-// Types live in PaperDollSeatView.cs (Force Sync embed — avoids CS0103 when this
-// standalone path is wiped by Force Delete and not re-downloaded by a stale Sync host).
-// This stub overwrites any leftover full copy so we never get CS0101 duplicates.
+// tip: fix-church-missing-scripts — Classic Unity MonoScript filename for MonoBehaviour m_Script.
+// Full members live as `partial` in PaperDollSeatView.cs (ForceOverwrite / MustRestore host).
+// SoftPromote Persist path unchanged — do not stub-delete this file (empty stub → Missing Script on Behaviour).
 namespace ArthurianAutobattler
 {
+    // Filename MUST match class name so prefab/scene m_Script binds (fileID 11500000).
+    public partial class PewSeatHoverHighlight
+    {
+    }
 }

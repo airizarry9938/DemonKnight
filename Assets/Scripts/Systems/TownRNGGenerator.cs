@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-church-missing-scripts — church Missing Script companion; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT remap companion; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — never leave empty town pool when CharacterDatabase Missing Script.
     public class TownRNGGenerator : MonoBehaviour

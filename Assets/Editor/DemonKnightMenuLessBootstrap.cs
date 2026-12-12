@@ -15,6 +15,7 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
+/// tip: fix-church-missing-scripts — church Behaviour Missing Script companion; SoftPromote Persist untouched.
 /// tip: fix-church-stage-visuals — CharDB GDT MD4 + church BG + ResolveMainSha cache companion; SoftPromote Persist untouched.
 /// tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object companion; SoftPromote Persist untouched.
 /// tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
@@ -23,14 +24,14 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "fix-church-stage-visuals";
+    public const string TipPackageId = "fix-church-missing-scripts";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>Updated to feature SHA after first push (HardTip pin). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "4c95708da23dc7e6e35d18dc0d67e2ca6fee93d4";
+    public const string HardTipSha = "71e5bbbfa0e9999143b57ddc90fa668a62204f02";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -128,7 +129,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-church-stage-visuals)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-church-missing-scripts)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -565,7 +566,8 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("GetWaveBossDefinition", StringComparison.Ordinal) >= 0
             && body.IndexOf("class StageParallaxController", StringComparison.Ordinal) >= 0
             && body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) >= 0
-            && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0
+            && body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>
