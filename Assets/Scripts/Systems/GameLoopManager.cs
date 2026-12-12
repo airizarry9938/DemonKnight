@@ -27,11 +27,11 @@ namespace ArthurianAutobattler
         [UnityEditor.InitializeOnLoadMethod]
         static void DkDeleteDuplicatePhase25Standalones()
         {
-            // Intentionally empty — tip force-sync-cs1003-fix (permanent DA-59 OnLoad DELETE DISABLED).
+            // Intentionally empty — tip force-tipescape-ensure-pair (permanent DA-59 OnLoad DELETE DISABLED).
             // Keep method + attribute so stale compiled hosts still bind; body must never write/delete .cs/.meta.
             // NEVER File.Delete / AssetDatabase.Refresh from InitializeOnLoad.
             Debug.Log(
-                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-sync-cs1003-fix). "
+                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-tipescape-ensure-pair). "
                 + "Use Force Sync / Tip Escape / Diagnose only.");
         }
 #endif

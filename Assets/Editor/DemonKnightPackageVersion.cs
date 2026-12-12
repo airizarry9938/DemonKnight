@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-sync-cs1003-fix";
-    public const string GitHint = "force-sync-cs1003-fix";
+    public const string Id = "force-tipescape-ensure-pair";
+    public const string GitHint = "force-tipescape-ensure-pair";
+    // tip: force-tipescape-ensure-pair — TipEscape HardWriteEnsureTipEscapePairFromMainLocal method def restored (CS0103); SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — fix Sync CS1003 LoadAll IndexOf nested quotes; SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape together (CS0117 RunQuietRemapSynchronous); SoftPromote Persist untouched.
     // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST + Ensure Quiet Remap SYNCHRONOUS + MainMenu ForceOverwrite; SoftPromote Persist untouched.
@@ -45,10 +46,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T02:05:00Z";
+    public const string BuiltUtc = "2026-12-12T02:10:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "93702677736ea7400ff8f3b3b02075d10d40e3ad";
+    public const string HardTipSha = "440b2336012fcfd0043ebc213674581d26fd932b";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -60,19 +61,19 @@ public static class DemonKnightPackageVersion
     public static string LastWipeReport { get; private set; } = "(wipe not run this session)";
 
     // tip: force-compile-thrash-kill — DELETED PackageVersion OnLoad HardWrite / tip-host download / Refresh.
-    // tip: force-sync-cs1003-fix — ZERO OnLoad script writes (Diagnose / Force Sync / Tip Escape only). Quiet Remap via Ensure WaitGate.
+    // tip: force-tipescape-ensure-pair — ZERO OnLoad script writes (Diagnose / Force Sync / Tip Escape only). Quiet Remap via Ensure WaitGate.
     // ContainsStaleMarker bare tip-comment matches kept need=true forever → download → Refresh → compile thrash.
     // NukeNamedProfileFiles + WipeModularPaperdollAssets + host pull now only via Diagnose / Force Sync / Escape.
     [InitializeOnLoadMethod]
     static void DkForceTipHostsAndWipeLibrary()
     {
-        // Intentionally empty — tip force-sync-cs1003-fix.
+        // Intentionally empty — tip force-tipescape-ensure-pair.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         if (SessionState.GetBool(OnLoadSessionGate, false)) return;
         SessionState.SetBool(OnLoadSessionGate, true);
-        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-sync-cs1003-fix; use Diagnose / Force Sync / Tip Escape)";
+        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-tipescape-ensure-pair; use Diagnose / Force Sync / Tip Escape)";
         Debug.Log(
-            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-sync-cs1003-fix). "
+            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-tipescape-ensure-pair). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 
