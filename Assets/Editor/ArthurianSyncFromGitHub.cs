@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-menu-eventsystem-raycast). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-church-stagelayout-remap). Prefer API tip / raw@main FIRST.
+    // tip: fix-church-stagelayout-remap — Quiet Remap WaitGate for StageLayoutProfile Missing Script church boot; SoftPromote Persist untouched.
     // tip: fix-menu-eventsystem-raycast — dead menu clicks: EventSystem + sort 29000 + hide idle Resurrection; WaitGate SILENT NO-OP kept; SoftPromote Persist untouched.
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
@@ -38,7 +39,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "5d1a572fecaa47b62f2a807f6632bf1578924483";
 
-    private const string ExpectedPackageId = "fix-menu-eventsystem-raycast";
+    private const string ExpectedPackageId = "fix-church-stagelayout-remap";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -51,6 +52,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-menu-eventsystem-raycast",
+        "force-ensure-waitgate-quiet",
         "force-ensure-waitgate-quiet",
         "force-gameloop-da59-dead",
         "force-nuclear-silence-onload",
@@ -182,7 +185,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — ForceOverwrite these THREE FIRST on Sync (after Sync host).
     /// Permanently empty DkDeleteDuplicatePhase25Standalones; PaperDoll TipEscape OnLoad silenced;
-    /// Ensure ScheduleEnsureAfterCompile WaitGate SILENT NO-OP. SoftPromote Persist untouched.
+    /// Ensure ScheduleEnsureAfterCompile WaitGate QUIET REMAP (tip fix-church-stagelayout-remap). SoftPromote Persist untouched.
     /// </summary>
     public static readonly string[] Da59DeadHostPaths =
     {
@@ -218,7 +221,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip fix-menu-eventsystem-raycast.
+        // Intentionally empty — tip fix-church-stagelayout-remap.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -539,9 +542,9 @@ public static class ArthurianSyncFromGitHub
                 }
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (body.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0
+                    if (body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0
                         || body.IndexOf("ScheduleEnsureAfterCompile", StringComparison.Ordinal) < 0)
-                        throw new Exception("Ensure missing WaitGate SILENT NO-OP (" + source + ")");
+                        throw new Exception("Ensure missing WaitGate QUIET REMAP (" + source + ")");
                     if (body.IndexOf("Ensure OnLoad DISABLED", StringComparison.Ordinal) < 0
                         && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0)
                         throw new Exception("Ensure OnLoad not silenced (" + source + ")");
@@ -1253,10 +1256,10 @@ public static class ArthurianSyncFromGitHub
                         && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
                         && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0)
                         throw new Exception("DA-59 dead host missing tip " + ExpectedPackageId + " (" + rel + ")");
-                    // tip: fix-menu-eventsystem-raycast — reject WaitGateThenEnsure spam gates; require SILENT NO-OP.
+                    // tip: fix-church-stagelayout-remap — reject WaitGateThenEnsure spam + SILENT NO-OP; require QUIET REMAP.
                     if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
-                        && body.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0)
-                        throw new Exception("Ensure missing WaitGate SILENT NO-OP (OnLoad Ensure stays DISABLED)");
+                        && body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0)
+                        throw new Exception("Ensure missing WaitGate QUIET REMAP (church StageLayout MonoScript remap)");
                     if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
                     {
                         if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
@@ -1762,6 +1765,16 @@ public static class ArthurianSyncFromGitHub
         {
             errors.Add("Ensure StageLayoutProfile: " + ex.Message);
             Debug.LogWarning("[DemonKnight] Post-Sync StageLayout ensure failed: " + ex.Message);
+        }
+        // tip: fix-church-stagelayout-remap — Force Sync Ensure* often runs while ScriptsBusy → Quiet Remap WaitGate once idle.
+        try
+        {
+            ArthurianStageLayoutProfileEnsure.ScheduleQuietRemapAfterSync();
+        }
+        catch (Exception ex)
+        {
+            errors.Add("ScheduleQuietRemapAfterSync: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] Post-Sync Quiet Remap schedule failed: " + ex.Message);
         }
 
         // After tip Architect lands, close any leftover window so Open() shows tip UI.
@@ -3049,9 +3062,9 @@ public static class ArthurianSyncFromGitHub
         {
             return body.Contains("class ArthurianStageLayoutProfileEnsure")
                    && body.Contains("StageLayoutProfile.asset")
-                   // tip: fix-menu-eventsystem-raycast — OnLoad silenced; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
+                   // tip: fix-church-stagelayout-remap — OnLoad silenced; ScheduleEnsureAfterCompile WaitGate QUIET REMAP.
                    && body.Contains("Ensure OnLoad DISABLED")
-                   && body.Contains("WaitGate SILENT NO-OP")
+                   && body.Contains("WaitGate QUIET REMAP")
                    && body.Contains("ScheduleEnsureAfterCompile");
         }
 

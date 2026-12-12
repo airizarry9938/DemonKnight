@@ -21,9 +21,10 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-menu-eventsystem-raycast";
+    public const string UiBuildId = "fix-church-stagelayout-remap";
 
-    // tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
+    // tip: fix-church-stagelayout-remap — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
+// tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
     // tip: force-strip-hosts-once — host HardWrite only from Force Sync / Tip Escape (never OnLoad).
     // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host (no content-equal skip).
@@ -128,7 +129,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
-    // tip: fix-menu-eventsystem-raycast — SoftPromote Persist strings untouched; host HardWrite menu only.
+    // tip: fix-church-stagelayout-remap — SoftPromote Persist strings untouched; Quiet Remap WaitGate for StageLayoutProfile Missing Script.
+// tip: fix-menu-eventsystem-raycast — SoftPromote Persist strings untouched; host HardWrite menu only.
     // tip: force-strip-hosts-once — SoftPromote Persist strings untouched; host HardWrite once/menu only.
     // tip: force-sync-host-strip-apis — SoftPromote Persist strings untouched; Sync ForceOverwrite first.
     // tip: force-escape-strip-autorepair — SoftPromote Persist strings untouched; strip host ForceOverwrite.
@@ -5818,7 +5820,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "fix-menu-eventsystem-raycast";
+    public const string TipId = "fix-church-stagelayout-remap";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

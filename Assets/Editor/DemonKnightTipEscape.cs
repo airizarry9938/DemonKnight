@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-church-stagelayout-remap — ZERO InitializeOnLoad TipEscape writes; Ensure WaitGate QUIET REMAP companion (church StageLayout).
     // tip: fix-menu-eventsystem-raycast — ZERO InitializeOnLoad TipEscape writes; Ensure WaitGate SILENT NO-OP companion.
     // tip: force-gameloop-da59-dead — ZERO InitializeOnLoad/DidReload/update/delayCall TipEscape writes.
     // tip: force-strip-hosts-once — HardWrite Sync/4 hosts ONLY from Tip Escape / Force Sync menu (never OnLoad).
@@ -24,7 +25,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-menu-eventsystem-raycast";
+    public const string TipPackageId = "fix-church-stagelayout-remap";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -76,7 +77,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-menu-eventsystem-raycast)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-stagelayout-remap)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -371,11 +372,11 @@ public static class DemonKnightTipEscape
             && tipEscapeBody.IndexOf("force-autorepair-gate-embed", StringComparison.Ordinal) < 0
             && tipEscapeBody.IndexOf("force-compile-thrash-kill", StringComparison.Ordinal) < 0)
             return true;
-        // tip: fix-menu-eventsystem-raycast — Ensure OnLoad DISABLED; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
+        // tip: fix-church-stagelayout-remap — Ensure OnLoad DISABLED; ScheduleEnsureAfterCompile WaitGate QUIET REMAP (not SILENT NO-OP).
         if (ensureBody.IndexOf("Ensure OnLoad DISABLED", StringComparison.Ordinal) < 0
             && ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
-        if (ensureBody.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0
+        if (ensureBody.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0
             && ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
         // tip: fix-menu-eventsystem-raycast — PaperDoll TipEscape OnLoad + GameLoop DA-59 OnLoad DELETE silenced permanently.
@@ -977,6 +978,9 @@ public static class DemonKnightTipEscape
 
         // tip: fix-architect-pool-load-list — Refresh ONLY when bytes changed.
         if (ok > 0) AssetDatabase.Refresh();
+        // tip: fix-church-stagelayout-remap — Quiet Remap WaitGate once idle (church StageLayoutProfile).
+        try { ArthurianStageLayoutProfileEnsure.ScheduleQuietRemapAfterSync(); }
+        catch (Exception ex) { log.AppendLine("ScheduleQuietRemapAfterSync: " + ex.Message); }
         EditorPrefs.SetString(PrefsKey, DateTime.UtcNow.ToString("o"));
         log.AppendLine($"Wrote {ok}/{HostRels.Length}. Wait compile → Diagnose: compiled=disk={TipPackageId}.");
         return log.ToString();

@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
+        /// tip: fix-church-stagelayout-remap — Quiet Remap WaitGate companion; SoftPromote Persist untouched.
         /// tip: force-ensure-waitgate-quiet — DA-59 OnLoad DELETE DISABLED permanently.
         /// Prior OnLoad deleted thin `public partial class` Profile MonoScripts every domain reload
         /// (force-profile-monoscript-remap / force-strip-hosts-once) → Refresh → TipEscape/HardWrite restored them → compile forever.
