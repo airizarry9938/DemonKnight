@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: mainmenuui-full-host — reject stub Sync/MainMenuUI HardWrite; prefer raw tip sizes; SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess FULL Scripts+Editor HardWrite + ForceDelete; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop without Arthurian menu; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — ForceOverwrite FULL MainMenuUI+GameLoop (StageParallax embed); PreferDelete never restores stubs; SoftPromote Persist untouched.
@@ -42,7 +43,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "full-script-tree-sync";
+    public const string TipPackageId = "mainmenuui-full-host";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -263,9 +264,11 @@ public static class DemonKnightTipEscape
     /// tip: arthurian-menu-recovery — FULL MainMenuUI requires EnsureEventSystem / HandleEscapeKey / ToggleMenu
     /// + BeginFreshCampaign GameLoopManager.EnsureExists. SoftPromote Persist untouched.
     /// </summary>
+    // tip: mainmenuui-full-host — reject jsDelivr@main ~34KB partial + Origin ~17KB stub.
+    // Expected tip MainMenuUI ~47213 B (Content-Length). SoftPromote Persist tip strings untouched.
     static bool MainMenuFullHostOk(string body)
     {
-        return !string.IsNullOrEmpty(body) && body.Length >= 20000
+        return !string.IsNullOrEmpty(body) && body.Length >= 45000
             && body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) >= 0
             && body.IndexOf("parchmentClosing", StringComparison.Ordinal) >= 0
             && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0
@@ -276,6 +279,25 @@ public static class DemonKnightTipEscape
             && body.IndexOf("public static void EnsureEventSystem", StringComparison.Ordinal) >= 0
             && body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) >= 0
             && body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) >= 0;
+    }
+
+    /// <summary>
+    /// tip: mainmenuui-full-host — FULL Sync (~225598 B). Reject Origin ~12KB / short stubs missing
+    /// AutoRepairGateDiskReport / HardTipCommitSha / ForceOverwriteSyncHostsFromMain / WriteTextIfChanged.
+    /// SoftPromote Persist tip strings untouched.
+    /// </summary>
+    static bool SyncFullHostOk(string body)
+    {
+        return !string.IsNullOrEmpty(body) && body.Length >= 200000
+            && body.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) >= 0
+            && body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ForceOverwriteSyncHostsFromMain", StringComparison.Ordinal) >= 0
+            && body.IndexOf("HardTipCommitSha", StringComparison.Ordinal) >= 0
+            && body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ArchitectTipMarkersReport", StringComparison.Ordinal) >= 0
+            && body.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) >= 0
+            && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
@@ -298,6 +320,8 @@ public static class DemonKnightTipEscape
                     body = DownloadEnsureExistsHostRaw(rel, tip, MainMenuFullHostOk);
                 else if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
                     body = DownloadEnsureExistsHostRaw(rel, tip, GameLoopFullHostOk);
+                else if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
+                    body = DownloadEnsureExistsHostRaw(rel, tip, SyncFullHostOk);
                 else
                     body = DownloadTipLadderRawMainLocal(rel, tip);
                 if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
@@ -500,12 +524,13 @@ public static class DemonKnightTipEscape
 
         foreach (string sha in shas)
         {
+            // tip: mainmenuui-full-host — raw FIRST (jsDelivr@main MainMenuUI was ~34KB partial).
             string[] urls =
             {
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
             };
             foreach (string url in urls)
             {
@@ -596,13 +621,14 @@ public static class DemonKnightTipEscape
         catch { /* ignore */ }
         foreach (string sha in shas)
         {
-            // jsDelivr FIRST for tip SHA (raw@main TipEscape was stale call-sites-only).
+            // tip: mainmenuui-full-host — raw FIRST for MainMenuUI/Sync (jsDelivr@main served ~34KB MainMenu partial).
+            // TipEscape still tries jsDelivr after raw (historical call-sites-only raw lag).
             string[] urls =
             {
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
             };
             foreach (string url in urls)
             {
@@ -666,6 +692,13 @@ public static class DemonKnightTipEscape
                         last = new Exception("stale/truncated GameLoop via " + url);
                         continue;
                     }
+                    // tip: mainmenuui-full-host — never accept short Sync stub (~12KB) mid-download.
+                    if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
+                        && !SyncFullHostOk(body))
+                    {
+                        last = new Exception("stale/truncated Sync via " + url);
+                        continue;
+                    }
                     return body;
                 }
                 catch (Exception ex) { last = ex; }
@@ -704,19 +737,10 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) < 0
-                || body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0)
+            // tip: mainmenuui-full-host — FULL Sync required (~225598 B). Never HardWrite Origin/short stubs.
+            if (!SyncFullHostOk(body))
             {
-                why = "Sync missing ForceDelete / menu gate";
-                return false;
-            }
-            // Prefer TipLadder APIs; accept tip-latch Sync mid-upgrade.
-            if (body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
-                && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) < 0
-                && body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
-                && body.IndexOf("force-sync-tip-latch", StringComparison.Ordinal) < 0)
-            {
-                why = "Sync missing TipLadder / tip latch";
+                why = "Sync not FULL tip (need ~220KB + AutoRepairGateDiskReport/HardTipCommitSha/WriteTextIfChanged)";
                 return false;
             }
             return true;
@@ -803,7 +827,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (full-script-tree-sync)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (mainmenuui-full-host)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -857,6 +881,8 @@ public static class DemonKnightTipEscape
         if (pvBody.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
+        // tip: mainmenuui-full-host — stub Sync (~12KB) missing AutoRepairGateDiskReport etc. must Escape.
+        if (!SyncFullHostOk(syncBody)) return true;
         // tip: arthurian-menu-recovery — SoftPromote tip bump / Downloads stuck on prior enter-church tips.
         if (pvBody.IndexOf("Id = \"fix-enter-church-full-hosts\"", StringComparison.Ordinal) >= 0) return true;
         if (pvBody.IndexOf("Id = \"fix-enter-church-silent-boot\"", StringComparison.Ordinal) >= 0) return true;
@@ -871,6 +897,8 @@ public static class DemonKnightTipEscape
             return true;
         // tip: full-script-tree-sync — leave arthurian-menu-recovery as stale until Escape lands this tip.
         if (pvBody.IndexOf("Id = \"arthurian-menu-recovery\"", StringComparison.Ordinal) >= 0) return true;
+        // tip: mainmenuui-full-host — leave prior full-script-tree-sync as stale until Escape lands this tip.
+        if (pvBody.IndexOf("Id = \"full-script-tree-sync\"", StringComparison.Ordinal) >= 0) return true;
         string tipEscPath = Path.Combine(root, "Assets", "Editor", "DemonKnightTipEscape.cs");
         if (!File.Exists(tipEscPath)) return true;
         string tipEscProbe = File.ReadAllText(tipEscPath);

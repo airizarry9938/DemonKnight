@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: mainmenuui-full-host — SoftPromote Persist strings untouched (Id bumps only); FULL Sync HardWrite companion.
     // tip: arthurian-menu-recovery — SoftPromote Persist strings untouched (Id bumps only); MenuLess companion.
     // tip: fix-enter-church-full-hosts — SoftPromote Persist strings untouched (Id bumps only).
 // tip: fix-enter-church-silent-boot — SoftPromote Persist strings untouched (Id bumps only).
@@ -496,7 +497,7 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkHardWriteNamedProfilesOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "arthurian-menu-recovery";
+        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "mainmenuui-full-host";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs writes / Refresh from InitializeOnLoad.
@@ -508,7 +509,7 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkAutoVerifyModularOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "arthurian-menu-recovery";
+        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "mainmenuui-full-host";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs/.asset writes from InitializeOnLoad (tip force-pair-method-def-live).
@@ -989,7 +990,7 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show arthurian-menu-recovery compiled=disk.");
+        log.AppendLine("Diagnose must show mainmenuui-full-host compiled=disk.");
         log.AppendLine("If CS0117 Sync APIs: overwrite ArthurianSyncFromGitHub.cs from tip/main FIRST, then Force Sync.");
         log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();

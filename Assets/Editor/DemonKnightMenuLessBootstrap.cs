@@ -15,18 +15,19 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
+/// tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
 /// tip: full-script-tree-sync
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "full-script-tree-sync";
+    public const string TipPackageId = "mainmenuui-full-host";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>Updated to feature SHA after first push (HardTip pin). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "2493c4ca1bdda311df362c9866de3769c9a648b4";
+    public const string HardTipSha = "0de7e2075a845963f112f65ba87e4838b43727db";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -124,7 +125,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (full-script-tree-sync)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (mainmenuui-full-host)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -197,10 +198,9 @@ public static class DemonKnightMenuLessBootstrap
             || tipBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
 
-        if (syncBody.Length < 20000
-            || syncBody.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
-            || syncBody.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
-            || syncBody.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) < 0
+        // tip: mainmenuui-full-host — short Sync (~12KB) must trigger MenuLess HardWrite FULL Sync.
+        if (syncBody.Length < 200000
+            || !SyncFullOk(syncBody)
             || syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
 
@@ -336,6 +336,9 @@ public static class DemonKnightMenuLessBootstrap
                     if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
                         && !MainMenuFullOk(body))
                         throw new Exception("MainMenuUI not FULL (reject stub)");
+                    if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
+                        && !SyncFullOk(body))
+                        throw new Exception("Sync not FULL (reject stub ~12KB)");
                     if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase)
                         && body.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0
                         && body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
@@ -470,11 +473,10 @@ public static class DemonKnightMenuLessBootstrap
         }
         if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
-                || body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) < 0)
+            // tip: mainmenuui-full-host — never HardWrite stub Sync (~12KB) after MainMenu/GameLoop land.
+            if (!SyncFullOk(body))
             {
-                why = "Sync missing TipLadder / ForceDelete APIs";
+                why = "Sync not FULL tip (~220KB + AutoRepairGateDiskReport/HardTipCommitSha/WriteTextIfChanged)";
                 return false;
             }
             return true;
@@ -514,14 +516,35 @@ public static class DemonKnightMenuLessBootstrap
         return true;
     }
 
+    // tip: mainmenuui-full-host — align with TipEscape MainMenuFullHostOk (reject ~17KB/~34KB stubs).
     static bool MainMenuFullOk(string body)
     {
-        return !string.IsNullOrEmpty(body) && body.Length >= 20000
+        return !string.IsNullOrEmpty(body) && body.Length >= 45000
             && body.IndexOf("public static void EnsureEventSystem", StringComparison.Ordinal) >= 0
             && body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) >= 0
             && body.IndexOf("public void ToggleMenu", StringComparison.Ordinal) >= 0
             && body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) >= 0
-            && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0
+            && body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) >= 0
+            && body.IndexOf("parchmentClosing", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) >= 0;
+    }
+
+    /// <summary>
+    /// tip: mainmenuui-full-host — FULL Sync (~225598 B). SoftPromote Persist tip strings untouched.
+    /// </summary>
+    static bool SyncFullOk(string body)
+    {
+        return !string.IsNullOrEmpty(body) && body.Length >= 200000
+            && body.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) >= 0
+            && body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ForceOverwriteSyncHostsFromMain", StringComparison.Ordinal) >= 0
+            && body.IndexOf("HardTipCommitSha", StringComparison.Ordinal) >= 0
+            && body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ArchitectTipMarkersReport", StringComparison.Ordinal) >= 0
+            && body.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) >= 0
+            && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
@@ -576,10 +599,11 @@ public static class DemonKnightMenuLessBootstrap
         foreach (string r in refs)
         {
             if (string.IsNullOrEmpty(r)) continue;
+            // tip: mainmenuui-full-host — raw FIRST (jsDelivr@main MainMenuUI was ~34KB partial).
             string[] urls =
             {
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + r + "/" + rel.Replace('\\', '/'),
                 RawBase + r + "/" + rel.Replace('\\', '/'),
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + r + "/" + rel.Replace('\\', '/'),
             };
             foreach (string url in urls)
             {

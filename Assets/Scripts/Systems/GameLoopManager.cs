@@ -15,7 +15,8 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
-        /// tip: full-script-tree-sync — FULL GameLoop (Mediate/Tavern/wave/GetWaveBoss) + StageParallax NESTED here (not separate file); SoftPromote Persist untouched.
+        /// tip: mainmenuui-full-host — FULL host ~99685 B; SoftPromote Persist untouched.
+    // tip: full-script-tree-sync — FULL GameLoop (Mediate/Tavern/wave/GetWaveBoss) + StageParallax NESTED here (not separate file); SoftPromote Persist untouched.
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.
         /// tip: fix-enter-church-full-hosts — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-enter-church-silent-boot — step logs InitializeFreshCampaign/BeginTownNight/StartTownPhase; SoftPromote Persist untouched.
