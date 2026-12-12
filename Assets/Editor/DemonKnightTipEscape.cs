@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
     // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
@@ -47,7 +48,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-church-missing-scripts";
+    public const string TipPackageId = "fix-chardb-partial";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -187,9 +188,9 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                         || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                        || body.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-chardb-partial", StringComparison.Ordinal) < 0
                         || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0))
-                    throw new Exception("Ensure missing CharDB/FixMissing Remap (fix-church-missing-scripts)");
+                    throw new Exception("Ensure missing CharDB/FixMissing Remap (fix-chardb-partial)");
                 // TipEscape body must define THIS method (reject call-sites-only partials).
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
@@ -784,10 +785,10 @@ public static class DemonKnightTipEscape
             // tip: fix-church-missing-scripts — CharDB GDT MD4 + Fix Missing Behaviour scripts.
             if (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-chardb-partial", StringComparison.Ordinal) < 0
                 || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)
             {
-                why = "Ensure missing CharDB/FixMissing Remap (fix-church-missing-scripts)";
+                why = "Ensure missing CharDB/FixMissing Remap (fix-chardb-partial)";
                 return false;
             }
             return true;
@@ -859,7 +860,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-missing-scripts)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-chardb-partial)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -993,6 +994,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "fix-church-missing-scripts",
             "fix-church-stage-visuals",
             "fix-townrng-object-ambiguity",
             "fix-church-blue-chardb",
@@ -1175,7 +1177,7 @@ public static class DemonKnightTipEscape
             return true;
         // tip: fix-church-missing-scripts — Quiet Remap must also Fix Missing Behaviour scripts.
         if (ensureBody.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0
-            || ensureBody.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0)
+            || ensureBody.IndexOf("fix-chardb-partial", StringComparison.Ordinal) < 0)
             return true;
         // tip: force-compile-loop-halt — write-only-when-broken + typed-Load idle short-circuit.
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
@@ -1307,7 +1309,9 @@ public static class DemonKnightTipEscape
         if (syncBody.IndexOf("HardRestoreBattlefieldVisualizer", StringComparison.Ordinal) < 0) return true;
         // tip: force-chardb-gdt-embed — CharacterDatabase type must live in GameDataTypes ForceOverwrite host.
         // tip: force-fusion-legend-gdt-embed — CardFusion / BattleLegend must live in GameDataTypes too.
-        if (gdtBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+        if (gdtBody.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+            || gdtBody.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
+            || gdtBody.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
             || gdtBody.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
             || gdtBody.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
             || gdtBody.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
@@ -1767,6 +1771,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("partial class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class ModularSpriteLibrary", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
@@ -1851,7 +1856,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.DontDestroyOnLoad", StringComparison.Ordinal) < 0
-                        || body.IndexOf("fix-church-missing-scripts", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-chardb-partial", StringComparison.Ordinal) < 0
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                         || System.Text.RegularExpressions.Regex.IsMatch(
