@@ -12,7 +12,7 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
-    /// tip: fix-enter-church-prefer-delete — BeginFreshCampaign GameLoopManager.EnsureExists when scene missing loop; SoftPromote Persist untouched.
+    /// tip: fix-enter-church-full-hosts — BeginFreshCampaign GameLoopManager.EnsureExists when scene missing loop; SoftPromote Persist untouched.
     /// tip: fix-enter-church-silent-boot — suppress before InitializeFreshCampaign; step logs; GameLoop ForceOverwrite FIRST; SoftPromote Persist untouched.
     /// tip: fix-enter-church-trace-force — ShowMenu suppress + stack traces; TipEscape MainMenuUI FIRST; SoftPromote Persist untouched.
     /// tip: fix-enter-church-menu-loop — Enter Church must not re-open Main Menu (FinishParchment re-entry + fresh New Game priced-out abandon).
@@ -60,7 +60,7 @@ namespace ArthurianAutobattler
         bool enteredCampaignFromParchment;
         // tip: fix-enter-church-trace-force — block ShowMenu for a few frames after Enter Church (Merlin/re-entry).
         int showMenuSuppressUntilFrame = -1;
-        const string TipEnterChurchPreferDelete = "fix-enter-church-prefer-delete";
+        const string TipEnterChurchFullHosts = "fix-enter-church-full-hosts";
 
         private bool slotsAreLoadMode = true;
 
@@ -395,7 +395,7 @@ namespace ArthurianAutobattler
                 Debug.LogWarning(
                     "[DemonKnight] ShowMenu BLOCKED after Enter Church (frame "
                     + Time.frameCount + "/" + showMenuSuppressUntilFrame
-                    + " tip " + TipEnterChurchPreferDelete + ") stack=" + ShortStack());
+                    + " tip " + TipEnterChurchFullHosts + ") stack=" + ShortStack());
                 return;
             }
             EnsureBuilt();
@@ -422,7 +422,7 @@ namespace ArthurianAutobattler
             Debug.Log(
                 "[DemonKnight] MainMenuUI.ShowMenu visible=true boot=" + boot
                 + " sort=" + MenuCanvasSortOrder
-                + " tip=" + TipEnterChurchPreferDelete
+                + " tip=" + TipEnterChurchFullHosts
                 + " stack=" + ShortStack());
         }
 
@@ -694,7 +694,7 @@ namespace ArthurianAutobattler
             parchmentRoutine = StartCoroutine(FadeParchmentIn());
             Debug.Log(
                 "[DemonKnight] Prologue parchment shown (skippable). startNewGame=" + startNewGameAfter
-                + " — click Enter Church or press Space/Enter. tip " + "fix-enter-church-prefer-delete");
+                + " — click Enter Church or press Space/Enter. tip " + "fix-enter-church-full-hosts");
         }
 
         IEnumerator FadeParchmentIn()
@@ -719,11 +719,11 @@ namespace ArthurianAutobattler
                 + " parchmentStartsNewGame=" + parchmentStartsNewGame
                 + " parchmentClosing=" + parchmentClosing
                 + " enteredCampaign=" + enteredCampaignFromParchment
-                + " tip=" + TipEnterChurchPreferDelete
+                + " tip=" + TipEnterChurchFullHosts
                 + " stack=" + ShortStack());
             if (parchmentClosing)
             {
-                Debug.LogWarning("[DemonKnight] FinishParchment SKIP (already closing). tip " + TipEnterChurchPreferDelete);
+                Debug.LogWarning("[DemonKnight] FinishParchment SKIP (already closing). tip " + TipEnterChurchFullHosts);
                 return;
             }
             parchmentClosing = true;
@@ -747,11 +747,11 @@ namespace ArthurianAutobattler
                 showMenuSuppressUntilFrame = Time.frameCount + 120;
                 Debug.Log(
                     "[DemonKnight] FinishParchment startRun — suppressShowMenuUntilFrame="
-                    + showMenuSuppressUntilFrame + " tip=" + TipEnterChurchPreferDelete);
+                    + showMenuSuppressUntilFrame + " tip=" + TipEnterChurchFullHosts);
                 try
                 {
                     EnsureEventSystem();
-                    Debug.Log("[DemonKnight] FinishParchment EnsureEventSystem OK tip=" + TipEnterChurchPreferDelete);
+                    Debug.Log("[DemonKnight] FinishParchment EnsureEventSystem OK tip=" + TipEnterChurchFullHosts);
                     ClearClickBlockersForMenu();
                     ClearClickBlockersForParchment();
                     BeginFreshCampaign();
@@ -760,7 +760,7 @@ namespace ArthurianAutobattler
                 {
                     Debug.LogError(
                         "[DemonKnight] FinishParchment startRun EXCEPTION: " + ex
-                        + " tip=" + TipEnterChurchPreferDelete);
+                        + " tip=" + TipEnterChurchFullHosts);
                     // keep suppress; try bare StartTownPhase
                     try
                     {
@@ -780,14 +780,14 @@ namespace ArthurianAutobattler
             // Already entered church this parchment — ignore duplicate Finish (do not reopen menu).
             if (enteredCampaignFromParchment)
             {
-                Debug.Log("[DemonKnight] FinishParchment ignored re-entry (campaign already started). tip " + TipEnterChurchPreferDelete);
+                Debug.Log("[DemonKnight] FinishParchment ignored re-entry (campaign already started). tip " + TipEnterChurchFullHosts);
                 return;
             }
 
             // Story-only viewing: return to main menu.
             Debug.LogWarning(
                 "[DemonKnight] FinishParchment → menuRoot ON (story-only / no startRun). tip "
-                + TipEnterChurchPreferDelete + " stack=" + ShortStack());
+                + TipEnterChurchFullHosts + " stack=" + ShortStack());
             if (menuRoot != null) menuRoot.SetActive(true);
             RefreshMainButtons();
             SetStatus("Prologue closed. New Game starts the Cumberland vigil.");
@@ -796,7 +796,7 @@ namespace ArthurianAutobattler
         void BeginFreshCampaign()
         {
             // tip: fix-enter-church-silent-boot — log every step; suppress already armed in FinishParchment.
-            Debug.Log("[DemonKnight] BeginFreshCampaign ENTER tip=" + TipEnterChurchPreferDelete
+            Debug.Log("[DemonKnight] BeginFreshCampaign ENTER tip=" + TipEnterChurchFullHosts
                       + " suppressUntil=" + showMenuSuppressUntilFrame
                       + " stack=" + ShortStack());
             bool ok = false;
@@ -809,24 +809,24 @@ namespace ArthurianAutobattler
                 loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
                 if (loop == null)
                 {
-                    // tip: fix-enter-church-prefer-delete — Downloads often spawn MainMenu without GameLoop in scene.
+                    // tip: fix-enter-church-full-hosts — Downloads often spawn MainMenu without GameLoop in scene.
                     Debug.LogWarning(
                         "[DemonKnight] BeginFreshCampaign NO GameLoopManager — EnsureExists (DontDestroyOnLoad) tip="
-                        + TipEnterChurchPreferDelete);
+                        + TipEnterChurchFullHosts);
                     GameLoopManager.SuppressBootMenuOnce = true;
                     loop = GameLoopManager.EnsureExists();
                 }
                 if (loop == null)
                 {
                     Debug.LogError(
-                        "[DemonKnight] BeginFreshCampaign EnsureExists FAILED tip=" + TipEnterChurchPreferDelete);
+                        "[DemonKnight] BeginFreshCampaign EnsureExists FAILED tip=" + TipEnterChurchFullHosts);
                     if (menuRoot != null) menuRoot.SetActive(true);
                     SetStatus("No GameLoopManager in scene.");
                     return;
                 }
                 Debug.Log(
                     "[DemonKnight] BeginFreshCampaign step loop OK name=" + loop.name
-                    + " tip=" + TipEnterChurchPreferDelete);
+                    + " tip=" + TipEnterChurchFullHosts);
                 Debug.Log("[DemonKnight] BeginFreshCampaign step SetMustDisband+Clear party loop=" + loop.name);
                 DemonKnightCompatApi.SetMustDisband(loop, false);
                 loop.recruitedParty?.Clear();
@@ -842,7 +842,7 @@ namespace ArthurianAutobattler
                 catch (System.Exception ex)
                 {
                     Debug.LogWarning(
-                        "[DemonKnight] InitializeFreshCampaign EXCEPTION tip=" + TipEnterChurchPreferDelete
+                        "[DemonKnight] InitializeFreshCampaign EXCEPTION tip=" + TipEnterChurchFullHosts
                         + ": " + ex);
                     Debug.Log("[DemonKnight] BeginFreshCampaign step StartTownPhase FALLBACK");
                     try
@@ -862,13 +862,13 @@ namespace ArthurianAutobattler
             catch (System.Exception exOuter)
             {
                 Debug.LogError(
-                    "[DemonKnight] BeginFreshCampaign OUTER EXCEPTION tip=" + TipEnterChurchPreferDelete
+                    "[DemonKnight] BeginFreshCampaign OUTER EXCEPTION tip=" + TipEnterChurchFullHosts
                     + ": " + exOuter);
             }
 
             if (!ok)
             {
-                Debug.LogError("[DemonKnight] BeginFreshCampaign FAILED — reopening menu tip=" + TipEnterChurchPreferDelete);
+                Debug.LogError("[DemonKnight] BeginFreshCampaign FAILED — reopening menu tip=" + TipEnterChurchFullHosts);
                 enteredCampaignFromParchment = false;
                 parchmentClosing = false;
                 showMenuSuppressUntilFrame = -1;
@@ -888,7 +888,7 @@ namespace ArthurianAutobattler
             Debug.Log(
                 "[DemonKnight] === Enter Church → town OK phase=" + loopPhase
                 + " suppressShowMenuUntilFrame=" + showMenuSuppressUntilFrame
-                + " tip " + TipEnterChurchPreferDelete + " ===");
+                + " tip " + TipEnterChurchFullHosts + " ===");
         }
 
         private void OnContinue()
