@@ -16,7 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
-    // tip: fix-church-stagelayout-remap — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
+    // tip: fix-church-enter-remap-reload — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
 // tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
     // tip: force-strip-hosts-once — host HardWrite only from Force Sync / Tip Escape (never OnLoad).
     // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117 strip APIs).
@@ -490,7 +490,7 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkHardWriteNamedProfilesOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "fix-church-stagelayout-remap";
+        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "fix-church-enter-remap-reload";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs writes / Refresh from InitializeOnLoad.
@@ -502,10 +502,10 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkAutoVerifyModularOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "fix-church-stagelayout-remap";
+        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "fix-church-enter-remap-reload";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // No .cs/.asset writes from InitializeOnLoad (tip fix-church-stagelayout-remap).
+        // No .cs/.asset writes from InitializeOnLoad (tip fix-church-enter-remap-reload).
     }
 
     /// <summary>
@@ -983,7 +983,7 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show fix-church-stagelayout-remap compiled=disk.");
+        log.AppendLine("Diagnose must show fix-church-enter-remap-reload compiled=disk.");
         log.AppendLine("If CS0117 Sync APIs: overwrite ArthurianSyncFromGitHub.cs from tip/main FIRST, then Force Sync.");
         log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();

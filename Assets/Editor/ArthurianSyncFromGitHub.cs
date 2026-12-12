@@ -24,22 +24,23 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-church-stagelayout-remap). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (fix-church-enter-remap-reload). Prefer API tip / raw@main FIRST.
+    // tip: fix-church-enter-remap-reload — domain-reload Quiet Remap + no LoadAll flood; SoftPromote Persist untouched.
     // tip: fix-church-stagelayout-remap — Quiet Remap WaitGate for StageLayoutProfile Missing Script church boot; SoftPromote Persist untouched.
     // tip: fix-menu-eventsystem-raycast — dead menu clicks: EventSystem + sort 29000 + hide idle Resurrection; WaitGate SILENT NO-OP kept; SoftPromote Persist untouched.
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "5d9351ecb6f022e24ab5113855e7b91bb05fe016";
+    private const string FallbackCommitSha = "dae538602f8544ad44cac2e4b25b3746c21a744b";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "5d9351ecb6f022e24ab5113855e7b91bb05fe016";
+    public const string HardTipCommitSha = "dae538602f8544ad44cac2e4b25b3746c21a744b";
 
-    private const string ExpectedPackageId = "fix-church-stagelayout-remap";
+    private const string ExpectedPackageId = "fix-church-enter-remap-reload";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -52,6 +53,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-church-stagelayout-remap",
         "fix-menu-eventsystem-raycast",
         "force-ensure-waitgate-quiet",
         "force-ensure-waitgate-quiet",
@@ -221,7 +223,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip fix-church-stagelayout-remap.
+        // Intentionally empty — tip fix-church-enter-remap-reload.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -545,6 +547,8 @@ public static class ArthurianSyncFromGitHub
                     if (body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0
                         || body.IndexOf("ScheduleEnsureAfterCompile", StringComparison.Ordinal) < 0)
                         throw new Exception("Ensure missing WaitGate QUIET REMAP (" + source + ")");
+                    if (body.IndexOf("Quiet Remap after domain reload", StringComparison.Ordinal) < 0)
+                        throw new Exception("Ensure missing domain-reload Quiet Remap (" + source + ")");
                     if (body.IndexOf("Ensure OnLoad DISABLED", StringComparison.Ordinal) < 0
                         && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0)
                         throw new Exception("Ensure OnLoad not silenced (" + source + ")");
@@ -3065,6 +3069,7 @@ public static class ArthurianSyncFromGitHub
                    // tip: fix-church-stagelayout-remap — OnLoad silenced; ScheduleEnsureAfterCompile WaitGate QUIET REMAP.
                    && body.Contains("Ensure OnLoad DISABLED")
                    && body.Contains("WaitGate QUIET REMAP")
+                   && body.Contains("Quiet Remap after domain reload")
                    && body.Contains("ScheduleEnsureAfterCompile");
         }
 
