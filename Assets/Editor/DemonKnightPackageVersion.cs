@@ -63,7 +63,7 @@ public static class DemonKnightPackageVersion
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// Updated to feature SHA after first push (HardTip pin commit).
-    public const string HardTipSha = "4c95708da23dc7e6e35d18dc0d67e2ca6fee93d4";
+    public const string HardTipSha = "71e5bbbfa0e9999143b57ddc90fa668a62204f02";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
