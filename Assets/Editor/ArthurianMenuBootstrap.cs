@@ -16,7 +16,8 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
-    // tip: fix-parchment-enter-church — parchment Enter Church companion; SoftPromote Persist untouched.
+    // tip: fix-enter-church-menu-loop — SoftPromote Persist strings untouched (Id bumps only); Enter Church menu-loop.
+// tip: fix-parchment-enter-church — parchment Enter Church companion; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
 // tip: force-pair-method-def-live — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
     // tip: force-strip-hosts-once — host HardWrite only from Force Sync / Tip Escape (never OnLoad).
@@ -491,7 +492,7 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkHardWriteNamedProfilesOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "fix-parchment-enter-church";
+        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "fix-enter-church-menu-loop";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs writes / Refresh from InitializeOnLoad.
@@ -503,7 +504,7 @@ public static class ArthurianMenuBootstrap
     [InitializeOnLoadMethod]
     static void DkAutoVerifyModularOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "fix-parchment-enter-church";
+        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "fix-enter-church-menu-loop";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs/.asset writes from InitializeOnLoad (tip force-pair-method-def-live).
@@ -872,7 +873,7 @@ public static class ArthurianMenuBootstrap
                 "FORCE Upgrade → Tip Escape",
                 "Pull PackageVersion / Sync / Bootstrap / Architect / TipEscape / PaperDoll\n"
                 + "from GitHub tip of main (never HardTip).\n\n"
-                + "Diagnose after compile must show: fix-parchment-enter-church\n"
+                + "Diagnose after compile must show: fix-enter-church-menu-loop\n"
                 + "(compiled Id == disk Id). AutoRepairGate probe ALL false.\n"
                 + "Sync host ForceOverwrites FIRST before TipEscape.",
                 "Escape Now", "Cancel"))
@@ -984,7 +985,7 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show fix-parchment-enter-church compiled=disk.");
+        log.AppendLine("Diagnose must show fix-enter-church-menu-loop compiled=disk.");
         log.AppendLine("If CS0117 Sync APIs: overwrite ArthurianSyncFromGitHub.cs from tip/main FIRST, then Force Sync.");
         log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();

@@ -11,9 +11,10 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-parchment-enter-church";
-    public const string GitHint = "fix-parchment-enter-church";
-    // tip: fix-parchment-enter-church — runtime parchment Enter Church click belt + Space/Enter + StageLayout soft-fail; SoftPromote Persist untouched.
+    public const string Id = "fix-enter-church-menu-loop";
+    public const string GitHint = "fix-enter-church-menu-loop";
+    // tip: fix-enter-church-menu-loop — Enter Church must not ShowMenu (FinishParchment re-entry + New Game priced-out); SoftPromote Persist untouched.
+// tip: fix-parchment-enter-church — runtime parchment Enter Church click belt + Space/Enter + StageLayout soft-fail; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE TipEscape method body; reject stale raw@main CDN; SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — TipEscape HardWriteEnsureTipEscapePairFromMainLocal method def restored (CS0103); SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — fix Sync CS1003 LoadAll IndexOf nested quotes; SoftPromote Persist untouched.
@@ -48,10 +49,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T02:15:56Z";
+    public const string BuiltUtc = "2026-12-12T02:23:33Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "887728c80f4264f6dad85a3141b53c0728e615f1";
+    public const string HardTipSha = "daeabba923ce9f29bb568b1ef8c9f624568a9fdc";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
