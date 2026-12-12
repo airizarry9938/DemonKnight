@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
+        /// tip: force-church-enter-hardwrite — TipEscape TipLadder / Quiet Remap sync companion; SoftPromote Persist untouched.
         /// tip: force-sync-tip-latch — TipLadder companion; SoftPromote Persist untouched.
         /// tip: fix-church-enter-remap-reload — domain-reload Quiet Remap companion; SoftPromote Persist untouched.
         /// tip: fix-church-stagelayout-remap — Quiet Remap WaitGate companion; SoftPromote Persist untouched.
@@ -26,11 +27,11 @@ namespace ArthurianAutobattler
         [UnityEditor.InitializeOnLoadMethod]
         static void DkDeleteDuplicatePhase25Standalones()
         {
-            // Intentionally empty — tip force-sync-tip-latch (permanent DA-59 OnLoad DELETE DISABLED).
+            // Intentionally empty — tip force-church-enter-hardwrite (permanent DA-59 OnLoad DELETE DISABLED).
             // Keep method + attribute so stale compiled hosts still bind; body must never write/delete .cs/.meta.
             // NEVER File.Delete / AssetDatabase.Refresh from InitializeOnLoad.
             Debug.Log(
-                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-sync-tip-latch). "
+                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-church-enter-hardwrite). "
                 + "Use Force Sync / Tip Escape / Diagnose only.");
         }
 #endif
