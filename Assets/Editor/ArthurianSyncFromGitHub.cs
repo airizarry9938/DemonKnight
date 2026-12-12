@@ -35,14 +35,14 @@ public static class ArthurianSyncFromGitHub
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "fa31438756ea309405877f5764fc1074b2e0314a";
+    private const string FallbackCommitSha = "6ac83fbf78783a412346bd90d7851dca642b76df";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "fa31438756ea309405877f5764fc1074b2e0314a";
+    public const string HardTipCommitSha = "6ac83fbf78783a412346bd90d7851dca642b76df";
 
     private const string ExpectedPackageId = "force-church-enter-hardwrite";
 
