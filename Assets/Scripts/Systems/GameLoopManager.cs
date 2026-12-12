@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
+        /// tip: fix-parchment-enter-church — parchment Enter Church StageParallax soft-fail companion.
         /// tip: force-church-enter-hardwrite — TipEscape TipLadder / Quiet Remap sync companion; SoftPromote Persist untouched.
         /// tip: force-sync-tip-latch — TipLadder companion; SoftPromote Persist untouched.
         /// tip: fix-church-enter-remap-reload — domain-reload Quiet Remap companion; SoftPromote Persist untouched.
@@ -27,11 +28,11 @@ namespace ArthurianAutobattler
         [UnityEditor.InitializeOnLoadMethod]
         static void DkDeleteDuplicatePhase25Standalones()
         {
-            // Intentionally empty — tip force-pair-method-def-live (permanent DA-59 OnLoad DELETE DISABLED).
+            // Intentionally empty — tip fix-parchment-enter-church (permanent DA-59 OnLoad DELETE DISABLED).
             // Keep method + attribute so stale compiled hosts still bind; body must never write/delete .cs/.meta.
             // NEVER File.Delete / AssetDatabase.Refresh from InitializeOnLoad.
             Debug.Log(
-                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-pair-method-def-live). "
+                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip fix-parchment-enter-church). "
                 + "Use Force Sync / Tip Escape / Diagnose only.");
         }
 #endif
@@ -1758,9 +1759,24 @@ namespace ArthurianAutobattler
 
         public void RebuildFromProfile()
         {
-            profile ??= StageLayoutProfile.Load();
+            // tip: fix-parchment-enter-church — never throw if SoftPromote StageLayout Missing Script.
+            try
+            {
+                if (profile == null) profile = StageLayoutProfile.Load();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] StageParallax Load soft-fail: " + ex.Message);
+                profile = null;
+            }
             if (profile == null) return;
-            profile.EnsureSlotCounts();
+            try { profile.EnsureSlotCounts(); }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] StageParallax EnsureSlotCounts soft-fail: " + ex.Message);
+                profile = null;
+                return;
+            }
 
             if (layerRoot != null) Destroy(layerRoot.gameObject);
             layers.Clear();

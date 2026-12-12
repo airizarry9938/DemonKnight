@@ -11,9 +11,10 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "force-pair-method-def-live";
-    public const string GitHint = "force-pair-method-def-live";
-    // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE TipEscape method body; reject stale raw@main CDN; SoftPromote Persist untouched.
+    public const string Id = "fix-parchment-enter-church";
+    public const string GitHint = "fix-parchment-enter-church";
+    // tip: fix-parchment-enter-church — runtime parchment Enter Church click belt + Space/Enter + StageLayout soft-fail; SoftPromote Persist untouched.
+// tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE TipEscape method body; reject stale raw@main CDN; SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — TipEscape HardWriteEnsureTipEscapePairFromMainLocal method def restored (CS0103); SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — fix Sync CS1003 LoadAll IndexOf nested quotes; SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape together (CS0117 RunQuietRemapSynchronous); SoftPromote Persist untouched.
@@ -47,7 +48,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T02:15:00Z";
+    public const string BuiltUtc = "2026-12-12T02:15:56Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "5b02fddd1351568698c15c25d5509b6c140d42f4";
