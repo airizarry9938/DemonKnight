@@ -11,9 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-enter-church-prefer-delete";
-    public const string GitHint = "fix-enter-church-prefer-delete";
-    // tip: fix-enter-church-prefer-delete — GameLoopManager.EnsureExists when scene missing loop; SoftPromote Persist untouched.
+    public const string Id = "fix-enter-church-full-hosts";
+    public const string GitHint = "fix-enter-church-full-hosts";
+    // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists when scene missing loop; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop ForceOverwrite FIRST + BeginFreshCampaign step logs; SoftPromote Persist untouched.
 // tip: fix-enter-church-trace-force — MainMenuUI FIRST + ShowMenu suppress/trace; TipEscape AutoRepairGate FP cleared; SoftPromote Persist untouched.
 // tip: fix-enter-church-menu-loop — Enter Church must not ShowMenu (FinishParchment re-entry + New Game priced-out); SoftPromote Persist untouched.
@@ -52,10 +52,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T03:03:47Z";
+    public const string BuiltUtc = "2026-12-12T03:18:50Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "df2286cceb6d49a7f7e26fc5d8da4b32e0dcdb56";
+    public const string HardTipSha = "dea7eff4a77b8cfd2407465df6b349d7997ddff1";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

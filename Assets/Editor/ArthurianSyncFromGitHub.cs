@@ -24,8 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-enter-church-prefer-delete). Prefer API tip / raw@main FIRST.
-    // tip: fix-enter-church-prefer-delete — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
+    // Ship pin = this tip feature SHA (fix-enter-church-full-hosts). Prefer API tip / raw@main FIRST.
+    // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop+MainMenu FIRST + silent-boot step logs; SoftPromote Persist untouched.
 // tip: fix-enter-church-trace-force — MainMenuUI FIRST TipEscape + ShowMenu suppress/trace; SoftPromote Persist untouched.
 // tip: fix-enter-church-menu-loop — Enter Church menu-loop guard + fresh New Game priced-out; SoftPromote Persist untouched.
@@ -52,9 +52,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "df2286cceb6d49a7f7e26fc5d8da4b32e0dcdb56";
+    public const string HardTipCommitSha = "dea7eff4a77b8cfd2407465df6b349d7997ddff1";
 
-    private const string ExpectedPackageId = "fix-enter-church-prefer-delete";
+    private const string ExpectedPackageId = "fix-enter-church-full-hosts";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -643,15 +643,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-prefer-delete — require EnsureExists + DA-59 silence.
-            if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
+            // tip: fix-enter-church-full-hosts — FULL GameLoop + StageParallax embed.
+            if (body.Length < 50000
+                || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                 || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
                 || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) < 0
-                    && body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
-                    && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
+                || body.IndexOf("MediateCostGold", StringComparison.Ordinal) < 0
+                || body.IndexOf("TavernRoundCostGold", StringComparison.Ordinal) < 0
+                || body.IndexOf("AwardWaveVictoryVeteranRanks", StringComparison.Ordinal) < 0
+                || body.IndexOf("class StageParallaxController", StringComparison.Ordinal) < 0
+                || body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop missing Enter Church EnsureExists";
+                why = "GameLoop not FULL tip (Mediate/Tavern/StageParallax)";
                 return false;
             }
             return true;
@@ -676,29 +679,30 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
                 || body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
                 || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0
-                || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0)
+                || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0
+                || body.IndexOf("MainMenuFullHostOk", StringComparison.Ordinal) < 0
+                || body.IndexOf("GameLoopFullHostOk", StringComparison.Ordinal) < 0)
             {
-                why = "TipEscape missing PreferDelete MainMenu/GameLoop (stale CDN)";
+                why = "TipEscape missing FULL-HOST PreferDelete (stale CDN)";
                 return false;
             }
             return true;
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-prefer-delete — require GameLoop EnsureExists + ShowMenu suppress.
-            if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
+            // tip: fix-enter-church-full-hosts — FULL MainMenuUI.
+            if (body.Length < 20000
+                || body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("public static void EnsureEventSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("public void ToggleMenu", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
-                || body.IndexOf("ClearClickBlockersForMenu", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-                || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) < 0
-                    && body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
-                    && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
+                || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing Enter Church GameLoop EnsureExists";
+                why = "MainMenuUI not FULL tip (EnsureEventSystem/ToggleMenu)";
                 return false;
             }
             return true;
