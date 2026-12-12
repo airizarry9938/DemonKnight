@@ -722,7 +722,7 @@ namespace ArthurianAutobattler
             }
 
             Debug.LogWarning(
-                "[DemonKnight] EndRunToMainMenu → ShowMenu (tip fix-enter-church-trace-force) — "
+                "[DemonKnight] EndRunToMainMenu → ShowMenu (tip fix-enter-church-silent-boot) — "
                 + "if this follows Enter Church, ShowMenu suppress should block it.");
             var menu = MainMenuUI.EnsureExists();
             menu?.ShowMenu(boot: true);

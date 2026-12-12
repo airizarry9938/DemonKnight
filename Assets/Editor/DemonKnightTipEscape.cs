@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: fix-enter-church-trace-force — MainMenuUI ForceOverwrite FIRST; clear TipEscape AutoRepairGate false-positive; SoftPromote Persist untouched.
+    // tip: fix-enter-church-silent-boot — GameLoop+MainMenuUI ForceOverwrite FIRST; step-log silent boot; SoftPromote Persist untouched.
+// tip: fix-enter-church-trace-force — MainMenuUI ForceOverwrite FIRST; clear TipEscape AutoRepairGate false-positive; SoftPromote Persist untouched.
 // tip: fix-enter-church-menu-loop — Enter Church menu-loop TipLadder; SoftPromote Persist untouched.
 // tip: fix-parchment-enter-church — parchment Enter Church TipLadder; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE; reject stale raw@main TipEscape CDN; SoftPromote Persist untouched.
@@ -35,7 +36,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-enter-church-trace-force";
+    public const string TipPackageId = "fix-enter-church-silent-boot";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -100,12 +101,12 @@ public static class DemonKnightTipEscape
     /// </summary>
     public static readonly string[] TipLadderHardWritePaths =
     {
-        // tip: fix-enter-church-trace-force — MainMenuUI ALWAYS FIRST (Downloads stale Enter Church path).
+        // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Andrew Downloads GameLoop stayed tip menu-loop).
         "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
-        "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
@@ -189,9 +190,10 @@ public static class DemonKnightTipEscape
         if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
             throw new Exception("empty/404 MainMenuUI body");
         if (body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-            || body.IndexOf("fix-enter-church-trace-force", StringComparison.Ordinal) < 0
-            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0)
-            throw new Exception("MainMenuUI missing Enter Church trace/suppress tip markers");
+            || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0
+            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
+            || body.IndexOf("BeginFreshCampaign OUTER EXCEPTION", StringComparison.Ordinal) < 0)
+            throw new Exception("MainMenuUI missing Enter Church silent-boot tip markers");
         string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -202,6 +204,38 @@ public static class DemonKnightTipEscape
         }
         File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         Debug.Log("[DemonKnight] TipEscape MainMenuUI FIRST HardWrite (" + body.Length
+                  + " B) tip " + TipPackageId);
+        return 1;
+    }
+
+    /// <summary>
+    /// tip: fix-enter-church-silent-boot — ALWAYS ForceOverwrite GameLoopManager first on Tip Escape.
+    /// Andrew Diagnose showed GameLoop stuck on tip fix-enter-church-menu-loop while MainMenu tip advanced.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int HardWriteGameLoopFirstFromMainLocal()
+    {
+        const string rel = "Assets/Scripts/Systems/GameLoopManager.cs";
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        string body = DownloadTipLadderRawMainLocal(rel, tip);
+        if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+            throw new Exception("empty/404 GameLoop body");
+        if (body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0
+            || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0
+            || body.IndexOf("BeginTownNight ENTER", StringComparison.Ordinal) < 0)
+            throw new Exception("GameLoop missing Enter Church silent-boot step-log tip markers");
+        string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+        string dir = Path.GetDirectoryName(dest);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        if (File.Exists(dest))
+        {
+            try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+            try { File.Delete(dest); } catch { /* ignore */ }
+        }
+        File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        Debug.Log("[DemonKnight] TipEscape GameLoop FIRST HardWrite (" + body.Length
                   + " B) tip " + TipPackageId);
         return 1;
     }
@@ -359,15 +393,28 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-trace-force — require ShowMenu suppress + re-entry guard.
+            // tip: fix-enter-church-silent-boot — require step logs + ShowMenu suppress.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-trace-force", StringComparison.Ordinal) < 0)
+                || body.IndexOf("BeginFreshCampaign OUTER EXCEPTION", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing Enter Church ShowMenu suppress / trace tip";
+                why = "MainMenu missing Enter Church silent-boot step logs / suppress";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: fix-enter-church-silent-boot — require step logs + DA-59 silence.
+            if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
+                || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
+            {
+                why = "GameLoop missing Enter Church silent-boot step logs";
                 return false;
             }
             return true;
@@ -393,7 +440,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-trace-force)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-silent-boot)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -990,7 +1037,7 @@ public static class DemonKnightTipEscape
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
-            // tip: fix-enter-church-trace-force — MainMenuUI ForceOverwrite FIRST (before full TipLadder).
+            // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop ForceOverwrite FIRST (before full TipLadder).
             try
             {
                 int mmOk = HardWriteMainMenuUiFirstFromMainLocal();
@@ -998,6 +1045,13 @@ public static class DemonKnightTipEscape
                 log.AppendLine("MainMenuUI FIRST HardWrite wrote " + mmOk + "/1 (tip " + TipPackageId + ")");
             }
             catch (Exception ex) { log.AppendLine("MainMenuUI FIRST HardWrite: " + ex.Message); }
+            try
+            {
+                int glOk = HardWriteGameLoopFirstFromMainLocal();
+                ok += glOk;
+                log.AppendLine("GameLoop FIRST HardWrite wrote " + glOk + "/1 (tip " + TipPackageId + ")");
+            }
+            catch (Exception ex) { log.AppendLine("GameLoop FIRST HardWrite: " + ex.Message); }
             // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST (tip/main, no Sync API).
             try
             {
