@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
+    /// tip: arthurian-menu-recovery — public EnsureEventSystem / HandleEscapeKey / ToggleMenu + BeginFreshCampaign EnsureExists; SoftPromote Persist untouched.
     /// tip: fix-enter-church-full-hosts — BeginFreshCampaign GameLoopManager.EnsureExists when scene missing loop; SoftPromote Persist untouched.
     /// tip: fix-enter-church-silent-boot — suppress before InitializeFreshCampaign; step logs; GameLoop ForceOverwrite FIRST; SoftPromote Persist untouched.
     /// tip: fix-enter-church-trace-force — ShowMenu suppress + stack traces; TipEscape MainMenuUI FIRST; SoftPromote Persist untouched.
@@ -60,7 +61,7 @@ namespace ArthurianAutobattler
         bool enteredCampaignFromParchment;
         // tip: fix-enter-church-trace-force — block ShowMenu for a few frames after Enter Church (Merlin/re-entry).
         int showMenuSuppressUntilFrame = -1;
-        const string TipEnterChurchFullHosts = "fix-enter-church-full-hosts";
+        const string TipEnterChurchFullHosts = "arthurian-menu-recovery";
 
         private bool slotsAreLoadMode = true;
 
