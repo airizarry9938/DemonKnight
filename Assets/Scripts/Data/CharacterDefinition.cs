@@ -1,3 +1,4 @@
+// tip: fix-chardb-partial — thin named MonoScript; body is partial in GameDataTypes (CS0260 belt).
 // tip: fix-church-blue-chardb — Classic Unity MonoScript filename for ScriptableObject m_Script.
 // Full members live as `partial` in GameDataTypes.cs (ForceOverwrite / MustRestore host).
 // SoftPromote Persist path unchanged — do not stub-delete this file.

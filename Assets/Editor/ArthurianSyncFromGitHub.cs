@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+    // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
     // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
@@ -59,9 +60,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "71e5bbbfa0e9999143b57ddc90fa668a62204f02"; // pin updated after feature push
+    public const string HardTipCommitSha = "PLACEHOLDER_FEATURE_SHA"; // pin updated after feature push
 
-    private const string ExpectedPackageId = "fix-church-missing-scripts";
+    private const string ExpectedPackageId = "fix-chardb-partial";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -74,6 +75,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-church-missing-scripts",
         "fix-church-stage-visuals",
         "fix-townrng-object-ambiguity",
         "fix-church-blue-chardb",
@@ -1560,8 +1562,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && (body.IndexOf("class SceneBackgroundApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("class ClassSpritePoolApplier", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-chardb-partial", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
                         || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
@@ -2568,6 +2572,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("class ClassSpritePoolProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class LegendPewPortraitProfile", StringComparison.Ordinal) < 0
                 || text.IndexOf("class BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) < 0
+                || text.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                || text.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
                 || text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                 || text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
                 || text.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
@@ -2724,16 +2730,20 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (!File.Exists(gdtDest))
                 throw new Exception("GameDataTypes missing after Force Sync");
             string g = File.ReadAllText(gdtDest);
-            if (g.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+            if (g.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                || g.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
+                || g.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                 || g.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
                 || g.IndexOf("CreateLegendRecruit", StringComparison.Ordinal) < 0
                 || g.IndexOf("TryPickIngredients", StringComparison.Ordinal) < 0)
             {
                 // Re-pull GDT tip so embed lands even if ForceOverwrite skipped.
                 string text = DownloadPinned(gdtRel, sha, out string source, relaxPackageId: true);
-                if (text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
+                if (text.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                    || text.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
+                    || text.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                     || text.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0)
-                    throw new Exception("tip GameDataTypes missing CharacterDatabase embed (" + source + ")");
+                    throw new Exception("tip GameDataTypes missing partial Character* embed (" + source + ")");
                 WriteReplacing(gdtDest, text, deleteFirst: true);
                 if (!okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
                 StubCharacterRegistryStandalonesOver(projectRoot, errors);
@@ -3901,7 +3911,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("UnityEngine.Object.DontDestroyOnLoad")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")
-                   && (body.Contains("fix-church-missing-scripts")
+                   && (body.Contains("fix-chardb-partial")
                        || body.Contains("fix-church-stage-visuals")
                        || body.Contains("fix-townrng-object-ambiguity")
                        || body.Contains("fix-architect-48-seat-preview")
