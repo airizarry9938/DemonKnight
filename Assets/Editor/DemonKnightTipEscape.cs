@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE; reject stale raw@main TipEscape CDN; SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — restore HardWriteEnsureTipEscapePairFromMainLocal method def (CS0103); SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — Sync CS1003 companion; SoftPromote Persist untouched.
     // tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure+TipEscape TOGETHER (CS0117 RunQuietRemapSynchronous); SoftPromote Persist untouched.
@@ -31,7 +32,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-tipescape-ensure-pair";
+    public const string TipPackageId = "force-pair-method-def-live";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -118,8 +119,10 @@ public static class DemonKnightTipEscape
     /// MUST exist whenever EscapeNow calls HardWriteEnsureTipEscapePairFromMainLocal (CS0103 belt).
     /// SoftPromote Persist untouched.
     /// </summary>
+    // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE marker; TipLadder rejects TipEscape without this method body.
     public static int HardWriteEnsureTipEscapePairFromMainLocal(System.Collections.Generic.List<string> errors = null)
     {
+        // PAIR_METHOD_DEF_LIVE
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         string tip = TryResolveTipSha() ?? "main";
         string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
@@ -210,15 +213,18 @@ public static class DemonKnightTipEscape
         string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
         var shas = new System.Collections.Generic.List<string>();
         if (!string.IsNullOrEmpty(tip) && tip.Length >= 7) shas.Add(tip);
+        // tip: force-pair-method-def-live — raw@main TipEscape CDN lagged (#105); prefer tip SHA + jsDelivr before raw@main.
         shas.Add("main");
         // Intentionally NO HardTip — HardTip of waitgate re-sticks SoftPromote / tip latch forever.
         foreach (string sha in shas)
         {
+            // jsDelivr FIRST for tip SHA (raw@main TipEscape was stale call-sites-only).
             string[] urls =
             {
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
             };
             foreach (string url in urls)
             {
@@ -228,10 +234,26 @@ public static class DemonKnightTipEscape
                     wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
                     wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-TipLadder/" + TipPackageId);
                     wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                    // tip: force-pair-method-def-live — bust GitHub raw CDN with no-cache pragma.
+                    wc.Headers.Add("Pragma", "no-cache");
                     string body = wc.DownloadString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
                         last = new Exception("tiny/404");
+                        continue;
+                    }
+                    // Reject call-sites-only TipEscape from stale raw@main CDN before write.
+                    if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
+                            || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
+                    {
+                        last = new Exception("stale TipEscape missing PAIR_METHOD_DEF_LIVE method body via " + url);
+                        continue;
+                    }
+                    if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                        && body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
+                    {
+                        last = new Exception("stale Ensure missing RunQuietRemapSynchronous via " + url);
                         continue;
                     }
                     return body;
@@ -329,7 +351,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-tipescape-ensure-pair)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-pair-method-def-live)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
