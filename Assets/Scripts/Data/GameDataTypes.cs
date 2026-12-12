@@ -3157,6 +3157,8 @@ namespace ArthurianAutobattler
                 raw = go.GetComponent<RawImage>();
             }
 
+            // tip: fix-menu-eventsystem-raycast — full-screen video must never eat menu/church clicks.
+            if (raw != null) raw.raycastTarget = false;
             go.SetActive(true);
             var vp = go.GetComponent<VideoPlayer>();
             if (vp == null) vp = go.AddComponent<VideoPlayer>();

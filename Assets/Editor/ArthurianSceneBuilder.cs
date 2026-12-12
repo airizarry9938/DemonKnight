@@ -115,7 +115,8 @@ public static class ArthurianSceneBuilder
         EnsureEventSystem();
 
         // --- Main menu (New Game / Load / Save slots) ---
-        GameObject mainMenuCanvas = CreateCanvas("MainMenuCanvas", 200);
+        // tip: fix-menu-eventsystem-raycast — sort must beat VictoryStar(40) / idle Resurrection(5000).
+        GameObject mainMenuCanvas = CreateCanvas("MainMenuCanvas", MainMenuUI.MenuCanvasSortOrder);
         mainMenuCanvas.AddComponent<MainMenuUI>();
 
         // --- Town canvas (Somerset church full-screen stage) ---

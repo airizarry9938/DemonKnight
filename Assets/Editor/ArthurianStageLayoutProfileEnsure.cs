@@ -25,7 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    // tip: force-ensure-waitgate-quiet — Ensure OnLoad stays DISABLED; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
+    // tip: fix-menu-eventsystem-raycast — Ensure OnLoad stays DISABLED; ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
     // tip: force-gameloop-da59-dead — Ensure OnLoad stays empty; ScheduleEnsureAfterCompile WaitGate RESTORED (spam while busy).
     // tip: force-nuclear-silence-onload — prior emptied Schedule (WaitGate lost); SoftPromote Persist untouched.
     // tip: force-strip-hosts-once — host HardWrite never from Ensure OnLoad; still-busy poll capped hard.
@@ -40,7 +40,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-ensure-waitgate-quiet";
+    const string TipPackageId = "fix-menu-eventsystem-raycast";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -162,14 +162,14 @@ public static class ArthurianStageLayoutProfileEnsure
     }
 
     /// <summary>
-    /// tip: force-ensure-waitgate-quiet — WaitGate SILENT NO-OP while Ensure OnLoad DISABLED.
+    /// tip: fix-menu-eventsystem-raycast — WaitGate SILENT NO-OP while Ensure OnLoad DISABLED.
     /// Force Sync / Burst keep ScriptsBusy chronically; prior WaitGate LogWarning #2/#3/#4 then
     /// abort after MaxStillBusyPolls. Do not arm EditorApplication.update. SoftPromote Persist untouched.
     /// Explicit Ensure / Remap menus still run Ensure* when idle.
     /// </summary>
     static void ScheduleEnsureAfterCompile(string reason)
     {
-        // WaitGate SILENT NO-OP — tip force-ensure-waitgate-quiet.
+        // WaitGate SILENT NO-OP — tip fix-menu-eventsystem-raycast.
         // Keep method name so TipEscape / Sync probes still see ScheduleEnsureAfterCompile.
         // reason retained for call-site clarity; intentionally unused (no log flood).
         _ = reason;
@@ -242,7 +242,7 @@ public static class ArthurianStageLayoutProfileEnsure
     [InitializeOnLoadMethod]
     static void EnsureOnLoad()
     {
-        // tip: force-ensure-waitgate-quiet — DELETED delayCall Ensure/Remap/Schedule.
+        // tip: fix-menu-eventsystem-raycast — DELETED delayCall Ensure/Remap/Schedule.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.asset.
         if (SessionState.GetBool(OnLoadSessionGate, false)) return;
         SessionState.SetBool(OnLoadSessionGate, true);
