@@ -58,7 +58,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0de7e2075a845963f112f65ba87e4838b43727db";
+    public const string HardTipCommitSha = "4c95708da23dc7e6e35d18dc0d67e2ca6fee93d4";
 
     private const string ExpectedPackageId = "fix-church-stage-visuals";
 
