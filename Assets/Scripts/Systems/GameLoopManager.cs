@@ -15,19 +15,19 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
-        /// tip: force-nuclear-silence-onload — DA-59 OnLoad DELETE DISABLED.
+        /// tip: force-gameloop-da59-dead — DA-59 OnLoad DELETE DISABLED permanently.
         /// Prior OnLoad deleted thin `public partial class` Profile MonoScripts every domain reload
-        /// (force-profile-monoscript-remap) → Refresh → TipEscape/HardWrite restored them → compile forever.
-        /// SoftPromote Persist untouched. Menu Force Sync only.
+        /// (force-profile-monoscript-remap / force-strip-hosts-once) → Refresh → TipEscape/HardWrite restored them → compile forever.
+        /// SoftPromote Persist untouched. Menu Force Sync only. Body stays empty forever.
         /// </summary>
         [UnityEditor.InitializeOnLoadMethod]
         static void DkDeleteDuplicatePhase25Standalones()
         {
-            // Intentionally empty — tip force-nuclear-silence-onload.
+            // Intentionally empty — tip force-gameloop-da59-dead (permanent).
             // Keep method + attribute so stale compiled hosts still bind; body must never write/delete .cs/.meta.
             // NEVER File.Delete / AssetDatabase.Refresh from InitializeOnLoad.
             Debug.Log(
-                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-nuclear-silence-onload). "
+                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip force-gameloop-da59-dead). "
                 + "Use Force Sync / Tip Escape / Diagnose only.");
         }
 #endif
