@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-        // tip: force-chardb-partial-gdt — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
+        // tip: hard-gdt-partial-land — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
@@ -49,7 +49,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "force-chardb-partial-gdt";
+    public const string TipPackageId = "hard-gdt-partial-land";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -189,7 +189,7 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                         || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                        || body.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) < 0
+                        || body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0
                         || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0))
                     throw new Exception("Ensure missing CharDB/FixMissing Remap (fix-chardb-partial)");
                 // TipEscape body must define THIS method (reject call-sites-only partials).
@@ -613,14 +613,102 @@ public static class DemonKnightTipEscape
                 ok++;
                 Debug.Log("[DemonKnight] TipEscape TipLadder HardWrite " + rel
                           + " (" + body.Length + " B) tip " + TipPackageId + " FIRST");
+                // tip: hard-gdt-partial-land — AFTER GDT, offline-patch partial BEFORE named Character*.
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    try { EnsureGdtCharacterPartialsOnDiskLocal(rootPath); }
+                    catch (Exception exGp)
+                    {
+                        errors?.Add("EnsureGdtCharacterPartials mid-TipLadder: " + exGp.Message);
+                    }
+                }
             }
             catch (Exception ex)
             {
                 errors?.Add(rel + ": " + ex.Message);
                 Debug.LogError("[DemonKnight] TipEscape TipLadder HardWrite FAILED " + rel + ": " + ex.Message);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    try { EnsureGdtCharacterPartialsOnDiskLocal(rootPath); }
+                    catch (Exception exGp)
+                    {
+                        errors?.Add("EnsureGdtCharacterPartials after GDT TipLadder miss: " + exGp.Message);
+                    }
+                }
             }
         }
+        try { EnsureGdtCharacterPartialsOnDiskLocal(rootPath); }
+        catch (Exception ex) { errors?.Add("EnsureGdtCharacterPartials end TipLadder: " + ex.Message); }
         return ok;
+    }
+
+    /// <summary>
+    /// tip: hard-gdt-partial-land — offline GDT partial inject WITHOUT needing tip Sync API (chicken-egg).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int EnsureGdtCharacterPartialsOnDiskLocal(string projectRoot = null, StringBuilder log = null)
+    {
+        try
+        {
+            return ArthurianSyncFromGitHub.EnsureGdtCharacterPartialsOnDisk(projectRoot, log);
+        }
+        catch
+        {
+            // Sync assembly may still be stale mid-upgrade — inject locally.
+        }
+        projectRoot ??= Directory.GetParent(Application.dataPath)!.FullName;
+        string rel = "Assets/Scripts/Data/GameDataTypes.cs";
+        string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(dest))
+        {
+            log?.AppendLine("EnsureGdtCharacterPartialsLocal MISSING " + rel);
+            return 0;
+        }
+        string g = File.ReadAllText(dest);
+        if (g.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) >= 0
+            && g.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) >= 0)
+        {
+            log?.AppendLine("EnsureGdtCharacterPartialsLocal OK (already partial)");
+            return 0;
+        }
+        string next = g;
+        const string aDef = "public class CharacterDefinition : ScriptableObject";
+        const string bDef = "public partial class CharacterDefinition : ScriptableObject";
+        const string aDb = "public class CharacterDatabase : ScriptableObject";
+        const string bDb = "public partial class CharacterDatabase : ScriptableObject";
+        if (next.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
+            && next.IndexOf(aDef, StringComparison.Ordinal) >= 0)
+            next = next.Replace(aDef, bDef);
+        if (next.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+            && next.IndexOf(aDb, StringComparison.Ordinal) >= 0)
+            next = next.Replace(aDb, bDb);
+        if (next.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
+        {
+            const string mark =
+                "    // tip: hard-gdt-partial-land — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
+            int embed = next.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal);
+            if (embed >= 0)
+            {
+                int line = next.LastIndexOf('\n', embed);
+                if (line < 0) line = 0;
+                next = next.Insert(line + 1, mark);
+            }
+            else
+                next = mark + next;
+        }
+        if (next.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+            || next.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0)
+        {
+            log?.AppendLine("EnsureGdtCharacterPartialsLocal FAIL");
+            Debug.LogError("[DemonKnight] EnsureGdtCharacterPartialsLocal FAIL — GDT still missing partial");
+            return 0;
+        }
+        try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+        try { File.Delete(dest); } catch { /* ignore */ }
+        File.WriteAllText(dest, next, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        log?.AppendLine("EnsureGdtCharacterPartialsLocal HardWrite " + rel);
+        Debug.Log("[DemonKnight] TipEscape EnsureGdtCharacterPartialsLocal HardWrite (tip hard-gdt-partial-land)");
+        return 1;
     }
 
     /// <summary>
@@ -786,7 +874,7 @@ public static class DemonKnightTipEscape
             // tip: fix-church-missing-scripts — CharDB GDT MD4 + Fix Missing Behaviour scripts.
             if (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                || body.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) < 0
+                || body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)
             {
                 why = "Ensure missing CharDB/FixMissing Remap (fix-chardb-partial)";
@@ -817,7 +905,7 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: force-chardb-partial-gdt — refuse non-partial Character* (CS0260).
+            // tip: hard-gdt-partial-land — refuse non-partial Character* (CS0260).
             if (body.IndexOf("StageLayoutProfile", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing StageLayoutProfile";
@@ -1186,7 +1274,7 @@ public static class DemonKnightTipEscape
             return true;
         // tip: fix-church-missing-scripts — Quiet Remap must also Fix Missing Behaviour scripts.
         if (ensureBody.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0
-            || ensureBody.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) < 0)
+            || ensureBody.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
             return true;
         // tip: force-compile-loop-halt — write-only-when-broken + typed-Load idle short-circuit.
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
@@ -1621,7 +1709,7 @@ public static class DemonKnightTipEscape
                     log.AppendLine("TipLadder HardWrite errors: " + string.Join(" | ", ladderErrors));
                 try
                 {
-                    int gp = ArthurianSyncFromGitHub.EnsureGdtCharacterPartialsOnDisk(root, log);
+                    int gp = EnsureGdtCharacterPartialsOnDiskLocal(root, log);
                     if (gp > 0) { ok += gp; log.AppendLine("EnsureGdtCharacterPartials after TipLadder " + gp); }
                 }
                 catch (Exception exGp) { log.AppendLine("EnsureGdtCharacterPartials after TipLadder: " + exGp.Message); }
@@ -1722,7 +1810,7 @@ public static class DemonKnightTipEscape
             if (cs > 0) log.AppendLine("HardWriteCharacterRegistryStubs wrote " + cs);
             try
             {
-                int gp = ArthurianSyncFromGitHub.EnsureGdtCharacterPartialsOnDisk(root, log);
+                int gp = EnsureGdtCharacterPartialsOnDiskLocal(root, log);
                 if (gp > 0) log.AppendLine("EnsureGdtCharacterPartials HardWrite " + gp);
             }
             catch (Exception ex2) { log.AppendLine("EnsureGdtCharacterPartials: " + ex2.Message); }
@@ -1877,7 +1965,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.DontDestroyOnLoad", StringComparison.Ordinal) < 0
-                        || body.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) < 0
+                        || body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                         || System.Text.RegularExpressions.Regex.IsMatch(
@@ -1965,12 +2053,12 @@ public static class DemonKnightTipEscape
         catch (Exception ex) { log.AppendLine("PreferDelete end: " + ex.Message); }
 
         // tip: force-chardb-gdt-embed — final Character* stub belt after host downloads.
-        // tip: force-chardb-partial-gdt — always offline-patch GDT Character* to partial (CS0260).
+        // tip: hard-gdt-partial-land — always offline-patch GDT Character* to partial (CS0260).
         try
         {
             int cs = HardWriteCharacterRegistryStubs(root, log);
             if (cs > 0) ok += cs;
-            int gp = ArthurianSyncFromGitHub.EnsureGdtCharacterPartialsOnDisk(root, log);
+            int gp = EnsureGdtCharacterPartialsOnDiskLocal(root, log);
             if (gp > 0) { ok += gp; log.AppendLine("EnsureGdtCharacterPartials end HardWrite " + gp); }
         }
         catch (Exception ex) { log.AppendLine("HardWriteCharacterRegistryStubs end: " + ex.Message); }

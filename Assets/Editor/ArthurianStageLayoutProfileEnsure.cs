@@ -25,7 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-        // tip: force-chardb-partial-gdt — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
+        // tip: hard-gdt-partial-land — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + named StageParallax/PewSeatHover MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB remap prefer GDT MD4 (not empty stub .cs); SoftPromote Persist untouched.
@@ -60,7 +60,8 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "force-chardb-partial-gdt";
+    // tip: hard-gdt-partial-land — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
+    const string TipPackageId = "hard-gdt-partial-land";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -75,6 +76,8 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "force-chardb-partial-gdt",
+        "fix-chardb-partial",
         "mainmenuui-full-host",
         "full-script-tree-sync",
         "arthurian-menu-recovery",
@@ -1795,6 +1798,11 @@ if (n > 0)
                     if (body.IndexOf("Id = \"architect-breakglass-hosts\"", StringComparison.Ordinal) >= 0)
                         throw new Exception("rejected breakglass PackageVersion");
                 }
+                // tip: hard-gdt-partial-land — NEVER EscapeBreakglass-overwrite GDT with non-partial (3888/4031 trap).
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0))
+                    throw new Exception("REFUSED non-partial GameDataTypes Character* (CS0260 belt)");
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
                 if (ArthurianSyncFromGitHub.WriteTextIfChanged(dest, body))
                 {
@@ -1813,6 +1821,13 @@ if (n > 0)
                 Debug.LogWarning($"[DemonKnight] EscapeBreakglass miss {rel}: {ex.Message}");
             }
         }
+        // tip: hard-gdt-partial-land — always offline-patch GDT after EscapeBreakglass host pull.
+        try
+        {
+            int gp = ArthurianSyncFromGitHub.EnsureGdtCharacterPartialsOnDisk(root, log);
+            if (gp > 0) { ok += gp; log.AppendLine("EnsureGdtCharacterPartials after EscapeBreakglass " + gp); }
+        }
+        catch (Exception exGp) { log.AppendLine("EnsureGdtCharacterPartials after EscapeBreakglass: " + exGp.Message); }
         // tip: fix-architect-pool-load-list — Refresh only when bytes changed.
         if (ok > 0) AssetDatabase.Refresh();
         log.AppendLine($"Hosts written: {ok}/{rels.Length}");
