@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-church-enter-remap-reload";
-    public const string GitHint = "fix-church-enter-remap-reload";
+    public const string Id = "force-sync-tip-latch";
+    public const string GitHint = "force-sync-tip-latch";
+    // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST so Downloads leave force-ensure-waitgate-quiet; SoftPromote Persist strings untouched.
     // tip: fix-church-enter-remap-reload — domain-reload Quiet Remap (stuck EnsureDeferGate) + no LoadAll flood; SoftPromote Persist untouched.
     // tip: fix-church-stagelayout-remap — Quiet Remap WaitGate restores StageLayoutProfile MonoScript after #98 SILENT NO-OP; SoftPromote Persist untouched.
     // tip: fix-menu-eventsystem-raycast — ALL menu buttons dead: EventSystem + InputModule + canvas sort 29000 + hide idle Resurrection; SoftPromote Persist untouched.
@@ -41,7 +42,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T01:30:00Z";
+    public const string BuiltUtc = "2026-12-12T01:40:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     public const string HardTipSha = "dae538602f8544ad44cac2e4b25b3746c21a744b";
@@ -56,19 +57,19 @@ public static class DemonKnightPackageVersion
     public static string LastWipeReport { get; private set; } = "(wipe not run this session)";
 
     // tip: force-compile-thrash-kill — DELETED PackageVersion OnLoad HardWrite / tip-host download / Refresh.
-    // tip: fix-church-enter-remap-reload — ZERO OnLoad script writes (Diagnose / Force Sync / Tip Escape only). Quiet Remap via Ensure WaitGate.
+    // tip: force-sync-tip-latch — ZERO OnLoad script writes (Diagnose / Force Sync / Tip Escape only). Quiet Remap via Ensure WaitGate.
     // ContainsStaleMarker bare tip-comment matches kept need=true forever → download → Refresh → compile thrash.
     // NukeNamedProfileFiles + WipeModularPaperdollAssets + host pull now only via Diagnose / Force Sync / Escape.
     [InitializeOnLoadMethod]
     static void DkForceTipHostsAndWipeLibrary()
     {
-        // Intentionally empty — tip fix-church-enter-remap-reload.
+        // Intentionally empty — tip force-sync-tip-latch.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         if (SessionState.GetBool(OnLoadSessionGate, false)) return;
         SessionState.SetBool(OnLoadSessionGate, true);
-        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip fix-church-enter-remap-reload; use Diagnose / Force Sync / Tip Escape)";
+        LastWipeReport = "(OnLoad auto-wipe DISABLED — tip force-sync-tip-latch; use Diagnose / Force Sync / Tip Escape)";
         Debug.Log(
-            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip fix-church-enter-remap-reload). "
+            "[DemonKnight] PackageVersion OnLoad auto-repair DISABLED (tip force-sync-tip-latch). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 

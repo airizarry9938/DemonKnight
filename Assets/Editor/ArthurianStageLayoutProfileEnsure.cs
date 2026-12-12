@@ -25,7 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    // tip: fix-church-enter-remap-reload — Quiet Remap after domain reload (Force Sync Refresh killed update + stuck EnsureDeferGate);
+    // tip: force-sync-tip-latch — TipLadder companion; Quiet Remap after domain reload (Force Sync Refresh killed update + stuck EnsureDeferGate);
 //   Load skips Resources.LoadAll("") Missing Script flood; parchment EnsureEventSystem on show.
 // tip: fix-church-stagelayout-remap — WaitGate QUIET REMAP (RemapAll+Ensure once idle; no poll LogWarning);
     //   church Missing Script StageLayoutProfile after #98 WaitGate SILENT NO-OP left SoftPromote assets broken.
@@ -44,7 +44,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "fix-church-enter-remap-reload";
+    const string TipPackageId = "force-sync-tip-latch";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -55,11 +55,10 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "fix-church-enter-remap-reload",
+        "force-ensure-waitgate-quiet",
         "fix-church-stagelayout-remap",
         "fix-menu-eventsystem-raycast",
-        "force-ensure-waitgate-quiet",
-        "fix-menu-eventsystem-raycast",
-        "force-ensure-waitgate-quiet",
         "force-gameloop-da59-dead",
         "force-nuclear-silence-onload",
         "force-disable-tipescape-onload",
