@@ -721,6 +721,9 @@ namespace ArthurianAutobattler
                 if (loop.townCanvasObj != null) loop.townCanvasObj.SetActive(true);
             }
 
+            Debug.LogWarning(
+                "[DemonKnight] EndRunToMainMenu → ShowMenu (tip fix-enter-church-trace-force) — "
+                + "if this follows Enter Church, ShowMenu suppress should block it.");
             var menu = MainMenuUI.EnsureExists();
             menu?.ShowMenu(boot: true);
             Debug.Log("[DemonKnight] End Run → Main Menu (perks/runes offline).");

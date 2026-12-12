@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: fix-enter-church-menu-loop — Enter Church menu-loop TipLadder; SoftPromote Persist untouched.
+    // tip: fix-enter-church-trace-force — MainMenuUI ForceOverwrite FIRST; clear TipEscape AutoRepairGate false-positive; SoftPromote Persist untouched.
+// tip: fix-enter-church-menu-loop — Enter Church menu-loop TipLadder; SoftPromote Persist untouched.
 // tip: fix-parchment-enter-church — parchment Enter Church TipLadder; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE; reject stale raw@main TipEscape CDN; SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — restore HardWriteEnsureTipEscapePairFromMainLocal method def (CS0103); SoftPromote Persist untouched.
@@ -34,7 +35,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-enter-church-menu-loop";
+    public const string TipPackageId = "fix-enter-church-trace-force";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -44,6 +45,8 @@ public static class DemonKnightTipEscape
     {
         // tip: force-sync-host-strip-apis — Sync FIRST so strip APIs exist before TipEscape rewrite.
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        // tip: fix-enter-church-trace-force — MainMenuUI early in HostRels (ForceOverwrite after TipLadder).
+        "Assets/Scripts/UI/MainMenuUI.cs",
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
@@ -97,9 +100,10 @@ public static class DemonKnightTipEscape
     /// </summary>
     public static readonly string[] TipLadderHardWritePaths =
     {
+        // tip: fix-enter-church-trace-force — MainMenuUI ALWAYS FIRST (Downloads stale Enter Church path).
+        "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
-        "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
@@ -171,6 +175,37 @@ public static class DemonKnightTipEscape
     /// tip: force-church-enter-hardwrite — local TipLadder HardWrite from tip/main (never HardTip).
     /// SoftPromote Persist button/API strings untouched.
     /// </summary>
+    /// <summary>
+    /// tip: fix-enter-church-trace-force — ALWAYS ForceOverwrite MainMenuUI first on Tip Escape.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int HardWriteMainMenuUiFirstFromMainLocal()
+    {
+        const string rel = "Assets/Scripts/UI/MainMenuUI.cs";
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        string body = DownloadTipLadderRawMainLocal(rel, tip);
+        if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+            throw new Exception("empty/404 MainMenuUI body");
+        if (body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
+            || body.IndexOf("fix-enter-church-trace-force", StringComparison.Ordinal) < 0
+            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0)
+            throw new Exception("MainMenuUI missing Enter Church trace/suppress tip markers");
+        string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+        string dir = Path.GetDirectoryName(dest);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        if (File.Exists(dest))
+        {
+            try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+            try { File.Delete(dest); } catch { /* ignore */ }
+        }
+        File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        Debug.Log("[DemonKnight] TipEscape MainMenuUI FIRST HardWrite (" + body.Length
+                  + " B) tip " + TipPackageId);
+        return 1;
+    }
+
     public static int HardWriteTipLadderFromMainLocal(System.Collections.Generic.List<string> errors = null)
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
@@ -324,14 +359,15 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-menu-loop — require re-entry guard + parchment click belt.
+            // tip: fix-enter-church-trace-force — require ShowMenu suppress + re-entry guard.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-menu-loop", StringComparison.Ordinal) < 0)
+                || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-trace-force", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing Enter Church menu-loop guard";
+                why = "MainMenu missing Enter Church ShowMenu suppress / trace tip";
                 return false;
             }
             return true;
@@ -357,7 +393,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-menu-loop)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-trace-force)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -616,12 +652,12 @@ public static class DemonKnightTipEscape
         if (ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         // PackageVersion / standalone must NOT redefine the gate class.
         string pvBodyForGate = File.ReadAllText(pv);
-        if (pvBodyForGate.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
+        if (pvBodyForGate.IndexOf("class DemonKnight" + "AutoRepairGate", StringComparison.Ordinal) >= 0) return true;
         string gatePath = Path.Combine(root, "Assets", "Editor", "DemonKnightAutoRepairGate.cs");
         if (File.Exists(gatePath))
         {
             string gateBody = File.ReadAllText(gatePath);
-            if (gateBody.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
+            if (gateBody.IndexOf("class DemonKnight" + "AutoRepairGate", StringComparison.Ordinal) >= 0) return true;
         }
         else return true;
         if (ArthurianSyncFromGitHub.EditorHostContainsAutoRepairGateRef(tipEscapeBody)) return true;
@@ -851,7 +887,7 @@ public static class DemonKnightTipEscape
                     + "namespace ArthurianAutobattler" + "\n{\n}\n"
                     + "#endif" + "\n";
                 string cur = File.Exists(dest) ? File.ReadAllText(dest) : "";
-                if (cur.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0
+                if (cur.IndexOf("class DemonKnight" + "AutoRepairGate", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0)
                 {
                     File.WriteAllText(dest, stub);
@@ -954,6 +990,14 @@ public static class DemonKnightTipEscape
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
+            // tip: fix-enter-church-trace-force — MainMenuUI ForceOverwrite FIRST (before full TipLadder).
+            try
+            {
+                int mmOk = HardWriteMainMenuUiFirstFromMainLocal();
+                ok += mmOk;
+                log.AppendLine("MainMenuUI FIRST HardWrite wrote " + mmOk + "/1 (tip " + TipPackageId + ")");
+            }
+            catch (Exception ex) { log.AppendLine("MainMenuUI FIRST HardWrite: " + ex.Message); }
             // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST (tip/main, no Sync API).
             try
             {

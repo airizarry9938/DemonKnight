@@ -1107,11 +1107,11 @@ static class DemonKnightPaperDollTipEscapeHook
     [UnityEditor.InitializeOnLoadMethod]
     static void Hook()
     {
-        // Intentionally empty — tip fix-enter-church-menu-loop.
+        // Intentionally empty — tip fix-enter-church-trace-force.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs/.meta/.asset.
         // NEVER EscapeNow / DownloadString / WriteAllText / AssetDatabase.Refresh from OnLoad / delayCall.
         UnityEngine.Debug.Log(
-            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip fix-enter-church-menu-loop). "
+            "[DemonKnight] PaperDoll TipEscape OnLoad DISABLED (tip fix-enter-church-trace-force). "
             + "Use Force Sync / Tip Escape / Diagnose only.");
     }
 }

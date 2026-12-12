@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
+        /// tip: fix-enter-church-trace-force — StartTownPhase/ShowMenu trace; SoftPromote Persist untouched.
         /// tip: fix-enter-church-menu-loop — parchment Enter Church StageParallax soft-fail companion.
         /// tip: fix-enter-church-menu-loop — fresh New Game never Merlin priced-out abandon → ShowMenu; SoftPromote Persist untouched.
         /// tip: force-church-enter-hardwrite — TipEscape TipLadder / Quiet Remap sync companion; SoftPromote Persist untouched.
@@ -915,6 +916,10 @@ namespace ArthurianAutobattler
             // Priced-out → Merlin → End Run → ShowMenu looked like Enter Church looping to main menu.
             // Fresh campaign: applyBankStartingBonus=false && !restoreGoldFromSave && !keepSurvivors.
             bool freshNewGame = !restoreGoldFromSave && !keepSurvivors && !applyBankStartingBonus;
+            Debug.Log(
+                "[DemonKnight] BeginTownNight freshNewGame=" + freshNewGame
+                + " gold=" + gold + " pool=" + (currentTownPool != null ? currentTownPool.Count : -1)
+                + " tip fix-enter-church-trace-force");
             if (!freshNewGame
                 && currentTownPool.Count > 0
                 && IsTownCompletelyPricedOut(gold)
@@ -1544,6 +1549,9 @@ namespace ArthurianAutobattler
 
         public void StartTownPhase()
         {
+            Debug.Log(
+                "[DemonKnight] StartTownPhase ENTER phaseWas=" + currentPhase
+                + " tip fix-enter-church-trace-force");
             // Safety net: win → perk → town must not keep a hired party if EndBattle
             // skipped disband (stale AutoBattlerEngine). Per-wave, not full-run only.
             if (mustDisbandPartyAfterCurrentWave
@@ -1554,6 +1562,7 @@ namespace ArthurianAutobattler
             }
 
             currentPhase = GamePhase.TownRecruit;
+            Debug.Log("[DemonKnight] StartTownPhase → TownRecruit tip fix-enter-church-trace-force");
             // tip: horde-timer-5min — clamp playable town/horde countdown to exactly 5:00 every night.
             townTimeLimit = HordeArrivalSeconds;
             currentTimer = HordeArrivalSeconds;

@@ -24,8 +24,9 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-enter-church-menu-loop). Prefer API tip / raw@main FIRST.
-    // tip: fix-enter-church-menu-loop — Enter Church menu-loop guard + fresh New Game priced-out; SoftPromote Persist untouched.
+    // Ship pin = this tip feature SHA (fix-enter-church-trace-force). Prefer API tip / raw@main FIRST.
+    // tip: fix-enter-church-trace-force — MainMenuUI FIRST TipEscape + ShowMenu suppress/trace; SoftPromote Persist untouched.
+// tip: fix-enter-church-menu-loop — Enter Church menu-loop guard + fresh New Game priced-out; SoftPromote Persist untouched.
 // tip: fix-parchment-enter-church — parchment Enter Church runtime + TipLadder MainMenu ClearClickBlockersForParchment; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — TipLadder reject stale raw@main TipEscape (PAIR_METHOD_DEF_LIVE); SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — TipEscape HardWriteEnsureTipEscapePairFromMainLocal method def + Ensure pair ForceOverwrite; SoftPromote Persist untouched.
@@ -51,7 +52,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "daeabba923ce9f29bb568b1ef8c9f624568a9fdc";
 
-    private const string ExpectedPackageId = "fix-enter-church-menu-loop";
+    private const string ExpectedPackageId = "fix-enter-church-trace-force";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -64,6 +65,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-enter-church-menu-loop",
         "fix-parchment-enter-church",
         "force-pair-method-def-live",
         "force-tipescape-ensure-pair",
@@ -229,9 +231,10 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public static readonly string[] TipLadderForceOverwritePaths =
     {
+        // tip: fix-enter-church-trace-force — MainMenuUI ALWAYS FIRST (Downloads stale Enter Church path).
+        "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
-        "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
@@ -347,11 +350,13 @@ public static class ArthurianSyncFromGitHub
 
     /// <summary>
     /// tip: force-escape-strip-autorepair — true when disk body still has gate class / real call sites.
-    /// String probes in TipEscape/Sync use "DemonKnightAutoRepairGate" + "." so they do NOT match.
+    /// String probes in TipEscape/Sync use "DemonKnightAutoRepairGate" + "." / "class DemonKnight"+"AutoRepairGate"
+    /// so TipEscape source does NOT self-match AutoRepairGate=TRUE.
     /// </summary>
     public static bool EditorHostContainsAutoRepairGateRef(string body)
     {
         if (string.IsNullOrEmpty(body)) return false;
+        // Contiguous class token only — TipEscape probes use concatenation and must stay false.
         if (body.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
         // Real call sites only (Arm*/Auto*/Tip*/Is*/Scripts*).
         if (body.IndexOf("DemonKnightAutoRepairGate.Arm", StringComparison.Ordinal) >= 0) return true;
@@ -668,16 +673,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-menu-loop — require re-entry guard + parchment click belt.
+            // tip: fix-enter-church-trace-force — require ShowMenu suppress + re-entry guard.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForMenu", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-menu-loop", StringComparison.Ordinal) < 0)
+                || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-trace-force", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing Enter Church menu-loop guard / parchment click belt";
+                why = "MainMenu missing Enter Church ShowMenu suppress / trace tip";
                 return false;
             }
             return true;
