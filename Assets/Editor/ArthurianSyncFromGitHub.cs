@@ -61,7 +61,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "PLACEHOLDER_FEATURE_SHA"; // pin updated after feature push
+    public const string HardTipCommitSha = "8cd273aaa17944e5a3e2d5cfaffaa8055e9dd14f"; // pin → force-chardb-partial-gdt feature
 
     private const string ExpectedPackageId = "force-chardb-partial-gdt";
 

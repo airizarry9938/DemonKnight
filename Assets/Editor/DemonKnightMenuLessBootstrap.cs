@@ -33,7 +33,7 @@ public static class DemonKnightMenuLessBootstrap
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>Updated to feature SHA after first push (HardTip pin). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "PLACEHOLDER_FEATURE_SHA";
+    public const string HardTipSha = "8cd273aaa17944e5a3e2d5cfaffaa8055e9dd14f";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
