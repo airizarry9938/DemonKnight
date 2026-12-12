@@ -24,8 +24,9 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-parchment-enter-church). Prefer API tip / raw@main FIRST.
-    // tip: fix-parchment-enter-church — parchment Enter Church runtime + TipLadder MainMenu ClearClickBlockersForParchment; SoftPromote Persist untouched.
+    // Ship pin = this tip feature SHA (fix-enter-church-menu-loop). Prefer API tip / raw@main FIRST.
+    // tip: fix-enter-church-menu-loop — Enter Church menu-loop guard + fresh New Game priced-out; SoftPromote Persist untouched.
+// tip: fix-parchment-enter-church — parchment Enter Church runtime + TipLadder MainMenu ClearClickBlockersForParchment; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — TipLadder reject stale raw@main TipEscape (PAIR_METHOD_DEF_LIVE); SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — TipEscape HardWriteEnsureTipEscapePairFromMainLocal method def + Ensure pair ForceOverwrite; SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — fix CS1003 IndexOf LoadAll empty-string literal (nested quotes); SoftPromote Persist untouched.
@@ -50,7 +51,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "887728c80f4264f6dad85a3141b53c0728e615f1";
 
-    private const string ExpectedPackageId = "fix-parchment-enter-church";
+    private const string ExpectedPackageId = "fix-enter-church-menu-loop";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -63,6 +64,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-parchment-enter-church",
         "force-pair-method-def-live",
         "force-tipescape-ensure-pair",
         "force-sync-cs1003-fix",
@@ -666,15 +668,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-parchment-enter-church — require parchment overlay demote + keyboard Enter Church.
+            // tip: fix-enter-church-menu-loop — require re-entry guard + parchment click belt.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForMenu", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-parchment-enter-church", StringComparison.Ordinal) < 0)
+                || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-menu-loop", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing parchment→church click belt / ClearClickBlockersForParchment";
+                why = "MainMenu missing Enter Church menu-loop guard / parchment click belt";
                 return false;
             }
             return true;

@@ -25,7 +25,8 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
-    // tip: fix-parchment-enter-church — parchment Enter Church companion; SoftPromote Persist untouched.
+    // tip: fix-enter-church-menu-loop — SoftPromote Persist strings untouched (Id bumps only); Enter Church menu-loop.
+// tip: fix-parchment-enter-church — parchment Enter Church companion; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE companion; SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — TipEscape+Ensure pair companion; SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — Sync CS1003 companion; SoftPromote Persist untouched.
@@ -50,7 +51,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "fix-parchment-enter-church";
+    const string TipPackageId = "fix-enter-church-menu-loop";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";

@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-parchment-enter-church";
+    public const string UiBuildId = "fix-enter-church-menu-loop";
 
     // tip: fix-church-stagelayout-remap — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
 // tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
@@ -129,7 +129,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
-    // tip: fix-parchment-enter-church — SoftPromote Persist strings untouched (Id bumps only); parchment Enter Church companion.
+    // tip: fix-enter-church-menu-loop — SoftPromote Persist strings untouched (Id bumps only); Enter Church menu-loop.
+// tip: fix-parchment-enter-church — SoftPromote Persist strings untouched (Id bumps only); parchment Enter Church companion.
 // tip: force-pair-method-def-live — SoftPromote Persist strings untouched (Id bumps only); PAIR_METHOD_DEF_LIVE companion.
     // tip: force-tipescape-ensure-pair — SoftPromote Persist strings untouched (Id bumps only); TipEscape+Ensure pair companion.
     // tip: force-sync-cs1003-fix — SoftPromote Persist strings untouched (Id bumps only); Sync CS1003 companion.
@@ -5828,7 +5829,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "fix-parchment-enter-church";
+    public const string TipId = "fix-enter-church-menu-loop";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

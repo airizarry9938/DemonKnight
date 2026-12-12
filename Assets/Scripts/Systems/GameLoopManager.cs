@@ -15,7 +15,8 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
-        /// tip: fix-parchment-enter-church — parchment Enter Church StageParallax soft-fail companion.
+        /// tip: fix-enter-church-menu-loop — parchment Enter Church StageParallax soft-fail companion.
+        /// tip: fix-enter-church-menu-loop — fresh New Game never Merlin priced-out abandon → ShowMenu; SoftPromote Persist untouched.
         /// tip: force-church-enter-hardwrite — TipEscape TipLadder / Quiet Remap sync companion; SoftPromote Persist untouched.
         /// tip: force-sync-tip-latch — TipLadder companion; SoftPromote Persist untouched.
         /// tip: fix-church-enter-remap-reload — domain-reload Quiet Remap companion; SoftPromote Persist untouched.
@@ -28,11 +29,11 @@ namespace ArthurianAutobattler
         [UnityEditor.InitializeOnLoadMethod]
         static void DkDeleteDuplicatePhase25Standalones()
         {
-            // Intentionally empty — tip fix-parchment-enter-church (permanent DA-59 OnLoad DELETE DISABLED).
+            // Intentionally empty — tip fix-enter-church-menu-loop (permanent DA-59 OnLoad DELETE DISABLED).
             // Keep method + attribute so stale compiled hosts still bind; body must never write/delete .cs/.meta.
             // NEVER File.Delete / AssetDatabase.Refresh from InitializeOnLoad.
             Debug.Log(
-                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip fix-parchment-enter-church). "
+                "[DemonKnight] DA-59 OnLoad DELETE DISABLED (tip fix-enter-church-menu-loop). "
                 + "Use Force Sync / Tip Escape / Diagnose only.");
         }
 #endif
@@ -910,7 +911,14 @@ namespace ArthurianAutobattler
                 : (restoreGoldFromSave && savedGold >= 0
                     ? Mathf.Max(0, savedGold)
                     : StartingGold + Mathf.Max(0, bonusGold));
-            if (currentTownPool.Count > 0 && IsTownCompletelyPricedOut(gold) && recruitedParty.Count == 0)
+            // tip: fix-enter-church-menu-loop — NEVER End-Run abandon on fresh New Game.
+            // Priced-out → Merlin → End Run → ShowMenu looked like Enter Church looping to main menu.
+            // Fresh campaign: applyBankStartingBonus=false && !restoreGoldFromSave && !keepSurvivors.
+            bool freshNewGame = !restoreGoldFromSave && !keepSurvivors && !applyBankStartingBonus;
+            if (!freshNewGame
+                && currentTownPool.Count > 0
+                && IsTownCompletelyPricedOut(gold)
+                && recruitedParty.Count == 0)
             {
                 MerlinResurrectionManager.Instance?.TriggerEndOfRunResurrection(
                     0, false,
@@ -919,8 +927,19 @@ namespace ArthurianAutobattler
                 );
                 return;
             }
+            if (freshNewGame
+                && currentTownPool.Count > 0
+                && IsTownCompletelyPricedOut(gold)
+                && recruitedParty.Count == 0)
+            {
+                Debug.LogWarning(
+                    "[DemonKnight] Fresh New Game pews priced out of "
+                    + gold + "g — still entering TownRecruit (tip fix-enter-church-menu-loop).");
+            }
 
             StartTownPhase();
+            // tip: fix-enter-church-menu-loop — ensure Main Menu stays closed when town boots from parchment.
+            try { MainMenuUI.Instance?.HideMenu(); } catch { /* soft */ }
             RefreshNightHUD();
             AutosaveWarband(gold);
         }
@@ -1759,7 +1778,7 @@ namespace ArthurianAutobattler
 
         public void RebuildFromProfile()
         {
-            // tip: fix-parchment-enter-church — never throw if SoftPromote StageLayout Missing Script.
+            // tip: fix-enter-church-menu-loop — never throw if SoftPromote StageLayout Missing Script.
             try
             {
                 if (profile == null) profile = StageLayoutProfile.Load();

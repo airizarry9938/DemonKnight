@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-    // tip: fix-parchment-enter-church — parchment Enter Church TipLadder; SoftPromote Persist untouched.
+    // tip: fix-enter-church-menu-loop — Enter Church menu-loop TipLadder; SoftPromote Persist untouched.
+// tip: fix-parchment-enter-church — parchment Enter Church TipLadder; SoftPromote Persist untouched.
 // tip: force-pair-method-def-live — PAIR_METHOD_DEF_LIVE; reject stale raw@main TipEscape CDN; SoftPromote Persist untouched.
     // tip: force-tipescape-ensure-pair — restore HardWriteEnsureTipEscapePairFromMainLocal method def (CS0103); SoftPromote Persist untouched.
     // tip: force-sync-cs1003-fix — Sync CS1003 companion; SoftPromote Persist untouched.
@@ -33,7 +34,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-parchment-enter-church";
+    public const string TipPackageId = "fix-enter-church-menu-loop";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -323,13 +324,14 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-parchment-enter-church — require overlay demote + keyboard Enter Church.
+            // tip: fix-enter-church-menu-loop — require re-entry guard + parchment click belt.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-parchment-enter-church", StringComparison.Ordinal) < 0)
+                || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-menu-loop", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing parchment→church belt / ClearClickBlockersForParchment";
+                why = "MainMenu missing Enter Church menu-loop guard";
                 return false;
             }
             return true;
@@ -355,7 +357,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-parchment-enter-church)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-menu-loop)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
