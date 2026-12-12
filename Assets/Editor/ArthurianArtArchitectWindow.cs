@@ -21,7 +21,7 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-enter-church-ensure-loop";
+    public const string UiBuildId = "fix-enter-church-ensure-force";
 
     // tip: fix-church-stagelayout-remap — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
 // tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
@@ -129,7 +129,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string battlePoolSaveName = "MyBattlePool";
     int battlePoolLoadIndex;
     string[] battlePoolSavedNames; // null = dirty list
-    // tip: fix-enter-church-ensure-loop — SoftPromote Persist strings untouched (Id bumps only).
+    // tip: fix-enter-church-ensure-force — SoftPromote Persist strings untouched (Id bumps only).
 // tip: fix-enter-church-silent-boot — SoftPromote Persist strings untouched (Id bumps only).
 // tip: fix-enter-church-trace-force — SoftPromote Persist strings untouched (Id bumps only).
 // tip: fix-enter-church-menu-loop — SoftPromote Persist strings untouched (Id bumps only); Enter Church menu-loop.
@@ -5832,7 +5832,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 /// </summary>
 public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
 {
-    public const string TipId = "fix-enter-church-ensure-loop";
+    public const string TipId = "fix-enter-church-ensure-force";
     public const string ArchitectArtRoot = "Assets/Resources/ArchitectArt";
     public const string StreamingRel = "Assets/StreamingAssets/DemonKnightArchitect";
     public const string ManifestRel = "Assets/StreamingAssets/DemonKnightArchitect/BUILD_INCLUDE.txt";

@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-enter-church-ensure-force — HardTip+main EnsureExists ForceOverwrite FIRST for MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-ensure-loop — GameLoopManager.EnsureExists for Enter Church; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop+MainMenuUI ForceOverwrite FIRST; step-log silent boot; SoftPromote Persist untouched.
 // tip: fix-enter-church-trace-force — MainMenuUI ForceOverwrite FIRST; clear TipEscape AutoRepairGate false-positive; SoftPromote Persist untouched.
@@ -37,7 +38,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-enter-church-ensure-loop";
+    public const string TipPackageId = "fix-enter-church-ensure-force";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -178,7 +179,8 @@ public static class DemonKnightTipEscape
     /// SoftPromote Persist button/API strings untouched.
     /// </summary>
     /// <summary>
-    /// tip: fix-enter-church-trace-force — ALWAYS ForceOverwrite MainMenuUI first on Tip Escape.
+    /// tip: fix-enter-church-ensure-force — ALWAYS ForceOverwrite MainMenuUI first on Tip Escape.
+    /// HardTip THEN main THEN tip; reject bodies without EnsureExists (CDN tip-lag stuck silent-boot).
     /// SoftPromote Persist untouched.
     /// </summary>
     public static int HardWriteMainMenuUiFirstFromMainLocal()
@@ -187,14 +189,7 @@ public static class DemonKnightTipEscape
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         string tip = TryResolveTipSha() ?? "main";
         string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
-        string body = DownloadTipLadderRawMainLocal(rel, tip);
-        if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
-            throw new Exception("empty/404 MainMenuUI body");
-        if (body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-            || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0
-            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
-            || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0)
-            throw new Exception("MainMenuUI missing Enter Church EnsureExists tip markers");
+        string body = DownloadEnsureExistsHostRaw(rel, tip, MainMenuEnsureExistsOk);
         string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -205,13 +200,12 @@ public static class DemonKnightTipEscape
         }
         File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         Debug.Log("[DemonKnight] TipEscape MainMenuUI FIRST HardWrite (" + body.Length
-                  + " B) tip " + TipPackageId);
+                  + " B) tip " + TipPackageId + " ENSURE-FORCE");
         return 1;
     }
 
     /// <summary>
-    /// tip: fix-enter-church-silent-boot — ALWAYS ForceOverwrite GameLoopManager first on Tip Escape.
-    /// Andrew Diagnose showed GameLoop stuck on tip fix-enter-church-menu-loop while MainMenu tip advanced.
+    /// tip: fix-enter-church-ensure-force — ALWAYS ForceOverwrite GameLoopManager first on Tip Escape.
     /// SoftPromote Persist untouched.
     /// </summary>
     public static int HardWriteGameLoopFirstFromMainLocal()
@@ -220,14 +214,7 @@ public static class DemonKnightTipEscape
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         string tip = TryResolveTipSha() ?? "main";
         string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
-        string body = DownloadTipLadderRawMainLocal(rel, tip);
-        if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
-            throw new Exception("empty/404 GameLoop body");
-        if (body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0
-            || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
-            || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
-            || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0)
-            throw new Exception("GameLoop missing Enter Church EnsureExists tip markers");
+        string body = DownloadEnsureExistsHostRaw(rel, tip, GameLoopEnsureExistsOk);
         string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -238,8 +225,92 @@ public static class DemonKnightTipEscape
         }
         File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         Debug.Log("[DemonKnight] TipEscape GameLoop FIRST HardWrite (" + body.Length
-                  + " B) tip " + TipPackageId);
+                  + " B) tip " + TipPackageId + " ENSURE-FORCE");
         return 1;
+    }
+
+    static bool MainMenuEnsureExistsOk(string body)
+    {
+        return !string.IsNullOrEmpty(body) && body.Length > 80
+            && body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) >= 0
+            && body.IndexOf("parchmentClosing", StringComparison.Ordinal) >= 0
+            && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0
+            && body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) >= 0
+                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) >= 0);
+    }
+
+    static bool GameLoopEnsureExistsOk(string body)
+    {
+        return !string.IsNullOrEmpty(body) && body.Length > 80
+            && body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) >= 0
+            && body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) >= 0
+            && body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) >= 0
+                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) >= 0);
+    }
+
+    /// <summary>
+    /// tip: fix-enter-church-ensure-force — HardTip FIRST then main then tip; reject until EnsureExists markers land.
+    /// Fixes silent-boot CDN tip SHA returning body without EnsureExists (HardWrite threw, disk stuck).
+    /// </summary>
+    static string DownloadEnsureExistsHostRaw(string rel, string tip, System.Func<string, bool> ok)
+    {
+        Exception last = null;
+        string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
+        var shas = new System.Collections.Generic.List<string>();
+        // HardTip FIRST for EnsureExists hosts — tip/main CDN can lag on silent-boot.
+        try
+        {
+            string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
+            if (!string.IsNullOrEmpty(hard) && hard.Length >= 7) shas.Add(hard);
+        }
+        catch { /* ignore */ }
+        shas.Add("main");
+        if (!string.IsNullOrEmpty(tip) && tip.Length >= 7
+            && !shas.Exists(s => string.Equals(s, tip, StringComparison.OrdinalIgnoreCase)))
+            shas.Add(tip);
+        // Previous ensure-loop feature SHA (merged #111) — known good EnsureExists bodies.
+        const string ensureLoopFeature = "90466581f389a356aa80dda6b912006b737309ed";
+        if (!shas.Exists(s => string.Equals(s, ensureLoopFeature, StringComparison.OrdinalIgnoreCase)))
+            shas.Add(ensureLoopFeature);
+
+        foreach (string sha in shas)
+        {
+            string[] urls =
+            {
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
+                RawBase + sha + "/" + rel + "?" + bust,
+                RawBase + sha + "/" + rel,
+            };
+            foreach (string url in urls)
+            {
+                try
+                {
+                    using var wc = new WebClient();
+                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-EnsureForce/" + TipPackageId);
+                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                    wc.Headers.Add("Pragma", "no-cache");
+                    string body = wc.DownloadString(url);
+                    if (LooksTiny404(body) || body.Length <= 80)
+                    {
+                        last = new Exception("tiny/404 via " + url);
+                        continue;
+                    }
+                    if (!ok(body))
+                    {
+                        last = new Exception("stale body missing EnsureExists via " + url);
+                        continue;
+                    }
+                    Debug.Log("[DemonKnight] EnsureExists host download OK " + rel + " via " + url);
+                    return body;
+                }
+                catch (Exception ex) { last = ex; }
+            }
+        }
+        throw last ?? new Exception("EnsureExists host download failed for " + rel);
     }
 
     public static int HardWriteTipLadderFromMainLocal(System.Collections.Generic.List<string> errors = null)
@@ -279,7 +350,10 @@ public static class DemonKnightTipEscape
         return ok;
     }
 
-    /// <summary>tip: force-church-enter-hardwrite — tip/main ONLY (never HardTip) for TipLadder SoftPromote latch.</summary>
+    /// <summary>
+    /// tip: fix-enter-church-ensure-force — tip/main then HardTip; reject TipEscape without DownloadEnsureExistsHostRaw
+    /// and MainMenu/GameLoop without EnsureExists so SoftPromote tip bump can leave silent-boot.
+    /// </summary>
     static string DownloadTipLadderRawMainLocal(string rel, string tip)
     {
         Exception last = null;
@@ -288,7 +362,15 @@ public static class DemonKnightTipEscape
         if (!string.IsNullOrEmpty(tip) && tip.Length >= 7) shas.Add(tip);
         // tip: force-pair-method-def-live — raw@main TipEscape CDN lagged (#105); prefer tip SHA + jsDelivr before raw@main.
         shas.Add("main");
-        // Intentionally NO HardTip — HardTip of waitgate re-sticks SoftPromote / tip latch forever.
+        // tip: fix-enter-church-ensure-force — HardTip AFTER tip/main so pinned ensure-force TipEscape/hosts land pre-merge.
+        try
+        {
+            string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
+            if (!string.IsNullOrEmpty(hard) && hard.Length >= 7
+                && !shas.Exists(s => string.Equals(s, hard, StringComparison.OrdinalIgnoreCase)))
+                shas.Add(hard);
+        }
+        catch { /* ignore */ }
         foreach (string sha in shas)
         {
             // jsDelivr FIRST for tip SHA (raw@main TipEscape was stale call-sites-only).
@@ -318,9 +400,10 @@ public static class DemonKnightTipEscape
                     // Reject call-sites-only TipEscape from stale raw@main CDN before write.
                     if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                         && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
-                            || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
+                            || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
+                            || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0))
                     {
-                        last = new Exception("stale TipEscape missing PAIR_METHOD_DEF_LIVE method body via " + url);
+                        last = new Exception("stale TipEscape missing EnsureExists HardWrite via " + url);
                         continue;
                     }
                     if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
@@ -329,12 +412,25 @@ public static class DemonKnightTipEscape
                         last = new Exception("stale Ensure missing RunQuietRemapSynchronous via " + url);
                         continue;
                     }
+                    if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase)
+                        && body.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0)
+                    {
+                        last = new Exception("stale PackageVersion tip Id via " + url);
+                        continue;
+                    }
+                    if ((rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                         || rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
+                        && body.IndexOf("EnsureExists", StringComparison.Ordinal) < 0)
+                    {
+                        last = new Exception("stale host missing EnsureExists via " + url);
+                        continue;
+                    }
                     return body;
                 }
                 catch (Exception ex) { last = ex; }
             }
         }
-        throw last ?? new Exception("TipLadder tip/main download failed " + rel);
+        throw last ?? new Exception("TipLadder tip/main/HardTip download failed " + rel);
     }
 
     static bool TipLadderBodyOkLocal(string rel, string body, out string why)
@@ -350,6 +446,12 @@ public static class DemonKnightTipEscape
             if (body.Length < 500 || body.IndexOf("public const string Id", StringComparison.Ordinal) < 0)
             {
                 why = "PackageVersion not tip-shaped";
+                return false;
+            }
+            // tip: fix-enter-church-ensure-force — SoftPromote tip bump must land TipPackageId.
+            if (body.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0)
+            {
+                why = "PackageVersion Id not " + TipPackageId;
                 return false;
             }
             if (body.IndexOf("Id = \"force-ensure-waitgate-quiet\"", StringComparison.Ordinal) >= 0)
@@ -395,14 +497,15 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-ensure-loop — require GameLoop EnsureExists call + ShowMenu suppress.
+            // tip: fix-enter-church-ensure-force — require GameLoop EnsureExists call + ShowMenu suppress.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
                 || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0)
+                || (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
             {
                 why = "MainMenu missing Enter Church GameLoop EnsureExists";
                 return false;
@@ -411,11 +514,12 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-ensure-loop — require EnsureExists + step logs + DA-59 silence.
+            // tip: fix-enter-church-ensure-force — require EnsureExists + step logs + DA-59 silence.
             if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                 || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
                 || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0)
+                || (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
             {
                 why = "GameLoop missing Enter Church EnsureExists";
                 return false;
@@ -443,7 +547,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-ensure-loop)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-ensure-force)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -494,6 +598,20 @@ public static class DemonKnightTipEscape
         if (pvBody.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
+        // tip: fix-enter-church-ensure-force — SoftPromote stuck on silent-boot / missing EnsureExists on disk.
+        if (pvBody.IndexOf("Id = \"fix-enter-church-silent-boot\"", StringComparison.Ordinal) >= 0) return true;
+        string mmPath = Path.Combine(root, "Assets", "Scripts", "UI", "MainMenuUI.cs");
+        string glPath = Path.Combine(root, "Assets", "Scripts", "Systems", "GameLoopManager.cs");
+        if (!File.Exists(mmPath) || !File.Exists(glPath)) return true;
+        try
+        {
+            string mmBody = File.ReadAllText(mmPath);
+            string glBody = File.ReadAllText(glPath);
+            if (mmBody.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0) return true;
+            if (glBody.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0) return true;
+            if (glBody.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0) return true;
+        }
+        catch { return true; }
         // CS0103 guard: Sync HardRestore + Architect embed SoftPromote belt.
         if (syncBody.IndexOf("HardRestoreArchitectBuildPersist", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) < 0) return true;
@@ -521,6 +639,10 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "fix-enter-church-silent-boot",
+            "fix-enter-church-ensure-loop",
+            "fix-enter-church-trace-force",
+            "fix-enter-church-menu-loop",
             "force-ensure-waitgate-quiet",
             "force-gameloop-da59-dead",
             "force-nuclear-silence-onload",
@@ -1040,21 +1162,29 @@ public static class DemonKnightTipEscape
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
-            // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop ForceOverwrite FIRST (before full TipLadder).
+            // tip: fix-enter-church-ensure-force — MainMenuUI + GameLoop ForceOverwrite FIRST (HardTip/main EnsureExists).
             try
             {
                 int mmOk = HardWriteMainMenuUiFirstFromMainLocal();
                 ok += mmOk;
-                log.AppendLine("MainMenuUI FIRST HardWrite wrote " + mmOk + "/1 (tip " + TipPackageId + ")");
+                log.AppendLine("MainMenuUI FIRST HardWrite wrote " + mmOk + "/1 (tip " + TipPackageId + " ENSURE-FORCE)");
             }
-            catch (Exception ex) { log.AppendLine("MainMenuUI FIRST HardWrite: " + ex.Message); }
+            catch (Exception ex)
+            {
+                log.AppendLine("MainMenuUI FIRST HardWrite FAILED: " + ex.Message);
+                Debug.LogError("[DemonKnight] MainMenuUI FIRST HardWrite FAILED: " + ex.Message);
+            }
             try
             {
                 int glOk = HardWriteGameLoopFirstFromMainLocal();
                 ok += glOk;
-                log.AppendLine("GameLoop FIRST HardWrite wrote " + glOk + "/1 (tip " + TipPackageId + ")");
+                log.AppendLine("GameLoop FIRST HardWrite wrote " + glOk + "/1 (tip " + TipPackageId + " ENSURE-FORCE)");
             }
-            catch (Exception ex) { log.AppendLine("GameLoop FIRST HardWrite: " + ex.Message); }
+            catch (Exception ex)
+            {
+                log.AppendLine("GameLoop FIRST HardWrite FAILED: " + ex.Message);
+                Debug.LogError("[DemonKnight] GameLoop FIRST HardWrite FAILED: " + ex.Message);
+            }
             // tip: force-church-enter-hardwrite — TipEscape TipLadder HardWrite FIRST (tip/main, no Sync API).
             try
             {
