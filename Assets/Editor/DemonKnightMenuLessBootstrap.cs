@@ -15,6 +15,7 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
+/// tip: fix-church-stage-visuals — CharDB GDT MD4 + church BG + ResolveMainSha cache companion; SoftPromote Persist untouched.
 /// tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object companion; SoftPromote Persist untouched.
 /// tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
 // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
@@ -22,7 +23,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "fix-townrng-object-ambiguity";
+    public const string TipPackageId = "fix-church-stage-visuals";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
@@ -127,7 +128,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-townrng-object-ambiguity)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-church-stage-visuals)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -567,24 +568,16 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0;
     }
 
+    /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>
     static string TryResolveTipSha()
     {
         try
         {
-            using (var wc = new WebClient())
-            {
-                wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                wc.Headers.Add("User-Agent", "DemonKnight-MenuLess/" + TipPackageId);
-                wc.Headers.Add("Accept", "application/vnd.github.v3.sha");
-                string sha = wc.DownloadString("https://api.github.com/repos/" + Repo + "/commits/main");
-                if (!string.IsNullOrEmpty(sha))
-                {
-                    sha = sha.Trim().Trim('"');
-                    if (sha.Length >= 7 && sha.Length <= 40) return sha;
-                }
-            }
+            string viaSync = ArthurianSyncFromGitHub.ResolveMainSha();
+            if (!string.IsNullOrEmpty(viaSync) && viaSync.Length >= 7)
+                return viaSync;
         }
-        catch { /* fall through */ }
+        catch { /* Sync missing under stale compile */ }
         return null;
     }
 

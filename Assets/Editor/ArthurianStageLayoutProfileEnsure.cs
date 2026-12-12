@@ -25,6 +25,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+    // tip: fix-church-stage-visuals — CharDB remap prefer GDT MD4 (not empty stub .cs); SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + Ensure MonoScript; SoftPromote Persist untouched.
 // tip: arthurian-menu-recovery — SoftPromote Persist strings untouched (Id bumps only); MenuLess companion.
     // tip: fix-enter-church-full-hosts — SoftPromote Persist strings untouched (Id bumps only).
@@ -56,7 +57,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
-    const string TipPackageId = "fix-townrng-object-ambiguity";
+    const string TipPackageId = "fix-church-stage-visuals";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -953,7 +954,8 @@ public static class ArthurianStageLayoutProfileEnsure
     }
 
     /// <summary>
-    /// tip: fix-church-blue-chardb — remap or create Resources/Data/CharacterDatabase.asset so Load() stops Missing Script.
+    /// tip: fix-church-stage-visuals — remap/create Resources/Data/CharacterDatabase.asset to GDT embed MonoScript
+    /// (MD4 fileID). Named empty stub Data/CharacterDatabase.cs often yields "No script asset for CharacterDatabase".
     /// SoftPromote Persist untouched. Uses ArthurianCharacterDatabaseEditor.EnsureDatabaseAsset when present.
     /// </summary>
     public static CharacterDatabase EnsureCharacterDatabaseAsset()
@@ -966,9 +968,8 @@ public static class ArthurianStageLayoutProfileEnsure
         {
             if (!TypedLoadOk(CharDbAssetPath, typeof(CharacterDatabase)))
             {
-                TryForceNamedMonoScriptRemap(full, typeof(CharacterDatabase));
-                TryForceMd4Remap(full, typeof(CharacterDatabase));
-                TryRemapScriptGuid(full, typeof(CharacterDatabase));
+                // Prefer GameDataTypes MD4 — named thin stub remap caused Quiet Remap "fixed 1" + still broken.
+                RemapProfileUntilTyped(full, CharDbAssetPath, typeof(CharacterDatabase));
                 try { AssetDatabase.ImportAsset(CharDbAssetPath); } catch { /* ignore */ }
             }
             var existing = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharDbAssetPath);
@@ -988,9 +989,12 @@ public static class ArthurianStageLayoutProfileEnsure
                 var db = mi.Invoke(null, null) as CharacterDatabase;
                 if (db != null)
                 {
+                    // CreateAsset may bind named stub — rewrite to GDT MD4 immediately.
+                    if (File.Exists(full) && !TypedLoadOk(CharDbAssetPath, typeof(CharacterDatabase)))
+                        RemapProfileUntilTyped(full, CharDbAssetPath, typeof(CharacterDatabase));
                     CharacterDatabase.InvalidateCache();
                     Debug.Log("[DemonKnight] EnsureCharacterDatabaseAsset via Editor helper (tip " + TipPackageId + ")");
-                    return db;
+                    return AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharDbAssetPath) ?? db;
                 }
             }
         }
@@ -1007,15 +1011,66 @@ public static class ArthurianStageLayoutProfileEnsure
             if (created == null) created = ScriptableObject.CreateInstance<CharacterDatabase>();
             AssetDatabase.CreateAsset(created, CharDbAssetPath);
             AssetDatabase.SaveAssets();
+            if (File.Exists(full))
+                RemapProfileUntilTyped(full, CharDbAssetPath, typeof(CharacterDatabase));
+            try { AssetDatabase.ImportAsset(CharDbAssetPath); } catch { /* ignore */ }
             CharacterDatabase.InvalidateCache();
+            var loaded = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharDbAssetPath) ?? created;
             Debug.Log("[DemonKnight] EnsureCharacterDatabaseAsset created " + CharDbAssetPath + " (tip " + TipPackageId + ")");
-            return created;
+            return loaded;
         }
         catch (Exception ex)
         {
             Debug.LogWarning("[DemonKnight] EnsureCharacterDatabaseAsset create soft-fail: " + ex.Message);
             return null;
         }
+    }
+
+    /// <summary>
+    /// tip: fix-church-stage-visuals — CharacterDatabase / CharacterDefinition SO bodies live in GameDataTypes.
+    /// Named thin Data/*.cs stubs often fail MonoScript.GetClass → "No script asset". Prefer GDT MD4.
+    /// </summary>
+    static bool PrefersGameDataTypesEmbedRemap(Type soType)
+        => soType == typeof(CharacterDatabase) || soType == typeof(CharacterDefinition);
+
+    /// <summary>
+    /// Remap until typed Load succeeds. For CharDB/Definition: GDT MD4 first, then named, then resolve.
+    /// Returns true when YAML changed OR typed Load already OK after attempts.
+    /// </summary>
+    static bool RemapProfileUntilTyped(string fullPath, string assetRel, Type soType)
+    {
+        if (soType == null || string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath)) return false;
+        if (TypedLoadOk(assetRel, soType)) return false;
+
+        bool touched = false;
+        if (PrefersGameDataTypesEmbedRemap(soType))
+        {
+            if (TryForceMd4Remap(fullPath, soType)) touched = true;
+            try { AssetDatabase.ImportAsset(assetRel); } catch { /* ignore */ }
+            if (TypedLoadOk(assetRel, soType))
+            {
+                Debug.Log("[DemonKnight] RemapProfileUntilTyped " + soType.Name + " → GameDataTypes MD4 OK (tip " + TipPackageId + ")");
+                return true;
+            }
+            // Named stub last resort only — may still yield "No script asset".
+            if (TryForceNamedMonoScriptRemap(fullPath, soType)) touched = true;
+            try { AssetDatabase.ImportAsset(assetRel); } catch { /* ignore */ }
+            if (TypedLoadOk(assetRel, soType)) return true;
+            if (TryRemapScriptGuid(fullPath, soType)) touched = true;
+            try { AssetDatabase.ImportAsset(assetRel); } catch { /* ignore */ }
+            return TypedLoadOk(assetRel, soType) || touched;
+        }
+
+        // Profiles: named MonoScript first (stable .meta GUID), then MD4.
+        if (TryForceNamedMonoScriptRemap(fullPath, soType)) touched = true;
+        try { AssetDatabase.ImportAsset(assetRel); } catch { /* ignore */ }
+        if (TypedLoadOk(assetRel, soType)) return true;
+        if (TryForceMd4Remap(fullPath, soType)) touched = true;
+        try { AssetDatabase.ImportAsset(assetRel); } catch { /* ignore */ }
+        if (TypedLoadOk(assetRel, soType)) return true;
+        if (TryRemapScriptGuid(fullPath, soType)) touched = true;
+        try { AssetDatabase.ImportAsset(assetRel); } catch { /* ignore */ }
+        return TypedLoadOk(assetRel, soType) || touched;
     }
 
     /// <summary>
@@ -1050,7 +1105,8 @@ public static class ArthurianStageLayoutProfileEnsure
             if (!File.Exists(full)) continue;
             // tip: force-compile-loop-halt — typed Load OK → leave YAML alone (no named↔MD4 thrash).
             if (TypedLoadOk(job.rel, job.t)) continue;
-            if (TryForceNamedMonoScriptRemap(full, job.t) || TryForceMd4Remap(full, job.t) || TryRemapScriptGuid(full, job.t))
+            // tip: fix-church-stage-visuals — RemapProfileUntilTyped verifies Load; CharDB prefers GDT MD4.
+            if (RemapProfileUntilTyped(full, job.rel, job.t))
             {
                 n++;
                 if (import) try { AssetDatabase.ImportAsset(job.rel); } catch { /* ignore */ }
@@ -1068,7 +1124,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 string rel = full.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, '/', '\\')
                     .Replace('\\', '/');
                 if (TypedLoadOk(rel, t)) continue;
-                if (!(TryForceNamedMonoScriptRemap(full, t) || TryForceMd4Remap(full, t) || TryRemapScriptGuid(full, t))) continue;
+                if (!RemapProfileUntilTyped(full, rel, t)) continue;
                 n++;
                 if (import)
                 {
@@ -1077,7 +1133,7 @@ public static class ArthurianStageLayoutProfileEnsure
             }
         }
 
-        // tip: fix-church-blue-chardb — CharacterDefinition SOs under Resources/Data/Characters also Missing Script after stub nuke.
+        // tip: fix-church-blue-chardb / fix-church-stage-visuals — CharacterDefinition SOs prefer GDT MD4.
         string charRoot = Path.Combine(root, "Assets", "Resources", "Data", "Characters");
         if (Directory.Exists(charRoot))
         {
@@ -1086,10 +1142,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 string rel = full.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, '/', '\\')
                     .Replace('\\', '/');
                 if (TypedLoadOk(rel, typeof(CharacterDefinition))) continue;
-                if (!(TryForceNamedMonoScriptRemap(full, typeof(CharacterDefinition))
-                      || TryForceMd4Remap(full, typeof(CharacterDefinition))
-                      || TryRemapScriptGuid(full, typeof(CharacterDefinition))))
-                    continue;
+                if (!RemapProfileUntilTyped(full, rel, typeof(CharacterDefinition))) continue;
                 n++;
                 if (import)
                 {
@@ -1097,6 +1150,15 @@ public static class ArthurianStageLayoutProfileEnsure
                 }
             }
         }
+
+        // tip: fix-church-stage-visuals — create CharDB asset when missing so Resources.Load can bind.
+        try
+        {
+            string charDbFull = Path.Combine(root, CharDbAssetPath.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(charDbFull) || !TypedLoadOk(CharDbAssetPath, typeof(CharacterDatabase)))
+                EnsureCharacterDatabaseAsset();
+        }
+        catch { /* soft */ }
 
 if (n > 0)
             Debug.Log("[DemonKnight] RemapAllBrokenProfileScripts fixed " + n + " asset(s) (" + TipPackageId + ").");
@@ -1277,6 +1339,7 @@ if (n > 0)
 
     /// <summary>
     /// Write GameDataTypes guid + MD4 class fileID into asset YAML (preserves assigns).
+    /// tip: fix-church-stage-visuals — write YAML directly (do NOT call TryRemapScriptGuid → named preference).
     /// tip: fix-architect-layout-editor-gone — fallback when named MonoScript not imported yet.
     /// </summary>
     static bool TryForceMd4Remap(string fullPath, Type soType)
@@ -1288,7 +1351,7 @@ if (n > 0)
             long fid = ComputeUnityYamlFileId(soType);
             if (!IsValidMultiClassScriptFileId(fid)) return false;
             CacheScriptRef(soType, fid, gdtGuid);
-            return TryRemapScriptGuid(fullPath, soType);
+            return TryWriteScriptRefYaml(fullPath, soType, fid, gdtGuid);
         }
         catch (Exception ex)
         {
@@ -1298,15 +1361,79 @@ if (n > 0)
     }
 
     /// <summary>
+    /// tip: fix-church-stage-visuals — write m_Script YAML with an explicit fileID+guid (no ResolveScriptRef).
+    /// </summary>
+    static bool TryWriteScriptRefYaml(string fullPath, Type soType, long localId, string newGuid)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath)) return false;
+            if (string.IsNullOrEmpty(newGuid) || newGuid.Length != 32) return false;
+            if (localId == 0) return false;
+            if (localId == 11500000L && IsGameDataTypesGuid(newGuid)) return false;
+
+            string yaml = File.ReadAllText(fullPath);
+            string want = "m_Script: {fileID: " + localId + ", guid: " + newGuid + ", type: 3}";
+            var reFull = new System.Text.RegularExpressions.Regex(
+                @"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]+),\s*type:\s*3\}");
+            var mFull = reFull.Match(yaml);
+            if (mFull.Success)
+            {
+                string oldFileId = mFull.Groups[1].Value;
+                string oldGuid = mFull.Groups[2].Value;
+                if (string.Equals(oldGuid, newGuid, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(oldFileId, localId.ToString(), StringComparison.Ordinal))
+                    return false;
+                string replaced = reFull.Replace(yaml, want, 1);
+                if (replaced == yaml) return false;
+                File.WriteAllText(fullPath, replaced);
+                Debug.Log(
+                    "[DemonKnight] Wrote " + soType.Name + " m_Script fileID "
+                    + oldFileId + "→" + localId + " guid " + oldGuid + "→" + newGuid
+                    + " (tip " + TipPackageId + ")");
+                return true;
+            }
+            var reZero = new System.Text.RegularExpressions.Regex(
+                @"m_Script:\s*\{fileID:\s*(-?\d+)\s*\}");
+            var mZero = reZero.Match(yaml);
+            if (!mZero.Success) return false;
+            string replacedZero = reZero.Replace(yaml, want, 1);
+            if (replacedZero == yaml) return false;
+            File.WriteAllText(fullPath, replacedZero);
+            Debug.Log(
+                "[DemonKnight] Wrote " + soType.Name
+                + " broken m_Script:{fileID:" + mZero.Groups[1].Value + "} → "
+                + localId + "/" + newGuid + " (tip " + TipPackageId + ")");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] TryWriteScriptRefYaml: " + ex.Message);
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Resolve MonoScript fileID+guid for a Profile SO.
-    /// tip: force-profile-monoscript-remap — PREFER named Assets/Scripts/Data/&lt;Type&gt;.cs (fileID 11500000).
-    /// Fall back to GameDataTypes multi-class MD4 fileID only when named MonoScript missing.
+    /// tip: fix-church-stage-visuals — CharacterDatabase/Definition PREFER GameDataTypes MD4 (named stub = No script asset).
+    /// tip: force-profile-monoscript-remap — other profiles PREFER named Assets/Scripts/Data/&lt;Type&gt;.cs (fileID 11500000).
     /// SoftPromote Persist unchanged.
     /// </summary>
     static bool TryResolveScriptRef(Type soType, out long localId, out string newGuid)
     {
         localId = 0;
         newGuid = null;
+
+        // tip: fix-church-stage-visuals — CharDB/Definition always resolve to GDT MD4 first.
+        if (PrefersGameDataTypesEmbedRemap(soType))
+        {
+            if (TryResolveFromGameDataTypesMonoScript(soType, out localId, out newGuid)
+                || TryResolveMd4FileId(soType, out localId, out newGuid))
+            {
+                CacheScriptRef(soType, localId, newGuid);
+                return true;
+            }
+        }
 
         // Mid-compile: never CreateInstance / CreateAsset — prefer cache / named / MD4.
         if (ScriptsBusy)
@@ -1321,7 +1448,7 @@ if (n > 0)
             return TryResolveMd4FileId(soType, out localId, out newGuid);
         }
 
-        // 1) Prefer classic named MonoScript (filename == class).
+        // 1) Prefer classic named MonoScript (filename == class) for profiles.
         if (TryResolveFromNamedMonoScript(soType, out localId, out newGuid))
         {
             CacheScriptRef(soType, localId, newGuid);

@@ -2086,10 +2086,41 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Re-apply Architect church BG + stage layout after town phase enter.</summary>
         public void ApplyArchitectOnTownEnter()
         {
+            // tip: fix-church-stage-visuals — force SceneBackground + StageLayout so Game view is not camera-clear blue.
             // tip: fix-church-blue-chardb — always invalidate SceneBackground cache so Missing Script remap can bind.
             try { SceneBackgroundApplier.InvalidateCache(); }
             catch { /* soft */ }
-            ApplyArchitectChurchBackground();
+            try { InvalidateChurchAssignCache(); }
+            catch { /* soft */ }
+            try
+            {
+                // Touch StageLayout Load so pew/slot assigns rebind after Quiet Remap.
+                var layout = StageLayoutProfile.Load();
+                if (layout == null)
+                    Debug.LogWarning(
+                        "[DemonKnight] ApplyArchitectOnTownEnter: StageLayoutProfile missing/broken — pew layout may be empty (tip fix-church-stage-visuals)");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] ApplyArchitectOnTownEnter StageLayout soft-fail: " + ex.Message);
+            }
+            bool bgApplied = false;
+            try
+            {
+                ApplyArchitectChurchBackground();
+                var entry = SceneBackgroundApplier.Get(SceneBackgroundSlot.SomersetChurch);
+                bgApplied = entry != null
+                    && (entry.imageSprite != null || entry.videoClip != null
+                        || !string.IsNullOrEmpty(entry.imageAssetPath)
+                        || !string.IsNullOrEmpty(entry.videoAssetPath));
+                if (!bgApplied)
+                    Debug.LogWarning(
+                        "[DemonKnight] ApplyArchitectOnTownEnter: SomersetChurch SceneBackground empty/missing — forcing backdrop fill (tip fix-church-stage-visuals)");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] ApplyArchitectOnTownEnter SceneBackground soft-fail: " + ex.Message);
+            }
             try
             {
                 ClassSpritePoolApplier.InvalidateCache();
@@ -2097,15 +2128,15 @@ public class SomersetChurchUI : MonoBehaviour
             }
             catch { /* soft */ }
             // Belt: if Architect church BG still empty, keep a non-blue UI backdrop so stage is readable.
-            try { EnsureChurchBackdropNotEmpty(); }
+            try { EnsureChurchBackdropNotEmpty(force: !bgApplied); }
             catch (System.Exception ex)
             {
                 Debug.LogWarning("[DemonKnight] EnsureChurchBackdropNotEmpty: " + ex.Message);
             }
         }
 
-        /// <summary>tip: fix-church-blue-chardb — empty SoftPromote / Missing Script church BG → dark parchment fill (not camera blue).</summary>
-        void EnsureChurchBackdropNotEmpty()
+        /// <summary>tip: fix-church-stage-visuals / fix-church-blue-chardb — empty SoftPromote / Missing Script church BG → dark parchment fill (not camera blue).</summary>
+        void EnsureChurchBackdropNotEmpty(bool force = false)
         {
             Image img = churchBackgroundImage;
             if (img == null && pewLayout != null && pewLayout.backgroundRect != null)
@@ -2115,10 +2146,20 @@ public class SomersetChurchUI : MonoBehaviour
                 var t = transform.Find("ChurchBackground");
                 if (t != null) img = t.GetComponent<Image>();
             }
-            if (img == null) return;
-            if (img.sprite != null && img.color.a > 0.05f) return;
-            img.color = new Color(0.14f, 0.11f, 0.09f, 1f);
-            Debug.Log("[DemonKnight] Church backdrop fill applied (empty BG) tip fix-church-blue-chardb");
+            if (img == null)
+            {
+                Debug.LogWarning(
+                    "[DemonKnight] Church backdrop Image missing — camera clear may stay blue (tip fix-church-stage-visuals)");
+                return;
+            }
+            if (!force && img.sprite != null && img.color.a > 0.05f) return;
+            // Force opaque dark fill even when a transparent/blue-tinted Image is present.
+            if (img.sprite == null || force || img.color.a < 0.05f
+                || (img.color.b > 0.40f && img.color.b > img.color.r && img.color.b > img.color.g))
+            {
+                img.color = new Color(0.14f, 0.11f, 0.09f, 1f);
+                Debug.Log("[DemonKnight] Church backdrop fill applied (empty/blue BG) tip fix-church-stage-visuals");
+            }
         }
 
         static void EnsureSeatImageAssignedOnly(GameObject go, Sprite assigned, RecruitInstance recruit)
