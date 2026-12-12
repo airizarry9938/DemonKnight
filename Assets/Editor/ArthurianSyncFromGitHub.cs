@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+    // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
     // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + empty pool/church blue; SoftPromote Persist untouched.
 // tip: mainmenuui-full-host — PassesCritical FULL MainMenuUI+Sync (~47KB/~220KB); SoftPromote Persist untouched.
@@ -57,9 +58,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0de7e2075a845963f112f65ba87e4838b43727db";
+    public const string HardTipCommitSha = "4c95708da23dc7e6e35d18dc0d67e2ca6fee93d4";
 
-    private const string ExpectedPackageId = "fix-townrng-object-ambiguity";
+    private const string ExpectedPackageId = "fix-church-stage-visuals";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -72,6 +73,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-townrng-object-ambiguity",
         "fix-church-blue-chardb",
         "mainmenuui-full-host",
         "full-script-tree-sync",
@@ -2305,26 +2307,93 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 msg, "OK");
     }
 
-    /// <summary>Resolve tip SHA via GitHub API commits/main. Never returns null — HardTipCommitSha fallback.</summary>
+    // tip: fix-church-stage-visuals — cache tip SHA so Force Sync / Escape do not hammer api.github.com → 403.
+    const string MainShaCacheSessionKey = "DemonKnight.Sync.CachedMainSha." + ExpectedPackageId;
+    const string MainShaCacheUtcKey = "DemonKnight.Sync.CachedMainShaUtc." + ExpectedPackageId;
+    const string MainShaRateLimitKey = "DemonKnight.Sync.MainShaRateLimited." + ExpectedPackageId;
+    const double MainShaCacheSeconds = 600.0; // 10 min — spans one Force Sync + Escape without re-hit
+
+    /// <summary>
+    /// Resolve tip SHA via GitHub API commits/main. Cached ~10 min / session to avoid 403 thrash.
+    /// Never returns null — cached SHA, then HardTipCommitSha fallback.
+    /// tip: fix-church-stage-visuals
+    /// </summary>
     public static string ResolveMainSha()
     {
+        string cached = SessionState.GetString(MainShaCacheSessionKey, "");
+        double cachedAt = 0;
+        double.TryParse(SessionState.GetString(MainShaCacheUtcKey, "0"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out cachedAt);
+        double now = DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
+        bool cacheFresh = !string.IsNullOrEmpty(cached) && cached.Length == 40
+                          && (now - cachedAt) >= 0 && (now - cachedAt) < MainShaCacheSeconds;
+        bool rateLimited = SessionState.GetBool(MainShaRateLimitKey, false);
+
+        // tip: fix-church-stage-visuals — after 403, never re-hit API until cache TTL expires.
+        if (cacheFresh)
+        {
+            if (rateLimited)
+                Debug.Log("[DemonKnight] ResolveMainSha cache (rate-limited) tip=" + cached);
+            return cached;
+        }
+        if (rateLimited && !string.IsNullOrEmpty(cached) && cached.Length == 40)
+        {
+            Debug.LogWarning("[DemonKnight] ResolveMainSha still rate-limited — using stale cache " + cached);
+            return cached;
+        }
+        if (rateLimited)
+        {
+            Debug.LogWarning("[DemonKnight] ResolveMainSha rate-limited — HardTipCommitSha (no thrash)");
+            return HardTipCommitSha;
+        }
+
         try
         {
             string json = DownloadString("https://api.github.com/repos/" + Repo + "/commits/main");
+            // Detect GitHub API rate-limit / abuse payloads without throwing.
+            if (!string.IsNullOrEmpty(json)
+                && (json.IndexOf("rate limit", StringComparison.OrdinalIgnoreCase) >= 0
+                    || json.IndexOf("API rate limit exceeded", StringComparison.OrdinalIgnoreCase) >= 0
+                    || json.IndexOf("\"message\":\"Not Found\"", StringComparison.Ordinal) >= 0
+                       && json.Length < 200))
+            {
+                SessionState.SetBool(MainShaRateLimitKey, true);
+                Debug.LogWarning("[DemonKnight] ResolveMainSha API rate-limit payload — cache/HardTip (tip fix-church-stage-visuals)");
+                if (!string.IsNullOrEmpty(cached) && cached.Length == 40) return cached;
+                return HardTipCommitSha;
+            }
             var m = Regex.Match(json, "^\\s*\\{\\s*\"sha\"\\s*:\\s*\"([0-9a-f]{40})\"", RegexOptions.Singleline);
             if (!m.Success)
                 m = Regex.Match(json, "\"sha\"\\s*:\\s*\"([0-9a-f]{40})\"");
             if (m.Success)
             {
-                Debug.Log("[DemonKnight] ResolveMainSha API tip=" + m.Groups[1].Value);
-                return m.Groups[1].Value;
+                string sha = m.Groups[1].Value;
+                SessionState.SetString(MainShaCacheSessionKey, sha);
+                SessionState.SetString(MainShaCacheUtcKey, now.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                SessionState.SetBool(MainShaRateLimitKey, false);
+                Debug.Log("[DemonKnight] ResolveMainSha API tip=" + sha + " (cached " + (int)MainShaCacheSeconds + "s)");
+                return sha;
             }
             Debug.LogWarning("[DemonKnight] ResolveMainSha: no sha in API JSON — HardTipCommitSha");
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[DemonKnight] ResolveMainSha API failed: " + ex.Message + " — HardTipCommitSha");
+            string msg = ex.Message ?? "";
+            bool is403 = msg.IndexOf("403", StringComparison.Ordinal) >= 0
+                         || msg.IndexOf("rate limit", StringComparison.OrdinalIgnoreCase) >= 0
+                         || msg.IndexOf("(429)", StringComparison.Ordinal) >= 0;
+            if (is403)
+            {
+                SessionState.SetBool(MainShaRateLimitKey, true);
+                Debug.LogWarning("[DemonKnight] ResolveMainSha API 403/429 — latch rate-limit, use cache/HardTip (tip fix-church-stage-visuals)");
+                if (!string.IsNullOrEmpty(cached) && cached.Length == 40) return cached;
+            }
+            else
+            {
+                Debug.LogWarning("[DemonKnight] ResolveMainSha API failed: " + msg + " — HardTipCommitSha");
+            }
         }
+        if (!string.IsNullOrEmpty(cached) && cached.Length == 40) return cached;
         return HardTipCommitSha;
     }
 
@@ -3813,7 +3882,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("UnityEngine.Object.DontDestroyOnLoad")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")
-                   && (body.Contains("fix-townrng-object-ambiguity")
+                   && (body.Contains("fix-church-stage-visuals")
+                       || body.Contains("fix-townrng-object-ambiguity")
                        || body.Contains("fix-architect-48-seat-preview")
                        || body.Contains("fix-townrng-name-pools"));
         }

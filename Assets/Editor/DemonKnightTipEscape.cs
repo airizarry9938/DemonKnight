@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
     // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap + church blue/empty pool; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — reject stub Sync/MainMenuUI HardWrite; prefer raw tip sizes; SoftPromote Persist untouched.
@@ -45,7 +46,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-townrng-object-ambiguity";
+    public const string TipPackageId = "fix-church-stage-visuals";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -182,6 +183,11 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
                     throw new Exception("Ensure missing RunQuietRemapSynchronous");
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
+                        || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0))
+                    throw new Exception("Ensure missing CharDB GDT remap (fix-church-stage-visuals)");
                 // TipEscape body must define THIS method (reject call-sites-only partials).
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
@@ -307,7 +313,10 @@ public static class DemonKnightTipEscape
             && body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) >= 0
             && body.IndexOf("ArchitectTipMarkersReport", StringComparison.Ordinal) >= 0
             && body.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) >= 0
-            && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) >= 0
+            // tip: fix-church-stage-visuals — reject Sync without ResolveMainSha cache (403 thrash).
+            && body.IndexOf("MainShaCacheSessionKey", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ResolveMainSha", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
@@ -768,6 +777,14 @@ public static class DemonKnightTipEscape
                 why = "Ensure missing RunQuietRemapSynchronous";
                 return false;
             }
+            // tip: fix-church-stage-visuals — CharDB must remap to GDT MD4 (not empty stub MonoScript).
+            if (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0)
+            {
+                why = "Ensure missing CharDB GDT remap (fix-church-stage-visuals)";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
@@ -837,7 +854,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-townrng-object-ambiguity)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-stage-visuals)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -971,6 +988,11 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "fix-townrng-object-ambiguity",
+            "fix-church-blue-chardb",
+            "mainmenuui-full-host",
+            "full-script-tree-sync",
+            "arthurian-menu-recovery",
             "fix-enter-church-full-hosts",
             "fix-enter-church-silent-boot",
             "fix-enter-church-prefer-delete",
@@ -1140,6 +1162,11 @@ public static class DemonKnightTipEscape
         if (ensureBody.IndexOf("ScriptsBusy", StringComparison.Ordinal) < 0) return true;
         // tip: fix-assets-wipe-each-play — remap m_Script:{fileID:0} before Ensure wipe.
         if (ensureBody.IndexOf("RemapAllBrokenProfileScripts", StringComparison.Ordinal) < 0) return true;
+        // tip: fix-church-stage-visuals — stale Ensure without GDT CharDB remap still leaves blue church.
+        if (ensureBody.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
+            || ensureBody.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
+            || ensureBody.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0)
+            return true;
         // tip: force-compile-loop-halt — write-only-when-broken + typed-Load idle short-circuit.
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;
@@ -1814,7 +1841,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.DontDestroyOnLoad", StringComparison.Ordinal) < 0
-                        || body.IndexOf("fix-townrng-object-ambiguity", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                         || System.Text.RegularExpressions.Regex.IsMatch(
@@ -1955,29 +1982,20 @@ public static class DemonKnightTipEscape
         return log.ToString();
     }
 
+    /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>
     static string TryResolveTipSha()
     {
         try
         {
-            using var wc = new WebClient();
-            wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-            wc.Headers.Add("User-Agent", "DemonKnight-TipEscape/" + TipPackageId);
-            wc.Headers.Add("Accept", "application/vnd.github.v3+json");
-            string json = wc.DownloadString("https://api.github.com/repos/" + Repo + "/commits/main");
-            if (json.Length > 50 && json.TrimStart().StartsWith("{", StringComparison.Ordinal))
-            {
-                int colon = json.IndexOf(':');
-                int q1 = colon >= 0 ? json.IndexOf('"', colon + 1) : -1;
-                int q2 = q1 >= 0 ? json.IndexOf('"', q1 + 1) : -1;
-                if (q1 >= 0 && q2 == q1 + 41)
-                {
-                    string sha = json.Substring(q1 + 1, 40);
-                    if (System.Text.RegularExpressions.Regex.IsMatch(sha, "^[0-9a-f]{40}$"))
-                        return sha;
-                }
-            }
+            string viaSync = ArthurianSyncFromGitHub.ResolveMainSha();
+            if (!string.IsNullOrEmpty(viaSync) && viaSync.Length == 40
+                && !string.Equals(viaSync, ArthurianSyncFromGitHub.HardTipCommitSha, StringComparison.OrdinalIgnoreCase))
+                return viaSync;
+            // HardTip is a valid pin when API is rate-limited — still return it so Escape does not re-hit API.
+            if (!string.IsNullOrEmpty(viaSync) && viaSync.Length >= 7)
+                return viaSync;
         }
-        catch { /* ignore */ }
+        catch { /* Sync type missing under stale compile — fall through */ }
         return null;
     }
 

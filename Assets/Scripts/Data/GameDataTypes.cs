@@ -4041,8 +4041,8 @@ namespace ArthurianAutobattler
         static CharacterDatabase _cached;
 
         /// <summary>
-        /// tip: fix-church-blue-chardb — Resources/Data/CharacterDatabase may be Missing Script after Force Sync.
-        /// Soft-fail + InvalidateCache; never throw into town generation. Editor Quiet Remap restores SO.
+        /// tip: fix-church-stage-visuals / fix-church-blue-chardb — Resources/Data/CharacterDatabase may be Missing Script after Force Sync.
+        /// Soft-fail + InvalidateCache; never throw into town generation. Editor Quiet Remap restores SO via GDT MD4.
         /// </summary>
         public static CharacterDatabase Load()
         {
@@ -4054,9 +4054,20 @@ namespace ArthurianAutobattler
             catch (System.Exception ex)
             {
                 Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Resources soft-fail: " + ex.Message
-                    + " (tip fix-church-blue-chardb)");
+                    + " (tip fix-church-stage-visuals)");
                 _cached = null;
             }
+#if UNITY_EDITOR
+            if (_cached == null)
+            {
+                try
+                {
+                    _cached = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterDatabase>(
+                        "Assets/Resources/" + ResourcesPath + ".asset");
+                }
+                catch { /* broken m_Script */ }
+            }
+#endif
             // Typed Load can return a broken Missing Script wrapper that is non-null but unusable.
             if (_cached != null)
             {
@@ -4068,7 +4079,7 @@ namespace ArthurianAutobattler
                 catch (System.Exception ex)
                 {
                     Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Missing Script asset: " + ex.Message
-                        + " — InvalidateCache (tip fix-church-blue-chardb)");
+                        + " — InvalidateCache (tip fix-church-stage-visuals)");
                     _cached = null;
                 }
             }
@@ -4076,8 +4087,8 @@ namespace ArthurianAutobattler
             {
                 Debug.LogWarning(
                     "[DemonKnight] CharacterDatabase missing/broken at Resources/" + ResourcesPath
-                    + " — town pews still generate without catalog (tip fix-church-blue-chardb). "
-                    + "Run Arthurian → Remap Broken Profile Scripts / Force Sync.");
+                    + " — town pews still generate without catalog (tip fix-church-stage-visuals). "
+                    + "Run Arthurian → Remap Broken Profile Scripts / Force Sync (GDT MD4 remap).");
             }
             return _cached;
         }

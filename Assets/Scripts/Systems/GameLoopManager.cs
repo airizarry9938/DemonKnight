@@ -1678,7 +1678,7 @@ namespace ArthurianAutobattler
             {
                 Debug.LogWarning("[DemonKnight] StartTownPhase EnsureOnStageRoots soft-fail: " + ex.Message);
             }
-            // tip: fix-church-blue-chardb — kill default blue camera clear when church BG/pews fail to bind.
+            // tip: fix-church-stage-visuals / fix-church-blue-chardb — kill default blue camera clear when church BG/pews fail to bind.
             try { StageParallaxController.EnsureChurchCameraNotBlueClear(); }
             catch (System.Exception ex)
             {
@@ -1687,7 +1687,7 @@ namespace ArthurianAutobattler
             // tip: fix-architect-apply-persist-facing — StageLayout + SceneBackground on town enter.
             try
             {
-                Debug.Log("[DemonKnight] StartTownPhase step ApplyArchitectOnTownEnter tip fix-church-blue-chardb");
+                Debug.Log("[DemonKnight] StartTownPhase step ApplyArchitectOnTownEnter tip fix-church-stage-visuals");
                 var church = ResolveChurchUI();
                 church?.ApplyArchitectOnTownEnter();
             }
@@ -1695,6 +1695,9 @@ namespace ArthurianAutobattler
             {
                 Debug.LogWarning("[DemonKnight] StartTownPhase ApplyArchitect soft-fail: " + ex.Message);
             }
+            // Re-assert camera after Architect apply — SoftPromote miss can leave clear blue.
+            try { StageParallaxController.EnsureChurchCameraNotBlueClear(); }
+            catch { /* soft */ }
 
             if (seatPopulateRoutine != null) StopCoroutine(seatPopulateRoutine);
             seatPopulateRoutine = StartCoroutine(PopulateTownSeatsNextFrame());
@@ -2259,8 +2262,8 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: fix-church-blue-chardb — Enter Church succeeded but stage showed Unity default blue clear.
-        /// Force a dark church clear color + try SceneBackground apply so empty SoftPromote still paints.
+        /// tip: fix-church-stage-visuals / fix-church-blue-chardb — Enter Church succeeded but stage showed Unity default blue clear.
+        /// Force a dark church clear color on every active SolidColor camera (not only heuristic blue).
         /// SoftPromote Persist strings untouched.
         /// </summary>
         public static void EnsureChurchCameraNotBlueClear()
@@ -2271,13 +2274,16 @@ namespace ArthurianAutobattler
                 foreach (var cam in cams)
                 {
                     if (cam == null || !cam.isActiveAndEnabled) continue;
-                    // Default Unity clear is ~RGB(0.19,0.30,0.47) blue — replace with candlelit stone.
                     Color c = cam.backgroundColor;
-                    bool looksDefaultBlue = c.b > 0.40f && c.b > c.r && c.b > c.g && c.r < 0.35f;
-                    if (cam.clearFlags == CameraClearFlags.SolidColor && looksDefaultBlue)
+                    bool looksDefaultBlue = c.b > 0.35f && c.b > c.r && c.b > c.g;
+                    bool skyboxOrUnset = cam.clearFlags == CameraClearFlags.Skybox
+                                         || cam.clearFlags == CameraClearFlags.SolidColor;
+                    // tip: fix-church-stage-visuals — always darken SolidColor/Skybox clears that read blue or default.
+                    if (skyboxOrUnset && (looksDefaultBlue || cam.clearFlags == CameraClearFlags.Skybox))
                     {
+                        cam.clearFlags = CameraClearFlags.SolidColor;
                         cam.backgroundColor = new Color(0.10f, 0.08f, 0.07f, 1f);
-                        Debug.Log("[DemonKnight] Church camera clear recolored (was blue) tip fix-church-blue-chardb");
+                        Debug.Log("[DemonKnight] Church camera clear recolored (was blue/skybox) tip fix-church-stage-visuals");
                     }
                 }
             }

@@ -1134,26 +1134,16 @@ public static class ArthurianMenuBootstrap
         return log.ToString();
     }
 
+    /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403 during EscapeBreakglass).</summary>
     static string TryResolveMainShaForBreakGlass()
     {
         try
         {
-            using var wc = new WebClient();
-            wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-            wc.Headers.Add("User-Agent", "DemonKnight-BreakGlass/2.0");
-            wc.Headers.Add("Accept", "application/vnd.github.v3+json");
-            string json = wc.DownloadString("https://api.github.com/repos/" + Repo + "/commits/main");
-            int colon = json.IndexOf(':');
-            int q1 = colon >= 0 ? json.IndexOf('"', colon + 1) : -1;
-            int q2 = q1 >= 0 ? json.IndexOf('"', q1 + 1) : -1;
-            if (q1 >= 0 && q2 == q1 + 41)
-            {
-                string sha = json.Substring(q1 + 1, 40);
-                if (System.Text.RegularExpressions.Regex.IsMatch(sha, "^[0-9a-f]{40}$"))
-                    return sha;
-            }
+            string viaSync = ArthurianSyncFromGitHub.ResolveMainSha();
+            if (!string.IsNullOrEmpty(viaSync) && viaSync.Length >= 7)
+                return viaSync;
         }
-        catch { /* ignore */ }
+        catch { /* Sync missing under stale compile */ }
         return null;
     }
 
