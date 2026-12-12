@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop without Arthurian menu; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — ForceOverwrite FULL MainMenuUI+GameLoop (StageParallax embed); PreferDelete never restores stubs; SoftPromote Persist untouched.
     // tip: fix-enter-church-prefer-delete — PreferDelete MainMenuUI/GameLoop extras (CS0101); SoftPromote Persist untouched.
     // tip: fix-enter-church-ensure-force — HardTip+main EnsureExists ForceOverwrite FIRST for MainMenuUI+GameLoop; SoftPromote Persist untouched.
@@ -40,14 +41,28 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-enter-church-full-hosts";
+    public const string TipPackageId = "arthurian-menu-recovery";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
     const string OnLoadSessionGate = "DemonKnight.TipEscape.OnLoadDone." + TipPackageId;
 
+    /// <summary>
+    /// tip: arthurian-menu-recovery — TipEscape+Sync+MainMenuUI+GameLoop HardWrite core (menu-less companion).
+    /// SoftPromote Persist tip strings untouched.
+    /// </summary>
+    public static readonly string[] MenuRecoveryCorePaths =
+    {
+        "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+    };
+
     static readonly string[] HostRels =
     {
+        // tip: arthurian-menu-recovery — MenuLess bootstrap FIRST (survives TipEscape compile failure).
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: force-sync-host-strip-apis — Sync FIRST so strip APIs exist before TipEscape rewrite.
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         // tip: fix-enter-church-trace-force — MainMenuUI early in HostRels (ForceOverwrite after TipLadder).
@@ -105,6 +120,8 @@ public static class DemonKnightTipEscape
     /// </summary>
     public static readonly string[] TipLadderHardWritePaths =
     {
+        // tip: arthurian-menu-recovery — MenuLess bootstrap early so Arthurian menu returns without TipEscape compile.
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Andrew Downloads GameLoop stayed tip menu-loop).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
@@ -238,7 +255,10 @@ public static class DemonKnightTipEscape
         return 1;
     }
 
-    /// <summary>tip: fix-enter-church-full-hosts — FULL MainMenuUI (not EnsureExists-only stub).</summary>
+    /// <summary>
+    /// tip: arthurian-menu-recovery — FULL MainMenuUI requires EnsureEventSystem / HandleEscapeKey / ToggleMenu
+    /// + BeginFreshCampaign GameLoopManager.EnsureExists. SoftPromote Persist untouched.
+    /// </summary>
     static bool MainMenuFullHostOk(string body)
     {
         return !string.IsNullOrEmpty(body) && body.Length >= 20000
@@ -247,10 +267,63 @@ public static class DemonKnightTipEscape
             && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0
             && body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) >= 0
             && body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) >= 0
+            && body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) >= 0
             && body.IndexOf("public void ToggleMenu", StringComparison.Ordinal) >= 0
             && body.IndexOf("public static void EnsureEventSystem", StringComparison.Ordinal) >= 0
             && body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) >= 0
             && body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) >= 0;
+    }
+
+    /// <summary>
+    /// tip: arthurian-menu-recovery — HardWrite TipEscape + Sync + MainMenuUI + GameLoop from tip/main
+    /// WITHOUT needing Arthurian menu / Sync TipLadder APIs. SoftPromote Persist untouched.
+    /// </summary>
+    public static int HardWriteMenuRecoveryCoreFromMainLocal(System.Collections.Generic.List<string> errors = null)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        PreferDeleteExtraMainMenuAndGameLoopHosts(null, restoreIfCanonicalMissing: false);
+        foreach (string rel in MenuRecoveryCorePaths)
+        {
+            try
+            {
+                string body;
+                if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
+                    body = DownloadEnsureExistsHostRaw(rel, tip, MainMenuFullHostOk);
+                else if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
+                    body = DownloadEnsureExistsHostRaw(rel, tip, GameLoopFullHostOk);
+                else
+                    body = DownloadTipLadderRawMainLocal(rel, tip);
+                if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+                    throw new Exception("empty/404 menu-recovery body");
+                if (!TipLadderBodyOkLocal(rel, body, out string why))
+                    throw new Exception(why);
+                if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("public static int HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0)
+                    throw new Exception("TipEscape missing HardWriteMenuRecoveryCoreFromMainLocal");
+                string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    try { File.Delete(dest); } catch { /* ignore */ }
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] MenuRecovery Core HardWrite " + rel
+                          + " (" + body.Length + " B) tip " + TipPackageId);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] MenuRecovery Core FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        PreferDeleteExtraMainMenuAndGameLoopHosts(null, restoreIfCanonicalMissing: false);
+        return ok;
     }
 
     /// <summary>
@@ -547,12 +620,20 @@ public static class DemonKnightTipEscape
                     if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                         && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
                             || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
+                            || body.IndexOf("public static int HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0
                             || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0
                             || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0
                             || body.IndexOf("MainMenuFullHostOk", StringComparison.Ordinal) < 0
                             || body.IndexOf("GameLoopFullHostOk", StringComparison.Ordinal) < 0))
                     {
-                        last = new Exception("stale TipEscape missing EnsureExists HardWrite via " + url);
+                        last = new Exception("stale TipEscape missing MenuRecovery/EnsureExists HardWrite via " + url);
+                        continue;
+                    }
+                    if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+                            || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
+                    {
+                        last = new Exception("stale MenuLessBootstrap via " + url);
                         continue;
                     }
                     if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
@@ -688,10 +769,32 @@ public static class DemonKnightTipEscape
             }
             return true;
         }
+        if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("EscapeNow", StringComparison.Ordinal) < 0
+                || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("public static int HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing MenuRecovery / Ensure pair HardWrite";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+            {
+                why = "MenuLessBootstrap not tip-shaped";
+                return false;
+            }
+            return true;
+        }
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-full-hosts)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (arthurian-menu-recovery)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -702,6 +805,7 @@ public static class DemonKnightTipEscape
         SessionState.EraseBool("DemonKnight.Sync.OnLoadNuke." + TipPackageId);
         SessionState.EraseBool("DemonKnight.MenuBootstrap.NukeProfiles." + TipPackageId);
         SessionState.EraseBool("DemonKnight.MenuBootstrap.AutoVerify." + TipPackageId);
+        SessionState.EraseBool("DemonKnight.MenuLess.OnLoadDone." + TipPackageId);
         try { ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches(); } catch { /* ignore */ }
         string report = EscapeNow(force: true);
         EditorUtility.DisplayDialog(
@@ -742,8 +846,20 @@ public static class DemonKnightTipEscape
         if (pvBody.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
-        // tip: fix-enter-church-full-hosts — SoftPromote stuck on silent-boot / missing EnsureExists on disk.
+        // tip: arthurian-menu-recovery — SoftPromote tip bump / Downloads stuck on prior enter-church tips.
+        if (pvBody.IndexOf("Id = \"fix-enter-church-full-hosts\"", StringComparison.Ordinal) >= 0) return true;
         if (pvBody.IndexOf("Id = \"fix-enter-church-silent-boot\"", StringComparison.Ordinal) >= 0) return true;
+        string menuLessPath = Path.Combine(root, "Assets", "Editor", "DemonKnightMenuLessBootstrap.cs");
+        if (!File.Exists(menuLessPath)) return true;
+        string menuLessBody = File.ReadAllText(menuLessPath);
+        if (menuLessBody.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+            || menuLessBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+            return true;
+        string tipEscPath = Path.Combine(root, "Assets", "Editor", "DemonKnightTipEscape.cs");
+        if (!File.Exists(tipEscPath)) return true;
+        string tipEscProbe = File.ReadAllText(tipEscPath);
+        if (tipEscProbe.IndexOf("HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0)
+            return true;
         string mmPath = Path.Combine(root, "Assets", "Scripts", "UI", "MainMenuUI.cs");
         string glPath = Path.Combine(root, "Assets", "Scripts", "Systems", "GameLoopManager.cs");
         if (!File.Exists(mmPath) || !File.Exists(glPath)) return true;
@@ -801,6 +917,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "fix-enter-church-full-hosts",
             "fix-enter-church-silent-boot",
             "fix-enter-church-prefer-delete",
             "fix-enter-church-ensure-force",
@@ -1326,6 +1443,18 @@ public static class DemonKnightTipEscape
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
+            // tip: arthurian-menu-recovery — MenuRecovery Core FIRST (TipEscape+Sync+MainMenu+GameLoop) without Sync APIs.
+            try
+            {
+                var coreErrors = new System.Collections.Generic.List<string>();
+                int coreOk = HardWriteMenuRecoveryCoreFromMainLocal(coreErrors);
+                ok += coreOk;
+                log.AppendLine("MenuRecovery Core HardWrite " + coreOk + "/" + MenuRecoveryCorePaths.Length
+                               + " FIRST (menu-less SoftPromote-safe path)");
+                if (coreErrors.Count > 0)
+                    log.AppendLine("MenuRecovery Core errors: " + string.Join(" | ", coreErrors));
+            }
+            catch (Exception ex) { log.AppendLine("MenuRecovery Core FIRST: " + ex.Message); }
             // tip: fix-enter-church-full-hosts — PreferDelete extras (never restore stubs) THEN ForceOverwrite FULL FIRST.
             try
             {

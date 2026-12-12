@@ -1,46 +1,47 @@
 STOP hand-copying random files.
 
-=== IF GameLoop DA-59 still DELETES Profile MonoScripts (tip logs force-strip-hosts-once) ===
-#95 emptied OnLoad on main, but Downloads may still run stale force-strip-hosts-once.
-SoftPromote Persist untouched. Ensure ScheduleEnsureAfterCompile WaitGate SILENT NO-OP.
-Do this with Unity CLOSED if spinner never stops:
+=== IF ARTHURIAN MENU MISSING (Editor scripts not compiling / TipEscape broken) ===
+tip: arthurian-menu-recovery — SoftPromote Persist untouched.
+Unity CLOSED preferred. Overwrite these 4 critical files from tip of main (raw URLs):
 
+1) Assets/Scripts/UI/MainMenuUI.cs
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Scripts/UI/MainMenuUI.cs
+2) Assets/Scripts/Systems/GameLoopManager.cs
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Scripts/Systems/GameLoopManager.cs
+3) Assets/Editor/ArthurianSyncFromGitHub.cs
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/ArthurianSyncFromGitHub.cs
+4) Assets/Editor/DemonKnightTipEscape.cs
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/DemonKnightTipEscape.cs
+
+Also drop (menu-less bootstrap — InitializeOnLoad + Arthurian menu even if TipEscape fails):
+5) Assets/Editor/DemonKnightMenuLessBootstrap.cs
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/DemonKnightMenuLessBootstrap.cs
+
+Then reopen Unity → wait compile → Arthurian → !!! Menu-less Tip Recovery
+OR Arthurian → !!! Escape to Tip (arthurian-menu-recovery)
+OR Arthurian → Force Delete+Sync ALL Scripts once.
+Diagnose must show: arthurian-menu-recovery
+
+MainMenuUI on tip MUST have: public EnsureEventSystem, HandleEscapeKey, ToggleMenu,
+and BeginFreshCampaign → GameLoopManager.EnsureExists.
+
+=== IF GameLoop DA-59 still DELETES Profile MonoScripts ===
+SoftPromote Persist untouched. Ensure ScheduleEnsureAfterCompile WaitGate QUIET REMAP.
 1) Quit Unity completely (kill if needed)
 2) Reopen → wait compile spinner to finish and STAY finished
-3) Arthurian → Force Delete+Sync ALL Scripts  ONCE
-   (OR Tip Escape / FORCE Upgrade Sync Hosts From main)
-4) Wait compile → Diagnose must show: force-ensure-waitgate-quiet
+3) Arthurian → Force Delete+Sync ALL Scripts ONCE
+   (OR Tip Escape / Menu-less Tip Recovery)
+4) Wait compile → Diagnose must show: arthurian-menu-recovery
    AutoRepairGate disk probe: ALL false
-
-Force Sync ForceOverwrites GameLoopManager + Ensure + PaperDoll FIRST (after Sync host).
-DkDeleteDuplicatePhase25Standalones stays permanently empty. SoftPromote Persist untouched.
 
 === IF INFINITE COMPILE / OnLoad rewrite loop ===
-NO InitializeOnLoad may File.Delete Profile MonoScripts / TipEscape EscapeNow / Refresh.
-Host HardWrite is menu-only (Force Sync / Tip Escape / Diagnose). Never OnLoad.
+TipEscape OnLoad HardWrite stays DISABLED.
+MenuLess OnLoad writes ONLY when NeedsMenuRecovery (truncated/missing 4 hosts) once/session.
+Host HardWrite otherwise menu-only (Force Sync / Tip Escape / Menu-less / Diagnose).
 
-=== IF CS0117 Sync strip APIs (TipEscape/MenuBootstrap restored, Sync stale) ===
-Editor red → menus vanish. SoftPromote Persist untouched. Do this with Unity CLOSED:
-
-1) Quit Unity completely
-2) OVERWRITE Assets/Editor/ArthurianSyncFromGitHub.cs from tip/main FIRST
-   (raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/ArthurianSyncFromGitHub.cs)
-   OR delete TipEscape + MenuBootstrap temporarily so Editor compiles
-3) Reopen Unity → wait compile
-4) Arthurian → FORCE Upgrade Sync Hosts From main  (or Tip Escape / Force Delete+Sync)
-5) Diagnose must show: force-ensure-waitgate-quiet
-   AutoRepairGate disk probe: ALL false
-
-Sync ForceOverwrites ArthurianSyncFromGitHub.cs FIRST, then GameLoop+Ensure+PaperDoll.
-
-=== IF TIP ESCAPE / ARTHURIAN MENUS MISSING (CS0103 AutoRepairGate) ===
-1) Quit Unity completely
-2) DELETE these 4 files from your project:
-     Assets/Editor/ArthurianMenuBootstrap.cs
-     Assets/Editor/ArthurianArtArchitectWindow.cs
-     Assets/Editor/ArthurianStageLayoutProfileEnsure.cs
-     Assets/Editor/DemonKnightTipEscape.cs
-3) Optional: delete Library/BurstCache (clears Burst error 4551)
-4) Reopen Unity → wait for compile
-5) Arthurian → Force Delete+Sync ALL Scripts once
-6) Diagnose → force-ensure-waitgate-quiet; AutoRepairGate ALL false
+=== IF CS0117 Sync strip APIs (TipEscape restored, Sync stale) ===
+1) Quit Unity
+2) OVERWRITE Assets/Editor/ArthurianSyncFromGitHub.cs from tip/main FIRST (raw URL above)
+3) Reopen → wait compile
+4) Arthurian → FORCE Upgrade Sync Hosts / Tip Escape / Force Delete+Sync
+5) Diagnose → arthurian-menu-recovery; AutoRepairGate ALL false

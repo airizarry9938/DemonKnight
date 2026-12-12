@@ -24,7 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-enter-church-full-hosts). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (arthurian-menu-recovery). Prefer API tip / raw@main FIRST.
+    // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop+MainMenu FIRST + silent-boot step logs; SoftPromote Persist untouched.
 // tip: fix-enter-church-trace-force — MainMenuUI FIRST TipEscape + ShowMenu suppress/trace; SoftPromote Persist untouched.
@@ -54,7 +55,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "dea7eff4a77b8cfd2407465df6b349d7997ddff1";
 
-    private const string ExpectedPackageId = "fix-enter-church-full-hosts";
+    private const string ExpectedPackageId = "arthurian-menu-recovery";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -67,6 +68,10 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-enter-church-full-hosts",
+        "fix-enter-church-prefer-delete",
+        "fix-enter-church-ensure-force",
+        "fix-enter-church-ensure-loop",
         "fix-enter-church-silent-boot",
         "fix-enter-church-trace-force",
         "fix-enter-church-menu-loop",
@@ -185,6 +190,8 @@ public static class ArthurianSyncFromGitHub
     {
         // tip: force-sync-host-strip-apis — Sync FIRST so TipEscape/MenuBootstrap CS0117 cannot win.
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        // tip: arthurian-menu-recovery — MenuLess bootstrap (Arthurian menu without TipEscape compile).
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
@@ -235,6 +242,8 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public static readonly string[] TipLadderForceOverwritePaths =
     {
+        // tip: arthurian-menu-recovery — MenuLess bootstrap early (Arthurian menu without TipEscape compile).
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
@@ -676,24 +685,37 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             // tip: force-ensure-quiet-remap-api — TipEscape must HardWrite TipLadder + Ensure pair.
+            // tip: arthurian-menu-recovery — MenuRecovery Core HardWrite required.
             if (body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("public static int HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0
                 || body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
                 || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0
                 || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0
                 || body.IndexOf("MainMenuFullHostOk", StringComparison.Ordinal) < 0
                 || body.IndexOf("GameLoopFullHostOk", StringComparison.Ordinal) < 0)
             {
-                why = "TipEscape missing FULL-HOST PreferDelete (stale CDN)";
+                why = "TipEscape missing MenuRecovery / FULL-HOST PreferDelete (stale CDN)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0)
+            {
+                why = "MenuLessBootstrap not tip-shaped";
                 return false;
             }
             return true;
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-full-hosts — FULL MainMenuUI.
+            // tip: arthurian-menu-recovery — FULL MainMenuUI (EnsureEventSystem/HandleEscapeKey/ToggleMenu).
             if (body.Length < 20000
                 || body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("public static void EnsureEventSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) < 0
                 || body.IndexOf("public void ToggleMenu", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
@@ -702,7 +724,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
                 || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenuUI not FULL tip (EnsureEventSystem/ToggleMenu)";
+                why = "MainMenuUI not FULL tip (EnsureEventSystem/HandleEscapeKey/ToggleMenu)";
                 return false;
             }
             return true;
@@ -1046,6 +1068,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
+        // tip: arthurian-menu-recovery — MenuLess bootstrap before TipEscape (survives TipEscape compile failure).
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // TipEscape early — OnLoad can HardRestore Profiles even when Sync assembly is stale.
         "Assets/Editor/DemonKnightTipEscape.cs",
         // tip: force-autorepair-gate-inline — stub path (TYPE DELETED); CS0101 belt.
@@ -1129,6 +1153,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
@@ -1181,6 +1206,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// </summary>
     private static readonly string[] MustRestoreUiHelpers =
     {
+        // tip: arthurian-menu-recovery — MenuLess bootstrap MustRestore (menu without TipEscape).
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // TipEscape host — OnLoad HardRestores Profiles when Sync assembly is still stale.
         "Assets/Editor/DemonKnightTipEscape.cs",
         // tip: force-autorepair-gate-inline — MenuBootstrap has NO gate type (local compile guards).
