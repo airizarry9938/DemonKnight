@@ -1094,6 +1094,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
 /// <summary>
+/// tip: fix-church-stagelayout-remap — Quiet Remap WaitGate companion; SoftPromote Persist untouched.
 /// tip: force-ensure-waitgate-quiet — PaperDoll TipEscape OnLoad DISABLED (ForceOverwrite FIRST on Sync).
 /// Prior OnLoad delayCall EscapeNow / raw@main WriteAllText + Refresh caused compile thrash
 /// after #94 emptied Editor TipEscape OnLoad. SoftPromote Persist untouched. Menu Force Sync only.
