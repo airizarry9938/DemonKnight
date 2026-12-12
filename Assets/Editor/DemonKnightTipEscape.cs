@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: fix-enter-church-prefer-delete — PreferDelete MainMenuUI/GameLoop extras (CS0101); SoftPromote Persist untouched.
     // tip: fix-enter-church-ensure-force — HardTip+main EnsureExists ForceOverwrite FIRST for MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-ensure-loop — GameLoopManager.EnsureExists for Enter Church; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop+MainMenuUI ForceOverwrite FIRST; step-log silent boot; SoftPromote Persist untouched.
@@ -38,7 +39,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-enter-church-ensure-force";
+    public const string TipPackageId = "fix-enter-church-prefer-delete";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -179,7 +180,7 @@ public static class DemonKnightTipEscape
     /// SoftPromote Persist button/API strings untouched.
     /// </summary>
     /// <summary>
-    /// tip: fix-enter-church-ensure-force — ALWAYS ForceOverwrite MainMenuUI first on Tip Escape.
+    /// tip: fix-enter-church-prefer-delete — ALWAYS ForceOverwrite MainMenuUI first on Tip Escape.
     /// HardTip THEN main THEN tip; reject bodies without EnsureExists (CDN tip-lag stuck silent-boot).
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -189,6 +190,8 @@ public static class DemonKnightTipEscape
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         string tip = TryResolveTipSha() ?? "main";
         string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        // tip: fix-enter-church-prefer-delete — PreferDelete extras BEFORE write so raw overwrite cannot CS0101.
+        PreferDeleteExtraMainMenuAndGameLoopHosts();
         string body = DownloadEnsureExistsHostRaw(rel, tip, MainMenuEnsureExistsOk);
         string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
@@ -199,13 +202,15 @@ public static class DemonKnightTipEscape
             try { File.Delete(dest); } catch { /* ignore */ }
         }
         File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        // PreferDelete again after write (kills MainMenuUI.cs dropped beside canonical during raw paste).
+        PreferDeleteExtraMainMenuAndGameLoopHosts();
         Debug.Log("[DemonKnight] TipEscape MainMenuUI FIRST HardWrite (" + body.Length
-                  + " B) tip " + TipPackageId + " ENSURE-FORCE");
+                  + " B) tip " + TipPackageId + " PREFER-DELETE");
         return 1;
     }
 
     /// <summary>
-    /// tip: fix-enter-church-ensure-force — ALWAYS ForceOverwrite GameLoopManager first on Tip Escape.
+    /// tip: fix-enter-church-prefer-delete — ALWAYS ForceOverwrite GameLoopManager first on Tip Escape.
     /// SoftPromote Persist untouched.
     /// </summary>
     public static int HardWriteGameLoopFirstFromMainLocal()
@@ -214,6 +219,7 @@ public static class DemonKnightTipEscape
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         string tip = TryResolveTipSha() ?? "main";
         string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        PreferDeleteExtraMainMenuAndGameLoopHosts();
         string body = DownloadEnsureExistsHostRaw(rel, tip, GameLoopEnsureExistsOk);
         string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
@@ -224,8 +230,9 @@ public static class DemonKnightTipEscape
             try { File.Delete(dest); } catch { /* ignore */ }
         }
         File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        PreferDeleteExtraMainMenuAndGameLoopHosts();
         Debug.Log("[DemonKnight] TipEscape GameLoop FIRST HardWrite (" + body.Length
-                  + " B) tip " + TipPackageId + " ENSURE-FORCE");
+                  + " B) tip " + TipPackageId + " PREFER-DELETE");
         return 1;
     }
 
@@ -236,7 +243,8 @@ public static class DemonKnightTipEscape
             && body.IndexOf("parchmentClosing", StringComparison.Ordinal) >= 0
             && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0
             && body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) >= 0
+                || body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) >= 0
                 || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) >= 0);
     }
 
@@ -246,12 +254,107 @@ public static class DemonKnightTipEscape
             && body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) >= 0
             && body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) >= 0
             && body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) >= 0
+                || body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) >= 0
                 || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) >= 0);
     }
 
+
     /// <summary>
-    /// tip: fix-enter-church-ensure-force — HardTip FIRST then main then tip; reject until EnsureExists markers land.
+    /// tip: fix-enter-church-prefer-delete — PreferDelete extras: keep canonical MainMenuUI / GameLoopManager
+    /// under Assets/Scripts/...; delete every other copy (raw overwrite / zip nest → CS0101).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int PreferDeleteExtraMainMenuAndGameLoopHosts(System.Text.StringBuilder log = null)
+    {
+        string assets = Application.dataPath;
+        int n = 0;
+        n += PreferDeleteExtraNamedHost(
+            assets,
+            "MainMenuUI.cs",
+            Path.Combine(assets, "Scripts", "UI", "MainMenuUI.cs"),
+            log);
+        n += PreferDeleteExtraNamedHost(
+            assets,
+            "GameLoopManager.cs",
+            Path.Combine(assets, "Scripts", "Systems", "GameLoopManager.cs"),
+            log);
+        return n;
+    }
+
+    static int PreferDeleteExtraNamedHost(string assetsRoot, string fileName, string canonicalPath, System.Text.StringBuilder log)
+    {
+        int n = 0;
+        string canonicalFull = Path.GetFullPath(canonicalPath);
+        try
+        {
+            if (!Directory.Exists(assetsRoot)) return 0;
+            foreach (string path in Directory.GetFiles(assetsRoot, fileName, SearchOption.AllDirectories))
+            {
+                if (path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                string full = Path.GetFullPath(path);
+                if (string.Equals(full, canonicalFull, StringComparison.OrdinalIgnoreCase)) continue;
+                // PreferDelete: if canonical missing, restore from this copy instead of deleting last copy.
+                if (!File.Exists(canonicalFull))
+                {
+                    try
+                    {
+                        string dir = Path.GetDirectoryName(canonicalFull);
+                        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                        File.Move(full, canonicalFull);
+                        string meta = full + ".meta";
+                        if (File.Exists(meta)) File.Move(meta, canonicalFull + ".meta");
+                        Debug.Log("[DemonKnight] PreferDelete restored canonical " + fileName + " from " + full);
+                        if (log != null) log.AppendLine("PreferDelete restored " + fileName + " → canonical");
+                        n++;
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogWarning("[DemonKnight] PreferDelete restore failed " + full + ": " + ex.Message);
+                        if (log != null) log.AppendLine("PreferDelete restore fail: " + ex.Message);
+                    }
+                    continue;
+                }
+                try
+                {
+                    File.SetAttributes(full, FileAttributes.Normal);
+                    File.Delete(full);
+                    string meta = full + ".meta";
+                    if (File.Exists(meta))
+                    {
+                        try { File.SetAttributes(meta, FileAttributes.Normal); } catch { /* ignore */ }
+                        File.Delete(meta);
+                    }
+                    // Also try AssetDatabase delete for Unity import bookkeeping.
+                    try
+                    {
+                        string rel = "Assets" + full.Substring(Path.GetFullPath(assetsRoot).Length).Replace('\\', '/');
+                        if (rel.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+                            AssetDatabase.DeleteAsset(rel);
+                    }
+                    catch { /* ignore */ }
+                    n++;
+                    Debug.LogWarning("[DemonKnight] PreferDelete extra " + fileName + ": " + full + " (kept " + canonicalFull + ")");
+                    if (log != null) log.AppendLine("PreferDelete extra " + fileName + ": " + full);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[DemonKnight] PreferDelete failed " + full + ": " + ex.Message);
+                    if (log != null) log.AppendLine("PreferDelete fail: " + ex.Message);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] PreferDeleteExtraNamedHost(" + fileName + "): " + ex.Message);
+            if (log != null) log.AppendLine("PreferDelete scan: " + ex.Message);
+        }
+        return n;
+    }
+
+
+    /// <summary>
+    /// tip: fix-enter-church-prefer-delete — HardTip FIRST then main then tip; reject until EnsureExists markers land.
     /// Fixes silent-boot CDN tip SHA returning body without EnsureExists (HardWrite threw, disk stuck).
     /// </summary>
     static string DownloadEnsureExistsHostRaw(string rel, string tip, System.Func<string, bool> ok)
@@ -351,7 +454,7 @@ public static class DemonKnightTipEscape
     }
 
     /// <summary>
-    /// tip: fix-enter-church-ensure-force — tip/main then HardTip; reject TipEscape without DownloadEnsureExistsHostRaw
+    /// tip: fix-enter-church-prefer-delete — tip/main then HardTip; reject TipEscape without DownloadEnsureExistsHostRaw
     /// and MainMenu/GameLoop without EnsureExists so SoftPromote tip bump can leave silent-boot.
     /// </summary>
     static string DownloadTipLadderRawMainLocal(string rel, string tip)
@@ -362,7 +465,7 @@ public static class DemonKnightTipEscape
         if (!string.IsNullOrEmpty(tip) && tip.Length >= 7) shas.Add(tip);
         // tip: force-pair-method-def-live — raw@main TipEscape CDN lagged (#105); prefer tip SHA + jsDelivr before raw@main.
         shas.Add("main");
-        // tip: fix-enter-church-ensure-force — HardTip AFTER tip/main so pinned ensure-force TipEscape/hosts land pre-merge.
+        // tip: fix-enter-church-prefer-delete — HardTip AFTER tip/main so pinned ensure-force TipEscape/hosts land pre-merge.
         try
         {
             string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
@@ -401,7 +504,8 @@ public static class DemonKnightTipEscape
                     if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                         && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
                             || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
-                            || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0))
+                            || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0
+                            || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0))
                     {
                         last = new Exception("stale TipEscape missing EnsureExists HardWrite via " + url);
                         continue;
@@ -448,7 +552,7 @@ public static class DemonKnightTipEscape
                 why = "PackageVersion not tip-shaped";
                 return false;
             }
-            // tip: fix-enter-church-ensure-force — SoftPromote tip bump must land TipPackageId.
+            // tip: fix-enter-church-prefer-delete — SoftPromote tip bump must land TipPackageId.
             if (body.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0)
             {
                 why = "PackageVersion Id not " + TipPackageId;
@@ -497,14 +601,15 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-ensure-force — require GameLoop EnsureExists call + ShowMenu suppress.
+            // tip: fix-enter-church-prefer-delete — require GameLoop EnsureExists call + ShowMenu suppress.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
                 || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
+                || (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
             {
                 why = "MainMenu missing Enter Church GameLoop EnsureExists";
@@ -514,11 +619,12 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-ensure-force — require EnsureExists + step logs + DA-59 silence.
+            // tip: fix-enter-church-prefer-delete — require EnsureExists + step logs + DA-59 silence.
             if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                 || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
                 || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
+                || (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
             {
                 why = "GameLoop missing Enter Church EnsureExists";
@@ -547,7 +653,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-ensure-force)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-enter-church-prefer-delete)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -598,7 +704,7 @@ public static class DemonKnightTipEscape
         if (pvBody.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
-        // tip: fix-enter-church-ensure-force — SoftPromote stuck on silent-boot / missing EnsureExists on disk.
+        // tip: fix-enter-church-prefer-delete — SoftPromote stuck on silent-boot / missing EnsureExists on disk.
         if (pvBody.IndexOf("Id = \"fix-enter-church-silent-boot\"", StringComparison.Ordinal) >= 0) return true;
         string mmPath = Path.Combine(root, "Assets", "Scripts", "UI", "MainMenuUI.cs");
         string glPath = Path.Combine(root, "Assets", "Scripts", "Systems", "GameLoopManager.cs");
@@ -610,6 +716,26 @@ public static class DemonKnightTipEscape
             if (mmBody.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0) return true;
             if (glBody.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0) return true;
             if (glBody.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0) return true;
+            // tip: fix-enter-church-prefer-delete — extras under Assets ⇒ CS0101 MainMenuUI already defined.
+            try
+            {
+                string assets = Application.dataPath;
+                string mmCanon = Path.GetFullPath(Path.Combine(assets, "Scripts", "UI", "MainMenuUI.cs"));
+                string glCanon = Path.GetFullPath(Path.Combine(assets, "Scripts", "Systems", "GameLoopManager.cs"));
+                foreach (string hit in Directory.GetFiles(assets, "MainMenuUI.cs", SearchOption.AllDirectories))
+                {
+                    if (hit.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!string.Equals(Path.GetFullPath(hit), mmCanon, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                foreach (string hit in Directory.GetFiles(assets, "GameLoopManager.cs", SearchOption.AllDirectories))
+                {
+                    if (hit.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!string.Equals(Path.GetFullPath(hit), glCanon, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+            catch { return true; }
         }
         catch { return true; }
         // CS0103 guard: Sync HardRestore + Architect embed SoftPromote belt.
@@ -640,6 +766,7 @@ public static class DemonKnightTipEscape
         string[] stale =
         {
             "fix-enter-church-silent-boot",
+            "fix-enter-church-ensure-force",
             "fix-enter-church-ensure-loop",
             "fix-enter-church-trace-force",
             "fix-enter-church-menu-loop",
@@ -1162,12 +1289,18 @@ public static class DemonKnightTipEscape
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
-            // tip: fix-enter-church-ensure-force — MainMenuUI + GameLoop ForceOverwrite FIRST (HardTip/main EnsureExists).
+            // tip: fix-enter-church-prefer-delete — PreferDelete MainMenuUI/GameLoop extras THEN ForceOverwrite FIRST.
+            try
+            {
+                int pref = PreferDeleteExtraMainMenuAndGameLoopHosts(log);
+                if (pref > 0) { ok += pref; log.AppendLine("PreferDelete MainMenu/GameLoop extras=" + pref); }
+            }
+            catch (Exception ex) { log.AppendLine("PreferDelete FIRST: " + ex.Message); }
             try
             {
                 int mmOk = HardWriteMainMenuUiFirstFromMainLocal();
                 ok += mmOk;
-                log.AppendLine("MainMenuUI FIRST HardWrite wrote " + mmOk + "/1 (tip " + TipPackageId + " ENSURE-FORCE)");
+                log.AppendLine("MainMenuUI FIRST HardWrite wrote " + mmOk + "/1 (tip " + TipPackageId + " PREFER-DELETE)");
             }
             catch (Exception ex)
             {
@@ -1178,7 +1311,7 @@ public static class DemonKnightTipEscape
             {
                 int glOk = HardWriteGameLoopFirstFromMainLocal();
                 ok += glOk;
-                log.AppendLine("GameLoop FIRST HardWrite wrote " + glOk + "/1 (tip " + TipPackageId + " ENSURE-FORCE)");
+                log.AppendLine("GameLoop FIRST HardWrite wrote " + glOk + "/1 (tip " + TipPackageId + " PREFER-DELETE)");
             }
             catch (Exception ex)
             {
@@ -1502,6 +1635,13 @@ public static class DemonKnightTipEscape
             if (nuked > 0) { ok += nuked; log.AppendLine("Nuked " + nuked + " duplicate PackageVersion (CS0436)."); }
         }
         catch (Exception ex) { log.AppendLine("PV nuke: " + ex.Message); }
+        // tip: fix-enter-church-prefer-delete — final PreferDelete belt (CS0101 MainMenuUI extras).
+        try
+        {
+            int prefEnd = PreferDeleteExtraMainMenuAndGameLoopHosts(log);
+            if (prefEnd > 0) { ok += prefEnd; log.AppendLine("PreferDelete end extras=" + prefEnd); }
+        }
+        catch (Exception ex) { log.AppendLine("PreferDelete end: " + ex.Message); }
 
         // tip: force-chardb-gdt-embed — final Character* stub belt after host downloads.
         try

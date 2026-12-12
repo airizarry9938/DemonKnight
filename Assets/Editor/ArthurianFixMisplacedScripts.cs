@@ -68,6 +68,7 @@ public static class ArthurianFixMisplacedScripts
         Add("SomersetPewLayout.cs", "Scripts/UI/SomersetPewLayout.cs");
         Add("SomersetChurchUI.cs", "Scripts/UI/SomersetChurchUI.cs");
         Add("ChurchPewLayout.cs", "Scripts/UI/ChurchPewLayout.cs");
+        Add("MainMenuUI.cs", "Scripts/UI/MainMenuUI.cs");
         Add("PaperDollSeatView.cs", "Scripts/UI/PaperDollSeatView.cs");
         Add("PewSeatHoverHighlight.cs", "Scripts/UI/PewSeatHoverHighlight.cs");
         Add("MenuListSortBar.cs", "Scripts/UI/MenuListSortBar.cs");
@@ -152,6 +153,12 @@ public static class ArthurianFixMisplacedScripts
             Debug.LogWarning($"[DemonKnight] Deleted unexpected Editor script: {fileName}");
             fixedCount++;
         }
+
+        // tip: fix-enter-church-prefer-delete — PreferDelete MainMenuUI / GameLoopManager extras (CS0101).
+        fixedCount += RemoveDuplicateGameplayCopies(assets, "MainMenuUI.cs",
+            Path.Combine(assets, "Scripts", "UI", "MainMenuUI.cs"));
+        fixedCount += RemoveDuplicateGameplayCopies(assets, "GameLoopManager.cs",
+            Path.Combine(assets, "Scripts", "Systems", "GameLoopManager.cs"));
 
         // Also kill duplicate ChurchStageUIController.cs anywhere under Assets except the canonical path.
         fixedCount += RemoveDuplicateGameplayCopies(assets, "ChurchStageUIController.cs",

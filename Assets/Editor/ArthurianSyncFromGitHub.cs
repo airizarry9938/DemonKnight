@@ -24,8 +24,8 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-enter-church-ensure-force). Prefer API tip / raw@main FIRST.
-    // tip: fix-enter-church-ensure-force — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
+    // Ship pin = this tip feature SHA (fix-enter-church-prefer-delete). Prefer API tip / raw@main FIRST.
+    // tip: fix-enter-church-prefer-delete — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
 // tip: fix-enter-church-silent-boot — GameLoop+MainMenu FIRST + silent-boot step logs; SoftPromote Persist untouched.
 // tip: fix-enter-church-trace-force — MainMenuUI FIRST TipEscape + ShowMenu suppress/trace; SoftPromote Persist untouched.
 // tip: fix-enter-church-menu-loop — Enter Church menu-loop guard + fresh New Game priced-out; SoftPromote Persist untouched.
@@ -54,7 +54,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "9e581bc8d3cab3eff5fd2fc15c5f241db97e56f0";
 
-    private const string ExpectedPackageId = "fix-enter-church-ensure-force";
+    private const string ExpectedPackageId = "fix-enter-church-prefer-delete";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -643,11 +643,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-ensure-force — require EnsureExists + DA-59 silence.
+            // tip: fix-enter-church-prefer-delete — require EnsureExists + DA-59 silence.
             if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                 || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
                 || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
+                || (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
             {
                 why = "GameLoop missing Enter Church EnsureExists";
@@ -674,16 +675,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: force-ensure-quiet-remap-api — TipEscape must HardWrite TipLadder + Ensure pair.
             if (body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
                 || body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
-                || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0)
+                || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0
+                || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0)
             {
-                why = "TipEscape missing EnsureExists HardWrite (stale CDN)";
+                why = "TipEscape missing PreferDelete MainMenu/GameLoop (stale CDN)";
                 return false;
             }
             return true;
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-ensure-force — require GameLoop EnsureExists + ShowMenu suppress.
+            // tip: fix-enter-church-prefer-delete — require GameLoop EnsureExists + ShowMenu suppress.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
@@ -692,7 +694,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
                 || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
+                || (body.IndexOf("fix-enter-church-prefer-delete", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-enter-church-ensure-force", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0))
             {
                 why = "MainMenu missing Enter Church GameLoop EnsureExists";
