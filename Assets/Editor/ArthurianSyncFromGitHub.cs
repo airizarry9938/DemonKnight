@@ -24,23 +24,25 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-church-enter-remap-reload). Prefer API tip / raw@main FIRST.
+    // Ship pin = this tip feature SHA (force-sync-tip-latch). Prefer API tip / raw@main FIRST.
+    // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST (PackageVersion/Sync/Ensure/GameLoop/PaperDoll);
+    //   Downloads stuck on force-ensure-waitgate-quiet; SoftPromote Persist strings untouched (Id bumps only).
     // tip: fix-church-enter-remap-reload — domain-reload Quiet Remap + no LoadAll flood; SoftPromote Persist untouched.
     // tip: fix-church-stagelayout-remap — Quiet Remap WaitGate for StageLayoutProfile Missing Script church boot; SoftPromote Persist untouched.
     // tip: fix-menu-eventsystem-raycast — dead menu clicks: EventSystem + sort 29000 + hide idle Resurrection; WaitGate SILENT NO-OP kept; SoftPromote Persist untouched.
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // Updated to feature SHA after first push; HardTip pin commit follows.
-    private const string FallbackCommitSha = "dae538602f8544ad44cac2e4b25b3746c21a744b";
+    private const string FallbackCommitSha = "fa31438756ea309405877f5764fc1074b2e0314a";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "dae538602f8544ad44cac2e4b25b3746c21a744b";
+    public const string HardTipCommitSha = "fa31438756ea309405877f5764fc1074b2e0314a";
 
-    private const string ExpectedPackageId = "fix-church-enter-remap-reload";
+    private const string ExpectedPackageId = "force-sync-tip-latch";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -53,9 +55,9 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-church-enter-remap-reload",
         "fix-church-stagelayout-remap",
         "fix-menu-eventsystem-raycast",
-        "force-ensure-waitgate-quiet",
         "force-ensure-waitgate-quiet",
         "force-gameloop-da59-dead",
         "force-nuclear-silence-onload",
@@ -137,7 +139,7 @@ public static class ArthurianSyncFromGitHub
         "fix-stage-placer-profiles",
         "fix-battle-ground-layout",
         "fix-evil-facing-profile-build",
-            "fix-error-pause-lognoise",
+        "fix-error-pause-lognoise",
         "fix-assets-wipe-each-play",
         "fix-battlefield-visualizer-cs0103",
         "fix-architect-layout-editor-gone",
@@ -200,6 +202,24 @@ public static class ArthurianSyncFromGitHub
     public const string ArthurianSyncHostRel = "Assets/Editor/ArthurianSyncFromGitHub.cs";
 
     /// <summary>
+    /// tip: force-sync-tip-latch — hosts that MUST land from tip/main FIRST so disk tip advances.
+    /// SoftPromote Persist strings untouched (Architect Id/UiBuildId bumps only).
+    /// </summary>
+    public static readonly string[] TipLadderForceOverwritePaths =
+    {
+        "Assets/Editor/DemonKnightPackageVersion.cs",
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/UI/PaperDollSeatView.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/ArthurianMenuBootstrap.cs",
+        "Assets/Editor/ArthurianArtArchitectWindow.cs",
+    };
+
+
+
+    /// <summary>
     /// tip: force-escape-strip-autorepair — the 4 Editor hosts that still carried PRE-#90
     /// DemonKnightAutoRepairGate callers on Andrew's Downloads project. Force Sync / TipEscape
     /// MUST unconditionally overwrite these from tip bytes (never content-equal skip).
@@ -223,7 +243,7 @@ public static class ArthurianSyncFromGitHub
         const string gate = "DemonKnight.Sync.OnLoadNuke." + ExpectedPackageId;
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // Intentionally empty — tip fix-church-enter-remap-reload.
+        // Intentionally empty — tip force-sync-tip-latch.
         // Keep method + attribute so stale compiled hosts still bind; body must never write .cs.
         Debug.Log(
             "[DemonKnight] Sync OnLoad host ForceOverwrite DISABLED (tip " + ExpectedPackageId
@@ -372,6 +392,204 @@ public static class ArthurianSyncFromGitHub
     /// tip: fix-menu-eventsystem-raycast — ONLY from explicit menu (fromExplicitMenu:true).
     /// NEVER InitializeOnLoad / DelayCall / DidReloadScripts / update. SoftPromote Persist untouched.
     /// </summary>
+
+    /// <summary>
+    /// tip: force-sync-tip-latch — ForceOverwrite tip-ladder hosts FIRST from raw@main / API tip.
+    /// Relaxed validators so a stale compiled Sync (force-ensure-waitgate-quiet) can still land
+    /// PackageVersion Id + Sync + Ensure + GameLoop/PaperDoll. Prefer main over HardTip.
+    /// SoftPromote Persist button/API strings untouched.
+    /// </summary>
+    public static int ForceOverwriteTipLadderFromMain(List<string> errors = null, bool fromExplicitMenu = false)
+    {
+        if (!StripHostsHardWriteAllowed(fromExplicitMenu))
+        {
+            Debug.Log(
+                "[DemonKnight] TipLadder ForceOverwrite SKIPPED (menu-only; tip "
+                + ExpectedPackageId + "). Use Force Sync / Tip Escape / Diagnose.");
+            return 0;
+        }
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        foreach (string rel in TipLadderForceOverwritePaths)
+        {
+            try
+            {
+                string body = DownloadTipLadderRawMain(rel, out string source);
+                if (string.IsNullOrEmpty(body) || body.Length < 80)
+                    throw new Exception("empty body from " + source);
+                if (!TipLadderBodyAcceptable(rel, body, out string why))
+                    throw new Exception(why + " (" + source + ")");
+
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    TryDeleteFile(dest);
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] TipLadder ALWAYS wrote " + rel + " via " + source
+                          + " (" + body.Length + " bytes) tip " + ExpectedPackageId
+                          + " (FIRST; menu=" + fromExplicitMenu + ")");
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] TipLadder ForceOverwrite FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        if (ok > 0) MarkStripHostsHardWriteDone();
+        return ok;
+    }
+
+    /// <summary>
+    /// tip: force-sync-tip-latch — tip/main ONLY (never HardTip) so Downloads cannot re-land waitgate-quiet.
+    /// </summary>
+    static string DownloadTipLadderRawMain(string rel, out string source)
+    {
+        Exception last = null;
+        string tip = ResolveMainSha();
+        if (string.IsNullOrEmpty(tip) || tip.Length < 7) tip = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
+            var urlList = new List<string>();
+            var labelList = new List<string>();
+            var shas = new List<string>();
+            if (!string.IsNullOrEmpty(tip)) shas.Add(tip);
+            shas.Add("main");
+            // Intentionally NO HardTip — HardTip of stale Sync re-lands force-ensure-waitgate-quiet forever.
+            foreach (string sha in shas)
+            {
+                urlList.Add(RawBase + sha + "/" + rel + "?" + bust);
+                labelList.Add("raw@" + sha + "+bust");
+                urlList.Add(RawBase + sha + "/" + rel);
+                labelList.Add("raw@" + sha);
+                urlList.Add(JsDelivrBase + sha + "/" + rel + "?" + bust);
+                labelList.Add("jsdelivr@" + sha + "+bust");
+            }
+            for (int i = 0; i < urlList.Count; i++)
+            {
+                try
+                {
+                    string body = DownloadString(urlList[i]);
+                    if (LooksLikeHttpFailureBody(body))
+                        throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
+                    source = labelList[i] + (attempt > 0 ? "#retry" + attempt : "");
+                    return body;
+                }
+                catch (Exception ex)
+                {
+                    last = ex;
+                }
+            }
+        }
+        throw last ?? new Exception("TipLadder raw tip/main download failed for " + rel);
+    }
+
+    /// <summary>
+    /// tip: force-sync-tip-latch — relaxed accept so stale Sync can land tip ladder.
+    /// SoftPromote Persist strings untouched.
+    /// </summary>
+    static bool TipLadderBodyAcceptable(string rel, string body, out string why)
+    {
+        why = null;
+        if (string.IsNullOrEmpty(body) || body.Length < 80)
+        {
+            why = "body too small";
+            return false;
+        }
+        if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.Length < 500) { why = "PackageVersion too small"; return false; }
+            if (!body.Contains("public const string Id")) { why = "PackageVersion missing Id"; return false; }
+            string gotId = TryParsePackageId(body);
+            if (IsStalePackageId(gotId)) { why = "stale PackageVersion Id=" + gotId; return false; }
+            // Must be current tip OR any non-stale newer tip (not waitgate-quiet).
+            if (string.Equals(gotId, "force-ensure-waitgate-quiet", StringComparison.OrdinalIgnoreCase))
+            {
+                why = "rejected force-ensure-waitgate-quiet PackageVersion";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!(body.Contains("ForceDeleteSyncAll") && body.Contains("ForceOverwriteTipLadderFromMain")
+                  && body.Contains("TipLadderForceOverwritePaths")
+                  && body.Contains("StripHostsHardWriteAllowed")))
+            {
+                why = "Sync missing TipLadder ForceOverwrite APIs";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // Accept QUIET REMAP (tip) OR SILENT NO-OP (so mid-ladder still writes).
+            if (body.IndexOf("ScheduleEnsureAfterCompile", StringComparison.Ordinal) < 0)
+            {
+                why = "Ensure missing ScheduleEnsureAfterCompile";
+                return false;
+            }
+            if (body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0
+                && body.IndexOf("WaitGate SILENT NO-OP", StringComparison.Ordinal) < 0)
+            {
+                why = "Ensure missing WaitGate QUIET REMAP / SILENT NO-OP";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
+            {
+                why = "GameLoop DA-59 OnLoad not silenced";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
+            {
+                why = "PaperDoll TipEscape OnLoad not silenced";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("EscapeNow", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing EscapeNow";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!body.Contains("Diagnose Project")) { why = "MenuBootstrap missing Diagnose"; return false; }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // SoftPromote Persist strings must remain; only Id bumps on tip.
+            if (body.IndexOf("SoftPromote Persist → Play", StringComparison.Ordinal) < 0)
+            {
+                why = "Architect missing SoftPromote Persist → Play";
+                return false;
+            }
+            if (!IsTipArchitectBody(body)) { why = "Architect not tip-shaped"; return false; }
+            return true;
+        }
+        return true;
+    }
+
+
     public static int ForceOverwriteArthurianSyncHostFromMain(List<string> errors = null, bool fromExplicitMenu = false)
     {
         if (!StripHostsHardWriteAllowed(fromExplicitMenu))
@@ -393,6 +611,8 @@ public static class ArthurianSyncFromGitHub
                   && body.Contains("ForceOverwriteCs0103StripHostsFromMain")
                   && body.Contains("ForceOverwriteArthurianSyncHostFromMain")
                   && body.Contains("ForceOverwriteDa59DeadHostsFromMain")
+                  && body.Contains("ForceOverwriteTipLadderFromMain")
+                  && body.Contains("TipLadderForceOverwritePaths")
                   && body.Contains("Da59DeadHostPaths")
                   && body.Contains("AutoRepairGateDiskReport")
                   && body.Contains("EditorHostContainsAutoRepairGateRef")
@@ -400,11 +620,13 @@ public static class ArthurianSyncFromGitHub
                   && body.Contains("Cs0103StripEditorHostPaths")
                   && body.Contains("IsCs0103StripEditorHost")
                   && body.Contains("StripHostsHardWriteAllowed")
-                  && (body.Contains("fix-menu-eventsystem-raycast")
+                  && (body.Contains(ExpectedPackageId)
+                      || body.Contains("fix-menu-eventsystem-raycast")
                       || body.Contains("force-gameloop-da59-dead")
                       || body.Contains("force-nuclear-silence-onload")
-                      || body.Contains("force-strip-hosts-once"))))
-                throw new Exception("Sync host missing strip / DA-59-dead / menu-only gate (" + source + ")");
+                      || body.Contains("force-strip-hosts-once")
+                      || body.Contains("force-ensure-waitgate-quiet"))))
+                throw new Exception("Sync host missing TipLadder / strip / menu-only gate (" + source + ")");
 
             string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
             string dir = Path.GetDirectoryName(dest);
@@ -1065,6 +1287,9 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-menu-eventsystem-raycast — explicit menu path (fromExplicitMenu:true).
         // Manual restore of TipEscape/MenuBootstrap against stale Sync → CS0117 forever otherwise.
         ClearStripHostsHardWriteLatches();
+        int ladderOk = ForceOverwriteTipLadderFromMain(errors, fromExplicitMenu: true);
+        Debug.Log("[DemonKnight] TipLadder ALWAYS wrote " + ladderOk + "/"
+                  + TipLadderForceOverwritePaths.Length + " before Sync host");
         int syncOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
         Debug.Log("[DemonKnight] Sync host ALWAYS wrote " + syncOk + "/1 before TipEscape / CS0103 strip");
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST (kill OnLoad Profile DELETE).
@@ -1222,6 +1447,9 @@ public static class ArthurianSyncFromGitHub
                         if (IsStalePackageId(gotId))
                             throw new Exception("stale PackageVersion Id=" + gotId
                                 + " — need " + ExpectedPackageId);
+                        // tip: force-sync-tip-latch — never re-land waitgate-quiet via HardTip.
+                        if (string.Equals(gotId, "force-ensure-waitgate-quiet", StringComparison.OrdinalIgnoreCase))
+                            throw new Exception("rejected force-ensure-waitgate-quiet PackageVersion");
                         // Never accept breakglass even if HardTip somehow wins.
                         if (body.IndexOf("Id = \"architect-breakglass-hosts\"", StringComparison.Ordinal) >= 0)
                             throw new Exception("rejected architect-breakglass-hosts PackageVersion");
@@ -1242,10 +1470,12 @@ public static class ArthurianSyncFromGitHub
                             || body.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0
                             || body.IndexOf("ForceOverwriteDa59DeadHostsFromMain", StringComparison.Ordinal) < 0
                             || (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
+                                && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
                                 && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
                                 && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
-                                && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0))
-                            throw new Exception("Sync host missing menu-only / DA-59-dead gate / tip " + ExpectedPackageId);
+                                && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0
+                                && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0))
+                            throw new Exception("Sync host missing menu-only / TipLadder / tip " + ExpectedPackageId);
                     }
                     if (IsCs0103StripEditorHost(rel)
                         && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
@@ -1580,6 +1810,12 @@ public static class ArthurianSyncFromGitHub
             // SoftPromote Persist untouched.
             EditorUtility.DisplayProgressBar("DemonKnight Sync", "FORCE overwrite ArthurianSyncFromGitHub FIRST…", 0f);
             ClearStripHostsHardWriteLatches();
+            // tip: force-sync-tip-latch — PackageVersion/Sync/Ensure/GameLoop/PaperDoll FIRST (no HardTip).
+            int ladderOk = ForceOverwriteTipLadderFromMain(errors, fromExplicitMenu: true);
+            Debug.Log("[DemonKnight] Force Sync TipLadder FIRST: " + ladderOk + "/"
+                      + TipLadderForceOverwritePaths.Length);
+            foreach (string h in TipLadderForceOverwritePaths)
+                if (!okFiles.Contains(h)) okFiles.Add(h);
             int syncHostOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
             Debug.Log("[DemonKnight] Force Sync Sync-host FIRST: " + syncHostOk + "/1");
             if (syncHostOk > 0 && !okFiles.Contains(ArthurianSyncHostRel))

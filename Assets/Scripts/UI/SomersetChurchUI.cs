@@ -10,7 +10,7 @@ namespace ArthurianAutobattler
     /// Full-screen Somerset church stage: characters seated on the 12 painted pews
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
-        // tip: fix-church-enter-remap-reload — SoftPromote Persist untouched companion.
+        // tip: force-sync-tip-latch / fix-church-enter-remap-reload — SoftPromote Persist untouched companion.
 public class SomersetChurchUI : MonoBehaviour
     {
         [Header("HUD")]

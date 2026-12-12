@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: force-sync-tip-latch — TipLadder ForceOverwrite FIRST companion; SoftPromote Persist strings untouched.
     // tip: fix-church-enter-remap-reload — ZERO InitializeOnLoad TipEscape writes; domain-reload Quiet Remap companion.
     // tip: fix-church-stagelayout-remap — ZERO InitializeOnLoad TipEscape writes; Ensure WaitGate QUIET REMAP companion (church StageLayout).
     // tip: fix-menu-eventsystem-raycast — ZERO InitializeOnLoad TipEscape writes; Ensure WaitGate SILENT NO-OP companion.
@@ -26,7 +27,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-church-enter-remap-reload";
+    public const string TipPackageId = "force-sync-tip-latch";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -78,7 +79,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-enter-remap-reload)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-tip-latch)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -675,6 +676,19 @@ public static class DemonKnightTipEscape
         try
         {
             ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches();
+            try
+            {
+                var ladderErrors = new System.Collections.Generic.List<string>();
+                int ladderOk = ArthurianSyncFromGitHub.ForceOverwriteTipLadderFromMain(
+                    ladderErrors, fromExplicitMenu: true);
+                ok += ladderOk;
+                log.AppendLine("TipLadder ALWAYS wrote " + ladderOk + "/"
+                               + ArthurianSyncFromGitHub.TipLadderForceOverwritePaths.Length
+                               + " FIRST (explicit Tip Escape)");
+                if (ladderErrors.Count > 0)
+                    log.AppendLine("TipLadder errors: " + string.Join(" | ", ladderErrors));
+            }
+            catch (Exception ex) { log.AppendLine("TipLadder FIRST: " + ex.Message); }
             const string syncRel = "Assets/Editor/ArthurianSyncFromGitHub.cs";
             string body = DownloadTipMainOnly(syncRel, tip);
             if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))

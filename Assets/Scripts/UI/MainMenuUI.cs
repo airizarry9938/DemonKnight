@@ -12,7 +12,7 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
-    /// tip: fix-church-enter-remap-reload — parchment Enter Church EventSystem + LoadAll flood / Quiet Remap domain-reload.
+    /// tip: force-sync-tip-latch / fix-church-enter-remap-reload — parchment Enter Church EventSystem + LoadAll flood / Quiet Remap domain-reload.
     /// tip: fix-menu-eventsystem-raycast — ALL menu buttons dead: Ensure EventSystem + InputModule,
     /// raise canvas above VictoryStar(520)/Resurrection(5000), hide idle victory overlay blockers,
     /// keep GraphicRaycaster / CanvasGroup clickable. SoftPromote Persist untouched (tip hosts).

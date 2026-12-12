@@ -16,8 +16,8 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
-    // tip: fix-church-enter-remap-reload — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
-// tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
+    // tip: force-sync-tip-latch — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
+// tip: force-sync-tip-latch — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
     // tip: force-strip-hosts-once — host HardWrite only from Force Sync / Tip Escape (never OnLoad).
     // tip: force-sync-host-strip-apis — Sync ForceOverwrite FIRST before TipEscape (CS0117 strip APIs).
     // tip: force-escape-strip-autorepair — ALWAYS ForceOverwrite this host; Diagnose lists AutoRepairGate=false.
@@ -485,27 +485,27 @@ public static class ArthurianMenuBootstrap
     }
 
     /// <summary>
-    /// tip: fix-menu-eventsystem-raycast — DELETED MenuBootstrap OnLoad HardWriteNamedProfiles.
+    /// tip: force-sync-tip-latch — DELETED MenuBootstrap OnLoad HardWriteNamedProfiles.
     /// </summary>
     [InitializeOnLoadMethod]
     static void DkHardWriteNamedProfilesOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "fix-church-enter-remap-reload";
+        const string gate = "DemonKnight.MenuBootstrap.NukeProfiles." + "force-sync-tip-latch";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
         // No .cs writes / Refresh from InitializeOnLoad.
     }
 
     /// <summary>
-    /// tip: fix-menu-eventsystem-raycast — DELETED AutoVerify OnLoad (ClearPaperdoll / ForceArchitectTip / Refresh).
+    /// tip: force-sync-tip-latch — DELETED AutoVerify OnLoad (ClearPaperdoll / ForceArchitectTip / Refresh).
     /// </summary>
     [InitializeOnLoadMethod]
     static void DkAutoVerifyModularOnLoad()
     {
-        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "fix-church-enter-remap-reload";
+        const string gate = "DemonKnight.MenuBootstrap.AutoVerify." + "force-sync-tip-latch";
         if (SessionState.GetBool(gate, false)) return;
         SessionState.SetBool(gate, true);
-        // No .cs/.asset writes from InitializeOnLoad (tip fix-church-enter-remap-reload).
+        // No .cs/.asset writes from InitializeOnLoad (tip force-sync-tip-latch).
     }
 
     /// <summary>
@@ -871,7 +871,7 @@ public static class ArthurianMenuBootstrap
                 "FORCE Upgrade → Tip Escape",
                 "Pull PackageVersion / Sync / Bootstrap / Architect / TipEscape / PaperDoll\n"
                 + "from GitHub tip of main (never HardTip).\n\n"
-                + "Diagnose after compile must show: fix-menu-eventsystem-raycast\n"
+                + "Diagnose after compile must show: force-sync-tip-latch\n"
                 + "(compiled Id == disk Id). AutoRepairGate probe ALL false.\n"
                 + "Sync host ForceOverwrites FIRST before TipEscape.",
                 "Escape Now", "Cancel"))
@@ -983,7 +983,7 @@ public static class ArthurianMenuBootstrap
         }
         AssetDatabase.Refresh();
         log.AppendLine($"Wrote {ok}/{rels.Length}. Wait compile → click FORCE again if TipEscape menu missing.");
-        log.AppendLine("Diagnose must show fix-church-enter-remap-reload compiled=disk.");
+        log.AppendLine("Diagnose must show force-sync-tip-latch compiled=disk.");
         log.AppendLine("If CS0117 Sync APIs: overwrite ArthurianSyncFromGitHub.cs from tip/main FIRST, then Force Sync.");
         log.AppendLine("If menus missing: delete the 4 CS0103 Editor hosts, reopen, Force Sync.");
         return log.ToString();
