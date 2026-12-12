@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
 
 #if UNITY_EDITOR
         /// <summary>
+        /// tip: full-script-tree-sync — FULL GameLoop (Mediate/Tavern/wave/GetWaveBoss) + StageParallax NESTED here (not separate file); SoftPromote Persist untouched.
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.
         /// tip: fix-enter-church-full-hosts — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-enter-church-silent-boot — step logs InitializeFreshCampaign/BeginTownNight/StartTownPhase; SoftPromote Persist untouched.
@@ -1744,6 +1745,7 @@ namespace ArthurianAutobattler
     }
 
     // ===== DA-59 EMBEDDED StageParallaxController (Force Sync nuclear — do not remove) =====
+    // tip: full-script-tree-sync — StageParallaxController lives HERE (nested class), not Assets/Scripts/.../StageParallaxController.cs
     /// <summary>
     /// Master Spec Phase 4 — parallax scroll/sway + atmosphere FX from StageLayoutProfile.
     /// Attach to Church stage root and/or Churchyard/Battlefield arena root.

@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+    // tip: full-script-tree-sync — MenuLess FULL Scripts+Editor HardWrite + ForceDelete; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop without Arthurian menu; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — ForceOverwrite FULL MainMenuUI+GameLoop (StageParallax embed); PreferDelete never restores stubs; SoftPromote Persist untouched.
     // tip: fix-enter-church-prefer-delete — PreferDelete MainMenuUI/GameLoop extras (CS0101); SoftPromote Persist untouched.
@@ -41,7 +42,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "arthurian-menu-recovery";
+    public const string TipPackageId = "full-script-tree-sync";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -54,9 +55,12 @@ public static class DemonKnightTipEscape
     public static readonly string[] MenuRecoveryCorePaths =
     {
         "Assets/Scripts/UI/MainMenuUI.cs",
+        // StageParallaxController is NESTED in GameLoopManager.cs (DA-59) — not a separate file.
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/DemonKnightPackageVersion.cs",
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
     };
 
     static readonly string[] HostRels =
@@ -631,9 +635,11 @@ public static class DemonKnightTipEscape
                     }
                     if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase)
                         && (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+                            || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
+                            || body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
                             || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
                     {
-                        last = new Exception("stale MenuLessBootstrap via " + url);
+                        last = new Exception("stale MenuLessBootstrap (need full-tree) via " + url);
                         continue;
                     }
                     if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
@@ -783,10 +789,13 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: full-script-tree-sync — MenuLess must HardWrite FULL Scripts+Editor (not 4 files only).
             if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
                 || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             {
-                why = "MenuLessBootstrap not tip-shaped";
+                why = "MenuLessBootstrap not tip-shaped (full-tree)";
                 return false;
             }
             return true;
@@ -794,7 +803,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (arthurian-menu-recovery)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (full-script-tree-sync)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -806,12 +815,14 @@ public static class DemonKnightTipEscape
         SessionState.EraseBool("DemonKnight.MenuBootstrap.NukeProfiles." + TipPackageId);
         SessionState.EraseBool("DemonKnight.MenuBootstrap.AutoVerify." + TipPackageId);
         SessionState.EraseBool("DemonKnight.MenuLess.OnLoadDone." + TipPackageId);
+        SessionState.EraseBool("DemonKnight.MenuLess.FullTreeArmed." + TipPackageId);
         try { ArthurianSyncFromGitHub.ClearStripHostsHardWriteLatches(); } catch { /* ignore */ }
         string report = EscapeNow(force: true);
         EditorUtility.DisplayDialog(
             "Escape to Tip",
             report + "\n\nWait for compile spinner → Arthurian → Diagnose Project.\n"
             + "Must show Package compiled AND disk: " + TipPackageId
+            + "\nStageParallaxController is nested in GameLoopManager.cs (not separate)."
             + "\nAutoRepairGate disk probe must be ALL false.",
             "OK");
     }
@@ -852,9 +863,14 @@ public static class DemonKnightTipEscape
         string menuLessPath = Path.Combine(root, "Assets", "Editor", "DemonKnightMenuLessBootstrap.cs");
         if (!File.Exists(menuLessPath)) return true;
         string menuLessBody = File.ReadAllText(menuLessPath);
+        // tip: full-script-tree-sync — require FULL Scripts+Editor HardWrite API (not 4-file-only MenuLess).
         if (menuLessBody.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+            || menuLessBody.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
+            || menuLessBody.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
             || menuLessBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
+        // tip: full-script-tree-sync — leave arthurian-menu-recovery as stale until Escape lands this tip.
+        if (pvBody.IndexOf("Id = \"arthurian-menu-recovery\"", StringComparison.Ordinal) >= 0) return true;
         string tipEscPath = Path.Combine(root, "Assets", "Editor", "DemonKnightTipEscape.cs");
         if (!File.Exists(tipEscPath)) return true;
         string tipEscProbe = File.ReadAllText(tipEscPath);
@@ -1455,6 +1471,17 @@ public static class DemonKnightTipEscape
                     log.AppendLine("MenuRecovery Core errors: " + string.Join(" | ", coreErrors));
             }
             catch (Exception ex) { log.AppendLine("MenuRecovery Core FIRST: " + ex.Message); }
+            // tip: full-script-tree-sync — after core hosts, HardWrite FULL Scripts+Editor tree (not 4 files only).
+            // SoftPromote Persist tip strings untouched. StageParallax nested in GameLoopManager.cs.
+            try
+            {
+                string treeReport = DemonKnightMenuLessBootstrap.HardWriteFullScriptsAndEditorTreeFromMain(force: true);
+                log.AppendLine(treeReport);
+                ok += 1;
+                string forceReport = DemonKnightMenuLessBootstrap.TryInvokeForceDeleteSyncAll("TipEscape EscapeNow");
+                log.AppendLine(forceReport);
+            }
+            catch (Exception ex) { log.AppendLine("FULL Scripts+Editor tree HardWrite: " + ex.Message); }
             // tip: fix-enter-church-full-hosts — PreferDelete extras (never restore stubs) THEN ForceOverwrite FULL FIRST.
             try
             {

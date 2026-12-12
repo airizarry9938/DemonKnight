@@ -1,57 +1,148 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Cache;
+using System.Reflection;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
 /// Menu-less tip recovery when Arthurian menus vanish (Editor compile broken / TipEscape missing).
-/// Zero deps on TipEscape / Sync types so THIS file can still compile and HardWrite the 4 critical hosts
-/// from raw@main. SoftPromote Persist tip strings untouched.
-/// tip: arthurian-menu-recovery
+/// Zero deps on TipEscape / Sync types so THIS file can still compile and HardWrite FULL tip hosts
+/// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
+/// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
+/// SoftPromote Persist tip strings untouched.
+/// tip: full-script-tree-sync
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "arthurian-menu-recovery";
+    public const string TipPackageId = "full-script-tree-sync";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
+    const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>Updated to feature SHA after first push (HardTip pin). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "140d9b6af47c6082b736cc2c66c6a7024530991d";
+    public const string HardTipSha = "PLACEHOLDER_FEATURE_SHA";
 
-    /// <summary>Critical hosts restored without needing Arthurian menu already present.</summary>
+    /// <summary>
+    /// Critical FULL hosts restored without needing Arthurian menu already present.
+    /// StageParallaxController lives inside GameLoopManager.cs — do NOT add a separate path.
+    /// SoftPromote Persist tip strings untouched.
+    /// </summary>
     public static readonly string[] MenuRecoveryCorePaths =
     {
         "Assets/Scripts/UI/MainMenuUI.cs",
-        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs", // embeds StageParallaxController (DA-59)
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
+    };
+
+    /// <summary>
+    /// Full Scripts+Editor tree synced from tip of main after core HardWrite.
+    /// Mirrors ArthurianSyncFromGitHub.ScriptPaths — Force Delete+Sync recovery without Arthurian menu.
+    /// SoftPromote Persist tip strings untouched.
+    /// </summary>
+    public static readonly string[] FullScriptsAndEditorPaths =
+    {
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        "Assets/Editor/ArthurianMenuBootstrap.cs",
+        "Assets/Editor/DemonKnightPackageVersion.cs",
+        "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/DemonKnightAutoRepairGate.cs",
+        "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
+        "Assets/Scripts/Data/GameDataTypes.cs",
+        "Assets/Scripts/Data/StageLayoutProfile.cs",
+        "Assets/Scripts/Data/SceneBackgroundProfile.cs",
+        "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
+        "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
+        "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Editor/ArthurianArchitectBuildPersist.cs",
+        "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        "Assets/Scripts/UI/SceneBackgroundApplier.cs",
+        "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
+        "Assets/Scripts/UI/MenuListSortBar.cs",
+        "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/UI/ChurchStageUIController.cs",
+        "Assets/Scripts/UI/WaveBossHudView.cs",
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
+        "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
+        "Assets/Scripts/Combat/BattleBossDialogUI.cs",
+        "Assets/Scripts/Combat/DemonHordeGenerator.cs",
+        "Assets/Scripts/Combat/FloatingCombatText.cs",
+        "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/Data/TownsfolkAppearance.cs",
+        "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
+        "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+        "Assets/Scripts/Data/SomersetRunes.cs",
+        "Assets/Scripts/Data/SomersetVisualDatabase.cs",
+        "Assets/Scripts/Persistence/GrudgeSaveManager.cs",
+        "Assets/Scripts/Persistence/LegendUnlockManager.cs",
+        "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+        "Assets/Scripts/Persistence/WarbandAutosave.cs",
+        "Assets/Scripts/Systems/CardFusionSystem.cs",
+        "Assets/Scripts/Systems/DemonicPactManager.cs",
+        "Assets/Scripts/Systems/PerkDraftManager.cs",
+        "Assets/Scripts/Systems/RelicManager.cs",
+        "Assets/Scripts/Systems/SinRuneManager.cs",
+        "Assets/Scripts/Systems/TavernDiceMinigame.cs",
+        "Assets/Scripts/Systems/TownRNGGenerator.cs",
+        "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
+        "Assets/Scripts/UI/SomersetPewLayout.cs",
+        "Assets/Scripts/UI/ChurchPewLayout.cs",
+        "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/UI/LegendCodexUI.cs",
+        "Assets/Scripts/UI/PaperDollSeatView.cs",
+        "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
+        "Assets/Scripts/UI/TownsfolkPortraitView.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/TownSplitUIController.cs",
+        "Assets/Editor/ArthurianAlignCrowdPews.cs",
+        "Assets/Editor/ArthurianFixMisplacedScripts.cs",
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
+        "Assets/Editor/ArthurianRepairChurchStage.cs",
+        "Assets/Editor/ArthurianSceneBuilder.cs",
+        "Assets/Editor/SomersetAssetStudioWindow.cs",
+        "Assets/Editor/ArthurianModularSpriteSheetImporterWindow.cs",
+        "Assets/Editor/ArthurianBattleSpriteSheetSlicerWindow.cs",
+        "Assets/Editor/ArthurianCharacterDatabaseEditor.cs",
+        "Assets/Editor/ArthurianCharacterCatalogSeeder.cs",
     };
 
     /// <summary>
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (arthurian-menu-recovery)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (full-script-tree-sync)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
+        SessionState.EraseBool(FullTreeSessionGate);
         string report = HardWriteMenuRecoveryCoreFromMain(force: true);
+        report += "\n" + HardWriteFullScriptsAndEditorTreeFromMain(force: true);
+        report += "\n" + TryInvokeForceDeleteSyncAll("MenuLess menu");
         EditorUtility.DisplayDialog(
             "Menu-less Tip Recovery",
             report + "\n\nWait for compile spinner → Arthurian menu should return.\n"
-            + "Then: Force Delete+Sync ALL Scripts once.\n"
-            + "Diagnose must show: " + TipPackageId,
+            + "Then: Force Delete+Sync ALL Scripts once if Diagnose still stale.\n"
+            + "Diagnose must show: " + TipPackageId + "\n"
+            + "StageParallaxController is nested in GameLoopManager.cs (not separate).",
             "OK");
     }
 
     /// <summary>
-    /// tip: arthurian-menu-recovery — InitializeOnLoad ONLY when menu recovery is needed.
+    /// tip: full-script-tree-sync — InitializeOnLoad ONLY when menu recovery is needed.
     /// Once/session + write-only-when-changed. SoftPromote Persist untouched.
     /// Does NOT call EscapeNow / TipEscape APIs (those may be missing mid-upgrade).
     /// </summary>
@@ -68,6 +159,8 @@ public static class DemonKnightMenuLessBootstrap
                 return;
             }
             string report = HardWriteMenuRecoveryCoreFromMain(force: false);
+            report += "\n" + HardWriteFullScriptsAndEditorTreeFromMain(force: false);
+            report += "\n" + TryInvokeForceDeleteSyncAll("MenuLess OnLoad");
             Debug.Log("[DemonKnight] MenuLess OnLoad recovery:\n" + report);
         }
         catch (Exception ex)
@@ -84,8 +177,10 @@ public static class DemonKnightMenuLessBootstrap
         string mm = Path.Combine(root, "Assets", "Scripts", "UI", "MainMenuUI.cs");
         string gl = Path.Combine(root, "Assets", "Scripts", "Systems", "GameLoopManager.cs");
         string boot = Path.Combine(root, "Assets", "Editor", "DemonKnightMenuLessBootstrap.cs");
+        string pv = Path.Combine(root, "Assets", "Editor", "DemonKnightPackageVersion.cs");
 
-        if (!File.Exists(tipEsc) || !File.Exists(sync) || !File.Exists(mm) || !File.Exists(gl) || !File.Exists(boot))
+        if (!File.Exists(tipEsc) || !File.Exists(sync) || !File.Exists(mm) || !File.Exists(gl)
+            || !File.Exists(boot) || !File.Exists(pv))
             return true;
 
         string tipBody = File.ReadAllText(tipEsc);
@@ -93,6 +188,7 @@ public static class DemonKnightMenuLessBootstrap
         string mmBody = File.ReadAllText(mm);
         string glBody = File.ReadAllText(gl);
         string bootBody = File.ReadAllText(boot);
+        string pvBody = File.ReadAllText(pv);
 
         if (tipBody.Length < 20000
             || tipBody.IndexOf("EscapeNow", StringComparison.Ordinal) < 0
@@ -104,6 +200,7 @@ public static class DemonKnightMenuLessBootstrap
         if (syncBody.Length < 20000
             || syncBody.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
             || syncBody.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
+            || syncBody.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) < 0
             || syncBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             return true;
 
@@ -111,20 +208,27 @@ public static class DemonKnightMenuLessBootstrap
             return true;
 
         if (bootBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
-            || bootBody.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0)
+            || bootBody.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+            || bootBody.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
+            || bootBody.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0)
+            return true;
+
+        if (pvBody.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0)
             return true;
 
         return false;
     }
 
     /// <summary>
-    /// HardWrite TipEscape + Sync + MainMenuUI + GameLoop (+ self) from tip/main.
+    /// HardWrite TipEscape + Sync + MainMenuUI + GameLoop (+ PackageVersion + self) from tip/main.
+    /// StageParallaxController is nested in GameLoopManager.cs — covered by GameLoop FULL write.
     /// SoftPromote Persist tip strings untouched.
     /// </summary>
     public static string HardWriteMenuRecoveryCoreFromMain(bool force)
     {
         var log = new StringBuilder();
         log.AppendLine("MenuLess Tip Recovery → " + TipPackageId + " (raw tip/main)");
+        log.AppendLine("NOTE: StageParallaxController is NESTED in GameLoopManager.cs (no separate file).");
         if (!force && !NeedsMenuRecovery())
         {
             log.AppendLine("Already recovered — skip.");
@@ -190,6 +294,159 @@ public static class DemonKnightMenuLessBootstrap
         return log.ToString();
     }
 
+    /// <summary>
+    /// tip: full-script-tree-sync — HardWrite FULL Scripts+Editor tree from tip of main
+    /// (not 4-file overwrite). SoftPromote Persist tip strings untouched.
+    /// </summary>
+    public static string HardWriteFullScriptsAndEditorTreeFromMain(bool force)
+    {
+        var log = new StringBuilder();
+        log.AppendLine("MenuLess FULL Scripts+Editor tree → " + TipPackageId);
+        if (!force && SessionState.GetBool(FullTreeSessionGate, false) && !NeedsMenuRecovery())
+        {
+            log.AppendLine("Full tree already armed this session — skip.");
+            return log.ToString();
+        }
+
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        int wrote = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        try
+        {
+            EditorUtility.DisplayProgressBar("DemonKnight MenuLess", "Full Scripts+Editor tip sync…", 0f);
+            for (int i = 0; i < FullScriptsAndEditorPaths.Length; i++)
+            {
+                string rel = FullScriptsAndEditorPaths[i];
+                if (!seen.Add(rel)) continue;
+                EditorUtility.DisplayProgressBar(
+                    "DemonKnight MenuLess", rel, (float)i / FullScriptsAndEditorPaths.Length);
+                try
+                {
+                    string body = DownloadRaw(rel, tip);
+                    if (string.IsNullOrEmpty(body) || body.Length < 40 || LooksTiny404(body))
+                        throw new Exception("empty/404");
+                    // Strict FULL gates for the two hosts that caused CS0117/CS1061 floods.
+                    if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                        && !GameLoopFullOk(body))
+                        throw new Exception("GameLoop not FULL (reject stub)");
+                    if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                        && !MainMenuFullOk(body))
+                        throw new Exception("MainMenuUI not FULL (reject stub)");
+                    if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase)
+                        && body.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0
+                        && body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+                        throw new Exception("PackageVersion missing tip " + TipPackageId);
+
+                    string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                    string dir = Path.GetDirectoryName(dest);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+                    bool changed = true;
+                    if (File.Exists(dest))
+                    {
+                        string cur = File.ReadAllText(dest);
+                        if (string.Equals(cur, body, StringComparison.Ordinal))
+                            changed = false;
+                        else
+                        {
+                            try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                            try { File.Delete(dest); } catch { /* ignore */ }
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                        wrote++;
+                    }
+                    ok++;
+                }
+                catch (Exception ex)
+                {
+                    log.AppendLine("FAIL  " + rel + ": " + ex.Message);
+                }
+            }
+        }
+        finally
+        {
+            EditorUtility.ClearProgressBar();
+        }
+
+        SessionState.SetBool(FullTreeSessionGate, true);
+        if (wrote > 0)
+        {
+            try { AssetDatabase.Refresh(); } catch { /* ignore */ }
+        }
+
+        log.AppendLine("full-tree ok=" + ok + "/" + FullScriptsAndEditorPaths.Length
+                       + " wrote=" + wrote + " tipSha=" + tip);
+        log.AppendLine("StageParallaxController: nested in GameLoopManager.cs (DA-59 embed).");
+        return log.ToString();
+    }
+
+    /// <summary>
+    /// After core+tree HardWrite, prefer typed Force Delete+Sync if Sync already compiles.
+    /// SoftPromote Persist tip strings untouched.
+    /// </summary>
+    public static string TryInvokeForceDeleteSyncAll(string reason)
+    {
+        var log = new StringBuilder();
+        log.AppendLine("TryInvokeForceDeleteSyncAll (" + reason + ")");
+        try
+        {
+            Type syncType = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                try
+                {
+                    syncType = asm.GetType("ArthurianSyncFromGitHub", false);
+                    if (syncType != null) break;
+                }
+                catch { /* ignore */ }
+            }
+            if (syncType == null)
+            {
+                log.AppendLine("Sync type not compiled yet — full-tree HardWrite already landed bytes.");
+                return log.ToString();
+            }
+
+            // Prefer silent RunSync(deleteFirst, preDeleteAll) to avoid nested dialogs from menus.
+            MethodInfo runSync = syncType.GetMethod(
+                "RunSync",
+                BindingFlags.Public | BindingFlags.Static,
+                null,
+                new[] { typeof(bool), typeof(bool), typeof(bool) },
+                null);
+            if (runSync != null)
+            {
+                runSync.Invoke(null, new object[] { false, true, true });
+                log.AppendLine("Invoked ArthurianSyncFromGitHub.RunSync(showDialog:false, deleteFirst:true, preDeleteAll:true).");
+                return log.ToString();
+            }
+
+            MethodInfo force = syncType.GetMethod(
+                "ForceDeleteSyncAll", BindingFlags.Public | BindingFlags.Static);
+            if (force != null)
+            {
+                force.Invoke(null, null);
+                log.AppendLine("Invoked ArthurianSyncFromGitHub.ForceDeleteSyncAll().");
+                return log.ToString();
+            }
+
+            log.AppendLine("ForceDeleteSyncAll / RunSync not found on Sync type.");
+        }
+        catch (Exception ex)
+        {
+            log.AppendLine("ForceDelete invoke failed: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] MenuLess ForceDelete invoke: " + ex.Message);
+        }
+        return log.ToString();
+    }
+
     static bool CoreBodyOk(string rel, string body, out string why)
     {
         why = null;
@@ -206,7 +463,7 @@ public static class DemonKnightMenuLessBootstrap
         {
             if (!GameLoopFullOk(body))
             {
-                why = "GameLoop not FULL (EnsureExists/StageParallax)";
+                why = "GameLoop not FULL (EnsureExists/Mediate/Tavern/wave/StageParallax embed)";
                 return false;
             }
             return true;
@@ -214,9 +471,10 @@ public static class DemonKnightMenuLessBootstrap
         if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
-                || body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0)
+                || body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) < 0)
             {
-                why = "Sync missing TipLadder / StripHosts APIs";
+                why = "Sync missing TipLadder / ForceDelete APIs";
                 return false;
             }
             return true;
@@ -232,12 +490,23 @@ public static class DemonKnightMenuLessBootstrap
             }
             return true;
         }
+        if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0
+                && body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+            {
+                why = "PackageVersion missing tip " + TipPackageId;
+                return false;
+            }
+            return true;
+        }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
+                || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
                 || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
             {
-                why = "MenuLessBootstrap not tip-shaped";
+                why = "MenuLessBootstrap not tip-shaped (full-tree)";
                 return false;
             }
             return true;
@@ -255,12 +524,22 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0;
     }
 
+    /// <summary>
+    /// FULL GameLoop rejects Downloads stubs that lack tavern/mediate/wave APIs.
+    /// StageParallaxController must be the DA-59 nested class (not a missing separate file).
+    /// </summary>
     static bool GameLoopFullOk(string body)
     {
         return !string.IsNullOrEmpty(body) && body.Length >= 50000
             && body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) >= 0
+            && body.IndexOf("MediateCostGold", StringComparison.Ordinal) >= 0
+            && body.IndexOf("TavernRoundCostGold", StringComparison.Ordinal) >= 0
+            && body.IndexOf("tavernRoundHireDiscountActive", StringComparison.Ordinal) >= 0
+            && body.IndexOf("CurrentWaveNumber", StringComparison.Ordinal) >= 0
+            && body.IndexOf("GetWaveBossDefinition", StringComparison.Ordinal) >= 0
             && body.IndexOf("class StageParallaxController", StringComparison.Ordinal) >= 0
-            && body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) >= 0
+            && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0;
     }
 
     static string TryResolveTipSha()
@@ -287,9 +566,10 @@ public static class DemonKnightMenuLessBootstrap
     static string DownloadRaw(string rel, string tipOrMain)
     {
         Exception last = null;
-        var refs = new System.Collections.Generic.List<string>();
+        var refs = new List<string>();
         if (!string.IsNullOrEmpty(tipOrMain)) refs.Add(tipOrMain);
         if (!string.IsNullOrEmpty(HardTipSha) && HardTipSha.Length >= 7
+            && HardTipSha.IndexOf("PLACEHOLDER", StringComparison.OrdinalIgnoreCase) < 0
             && !refs.Exists(s => string.Equals(s, HardTipSha, StringComparison.OrdinalIgnoreCase)))
             refs.Add(HardTipSha);
         refs.Add("main");
@@ -313,12 +593,26 @@ public static class DemonKnightMenuLessBootstrap
                         if (!string.IsNullOrEmpty(body) && !LooksTiny404(body)
                             && CoreBodyOk(rel, body, out _))
                             return body;
+                        // For non-core paths in full-tree sync, CoreBodyOk always true —
+                        // still accept non-404 bodies when CoreBodyOk is generic-true.
+                        if (!string.IsNullOrEmpty(body) && !LooksTiny404(body)
+                            && !IsMenuRecoveryCore(rel))
+                            return body;
                     }
                 }
                 catch (Exception ex) { last = ex; }
             }
         }
         throw last ?? new Exception("download failed " + rel);
+    }
+
+    static bool IsMenuRecoveryCore(string rel)
+    {
+        foreach (string p in MenuRecoveryCorePaths)
+        {
+            if (string.Equals(p, rel, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
     }
 
     static bool LooksTiny404(string body)
