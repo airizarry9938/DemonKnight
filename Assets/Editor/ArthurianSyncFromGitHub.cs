@@ -24,8 +24,9 @@ public static class ArthurianSyncFromGitHub
     /// Emergency pin if GitHub API cannot resolve tip of main. After land, keep equal to main tip.
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
-    // Ship pin = this tip feature SHA (fix-enter-church-silent-boot). Prefer API tip / raw@main FIRST.
-    // tip: fix-enter-church-silent-boot — GameLoop+MainMenu FIRST + silent-boot step logs; SoftPromote Persist untouched.
+    // Ship pin = this tip feature SHA (fix-enter-church-ensure-loop). Prefer API tip / raw@main FIRST.
+    // tip: fix-enter-church-ensure-loop — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
+// tip: fix-enter-church-silent-boot — GameLoop+MainMenu FIRST + silent-boot step logs; SoftPromote Persist untouched.
 // tip: fix-enter-church-trace-force — MainMenuUI FIRST TipEscape + ShowMenu suppress/trace; SoftPromote Persist untouched.
 // tip: fix-enter-church-menu-loop — Enter Church menu-loop guard + fresh New Game priced-out; SoftPromote Persist untouched.
 // tip: fix-parchment-enter-church — parchment Enter Church runtime + TipLadder MainMenu ClearClickBlockersForParchment; SoftPromote Persist untouched.
@@ -51,9 +52,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "19b72672c69c7bda2d0496baefaeab94f77035cf";
+    public const string HardTipCommitSha = "90466581f389a356aa80dda6b912006b737309ed";
 
-    private const string ExpectedPackageId = "fix-enter-church-silent-boot";
+    private const string ExpectedPackageId = "fix-enter-church-ensure-loop";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -66,6 +67,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-enter-church-silent-boot",
         "fix-enter-church-trace-force",
         "fix-enter-church-menu-loop",
         "fix-parchment-enter-church",
@@ -641,12 +643,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-silent-boot — require step logs + DA-59 silence.
+            // tip: fix-enter-church-ensure-loop — require EnsureExists + DA-59 silence.
             if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
-                || body.IndexOf("InitializeFreshCampaign ENTER", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
+                || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
+                || body.IndexOf("SuppressBootMenuOnce", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop missing Enter Church silent-boot step logs";
+                why = "GameLoop missing Enter Church EnsureExists";
                 return false;
             }
             return true;
@@ -678,7 +681,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-silent-boot — require step logs + ShowMenu suppress.
+            // tip: fix-enter-church-ensure-loop — require GameLoop EnsureExists + ShowMenu suppress.
             if (body.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
@@ -686,10 +689,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-                || body.IndexOf("BeginFreshCampaign OUTER EXCEPTION", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-enter-church-silent-boot", StringComparison.Ordinal) < 0)
+                || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-enter-church-ensure-loop", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenu missing Enter Church silent-boot step logs / suppress";
+                why = "MainMenu missing Enter Church GameLoop EnsureExists";
                 return false;
             }
             return true;
