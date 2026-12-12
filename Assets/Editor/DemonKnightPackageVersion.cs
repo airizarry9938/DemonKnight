@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "full-script-tree-sync";
-    public const string GitHint = "full-script-tree-sync";
+    public const string Id = "mainmenuui-full-host";
+    public const string GitHint = "mainmenuui-full-host";
+    // tip: mainmenuui-full-host — FULL MainMenuUI+GameLoop+Sync HardWrite (reject stubs); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree + core hosts; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists when scene missing loop; SoftPromote Persist untouched.

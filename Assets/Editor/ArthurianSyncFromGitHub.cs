@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+    // tip: mainmenuui-full-host — PassesCritical FULL MainMenuUI+Sync (~47KB/~220KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor + ForceDelete invoke; StageParallax nested in GameLoop; SoftPromote Persist untouched.
     // tip: arthurian-menu-recovery — MenuLess HardWrite TipEscape+Sync+MainMenuUI+GameLoop; SoftPromote Persist untouched.
     // tip: fix-enter-church-full-hosts — GameLoopManager.EnsureExists Enter Church; SoftPromote Persist untouched.
@@ -56,7 +57,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "2493c4ca1bdda311df362c9866de3769c9a648b4";
 
-    private const string ExpectedPackageId = "full-script-tree-sync";
+    private const string ExpectedPackageId = "mainmenuui-full-host";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -587,6 +588,21 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
                             || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
                         throw new Exception("stale TipEscape missing PAIR_METHOD_DEF_LIVE");
+                    // tip: mainmenuui-full-host — reject stub Sync before TipLadder HardWrite.
+                    if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.Length < 200000
+                            || body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) < 0
+                            || body.IndexOf("HardTipCommitSha", StringComparison.Ordinal) < 0
+                            || body.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) < 0
+                            || body.IndexOf("ForceOverwriteSyncHostsFromMain", StringComparison.Ordinal) < 0))
+                        throw new Exception("stale/truncated Sync missing FULL APIs (len=" + body.Length + ")");
+                    // tip: mainmenuui-full-host — reject MainMenu partials (~34KB jsDelivr).
+                    if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.Length < 45000
+                            || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
+                            || body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) < 0
+                            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0))
+                        throw new Exception("stale/truncated MainMenuUI (len=" + body.Length + ")");
                     source = labelList[i] + (attempt > 0 ? "#retry" + attempt : "");
                     return body;
                 }
@@ -627,11 +643,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (!(body.Contains("ForceDeleteSyncAll") && body.Contains("ForceOverwriteTipLadderFromMain")
-                  && body.Contains("TipLadderForceOverwritePaths")
-                  && body.Contains("StripHostsHardWriteAllowed")))
+            // tip: mainmenuui-full-host — FULL Sync ~225598 B; never leave stub after HardWrite.
+            if (body.Length < 200000
+                || !(body.Contains("ForceDeleteSyncAll") && body.Contains("ForceOverwriteTipLadderFromMain")
+                     && body.Contains("TipLadderForceOverwritePaths")
+                     && body.Contains("StripHostsHardWriteAllowed")
+                     && body.Contains("ForceOverwriteSyncHostsFromMain")
+                     && body.Contains("HardTipCommitSha")
+                     && body.Contains("AutoRepairGateDiskReport")
+                     && body.Contains("ArchitectTipMarkersReport")
+                     && body.Contains("WriteTextIfChanged")))
             {
-                why = "Sync missing TipLadder ForceOverwrite APIs";
+                why = "Sync not FULL tip (~220KB + AutoRepairGateDiskReport/HardTipCommitSha/WriteTextIfChanged)";
                 return false;
             }
             return true;
@@ -3549,9 +3572,19 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-menu-eventsystem-raycast — dead menu clicks = EventSystem + sort + overlay hide.
-            return body.Contains("DemonKnightCompatApi")
+            // tip: mainmenuui-full-host — reject jsDelivr@main ~34KB partial + Origin ~17KB stub.
+            // Expected tip MainMenuUI Content-Length ~47213. SoftPromote Persist untouched.
+            return body.Length >= 45000
+                   && body.Contains("DemonKnightCompatApi")
                    && body.Contains("EnsureEventSystem")
+                   && body.Contains("public static void EnsureEventSystem")
+                   && body.Contains("public void HandleEscapeKey")
+                   && body.Contains("public void ToggleMenu")
+                   && body.Contains("BeginFreshCampaign")
+                   && body.Contains("GameLoopManager.EnsureExists")
+                   && body.Contains("showMenuSuppressUntilFrame")
+                   && body.Contains("parchmentClosing")
+                   && body.Contains("ClearClickBlockersForParchment")
                    && body.Contains("MenuCanvasSortOrder")
                    && body.Contains("ClearClickBlockersForMenu")
                    && body.Contains("fix-menu-eventsystem-raycast");
@@ -3693,18 +3726,26 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: mainmenuui-full-host — reject short Sync stubs (~12KB) even under relaxPackageId.
+            if (body.Length < 200000)
+                return false;
             if (relaxPackageId)
                 return body.Contains("DownloadPinned") || body.Contains("BootstrapCompatAndSyncTools")
                        || body.Contains("ForceDeleteSyncAll") || body.Contains("ExpectedPackageId");
-            // DA-37: always accept a Sync host that still has the Force Sync menus.
-            // Package-id match is best-effort — tip Sync may be newer than local ExpectedPackageId.
+            // DA-37 + mainmenuui-full-host: FULL tip Sync APIs TipEscape/MenuBootstrap call.
             return body.Contains("DownloadPinned")
                    && body.Contains("NeverBulkDeleteEditorMenus")
                    && body.Contains("ForceDeleteSyncAll")
                    && body.Contains("BootstrapCompatAndSyncTools")
                    && body.Contains("ForceOverwriteSyncHostsFromMain")
                    && body.Contains("DownloadRawMainOnly")
-                   && body.Contains("SyncHostForceOverwritePaths");
+                   && body.Contains("SyncHostForceOverwritePaths")
+                   && body.Contains("HardTipCommitSha")
+                   && body.Contains("AutoRepairGateDiskReport")
+                   && body.Contains("ArchitectTipMarkersReport")
+                   && body.Contains("WriteTextIfChanged")
+                   && body.Contains("ForceOverwriteTipLadderFromMain")
+                   && body.Contains("StripHostsHardWriteAllowed");
         }
 
         if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase))
