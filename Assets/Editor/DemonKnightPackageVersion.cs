@@ -50,7 +50,7 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-12T02:15:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    public const string HardTipSha = "440b2336012fcfd0043ebc213674581d26fd932b";
+    public const string HardTipSha = "5b02fddd1351568698c15c25d5509b6c140d42f4";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
