@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "battleground-architect-bg-slot";
+    public const string UiBuildId = "restore-tryblock-paused-town-action";
+    // tip: restore-tryblock-paused-town-action — SoftPromote Persist strings untouched (Id bumps only); TryBlockPausedTownAction CS1061 restore.
     // tip: battleground-architect-bg-slot — SoftPromote Persist strings untouched (Id bumps only); Tab2 battle BG preview+slot.
     // tip: fix-tryblock-paused-town-action — SoftPromote Persist strings untouched (Id bumps only); TryBlockPausedTownAction CS1061.
     // tip: fix-church-recruit-inspect — SoftPromote Persist strings untouched (Id bumps only); recruit-inspect companion.

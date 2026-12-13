@@ -71,7 +71,8 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
-    const string TipPackageId = "battleground-architect-bg-slot";
+    const string TipPackageId = "restore-tryblock-paused-town-action";
+    // tip: restore-tryblock-paused-town-action — TipLadder Ensure companion; SoftPromote Persist untouched.
     // tip: battleground-architect-bg-slot — TipLadder Ensure companion; SoftPromote Persist untouched.
     // tip: fix-tryblock-paused-town-action — TipLadder Ensure companion; SoftPromote Persist untouched.
     // tip: fix-church-recruit-inspect — TipLadder Ensure companion; SoftPromote Persist untouched.
