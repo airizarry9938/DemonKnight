@@ -11,9 +11,10 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "hard-gdt-partial-land";
-    public const string GitHint = "hard-gdt-partial-land";
-        // tip: hard-gdt-partial-land — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
+    public const string Id = "hard-gdt-partial-seal";
+    public const string GitHint = "hard-gdt-partial-seal";
+        // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/Escape; TipLadder before ForceDelete; SoftPromote Persist untouched.
+    // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT MD4 remap + church BG force + ResolveMainSha cache; SoftPromote Persist untouched.
@@ -61,11 +62,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-12T05:30:00Z";
+    public const string BuiltUtc = "2026-12-13T01:10:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// Updated to tip main #123 interim; HardTip pin commit follows feature push.
-    public const string HardTipSha = "4017d0a5d76a00424a73d499939d217e52aa329f";
+    /// Updated to tip main #124 interim; HardTip pin commit follows feature push.
+    public const string HardTipSha = "ba100d29717836594d1c0a7c632cfcc5507bd383";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -199,6 +200,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "hard-gdt-partial-land",
             "force-chardb-partial-gdt",
             "fix-chardb-partial",
             "fix-church-missing-scripts",

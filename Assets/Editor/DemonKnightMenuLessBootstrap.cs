@@ -15,7 +15,8 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
-/    // tip: hard-gdt-partial-land — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
+/    // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/Escape; TipLadder before ForceDelete; SoftPromote Persist untouched.
+    // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script companion; SoftPromote Persist untouched.
 /// tip: fix-church-stage-visuals — CharDB GDT MD4 + church BG + ResolveMainSha cache companion; SoftPromote Persist untouched.
@@ -26,14 +27,14 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "hard-gdt-partial-land";
+    public const string TipPackageId = "hard-gdt-partial-seal";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>Updated to tip main #123 interim; HardTip pin after feature push. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "4017d0a5d76a00424a73d499939d217e52aa329f";
+    /// <summary>Updated to tip main #124 interim; HardTip pin after feature push. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "ba100d29717836594d1c0a7c632cfcc5507bd383";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -131,7 +132,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-chardb-partial)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (hard-gdt-partial-seal)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -139,6 +140,14 @@ public static class DemonKnightMenuLessBootstrap
         string report = HardWriteMenuRecoveryCoreFromMain(force: true);
         report += "\n" + HardWriteFullScriptsAndEditorTreeFromMain(force: true);
         report += "\n" + TryInvokeForceDeleteSyncAll("MenuLess menu");
+        // tip: hard-gdt-partial-seal — Seal AFTER ForceDelete so stale Sync cannot leave enter-church GDT.
+        try
+        {
+            string root = Directory.GetParent(Application.dataPath)!.FullName;
+            int seal = ArthurianSyncFromGitHub.SealGdtCharacterPartialsAfterSync(root);
+            report += "\nSealGdtCharacterPartialsAfterSync touched=" + seal;
+        }
+        catch (Exception ex) { report += "\nSealGdt: " + ex.Message; }
         EditorUtility.DisplayDialog(
             "Menu-less Tip Recovery",
             report + "\n\nWait for compile spinner → Arthurian menu should return.\n"
@@ -559,7 +568,10 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) >= 0
             && body.IndexOf("ArchitectTipMarkersReport", StringComparison.Ordinal) >= 0
             && body.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) >= 0
-            && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("TipLadderForceOverwritePaths", StringComparison.Ordinal) >= 0
+            // tip: hard-gdt-partial-seal — reject Sync without absolute-last Seal belt.
+            && body.IndexOf("SealGdtCharacterPartialsAfterSync", StringComparison.Ordinal) >= 0
+            && body.IndexOf("GdtHasCharacterPartialsOnDisk", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>

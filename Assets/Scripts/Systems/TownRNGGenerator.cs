@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: hard-gdt-partial-seal — GDT Character* Seal after Force Sync (CS0260 belt); SoftPromote Persist untouched.
+    // tip: hard-gdt-partial-land — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
     // tip: force-chardb-partial-gdt — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
     // tip: fix-chardb-partial — Character* GDT partial + named thin MonoScript; SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Missing Script companion; SoftPromote Persist untouched.
