@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: battleground-architect-bg-slot — TipLadder Architect battle BG slot + still/video plane; SoftPromote Persist untouched.
         // tip: fix-tryblock-paused-town-action — TipLadder GameLoop TryBlockPausedTownAction CS1061; SoftPromote Persist untouched.
         // tip: scout-sell-battle-pews — TipLadder scout/sell/battle/pew-loss/evil/stars; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — TipLadder church dossier card + CharDB once-warn; SoftPromote Persist untouched.
@@ -73,9 +74,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "9c176924dc7b968b45dc308704d977a4b3b3059a"; // pin → fix-tryblock-paused-town-action feature
+    public const string HardTipCommitSha = "725af23058875f6c6619e57f8aef238a5b461404"; // pin → battleground-architect-bg-slot feature 725af2305887
 
-    private const string ExpectedPackageId = "fix-tryblock-paused-town-action";
+    private const string ExpectedPackageId = "battleground-architect-bg-slot";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -88,6 +89,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-tryblock-paused-town-action",
         "scout-sell-battle-pews",
         "pause-dice-mediate-warband-priests",
         "fix-church-recruit-inspect",
@@ -850,7 +852,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
@@ -888,7 +890,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
@@ -902,7 +904,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -3670,7 +3672,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ApplyVideoBackground", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleCombatLegendHUD", StringComparison.Ordinal) < 0
-                || (text.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0
+                || (text.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) < 0
+                    && text.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0
                     && text.IndexOf("force-chardb-gdt-embed", StringComparison.Ordinal) < 0
                     && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
@@ -4142,8 +4145,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
-                   // tip: fix-tryblock-paused-town-action — AtomicCritical AutoBattler companion.
-                   && body.Contains("fix-tryblock-paused-town-action")
+                   // tip: battleground-architect-bg-slot — AtomicCritical AutoBattler companion.
+                   && body.Contains("battleground-architect-bg-slot")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")
@@ -4356,10 +4359,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             return body.Contains("ResolveArenaBindings")
                    && body.Contains("ApplyBackgroundArt")
                    && body.Contains("ApplyVideoBackground")
+                   && body.Contains("FitStillBackgroundToVideoPlane")
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("force-fusion-legend-gdt-embed")
+                   && (body.Contains("battleground-architect-bg-slot")
+                       || body.Contains("force-fusion-legend-gdt-embed")
                        || body.Contains("force-chardb-gdt-embed")
                        || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")

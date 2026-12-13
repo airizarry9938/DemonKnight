@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: battleground-architect-bg-slot — companion tip mark for TipLadder; SoftPromote Persist untouched.
     // tip: fix-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.
     // tip: fix-church-recruit-inspect — RememberChurchSelection + 100×100 dossier portrait; SoftPromote Persist untouched.
     // tip: pause-dice-mediate-warband-priests — Dice Roll starts gambling; Mediate rivalry-only; SoftPromote Persist untouched.

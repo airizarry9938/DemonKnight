@@ -58,8 +58,12 @@ public static class ArthurianSceneBuilder
 
         var bgGo = new GameObject("BattleBackground", typeof(SpriteRenderer));
         bgGo.transform.SetParent(arena.transform, false);
-        bgGo.transform.localPosition = new Vector3(0f, 0f, 1f);
-        bgGo.transform.localScale = new Vector3(12f, 7f, 1f);
+        bgGo.transform.localPosition = new Vector3(0f, 0f, 1.6f);
+        // tip: battleground-architect-bg-slot — still matches BattleVideoBackground plane (14×8).
+        bgGo.transform.localScale = new Vector3(
+            BattlefieldVisualizer.BattleVideoPlaneWidth,
+            BattlefieldVisualizer.BattleVideoPlaneHeight,
+            1f);
         var bgSr = bgGo.GetComponent<SpriteRenderer>();
         bgSr.color = new Color(0.22f, 0.16f, 0.12f, 1f);
         bgSr.sortingOrder = -20;

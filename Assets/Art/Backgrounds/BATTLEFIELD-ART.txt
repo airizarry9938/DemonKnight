@@ -1,21 +1,28 @@
-Battlefield art — still + video (package back-row-melee / boss-dialog-video-bg)
+Battlefield art — still + video (tip: battleground-architect-bg-slot)
 
 STILL BACKGROUND
   Assets/Art/Backgrounds/Battlefield.jpg (or .png) — Texture Type = Sprite
-  Scene: BattlefieldArena/BattleBackground (SpriteRenderer)
+  Scene: BattlefieldArena/BattleBackground (SpriteRenderer) — scale matches video plane 14×8
   Or assign Managers/BattlefieldVisualizer.battleBackgroundSprite
+  Or Architect Tab 2 · Stage View ChurchyardBattle → Attach still
+    (writes SceneBackgroundProfile Churchyard Battle; also Tab 3)
 
 VIDEO LOOP (fight scene)
   See README-BATTLE-VIDEO.txt in this folder.
   Drop: Assets/Art/Backgrounds/BattlefieldLoop.mp4
   Also: Assets/Resources/Art/Backgrounds/BattlefieldLoop.mp4 (auto-load)
   Or:   Assets/StreamingAssets/BattlefieldLoop.mp4
+  Or:   Architect Tab 3 · Churchyard Battle → Video
 
 HIERARCHY
   BattlefieldArena
-    BattleBackground          ← still SpriteRenderer
-    BattleVideoBackground     ← Quad + RT (created at runtime if missing)
+    BattleBackground          ← still SpriteRenderer (scaled to video plane)
+    BattleVideoBackground     ← Quad + RT 14×8 (created at runtime if missing)
     PlayerSlots / EnemySlots
+
+ARCHITECT TAB 2
+  Stage View = ChurchyardBattle → labeled BG preview + Attach still ObjectField.
+  Preview letterboxes to the same 14×8 video plane Play uses.
 
 BOSS INTRO
   Wave ≥ 2: bottom-of-frame dialog (BattleBossDialogUI) on March enter.

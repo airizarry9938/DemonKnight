@@ -679,6 +679,7 @@ namespace ArthurianAutobattler
             if (!attacker.isDemon && attacker.hiddenTraitId == HiddenPotentialSystem.TraitCoward
                 && Random.value < 0.20f)
             {
+                // tip: battleground-architect-bg-slot — companion tip mark; SoftPromote Persist untouched.
                 // tip: fix-tryblock-paused-town-action — AtomicCritical companion; SoftPromote Persist untouched.
                 // tip: scout-sell-battle-pews — flinch reads as Dodged on the battle status display.
                 // tip marker scout-sell-battle-pews (Force Sync AtomicCritical host proof).
