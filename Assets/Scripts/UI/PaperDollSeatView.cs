@@ -296,6 +296,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Embedded in PaperDollSeatView.cs so Force Sync always lands the type with an
     /// AtomicCritical UI file. Named thin MonoScript at PewSeatHoverHighlight.cs binds scene/prefab m_Script.
+    /// tip: fix-gameloop-exception-cs0246 — TipLadder companion (GameLoop CS0246); SoftPromote Persist untouched.
     /// tip: fix-church-backdrop-seats — TipLadder PaperDollSeatView host ForceOverwrite; SoftPromote Persist untouched.
     /// tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.
     /// tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.

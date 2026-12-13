@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: fix-gameloop-exception-cs0246 — System.Exception CS0246; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-architect-48-seat-preview — Force Sync AtomicCritical tip marker (HardWrite/Escape coherent).</summary>
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
@@ -24,6 +25,7 @@ namespace ArthurianAutobattler
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.
         /// tip: fix-enter-church-full-hosts — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-townrng-object-ambiguity — TownRNG UnityEngine.Object CS0104; SoftPromote Persist untouched.
+        /// tip: fix-gameloop-exception-cs0246 — bare Exception → System.Exception (CS0246); SoftPromote Persist untouched.
         /// tip: fix-church-backdrop-seats — HUD_Bar + church backdrop/seat fallbacks companion; SoftPromote Persist untouched.
         /// tip: fix-church-missing-scripts — EnsureChurchStageRoots + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
         /// tip: fix-church-blue-chardb — TownRNG EnsureExists + empty pool belt; church BG after Enter Church; SoftPromote Persist untouched.
@@ -1879,6 +1881,7 @@ namespace ArthurianAutobattler
                 townUI = split;
             }
 
+            // tip: fix-gameloop-exception-cs0246 — HUD_Bar soft-fail uses System.Exception (CS0246).
             // tip: fix-church-backdrop-seats — HUD_Bar required for March/Dice/Warband wire after Safe Mode.
             try
             {
@@ -1893,7 +1896,7 @@ namespace ArthurianAutobattler
                         church.EnsureHudBar();
                 }
             }
-            catch (Exception ex)
+            catch (System.Exception ex)
             {
                 Debug.LogWarning("[DemonKnight] EnsureChurchStageRoots HUD_Bar soft-fail: " + ex.Message);
             }

@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-        // tip: fix-church-backdrop-seats — TipLadder church/seat/HUD + TownSplit ForceOverwrite; SoftPromote Persist untouched.
+        // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
+// tip: fix-church-backdrop-seats — TipLadder church/seat/HUD + TownSplit ForceOverwrite; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
@@ -58,7 +59,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-church-backdrop-seats";
+    public const string TipPackageId = "fix-gameloop-exception-cs0246";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -1053,9 +1054,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
-                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
+                || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (pool/church enter-church-pool-stage)";
+                why = "GameLoop not FULL tip (CS0246 System.Exception / pool-church)";
                 return false;
             }
             return true;
@@ -1199,7 +1202,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-backdrop-seats)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-gameloop-exception-cs0246)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1330,6 +1333,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "fix-church-backdrop-seats",
             "safe-mode-arthurian-menu-restore",
             "enter-church-pool-stage",
             "fix-chardb-partial",
@@ -2279,8 +2283,10 @@ public static class DemonKnightTipEscape
                     && (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                         || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
                         || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
-                        || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameLoop missing pool/church tip (" + TipPackageId + ")");
+                        || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
+                        || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoop missing CS0246/pool tip (" + TipPackageId + ")");
                 if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) >= 0
                         || body.IndexOf("ArthurianArtArchitectWindow.cs", StringComparison.Ordinal) < 0))

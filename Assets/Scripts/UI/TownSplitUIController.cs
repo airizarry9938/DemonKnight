@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-gameloop-exception-cs0246 — TipLadder companion (GameLoop CS0246); SoftPromote Persist untouched.
     // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite TownSplit with church/HUD hosts; SoftPromote Persist untouched.
     public class TownSplitUIController : MonoBehaviour
     {

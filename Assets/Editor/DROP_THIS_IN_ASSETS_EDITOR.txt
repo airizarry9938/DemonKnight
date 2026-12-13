@@ -1,29 +1,25 @@
 STOP hand-copying TipEscape+Sync pairs.
 
-=== Enter Church brown/empty pews / missing HUD (tip fix-church-backdrop-seats) ===
+=== GameLoop CS0246 Exception (tip fix-gameloop-exception-cs0246) ===
 SoftPromote Persist untouched.
 
 1) Quit Unity completely.
 2) Reopen → wait compile spinner finish and STAY finished.
 3) Arthurian → Force Delete+Sync ALL Scripts once
-   (or !!! Escape to Tip (fix-church-backdrop-seats) / !!! Menu-less Tip Recovery).
-4) Wait compile → Diagnose must show: fix-church-backdrop-seats (compiled = disk).
-5) Play → New Game → Prologue → Enter Church.
+   (or !!! Escape to Tip (fix-gameloop-exception-cs0246) / !!! Menu-less Tip Recovery).
+4) Wait compile → Diagnose must show: fix-gameloop-exception-cs0246 (compiled = disk).
+5) Arthurian menu should return after Assembly-CSharp compiles.
 
-Expect: church interior art (not brown fill), ~48 pews with seats, March/Dice/Warband wireable.
-Console may log EnsureHudBar / default church art / runtime PaperDollSeat fallback.
+Root cause: EnsureChurchStageRoots HUD_Bar catch used bare Exception without using System;
+tip style uses System.Exception everywhere else.
 
-If Downloads still lag after Force Sync, overwrite these runtime hosts from tip raw@main:
-  Assets/Scripts/UI/SomersetChurchUI.cs
+If Downloads still lag after Force Sync, overwrite this runtime host from tip raw@main:
   Assets/Scripts/Systems/GameLoopManager.cs
-  Assets/Scripts/UI/PaperDollSeatView.cs
-  Assets/Scripts/UI/TownSplitUIController.cs
-  Assets/Scripts/UI/MainMenuUI.cs
 
 Do NOT SoftPromote Persist. SoftPromote Persist tip strings untouched.
 
 === IF ARTHURIAN MENU MISSING (Safe Mode / Assembly-CSharp-Editor broken) ===
-tip: fix-church-backdrop-seats (SafeMode TipId companion) — SoftPromote Persist untouched.
+tip: fix-gameloop-exception-cs0246 (SafeMode TipId companion) — SoftPromote Persist untouched.
 
 ONE outside-Unity step (smallest):
 
@@ -38,9 +34,7 @@ ONE outside-Unity step (smallest):
    (asmdef + .cs + metas) — still ONE folder, not a multi-file TipEscape list.
 
 3) Reopen Unity → wait compile / exit Safe Mode.
-   InitializeOnLoad HardWrites FULL Editor tip set (TipEscape+Sync+MenuLess+PackageVersion+Ensure+FixMissing+MenuBootstrap+…).
-4) Optional: menu DemonKnight Safe Mode → Restore Arthurian Menus (FULL Editor tip)
-5) Then Arthurian → Force Delete+Sync ALL Scripts once.
-6) Diagnose must show: fix-church-backdrop-seats
+4) Arthurian → Force Delete+Sync ALL Scripts once (or Escape / Menu-less Tip Recovery).
+5) Wait compile → Diagnose must show: fix-gameloop-exception-cs0246
 
-Do NOT SoftPromote Persist. SoftPromote Persist tip strings untouched.
+Prior tip fix-church-backdrop-seats remains valid for church backdrop/seat/HUD; this tip only fixes GameLoop CS0246.
