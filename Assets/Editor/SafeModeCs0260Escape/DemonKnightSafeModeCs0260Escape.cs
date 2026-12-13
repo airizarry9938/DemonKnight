@@ -1,3 +1,4 @@
+// tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
 // tip: fix-church-backdrop-seats — SafeMode companion TipId bump; SoftPromote Persist untouched.
 // tip: safe-mode-arthurian-menu-restore — asmdef-isolated Arthurian menu HardWrite + CS0260 escape.
 // Compiles WITHOUT Assembly-CSharp / Assembly-CSharp-Editor siblings (no TipEscape/Sync type refs).
@@ -24,7 +25,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class DemonKnightSafeModeCs0260Escape
 {
-    public const string TipId = "fix-church-backdrop-seats";
+    public const string TipId = "fix-gameloop-exception-cs0246";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.

@@ -25,7 +25,8 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
-        // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite church/seat/HUD/TownSplit; SoftPromote Persist untouched.
+        // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
+// tip: fix-church-backdrop-seats — TipLadder ForceOverwrite church/seat/HUD/TownSplit; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — reject mangled MenuLess `/    // tip` CS1525 HardWrite; SoftPromote Persist untouched.
@@ -69,9 +70,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d"; // pin → fix-church-backdrop-seats feature
+    public const string HardTipCommitSha = "ff7d0b12aac2a3ec8d4914fd5d92fd3dd5c52e9a"; // pin → fix-gameloop-exception-cs0246 feature
 
-    private const string ExpectedPackageId = "fix-church-backdrop-seats";
+    private const string ExpectedPackageId = "fix-gameloop-exception-cs0246";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -84,6 +85,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "fix-church-backdrop-seats",
         "safe-mode-arthurian-menu-restore",
         "fix-tipescape-sync-pair",
         "fix-tipescape-chardbpath-cs0128",
@@ -297,6 +299,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
+        // tip: fix-gameloop-exception-cs0246 — ForceOverwrite GameLoop (System.Exception CS0246) with TipLadder hosts.
         // tip: fix-church-backdrop-seats — ForceOverwrite church + seat + HUD + TownSplit so Diagnose is one tip.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
@@ -838,9 +841,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureChurchCameraNotBlueClear", StringComparison.Ordinal) < 0
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
-                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
+                || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (pool/church enter-church-pool-stage)";
+                why = "GameLoop not FULL tip (CS0246 System.Exception / pool-church)";
                 return false;
             }
             return true;

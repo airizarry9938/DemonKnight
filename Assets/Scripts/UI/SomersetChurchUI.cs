@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
         // tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
+        // tip: fix-gameloop-exception-cs0246 — TipLadder companion (GameLoop CS0246); SoftPromote Persist untouched.
         // tip: fix-church-backdrop-seats — default church BG + runtime seat prefab + HUD_Bar; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder church host (backdrop + ApplyArchitect); SoftPromote Persist untouched.
         // tip: fix-church-missing-scripts — SoftPromote Persist untouched companion (church Behaviour Missing Script).

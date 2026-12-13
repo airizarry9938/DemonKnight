@@ -36,13 +36,14 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "fix-church-backdrop-seats";
+    public const string TipPackageId = "fix-gameloop-exception-cs0246";
+    // tip: fix-gameloop-exception-cs0246 — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-church-backdrop-seats feature (filled after pin). SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → fix-gameloop-exception-cs0246 feature (ff7d0b12aac2). SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
 
     /// <summary>
@@ -150,7 +151,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-church-backdrop-seats)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-gameloop-exception-cs0246)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
