@@ -1150,7 +1150,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0) return false;
         if (body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0) return false;
         if (body.IndexOf(tipId, StringComparison.Ordinal) < 0) return false;
-        if (body.IndexOf("/    // tip:", StringComparison.Ordinal) >= 0) return false;
+        // Line-scan only — do not IndexOf mangled tip needle (this source documents it).
         using (var reader = new System.IO.StringReader(body))
         {
             string line;
