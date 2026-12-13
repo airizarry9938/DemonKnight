@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fix-church-recruit-inspect — TipEscape TipLadder church recruit card; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
 // tip: fix-church-backdrop-seats — TipLadder church/seat/HUD + TownSplit ForceOverwrite; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
@@ -59,7 +60,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-gameloop-exception-cs0246";
+    public const string TipPackageId = "fix-church-recruit-inspect";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -1080,9 +1081,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("TryLoadDefaultChurchBackdropSprite", StringComparison.Ordinal) < 0
                 || body.IndexOf("ResolveOrCreateSeatPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudBar", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing backdrop/seat/HUD tip fix-church-backdrop-seats";
+                why = "SomersetChurchUI missing recruit-inspect/backdrop tip fix-church-recruit-inspect";
                 return false;
             }
             return true;
@@ -1202,7 +1205,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-gameloop-exception-cs0246)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-recruit-inspect)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

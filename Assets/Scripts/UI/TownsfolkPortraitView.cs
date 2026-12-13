@@ -5,9 +5,14 @@ namespace ArthurianAutobattler
 {
     /// <summary>
     /// Dossier portrait: one Sprite on Body (Outfit/Head/Prop forced off by TownsfolkVisualApplier).
+    /// tip: fix-church-recruit-inspect — keep inspect portrait at 100×100 inside Panel_Dossier;
+    /// never stretch-fill the church stage (that looked like "bigger sprites only").
+    /// SoftPromote Persist untouched.
     /// </summary>
     public class TownsfolkPortraitView : MonoBehaviour
     {
+        public const float DossierPortraitSize = 100f;
+
         public Image bodyLayer;
         public Image outfitLayer;
         public Image headLayer;
@@ -16,6 +21,7 @@ namespace ArthurianAutobattler
         public void Apply(RecruitInstance recruit)
         {
             var layers = EnsureLayers();
+            ClampToDossierCardSize();
             if (recruit != null && recruit.appearance == null)
             {
                 recruit.appearance = TownsfolkAppearance.Generate(
@@ -36,6 +42,34 @@ namespace ArthurianAutobattler
             if (layers.prop != null) layers.prop.enabled = false;
         }
 
+        /// <summary>Force SelectedAvatar / ModularPortrait to card thumbnail size (not stage-filling).</summary>
+        public void ClampToDossierCardSize()
+        {
+            var rt = transform as RectTransform;
+            if (rt == null) return;
+            // Absolute 100×100 card slot — never stretch anchors across the church canvas.
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            if (rt.sizeDelta.x > DossierPortraitSize + 1f
+                || rt.sizeDelta.y > DossierPortraitSize + 1f
+                || rt.sizeDelta.x < 8f || rt.sizeDelta.y < 8f)
+            {
+                rt.sizeDelta = new Vector2(DossierPortraitSize, DossierPortraitSize);
+            }
+            foreach (var img in GetComponentsInChildren<Image>(true))
+            {
+                if (img == null) continue;
+                img.preserveAspect = true;
+                var childRt = img.rectTransform;
+                if (childRt == null || childRt == rt) continue;
+                // Layer children fill the 100×100 host only.
+                childRt.anchorMin = Vector2.zero;
+                childRt.anchorMax = Vector2.one;
+                childRt.offsetMin = Vector2.zero;
+                childRt.offsetMax = Vector2.zero;
+            }
+        }
+
         TownsfolkVisualApplier.LayerSet EnsureLayers()
         {
             var set = TownsfolkVisualApplier.EnsureChildLayers(transform, createIfMissing: true);
@@ -48,13 +82,19 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Use existing dossier Image as host: wrap into a portrait root if needed.
+        /// tip: fix-church-recruit-inspect — preferredParent must be Panel_Dossier (or SelectedAvatar),
+        /// never the church stage root.
         /// </summary>
         public static TownsfolkPortraitView EnsureOn(Image hostOrNull, Transform preferredParent)
         {
             if (hostOrNull != null)
             {
                 var existing = hostOrNull.GetComponent<TownsfolkPortraitView>();
-                if (existing != null) return existing;
+                if (existing != null)
+                {
+                    existing.ClampToDossierCardSize();
+                    return existing;
+                }
 
                 // Convert single Image into layered stack parented to same transform.
                 var view = hostOrNull.gameObject.AddComponent<TownsfolkPortraitView>();
@@ -62,6 +102,7 @@ namespace ArthurianAutobattler
                 hostOrNull.color = new Color(1f, 1f, 1f, 0f);
                 hostOrNull.raycastTarget = false;
                 view.EnsureLayers();
+                view.ClampToDossierCardSize();
                 return view;
             }
 
@@ -74,12 +115,15 @@ namespace ArthurianAutobattler
                 go = new GameObject("ModularPortrait", typeof(RectTransform), typeof(TownsfolkPortraitView));
                 go.transform.SetParent(preferredParent, false);
                 var rt = go.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(0f, 0.35f);
-                rt.anchorMax = new Vector2(0.28f, 0.95f);
-                rt.offsetMin = Vector2.zero;
-                rt.offsetMax = Vector2.zero;
+                // tip: fix-church-recruit-inspect — fixed 100×100 card; NOT stretch 0–0.28 × 0.35–0.95.
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+                rt.pivot = new Vector2(0f, 0f);
+                rt.anchoredPosition = new Vector2(16f, 420f);
+                rt.sizeDelta = new Vector2(DossierPortraitSize, DossierPortraitSize);
             }
-            return go.GetComponent<TownsfolkPortraitView>();
+            var created = go.GetComponent<TownsfolkPortraitView>();
+            created?.ClampToDossierCardSize();
+            return created;
         }
     }
 }

@@ -25,7 +25,8 @@ namespace ArthurianAutobattler
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.
         /// tip: fix-enter-church-full-hosts — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-townrng-object-ambiguity — TownRNG UnityEngine.Object CS0104; SoftPromote Persist untouched.
-        /// tip: fix-gameloop-exception-cs0246 — bare Exception → System.Exception (CS0246); SoftPromote Persist untouched.
+        /// tip: fix-church-recruit-inspect — SoftPromote Persist untouched.
+    // tip: fix-gameloop-exception-cs0246 — bare Exception → System.Exception (CS0246); SoftPromote Persist untouched.
         /// tip: fix-church-backdrop-seats — HUD_Bar + church backdrop/seat fallbacks companion; SoftPromote Persist untouched.
         /// tip: fix-church-missing-scripts — EnsureChurchStageRoots + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
         /// tip: fix-church-blue-chardb — TownRNG EnsureExists + empty pool belt; church BG after Enter Church; SoftPromote Persist untouched.

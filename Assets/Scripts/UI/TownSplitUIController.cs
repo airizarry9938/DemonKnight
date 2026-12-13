@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-church-recruit-inspect — RememberChurchSelection + 100×100 dossier portrait; SoftPromote Persist untouched.
     // tip: fix-gameloop-exception-cs0246 — TipLadder companion (GameLoop CS0246); SoftPromote Persist untouched.
     // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite TownSplit with church/HUD hosts; SoftPromote Persist untouched.
     public class TownSplitUIController : MonoBehaviour
@@ -365,6 +366,17 @@ namespace ArthurianAutobattler
                 PewSeatHoverHighlight.Ensure(btnObj, recruit != null, null, null);
         }
 
+        /// <summary>
+        /// tip: fix-church-recruit-inspect — church pew menu already paints Panel_Dossier;
+        /// only remember selection so Hire/Intel helpers share the same recruit.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public void RememberChurchSelection(RecruitInstance recruit)
+        {
+            if (recruit == null) return;
+            selectedRecruit = recruit;
+        }
+
         public void SelectRecruit(RecruitInstance recruit, GameObject btnObj)
         {
             if (recruit == null) return;
@@ -373,11 +385,24 @@ namespace ArthurianAutobattler
 
             if (selectedAvatarImage != null)
             {
+                // tip: fix-church-recruit-inspect — host is SelectedAvatar (100×100); never church stage.
+                var hostRt = selectedAvatarImage.rectTransform;
+                if (hostRt != null)
+                {
+                    hostRt.anchorMin = hostRt.anchorMax = new Vector2(0f, 0f);
+                    hostRt.pivot = new Vector2(0f, 0f);
+                    hostRt.sizeDelta = new Vector2(
+                        TownsfolkPortraitView.DossierPortraitSize,
+                        TownsfolkPortraitView.DossierPortraitSize);
+                }
                 var portrait = TownsfolkPortraitView.EnsureOn(
                     selectedAvatarImage,
-                    selectedAvatarImage.transform.parent);
+                    selectedAvatarImage.transform);
                 if (portrait != null)
+                {
+                    portrait.ClampToDossierCardSize();
                     portrait.Apply(recruit);
+                }
                 else
                 {
                     selectedAvatarImage.enabled = true;
@@ -385,6 +410,7 @@ namespace ArthurianAutobattler
                     selectedAvatarImage.color = recruit.randomAvatar != null
                         ? Color.white
                         : TownsfolkVisualApplier.PlaceholderColor(recruit.unitType);
+                    selectedAvatarImage.preserveAspect = true;
                 }
             }
 

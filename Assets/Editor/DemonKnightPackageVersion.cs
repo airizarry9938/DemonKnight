@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-gameloop-exception-cs0246";
-    public const string GitHint = "fix-gameloop-exception-cs0246";
+    public const string Id = "fix-church-recruit-inspect";
+    public const string GitHint = "fix-church-recruit-inspect";
+        // tip: fix-church-recruit-inspect — church recruit inspect card + CharDB Load once-warn; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop System.Exception CS0246 + TipLadder ForceOverwrite; SoftPromote Persist untouched.
         // tip: fix-church-backdrop-seats — default church BG + runtime seat + HUD_Bar + TipLadder TownSplit; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
@@ -71,7 +72,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T03:00:00Z";
+    public const string BuiltUtc = "2026-12-13T04:15:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// HardTip pin → fix-gameloop-exception-cs0246 feature ff7d0b12aac2

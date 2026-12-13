@@ -71,7 +71,8 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
-    const string TipPackageId = "fix-gameloop-exception-cs0246";
+    const string TipPackageId = "fix-church-recruit-inspect";
+    // tip: fix-church-recruit-inspect — TipLadder Ensure companion; SoftPromote Persist untouched.
     // tip: fix-gameloop-exception-cs0246 — TipLadder Ensure companion; SoftPromote Persist untouched.
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";

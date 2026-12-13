@@ -4049,22 +4049,33 @@ namespace ArthurianAutobattler
         public List<CharacterDefinition> demons = new List<CharacterDefinition>();
 
         static CharacterDatabase _cached;
+        /// <summary>
+        /// tip: fix-church-recruit-inspect — once Load resolves (hit or miss), never re-probe /
+        /// warn every frame from SomersetChurchUI.RefreshHUD → SetNight → DescribeWave.
+        /// </summary>
+        static bool _loadResolved;
+        static bool _missingWarnedOnce;
 
         /// <summary>
         /// tip: fix-church-stage-visuals / fix-church-blue-chardb — Resources/Data/CharacterDatabase may be Missing Script after Force Sync.
         /// Soft-fail + InvalidateCache; never throw into town generation. Editor Quiet Remap restores SO via GDT MD4.
+        /// tip: fix-church-recruit-inspect — cache miss after first resolve; warn once (no per-frame flood).
         /// </summary>
         public static CharacterDatabase Load()
         {
-            if (_cached != null) return _cached;
+            if (_loadResolved) return _cached;
             try
             {
                 _cached = Resources.Load<CharacterDatabase>(ResourcesPath);
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Resources soft-fail: " + ex.Message
-                    + " (tip fix-church-stage-visuals)");
+                if (!_missingWarnedOnce)
+                {
+                    _missingWarnedOnce = true;
+                    Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Resources soft-fail: " + ex.Message
+                        + " (tip fix-church-recruit-inspect)");
+                }
                 _cached = null;
             }
 #if UNITY_EDITOR
@@ -4088,22 +4099,35 @@ namespace ArthurianAutobattler
                 }
                 catch (System.Exception ex)
                 {
-                    Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Missing Script asset: " + ex.Message
-                        + " — InvalidateCache (tip fix-church-stage-visuals)");
+                    if (!_missingWarnedOnce)
+                    {
+                        _missingWarnedOnce = true;
+                        Debug.LogWarning("[DemonKnight] CharacterDatabase.Load Missing Script asset: " + ex.Message
+                            + " — InvalidateCache (tip fix-church-recruit-inspect)");
+                    }
                     _cached = null;
                 }
             }
-            if (_cached == null)
+            _loadResolved = true;
+            if (_cached == null && !_missingWarnedOnce)
             {
+                _missingWarnedOnce = true;
                 Debug.LogWarning(
                     "[DemonKnight] CharacterDatabase missing/broken at Resources/" + ResourcesPath
-                    + " — town pews still generate without catalog (tip fix-church-stage-visuals). "
-                    + "Run Arthurian → Remap Broken Profile Scripts / Force Sync (GDT MD4 remap).");
+                    + " — town pews still generate without catalog (tip fix-church-recruit-inspect). "
+                    + "Run Arthurian → Remap Broken Profile Scripts / Force Sync (GDT MD4 remap). "
+                    + "This warning is once-per-resolve (not every HUD frame).");
             }
             return _cached;
         }
 
-        public static void InvalidateCache() => _cached = null;
+        public static void InvalidateCache()
+        {
+            _cached = null;
+            _loadResolved = false;
+            // Allow one more warn after Quiet Remap / Force Sync retries.
+            _missingWarnedOnce = false;
+        }
 
         public IEnumerable<CharacterDefinition> All()
         {

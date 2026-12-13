@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-church-recruit-inspect — TipLadder church dossier card + CharDB once-warn; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
 // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite church/seat/HUD/TownSplit; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
@@ -72,7 +73,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "ff7d0b12aac2a3ec8d4914fd5d92fd3dd5c52e9a"; // pin → fix-gameloop-exception-cs0246 feature
 
-    private const string ExpectedPackageId = "fix-gameloop-exception-cs0246";
+    private const string ExpectedPackageId = "fix-church-recruit-inspect";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -85,6 +86,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-gameloop-exception-cs0246",
             "fix-church-backdrop-seats",
         "safe-mode-arthurian-menu-restore",
         "fix-tipescape-sync-pair",
@@ -866,6 +868,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: fix-church-recruit-inspect — runtime Panel_Dossier recruit card + HUD CharDB once-warn.
             // tip: fix-church-backdrop-seats — default church art + seat fallback + HUD_Bar must land.
             if (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyArchitectOnTownEnter", StringComparison.Ordinal) < 0
@@ -873,9 +876,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TryLoadDefaultChurchBackdropSprite", StringComparison.Ordinal) < 0
                 || body.IndexOf("ResolveOrCreateSeatPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudBar", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing backdrop/seat/HUD tip fix-church-backdrop-seats";
+                why = "SomersetChurchUI missing recruit-inspect/backdrop tip fix-church-recruit-inspect";
                 return false;
             }
             return true;
@@ -1003,6 +1008,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing partial CharacterDatabase/CharacterDefinition (CS0260 belt)";
+                return false;
+            }
+            // tip: fix-church-recruit-inspect — CharDB Load once-resolve / once-warn (no HUD frame flood).
+            if (body.IndexOf("_loadResolved", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing CharDB once-warn tip fix-church-recruit-inspect";
                 return false;
             }
             return true;

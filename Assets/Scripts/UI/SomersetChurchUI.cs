@@ -16,6 +16,7 @@ namespace ArthurianAutobattler
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — TipLadder companion (GameLoop CS0246); SoftPromote Persist untouched.
+        // tip: fix-church-recruit-inspect — runtime Panel_Dossier + CharDB once-warn; SoftPromote Persist untouched.
         // tip: fix-church-backdrop-seats — default church BG + runtime seat prefab + HUD_Bar; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder church host (backdrop + ApplyArchitect); SoftPromote Persist untouched.
         // tip: fix-church-missing-scripts — SoftPromote Persist untouched companion (church Behaviour Missing Script).
@@ -470,35 +471,326 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>
         /// Scene builder wires texts onto TownSplitUIController; copy them onto church stage
         /// so pew clicks actually fill the dossier panel.
+        /// tip: fix-church-recruit-inspect — also find/create Panel_Dossier under TownCanvas when
+        /// church serialized refs were wiped (Safe Mode / missing seat tip left pews only).
         /// </summary>
         private void AutoWireDossierFromTownUI()
         {
-            var town = Town;
-            if (town == null) return;
+            EnsureRuntimeDossierModal();
 
-            if (dossierModal == null)
+            var town = Town;
+            if (town != null)
             {
-                var found = transform.Find("Panel_Dossier");
-                if (found != null) dossierModal = found.gameObject;
+                // Status feedback lives on the floating stats panel (bottom NPC quote bar removed).
+                if (dossierStats == null) dossierStats = town.dossierStatsText;
+                if (dossierPortrait == null) dossierPortrait = town.selectedAvatarImage;
+                if (hireButton == null) hireButton = town.hireRecruitButton;
+                if (hireButtonLabel == null) hireButtonLabel = town.hireButtonText;
+                if (tier1Button == null) tier1Button = town.tier1RevealButton;
+                if (tier2Button == null) tier2Button = town.tier2RevealButton;
+                if (tier3Button == null) tier3Button = town.tier3RevealButton;
+                if (trainTankButton == null) trainTankButton = town.trainTankButton;
+                if (trainRangedButton == null) trainRangedButton = town.trainRangedButton;
+                if (trainSpeedButton == null) trainSpeedButton = town.trainSpeedButton;
+                if (mediateButton == null) mediateButton = town.mediateRivalryButton;
+                if (goToWarButton == null) goToWarButton = town.goToWarButton;
+                if (buyRoundButton == null) buyRoundButton = town.tavernRoundButton;
+                if (timerText == null) timerText = town.timerText;
+                if (goldText == null) goldText = town.goldText;
+                if (warbandCountText == null) warbandCountText = town.partyCountText;
             }
 
-            // Status feedback lives on the floating stats panel (bottom NPC quote bar removed).
-            if (dossierStats == null) dossierStats = town.dossierStatsText;
-            if (dossierPortrait == null) dossierPortrait = town.selectedAvatarImage;
-            if (hireButton == null) hireButton = town.hireRecruitButton;
-            if (hireButtonLabel == null) hireButtonLabel = town.hireButtonText;
-            if (tier1Button == null) tier1Button = town.tier1RevealButton;
-            if (tier2Button == null) tier2Button = town.tier2RevealButton;
-            if (tier3Button == null) tier3Button = town.tier3RevealButton;
-            if (trainTankButton == null) trainTankButton = town.trainTankButton;
-            if (trainRangedButton == null) trainRangedButton = town.trainRangedButton;
-            if (trainSpeedButton == null) trainSpeedButton = town.trainSpeedButton;
-            if (mediateButton == null) mediateButton = town.mediateRivalryButton;
-            if (goToWarButton == null) goToWarButton = town.goToWarButton;
-            if (buyRoundButton == null) buyRoundButton = town.tavernRoundButton;
-            if (timerText == null) timerText = town.timerText;
-            if (goldText == null) goldText = town.goldText;
-            if (warbandCountText == null) warbandCountText = town.partyCountText;
+            WireDossierFieldsFromModalChildren();
+            DestroyStrayStageModularPortraits();
+        }
+
+        /// <summary>
+        /// tip: fix-church-recruit-inspect — resolve Panel_Dossier anywhere under town canvas,
+        /// or build a full Hire/Inspect/Dismiss stats card at runtime when the scene ref is gone.
+        /// </summary>
+        void EnsureRuntimeDossierModal()
+        {
+            if (dossierModal != null)
+            {
+                EnsureDossierCardChildren(dossierModal.transform);
+                return;
+            }
+
+            Transform found = transform.Find("Panel_Dossier");
+            if (found == null)
+            {
+                var canvas = FindTownCanvasTransform();
+                if (canvas != null) found = canvas.Find("Panel_Dossier");
+            }
+            if (found == null)
+            {
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (t == null || !t.gameObject.scene.IsValid()) continue;
+                    if (!string.Equals(t.name, "Panel_Dossier", System.StringComparison.Ordinal)) continue;
+                    found = t;
+                    break;
+                }
+            }
+            if (found != null)
+            {
+                dossierModal = found.gameObject;
+                EnsureDossierCardChildren(dossierModal.transform);
+                return;
+            }
+
+            Transform parent = FindTownCanvasTransform() ?? transform;
+            dossierModal = BuildRuntimeDossierPanel(parent);
+            Debug.Log("[DemonKnight] Built runtime Panel_Dossier recruit card (tip fix-church-recruit-inspect).");
+        }
+
+        GameObject BuildRuntimeDossierPanel(Transform parent)
+        {
+            var go = new GameObject("Panel_Dossier", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.10f, 0.09f, 0.08f, 0.96f);
+            img.raycastTarget = true;
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.sizeDelta = new Vector2(520f, 560f);
+            rt.anchoredPosition = new Vector2(200f, 40f);
+            EnsureDossierCardChildren(go.transform);
+            go.SetActive(false);
+            return go;
+        }
+
+        /// <summary>Create Hire / intel / train / Mediate / Dismiss / stats / 100×100 avatar if missing.</summary>
+        void EnsureDossierCardChildren(Transform root)
+        {
+            if (root == null) return;
+            const float pad = 16f;
+            const float gap = 12f;
+            float inner = 520f - pad * 2f;
+            float third = (inner - gap * 2f) / 3f;
+
+            EnsureDossierImageChild(root, "SelectedAvatar", new Vector2(pad, 420f),
+                new Vector2(TownsfolkPortraitView.DossierPortraitSize, TownsfolkPortraitView.DossierPortraitSize),
+                new Color(0.3f, 0.3f, 0.3f, 1f));
+            EnsureDossierTmpChild(root, "DossierStats",
+                "Click a pew citizen for hire / train / intel.", 15f, TextAlignmentOptions.TopLeft,
+                new Vector2(128f, 280f), new Vector2(376f, 240f));
+            EnsureDossierButtonChild(root, "ScoutBtn", "Scout 10g",
+                new Vector2(pad, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+            EnsureDossierButtonChild(root, "InvestigateBtn", "Investigate 20g",
+                new Vector2(pad + third + gap, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+            EnsureDossierButtonChild(root, "FullReportBtn", "Full Report 30g",
+                new Vector2(pad + (third + gap) * 2f, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+            EnsureDossierButtonChild(root, "HireBtn", "Recruit",
+                new Vector2(pad, 160f), new Vector2(inner, 44f), new Color(0.18f, 0.40f, 0.22f));
+            EnsureDossierButtonChild(root, "TrainATK", "ATK 50g",
+                new Vector2(pad, 100f), new Vector2(third, 44f), new Color(0.20f, 0.30f, 0.35f));
+            EnsureDossierButtonChild(root, "TrainHP", "HP 50g",
+                new Vector2(pad + third + gap, 100f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
+            EnsureDossierButtonChild(root, "TrainSPD", "SPD 50g",
+                new Vector2(pad + (third + gap) * 2f, 100f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
+            EnsureDossierButtonChild(root, "Mediate", "Mediate",
+                new Vector2(pad, 48f), new Vector2(inner * 0.62f, 40f), new Color(0.30f, 0.20f, 0.35f));
+            EnsureDossierButtonChild(root, "DismissBtn", "Dismiss",
+                new Vector2(pad + inner * 0.62f + gap, 48f), new Vector2(inner * 0.38f - gap, 40f),
+                new Color(0.40f, 0.18f, 0.16f));
+            EnsureDossierButtonChild(root, "DossierCloseX", "X",
+                new Vector2(520f - 44f - 8f, 560f - 44f - 8f), new Vector2(44f, 44f),
+                new Color(0.45f, 0.12f, 0.12f));
+            EnsureDossierTmpChild(root, "StatusLine", "", 15f, TextAlignmentOptions.Left,
+                new Vector2(pad, 8f), new Vector2(inner, 28f));
+        }
+
+        static void EnsureDossierImageChild(
+            Transform root, string name, Vector2 anchored, Vector2 size, Color color)
+        {
+            var t = root.Find(name);
+            if (t == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(root, false);
+                t = go.transform;
+                var img = go.GetComponent<Image>();
+                img.color = color;
+                img.preserveAspect = true;
+            }
+            var rt = t as RectTransform;
+            if (rt == null) return;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = anchored;
+            rt.sizeDelta = size;
+            t.gameObject.SetActive(true);
+        }
+
+        static void EnsureDossierTmpChild(
+            Transform root, string name, string text, float fontSize,
+            TextAlignmentOptions align, Vector2 anchored, Vector2 size)
+        {
+            var t = root.Find(name);
+            if (t == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(root, false);
+                t = go.transform;
+            }
+            var rt = t as RectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+                rt.pivot = new Vector2(0f, 0f);
+                rt.anchoredPosition = anchored;
+                rt.sizeDelta = size;
+            }
+            var tmp = t.GetComponent<TextMeshProUGUI>();
+            if (tmp != null)
+            {
+                if (string.IsNullOrEmpty(tmp.text)) tmp.text = text ?? "";
+                tmp.fontSize = fontSize;
+                tmp.alignment = align;
+                tmp.color = new Color(0.92f, 0.88f, 0.72f);
+                tmp.raycastTarget = false;
+                tmp.textWrappingMode = TextWrappingModes.Normal;
+            }
+            t.gameObject.SetActive(true);
+        }
+
+        static void EnsureDossierButtonChild(
+            Transform root, string name, string label, Vector2 anchored, Vector2 size, Color color)
+        {
+            var t = root.Find(name);
+            if (t == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+                go.transform.SetParent(root, false);
+                go.GetComponent<Image>().color = color;
+                var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                labelGo.transform.SetParent(go.transform, false);
+                var lrt = labelGo.GetComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero;
+                lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = Vector2.zero;
+                lrt.offsetMax = Vector2.zero;
+                var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+                tmp.text = label;
+                tmp.fontSize = 16f;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = Color.white;
+                tmp.raycastTarget = false;
+                t = go.transform;
+            }
+            var rt = t as RectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+                rt.pivot = new Vector2(0f, 0f);
+                rt.anchoredPosition = anchored;
+                rt.sizeDelta = size;
+            }
+            t.gameObject.SetActive(true);
+        }
+
+        void WireDossierFieldsFromModalChildren()
+        {
+            if (dossierModal == null) return;
+            var root = dossierModal.transform;
+            if (dossierPortrait == null)
+            {
+                var av = root.Find("SelectedAvatar");
+                if (av != null) dossierPortrait = av.GetComponent<Image>();
+            }
+            if (dossierStats == null)
+            {
+                var st = root.Find("DossierStats");
+                if (st != null) dossierStats = st.GetComponent<TextMeshProUGUI>();
+            }
+            if (dossierDialogue == null)
+            {
+                var status = root.Find("StatusLine") ?? root.Find("Dialogue");
+                if (status != null) dossierDialogue = status.GetComponent<TextMeshProUGUI>();
+            }
+            if (hireButton == null)
+            {
+                var h = root.Find("HireBtn");
+                if (h != null) hireButton = h.GetComponent<Button>();
+            }
+            if (hireButtonLabel == null && hireButton != null)
+                hireButtonLabel = hireButton.GetComponentInChildren<TextMeshProUGUI>();
+            if (tier1Button == null)
+            {
+                var b = root.Find("ScoutBtn");
+                if (b != null) tier1Button = b.GetComponent<Button>();
+            }
+            if (tier2Button == null)
+            {
+                var b = root.Find("InvestigateBtn");
+                if (b != null) tier2Button = b.GetComponent<Button>();
+            }
+            if (tier3Button == null)
+            {
+                var b = root.Find("FullReportBtn");
+                if (b != null) tier3Button = b.GetComponent<Button>();
+            }
+            if (trainRangedButton == null)
+            {
+                var b = root.Find("TrainATK") ?? root.Find("TrainRanged");
+                if (b != null) trainRangedButton = b.GetComponent<Button>();
+            }
+            if (trainTankButton == null)
+            {
+                var b = root.Find("TrainHP") ?? root.Find("TrainTank");
+                if (b != null) trainTankButton = b.GetComponent<Button>();
+            }
+            if (trainSpeedButton == null)
+            {
+                var b = root.Find("TrainSPD");
+                if (b != null) trainSpeedButton = b.GetComponent<Button>();
+            }
+            if (mediateButton == null)
+            {
+                var b = root.Find("Mediate");
+                if (b != null) mediateButton = b.GetComponent<Button>();
+            }
+
+            WireDismissButtons(root);
+        }
+
+        void WireDismissButtons(Transform root)
+        {
+            if (root == null) return;
+            foreach (string name in new[] { "DismissBtn", "DossierCloseX" })
+            {
+                var t = root.Find(name);
+                if (t == null) continue;
+                var btn = t.GetComponent<Button>();
+                if (btn == null) continue;
+                btn.onClick = new Button.ButtonClickedEvent();
+                btn.onClick.AddListener(CloseUnitSelectionMenu);
+            }
+        }
+
+        /// <summary>
+        /// tip: fix-church-recruit-inspect — prior bug parented ModularPortrait under church stage
+        /// (stretch anchors → giant sprite). Destroy those strays; card lives in Panel_Dossier only.
+        /// </summary>
+        void DestroyStrayStageModularPortraits()
+        {
+            Transform stage = transform;
+            if (stage == null) return;
+            for (int i = stage.childCount - 1; i >= 0; i--)
+            {
+                var child = stage.GetChild(i);
+                if (child == null) continue;
+                if (!string.Equals(child.name, "ModularPortrait", System.StringComparison.Ordinal))
+                    continue;
+                // Keep only if somehow under dossier (should not be a direct church child).
+                if (dossierModal != null && child.IsChildOf(dossierModal.transform))
+                    continue;
+                Debug.LogWarning(
+                    "[DemonKnight] Removing stray ModularPortrait under church stage (tip fix-church-recruit-inspect).");
+                Destroy(child.gameObject);
+            }
         }
 
         /// <summary>
@@ -2537,8 +2829,9 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// LMB toggles the unit selection menu (hire / train / intel).
+        /// LMB toggles the unit selection menu (hire / train / intel / dismiss).
         /// RMB closes via <see cref="CloseUnitSelectionMenu"/>.
+        /// tip: fix-church-recruit-inspect — always EnsureRuntimeDossierModal so selection is a card, not a giant sprite.
         /// </summary>
         public void ToggleUnitSelectionMenu(RecruitInstance recruit)
         {
@@ -2546,6 +2839,7 @@ public class SomersetChurchUI : MonoBehaviour
             AutoWireDossierFromTownUI();
             HideBottomDialogueStrip();
             CompactUnitStatsPanel();
+            RewireDossierActionButtons();
 
             bool alreadyOpenOnThis = dossierModal != null
                                      && dossierModal.activeSelf
@@ -2558,17 +2852,25 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             selected = recruit;
-            if (dossierModal != null)
+            if (dossierModal == null)
             {
-                dossierModal.SetActive(true);
-                dossierModal.transform.SetAsLastSibling();
-                PositionUnitStatsNearSelected(recruit);
+                Debug.LogWarning(
+                    "[DemonKnight] ToggleUnitSelectionMenu: Panel_Dossier still null after Ensure — "
+                    + "cannot show recruit card (tip fix-church-recruit-inspect).");
+                return;
             }
+
+            dossierModal.SetActive(true);
+            dossierModal.transform.SetAsLastSibling();
+            PositionUnitStatsNearSelected(recruit);
             LockSeatHighlight(recruit);
             RefreshDossier();
-            Town?.SelectRecruit(recruit, null);
+            // Keep TownSplit selection in sync for hire/intel helpers — portrait is already on the card.
+            Town?.RememberChurchSelection(recruit);
             EnsurePanelStatusLine();
-            Debug.Log($"[DemonKnight] Unit menu OPEN for {recruit.characterName} (LMB, pew {recruit.pewSeatIndex}).");
+            Debug.Log(
+                $"[DemonKnight] Unit menu OPEN for {recruit.characterName} (LMB, pew {recruit.pewSeatIndex}) "
+                + "— recruit card (tip fix-church-recruit-inspect).");
         }
 
         /// <summary>RMB: deselect and close the unit stats menu; clear pew highlight lock.</summary>
@@ -2687,7 +2989,8 @@ public class SomersetChurchUI : MonoBehaviour
             float inner = 520f - pad * 2f;
             float third = (inner - gap * 2f) / 3f;
 
-            PlaceChild(dossierModal.transform, "SelectedAvatar", new Vector2(pad, 420f), new Vector2(100f, 100f));
+            PlaceChild(dossierModal.transform, "SelectedAvatar", new Vector2(pad, 420f),
+                new Vector2(TownsfolkPortraitView.DossierPortraitSize, TownsfolkPortraitView.DossierPortraitSize));
             PlaceChild(dossierModal.transform, "DossierStats", new Vector2(128f, 280f), new Vector2(376f, 240f));
 
             PlaceChild(dossierModal.transform, "ScoutBtn",
@@ -2710,8 +3013,16 @@ public class SomersetChurchUI : MonoBehaviour
             HideChild(dossierModal.transform, "TrainTank");
             HideChild(dossierModal.transform, "TrainRanged");
 
-            PlaceChild(dossierModal.transform, "Mediate", new Vector2(pad, 48f), new Vector2(inner, 40f));
+            // tip: fix-church-recruit-inspect — Mediate + Dismiss share the bottom action row.
+            PlaceChild(dossierModal.transform, "Mediate",
+                new Vector2(pad, 48f), new Vector2(inner * 0.62f, 40f));
+            PlaceChild(dossierModal.transform, "DismissBtn",
+                new Vector2(pad + inner * 0.62f + gap, 48f), new Vector2(inner * 0.38f - gap, 40f));
+            PlaceChild(dossierModal.transform, "DossierCloseX",
+                new Vector2(520f - 44f - 8f, 560f - 44f - 8f), new Vector2(44f, 44f));
             PlaceChild(dossierModal.transform, "StatusLine", new Vector2(pad, 8f), new Vector2(inner, 28f));
+            EnsureDossierCardChildren(dossierModal.transform);
+            WireDismissButtons(dossierModal.transform);
         }
 
         static void HideChild(Transform parent, string name)
@@ -2975,28 +3286,69 @@ public class SomersetChurchUI : MonoBehaviour
             }
         }
 
-        /// <summary>Single-sprite dossier portrait (same Sprite as pew seat Body).</summary>
+        /// <summary>
+        /// Single-sprite dossier portrait (same Sprite as pew seat Body).
+        /// tip: fix-church-recruit-inspect — NEVER parent ModularPortrait under church stage
+        /// (stretch anchors looked like oversized sprites with no Hire/stats card).
+        /// </summary>
         private void ApplyDossierPortrait(RecruitInstance recruit)
         {
-            if (dossierModularPortrait == null)
+            if (recruit == null) return;
+            DestroyStrayStageModularPortraits();
+
+            if (dossierPortrait == null && dossierModal != null)
+            {
+                var av = dossierModal.transform.Find("SelectedAvatar");
+                if (av != null) dossierPortrait = av.GetComponent<Image>();
+            }
+
+            // Refuse church-stage fallback — missing host means skip portrait, keep the card usable.
+            if (dossierPortrait == null)
+            {
+                Debug.LogWarning(
+                    "[DemonKnight] ApplyDossierPortrait: no SelectedAvatar on Panel_Dossier "
+                    + "(tip fix-church-recruit-inspect).");
+                return;
+            }
+
+            // Keep SelectedAvatar at card thumbnail size even if scene serialized stretch anchors.
+            var hostRt = dossierPortrait.rectTransform;
+            if (hostRt != null)
+            {
+                hostRt.anchorMin = hostRt.anchorMax = new Vector2(0f, 0f);
+                hostRt.pivot = new Vector2(0f, 0f);
+                hostRt.sizeDelta = new Vector2(
+                    TownsfolkPortraitView.DossierPortraitSize,
+                    TownsfolkPortraitView.DossierPortraitSize);
+            }
+
+            bool portraitOnHost = dossierModularPortrait != null
+                && (dossierModularPortrait.gameObject == dossierPortrait.gameObject
+                    || dossierModularPortrait.transform.IsChildOf(dossierPortrait.transform)
+                    || (dossierModal != null
+                        && dossierModularPortrait.transform.IsChildOf(dossierModal.transform)));
+            if (!portraitOnHost)
+            {
                 dossierModularPortrait = TownsfolkPortraitView.EnsureOn(
                     dossierPortrait,
-                    dossierPortrait != null ? dossierPortrait.transform.parent : transform);
+                    dossierPortrait.transform);
+            }
 
             if (dossierModularPortrait != null)
             {
+                dossierModularPortrait.ClampToDossierCardSize();
                 dossierModularPortrait.Apply(recruit);
                 return;
             }
 
             // Last resort: legacy single-image portrait (body / avatar only).
-            if (dossierPortrait == null) return;
             dossierPortrait.enabled = true;
             Sprite portrait = recruit.bodySprite != null ? recruit.bodySprite : recruit.randomAvatar;
             dossierPortrait.sprite = portrait;
             dossierPortrait.color = portrait != null
                 ? Color.white
                 : TownsfolkVisualApplier.PlaceholderColor(recruit.unitType);
+            dossierPortrait.preserveAspect = true;
         }
 
         private string BuildGossip(RecruitInstance center)
@@ -4018,13 +4370,28 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         TextMeshProUGUI soulsLostHudText;
+        // tip: fix-church-recruit-inspect — cache night/wave so Update→RefreshHUD does not
+        // call SetNight → DescribeWave → CharacterDatabase.Load every frame.
+        int _hudNightCached = int.MinValue;
+        int _hudWaveCached = int.MinValue;
 
         public void RefreshHUD()
         {
             var town = Town;
             var loop = GameLoopManager.Instance;
             // tip: fix-townrng-name-pools — calendar Night + combat Wave.
-            if (loop != null) SetNight(loop.currentNight);
+            // tip: fix-church-recruit-inspect — only rebuild Night/Wave label when values change.
+            if (loop != null)
+            {
+                int night = loop.currentNight;
+                int wave = loop.CurrentWaveNumber();
+                if (night != _hudNightCached || wave != _hudWaveCached)
+                {
+                    _hudNightCached = night;
+                    _hudWaveCached = wave;
+                    SetNight(night);
+                }
+            }
             if (goldText != null && town != null) goldText.text = $"Royal Gold: {town.playerGold}g";
             UpdateWarbandHudLabel();
             RefreshShepherdsVowBadge(loop);
@@ -4113,7 +4480,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             var loop = GameLoopManager.Instance;
             if (loop == null) return;
-            // Keep the Warband (N) label live whenever the party can change.
+            // tip: fix-church-recruit-inspect — live timer/gold/warband only; SetNight/CharDB gated inside RefreshHUD.
             if (loop.currentPhase == GamePhase.TownRecruit
                 || loop.currentPhase == GamePhase.Rewards
                 || loop.currentPhase == GamePhase.Resurrection)
