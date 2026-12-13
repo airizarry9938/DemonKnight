@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-menuless-cs1525";
-    public const string GitHint = "fix-menuless-cs1525";
+    public const string Id = "fix-tipescape-chardbpath-cs0128";
+    public const string GitHint = "fix-tipescape-chardbpath-cs0128";
+        // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 syntax gate; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair (CS0117); SoftPromote Persist untouched.
@@ -66,7 +67,7 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T04:30:00Z";
+    public const string BuiltUtc = "2026-12-13T02:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// HardTip pin → fix-menuless-cs1525 feature 17aac41
@@ -204,6 +205,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "fix-menuless-cs1525",
             "enter-church-pool-stage",
             "fixmissing-runquiet-api",
             "hard-gdt-partial-seal",

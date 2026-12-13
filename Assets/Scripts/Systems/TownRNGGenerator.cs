@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
     // tip: enter-church-pool-stage — TipLadder TownRNG + bulletproof 48-pew emergency (CharDB stub-safe); SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — GDT Character* Seal after Force Sync (CS0260 belt); SoftPromote Persist untouched.

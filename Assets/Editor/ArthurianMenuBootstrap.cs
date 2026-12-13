@@ -16,6 +16,7 @@ using UnityEngine;
 /// </summary>
 public static class ArthurianMenuBootstrap
 {
+    // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
     // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
     // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair (CS0117); SoftPromote Persist untouched.
