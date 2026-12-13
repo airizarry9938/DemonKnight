@@ -21,7 +21,8 @@ using UnityEngine.Video;
 public class ArthurianArtArchitectWindow : EditorWindow
 {
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "enter-church-pool-stage";
+    public const string UiBuildId = "fix-menuless-cs1525";
+    // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
     // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
     // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair (CS0117); SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.

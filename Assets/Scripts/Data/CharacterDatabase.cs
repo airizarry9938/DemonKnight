@@ -1,3 +1,4 @@
+// tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
 // tip: enter-church-pool-stage — Classic Unity MonoScript filename for SO m_Script (CharDB SoftPromote / Resources).
 // Full members live as `partial` in GameDataTypes.cs. TipLadder lands THIS thin partial (not empty stub).
 // Empty stubs only when GDT is non-partial (NukeNamed Safe Mode belt). SoftPromote Persist path unchanged.

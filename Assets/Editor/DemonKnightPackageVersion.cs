@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "enter-church-pool-stage";
-    public const string GitHint = "enter-church-pool-stage";
+    public const string Id = "fix-menuless-cs1525";
+    public const string GitHint = "fix-menuless-cs1525";
+        // tip: fix-menuless-cs1525 — MenuLess CS1525 syntax gate; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair (CS0117); SoftPromote Persist untouched.
         // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
@@ -65,11 +66,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T03:10:00Z";
+    public const string BuiltUtc = "2026-12-13T04:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → enter-church-pool-stage feature 535f376
-    public const string HardTipSha = "535f376e7c68d9eabefa653de7484ce25f70872e";
+    /// HardTip pin → fix-menuless-cs1525 feature 17aac41
+    public const string HardTipSha = "17aac4198c5eecb8c3cd1dca5cf07ce7dfec9c7f";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -203,6 +204,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "enter-church-pool-stage",
             "fixmissing-runquiet-api",
             "hard-gdt-partial-seal",
             "hard-gdt-partial-land",
