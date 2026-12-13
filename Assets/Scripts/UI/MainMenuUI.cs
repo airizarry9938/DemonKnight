@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// plus skippable Story / Prologue parchment crawl.
     /// Auto-spawns after scene load even if scene/builder never added it.
     /// Esc always toggles this menu (except during AutoBattle).
+    /// tip: fix-church-backdrop-seats — TipLadder MainMenuUI ForceOverwrite companion; SoftPromote Persist untouched.
     /// tip: mainmenuui-full-host — FULL host ~47213 B EnsureEventSystem/ToggleMenu/HandleEscapeKey; SoftPromote Persist untouched.
     /// tip: full-script-tree-sync — FULL MainMenuUI EnsureEventSystem/ToggleMenu/HandleEscapeKey; SoftPromote Persist untouched.
     /// tip: arthurian-menu-recovery — public EnsureEventSystem / HandleEscapeKey / ToggleMenu + BeginFreshCampaign EnsureExists; SoftPromote Persist untouched.

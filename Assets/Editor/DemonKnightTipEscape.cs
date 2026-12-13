@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fix-church-backdrop-seats — TipLadder church/seat/HUD + TownSplit ForceOverwrite; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
@@ -57,7 +58,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "safe-mode-arthurian-menu-restore";
+    public const string TipPackageId = "fix-church-backdrop-seats";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -168,7 +169,9 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
+        // tip: fix-church-backdrop-seats — church + PaperDoll + TownSplit ForceOverwrite together.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: fixmissing-runquiet-api — FixMissing BEFORE Ensure (RunQuiet API); then Ensure+TipEscape.
         "Assets/Editor/ArthurianFixMissingScripts.cs",
         // ATOMIC pair LAST among TipLadder: Ensure THEN TipEscape (RunQuietRemapSynchronous API).
@@ -1071,9 +1074,23 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("EnsureChurchBackdropNotEmpty", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyArchitectOnTownEnter", StringComparison.Ordinal) < 0
-                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
+                || body.IndexOf("TryLoadDefaultChurchBackdropSprite", StringComparison.Ordinal) < 0
+                || body.IndexOf("ResolveOrCreateSeatPrefab", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureHudBar", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing backdrop tip enter-church-pool-stage";
+                why = "SomersetChurchUI missing backdrop/seat/HUD tip fix-church-backdrop-seats";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
+                || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
+                || body.Length < 8000)
+            {
+                why = "TownSplitUI not FULL tip (fix-church-backdrop-seats)";
                 return false;
             }
             return true;
@@ -1156,12 +1173,12 @@ public static class DemonKnightTipEscape
             }
             return true;
         }
-        // tip: safe-mode-arthurian-menu-restore — TipLadder refuse SafeMode without FULL Editor HardWrite API.
+        // tip: fix-church-backdrop-seats — TipLadder refuse SafeMode without FULL Editor HardWrite API.
         if (rel.EndsWith("DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase)
             || rel.IndexOf("SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase) >= 0)
         {
             if (body.IndexOf("HardWriteEditorTipHosts", StringComparison.Ordinal) < 0
-                || body.IndexOf("safe-mode-arthurian-menu-restore", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
                 || body.IndexOf("EditorTipHostPaths", StringComparison.Ordinal) < 0)
             {
                 why = "SafeMode escape missing HardWriteEditorTipHosts / tip id";
@@ -1182,7 +1199,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (safe-mode-arthurian-menu-restore)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-backdrop-seats)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1313,6 +1330,8 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "safe-mode-arthurian-menu-restore",
+            "enter-church-pool-stage",
             "fix-chardb-partial",
             "fix-church-missing-scripts",
             "fix-church-stage-visuals",

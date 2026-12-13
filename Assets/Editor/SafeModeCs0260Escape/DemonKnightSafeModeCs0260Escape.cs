@@ -1,3 +1,4 @@
+// tip: fix-church-backdrop-seats — SafeMode companion TipId bump; SoftPromote Persist untouched.
 // tip: safe-mode-arthurian-menu-restore — asmdef-isolated Arthurian menu HardWrite + CS0260 escape.
 // Compiles WITHOUT Assembly-CSharp / Assembly-CSharp-Editor siblings (no TipEscape/Sync type refs).
 // Drop THIS folder (or overwrite this one .cs) outside Unity → OnLoad HardWrites FULL Editor tip set
@@ -23,7 +24,8 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class DemonKnightSafeModeCs0260Escape
 {
-    public const string TipId = "safe-mode-arthurian-menu-restore";
+    public const string TipId = "fix-church-backdrop-seats";
+    // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape charDbUnderCharsPath companion; SoftPromote Persist untouched.
@@ -32,7 +34,7 @@ public static class DemonKnightSafeModeCs0260Escape
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     /// <summary>Updated to this tip feature SHA after ship pin; raw@main still preferred first.</summary>
-    public const string HardTipSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac";
+    public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
 
     const string SessionGate = "DemonKnight.SafeModeArthurianRestore.Done." + TipId;
     const string PrefsOkKey = "DemonKnight.SafeModeArthurianRestore.LastOk." + TipId;

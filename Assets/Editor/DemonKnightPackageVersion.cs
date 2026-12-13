@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "safe-mode-arthurian-menu-restore";
-    public const string GitHint = "safe-mode-arthurian-menu-restore";
+    public const string Id = "fix-church-backdrop-seats";
+    public const string GitHint = "fix-church-backdrop-seats";
+        // tip: fix-church-backdrop-seats — default church BG + runtime seat + HUD_Bar + TipLadder TownSplit; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
         // tip: fix-tipescape-sync-pair — TipEscape+Sync pair HardWrite (CS0117 MenuLessSyntaxOk); SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
@@ -69,11 +70,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T03:30:00Z";
+    public const string BuiltUtc = "2026-12-13T04:45:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → safe-mode-arthurian-menu-restore feature 03b0a5b
-    public const string HardTipSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac";
+    /// HardTip pin → fix-church-backdrop-seats feature (filled after feature commit)
+    public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -207,6 +208,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "safe-mode-arthurian-menu-restore",
             "fix-tipescape-sync-pair",
             "fix-tipescape-chardbpath-cs0128",
             "fix-menuless-cs1525",

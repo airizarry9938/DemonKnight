@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
         // tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
+        // tip: fix-church-backdrop-seats — default church BG + runtime seat prefab + HUD_Bar; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder church host (backdrop + ApplyArchitect); SoftPromote Persist untouched.
         // tip: fix-church-missing-scripts — SoftPromote Persist untouched companion (church Behaviour Missing Script).
         // tip: force-ensure-quiet-remap-api / force-church-enter-hardwrite / force-sync-tip-latch / fix-church-enter-remap-reload — SoftPromote Persist untouched companion.
@@ -309,6 +310,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Always (re)bind Dice HUD → ToggleDiceModal so CreateHudButton after wire still works.</summary>
         private void RewireDiceToggleButton()
         {
+            EnsureHudBar();
             EnsureDiceModalAsPopup();
             ResolveDiceHudButton();
             if (tavernDiceButton == null)
@@ -342,7 +344,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Find DiceButton / TavernDiceButton / any HUD button labeled Dice.</summary>
         private void ResolveDiceHudButton()
         {
-            Transform hud = FindHudBar();
+            Transform hud = EnsureHudBar();
             if (tavernDiceButton == null && hud != null)
             {
                 var existing = hud.Find("DiceButton") ?? hud.Find("TavernDiceButton") ?? hud.Find("Btn_Dice");
@@ -408,6 +410,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>HUD Warband button → toggle Camelot Crowd panel (same pattern as Dice).</summary>
         private void RewireWarbandToggleButton()
         {
+            EnsureHudBar();
             EnsureWarbandModal();
             ResolveWarbandHudButton();
             if (warbandButton == null)
@@ -427,7 +430,7 @@ public class SomersetChurchUI : MonoBehaviour
 
         private void ResolveWarbandHudButton()
         {
-            Transform hud = FindHudBar();
+            Transform hud = EnsureHudBar();
             if (warbandButton == null && hud != null)
             {
                 var existing = hud.Find("WarbandButton") ?? hud.Find("Btn_Warband") ?? hud.Find("CrowdButton");
@@ -1128,7 +1131,8 @@ public class SomersetChurchUI : MonoBehaviour
         /// </summary>
         public void EnsureTopHubLayout()
         {
-            Transform hud = FindHudBar();
+            // tip: fix-church-backdrop-seats — create HUD_Bar when scene Missing Script / EnsureChurch wiped it.
+            Transform hud = EnsureHudBar();
             if (hud == null) return;
 
             // Dice PANEL may be hidden — HUD DiceButton must always exist and stay visible.
@@ -1465,8 +1469,50 @@ public class SomersetChurchUI : MonoBehaviour
                     if (hud != null) return hud;
                 }
             }
+            Transform selfHud = transform.Find("HUD_Bar");
+            if (selfHud != null) return selfHud;
             var found = GameObject.Find("HUD_Bar");
             return found != null ? found.transform : null;
+        }
+
+        /// <summary>
+        /// tip: fix-church-backdrop-seats — EnsureChurchStageRoots / Missing Script scenes often lack HUD_Bar,
+        /// so March/Dice/Warband cannot wire. Create a top strip under TownCanvas when missing.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public Transform EnsureHudBar()
+        {
+            Transform hud = FindHudBar();
+            if (hud != null) return hud;
+
+            Transform parent = null;
+            var loop = GameLoopManager.Instance;
+            if (loop != null && loop.townCanvasObj != null)
+                parent = loop.townCanvasObj.transform;
+            if (parent == null) parent = transform;
+            if (parent == null) return null;
+
+            var go = new GameObject("HUD_Bar", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(0f, 72f);
+            rt.anchoredPosition = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.08f, 0.07f, 0.06f, 0.82f);
+            img.raycastTarget = false;
+            var hlg = go.GetComponent<HorizontalLayoutGroup>();
+            hlg.padding = new RectOffset(12, 12, 8, 8);
+            hlg.spacing = 10f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = true;
+            Debug.Log("[DemonKnight] EnsureHudBar created HUD_Bar (tip fix-church-backdrop-seats)");
+            return go.transform;
         }
 
         private Button ResolveCodexButton(Transform hud)
@@ -1578,7 +1624,8 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Resolve + hard-rewire March so Inspector persistent calls cannot block StartBattlePhase.</summary>
         public void RewireMarchButton()
         {
-            Transform hud = FindHudBar();
+            // tip: fix-church-backdrop-seats — ensure HUD_Bar exists before March wire.
+            Transform hud = EnsureHudBar();
             if (goToWarButton == null && hud != null)
             {
                 var m = hud.Find("GoToWarButton") ?? hud.Find("MarchButton") ?? hud.Find("Btn_March");
@@ -1879,8 +1926,7 @@ public class SomersetChurchUI : MonoBehaviour
             });
 
             var townUI = Town;
-            GameObject prefab = paperDollSeatPrefab;
-            if (prefab == null && townUI != null) prefab = townUI.recruitAvatarButtonPrefab;
+            GameObject prefab = ResolveOrCreateSeatPrefab(townUI);
             if (prefab == null)
             {
                 Debug.LogError("[DemonKnight] No seat prefab — assign PaperDollSeat or RecruitAvatarButton.");
@@ -2123,7 +2169,7 @@ public class SomersetChurchUI : MonoBehaviour
                         || !string.IsNullOrEmpty(entry.videoAssetPath));
                 if (!bgApplied)
                     Debug.LogWarning(
-                        "[DemonKnight] ApplyArchitectOnTownEnter: SomersetChurch SceneBackground empty/missing — forcing backdrop fill (tip fix-church-stage-visuals)");
+                        "[DemonKnight] ApplyArchitectOnTownEnter: SomersetChurch SceneBackground empty/missing — forcing default church art / backdrop fill (tip fix-church-backdrop-seats)");
             }
             catch (System.Exception ex)
             {
@@ -2135,7 +2181,7 @@ public class SomersetChurchUI : MonoBehaviour
                 LegendPewPortraitApplier.InvalidateCache();
             }
             catch { /* soft */ }
-            // Belt: if Architect church BG still empty, keep a non-blue UI backdrop so stage is readable.
+            // Belt: SoftPromote Resources / Art default church art when Architect slot empty; else dark fill.
             try { EnsureChurchBackdropNotEmpty(force: !bgApplied); }
             catch (System.Exception ex)
             {
@@ -2143,7 +2189,11 @@ public class SomersetChurchUI : MonoBehaviour
             }
         }
 
-        /// <summary>tip: fix-church-stage-visuals / fix-church-blue-chardb — empty SoftPromote / Missing Script church BG → dark parchment fill (not camera blue).</summary>
+        /// <summary>
+        /// tip: fix-church-backdrop-seats — empty SoftPromote SceneBackground → try Resources SoftPromote path
+        /// (ArchitectArt/SceneBg) + Editor Art/Backgrounds/SomersetChurchInterior before brown fill.
+        /// SoftPromote Persist tip strings untouched.
+        /// </summary>
         void EnsureChurchBackdropNotEmpty(bool force = false)
         {
             Image img = churchBackgroundImage;
@@ -2157,17 +2207,221 @@ public class SomersetChurchUI : MonoBehaviour
             if (img == null)
             {
                 Debug.LogWarning(
-                    "[DemonKnight] Church backdrop Image missing — camera clear may stay blue (tip fix-church-stage-visuals)");
+                    "[DemonKnight] Church backdrop Image missing — camera clear may stay blue (tip fix-church-backdrop-seats)");
                 return;
             }
             if (!force && img.sprite != null && img.color.a > 0.05f) return;
-            // Force opaque dark fill even when a transparent/blue-tinted Image is present.
+
+            Sprite defaultArt = TryLoadDefaultChurchBackdropSprite();
+            if (defaultArt != null)
+            {
+                img.sprite = defaultArt;
+                img.type = Image.Type.Simple;
+                img.preserveAspect = true;
+                img.color = Color.white;
+                Debug.Log("[DemonKnight] Church backdrop default art applied (tip fix-church-backdrop-seats)");
+                return;
+            }
+
+            // Last belt: opaque dark fill even when a transparent/blue-tinted Image is present.
             if (img.sprite == null || force || img.color.a < 0.05f
                 || (img.color.b > 0.40f && img.color.b > img.color.r && img.color.b > img.color.g))
             {
                 img.color = new Color(0.14f, 0.11f, 0.09f, 1f);
-                Debug.Log("[DemonKnight] Church backdrop fill applied (empty/blue BG) tip fix-church-stage-visuals");
+                Debug.Log("[DemonKnight] Church backdrop fill applied (empty/blue BG) tip fix-church-backdrop-seats");
             }
+        }
+
+        /// <summary>
+        /// tip: fix-church-backdrop-seats — SoftPromote Resources path first (no Persist tip string edits),
+        /// then Editor Art default. SoftPromote Persist untouched.
+        /// </summary>
+        static Sprite TryLoadDefaultChurchBackdropSprite()
+        {
+            string[] resourceKeys =
+            {
+                "ArchitectArt/SceneBg/SomersetChurch",
+                "ArchitectArt/SceneBg/" + SceneBackgroundSlot.SomersetChurch,
+                "Backgrounds/SomersetChurchInterior",
+                "Art/Backgrounds/SomersetChurchInterior",
+            };
+            for (int i = 0; i < resourceKeys.Length; i++)
+            {
+                try
+                {
+                    var sp = Resources.Load<Sprite>(resourceKeys[i]);
+                    if (sp != null) return sp;
+                    var all = Resources.LoadAll<Sprite>(resourceKeys[i]);
+                    if (all != null && all.Length > 0 && all[0] != null) return all[0];
+                }
+                catch { /* soft */ }
+            }
+
+            try
+            {
+                var folder = Resources.LoadAll<Sprite>("ArchitectArt/SceneBg");
+                if (folder != null)
+                {
+                    for (int i = 0; i < folder.Length; i++)
+                    {
+                        if (folder[i] == null) continue;
+                        string n = folder[i].name ?? "";
+                        if (n.IndexOf("Somerset", StringComparison.OrdinalIgnoreCase) >= 0
+                            || n.IndexOf("Church", StringComparison.OrdinalIgnoreCase) >= 0)
+                            return folder[i];
+                    }
+                    if (folder.Length > 0 && folder[0] != null) return folder[0];
+                }
+            }
+            catch { /* soft */ }
+
+            try
+            {
+                Sprite viaPath = ClassSpritePoolProfile.TryLoadSpriteAtPath(
+                    "Assets/Art/Backgrounds/SomersetChurchInterior.jpg");
+                if (viaPath != null) return viaPath;
+                viaPath = ClassSpritePoolProfile.TryLoadSpriteAtPath(
+                    "Assets/Resources/ArchitectArt/SceneBg/SomersetChurch.jpg");
+                if (viaPath != null) return viaPath;
+            }
+            catch { /* soft */ }
+            return null;
+        }
+
+        /// <summary>
+        /// tip: fix-church-backdrop-seats — serialized prefab → TownSplit → Resources → runtime PaperDollSeat.
+        /// Tip repo Prefabs/ is empty; Downloads often lose PaperDollSeat.prefab refs after Safe Mode.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        GameObject ResolveOrCreateSeatPrefab(TownSplitUIController townUI)
+        {
+            if (paperDollSeatPrefab != null) return paperDollSeatPrefab;
+            if (townUI != null && townUI.recruitAvatarButtonPrefab != null)
+                return townUI.recruitAvatarButtonPrefab;
+
+            string[] resourceKeys =
+            {
+                "Prefabs/PaperDollSeat",
+                "PaperDollSeat",
+                "Prefabs/RecruitAvatarButton",
+                "RecruitAvatarButton",
+            };
+            for (int i = 0; i < resourceKeys.Length; i++)
+            {
+                try
+                {
+                    var go = Resources.Load<GameObject>(resourceKeys[i]);
+                    if (go != null)
+                    {
+                        paperDollSeatPrefab = go;
+                        Debug.Log("[DemonKnight] Seat prefab resolved via Resources/" + resourceKeys[i]
+                                  + " (tip fix-church-backdrop-seats)");
+                        return go;
+                    }
+                }
+                catch { /* soft */ }
+            }
+
+#if UNITY_EDITOR
+            try
+            {
+                string[] editorPaths =
+                {
+                    "Assets/Prefabs/PaperDollSeat.prefab",
+                    "Assets/Prefabs/RecruitAvatarButton.prefab",
+                    "Assets/Resources/Prefabs/PaperDollSeat.prefab",
+                };
+                for (int i = 0; i < editorPaths.Length; i++)
+                {
+                    var go = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(editorPaths[i]);
+                    if (go != null)
+                    {
+                        paperDollSeatPrefab = go;
+                        Debug.Log("[DemonKnight] Seat prefab resolved via AssetDatabase " + editorPaths[i]
+                                  + " (tip fix-church-backdrop-seats)");
+                        return go;
+                    }
+                }
+            }
+            catch { /* soft */ }
+#endif
+
+            GameObject runtime = BuildRuntimePaperDollSeatPrefab();
+            if (runtime != null)
+            {
+                paperDollSeatPrefab = runtime;
+                Debug.LogWarning(
+                    "[DemonKnight] Seat prefab missing — using runtime PaperDollSeat fallback (tip fix-church-backdrop-seats)");
+            }
+            return runtime;
+        }
+
+        static GameObject _runtimeSeatPrefab;
+
+        static GameObject BuildRuntimePaperDollSeatPrefab()
+        {
+            if (_runtimeSeatPrefab != null) return _runtimeSeatPrefab;
+
+            var seat = new GameObject("PaperDollSeat_Runtime", typeof(RectTransform), typeof(Image), typeof(Button));
+            seat.hideFlags = HideFlags.HideAndDontSave;
+            var srt = seat.GetComponent<RectTransform>();
+            srt.sizeDelta = new Vector2(64f, 84f);
+            var rootImg = seat.GetComponent<Image>();
+            rootImg.color = new Color(1f, 1f, 1f, 0.01f);
+            rootImg.raycastTarget = true;
+
+            GameObject body = new GameObject("Body", typeof(RectTransform), typeof(Image));
+            body.transform.SetParent(seat.transform, false);
+            StretchFullRuntime(body.GetComponent<RectTransform>());
+            body.GetComponent<Image>().color = new Color(0.55f, 0.48f, 0.38f, 1f);
+
+            GameObject outfit = new GameObject("Outfit", typeof(RectTransform), typeof(Image));
+            outfit.transform.SetParent(seat.transform, false);
+            StretchFullRuntime(outfit.GetComponent<RectTransform>());
+            outfit.GetComponent<Image>().color = Color.clear;
+
+            GameObject head = new GameObject("Head", typeof(RectTransform), typeof(Image));
+            head.transform.SetParent(seat.transform, false);
+            var hrt = head.GetComponent<RectTransform>();
+            hrt.anchorMin = new Vector2(0.2f, 0.55f);
+            hrt.anchorMax = new Vector2(0.8f, 1f);
+            hrt.offsetMin = Vector2.zero;
+            hrt.offsetMax = Vector2.zero;
+
+            GameObject prop = new GameObject("Prop", typeof(RectTransform), typeof(Image));
+            prop.transform.SetParent(seat.transform, false);
+            StretchFullRuntime(prop.GetComponent<RectTransform>());
+            prop.GetComponent<Image>().color = Color.clear;
+
+            GameObject mood = new GameObject("Mood", typeof(RectTransform), typeof(Image));
+            mood.transform.SetParent(seat.transform, false);
+            var mrt = mood.GetComponent<RectTransform>();
+            mrt.anchorMin = new Vector2(0.65f, 0.7f);
+            mrt.anchorMax = new Vector2(1f, 1f);
+            mrt.offsetMin = Vector2.zero;
+            mrt.offsetMax = Vector2.zero;
+            mood.GetComponent<Image>().enabled = false;
+
+            var view = seat.AddComponent<PaperDollSeatView>();
+            view.bodyLayer = body.GetComponent<Image>();
+            view.outfitLayer = outfit.GetComponent<Image>();
+            view.headLayer = head.GetComponent<Image>();
+            view.propLayer = prop.GetComponent<Image>();
+            view.moodLayer = mood.GetComponent<Image>();
+            view.seatButton = seat.GetComponent<Button>();
+            view.seatButton.targetGraphic = rootImg;
+
+            _runtimeSeatPrefab = seat;
+            return seat;
+        }
+
+        static void StretchFullRuntime(RectTransform rt)
+        {
+            if (rt == null) return;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
         }
 
         static void EnsureSeatImageAssignedOnly(GameObject go, Sprite assigned, RecruitInstance recruit)

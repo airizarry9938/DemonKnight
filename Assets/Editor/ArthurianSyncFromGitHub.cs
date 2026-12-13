@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite church/seat/HUD/TownSplit; SoftPromote Persist untouched.
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — reject mangled MenuLess `/    // tip` CS1525 HardWrite; SoftPromote Persist untouched.
@@ -68,9 +69,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac"; // pin → safe-mode-arthurian-menu-restore feature 03b0a5b
+    public const string HardTipCommitSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d"; // pin → fix-church-backdrop-seats feature
 
-    private const string ExpectedPackageId = "safe-mode-arthurian-menu-restore";
+    private const string ExpectedPackageId = "fix-church-backdrop-seats";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -83,6 +84,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "safe-mode-arthurian-menu-restore",
         "fix-tipescape-sync-pair",
         "fix-tipescape-chardbpath-cs0128",
         "fix-menuless-cs1525",
@@ -295,8 +297,10 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
+        // tip: fix-church-backdrop-seats — ForceOverwrite church + seat + HUD + TownSplit so Diagnose is one tip.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
+        "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
         // tip: fixmissing-runquiet-api — FixMissing BEFORE Ensure (RunQuiet); then Ensure+TipEscape.
@@ -857,22 +861,38 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: enter-church-pool-stage — church backdrop fill must land with TipLadder.
+            // tip: fix-church-backdrop-seats — default church art + seat fallback + HUD_Bar must land.
             if (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyArchitectOnTownEnter", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureChurchBackdropNotEmpty", StringComparison.Ordinal) < 0
-                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
+                || body.IndexOf("TryLoadDefaultChurchBackdropSprite", StringComparison.Ordinal) < 0
+                || body.IndexOf("ResolveOrCreateSeatPrefab", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureHudBar", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing backdrop/ApplyArchitect tip enter-church-pool-stage";
+                why = "SomersetChurchUI missing backdrop/seat/HUD tip fix-church-backdrop-seats";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
+            if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
+                || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
+                || body.Length < 8000)
+            {
+                why = "TownSplitUI not FULL tip (fix-church-backdrop-seats)";
                 return false;
             }
             return true;
         }
         if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
+            if (body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0
+                || body.IndexOf("class PaperDollSeatView", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll TipEscape OnLoad not silenced";
+                why = "PaperDoll TipEscape OnLoad not silenced / missing class";
                 return false;
             }
             return true;
@@ -922,12 +942,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             return true;
         }
-        // tip: safe-mode-arthurian-menu-restore — TipLadder refuse SafeMode without FULL Editor HardWrite API.
+        // tip: fix-church-backdrop-seats — TipLadder refuse SafeMode without FULL Editor HardWrite API.
         if (rel.EndsWith("DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase)
             || rel.IndexOf("SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase) >= 0)
         {
             if (body.IndexOf("HardWriteEditorTipHosts", StringComparison.Ordinal) < 0
-                || body.IndexOf("safe-mode-arthurian-menu-restore", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
                 || body.IndexOf("EditorTipHostPaths", StringComparison.Ordinal) < 0)
             {
                 why = "SafeMode escape missing HardWriteEditorTipHosts / tip id";

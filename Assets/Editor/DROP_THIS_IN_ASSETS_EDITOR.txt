@@ -1,16 +1,36 @@
 STOP hand-copying TipEscape+Sync pairs.
 
+=== Enter Church brown/empty pews / missing HUD (tip fix-church-backdrop-seats) ===
+SoftPromote Persist untouched.
+
+1) Quit Unity completely.
+2) Reopen → wait compile spinner finish and STAY finished.
+3) Arthurian → Force Delete+Sync ALL Scripts once
+   (or !!! Escape to Tip (fix-church-backdrop-seats) / !!! Menu-less Tip Recovery).
+4) Wait compile → Diagnose must show: fix-church-backdrop-seats (compiled = disk).
+5) Play → New Game → Prologue → Enter Church.
+
+Expect: church interior art (not brown fill), ~48 pews with seats, March/Dice/Warband wireable.
+Console may log EnsureHudBar / default church art / runtime PaperDollSeat fallback.
+
+If Downloads still lag after Force Sync, overwrite these runtime hosts from tip raw@main:
+  Assets/Scripts/UI/SomersetChurchUI.cs
+  Assets/Scripts/Systems/GameLoopManager.cs
+  Assets/Scripts/UI/PaperDollSeatView.cs
+  Assets/Scripts/UI/TownSplitUIController.cs
+  Assets/Scripts/UI/MainMenuUI.cs
+
+Do NOT SoftPromote Persist. SoftPromote Persist tip strings untouched.
+
 === IF ARTHURIAN MENU MISSING (Safe Mode / Assembly-CSharp-Editor broken) ===
-tip: safe-mode-arthurian-menu-restore — SoftPromote Persist untouched.
+tip: fix-church-backdrop-seats (SafeMode TipId companion) — SoftPromote Persist untouched.
 
 ONE outside-Unity step (smallest):
 
 1) Quit Unity completely.
 2) Overwrite THIS ONE file into your project (same relative path):
    Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
-   Commit-pinned raw (preferred):
-   https://raw.githubusercontent.com/airizarry9938/DemonKnight/7ed77a4c89d4ed6def84c81d849d53f997fc1adb/Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
-   Or tip main (after CDN catches up):
+   Tip main (after merge/CDN):
    https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
 
    If the SafeModeCs0260Escape folder is missing, drop the whole folder from tip:
@@ -21,13 +41,6 @@ ONE outside-Unity step (smallest):
    InitializeOnLoad HardWrites FULL Editor tip set (TipEscape+Sync+MenuLess+PackageVersion+Ensure+FixMissing+MenuBootstrap+…).
 4) Optional: menu DemonKnight Safe Mode → Restore Arthurian Menus (FULL Editor tip)
 5) Then Arthurian → Force Delete+Sync ALL Scripts once.
-6) Diagnose must show: safe-mode-arthurian-menu-restore
+6) Diagnose must show: fix-church-backdrop-seats
 
 Do NOT SoftPromote Persist. SoftPromote Persist tip strings untouched.
-
-=== IF GameLoop DA-59 still DELETES Profile MonoScripts ===
-SoftPromote Persist untouched. Ensure ScheduleEnsureAfterCompile WaitGate QUIET REMAP.
-1) Quit Unity completely
-2) Reopen → wait compile spinner to finish and STAY finished
-3) Arthurian → Force Delete+Sync ALL Scripts ONCE
-4) Diagnose → safe-mode-arthurian-menu-restore; AutoRepairGate ALL false

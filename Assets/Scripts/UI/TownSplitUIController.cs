@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite TownSplit with church/HUD hosts; SoftPromote Persist untouched.
     public class TownSplitUIController : MonoBehaviour
     {
         [Header("Global HUD")]
