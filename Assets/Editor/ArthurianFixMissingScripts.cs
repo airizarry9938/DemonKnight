@@ -21,6 +21,8 @@ using ArthurianAutobattler;
 /// </summary>
 public static class ArthurianFixMissingScripts
 {
+        // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
+
     [MenuItem("Arthurian/Fix Missing Scripts + Remap Church Stage", false, 11)]
     public static void Run()
     {

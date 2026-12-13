@@ -25,7 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
-        // tip: fix-tipescape-sync-pair — TipLadder Sync+TipEscape atomic pair + TipEscape-local MenuLessSyntaxOk (CS0117); SoftPromote Persist untouched.
+        // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — reject mangled MenuLess `/    // tip` CS1525 HardWrite; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+SomersetChurch+thin CharDB; SoftPromote Persist untouched.
@@ -68,9 +68,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "6937528ddd347701a6bebfc6687ec9c4d191f527"; // pin → fix-tipescape-sync-pair feature 6937528
+    public const string HardTipCommitSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac"; // pin → safe-mode-arthurian-menu-restore feature 03b0a5b
 
-    private const string ExpectedPackageId = "fix-tipescape-sync-pair";
+    private const string ExpectedPackageId = "safe-mode-arthurian-menu-restore";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -83,6 +83,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-tipescape-sync-pair",
         "fix-tipescape-chardbpath-cs0128",
         "fix-menuless-cs1525",
         "enter-church-pool-stage",
@@ -278,6 +279,9 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public static readonly string[] TipLadderForceOverwritePaths =
     {
+        // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef escape FIRST (Arthurian without Assembly-CSharp-Editor).
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs",
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnight.SafeModeEscape.asmdef",
         // tip: arthurian-menu-recovery — MenuLess bootstrap early (Arthurian menu without TipEscape compile).
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
@@ -918,6 +922,29 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             return true;
         }
+        // tip: safe-mode-arthurian-menu-restore — TipLadder refuse SafeMode without FULL Editor HardWrite API.
+        if (rel.EndsWith("DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.IndexOf("SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            if (body.IndexOf("HardWriteEditorTipHosts", StringComparison.Ordinal) < 0
+                || body.IndexOf("safe-mode-arthurian-menu-restore", StringComparison.Ordinal) < 0
+                || body.IndexOf("EditorTipHostPaths", StringComparison.Ordinal) < 0)
+            {
+                why = "SafeMode escape missing HardWriteEditorTipHosts / tip id";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("DemonKnight.SafeModeEscape.asmdef", StringComparison.OrdinalIgnoreCase)
+            || rel.IndexOf("SafeModeCs0260Escape/DemonKnight.SafeModeEscape.asmdef", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            if (body.IndexOf("DemonKnight.SafeModeEscape", StringComparison.Ordinal) < 0)
+            {
+                why = "SafeMode asmdef missing assembly name";
+                return false;
+            }
+            return true;
+        }
         if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase))
         {
             // tip: arthurian-menu-recovery — FULL MainMenuUI (EnsureEventSystem/HandleEscapeKey/ToggleMenu).
@@ -1348,6 +1375,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
     private static readonly string[] ScriptPaths =
     {
+        // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef FIRST (survives broken Assembly-CSharp-Editor).
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs",
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnight.SafeModeEscape.asmdef",
         // Menu hosts FIRST — keep Arthurian menu alive even on a half-failed sync.
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",

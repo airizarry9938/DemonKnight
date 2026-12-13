@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-        // tip: fix-tipescape-sync-pair — TipLadder Sync+TipEscape atomic pair + TipEscape-local MenuLessSyntaxOk (CS0117); SoftPromote Persist untouched.
+        // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
+
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 syntax gate; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
@@ -56,7 +57,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-tipescape-sync-pair";
+    public const string TipPackageId = "safe-mode-arthurian-menu-restore";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -68,17 +69,26 @@ public static class DemonKnightTipEscape
     /// </summary>
     public static readonly string[] MenuRecoveryCorePaths =
     {
+        // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef escape (Arthurian without Editor siblings).
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs",
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnight.SafeModeEscape.asmdef",
         "Assets/Scripts/UI/MainMenuUI.cs",
         // StageParallaxController is NESTED in GameLoopManager.cs (DA-59) — not a separate file.
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
+        "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
     };
 
     static readonly string[] HostRels =
     {
+        // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef FIRST.
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs",
+        "Assets/Editor/SafeModeCs0260Escape/DemonKnight.SafeModeEscape.asmdef",
         // tip: arthurian-menu-recovery — MenuLess bootstrap FIRST (survives TipEscape compile failure).
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: force-sync-host-strip-apis — Sync FIRST so strip APIs exist before TipEscape rewrite.
@@ -1146,10 +1156,33 @@ public static class DemonKnightTipEscape
             }
             return true;
         }
+        // tip: safe-mode-arthurian-menu-restore — TipLadder refuse SafeMode without FULL Editor HardWrite API.
+        if (rel.EndsWith("DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.IndexOf("SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            if (body.IndexOf("HardWriteEditorTipHosts", StringComparison.Ordinal) < 0
+                || body.IndexOf("safe-mode-arthurian-menu-restore", StringComparison.Ordinal) < 0
+                || body.IndexOf("EditorTipHostPaths", StringComparison.Ordinal) < 0)
+            {
+                why = "SafeMode escape missing HardWriteEditorTipHosts / tip id";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("DemonKnight.SafeModeEscape.asmdef", StringComparison.OrdinalIgnoreCase)
+            || rel.IndexOf("SafeModeCs0260Escape/DemonKnight.SafeModeEscape.asmdef", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            if (body.IndexOf("DemonKnight.SafeModeEscape", StringComparison.Ordinal) < 0)
+            {
+                why = "SafeMode asmdef missing assembly name";
+                return false;
+            }
+            return true;
+        }
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-tipescape-sync-pair)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (safe-mode-arthurian-menu-restore)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
