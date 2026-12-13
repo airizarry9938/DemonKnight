@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-church-recruit-inspect";
+    public const string UiBuildId = "pause-dice-mediate-warband-priests";
+    // tip: pause-dice-mediate-warband-priests — SoftPromote Persist strings untouched (Id bumps only); gameplay five-fix.
     // tip: fix-church-recruit-inspect — SoftPromote Persist strings untouched (Id bumps only); recruit-inspect companion.
     // tip: fix-gameloop-exception-cs0246 — SoftPromote Persist strings untouched (Id bumps only); GameLoop CS0246 companion.
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.

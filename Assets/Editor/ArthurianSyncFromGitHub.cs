@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: pause-dice-mediate-warband-priests — TipLadder pause/dice/mediate/warband/priest; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — TipLadder church dossier card + CharDB once-warn; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
 // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite church/seat/HUD/TownSplit; SoftPromote Persist untouched.
@@ -71,9 +72,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "469306343784d60aa4402631847d0ef24f52a8e8"; // pin → fix-church-recruit-inspect feature
+    public const string HardTipCommitSha = "PENDING_FEATURE_SHA"; // pin → pause-dice-mediate-warband-priests feature
 
-    private const string ExpectedPackageId = "fix-church-recruit-inspect";
+    private const string ExpectedPackageId = "pause-dice-mediate-warband-priests";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -86,6 +87,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-church-recruit-inspect",
         "fix-gameloop-exception-cs0246",
             "fix-church-backdrop-seats",
         "safe-mode-arthurian-menu-restore",
@@ -845,9 +847,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
+                || body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) < 0
+                || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
+                || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (CS0246 System.Exception / pool-church)";
+                why = "GameLoop not FULL tip (pause/timer expiry / CS0246 System.Exception / pool-church)";
                 return false;
             }
             return true;
@@ -878,9 +883,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureHudBar", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0)
+                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
+                || body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
+                || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing recruit-inspect/backdrop tip fix-church-recruit-inspect";
+                why = "SomersetChurchUI missing pause-dice-mediate / recruit-inspect tip";
                 return false;
             }
             return true;
@@ -890,9 +898,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
+                || body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) < 0
+                || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
-                why = "TownSplitUI not FULL tip (fix-church-backdrop-seats)";
+                why = "TownSplitUI not FULL tip (pause-dice-mediate / backdrop)";
                 return false;
             }
             return true;
@@ -4128,6 +4138,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
+                   // tip: pause-dice-mediate-warband-priests — Priests heal full warband ally pool.
+                   && body.Contains("pause-dice-mediate-warband-priests")
+                   && body.Contains("allyPoolForSupport")
+                   && body.Contains("ArchPriestOfGlastonbury")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND DONE");
         }

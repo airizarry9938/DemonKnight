@@ -36,7 +36,8 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "fix-church-recruit-inspect";
+    public const string TipPackageId = "pause-dice-mediate-warband-priests";
+    // tip: pause-dice-mediate-warband-priests — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-church-recruit-inspect — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-gameloop-exception-cs0246 — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     const string Repo = "airizarry9938/DemonKnight";
@@ -44,8 +45,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-church-recruit-inspect feature (469306343784). SoftPromote Persist untouched.
-    public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
+    /// <summary>HardTip pin → pause-dice-mediate-warband-priests (updated after feature commit). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "PENDING_FEATURE_SHA";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -152,7 +153,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-church-recruit-inspect)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (pause-dice-mediate-warband-priests)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -665,7 +666,10 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("class StageParallaxController", StringComparison.Ordinal) >= 0
             && body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) >= 0
             && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0
-            && body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) >= 0
+            && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
+            && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
+            && body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>

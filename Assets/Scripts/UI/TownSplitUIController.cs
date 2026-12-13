@@ -6,6 +6,7 @@ using TMPro;
 namespace ArthurianAutobattler
 {
     // tip: fix-church-recruit-inspect — RememberChurchSelection + 100×100 dossier portrait; SoftPromote Persist untouched.
+    // tip: pause-dice-mediate-warband-priests — Dice Roll starts gambling; Mediate rivalry-only; SoftPromote Persist untouched.
     // tip: fix-gameloop-exception-cs0246 — TipLadder companion (GameLoop CS0246); SoftPromote Persist untouched.
     // tip: fix-church-backdrop-seats — TipLadder ForceOverwrite TownSplit with church/HUD hosts; SoftPromote Persist untouched.
     public class TownSplitUIController : MonoBehaviour
@@ -431,6 +432,9 @@ namespace ArthurianAutobattler
 
         public void UnlockIntelTier(int tier)
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
+                return;
             if (selectedRecruit == null || selectedRecruit.intelTierUnlocked >= tier) return;
 
             int cost = RecruitInstance.IntelCostForTier(tier);
@@ -451,6 +455,10 @@ namespace ArthurianAutobattler
 
         public void AttemptHireSelected()
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Hire"))
+                return;
+
             // Prefer single church path (one click = one hire / one payment).
             var church = FindFirstObjectByType<SomersetChurchUI>()
                          ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
@@ -521,6 +529,9 @@ namespace ArthurianAutobattler
 
         public void TrainSelectedStat(RecruitInstance.TrainStatKind kind)
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Train"))
+                return;
             if (selectedRecruit == null) return;
             var loop = GameLoopManager.Instance;
             int wave = loop != null ? loop.CurrentWaveNumber() : 0;
@@ -572,6 +583,10 @@ namespace ArthurianAutobattler
 
         public void MediateSelectedRecruit()
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Mediate"))
+                return;
+
             // Prefer church Mediate (100g, wave-scoped rivalry cancel).
             var church = FindFirstObjectByType<SomersetChurchUI>()
                          ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
@@ -603,6 +618,9 @@ namespace ArthurianAutobattler
 
         public void BuyTavernRound()
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Tavern Round"))
+                return;
             int cost = GameLoopManager.TavernRoundCostGold;
             if (playerGold < cost) return;
             // One Round per wave — −10g hire only (no stacked −15 grudge staging).
@@ -694,12 +712,27 @@ namespace ArthurianAutobattler
                 trainSpeedButton.interactable = canTrainPay;
                 SetButtonLabel(trainSpeedButton, trainLbl("SPD"));
             }
+            // tip: pause-dice-mediate-warband-priests — hide Mediate unless this unit has a rivalry.
             if (mediateRivalryButton != null)
             {
-                mediateRivalryButton.interactable = playerGold >= GameLoopManager.MediateCostGold;
-                var medLbl = mediateRivalryButton.GetComponentInChildren<TextMeshProUGUI>();
-                if (medLbl != null)
-                    medLbl.text = $"Mediate ({GameLoopManager.MediateCostGold}g)";
+                bool mediated = GameLoopManager.Instance != null
+                                && GameLoopManager.Instance.rivalriesSuspendedThisWave;
+                var party = GameLoopManager.Instance != null
+                    ? GameLoopManager.Instance.recruitedParty
+                    : null;
+                bool rivalry = !mediated
+                               && PartySynergyEvaluator.HasActiveRivalryForUnit(selectedRecruit, party);
+                mediateRivalryButton.gameObject.SetActive(rivalry || mediated);
+                if (rivalry || mediated)
+                {
+                    mediateRivalryButton.interactable = mediated
+                        || playerGold >= GameLoopManager.MediateCostGold;
+                    var medLbl = mediateRivalryButton.GetComponentInChildren<TextMeshProUGUI>();
+                    if (medLbl != null)
+                        medLbl.text = mediated
+                            ? "Mediated ✓"
+                            : $"Mediate ({GameLoopManager.MediateCostGold}g)";
+                }
             }
         }
 
@@ -718,7 +751,11 @@ namespace ArthurianAutobattler
             if (trainTankButton != null) trainTankButton.interactable = false;
             if (trainRangedButton != null) trainRangedButton.interactable = false;
             if (trainSpeedButton != null) trainSpeedButton.interactable = false;
-            if (mediateRivalryButton != null) mediateRivalryButton.interactable = false;
+            if (mediateRivalryButton != null)
+            {
+                mediateRivalryButton.interactable = false;
+                mediateRivalryButton.gameObject.SetActive(false);
+            }
         }
 
         /// <summary>Church HireSelected reads selection when pew click landed here first.</summary>
@@ -792,6 +829,10 @@ namespace ArthurianAutobattler
 
         void OnStartDiceClicked()
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Dice"))
+                return;
+
             var dm = DiceManager.Ensure();
             // Phase 5: spend free stakes roll first when available.
             if (dm.freeRollsRemaining > 0)
@@ -806,19 +847,49 @@ namespace ArthurianAutobattler
             }
 
             if (diceGame == null) return;
-            diceGame.StartGame(ref playerGold);
+            if (!diceGame.isPlaying)
+                diceGame.StartGame(ref playerGold);
             UpdateHUD();
-            UpdateDiceUI("Rolled in!");
+            UpdateDiceUI(diceGame.isPlaying
+                ? "Gambling on — Roll or Cash Out."
+                : "Need gold to ante up.");
             RefreshDiceButtonLabels();
         }
 
         void OnRollDiceClicked()
         {
-            if (diceGame != null && diceGame.isPlaying)
-            {
-                diceGame.RollDie();
+            // tip: pause-dice-mediate-warband-priests — Roll must start/enable ante gambling when idle.
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Dice"))
                 return;
+
+            if (diceGame == null)
+            {
+                diceGame = FindFirstObjectByType<TavernDiceMinigame>()
+                           ?? gameObject.AddComponent<TavernDiceMinigame>();
             }
+
+            if (!diceGame.isPlaying)
+            {
+                // Free stakes is Start's job; Roll always ante-starts the gambling loop.
+                if (playerGold < diceGame.entryFee)
+                {
+                    UpdateDiceUI($"Need {diceGame.entryFee}g to ante up.");
+                    return;
+                }
+                diceGame.StartGame(ref playerGold);
+                UpdateHUD();
+                if (!diceGame.isPlaying)
+                {
+                    UpdateDiceUI("Could not start gambling.");
+                    return;
+                }
+                UpdateDiceUI("Gambling on — rolling…");
+            }
+
+            if (diceGame.isPlaying)
+                diceGame.RollDie();
+            RefreshDiceButtonLabels();
         }
 
         void OnCashOutOrCursedWagerClicked()
@@ -881,8 +952,16 @@ namespace ArthurianAutobattler
                 }
             }
 
+            // tip: pause-dice-mediate-warband-priests — Roll stays clickable to start gambling.
             if (rollDiceButton != null)
-                rollDiceButton.interactable = antePlaying;
+            {
+                rollDiceButton.interactable = antePlaying
+                    || (diceGame != null && playerGold >= diceGame.entryFee);
+                if (!antePlaying)
+                    SetButtonLabel(rollDiceButton, "Roll (start)");
+                else
+                    SetButtonLabel(rollDiceButton, "Roll");
+            }
 
             if (cashOutButton != null)
             {

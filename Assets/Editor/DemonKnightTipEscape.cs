@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: pause-dice-mediate-warband-priests — TipEscape TipLadder gameplay five-fix; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — TipEscape TipLadder church recruit card; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
 // tip: fix-church-backdrop-seats — TipLadder church/seat/HUD + TownSplit ForceOverwrite; SoftPromote Persist untouched.
@@ -60,7 +61,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-church-recruit-inspect";
+    public const string TipPackageId = "pause-dice-mediate-warband-priests";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -493,7 +494,10 @@ public static class DemonKnightTipEscape
             && body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) >= 0
             && body.IndexOf("StageParallaxController.EnsureOnStageRoots", StringComparison.Ordinal) >= 0
             && body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) >= 0
-            && body.IndexOf("partial class StageParallaxController", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("partial class StageParallaxController", StringComparison.Ordinal) >= 0
+            && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
+            && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
+            && body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1059,7 +1063,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (CS0246 System.Exception / pool-church)";
+                why = "GameLoop not FULL tip (pause/timer / CS0246 System.Exception / pool-church)";
                 return false;
             }
             return true;
@@ -1083,9 +1087,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureHudBar", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0)
+                || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
+                || body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing recruit-inspect/backdrop tip fix-church-recruit-inspect";
+                why = "SomersetChurchUI missing pause-dice-mediate / recruit-inspect tip";
                 return false;
             }
             return true;
@@ -1094,9 +1100,10 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
+                || body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
-                why = "TownSplitUI not FULL tip (fix-church-backdrop-seats)";
+                why = "TownSplitUI not FULL tip (pause-dice-mediate)";
                 return false;
             }
             return true;
@@ -1205,7 +1212,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-church-recruit-inspect)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (pause-dice-mediate-warband-priests)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

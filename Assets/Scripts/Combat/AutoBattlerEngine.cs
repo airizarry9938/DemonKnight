@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class AutoBattlerEngine : MonoBehaviour
@@ -531,7 +532,8 @@ namespace ArthurianAutobattler
             }
 
             // Humans attack demons (no formation on horde).
-            bool struck = ProcessSideActions(actingHumans, actingDemons, dt);
+            // tip: pause-dice-mediate-warband-priests — pass full warband so Priests heal all allies.
+            bool struck = ProcessSideActions(actingHumans, actingDemons, dt, allHumans);
             actingDemons = demonArmy.Where(u => u.IsAlive).Take(frontlineSize).ToList();
             if (actingDemons.Count > 0)
             {
@@ -634,9 +636,17 @@ namespace ArthurianAutobattler
             return living[Random.Range(0, living.Count)];
         }
 
-        private bool ProcessSideActions(List<CombatUnit> attackers, List<CombatUnit> defenders, float dt)
+        private bool ProcessSideActions(
+            List<CombatUnit> attackers,
+            List<CombatUnit> defenders,
+            float dt,
+            List<CombatUnit> allyPoolForSupport = null)
         {
             bool anyStrike = false;
+            // Heal/support looks at the full living warband, not only acting frontline slots.
+            var supportAllies = allyPoolForSupport != null && allyPoolForSupport.Count > 0
+                ? allyPoolForSupport
+                : attackers;
             foreach (var attacker in attackers)
             {
                 if (!attacker.IsAlive || attacker.petrifiedTimer > 0f || attacker.charmedTimer > 0f || defenders.Count == 0)
@@ -655,7 +665,7 @@ namespace ArthurianAutobattler
                         continue;
                     }
 
-                    ExecuteUnitAction(attacker, attackers, defenders);
+                    ExecuteUnitAction(attacker, supportAllies, defenders);
                     attacker.ResetAttackCooldown();
                     anyStrike = true;
                 }
@@ -693,10 +703,16 @@ namespace ArthurianAutobattler
             switch (attacker.unitType)
             {
                 case UnitType.Priest:
+                case UnitType.ArchPriestOfGlastonbury:
                 {
+                    // tip: pause-dice-mediate-warband-priests — Priests heal the warband (full ally pool).
                     int healTargets = SomersetRunes.HasRelic(RelicID.ChaliceOfTheGrail) ? 2 : 1;
-                    var injuredList = allies
-                        .Where(a => a.IsAlive && !a.cannotBeHealed && a.currentHealth < a.maxHealth)
+                    var healPool = (allies != null && allies.Count > 0)
+                        ? allies
+                        : playerArmy;
+                    var injuredList = healPool
+                        .Where(a => a != null && a.IsAlive && !a.isDemon
+                                    && !a.cannotBeHealed && a.currentHealth < a.maxHealth)
                         .OrderBy(a => (float)a.currentHealth / a.maxHealth)
                         .Take(healTargets)
                         .ToList();
@@ -705,8 +721,9 @@ namespace ArthurianAutobattler
                     {
                         foreach (var injured in injuredList)
                         {
-                            injured.currentHealth = Mathf.Min(injured.maxHealth, injured.currentHealth + dmg);
-                            BattlefieldVisualizer.Instance?.SpawnPopup(injured, $"+{dmg}", Color.green);
+                            int healAmt = Mathf.Max(1, dmg);
+                            injured.currentHealth = Mathf.Min(injured.maxHealth, injured.currentHealth + healAmt);
+                            BattlefieldVisualizer.Instance?.SpawnPopup(injured, $"+{healAmt}", Color.green);
                         }
                     }
                     else

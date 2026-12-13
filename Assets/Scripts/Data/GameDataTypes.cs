@@ -962,6 +962,27 @@ namespace ArthurianAutobattler
             return (aNoble && bOut) || (aOut && bNoble);
         }
 
+        /// <summary>
+        /// tip: pause-dice-mediate-warband-priests — true when <paramref name="unit"/> has a
+        /// Noble↔Outlaw or hated-trait rivalry with someone already in the warband.
+        /// Used to show Mediate only when a rivalry exists for that unit.
+        /// </summary>
+        public static bool HasActiveRivalryForUnit(RecruitInstance unit, List<RecruitInstance> party)
+        {
+            if (unit == null || party == null || party.Count == 0) return false;
+            if (RivalriesSuspendedThisWave) return false;
+            foreach (var member in party)
+            {
+                if (member == null || ReferenceEquals(member, unit)) continue;
+                if (AreTraitRivals(unit, member)) return true;
+                if (unit.hatedTrait != TraitTag.None && member.primaryTrait == unit.hatedTrait)
+                    return true;
+                if (member.hatedTrait != TraitTag.None && unit.primaryTrait == member.hatedTrait)
+                    return true;
+            }
+            return false;
+        }
+
         public static void ApplyBattleModifiers(List<RecruitInstance> party)
         {
             bool arthurPresent = false;
