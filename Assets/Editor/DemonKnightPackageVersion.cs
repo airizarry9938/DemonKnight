@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "scout-sell-battle-pews";
-    public const string GitHint = "scout-sell-battle-pews";
+    public const string Id = "fix-tryblock-paused-town-action";
+    public const string GitHint = "fix-tryblock-paused-town-action";
+        // tip: fix-tryblock-paused-town-action — GameLoop.TryBlockPausedTownAction CS1061 + TipLadder ForceOverwrite; SoftPromote Persist untouched.
         // tip: scout-sell-battle-pews — scout gate + Sell + war march + no loss pew refill + evil block + star mask; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — church recruit inspect card + CharDB Load once-warn; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop System.Exception CS0246 + TipLadder ForceOverwrite; SoftPromote Persist untouched.
@@ -73,11 +74,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T04:45:00Z";
+    public const string BuiltUtc = "2026-12-13T05:15:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → scout-sell-battle-pews feature be9f2022d249
-    public const string HardTipSha = "be9f2022d249cfb45271d853915ab3e6b1ab4787";
+    /// HardTip pin → fix-tryblock-paused-town-action feature (set after feature commit)
+    public const string HardTipSha = "0000000000000000000000000000000000000000";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -211,6 +212,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "scout-sell-battle-pews",
             "pause-dice-mediate-warband-priests",
             "fix-church-recruit-inspect",
             "fix-church-backdrop-seats",

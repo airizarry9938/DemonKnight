@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: fix-tryblock-paused-town-action — TryBlockPausedTownAction public API (CS1061); SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-gameloop-exception-cs0246 — System.Exception CS0246; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-architect-48-seat-preview — Force Sync AtomicCritical tip marker (HardWrite/Escape coherent).</summary>
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
@@ -1727,7 +1728,10 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>Gate hire / train / mediate / dice / march while Esc pause menu is open.</summary>
+        /// <summary>
+        /// tip: fix-tryblock-paused-town-action — public gate for TownSplit/Somerset CS1061;
+        /// SoftPromote Persist untouched. Blocks hire/train/mediate/dice/march while Esc pause is open.
+        /// </summary>
         public bool TryBlockPausedTownAction(string actionLabel = null)
         {
             if (!IsGameplayPaused) return false;

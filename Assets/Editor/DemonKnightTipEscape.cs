@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fix-tryblock-paused-town-action — TipEscape TipLadder TryBlockPausedTownAction CS1061; SoftPromote Persist untouched.
         // tip: scout-sell-battle-pews — TipEscape TipLadder gameplay five-fix; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — TipEscape TipLadder church recruit card; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
@@ -61,7 +62,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "scout-sell-battle-pews";
+    public const string TipPackageId = "fix-tryblock-paused-town-action";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -497,7 +498,8 @@ public static class DemonKnightTipEscape
             && body.IndexOf("partial class StageParallaxController", StringComparison.Ordinal) >= 0
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
-            && body.IndexOf("scout-sell-battle-pews", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
+            && body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1088,10 +1090,10 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("scout-sell-battle-pews", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing pause-dice-mediate / recruit-inspect tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / recruit-inspect tip";
                 return false;
             }
             return true;
@@ -1100,10 +1102,10 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("scout-sell-battle-pews", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
-                why = "TownSplitUI not FULL tip (pause-dice-mediate)";
+                why = "TownSplitUI not FULL tip (TryBlockPausedTownAction)";
                 return false;
             }
             return true;
@@ -1212,7 +1214,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (scout-sell-battle-pews)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-tryblock-paused-town-action)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1343,6 +1345,9 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "scout-sell-battle-pews",
+            "pause-dice-mediate-warband-priests",
+            "fix-church-recruit-inspect",
             "fix-church-backdrop-seats",
             "safe-mode-arthurian-menu-restore",
             "enter-church-pool-stage",

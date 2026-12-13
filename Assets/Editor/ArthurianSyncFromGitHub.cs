@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-tryblock-paused-town-action — TipLadder GameLoop TryBlockPausedTownAction CS1061; SoftPromote Persist untouched.
         // tip: scout-sell-battle-pews — TipLadder scout/sell/battle/pew-loss/evil/stars; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — TipLadder church dossier card + CharDB once-warn; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
@@ -72,9 +73,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "be9f2022d249cfb45271d853915ab3e6b1ab4787"; // pin → scout-sell-battle-pews feature
+    public const string HardTipCommitSha = "0000000000000000000000000000000000000000"; // pin → fix-tryblock-paused-town-action feature
 
-    private const string ExpectedPackageId = "scout-sell-battle-pews";
+    private const string ExpectedPackageId = "fix-tryblock-paused-town-action";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -87,6 +88,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "scout-sell-battle-pews",
         "pause-dice-mediate-warband-priests",
         "fix-church-recruit-inspect",
         "fix-gameloop-exception-cs0246",
@@ -848,12 +850,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("scout-sell-battle-pews", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (pause/timer expiry / CS0246 System.Exception / pool-church)";
+                why = "GameLoop not FULL tip (TryBlockPausedTownAction / pause/timer / CS0246 / pool-church)";
                 return false;
             }
             return true;
@@ -885,11 +888,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("scout-sell-battle-pews", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing pause-dice-mediate / recruit-inspect tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / recruit-inspect tip";
                 return false;
             }
             return true;
@@ -899,11 +902,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("scout-sell-battle-pews", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tryblock-paused-town-action", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
-                why = "TownSplitUI not FULL tip (pause-dice-mediate / backdrop)";
+                why = "TownSplitUI not FULL tip (TryBlockPausedTownAction / backdrop)";
                 return false;
             }
             return true;
@@ -4139,8 +4142,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
-                   // tip: scout-sell-battle-pews — Priests heal full warband ally pool.
-                   && body.Contains("scout-sell-battle-pews")
+                   // tip: fix-tryblock-paused-town-action — AtomicCritical AutoBattler companion.
+                   && body.Contains("fix-tryblock-paused-town-action")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")
