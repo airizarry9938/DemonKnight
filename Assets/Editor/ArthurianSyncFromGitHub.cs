@@ -74,7 +74,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "9c176924dc7b968b45dc308704d977a4b3b3059a"; // pin → battleground-architect-bg-slot feature (pending)
+    public const string HardTipCommitSha = "725af23058875f6c6619e57f8aef238a5b461404"; // pin → battleground-architect-bg-slot feature 725af2305887
 
     private const string ExpectedPackageId = "battleground-architect-bg-slot";
 

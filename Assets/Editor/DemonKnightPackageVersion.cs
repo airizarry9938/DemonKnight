@@ -78,8 +78,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-13T23:55:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → battleground-architect-bg-slot feature (set after feature SHA)
-    public const string HardTipSha = "9c176924dc7b968b45dc308704d977a4b3b3059a";
+    /// HardTip pin → battleground-architect-bg-slot feature 725af2305887
+    public const string HardTipSha = "725af23058875f6c6619e57f8aef238a5b461404";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

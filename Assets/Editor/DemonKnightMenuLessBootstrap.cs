@@ -46,8 +46,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → battleground-architect-bg-slot feature (pending). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "9c176924dc7b968b45dc308704d977a4b3b3059a";
+    /// <summary>HardTip pin → battleground-architect-bg-slot feature 725af2305887. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "725af23058875f6c6619e57f8aef238a5b461404";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
