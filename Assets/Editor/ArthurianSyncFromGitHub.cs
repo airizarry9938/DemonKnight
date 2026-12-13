@@ -73,7 +73,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0000000000000000000000000000000000000000"; // pin → fix-tryblock-paused-town-action feature
+    public const string HardTipCommitSha = "9c176924dc7b968b45dc308704d977a4b3b3059a"; // pin → fix-tryblock-paused-town-action feature
 
     private const string ExpectedPackageId = "fix-tryblock-paused-town-action";
 

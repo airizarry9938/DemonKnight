@@ -77,8 +77,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-13T05:15:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → fix-tryblock-paused-town-action feature (set after feature commit)
-    public const string HardTipSha = "0000000000000000000000000000000000000000";
+    /// HardTip pin → fix-tryblock-paused-town-action feature 9c176924dc7b
+    public const string HardTipSha = "9c176924dc7b968b45dc308704d977a4b3b3059a";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
