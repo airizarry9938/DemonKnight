@@ -35,7 +35,7 @@ public static class DemonKnightMenuLessBootstrap
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>HardTip pin → safe-mode-cs0260-escape feature. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "PLACEHOLDER_SAFE_MODE_CS0260_ESCAPE";
+    public const string HardTipSha = "95d11810d90eb4721b6d562a87a8b416f8ff5f07";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.

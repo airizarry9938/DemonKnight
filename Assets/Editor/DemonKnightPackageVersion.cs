@@ -66,8 +66,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-13T01:20:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → safe-mode-cs0260-escape feature (2nd commit)
-    public const string HardTipSha = "PLACEHOLDER_SAFE_MODE_CS0260_ESCAPE";
+    /// HardTip pin → safe-mode-cs0260-escape feature 95d1181
+    public const string HardTipSha = "95d11810d90eb4721b6d562a87a8b416f8ff5f07";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

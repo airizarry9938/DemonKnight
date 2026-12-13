@@ -55,7 +55,7 @@ public static class ArthurianSyncFromGitHub
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // tip: safe-mode-cs0260-escape — Fallback MUST carry partial Character* (never enter-church 3888/4031 / 5b02fdd).
-    // HardTip pin → safe-mode-cs0260-escape feature (2nd commit). Fallback keeps prior partial-GDT seal SHA.
+    // HardTip pin → safe-mode-cs0260-escape feature 95d1181. Fallback keeps prior partial-GDT seal SHA.
     private const string FallbackCommitSha = "91e296de1aa91dd50309c94ea20ba52898791df5";
 
     /// <summary>
@@ -63,7 +63,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "PLACEHOLDER_SAFE_MODE_CS0260_ESCAPE"; // pin → safe-mode-cs0260-escape feature (2nd commit)
+    public const string HardTipCommitSha = "95d11810d90eb4721b6d562a87a8b416f8ff5f07"; // pin → safe-mode-cs0260-escape feature 95d1181
 
     private const string ExpectedPackageId = "safe-mode-cs0260-escape";
 
