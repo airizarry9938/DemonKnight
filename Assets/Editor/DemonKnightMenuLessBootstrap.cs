@@ -45,8 +45,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → scout-sell-battle-pews feature (37129d5d0962). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "37129d5d0962e9143666f9a32576c16351e71db2";
+    /// <summary>HardTip pin → scout-sell-battle-pews feature (be9f2022d249). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "be9f2022d249cfb45271d853915ab3e6b1ab4787";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.

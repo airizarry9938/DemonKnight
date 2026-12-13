@@ -76,8 +76,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-13T04:45:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → scout-sell-battle-pews feature (set after feature commit)
-    public const string HardTipSha = "0000000000000000000000000000000000000000";
+    /// HardTip pin → scout-sell-battle-pews feature be9f2022d249
+    public const string HardTipSha = "be9f2022d249cfb45271d853915ab3e6b1ab4787";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

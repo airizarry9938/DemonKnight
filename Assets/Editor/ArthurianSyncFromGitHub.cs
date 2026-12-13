@@ -72,7 +72,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "37129d5d0962e9143666f9a32576c16351e71db2"; // pin → scout-sell-battle-pews feature
+    public const string HardTipCommitSha = "be9f2022d249cfb45271d853915ab3e6b1ab4787"; // pin → scout-sell-battle-pews feature
 
     private const string ExpectedPackageId = "scout-sell-battle-pews";
 
