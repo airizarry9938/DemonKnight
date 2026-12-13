@@ -679,7 +679,9 @@ namespace ArthurianAutobattler
             if (!attacker.isDemon && attacker.hiddenTraitId == HiddenPotentialSystem.TraitCoward
                 && Random.value < 0.20f)
             {
-                BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "FLINCH!", new Color(0.7f, 0.7f, 0.7f));
+                // tip: scout-sell-battle-pews — flinch reads as Dodged on the battle status display.
+                // tip marker scout-sell-battle-pews (Force Sync AtomicCritical host proof).
+                BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "DODGED!", new Color(0.7f, 0.7f, 0.7f));
                 return;
             }
 
@@ -1069,6 +1071,8 @@ namespace ArthurianAutobattler
 
             // Phase 4 — true fatal blow micro-shake.
             StageParallaxController.MicroShake();
+            // tip: scout-sell-battle-pews — fallen status on battle display.
+            BattlefieldVisualizer.Instance?.SpawnPopup(fallen, "FALLEN!", new Color(1f, 0.3f, 0.25f));
 
             // Phase 5 Shepherd's Vow — combat deaths only (fusions never call here).
             if (!fallen.isDemon)
@@ -1348,7 +1352,8 @@ namespace ArthurianAutobattler
                     foreach (var r in leaves)
                     {
                         if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) continue;
-                        r.intelTierUnlocked = Mathf.Max(r.intelTierUnlocked, 3);
+                        // tip: scout-sell-battle-pews — purchased intel only on nuclear clear return.
+                        IntelGossip.ApplyRememberedIntelOnly(r);
                         r.fusionIngredients = null;
                         r.SyncVeteranRankFields();
                         if (!string.IsNullOrEmpty(r.unitID))

@@ -41,6 +41,8 @@ namespace ArthurianAutobattler
         public bool hasDeployFlag;
         public bool isDeployed = true;
         public bool isScouted;
+        /// <summary>tip: scout-sell-battle-pews — gold paid on Hire (Sell = half).</summary>
+        public int lastHirePaidGold;
         public string hiddenTraitId;
         public int secretArchetype;
         public float potentialMultiplier = 1f;
@@ -125,7 +127,9 @@ namespace ArthurianAutobattler
                     if (r == null || string.IsNullOrEmpty(r.unitID)) continue;
                     data.survivors.Add(ToSaveFlat(r, data.fusionParts));
                     seen.Add(r.unitID);
-                    GrudgeSaveManager.Instance?.RememberIntel(r.unitID, Mathf.Max(r.intelTierUnlocked, 3));
+                    // tip: scout-sell-battle-pews — persist only actual purchased intel (no free inflate).
+                    if (r.intelTierUnlocked > 0)
+                        GrudgeSaveManager.Instance?.RememberIntel(r.unitID, r.intelTierUnlocked);
                 }
             }
 
@@ -138,7 +142,8 @@ namespace ArthurianAutobattler
                     if (!IsVeteran(r)) continue;
                     data.veterans.Add(ToSaveFlat(r, data.fusionParts));
                     seen.Add(r.unitID);
-                    GrudgeSaveManager.Instance?.RememberIntel(r.unitID, Mathf.Max(r.intelTierUnlocked, 1));
+                    if (r.intelTierUnlocked > 0)
+                        GrudgeSaveManager.Instance?.RememberIntel(r.unitID, r.intelTierUnlocked);
                 }
             }
 
@@ -164,13 +169,14 @@ namespace ArthurianAutobattler
         public static bool IsVeteran(RecruitInstance r)
         {
             if (r == null) return false;
-            if (r.intelTierUnlocked >= 3) return true;
+            // tip: scout-sell-battle-pews — scouted/hired/trained/starred keep progress; not free Full Report.
+            if (r.lastHirePaidGold > 0) return true;
             if (r.assignedRole != CombatRole.Unassigned) return true;
             if (RecruitInstance.IsLegendUnit(r.unitType)) return true;
             if (r.trainedHP + r.trainedATK + r.trainedSPD > 0) return true;
             if (r.EffectiveVeteranRank > 0) return true;
             if (r.wavesSurvived > 0) return true;
-            if (r.isScouted) return true;
+            if (r.isScouted || r.intelTierUnlocked > 0) return true;
             return false;
         }
 
@@ -251,7 +257,8 @@ namespace ArthurianAutobattler
             dest.primaryTrait = src.primaryTrait;
             dest.hatedTrait = src.hatedTrait;
             dest.lovedTrait = src.lovedTrait;
-            dest.intelTierUnlocked = Mathf.Max(dest.intelTierUnlocked, src.intelTierUnlocked, 3);
+            // tip: scout-sell-battle-pews — merge purchased intel only (never force Full Report).
+            dest.intelTierUnlocked = Mathf.Max(dest.intelTierUnlocked, src.intelTierUnlocked);
             dest.bodyPosture = src.bodyPosture;
             dest.isSirenEnchantress = src.isSirenEnchantress;
             dest.canAttackFromBack = src.canAttackFromBack || dest.canAttackFromBack;
@@ -260,6 +267,7 @@ namespace ArthurianAutobattler
             dest.battleSlotIndex = src.battleSlotIndex;
             dest.isDeployed = src.isDeployed;
             dest.isScouted = dest.isScouted || src.isScouted;
+            dest.lastHirePaidGold = Mathf.Max(dest.lastHirePaidGold, src.lastHirePaidGold);
             if (!string.IsNullOrEmpty(src.hiddenTraitId)) dest.hiddenTraitId = src.hiddenTraitId;
             if (src.potentialMultiplier > dest.potentialMultiplier)
                 dest.potentialMultiplier = src.potentialMultiplier;
@@ -386,7 +394,7 @@ namespace ArthurianAutobattler
                 primaryTrait = r.primaryTrait,
                 hatedTrait = r.hatedTrait,
                 lovedTrait = r.lovedTrait,
-                intelTierUnlocked = Mathf.Max(r.intelTierUnlocked, 3),
+                intelTierUnlocked = Mathf.Clamp(r.intelTierUnlocked, 0, 3),
                 pewSeatIndex = r.pewSeatIndex,
                 bodyPosture = r.bodyPosture,
                 isSirenEnchantress = r.isSirenEnchantress,
@@ -397,6 +405,7 @@ namespace ArthurianAutobattler
                 hasDeployFlag = true,
                 isDeployed = r.isDeployed,
                 isScouted = r.isScouted,
+                lastHirePaidGold = r.lastHirePaidGold,
                 hiddenTraitId = r.hiddenTraitId ?? "",
                 secretArchetype = (int)r.secretArchetype,
                 potentialMultiplier = r.potentialMultiplier,
@@ -464,7 +473,8 @@ namespace ArthurianAutobattler
                 primaryTrait = s.primaryTrait,
                 hatedTrait = s.hatedTrait,
                 lovedTrait = s.lovedTrait,
-                intelTierUnlocked = Mathf.Max(s.intelTierUnlocked, 3),
+                // tip: scout-sell-battle-pews — load saved intel as-is (no free Full Report).
+                intelTierUnlocked = Mathf.Clamp(s.intelTierUnlocked, 0, 3),
                 pewSeatIndex = s.pewSeatIndex,
                 bodyPosture = s.bodyPosture,
                 isSirenEnchantress = s.isSirenEnchantress,
@@ -474,6 +484,7 @@ namespace ArthurianAutobattler
                 battleSlotIndex = s.battleSlotIndex,
                 isDeployed = !s.hasDeployFlag || s.isDeployed,
                 isScouted = s.isScouted || s.intelTierUnlocked >= 1,
+                lastHirePaidGold = s.lastHirePaidGold,
                 hiddenTraitId = s.hiddenTraitId,
                 secretArchetype = (SecretArchetype)s.secretArchetype,
                 potentialMultiplier = s.potentialMultiplier > 0.01f ? s.potentialMultiplier : 1f,

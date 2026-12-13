@@ -514,8 +514,8 @@ namespace ArthurianAutobattler
             }
 
             playerGold -= finalCost;
-            selectedRecruit.intelTierUnlocked = Mathf.Max(selectedRecruit.intelTierUnlocked, 3);
-            GrudgeSaveManager.Instance?.RememberIntel(selectedRecruit.unitID, selectedRecruit.intelTierUnlocked);
+            // tip: scout-sell-battle-pews — hire does not free-unlock intel; track paid gold for Sell.
+            selectedRecruit.lastHirePaidGold = finalCost;
             party.Add(selectedRecruit);
             activeTownPool.Remove(selectedRecruit);
             GameLoopManager.Instance.currentTownPool?.Remove(selectedRecruit);
@@ -535,6 +535,17 @@ namespace ArthurianAutobattler
             if (selectedRecruit == null) return;
             var loop = GameLoopManager.Instance;
             int wave = loop != null ? loop.CurrentWaveNumber() : 0;
+            // tip: scout-sell-battle-pews — cannot Train until scouted.
+            if (!selectedRecruit.HasScoutIntel)
+            {
+                if (characterDialogueText != null)
+                    characterDialogueText.text =
+                        "<color=#FFAA66>Scout first.</color> Train unlocks after Scout (10g).";
+                RefreshDossierUI(GrudgeSaveManager.Instance != null
+                    ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selectedRecruit.unitID)
+                    : 0);
+                return;
+            }
             if (selectedRecruit.HasTrainedThisWave(wave))
             {
                 if (characterDialogueText != null)
@@ -691,10 +702,14 @@ namespace ArthurianAutobattler
                 : 0;
             bool alreadyTrained = selectedRecruit.HasTrainedThisWave(wave);
             var loopTrain = GameLoopManager.Instance;
-            bool canTrainPay = !alreadyTrained
+            bool scouted = selectedRecruit.HasScoutIntel;
+            bool canTrainPay = scouted
+                               && !alreadyTrained
                                && (playerGold >= RecruitInstance.TrainStatCostGold
                                    || (loopTrain != null && loopTrain.trainingVouchers > 0));
-            string trainLbl(string stat) => alreadyTrained
+            string trainLbl(string stat) => !scouted
+                ? $"{stat} (Scout)"
+                : alreadyTrained
                 ? $"{stat} ✓"
                 : $"{stat} {RecruitInstance.TrainStatCostGold}g";
             if (trainTankButton != null)
