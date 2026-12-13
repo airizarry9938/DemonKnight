@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: enter-church-pool-stage — TipLadder TownRNG+SomersetChurch+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure (RunQuiet CS0117 belt); SoftPromote Persist untouched.
 // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/EscapeBreakglass; TipEscape TipLadder before ForceDelete; SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* + offline Ensure (still lost to stale Sync overwrite).
@@ -64,9 +65,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "7b9146c4da115758e544684e74b9e9d736530dd0"; // pin → fixmissing-runquiet-api feature 7b9146c
+    public const string HardTipCommitSha = "7b9146c4da115758e544684e74b9e9d736530dd0"; // pin → enter-church-pool-stage (updated after feature SHA)
 
-    private const string ExpectedPackageId = "fixmissing-runquiet-api";
+    private const string ExpectedPackageId = "enter-church-pool-stage";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -79,6 +80,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fixmissing-runquiet-api",
         "safe-mode-cs0260-escape",
         "hard-gdt-partial-seal",
         "hard-gdt-partial-land",
@@ -279,8 +281,11 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         // tip: hard-gdt-partial-land — partial GDT HardWrite FIRST; named Character* AFTER Ensure.
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // tip: enter-church-pool-stage — thin CharDB MonoScripts (not empty stubs) + pool/church hosts.
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
+        "Assets/Scripts/Systems/TownRNGGenerator.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
@@ -732,7 +737,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-full-hosts — FULL GameLoop + StageParallax embed.
+            // tip: enter-church-pool-stage — FULL GameLoop + StageParallax + pool/church belts.
             if (body.Length < 50000
                 || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                 || body.IndexOf("public static GameLoopManager EnsureExists", StringComparison.Ordinal) < 0
@@ -741,9 +746,40 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TavernRoundCostGold", StringComparison.Ordinal) < 0
                 || body.IndexOf("AwardWaveVictoryVeteranRanks", StringComparison.Ordinal) < 0
                 || body.IndexOf("class StageParallaxController", StringComparison.Ordinal) < 0
-                || body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) < 0)
+                || body.IndexOf("DA-59 EMBEDDED StageParallaxController", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureChurchCameraNotBlueClear", StringComparison.Ordinal) < 0
+                || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (Mediate/Tavern/StageParallax)";
+                why = "GameLoop not FULL tip (pool/church enter-church-pool-stage)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: enter-church-pool-stage — TipLadder must land emergency + ultra-minimal 48-pew fill.
+            if (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
+                || body.IndexOf("BuildEmergencyTownPool", StringComparison.Ordinal) < 0
+                || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0)
+            {
+                why = "TownRNG missing ultra-minimal pool belt (enter-church-pool-stage)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: enter-church-pool-stage — church backdrop fill must land with TipLadder.
+            if (body.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyArchitectOnTownEnter", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureChurchBackdropNotEmpty", StringComparison.Ordinal) < 0
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
+            {
+                why = "SomersetChurchUI missing backdrop/ApplyArchitect tip enter-church-pool-stage";
                 return false;
             }
             return true;
@@ -832,8 +868,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
             || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: safe-mode-cs0260-escape — TipLadder named Character* may be empty stub OR thin partial.
-            // Empty stub = Safe Mode escape (non-partial GDT alone compiles); thin partial after GDT sealed.
+            // tip: enter-church-pool-stage — TipLadder named Character* MUST be thin partial (CharDB SO bind).
+            // Empty stub only via NukeNamed when GDT non-partial (Safe Mode). Tip of main ships thin.
             bool underCharacters = rel.Replace('\\', '/').IndexOf("/Characters/", StringComparison.OrdinalIgnoreCase) >= 0;
             string cn = Path.GetFileNameWithoutExtension(rel);
             if (underCharacters)
@@ -842,10 +878,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             if (IsSafeEmbedNamespaceStub(body))
-                return true;
+            {
+                // Accept empty only as mid-upgrade Safe Mode bytes — prefer thin when tip has it.
+                why = "TipLadder named " + cn + " is empty stub (want thin partial enter-church-pool-stage)";
+                return false;
+            }
             if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
             {
-                why = "TipLadder named " + cn + " missing thin partial or empty stub";
+                why = "TipLadder named " + cn + " missing thin partial";
                 return false;
             }
             return true;
@@ -4261,13 +4301,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             return body.Contains("class TownRNGGenerator")
                    && body.Contains("AllocateUniqueCharacterName")
                    && body.Contains("ReservedFullNames")
+                   && body.Contains("BuildUltraMinimalTownPool")
                    && body.Contains("UnityEngine.Random.Range")
                    && body.Contains("UnityEngine.Random.value")
                    && body.Contains("UnityEngine.Object.FindFirstObjectByType")
                    && body.Contains("UnityEngine.Object.DontDestroyOnLoad")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")
-                   && (body.Contains("hard-gdt-partial-land")
+                   && (body.Contains("enter-church-pool-stage")
+                       || body.Contains("hard-gdt-partial-land")
                        || body.Contains("fix-church-stage-visuals")
                        || body.Contains("fix-townrng-object-ambiguity")
                        || body.Contains("fix-architect-48-seat-preview")

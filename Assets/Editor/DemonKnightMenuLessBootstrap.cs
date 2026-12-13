@@ -15,7 +15,8 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
-/    // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair; SoftPromote Persist untouched.
+/    // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
+    // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
     // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
@@ -29,13 +30,13 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "fixmissing-runquiet-api";
+    public const string TipPackageId = "enter-church-pool-stage";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fixmissing-runquiet-api feature 7b9146c. SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → enter-church-pool-stage (updated after feature SHA). SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "7b9146c4da115758e544684e74b9e9d736530dd0";
 
     /// <summary>
@@ -135,7 +136,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fixmissing-runquiet-api)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (enter-church-pool-stage)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);

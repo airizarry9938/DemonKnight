@@ -3808,6 +3808,7 @@ namespace ArthurianAutobattler
 
 
     // ===== force-chardb-gdt-embed EMBEDDED CharacterDefinition + CharacterDatabase =====
+    // tip: enter-church-pool-stage — thin named Character* MonoScripts + partial GDT embeds; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — empty named Character* until GDT partial; asmdef Safe Mode escape.
     // tip: hard-gdt-partial-seal — prior Seal after Force Sync/EscapeBreakglass (CS0260 belt).
     // tip: hard-gdt-partial-land — TipLadder HardWrites partial GDT BEFORE named Character*.

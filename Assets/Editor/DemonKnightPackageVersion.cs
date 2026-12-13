@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fixmissing-runquiet-api";
-    public const string GitHint = "fixmissing-runquiet-api";
+    public const string Id = "enter-church-pool-stage";
+    public const string GitHint = "enter-church-pool-stage";
+        // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair (CS0117); SoftPromote Persist untouched.
         // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
         // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/Escape; TipLadder before ForceDelete; SoftPromote Persist untouched.
@@ -64,10 +65,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T02:00:00Z";
+    public const string BuiltUtc = "2026-12-13T03:10:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → fixmissing-runquiet-api feature 7b9146c
+    /// HardTip pin → enter-church-pool-stage (updated after feature SHA)
     public const string HardTipSha = "7b9146c4da115758e544684e74b9e9d736530dd0";
 
     const string Repo = "airizarry9938/DemonKnight";
@@ -202,6 +203,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "fixmissing-runquiet-api",
             "hard-gdt-partial-seal",
             "hard-gdt-partial-land",
             "force-chardb-partial-gdt",
