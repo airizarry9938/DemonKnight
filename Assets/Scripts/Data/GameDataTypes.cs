@@ -3808,7 +3808,8 @@ namespace ArthurianAutobattler
 
 
     // ===== force-chardb-gdt-embed EMBEDDED CharacterDefinition + CharacterDatabase =====
-    // tip: hard-gdt-partial-land — TipLadder HardWrites partial GDT BEFORE named Character* (CS0260 belt).
+    // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/EscapeBreakglass (CS0260 belt).
+    // tip: hard-gdt-partial-land — TipLadder HardWrites partial GDT BEFORE named Character*.
     // tip: force-chardb-partial-gdt — prior offline HardWrite + TipLadder refuse non-partial.
     // tip: fix-chardb-partial — BOTH embeds MUST stay `partial class` (named Data/Character*.cs are thin partials;
     // non-partial GDT + partial MonoScript = CS0260). SoftPromote Persist untouched.

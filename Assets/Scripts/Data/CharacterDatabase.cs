@@ -1,3 +1,4 @@
+// tip: hard-gdt-partial-seal — thin named MonoScript; GDT body must be partial (Seal after Force Sync).
 // tip: hard-gdt-partial-land — thin named MonoScript; GDT body must be partial (offline HardWrite belt).
 // tip: fix-chardb-partial — thin named MonoScript; body is partial in GameDataTypes (CS0260 belt).
 // tip: fix-church-stage-visuals — Quiet Remap prefers GameDataTypes MD4 for .asset m_Script (named stub can yield "No script asset").
