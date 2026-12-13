@@ -42,7 +42,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-tipescape-sync-pair feature 6937528. SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → safe-mode-arthurian-menu-restore feature 03b0a5b. SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac";
 
     /// <summary>

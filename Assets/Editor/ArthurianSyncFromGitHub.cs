@@ -68,7 +68,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac"; // pin → fix-tipescape-sync-pair feature 6937528
+    public const string HardTipCommitSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac"; // pin → safe-mode-arthurian-menu-restore feature 03b0a5b
 
     private const string ExpectedPackageId = "safe-mode-arthurian-menu-restore";
 

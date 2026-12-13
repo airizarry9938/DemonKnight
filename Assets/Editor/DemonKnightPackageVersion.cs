@@ -72,7 +72,7 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-13T03:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → fix-tipescape-sync-pair feature 6937528
+    /// HardTip pin → safe-mode-arthurian-menu-restore feature 03b0a5b
     public const string HardTipSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac";
 
     const string Repo = "airizarry9938/DemonKnight";
