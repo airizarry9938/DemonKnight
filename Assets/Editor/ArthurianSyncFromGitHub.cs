@@ -332,6 +332,8 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        // tip: fix-tipescape-sync-pair — Sync before TipEscape so strip cannot desync MenuLessSyntaxOk.
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
 
