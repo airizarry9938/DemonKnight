@@ -25,6 +25,7 @@ public static class ArthurianFixMissingScripts
     }
 
     /// <summary>
+    /// tip: fixmissing-runquiet-api — Force Sync / Quiet Remap / TipLadder durable API (no modal).
     /// tip: fix-church-missing-scripts — Force Sync / Quiet Remap hook (no modal).
     /// SoftPromote Persist untouched.
     /// </summary>

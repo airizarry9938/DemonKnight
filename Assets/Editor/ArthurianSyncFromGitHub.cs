@@ -64,7 +64,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "95d11810d90eb4721b6d562a87a8b416f8ff5f07"; // pin → prior safe-mode-cs0260-escape feature 95d1181; retarget after fixmissing-runquiet-api merge
+    public const string HardTipCommitSha = "7b9146c4da115758e544684e74b9e9d736530dd0"; // pin → fixmissing-runquiet-api feature 7b9146c
 
     private const string ExpectedPackageId = "fixmissing-runquiet-api";
 
