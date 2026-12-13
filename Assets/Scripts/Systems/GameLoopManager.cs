@@ -24,6 +24,7 @@ namespace ArthurianAutobattler
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.
         /// tip: fix-enter-church-full-hosts — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-townrng-object-ambiguity — TownRNG UnityEngine.Object CS0104; SoftPromote Persist untouched.
+        /// tip: fix-church-backdrop-seats — HUD_Bar + church backdrop/seat fallbacks companion; SoftPromote Persist untouched.
         /// tip: fix-church-missing-scripts — EnsureChurchStageRoots + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
         /// tip: fix-church-blue-chardb — TownRNG EnsureExists + empty pool belt; church BG after Enter Church; SoftPromote Persist untouched.
         /// tip: fix-enter-church-silent-boot — step logs InitializeFreshCampaign/BeginTownNight/StartTownPhase; SoftPromote Persist untouched.
@@ -1876,6 +1877,25 @@ namespace ArthurianAutobattler
                 if (split.pewLayout == null) split.pewLayout = pew;
                 if (split.townGridContainer == null) split.townGridContainer = seatRt;
                 townUI = split;
+            }
+
+            // tip: fix-church-backdrop-seats — HUD_Bar required for March/Dice/Warband wire after Safe Mode.
+            try
+            {
+                Transform hud = canvas.transform.Find("HUD_Bar");
+                if (hud == null)
+                {
+                    var churchForHud = canvas.GetComponent<SomersetChurchUI>()
+                                       ?? (SomersetChurchUI)canvas.GetComponent<ChurchStageUIController>();
+                    if (churchForHud != null)
+                        churchForHud.EnsureHudBar();
+                    else if (church != null)
+                        church.EnsureHudBar();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] EnsureChurchStageRoots HUD_Bar soft-fail: " + ex.Message);
             }
 
             // Also attach StageParallax on named stage roots (Missing Script safe via AddComponent).
