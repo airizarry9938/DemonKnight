@@ -15,7 +15,8 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
-/    // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/Escape; TipLadder before ForceDelete; SoftPromote Persist untouched.
+/    // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
+    // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script companion; SoftPromote Persist untouched.
@@ -27,14 +28,14 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
-    public const string TipPackageId = "hard-gdt-partial-seal";
+    public const string TipPackageId = "safe-mode-cs0260-escape";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → hard-gdt-partial-seal feature. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "91e296de1aa91dd50309c94ea20ba52898791df5";
+    /// <summary>HardTip pin → safe-mode-cs0260-escape feature. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "PLACEHOLDER_SAFE_MODE_CS0260_ESCAPE";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -132,7 +133,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (hard-gdt-partial-seal)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (safe-mode-cs0260-escape)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
