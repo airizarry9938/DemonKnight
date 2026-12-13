@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure; RunQuiet API pair (CS0117); SoftPromote Persist untouched.
         // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
         // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
@@ -51,7 +52,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "safe-mode-cs0260-escape";
+    public const string TipPackageId = "fixmissing-runquiet-api";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -83,6 +84,8 @@ public static class DemonKnightTipEscape
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        // tip: fixmissing-runquiet-api — FixMissing with Ensure (RunQuiet).
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         // PewLayout before Architect — SeatShowsSprite must exist if Architect still calls it.
@@ -152,6 +155,8 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/CharacterDefinition.cs",
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        // tip: fixmissing-runquiet-api — FixMissing BEFORE Ensure (RunQuiet API); then Ensure+TipEscape.
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
         // ATOMIC pair LAST among TipLadder: Ensure THEN TipEscape (RunQuietRemapSynchronous API).
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
@@ -159,6 +164,8 @@ public static class DemonKnightTipEscape
 
     public static readonly string[] EnsureTipEscapePairPaths =
     {
+        // tip: fixmissing-runquiet-api — FixMissing+Ensure+TipEscape trio (CS0117 RunQuiet).
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
@@ -185,17 +192,23 @@ public static class DemonKnightTipEscape
                     throw new Exception("empty/404 pair body");
                 if (!TipLadderBodyOkLocal(rel, body, out string why))
                     throw new Exception(why);
+                if (rel.EndsWith("ArthurianFixMissingScripts.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("public static (int removed, int remapped) RunQuiet", StringComparison.Ordinal) < 0
+                    && body.IndexOf("RunQuiet(bool showDialog", StringComparison.Ordinal) < 0)
+                    throw new Exception("FixMissingScripts missing RunQuiet API (fixmissing-runquiet-api)");
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
                     throw new Exception("Ensure missing RunQuietRemapSynchronous");
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                         || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                        || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                        || (body.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+                            && body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
-                        || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0))
-                    throw new Exception("Ensure missing CharDB/FixMissing Remap (safe-mode-cs0260-escape)");
+                        || (body.IndexOf("TryInvokeFixMissingScriptsRunQuiet", StringComparison.Ordinal) < 0
+                            && body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)))
+                    throw new Exception("Ensure missing CharDB/FixMissing Remap (fixmissing-runquiet-api)");
                 // TipEscape body must define THIS method (reject call-sites-only partials).
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
@@ -718,7 +731,7 @@ public static class DemonKnightTipEscape
         try { File.Delete(dest); } catch { /* ignore */ }
         File.WriteAllText(dest, next, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         log?.AppendLine("EnsureGdtCharacterPartialsLocal HardWrite " + rel);
-        Debug.Log("[DemonKnight] TipEscape EnsureGdtCharacterPartialsLocal HardWrite (tip safe-mode-cs0260-escape)");
+        Debug.Log("[DemonKnight] TipEscape EnsureGdtCharacterPartialsLocal HardWrite (tip fixmissing-runquiet-api)");
         return 1;
     }
 
@@ -882,15 +895,28 @@ public static class DemonKnightTipEscape
                 why = "Ensure missing RunQuietRemapSynchronous";
                 return false;
             }
-            // tip: fix-church-missing-scripts — CharDB GDT MD4 + Fix Missing Behaviour scripts.
+            // tip: fixmissing-runquiet-api — CharDB GDT MD4 + Fix Missing via TryInvoke/RunQuiet.
             if (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                || (body.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+                    && body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                     && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                     && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
-                || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)
+                || (body.IndexOf("TryInvokeFixMissingScriptsRunQuiet", StringComparison.Ordinal) < 0
+                    && body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0))
             {
-                why = "Ensure missing CharDB/FixMissing Remap (safe-mode-cs0260-escape)";
+                why = "Ensure missing CharDB/FixMissing Remap (fixmissing-runquiet-api)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ArthurianFixMissingScripts.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: fixmissing-runquiet-api — Quiet Remap / TipLadder require RunQuiet.
+            if (body.IndexOf("RunQuiet", StringComparison.Ordinal) < 0
+                || body.IndexOf("public static class ArthurianFixMissingScripts", StringComparison.Ordinal) < 0)
+            {
+                why = "FixMissingScripts missing RunQuiet API";
                 return false;
             }
             return true;
@@ -969,7 +995,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (safe-mode-cs0260-escape)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fixmissing-runquiet-api)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1285,12 +1311,18 @@ public static class DemonKnightTipEscape
             || ensureBody.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
             || ensureBody.IndexOf("fix-church-stage-visuals", StringComparison.Ordinal) < 0)
             return true;
-        // tip: fix-church-missing-scripts — Quiet Remap must also Fix Missing Behaviour scripts.
-        if (ensureBody.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0
-            || (ensureBody.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+        // tip: fixmissing-runquiet-api — Quiet Remap must land FixMissing RunQuiet + Ensure Invoke belt.
+        if ((ensureBody.IndexOf("TryInvokeFixMissingScriptsRunQuiet", StringComparison.Ordinal) < 0
+                && ensureBody.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)
+            || (ensureBody.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+                && ensureBody.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                 && ensureBody.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                 && ensureBody.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0))
             return true;
+        string fixMissingPath = Path.Combine(root, "Assets", "Editor", "ArthurianFixMissingScripts.cs");
+        if (!File.Exists(fixMissingPath)) return true;
+        string fixMissingBody = File.ReadAllText(fixMissingPath);
+        if (fixMissingBody.IndexOf("RunQuiet", StringComparison.Ordinal) < 0) return true;
         // tip: force-compile-loop-halt — write-only-when-broken + typed-Load idle short-circuit.
         if (syncBody.IndexOf("IsValidThinPartialMonoScript", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("NormalizeTextForCompare", StringComparison.Ordinal) < 0) return true;

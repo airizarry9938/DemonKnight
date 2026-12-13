@@ -5,6 +5,7 @@ using System.IO;
 using System.Net;
 using System.Net.Cache;
 using System.Text;
+using System.Reflection;
 using ArthurianAutobattler;
 using UnityEditor;
 using UnityEngine;
@@ -25,6 +26,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+        // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure pair; RunQuiet via reflection (CS0117); SoftPromote Persist untouched.
         // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
         // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
@@ -63,7 +65,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
-    const string TipPackageId = "safe-mode-cs0260-escape";
+    const string TipPackageId = "fixmissing-runquiet-api";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -78,6 +80,9 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "safe-mode-cs0260-escape",
+        "hard-gdt-partial-seal",
+        "hard-gdt-partial-land",
         "hard-gdt-partial-land",
         "force-chardb-partial-gdt",
         "fix-chardb-partial",
@@ -319,11 +324,11 @@ public static class ArthurianStageLayoutProfileEnsure
                 try { EnsureBattleGoodEvilSpritePoolAsset(); } catch { /* ignore */ }
                 try { EnsureCharacterDatabaseAsset(); } catch { /* ignore */ }
             }
+            // tip: fixmissing-runquiet-api — ArthurianFixMissingScripts.RunQuiet via reflection (CS0117 belt when FixMissing lags TipLadder).
             // tip: fix-church-missing-scripts — also clear Behaviour Missing Script on church scene/prefabs.
             try
             {
-                var behaviour = ArthurianFixMissingScripts.RunQuiet(showDialog: false);
-                n += behaviour.removed + behaviour.remapped;
+                n += TryInvokeFixMissingScriptsRunQuiet();
             }
             catch (Exception ex)
             {
@@ -344,6 +349,51 @@ public static class ArthurianStageLayoutProfileEnsure
             Debug.LogWarning("[DemonKnight] Quiet Remap SYNCHRONOUS soft-fail: " + ex.Message);
         }
         return n;
+    }
+
+    /// <summary>
+    /// tip: fixmissing-runquiet-api — invoke ArthurianFixMissingScripts.RunQuiet without compile-time dependency (CS0117 belt).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int TryInvokeFixMissingScriptsRunQuiet()
+    {
+        try
+        {
+            var t = Type.GetType("ArthurianFixMissingScripts")
+                    ?? Type.GetType("ArthurianFixMissingScripts, Assembly-CSharp-Editor");
+            if (t == null) return 0;
+            var mi = t.GetMethod(
+                "RunQuiet",
+                BindingFlags.Public | BindingFlags.Static,
+                null,
+                new[] { typeof(bool) },
+                null)
+                ?? t.GetMethod("RunQuiet", BindingFlags.Public | BindingFlags.Static);
+            if (mi == null)
+            {
+                Debug.LogWarning(
+                    "[DemonKnight] FixMissingScripts.RunQuiet missing on disk — TipLadder/Force Sync must land ArthurianFixMissingScripts.cs (tip "
+                    + TipPackageId + ")");
+                return 0;
+            }
+            object raw = mi.Invoke(null, mi.GetParameters().Length == 0 ? null : new object[] { false });
+            if (raw == null) return 0;
+            // ValueTuple<int,int> (removed, remapped)
+            var rt = raw.GetType();
+            var f0 = rt.GetField("Item1");
+            var f1 = rt.GetField("Item2");
+            if (f0 != null && f1 != null)
+                return Convert.ToInt32(f0.GetValue(raw)) + Convert.ToInt32(f1.GetValue(raw));
+            var p0 = rt.GetProperty("Item1");
+            var p1 = rt.GetProperty("Item2");
+            if (p0 != null && p1 != null)
+                return Convert.ToInt32(p0.GetValue(raw)) + Convert.ToInt32(p1.GetValue(raw));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] TryInvokeFixMissingScriptsRunQuiet soft-fail: " + ex.Message);
+        }
+        return 0;
     }
 
     public static void ScheduleQuietRemapAfterSync()
