@@ -66,7 +66,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "PLACEHOLDER_HARDTIP_FIX_MENULESS"; // pin → fix-menuless-cs1525 (set after feature commit)
+    public const string HardTipCommitSha = "17aac4198c5eecb8c3cd1dca5cf07ce7dfec9c7f"; // pin → fix-menuless-cs1525 feature 17aac41
 
     private const string ExpectedPackageId = "fix-menuless-cs1525";
 

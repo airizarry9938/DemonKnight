@@ -38,8 +38,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin updated after feature land. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "PLACEHOLDER_HARDTIP_FIX_MENULESS";
+    /// <summary>HardTip pin → fix-menuless-cs1525 feature 17aac41. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "17aac4198c5eecb8c3cd1dca5cf07ce7dfec9c7f";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.

@@ -69,8 +69,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-13T04:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → fix-menuless-cs1525 (set after feature commit)
-    public const string HardTipSha = "PLACEHOLDER_HARDTIP_FIX_MENULESS";
+    /// HardTip pin → fix-menuless-cs1525 feature 17aac41
+    public const string HardTipSha = "17aac4198c5eecb8c3cd1dca5cf07ce7dfec9c7f";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
