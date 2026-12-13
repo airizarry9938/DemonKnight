@@ -26,6 +26,7 @@ public static class ArthurianStageLayoutProfileEnsure
     const string AssetPath = "Assets/Resources/StageLayoutProfile.asset";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
+        // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure pair; RunQuiet via reflection (CS0117); SoftPromote Persist untouched.
         // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
         // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
@@ -65,7 +66,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
-    const string TipPackageId = "fixmissing-runquiet-api";
+    const string TipPackageId = "enter-church-pool-stage";
     const string SceneBgAssetPath = "Assets/Resources/SceneBackgroundProfile.asset";
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
@@ -80,6 +81,7 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "fixmissing-runquiet-api",
         "safe-mode-cs0260-escape",
         "hard-gdt-partial-seal",
         "hard-gdt-partial-land",

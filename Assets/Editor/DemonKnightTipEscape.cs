@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure; RunQuiet API pair (CS0117); SoftPromote Persist untouched.
         // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
         // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
@@ -52,7 +53,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fixmissing-runquiet-api";
+    public const string TipPackageId = "enter-church-pool-stage";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -202,7 +203,8 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                         || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                        || (body.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+                        || (body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                            && body.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
                             && body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
@@ -898,7 +900,8 @@ public static class DemonKnightTipEscape
             // tip: fixmissing-runquiet-api — CharDB GDT MD4 + Fix Missing via TryInvoke/RunQuiet.
             if (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+                || (body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
                     && body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                     && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                     && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
@@ -933,11 +936,53 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-enter-church-full-hosts — FULL GameLoop + StageParallax embed required.
+            // tip: enter-church-pool-stage — FULL GameLoop + StageParallax + pool/church belts.
             if (!GameLoopFullHostOk(body)
-                || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
+                || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
+                || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (Mediate/Tavern/StageParallax embed)";
+                why = "GameLoop not FULL tip (pool/church enter-church-pool-stage)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
+            {
+                why = "TownRNG missing ultra-minimal pool tip enter-church-pool-stage";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("EnsureChurchBackdropNotEmpty", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyArchitectOnTownEnter", StringComparison.Ordinal) < 0
+                || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0)
+            {
+                why = "SomersetChurchUI missing backdrop tip enter-church-pool-stage";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            bool underCharacters = rel.Replace('\\', '/').IndexOf("/Characters/", StringComparison.OrdinalIgnoreCase) >= 0;
+            string cn = Path.GetFileNameWithoutExtension(rel);
+            if (underCharacters) { why = "TipLadder Character* under Characters/ not allowed"; return false; }
+            if (ArthurianSyncFromGitHub.IsSafeEmbedNamespaceStub(body))
+            {
+                why = "named Character empty stub — want thin partial enter-church-pool-stage";
+                return false;
+            }
+            if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+            {
+                why = "named Character missing thin partial " + cn;
                 return false;
             }
             return true;
@@ -995,7 +1040,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fixmissing-runquiet-api)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (enter-church-pool-stage)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1314,7 +1359,8 @@ public static class DemonKnightTipEscape
         // tip: fixmissing-runquiet-api — Quiet Remap must land FixMissing RunQuiet + Ensure Invoke belt.
         if ((ensureBody.IndexOf("TryInvokeFixMissingScriptsRunQuiet", StringComparison.Ordinal) < 0
                 && ensureBody.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)
-            || (ensureBody.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+            || (ensureBody.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                && ensureBody.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
                 && ensureBody.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                 && ensureBody.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                 && ensureBody.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0))
@@ -1429,13 +1475,34 @@ public static class DemonKnightTipEscape
             && gdtBody.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
             && gdtBody.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
             && gdtBody.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0) return true;
-        // tip: fix-architect-48-seat-preview — CS0104 TownRNG Random belt (Force Sync / Escape).
+        // tip: enter-church-pool-stage / fix-architect-48-seat-preview — TownRNG ultra-minimal pool + CS0104 Random belt.
         string townRngPath = Path.Combine(root, "Assets", "Scripts", "Systems", "TownRNGGenerator.cs");
         if (!File.Exists(townRngPath)) return true;
         string townRngBody = File.ReadAllText(townRngPath);
         if (townRngBody.IndexOf("UnityEngine.Random.Range", StringComparison.Ordinal) < 0) return true;
+        if (townRngBody.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0) return true;
+        if (townRngBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
+            && townRngBody.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+            && townRngBody.IndexOf("fix-church-blue-chardb", StringComparison.Ordinal) < 0) return true;
         if (System.Text.RegularExpressions.Regex.IsMatch(
                 townRngBody, @"(?<!UnityEngine\.)Random\.(Range|value)")) return true;
+        // tip: enter-church-pool-stage — named CharDB thin partial required (empty stub → Missing Script / pool=0).
+        string charDbPath = Path.Combine(root, "Assets", "Scripts", "Data", "CharacterDatabase.cs");
+        if (!File.Exists(charDbPath)) return true;
+        string charDbBody = File.ReadAllText(charDbPath);
+        if (charDbBody.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) < 0) return true;
+        string charDefPath = Path.Combine(root, "Assets", "Scripts", "Data", "CharacterDefinition.cs");
+        if (!File.Exists(charDefPath)) return true;
+        string charDefBody = File.ReadAllText(charDefPath);
+        if (charDefBody.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0) return true;
+        string gameLoopPathForPool = Path.Combine(root, "Assets", "Scripts", "Systems", "GameLoopManager.cs");
+        if (File.Exists(gameLoopPathForPool))
+        {
+            string glPool = File.ReadAllText(gameLoopPathForPool);
+            if (glPool.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0) return true;
+            if (glPool.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0) return true;
+            if (glPool.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
+        }
         string builderPath = Path.Combine(root, "Assets", "Editor", "ArthurianSceneBuilder.cs");
         if (!File.Exists(builderPath)) return true;
         string builderBody = File.ReadAllText(builderPath);
@@ -2013,11 +2080,9 @@ public static class DemonKnightTipEscape
                     }
                     else
                     {
-                        // tip: safe-mode-cs0260-escape — empty stub OR thin partial (Safe Mode CS0260 belt).
+                        // tip: enter-church-pool-stage — TipLadder named Character* must be thin partial (CharDB SO bind).
                         if (ArthurianSyncFromGitHub.IsSafeEmbedNamespaceStub(body))
-                        {
-                            // OK — empty named Character* so non-partial GDT alone compiles.
-                        }
+                            throw new Exception("named Character empty stub — want thin partial (" + TipPackageId + ")");
                         else if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
                             throw new Exception("named Character MonoScript missing partial class " + cn + " (" + TipPackageId + ")");
                         else if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0)
@@ -2027,25 +2092,31 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class TownRNGGenerator", StringComparison.Ordinal) < 0
                         || body.IndexOf("AllocateUniqueCharacterName", StringComparison.Ordinal) < 0
+                        || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Random.Range", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.DontDestroyOnLoad", StringComparison.Ordinal) < 0
-                        || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                        || (body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
+                            && body.IndexOf("fixmissing-runquiet-api", StringComparison.Ordinal) < 0
+                            && body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Object\.(FindFirstObjectByType|DontDestroyOnLoad)")))
-                    throw new Exception("TownRNGGenerator missing UnityEngine.Object/Random CS0104 belt");
+                    throw new Exception("TownRNGGenerator missing ultra-minimal pool / CS0104 belt");
                 // tip: fix-menu-eventsystem-raycast — reject PaperDoll/GameLoop OnLoad disk writers.
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
                     throw new Exception("PaperDoll TipEscape OnLoad not silenced (" + TipPackageId + ")");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
-                    && body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
-                    throw new Exception("GameLoop DA-59 OnLoad DELETE not silenced (" + TipPackageId + ")");
+                    && (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
+                        || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
+                        || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
+                        || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoop missing pool/church tip (" + TipPackageId + ")");
                 if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal) >= 0
                         || body.IndexOf("ArthurianArtArchitectWindow.cs", StringComparison.Ordinal) < 0))

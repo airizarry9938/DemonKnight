@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: enter-church-pool-stage — TipLadder TownRNG + bulletproof 48-pew emergency (CharDB stub-safe); SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — GDT Character* Seal after Force Sync (CS0260 belt); SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
     // tip: force-chardb-partial-gdt — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
@@ -104,6 +105,7 @@ namespace ArthurianAutobattler
 
         public List<RecruitInstance> GenerateNewRunTown()
         {
+            // tip: enter-church-pool-stage — never return empty; SoftPromote/CharDB/Missing Script must not blank pews.
             // tip: fix-townrng-name-pools — reset per-run name uniqueness before pew generation.
             _usedFirstNames = new HashSet<string>(StringComparer.Ordinal);
             _usedSurnames = new HashSet<string>(StringComparer.Ordinal);
@@ -121,23 +123,44 @@ namespace ArthurianAutobattler
             catch (System.Exception ex)
             {
                 Debug.LogError("[DemonKnight] GenerateNewRunTown soft-fail mid-build: " + ex.Message
-                    + " — emergency pew fill (tip fix-church-blue-chardb)");
+                    + " — emergency pew fill (tip enter-church-pool-stage)");
             }
 
-            if (townList.Count == 0)
+            if (townList == null || townList.Count == 0)
             {
                 Debug.LogError(
-                    "[DemonKnight] GenerateNewRunTown poolCount=0 — emergency 48 pews without CharacterDatabase (tip fix-church-blue-chardb)");
-                townList = BuildEmergencyTownPool();
+                    "[DemonKnight] GenerateNewRunTown poolCount=0 — emergency 48 pews without CharacterDatabase (tip enter-church-pool-stage)");
+                try { townList = BuildEmergencyTownPool(); }
+                catch (System.Exception ex)
+                {
+                    Debug.LogError("[DemonKnight] BuildEmergencyTownPool threw: " + ex.Message
+                        + " — ultra-minimal fill (tip enter-church-pool-stage)");
+                    townList = BuildUltraMinimalTownPool();
+                }
             }
 
-            ShufflePewSeats(townList);
-            townList.Sort((a, b) => a.pewSeatIndex.CompareTo(b.pewSeatIndex));
-            CardFusionSystem.SanitizeBaseUnitFusionFlags(townList);
+            if (townList == null || townList.Count == 0)
+                townList = BuildUltraMinimalTownPool();
+
+            try
+            {
+                ShufflePewSeats(townList);
+                townList.Sort((a, b) => a.pewSeatIndex.CompareTo(b.pewSeatIndex));
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] GenerateNewRunTown shuffle soft-fail: " + ex.Message);
+            }
+            try { CardFusionSystem.SanitizeBaseUnitFusionFlags(townList); }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] GenerateNewRunTown Sanitize soft-fail: " + ex.Message
+                    + " (tip enter-church-pool-stage)");
+            }
             return townList;
         }
 
-        /// <summary>tip: fix-church-blue-chardb — minimal pews when CreateRandomRecruit / CharacterDatabase path explodes.</summary>
+        /// <summary>tip: enter-church-pool-stage / fix-church-blue-chardb — minimal pews when CreateRandomRecruit / CharacterDatabase path explodes.</summary>
         List<RecruitInstance> BuildEmergencyTownPool()
         {
             var list = new List<RecruitInstance>(48);
@@ -154,11 +177,15 @@ namespace ArthurianAutobattler
                     maxHealth = hp,
                     attackDamage = atk,
                     attackSpeed = spd,
-                    baseHireCost = hire,
-                    appearance = TownsfolkAppearance.Generate(type, id, seat, null)
+                    baseHireCost = hire
                 };
-                CardFusionSystem.SanitizeBaseUnitFusionFlags(r);
-                r.SyncModularIdsFromAppearance();
+                // tip: enter-church-pool-stage — appearance/fusion optional; never throw away the whole pool.
+                try { r.appearance = TownsfolkAppearance.Generate(type, id, seat, null); }
+                catch { /* SoftPromote / modular lib missing */ }
+                try { CardFusionSystem.SanitizeBaseUnitFusionFlags(r); }
+                catch { /* fusion host lag */ }
+                try { r.SyncModularIdsFromAppearance(); }
+                catch { /* appearance null OK */ }
                 list.Add(r);
             }
             for (int i = 0; i < 12; i++)
@@ -167,6 +194,39 @@ namespace ArthurianAutobattler
                 Add($"warrior_{i}", UnitType.Warrior, 12 + i, 55, 8, 1.4f, 45);
             for (int i = 0; i < 22; i++)
                 Add($"peasant_{i}", UnitType.Peasant, 26 + i, 30, 4, 1.2f, 15);
+            return list;
+        }
+
+        /// <summary>
+        /// tip: enter-church-pool-stage — absolute last belt: RecruitInstance fields only (no appearance/fusion/CharDB).
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public static List<RecruitInstance> BuildUltraMinimalTownPool()
+        {
+            var list = new List<RecruitInstance>(48);
+            void Add(string id, UnitType type, int seat, int hp, int atk, float spd, int hire)
+            {
+                list.Add(new RecruitInstance
+                {
+                    unitID = id,
+                    characterName = id.Replace('_', ' '),
+                    unitType = type,
+                    pewSeatIndex = seat,
+                    battleSlotIndex = seat,
+                    isDeployed = true,
+                    maxHealth = hp,
+                    attackDamage = atk,
+                    attackSpeed = spd,
+                    baseHireCost = hire
+                });
+            }
+            for (int i = 0; i < 12; i++)
+                Add($"knight_{i}", UnitType.Knight, i, 130, 16, 1.8f, 130);
+            for (int i = 0; i < 14; i++)
+                Add($"warrior_{i}", UnitType.Warrior, 12 + i, 55, 8, 1.4f, 45);
+            for (int i = 0; i < 22; i++)
+                Add($"peasant_{i}", UnitType.Peasant, 26 + i, 30, 4, 1.2f, 15);
+            Debug.Log("[DemonKnight] BuildUltraMinimalTownPool count=" + list.Count + " tip enter-church-pool-stage");
             return list;
         }
 

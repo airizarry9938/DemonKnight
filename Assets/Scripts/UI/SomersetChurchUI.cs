@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// Full-screen Somerset church stage: characters seated on the 12 painted pews
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
+        // tip: enter-church-pool-stage — TipLadder church host (backdrop + ApplyArchitect); SoftPromote Persist untouched.
         // tip: fix-church-missing-scripts — SoftPromote Persist untouched companion (church Behaviour Missing Script).
         // tip: force-ensure-quiet-remap-api / force-church-enter-hardwrite / force-sync-tip-latch / fix-church-enter-remap-reload — SoftPromote Persist untouched companion.
 public class SomersetChurchUI : MonoBehaviour
@@ -2089,6 +2090,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Re-apply Architect church BG + stage layout after town phase enter.</summary>
         public void ApplyArchitectOnTownEnter()
         {
+            // tip: enter-church-pool-stage — TipLadder church host must land ApplyArchitect + backdrop fill.
             // tip: fix-church-stage-visuals — force SceneBackground + StageLayout so Game view is not camera-clear blue.
             // tip: fix-church-blue-chardb — always invalidate SceneBackground cache so Missing Script remap can bind.
             try { SceneBackgroundApplier.InvalidateCache(); }

@@ -1,8 +1,11 @@
-// tip: safe-mode-cs0260-escape — NO class decl here until GDT is partial (CS0260 Safe Mode belt).
-// Types live as `partial` in GameDataTypes.cs. Thin partial MonoScript is restored by NukeNamed
-// ONLY after GdtHasCharacterPartialsOnDisk. SoftPromote Persist path unchanged.
+// tip: enter-church-pool-stage — Classic Unity MonoScript filename for SO m_Script (CharDB SoftPromote / Resources).
+// Full members live as `partial` in GameDataTypes.cs. TipLadder lands THIS thin partial (not empty stub).
+// Empty stubs only when GDT is non-partial (NukeNamed Safe Mode belt). SoftPromote Persist path unchanged.
 // Characters/CharacterDatabase.cs remains empty-namespace stub (CS0101 belt).
-// tip: hard-gdt-partial-seal — prior Seal strip path (menus never ran in Safe Mode).
 namespace ArthurianAutobattler
 {
+    // Filename MUST match class name so CharacterDatabase.asset m_Script binds (fileID 11500000).
+    public partial class CharacterDatabase
+    {
+    }
 }

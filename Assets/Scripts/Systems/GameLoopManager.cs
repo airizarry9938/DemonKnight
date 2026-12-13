@@ -17,6 +17,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// tip: mainmenuui-full-host — FULL host ~99685 B; SoftPromote Persist untouched.
     // tip: full-script-tree-sync — FULL GameLoop (Mediate/Tavern/wave/GetWaveBoss) + StageParallax NESTED here (not separate file); SoftPromote Persist untouched.
+        /// tip: enter-church-pool-stage — TipLadder pool+church hosts; ultra-minimal pew fill + non-blue camera; SoftPromote Persist untouched.
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.
         /// tip: fix-enter-church-full-hosts — EnsureExists DontDestroyOnLoad when scene missing GameLoop; SoftPromote Persist untouched.
         /// tip: fix-townrng-object-ambiguity — TownRNG UnityEngine.Object CS0104; SoftPromote Persist untouched.
@@ -932,7 +933,7 @@ namespace ArthurianAutobattler
                         + " tip " + "fix-church-blue-chardb");
                 }
             }
-            Debug.Log("[DemonKnight] BeginTownNight step GenerateNewRunTown tip fix-church-blue-chardb");
+            Debug.Log("[DemonKnight] BeginTownNight step GenerateNewRunTown tip enter-church-pool-stage");
             try
             {
                 currentTownPool = rngGenerator != null
@@ -942,13 +943,13 @@ namespace ArthurianAutobattler
             catch (System.Exception ex)
             {
                 Debug.LogError("[DemonKnight] BeginTownNight GenerateNewRunTown threw: " + ex.Message
-                    + " — empty pool belt tip fix-church-blue-chardb");
+                    + " — empty pool belt tip enter-church-pool-stage");
                 currentTownPool = new List<RecruitInstance>();
             }
             if (currentTownPool == null || currentTownPool.Count == 0)
             {
                 Debug.LogError(
-                    "[DemonKnight] BeginTownNight poolCount=0 — retry EnsureExists + GenerateNewRunTown tip fix-church-blue-chardb");
+                    "[DemonKnight] BeginTownNight poolCount=0 — retry EnsureExists + GenerateNewRunTown tip enter-church-pool-stage");
                 try
                 {
                     rngGenerator = TownRNGGenerator.EnsureExists();
@@ -962,10 +963,22 @@ namespace ArthurianAutobattler
                     currentTownPool = currentTownPool ?? new List<RecruitInstance>();
                 }
             }
+            // tip: enter-church-pool-stage — absolute last belt when TownRNG host is stale / CharDB Missing Script.
+            if (currentTownPool == null || currentTownPool.Count == 0)
+            {
+                Debug.LogError(
+                    "[DemonKnight] BeginTownNight poolCount=0 after retry — BuildUltraMinimalTownPool tip enter-church-pool-stage");
+                try { currentTownPool = TownRNGGenerator.BuildUltraMinimalTownPool(); }
+                catch (System.Exception ex)
+                {
+                    Debug.LogError("[DemonKnight] BuildUltraMinimalTownPool failed: " + ex.Message);
+                    currentTownPool = new List<RecruitInstance>();
+                }
+            }
             Debug.Log(
                 "[DemonKnight] BeginTownNight step poolCount="
                 + (currentTownPool != null ? currentTownPool.Count : -1)
-                + " tip fix-church-blue-chardb");
+                + " tip enter-church-pool-stage");
 
             // Overlay veterans onto pews (kept stats / upgrades / intel for rehire).
             if (veterans != null && veterans.Count > 0)
@@ -1019,7 +1032,7 @@ namespace ArthurianAutobattler
             Debug.Log(
                 "[DemonKnight] BeginTownNight freshNewGame=" + freshNewGame
                 + " gold=" + gold + " pool=" + (currentTownPool != null ? currentTownPool.Count : -1)
-                + " tip fix-enter-church-full-hosts");
+                + " tip enter-church-pool-stage");
             if (!freshNewGame
                 && currentTownPool.Count > 0
                 && IsTownCompletelyPricedOut(gold)
@@ -1676,7 +1689,7 @@ namespace ArthurianAutobattler
             // scene Behaviours are Missing Script (Force Sync GUID churn / empty named stubs).
             try
             {
-                Debug.Log("[DemonKnight] StartTownPhase step EnsureChurchStageRoots tip fix-church-missing-scripts");
+                Debug.Log("[DemonKnight] StartTownPhase step EnsureChurchStageRoots tip enter-church-pool-stage");
                 EnsureChurchStageRoots();
             }
             catch (System.Exception ex)
@@ -1686,13 +1699,13 @@ namespace ArthurianAutobattler
 
             if (townCanvasObj != null) townCanvasObj.SetActive(true);
             if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(false);
-            Debug.Log("[DemonKnight] StartTownPhase step EnsureOnStageRoots tip fix-church-missing-scripts");
+            Debug.Log("[DemonKnight] StartTownPhase step EnsureOnStageRoots tip enter-church-pool-stage");
             try { StageParallaxController.EnsureOnStageRoots(); }
             catch (System.Exception ex)
             {
                 Debug.LogWarning("[DemonKnight] StartTownPhase EnsureOnStageRoots soft-fail: " + ex.Message);
             }
-            // tip: fix-church-stage-visuals / fix-church-missing-scripts — kill default blue camera clear.
+            // tip: enter-church-pool-stage / fix-church-stage-visuals — kill default blue camera clear.
             try { StageParallaxController.EnsureChurchCameraNotBlueClear(); }
             catch (System.Exception ex)
             {
@@ -1701,7 +1714,7 @@ namespace ArthurianAutobattler
             // tip: fix-architect-apply-persist-facing — StageLayout + SceneBackground on town enter.
             try
             {
-                Debug.Log("[DemonKnight] StartTownPhase step ApplyArchitectOnTownEnter tip fix-church-missing-scripts");
+                Debug.Log("[DemonKnight] StartTownPhase step ApplyArchitectOnTownEnter tip enter-church-pool-stage");
                 var church = ResolveChurchUI();
                 church?.ApplyArchitectOnTownEnter();
             }
@@ -1709,13 +1722,19 @@ namespace ArthurianAutobattler
             {
                 Debug.LogWarning("[DemonKnight] StartTownPhase ApplyArchitect soft-fail: " + ex.Message);
             }
-            // Re-assert camera after Architect apply — SoftPromote miss can leave clear blue.
+            // Re-assert camera + backdrop after Architect apply — SoftPromote miss / Missing Script can leave clear blue.
             try { StageParallaxController.EnsureChurchCameraNotBlueClear(); }
+            catch { /* soft */ }
+            try
+            {
+                var churchAgain = ResolveChurchUI();
+                churchAgain?.ApplyArchitectOnTownEnter();
+            }
             catch { /* soft */ }
 
             if (seatPopulateRoutine != null) StopCoroutine(seatPopulateRoutine);
             seatPopulateRoutine = StartCoroutine(PopulateTownSeatsNextFrame());
-            Debug.Log("[DemonKnight] StartTownPhase EXIT (PopulateTownSeatsNextFrame armed) tip fix-church-missing-scripts");
+            Debug.Log("[DemonKnight] StartTownPhase EXIT (PopulateTownSeatsNextFrame armed) tip enter-church-pool-stage");
         }
 
         /// <summary>
@@ -2433,8 +2452,9 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: fix-church-stage-visuals / fix-church-blue-chardb — Enter Church succeeded but stage showed Unity default blue clear.
-        /// Force a dark church clear color on every active SolidColor camera (not only heuristic blue).
+        /// tip: enter-church-pool-stage / fix-church-stage-visuals / fix-church-blue-chardb —
+        /// Enter Church succeeded but stage showed Unity default blue clear.
+        /// Force a dark church clear on every active camera (SolidColor / Skybox / Depth).
         /// SoftPromote Persist strings untouched.
         /// </summary>
         public static void EnsureChurchCameraNotBlueClear()
@@ -2447,14 +2467,17 @@ namespace ArthurianAutobattler
                     if (cam == null || !cam.isActiveAndEnabled) continue;
                     Color c = cam.backgroundColor;
                     bool looksDefaultBlue = c.b > 0.35f && c.b > c.r && c.b > c.g;
-                    bool skyboxOrUnset = cam.clearFlags == CameraClearFlags.Skybox
-                                         || cam.clearFlags == CameraClearFlags.SolidColor;
-                    // tip: fix-church-stage-visuals — always darken SolidColor/Skybox clears that read blue or default.
-                    if (skyboxOrUnset && (looksDefaultBlue || cam.clearFlags == CameraClearFlags.Skybox))
+                    bool needsDark = cam.clearFlags == CameraClearFlags.Skybox
+                                     || cam.clearFlags == CameraClearFlags.Depth
+                                     || looksDefaultBlue
+                                     || cam.clearFlags == CameraClearFlags.SolidColor;
+                    // tip: enter-church-pool-stage — always darken church-phase clears (not only heuristic blue).
+                    if (needsDark)
                     {
                         cam.clearFlags = CameraClearFlags.SolidColor;
                         cam.backgroundColor = new Color(0.10f, 0.08f, 0.07f, 1f);
-                        Debug.Log("[DemonKnight] Church camera clear recolored (was blue/skybox) tip fix-church-stage-visuals");
+                        if (looksDefaultBlue || cam.clearFlags == CameraClearFlags.Skybox)
+                            Debug.Log("[DemonKnight] Church camera clear recolored (was blue/skybox) tip enter-church-pool-stage");
                     }
                 }
             }
