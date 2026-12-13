@@ -19,6 +19,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightMenuLessBootstrap
 {
+    // tip: fix-tipescape-sync-pair — TipLadder Sync+TipEscape atomic pair + TipEscape-local MenuLessSyntaxOk (CS0117); SoftPromote Persist untouched.
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — tip history MUST stay as // inside class (never splice into /// <summary>).
     // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
@@ -33,14 +34,14 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "fix-tipescape-chardbpath-cs0128";
+    public const string TipPackageId = "fix-tipescape-sync-pair";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-tipescape-chardbpath-cs0128 feature 32444f6. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "32444f6dbfad655d4133c870b30b423ee648345a";
+    /// <summary>HardTip pin → fix-tipescape-sync-pair feature 6937528. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "6937528ddd347701a6bebfc6687ec9c4d191f527";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -139,7 +140,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-tipescape-chardbpath-cs0128)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-tipescape-sync-pair)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);

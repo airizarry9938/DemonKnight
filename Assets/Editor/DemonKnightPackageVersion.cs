@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-tipescape-chardbpath-cs0128";
-    public const string GitHint = "fix-tipescape-chardbpath-cs0128";
+    public const string Id = "fix-tipescape-sync-pair";
+    public const string GitHint = "fix-tipescape-sync-pair";
+        // tip: fix-tipescape-sync-pair — TipLadder Sync+TipEscape atomic pair + TipEscape-local MenuLessSyntaxOk (CS0117); SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 syntax gate; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
@@ -67,11 +68,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T02:30:00Z";
+    public const string BuiltUtc = "2026-12-13T02:45:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → fix-tipescape-chardbpath-cs0128 feature 32444f6
-    public const string HardTipSha = "32444f6dbfad655d4133c870b30b423ee648345a";
+    /// HardTip pin → fix-tipescape-sync-pair feature 6937528
+    public const string HardTipSha = "6937528ddd347701a6bebfc6687ec9c4d191f527";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -205,6 +206,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "fix-tipescape-chardbpath-cs0128",
             "fix-menuless-cs1525",
             "enter-church-pool-stage",
             "fixmissing-runquiet-api",

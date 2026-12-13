@@ -3808,6 +3808,7 @@ namespace ArthurianAutobattler
 
 
     // ===== force-chardb-gdt-embed EMBEDDED CharacterDefinition + CharacterDatabase =====
+    // tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
     // tip: enter-church-pool-stage — thin named Character* MonoScripts + partial GDT embeds; SoftPromote Persist untouched.

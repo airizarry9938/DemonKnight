@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fix-tipescape-sync-pair — TipLadder Sync+TipEscape atomic pair + TipEscape-local MenuLessSyntaxOk (CS0117); SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 syntax gate; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
@@ -55,7 +56,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-tipescape-chardbpath-cs0128";
+    public const string TipPackageId = "fix-tipescape-sync-pair";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -170,6 +171,15 @@ public static class DemonKnightTipEscape
         // tip: fixmissing-runquiet-api — FixMissing+Ensure+TipEscape trio (CS0117 RunQuiet).
         "Assets/Editor/ArthurianFixMissingScripts.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        // tip: fix-tipescape-sync-pair — Sync BEFORE TipEscape (MenuLessBootstrapSyntaxOk CS0117 belt).
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+    };
+
+    /// <summary>tip: fix-tipescape-sync-pair — Sync THEN TipEscape must land together (CS0117 MenuLessSyntaxOk).</summary>
+    public static readonly string[] SyncTipEscapePairPaths =
+    {
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
 
@@ -234,6 +244,56 @@ public static class DemonKnightTipEscape
             {
                 errors?.Add(rel + ": " + ex.Message);
                 Debug.LogError("[DemonKnight] Ensure+TipEscape pair FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        return ok;
+    }
+
+
+    /// <summary>
+    /// tip: fix-tipescape-sync-pair — ALWAYS HardWrite Sync THEN TipEscape together (CS0117 MenuLessSyntaxOk).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int HardWriteSyncTipEscapePairFromMainLocal(System.Collections.Generic.List<string> errors = null)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        foreach (string rel in SyncTipEscapePairPaths)
+        {
+            try
+            {
+                string body = DownloadTipLadderRawMainLocal(rel, tip);
+                if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+                    throw new Exception("empty/404 Sync+TipEscape pair body");
+                if (!TipLadderBodyOkLocal(rel, body, out string why))
+                    throw new Exception(why);
+                if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("public static bool MenuLessBootstrapSyntaxOk", StringComparison.Ordinal) < 0)
+                    throw new Exception("Sync missing public MenuLessBootstrapSyntaxOk");
+                if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0
+                        || body.IndexOf("MenuLessBootstrapSyntaxOkLocal", StringComparison.Ordinal) < 0
+                        || body.IndexOf("HardWriteSyncTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
+                    throw new Exception("TipEscape missing CS0128/CS0117 sync-pair markers");
+                string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    try { File.Delete(dest); } catch { /* ignore */ }
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] Sync+TipEscape pair HardWrite " + rel
+                          + " (" + body.Length + " B) tip " + TipPackageId);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] Sync+TipEscape pair FAILED " + rel + ": " + ex.Message);
             }
         }
         return ok;
@@ -801,7 +861,7 @@ public static class DemonKnightTipEscape
                         continue;
                     }
                     if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase)
-                        && !ArthurianSyncFromGitHub.MenuLessBootstrapSyntaxOk(body, TipPackageId))
+                        && !MenuLessBootstrapSyntaxOkLocal(body, TipPackageId))
                     {
                         last = new Exception("stale/mangled MenuLessBootstrap (CS1525 belt) via " + url);
                         continue;
@@ -843,6 +903,46 @@ public static class DemonKnightTipEscape
             }
         }
         throw last ?? new Exception("TipLadder tip/main/HardTip download failed " + rel);
+    }
+
+
+    /// <summary>
+    /// tip: fix-tipescape-sync-pair — TipEscape-local MenuLess syntax gate (no Sync compile dep / CS0117).
+    /// Mirrors Sync MenuLessBootstrapSyntaxOk (local — no Sync compile dep). SoftPromote Persist untouched.
+    /// </summary>
+    public static bool MenuLessBootstrapSyntaxOkLocal(string body, string tipId)
+    {
+        if (string.IsNullOrEmpty(body) || body.Length < 500) return false;
+        if (string.IsNullOrEmpty(tipId)) return false;
+        string t0 = body.TrimStart();
+        if (t0.StartsWith("404", StringComparison.OrdinalIgnoreCase)
+            || t0.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)
+            || t0.StartsWith("<html", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (body.IndexOf("public static class DemonKnightMenuLessBootstrap", StringComparison.Ordinal) < 0)
+            return false;
+        if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf(tipId, StringComparison.Ordinal) < 0) return false;
+        using (var reader = new System.IO.StringReader(body))
+        {
+            string line;
+            while ((line = reader.ReadLine()) != null)
+            {
+                string t = line.TrimStart();
+                if (t.Length == 0) continue;
+                if (t.StartsWith("//", StringComparison.Ordinal) || t.StartsWith("/*", StringComparison.Ordinal)
+                    || t.StartsWith("*", StringComparison.Ordinal) || t.StartsWith("#", StringComparison.Ordinal)
+                    || t.StartsWith("///", StringComparison.Ordinal))
+                    continue;
+                if (t.StartsWith("/", StringComparison.Ordinal)
+                    && !t.StartsWith("//", StringComparison.Ordinal)
+                    && !t.StartsWith("/*", StringComparison.Ordinal))
+                    return false;
+            }
+        }
+        return true;
     }
 
     static bool TipLadderBodyOkLocal(string rel, string body, out string why)
@@ -1027,12 +1127,19 @@ public static class DemonKnightTipEscape
                 why = "TipEscape missing charDbUnderCharsPath (CS0128 belt)";
                 return false;
             }
+            // tip: fix-tipescape-sync-pair — require TipEscape-local MenuLessSyntaxOk + Sync pair HardWrite.
+            if (body.IndexOf("MenuLessBootstrapSyntaxOkLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("HardWriteSyncTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing local MenuLessSyntaxOk / Sync pair (CS0117 belt)";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
             // tip: fix-menuless-cs1525 — refuse mangled/truncated/HTML MenuLess (CS1525).
-            if (!ArthurianSyncFromGitHub.MenuLessBootstrapSyntaxOk(body, TipPackageId))
+            if (!MenuLessBootstrapSyntaxOkLocal(body, TipPackageId))
             {
                 why = "MenuLessBootstrap mangled/truncated/HTML (CS1525 belt)";
                 return false;
@@ -1042,7 +1149,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-tipescape-chardbpath-cs0128)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-tipescape-sync-pair)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1105,7 +1212,7 @@ public static class DemonKnightTipEscape
         if (!File.Exists(menuLessPath)) return true;
         string menuLessBody = File.ReadAllText(menuLessPath);
         // tip: fix-menuless-cs1525 — DiskNeedsEscape when MenuLess mangled (CS1525) or stale tip.
-        if (!ArthurianSyncFromGitHub.MenuLessBootstrapSyntaxOk(menuLessBody, TipPackageId))
+        if (!MenuLessBootstrapSyntaxOkLocal(menuLessBody, TipPackageId))
             return true;
         // tip: full-script-tree-sync — leave arthurian-menu-recovery as stale until Escape lands this tip.
         if (pvBody.IndexOf("Id = \"arthurian-menu-recovery\"", StringComparison.Ordinal) >= 0) return true;
@@ -1829,7 +1936,12 @@ public static class DemonKnightTipEscape
                 // tip: force-ensure-quiet-remap-api — ALWAYS re-HardWrite Ensure THEN TipEscape together.
                 int pairOk = HardWriteEnsureTipEscapePairFromMainLocal(ladderErrors);
                 ok += pairOk;
-                log.AppendLine("Ensure+TipEscape pair HardWrite " + pairOk + "/2 (CS0117 belt)");
+                log.AppendLine("Ensure+TipEscape pair HardWrite " + pairOk + "/"
+                               + EnsureTipEscapePairPaths.Length + " (CS0117 belt)");
+                // tip: fix-tipescape-sync-pair — ALWAYS re-HardWrite Sync THEN TipEscape together.
+                int syncPairOk = HardWriteSyncTipEscapePairFromMainLocal(ladderErrors);
+                ok += syncPairOk;
+                log.AppendLine("Sync+TipEscape pair HardWrite " + syncPairOk + "/2 (MenuLessSyntaxOk CS0117)");
             }
             catch (Exception ex) { log.AppendLine("TipEscape TipLadder HardWrite FIRST: " + ex.Message); }
             // tip: hard-gdt-partial-seal — ForceDelete AFTER TipLadder/Ensure (never before — stale Sync trap).
@@ -2226,6 +2338,8 @@ public static class DemonKnightTipEscape
         {
             var pairErr = new System.Collections.Generic.List<string>();
             int pairOk = HardWriteEnsureTipEscapePairFromMainLocal(pairErr);
+            int syncPairOkEnd = HardWriteSyncTipEscapePairFromMainLocal(pairErr);
+            log.AppendLine("Sync+TipEscape end pair " + syncPairOkEnd + "/2");
             log.AppendLine("Pre-QuietRemap Ensure+TipEscape pair=" + pairOk + "/2");
             if (pairErr.Count > 0)
                 log.AppendLine("pair errors: " + string.Join(" | ", pairErr));
