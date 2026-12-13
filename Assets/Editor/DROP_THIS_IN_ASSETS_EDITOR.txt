@@ -9,7 +9,7 @@ ONE outside-Unity step (smallest):
 2) Overwrite THIS ONE file into your project (same relative path):
    Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
    Commit-pinned raw (preferred):
-   https://raw.githubusercontent.com/airizarry9938/DemonKnight/PIN_SHA/Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/03b0a5b8a9fddc642a7574d8f4f0115db600faac/Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
    Or tip main (after CDN catches up):
    https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
 

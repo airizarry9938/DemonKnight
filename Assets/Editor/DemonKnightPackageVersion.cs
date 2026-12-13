@@ -73,7 +73,7 @@ public static class DemonKnightPackageVersion
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// HardTip pin → fix-tipescape-sync-pair feature 6937528
-    public const string HardTipSha = "6937528ddd347701a6bebfc6687ec9c4d191f527";
+    public const string HardTipSha = "03b0a5b8a9fddc642a7574d8f4f0115db600faac";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
