@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-tryblock-paused-town-action";
+    public const string UiBuildId = "battleground-architect-bg-slot";
+    // tip: battleground-architect-bg-slot — SoftPromote Persist strings untouched (Id bumps only); Tab2 battle BG preview+slot.
     // tip: fix-tryblock-paused-town-action — SoftPromote Persist strings untouched (Id bumps only); TryBlockPausedTownAction CS1061.
     // tip: fix-church-recruit-inspect — SoftPromote Persist strings untouched (Id bumps only); recruit-inspect companion.
     // tip: fix-gameloop-exception-cs0246 — SoftPromote Persist strings untouched (Id bumps only); GameLoop CS0246 companion.
@@ -93,6 +94,15 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Reference pixel size of SomersetChurchInterior (play layout tuned to this).</summary>
     const float ChurchRefWidth = 1408f;
     const float ChurchRefHeight = 768f;
+    /// <summary>
+    /// tip: battleground-architect-bg-slot — default still for Tab 2 ChurchyardBattle preview
+    /// (matches BattlefieldVisualizer / SceneBuilder drop path). SoftPromote Persist untouched.
+    /// </summary>
+    const string BattleBackgroundPathJpg = "Assets/Art/Backgrounds/Battlefield.jpg";
+    const string BattleBackgroundPathPng = "Assets/Art/Backgrounds/Battlefield.png";
+    /// <summary>BattleVideoBackground quad localScale XY (Visualizer EnsureVideoQuad) — still preview matches this plane.</summary>
+    const float BattleVideoPlaneWidth = 14f;
+    const float BattleVideoPlaneHeight = 8f;
     /// <summary>Fallback hitbox when StageLayoutProfile prefs missing (Architect Layout tab).</summary>
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
@@ -234,6 +244,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
     Sprite cachedChurchSprite;
     Vector2 tab1ChurchPreviewPan;
     float tab1ChurchPreviewZoom = 1f;
+    // tip: battleground-architect-bg-slot — Tab 2 ChurchyardBattle labeled BG preview + attach still.
+    bool showBattleBackground = true;
+    Texture2D cachedBattleBg;
+    Sprite cachedBattleSprite;
+    string cachedBattleBgSourceLabel = "";
     bool scalingSlot;
     int churchDragSeat = -1;
     Rect lastChurchContentRect;
@@ -2980,12 +2995,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
             battleSide = (BattleSlotSide)EditorGUILayout.EnumPopup(
                 "Inspector Side (click canvas to switch)", battleSide);
             DrawBattleLayoutPrefsPanel();
+            // tip: battleground-architect-bg-slot — mirror church Tab 2 labeled BG + attachable still.
+            DrawBattleBackgroundPreviewControls();
         }
-
-        showChurchBackground = EditorGUILayout.ToggleLeft(
-            "Church background (SomersetChurchInterior — match play stage)", showChurchBackground);
-        if (stageView == StageViewMode.SomersetChurch)
+        else
         {
+            showChurchBackground = EditorGUILayout.ToggleLeft(
+                "Church background (SomersetChurchInterior — match play stage)", showChurchBackground);
             usePlayPewLayoutPreview = EditorGUILayout.ToggleLeft(
                 "Play pew layout + scale (SomersetPewLayout · 12×4 · 48 seats · Layout preview)",
                 usePlayPewLayoutPreview);
@@ -3007,7 +3023,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorGUILayout.HelpBox(
                 "Mini battle layout · Good 48 LEFT (faces RIGHT) · Evil 20 RIGHT (faces LEFT). "
                 + "Front fills from aisle/inside outward. Full Tab 6 pool sprites on slots when set; "
-                + "else assign Preview / Palette. SoftPromote Persist + Save Profile keep layout.",
+                + "else assign Preview / Palette. Battle still preview scales to the video plane (14×8). "
+                + "SoftPromote Persist + Save Profile keep layout.",
                 MessageType.Info);
         }
         else
@@ -3038,6 +3055,83 @@ public class ArthurianArtArchitectWindow : EditorWindow
         return battleSide == BattleSlotSide.Player
             ? stageProfile.playerBattleSlots
             : stageProfile.enemyBattleSlots;
+    }
+
+    /// <summary>
+    /// tip: battleground-architect-bg-slot — Tab 2 ChurchyardBattle labeled still preview + attach
+    /// slot (SceneBackgroundProfile ChurchyardBattle). SoftPromote Persist path unchanged.
+    /// </summary>
+    void DrawBattleBackgroundPreviewControls()
+    {
+        if (sceneBgProfile == null
+            || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(sceneBgProfile)))
+            sceneBgProfile = ArthurianStageLayoutProfileEnsure.EnsureSceneBackgroundAsset();
+        sceneBgProfile?.EnsureDefaultEntries();
+
+        EditorGUILayout.BeginVertical("box");
+        EditorGUILayout.LabelField(
+            "Churchyard Battle background (preview + attach still)",
+            EditorStyles.boldLabel);
+        showBattleBackground = EditorGUILayout.ToggleLeft(
+            "Battle background preview (scales with video plane 14×8 — match play)",
+            showBattleBackground);
+
+        SceneBackgroundEntry entry = sceneBgProfile != null
+            ? sceneBgProfile.GetEntry(SceneBackgroundSlot.ChurchyardBattle)
+            : null;
+        Sprite assigned = entry != null ? entry.imageSprite : null;
+        EditorGUI.BeginChangeCheck();
+        Sprite next = (Sprite)EditorGUILayout.ObjectField(
+            "Attach still (jpg/png Sprite)",
+            assigned,
+            typeof(Sprite),
+            false);
+        if (EditorGUI.EndChangeCheck() && sceneBgProfile != null && entry != null)
+        {
+            Undo.RecordObject(sceneBgProfile, "Attach Battle Background Still");
+            entry.imageSprite = next;
+            entry.imageAssetPath = next != null ? AssetDatabase.GetAssetPath(next) : "";
+            if (string.IsNullOrEmpty(entry.displayName))
+                entry.displayName = "Churchyard Battle";
+            cachedBattleBg = null;
+            cachedBattleSprite = null;
+            cachedBattleBgSourceLabel = "";
+            PersistSceneBgProfile("Tab2BattleBgStill");
+            Repaint();
+        }
+
+        string stillLabel = ResolveBattleBackgroundSourceLabel();
+        string videoLabel = "(none — drop BattlefieldLoop.mp4 or Tab 3 Video)";
+        if (entry != null && entry.videoClip != null)
+            videoLabel = entry.videoClip.name;
+        else if (entry != null && !string.IsNullOrEmpty(entry.videoAssetPath))
+            videoLabel = entry.videoAssetPath;
+        EditorGUILayout.LabelField("Preview source", stillLabel, EditorStyles.miniLabel);
+        EditorGUILayout.LabelField("Video (play)", videoLabel, EditorStyles.miniLabel);
+        EditorGUILayout.HelpBox(
+            "Attach a still here (or Tab 3 · Churchyard Battle). Play uses the video loop when set; "
+            + "the still scales to the same BattleVideoBackground plane (14×8). Empty still → "
+            + "Battlefield.jpg default if present.",
+            MessageType.None);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Open Tab 3 · Scene Backgrounds", GUILayout.Height(22)))
+            tab = ArchitectTab.SceneBackgrounds;
+        if (GUILayout.Button("Clear still", GUILayout.Width(90)))
+        {
+            if (sceneBgProfile != null && entry != null)
+            {
+                Undo.RecordObject(sceneBgProfile, "Clear Battle Background Still");
+                entry.imageSprite = null;
+                entry.imageAssetPath = "";
+                cachedBattleBg = null;
+                cachedBattleSprite = null;
+                cachedBattleBgSourceLabel = "";
+                PersistSceneBgProfile("Tab2ClearBattleBgStill");
+                Repaint();
+            }
+        }
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.EndVertical();
     }
 
     /// <summary>
@@ -3140,6 +3234,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
                           && usePlayPewLayoutPreview;
         if (showChurchBackground && stageView == StageViewMode.SomersetChurch)
             content = DrawChurchBackgroundInRect(canvas, stagePan, stageZoom / 28f);
+        else if (showBattleBackground && stageView == StageViewMode.ChurchyardBattle)
+            content = DrawBattleBackgroundInRect(canvas, stagePan, stageZoom / 28f);
         else
         {
             Handles.BeginGUI();
@@ -4829,6 +4925,59 @@ public class ArthurianArtArchitectWindow : EditorWindow
     }
 
     /// <summary>
+    /// tip: battleground-architect-bg-slot — resolve Tab 2 battle still (Architect slot → default jpg).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    Texture2D EnsureBattleBackgroundTexture()
+    {
+        if (cachedBattleBg != null) return cachedBattleBg;
+
+        Sprite fromSlot = null;
+        if (sceneBgProfile == null)
+            sceneBgProfile = ArthurianStageLayoutProfileEnsure.EnsureSceneBackgroundAsset();
+        sceneBgProfile?.EnsureDefaultEntries();
+        try
+        {
+            var entry = sceneBgProfile != null
+                ? sceneBgProfile.GetEntry(SceneBackgroundSlot.ChurchyardBattle)
+                : null;
+            fromSlot = SceneBackgroundApplier.ResolveSprite(entry);
+        }
+        catch { /* soft */ }
+
+        if (fromSlot != null)
+        {
+            cachedBattleSprite = fromSlot;
+            cachedBattleBg = fromSlot.texture;
+            cachedBattleBgSourceLabel = "Architect · Churchyard Battle still";
+            return cachedBattleBg;
+        }
+
+        cachedBattleSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BattleBackgroundPathJpg);
+        cachedBattleBg = AssetDatabase.LoadAssetAtPath<Texture2D>(BattleBackgroundPathJpg);
+        if (cachedBattleBg == null)
+        {
+            cachedBattleSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BattleBackgroundPathPng);
+            cachedBattleBg = AssetDatabase.LoadAssetAtPath<Texture2D>(BattleBackgroundPathPng);
+        }
+        if (cachedBattleBg == null && cachedBattleSprite != null)
+            cachedBattleBg = cachedBattleSprite.texture;
+        if (cachedBattleBg != null)
+            cachedBattleBgSourceLabel = "Default · Battlefield.jpg/png";
+        else
+            cachedBattleBgSourceLabel = "Missing still — attach jpg/png or drop Battlefield.jpg";
+        return cachedBattleBg;
+    }
+
+    string ResolveBattleBackgroundSourceLabel()
+    {
+        EnsureBattleBackgroundTexture();
+        return string.IsNullOrEmpty(cachedBattleBgSourceLabel)
+            ? "(none)"
+            : cachedBattleBgSourceLabel;
+    }
+
+    /// <summary>
     /// Draw Somerset church art preserveAspect inside canvas (letterbox like play Image).
     /// Returns the drawn content rect used for pew normalized mapping.
     /// </summary>
@@ -4866,6 +5015,52 @@ public class ArthurianArtArchitectWindow : EditorWindow
         Rect local = new Rect(draw.x - canvas.x, draw.y - canvas.y, draw.width, draw.height);
         GUI.DrawTexture(local, tex, ScaleMode.StretchToFill, true);
         GUI.EndClip();
+        return draw;
+    }
+
+    /// <summary>
+    /// tip: battleground-architect-bg-slot — draw battle still letterboxed to video plane aspect (14×8).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    Rect DrawBattleBackgroundInRect(Rect canvas, Vector2 pan, float zoomMul)
+    {
+        Texture2D tex = EnsureBattleBackgroundTexture();
+        EditorGUI.DrawRect(canvas, new Color(0.07f, 0.06f, 0.05f, 1f));
+        float z = Mathf.Clamp(zoomMul, 0.5f, 3f);
+        float spriteAspect = BattleVideoPlaneWidth / Mathf.Max(0.01f, BattleVideoPlaneHeight);
+        float rectAspect = canvas.width / Mathf.Max(1f, canvas.height);
+        Rect content;
+        if (spriteAspect > rectAspect)
+        {
+            float h = canvas.width / spriteAspect;
+            content = new Rect(canvas.x, canvas.y + (canvas.height - h) * 0.5f, canvas.width, h);
+        }
+        else
+        {
+            float w = canvas.height * spriteAspect;
+            content = new Rect(canvas.x + (canvas.width - w) * 0.5f, canvas.y, w, canvas.height);
+        }
+
+        Vector2 center = content.center + pan;
+        float w2 = content.width * z;
+        float h2 = content.height * z;
+        Rect draw = new Rect(center.x - w2 * 0.5f, center.y - h2 * 0.5f, w2, h2);
+
+        GUI.BeginClip(canvas);
+        Rect local = new Rect(draw.x - canvas.x, draw.y - canvas.y, draw.width, draw.height);
+        if (tex != null)
+            GUI.DrawTexture(local, tex, ScaleMode.StretchToFill, true);
+        else
+            GUI.Label(local, ResolveBattleBackgroundSourceLabel(), EditorStyles.centeredGreyMiniLabel);
+        GUI.EndClip();
+
+        // Labeled overlay like church stage — Andrew sees which BG plane he is editing.
+        string label = "Churchyard Battle BG · " + ResolveBattleBackgroundSourceLabel()
+                       + " · video plane " + BattleVideoPlaneWidth.ToString("0") + "×"
+                       + BattleVideoPlaneHeight.ToString("0");
+        Rect labelR = new Rect(canvas.x + 8f, canvas.y + 6f, canvas.width - 16f, 18f);
+        EditorGUI.DrawRect(labelR, new Color(0f, 0f, 0f, 0.45f));
+        GUI.Label(labelR, label, EditorStyles.whiteMiniLabel);
         return draw;
     }
 

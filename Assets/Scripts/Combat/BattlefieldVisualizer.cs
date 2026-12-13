@@ -30,14 +30,18 @@ namespace ArthurianAutobattler
     // tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
-    // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
-    // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
-    // tip: fix-characterdatabase-cs0246 — SoftPromote-safe; CharacterDatabase HardRestore companion tip.
-    // tip: tab6-battle-combat-legend — SoftPromote Persist Play landing + combat legend HUD.
-    // tip: architect-sprite-combat-anims — Tab 6 per-sprite Attack/Defend played via UnitVisualActor.
-    // tip: fix-architect-layout-editor-gone — MustRestore + HardRestore (Force Delete ValidateCritical rejected tip-less main → CS0103).
-    public class BattlefieldVisualizer : MonoBehaviour
-    {
+        // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
+        // tip: battleground-architect-bg-slot — still BG scales to BattleVideoBackground plane; SoftPromote Persist untouched.
+        // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
+        // tip: fix-characterdatabase-cs0246 — SoftPromote-safe; CharacterDatabase HardRestore companion tip.
+        // tip: tab6-battle-combat-legend — SoftPromote Persist Play landing + combat legend HUD.
+        // tip: architect-sprite-combat-anims — Tab 6 per-sprite Attack/Defend played via UnitVisualActor.
+        // tip: fix-architect-layout-editor-gone — MustRestore + HardRestore (Force Delete ValidateCritical rejected tip-less main → CS0103).
+        public class BattlefieldVisualizer : MonoBehaviour
+        {
+            /// <summary>tip: battleground-architect-bg-slot — matches EnsureVideoQuad default plane.</summary>
+            public const float BattleVideoPlaneWidth = 14f;
+            public const float BattleVideoPlaneHeight = 8f;
         private static BattlefieldVisualizer _instance;
 
         /// <summary>
@@ -203,6 +207,37 @@ namespace ArthurianAutobattler
             }
             // Ensure it draws behind unit actors (sorting).
             battleBackground.sortingOrder = -20;
+            // tip: battleground-architect-bg-slot — still matches video backdrop plane scale.
+            FitStillBackgroundToVideoPlane();
+        }
+
+        /// <summary>
+        /// tip: battleground-architect-bg-slot — scale BattleBackground still to the video quad
+        /// (or the same 14×8 default when the video host is not yet built). SoftPromote Persist untouched.
+        /// </summary>
+        public void FitStillBackgroundToVideoPlane()
+        {
+            if (battleBackground == null) return;
+            Transform video = null;
+            if (arenaRoot != null)
+                video = arenaRoot.Find("BattleVideoBackground");
+            if (video != null)
+            {
+                Vector3 vs = video.localScale;
+                battleBackground.transform.localScale = new Vector3(
+                    Mathf.Abs(vs.x) > 0.01f ? vs.x : BattleVideoPlaneWidth,
+                    Mathf.Abs(vs.y) > 0.01f ? vs.y : BattleVideoPlaneHeight,
+                    1f);
+                Vector3 lp = battleBackground.transform.localPosition;
+                float behind = video.localPosition.z + 0.1f;
+                if (lp.z < behind)
+                    battleBackground.transform.localPosition = new Vector3(lp.x, lp.y, behind);
+            }
+            else
+            {
+                battleBackground.transform.localScale = new Vector3(
+                    BattleVideoPlaneWidth, BattleVideoPlaneHeight, 1f);
+            }
         }
 
         /// <summary>
@@ -334,13 +369,15 @@ namespace ArthurianAutobattler
                 quadGo.transform.SetParent(arena, false);
                 quadGo.transform.localPosition = new Vector3(0f, 0.2f, 1.5f);
                 quadGo.transform.localRotation = Quaternion.identity;
-                quadGo.transform.localScale = new Vector3(14f, 8f, 1f);
+                // tip: battleground-architect-bg-slot — plane size shared with still FitStillBackgroundToVideoPlane.
+                quadGo.transform.localScale = new Vector3(BattleVideoPlaneWidth, BattleVideoPlaneHeight, 1f);
                 var col = quadGo.GetComponent<Collider>();
                 if (col != null) Destroy(col);
                 quadGo.SetActive(false);
             }
 
             videoQuadRenderer = quadGo.GetComponent<MeshRenderer>();
+            FitStillBackgroundToVideoPlane();
             if (videoQuadRenderer == null) return;
 
             // Unlit texture material so the RT shows without scene lights.

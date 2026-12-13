@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: battleground-architect-bg-slot — companion tip mark for TipLadder; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-tryblock-paused-town-action — TryBlockPausedTownAction public API (CS1061); SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-gameloop-exception-cs0246 — System.Exception CS0246; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-architect-48-seat-preview — Force Sync AtomicCritical tip marker (HardWrite/Escape coherent).</summary>
