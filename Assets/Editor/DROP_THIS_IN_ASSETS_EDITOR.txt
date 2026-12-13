@@ -1,47 +1,33 @@
-STOP hand-copying random files.
+STOP hand-copying TipEscape+Sync pairs.
 
-=== IF ARTHURIAN MENU MISSING (Editor scripts not compiling / TipEscape broken) ===
-tip: arthurian-menu-recovery — SoftPromote Persist untouched.
-Unity CLOSED preferred. Overwrite these 4 critical files from tip of main (raw URLs):
+=== IF ARTHURIAN MENU MISSING (Safe Mode / Assembly-CSharp-Editor broken) ===
+tip: safe-mode-arthurian-menu-restore — SoftPromote Persist untouched.
 
-1) Assets/Scripts/UI/MainMenuUI.cs
-   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Scripts/UI/MainMenuUI.cs
-2) Assets/Scripts/Systems/GameLoopManager.cs
-   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Scripts/Systems/GameLoopManager.cs
-3) Assets/Editor/ArthurianSyncFromGitHub.cs
-   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/ArthurianSyncFromGitHub.cs
-4) Assets/Editor/DemonKnightTipEscape.cs
-   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/DemonKnightTipEscape.cs
+ONE outside-Unity step (smallest):
 
-Also drop (menu-less bootstrap — InitializeOnLoad + Arthurian menu even if TipEscape fails):
-5) Assets/Editor/DemonKnightMenuLessBootstrap.cs
-   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/DemonKnightMenuLessBootstrap.cs
+1) Quit Unity completely.
+2) Overwrite THIS ONE file into your project (same relative path):
+   Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
+   Commit-pinned raw (preferred):
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/PIN_SHA/Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
+   Or tip main (after CDN catches up):
+   https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/SafeModeCs0260Escape/DemonKnightSafeModeCs0260Escape.cs
 
-Then reopen Unity → wait compile → Arthurian → !!! Menu-less Tip Recovery
-OR Arthurian → !!! Escape to Tip (arthurian-menu-recovery)
-OR Arthurian → Force Delete+Sync ALL Scripts once.
-Diagnose must show: arthurian-menu-recovery
+   If the SafeModeCs0260Escape folder is missing, drop the whole folder from tip:
+   Assets/Editor/SafeModeCs0260Escape/
+   (asmdef + .cs + metas) — still ONE folder, not a multi-file TipEscape list.
 
-MainMenuUI on tip MUST have: public EnsureEventSystem, HandleEscapeKey, ToggleMenu,
-and BeginFreshCampaign → GameLoopManager.EnsureExists.
+3) Reopen Unity → wait compile / exit Safe Mode.
+   InitializeOnLoad HardWrites FULL Editor tip set (TipEscape+Sync+MenuLess+PackageVersion+Ensure+FixMissing+MenuBootstrap+…).
+4) Optional: menu DemonKnight Safe Mode → Restore Arthurian Menus (FULL Editor tip)
+5) Then Arthurian → Force Delete+Sync ALL Scripts once.
+6) Diagnose must show: safe-mode-arthurian-menu-restore
+
+Do NOT SoftPromote Persist. SoftPromote Persist tip strings untouched.
 
 === IF GameLoop DA-59 still DELETES Profile MonoScripts ===
 SoftPromote Persist untouched. Ensure ScheduleEnsureAfterCompile WaitGate QUIET REMAP.
-1) Quit Unity completely (kill if needed)
+1) Quit Unity completely
 2) Reopen → wait compile spinner to finish and STAY finished
 3) Arthurian → Force Delete+Sync ALL Scripts ONCE
-   (OR Tip Escape / Menu-less Tip Recovery)
-4) Wait compile → Diagnose must show: arthurian-menu-recovery
-   AutoRepairGate disk probe: ALL false
-
-=== IF INFINITE COMPILE / OnLoad rewrite loop ===
-TipEscape OnLoad HardWrite stays DISABLED.
-MenuLess OnLoad writes ONLY when NeedsMenuRecovery (truncated/missing 4 hosts) once/session.
-Host HardWrite otherwise menu-only (Force Sync / Tip Escape / Menu-less / Diagnose).
-
-=== IF CS0117 Sync strip APIs (TipEscape restored, Sync stale) ===
-1) Quit Unity
-2) OVERWRITE Assets/Editor/ArthurianSyncFromGitHub.cs from tip/main FIRST (raw URL above)
-3) Reopen → wait compile
-4) Arthurian → FORCE Upgrade Sync Hosts / Tip Escape / Force Delete+Sync
-5) Diagnose → arthurian-menu-recovery; AutoRepairGate ALL false
+4) Diagnose → safe-mode-arthurian-menu-restore; AutoRepairGate ALL false
