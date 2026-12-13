@@ -25,7 +25,8 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
-        // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/EscapeBreakglass; TipEscape TipLadder before ForceDelete; SoftPromote Persist untouched.
+        // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure (RunQuiet CS0117 belt); SoftPromote Persist untouched.
+// tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/EscapeBreakglass; TipEscape TipLadder before ForceDelete; SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* + offline Ensure (still lost to stale Sync overwrite).
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
@@ -63,9 +64,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "95d11810d90eb4721b6d562a87a8b416f8ff5f07"; // pin → safe-mode-cs0260-escape feature 95d1181
+    public const string HardTipCommitSha = "7b9146c4da115758e544684e74b9e9d736530dd0"; // pin → fixmissing-runquiet-api feature 7b9146c
 
-    private const string ExpectedPackageId = "safe-mode-cs0260-escape";
+    private const string ExpectedPackageId = "fixmissing-runquiet-api";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -78,6 +79,9 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "safe-mode-cs0260-escape",
+        "hard-gdt-partial-seal",
+        "hard-gdt-partial-land",
         "force-chardb-partial-gdt",
         "fix-chardb-partial",
         "fix-church-missing-scripts",
@@ -214,6 +218,8 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        // tip: fixmissing-runquiet-api — FixMissing RunQuiet with Ensure.
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
@@ -278,6 +284,8 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        // tip: fixmissing-runquiet-api — FixMissing BEFORE Ensure (RunQuiet); then Ensure+TipEscape.
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
         // tip: force-ensure-quiet-remap-api — Ensure THEN TipEscape last (atomic CS0117 belt).
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
@@ -286,6 +294,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>tip: force-ensure-quiet-remap-api — Ensure THEN TipEscape must land together.</summary>
     public static readonly string[] EnsureTipEscapePairPaths =
     {
+        // tip: fixmissing-runquiet-api — FixMissing+Ensure+TipEscape trio.
+        "Assets/Editor/ArthurianFixMissingScripts.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };

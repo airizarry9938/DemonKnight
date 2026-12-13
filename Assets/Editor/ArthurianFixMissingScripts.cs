@@ -11,6 +11,7 @@ using ArthurianAutobattler;
 /// <summary>
 /// Clears "The referenced script (Unknown) on this Behaviour is missing!" after
 /// zip/overwrite GUID churn, and remaps common church components when possible.
+/// tip: fixmissing-runquiet-api — public static RunQuiet must land with Ensure TipLadder (CS0117 belt).
 /// tip: fix-church-missing-scripts — Quiet Remap / Force Sync call RunQuiet (no dialog).
 /// SoftPromote Persist untouched.
 /// </summary>
@@ -24,6 +25,7 @@ public static class ArthurianFixMissingScripts
     }
 
     /// <summary>
+    /// tip: fixmissing-runquiet-api — Force Sync / Quiet Remap / TipLadder durable API (no modal).
     /// tip: fix-church-missing-scripts — Force Sync / Quiet Remap hook (no modal).
     /// SoftPromote Persist untouched.
     /// </summary>
