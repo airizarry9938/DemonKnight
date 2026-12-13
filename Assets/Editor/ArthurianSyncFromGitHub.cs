@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-tipescape-sync-pair — TipLadder Sync+TipEscape atomic pair + TipEscape-local MenuLessSyntaxOk (CS0117); SoftPromote Persist untouched.
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — reject mangled MenuLess `/    // tip` CS1525 HardWrite; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+SomersetChurch+thin CharDB; SoftPromote Persist untouched.
@@ -69,7 +70,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "32444f6dbfad655d4133c870b30b423ee648345a"; // pin → fix-tipescape-chardbpath-cs0128 feature 32444f6
 
-    private const string ExpectedPackageId = "fix-tipescape-chardbpath-cs0128";
+    private const string ExpectedPackageId = "fix-tipescape-sync-pair";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -82,6 +83,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-tipescape-chardbpath-cs0128",
         "fix-menuless-cs1525",
         "enter-church-pool-stage",
         "fixmissing-runquiet-api",
@@ -306,6 +308,15 @@ public static class ArthurianSyncFromGitHub
         // tip: fixmissing-runquiet-api — FixMissing+Ensure+TipEscape trio.
         "Assets/Editor/ArthurianFixMissingScripts.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        // tip: fix-tipescape-sync-pair — Sync BEFORE TipEscape (MenuLessBootstrapSyntaxOk CS0117).
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
+        "Assets/Editor/DemonKnightTipEscape.cs",
+    };
+
+    /// <summary>tip: fix-tipescape-sync-pair — Sync THEN TipEscape atomic pair.</summary>
+    public static readonly string[] SyncTipEscapePairPaths =
+    {
+        "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
 
@@ -568,6 +579,63 @@ public static class ArthurianSyncFromGitHub
     /// tip: force-ensure-quiet-remap-api — ForceOverwrite Ensure THEN TipEscape from tip/main.
     /// SoftPromote Persist untouched.
     /// </summary>
+
+    /// <summary>
+    /// tip: fix-tipescape-sync-pair — ForceOverwrite Sync THEN TipEscape from tip/main (CS0117 belt).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static int ForceOverwriteSyncTipEscapePairFromMain(List<string> errors = null, bool fromExplicitMenu = false)
+    {
+        if (!StripHostsHardWriteAllowed(fromExplicitMenu))
+        {
+            Debug.Log(
+                "[DemonKnight] Sync+TipEscape pair SKIPPED (menu-only; tip "
+                + ExpectedPackageId + "). Use Force Sync / Tip Escape / Diagnose.");
+            return 0;
+        }
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        int ok = 0;
+        foreach (string rel in SyncTipEscapePairPaths)
+        {
+            try
+            {
+                string body = DownloadTipLadderRawMain(rel, out string source);
+                if (string.IsNullOrEmpty(body) || body.Length < 80)
+                    throw new Exception("empty body from " + source);
+                if (!TipLadderBodyAcceptable(rel, body, out string why))
+                    throw new Exception(why + " (" + source + ")");
+                if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("public static bool MenuLessBootstrapSyntaxOk", StringComparison.Ordinal) < 0)
+                    throw new Exception("Sync missing public MenuLessBootstrapSyntaxOk (" + source + ")");
+                if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("MenuLessBootstrapSyntaxOkLocal", StringComparison.Ordinal) < 0
+                        || body.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0))
+                    throw new Exception("TipEscape missing CS0117/CS0128 markers (" + source + ")");
+
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    TryDeleteFile(dest);
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] Sync+TipEscape pair ALWAYS wrote " + rel + " via " + source
+                          + " (" + body.Length + " bytes) tip " + ExpectedPackageId);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] Sync+TipEscape pair FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        if (ok > 0) MarkStripHostsHardWriteDone();
+        return ok;
+    }
+
     public static int ForceOverwriteEnsureTipEscapePairFromMain(List<string> errors = null, bool fromExplicitMenu = false)
     {
         if (!StripHostsHardWriteAllowed(fromExplicitMenu))
@@ -722,6 +790,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "Sync not FULL tip (~220KB + SealGdtCharacterPartialsAfterSync/HardTipCommitSha)";
                 return false;
             }
+            // tip: fix-tipescape-sync-pair — Sync TipLadder refuse Sync without MenuLessBootstrapSyntaxOk.
+            if (body.IndexOf("public static bool MenuLessBootstrapSyntaxOk", StringComparison.Ordinal) < 0)
+            {
+                why = "Sync missing public MenuLessBootstrapSyntaxOk";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase))
@@ -821,6 +895,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (body.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0)
             {
                 why = "TipEscape missing charDbUnderCharsPath (CS0128 belt)";
+                return false;
+            }
+            // tip: fix-tipescape-sync-pair — require TipEscape-local MenuLessSyntaxOk + Sync pair HardWrite.
+            if (body.IndexOf("MenuLessBootstrapSyntaxOkLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("HardWriteSyncTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing local MenuLessSyntaxOk / Sync pair (CS0117 belt)";
                 return false;
             }
             return true;
@@ -1715,6 +1796,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         Debug.Log("[DemonKnight] TipLadder ALWAYS wrote " + ladderOk + "/"
                   + TipLadderForceOverwritePaths.Length + " before Sync host");
         int pairOk = ForceOverwriteEnsureTipEscapePairFromMain(errors, fromExplicitMenu: true);
+        int syncPairOk = ForceOverwriteSyncTipEscapePairFromMain(errors, fromExplicitMenu: true);
         Debug.Log("[DemonKnight] Ensure+TipEscape pair ALWAYS wrote " + pairOk + "/2 before Sync host");
         int syncOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
         Debug.Log("[DemonKnight] Sync host ALWAYS wrote " + syncOk + "/1 before TipEscape / CS0103 strip");
@@ -2277,6 +2359,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 Debug.LogWarning("[DemonKnight] Post-TipLadder NukeNamedProfile: " + ex.Message);
             }
             int pairOk = ForceOverwriteEnsureTipEscapePairFromMain(errors, fromExplicitMenu: true);
+        int syncPairOk = ForceOverwriteSyncTipEscapePairFromMain(errors, fromExplicitMenu: true);
             Debug.Log("[DemonKnight] Force Sync Ensure+TipEscape pair: " + pairOk + "/2");
             foreach (string h in TipLadderForceOverwritePaths)
                 if (!okFiles.Contains(h)) okFiles.Add(h);
