@@ -114,8 +114,25 @@ namespace ArthurianAutobattler
         /// </summary>
         public bool tavernRoundHireDiscountActive;
 
-        /// <summary>Gold cost to Mediate (wave-scoped rivalry cancel). Balance V2: 50g.</summary>
-        public const int MediateCostGold = 50;
+        /// <summary>Gold cost to Mediate (wave-scoped rivalry cancel). Preference: 100g.</summary>
+        // tip: pause-dice-mediate-warband-priests — Mediate 100g (not Balance V2 50g).
+        public const int MediateCostGold = 100;
+
+        /// <summary>
+        /// tip: pause-dice-mediate-warband-priests — Esc/Menu pause freezes Horde timer and blocks
+        /// town moves/purchases until the player returns to church.
+        /// </summary>
+        public bool IsGameplayPaused
+        {
+            get
+            {
+                var menu = MainMenuUI.Instance;
+                return menu != null && menu.IsMenuOpen;
+            }
+        }
+
+        /// <summary>One-shot guard so timer expiry does not re-fire every frame.</summary>
+        bool townTimerExpiryHandled;
 
         /// <summary>Gold cost to Buy Tavern Round. Balance V2: 30g.</summary>
         public const int TavernRoundCostGold = 30;
@@ -1629,8 +1646,8 @@ namespace ArthurianAutobattler
 
             if (currentPhase != GamePhase.TownRecruit) return;
 
-            var openMenu = MainMenuUI.Instance;
-            if (openMenu != null && openMenu.IsMenuOpen) return;
+            // tip: pause-dice-mediate-warband-priests — pause freezes Horde timer + blocks hotkeys/moves.
+            if (IsGameplayPaused) return;
 
             if (isTimerRunning && !disableTownTimer)
             {
@@ -1639,7 +1656,8 @@ namespace ArthurianAutobattler
                 if (currentTimer <= 0f)
                 {
                     currentTimer = 0f;
-                    StartBattlePhase();
+                    isTimerRunning = false;
+                    HandleTownTimerExpired();
                 }
             }
             else if (disableTownTimer)
@@ -1648,6 +1666,60 @@ namespace ArthurianAutobattler
             }
 
             churchUI?.HandleHotkeys();
+        }
+
+        /// <summary>
+        /// tip: pause-dice-mediate-warband-priests — Horde timer hit 0.
+        /// Party ready → March. Empty party → end/game-over screen with Main Menu path.
+        /// </summary>
+        void HandleTownTimerExpired()
+        {
+            if (townTimerExpiryHandled) return;
+            townTimerExpiryHandled = true;
+
+            if (recruitedParty != null && recruitedParty.Count > 0)
+            {
+                StartBattlePhase();
+                return;
+            }
+
+            Debug.Log(
+                "[DemonKnight] Horde timer expired with empty warband — game over → Merlin end screen.");
+            var merlin = MerlinResurrectionManager.Instance
+                         ?? FindFirstObjectByType<MerlinResurrectionManager>();
+            if (merlin != null)
+            {
+                int wavesCleared = 0;
+                try
+                {
+                    var battle = battleEngine ?? FindFirstObjectByType<AutoBattlerEngine>();
+                    if (battle != null)
+                        wavesCleared = Mathf.Max(0, battle.currentBattleNumber - 1);
+                }
+                catch { /* soft */ }
+                merlin.TriggerEndOfRunResurrection(
+                    wavesCleared, false,
+                    "THE GRAIL NIGHTMARE — Night Ran Out\n"
+                    + "The Horde Arrives timer reached 0 with no souls hired.\n"
+                    + "Somerset falls while the pews stay empty.\n\n"
+                    + "Use End Run to return to the Main Menu.");
+            }
+            else
+            {
+                // Last resort: open Main Menu so the player is never soft-locked.
+                MainMenuUI.EnsureExists()?.ShowMenu(boot: true);
+            }
+        }
+
+        /// <summary>Gate hire / train / mediate / dice / march while Esc pause menu is open.</summary>
+        public bool TryBlockPausedTownAction(string actionLabel = null)
+        {
+            if (!IsGameplayPaused) return false;
+            string label = string.IsNullOrEmpty(actionLabel) ? "That action" : actionLabel;
+            var church = ResolveChurchUI() ?? churchUI;
+            church?.FlashMarchBlocked($"Paused — {label} locked. Return to Church first.");
+            Debug.Log($"[DemonKnight] Paused — blocked town action: {label}");
+            return true;
         }
 
         private void LateUpdate()
@@ -1691,6 +1763,8 @@ namespace ArthurianAutobattler
             currentTimer = HordeArrivalSeconds;
             isTimerRunning = !disableTownTimer;
             townSecondsSpentThisPhase = 0f;
+            // tip: pause-dice-mediate-warband-priests — allow a fresh expiry each town night.
+            townTimerExpiryHandled = false;
 
             // tip: fix-church-missing-scripts — recreate ChurchStage/TownCanvas roots even when
             // scene Behaviours are Missing Script (Force Sync GUID churn / empty named stubs).
@@ -1951,6 +2025,8 @@ namespace ArthurianAutobattler
 
         public void StartBattlePhase()
         {
+            if (TryBlockPausedTownAction("March")) return;
+
             MainMenuUI.Instance?.HideMenu();
             var church = ResolveChurchUI();
 

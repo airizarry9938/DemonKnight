@@ -16,6 +16,7 @@ namespace ArthurianAutobattler
         // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — TipLadder companion (GameLoop CS0246); SoftPromote Persist untouched.
+        // tip: pause-dice-mediate-warband-priests — pause gates, Mediate rivalry-only, warband position outline; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — runtime Panel_Dossier + CharDB once-warn; SoftPromote Persist untouched.
         // tip: fix-church-backdrop-seats — default church BG + runtime seat prefab + HUD_Bar; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder church host (backdrop + ApplyArchitect); SoftPromote Persist untouched.
@@ -3275,14 +3276,25 @@ public class SomersetChurchUI : MonoBehaviour
                 trainSpeedButton.interactable = canTrainPay;
                 ApplyHudButtonLabel(trainSpeedButton, trainLbl("SPD"));
             }
+            // tip: pause-dice-mediate-warband-priests — Mediate only when this unit has a rivalry.
             int mediateCost = GameLoopManager.MediateCostGold;
             if (mediateButton != null)
             {
-                mediateButton.interactable = Town != null && Town.playerGold >= mediateCost;
-                ApplyHudButtonLabel(mediateButton,
-                    GameLoopManager.Instance != null && GameLoopManager.Instance.rivalriesSuspendedThisWave
-                        ? "Mediated ✓"
-                        : $"Mediate ({mediateCost}g)");
+                bool mediated = GameLoopManager.Instance != null
+                                && GameLoopManager.Instance.rivalriesSuspendedThisWave;
+                var party = GameLoopManager.Instance != null
+                    ? GameLoopManager.Instance.recruitedParty
+                    : null;
+                bool rivalry = !mediated
+                               && PartySynergyEvaluator.HasActiveRivalryForUnit(selected, party);
+                mediateButton.gameObject.SetActive(rivalry || mediated);
+                if (rivalry || mediated)
+                {
+                    mediateButton.interactable = mediated
+                        || (Town != null && Town.playerGold >= mediateCost);
+                    ApplyHudButtonLabel(mediateButton,
+                        mediated ? "Mediated ✓" : $"Mediate ({mediateCost}g)");
+                }
             }
         }
 
@@ -3412,6 +3424,9 @@ public class SomersetChurchUI : MonoBehaviour
 
         private void TrainStat(RecruitInstance.TrainStatKind kind)
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Train"))
+                return;
             if (selected == null || Town == null) return;
             var loop = GameLoopManager.Instance;
             int wave = loop != null ? loop.CurrentWaveNumber() : 0;
@@ -3456,6 +3471,7 @@ public class SomersetChurchUI : MonoBehaviour
         public void Mediate()
         {
             if (Town == null || GameLoopManager.Instance == null) return;
+            if (GameLoopManager.Instance.TryBlockPausedTownAction("Mediate")) return;
             int cost = GameLoopManager.MediateCostGold;
             if (Town.playerGold < cost) return;
 
@@ -3481,6 +3497,7 @@ public class SomersetChurchUI : MonoBehaviour
         {
             if (hireInProgress) return;
             if (Town == null || GameLoopManager.Instance == null) return;
+            if (GameLoopManager.Instance.TryBlockPausedTownAction("Hire")) return;
             if (selected == null)
             {
                 // Town may own selection if pew click routed there first.
@@ -3570,6 +3587,7 @@ public class SomersetChurchUI : MonoBehaviour
             var town = Town;
             int cost = GameLoopManager.TavernRoundCostGold;
             var loop = GameLoopManager.Instance;
+            if (loop != null && loop.TryBlockPausedTownAction("Tavern Round")) return;
             // One Round per wave — matches the −10g hire flag (no stacked −15 grudge).
             if (town == null || town.playerGold < cost) return;
             if (loop != null && loop.tavernRoundHireDiscountActive) return;
@@ -4006,6 +4024,10 @@ public class SomersetChurchUI : MonoBehaviour
                         // Formation seats only — no Train Ranged kit / canAttackFromBack.
                         buttons[0].onClick.AddListener(() => { captured.SetFormationRole(CombatRole.FrontlineTank); RefreshWarbandPanel(); });
                         buttons[1].onClick.AddListener(() => { captured.SetFormationRole(CombatRole.BacklineRanged); RefreshWarbandPanel(); });
+                        // tip: pause-dice-mediate-warband-priests — outline selected FRONT/BACK position.
+                        bool frontSelected = m.assignedRole != CombatRole.BacklineRanged;
+                        ApplyWarbandPositionOutline(buttons[0], frontSelected);
+                        ApplyWarbandPositionOutline(buttons[1], !frontSelected);
                     }
                 }
                 else
@@ -4141,6 +4163,8 @@ public class SomersetChurchUI : MonoBehaviour
         private void AddTrainButtonsToRow(GameObject row, RecruitInstance member)
         {
             if (row == null || member == null) return;
+            Button frontBtn = null;
+            Button backBtn = null;
             void MakeTrain(string name, string label, CombatRole role, float y)
             {
                 var btnGo = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -4164,15 +4188,63 @@ public class SomersetChurchUI : MonoBehaviour
                 ltmp.alignment = TextAlignmentOptions.Center;
                 ltmp.color = Color.white;
                 var captured = member;
-                btnGo.GetComponent<Button>().onClick.AddListener(() =>
+                var btn = btnGo.GetComponent<Button>();
+                btn.onClick.AddListener(() =>
                 {
                     // Warband FRONT/BACK = formation seats only (Warriors may sit BACK with NO REACH).
                     captured.SetFormationRole(role);
                     RefreshWarbandPanel();
                 });
+                if (role == CombatRole.FrontlineTank) frontBtn = btn;
+                else backBtn = btn;
             }
             MakeTrain("TrainTank", "FRONT", CombatRole.FrontlineTank, 22f);
             MakeTrain("TrainRanged", "BACK", CombatRole.BacklineRanged, -22f);
+            // tip: pause-dice-mediate-warband-priests — outline the selected position button.
+            bool frontSelected = member.assignedRole != CombatRole.BacklineRanged;
+            ApplyWarbandPositionOutline(frontBtn, frontSelected);
+            ApplyWarbandPositionOutline(backBtn, !frontSelected);
+        }
+
+        /// <summary>
+        /// tip: pause-dice-mediate-warband-priests — gold rim on the active FRONT/BACK seat button.
+        /// </summary>
+        static void ApplyWarbandPositionOutline(Button button, bool selected)
+        {
+            if (button == null) return;
+            var img = button.GetComponent<Image>();
+            if (img != null)
+            {
+                img.color = selected
+                    ? new Color(0.42f, 0.34f, 0.14f)
+                    : new Color(0.25f, 0.32f, 0.40f);
+            }
+
+            Transform rimTf = button.transform.Find("SelectedOutline");
+            Image rim;
+            if (rimTf == null)
+            {
+                var rimGo = new GameObject("SelectedOutline", typeof(RectTransform), typeof(Image));
+                rimGo.transform.SetParent(button.transform, false);
+                rimGo.transform.SetAsFirstSibling();
+                var rt = rimGo.GetComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = new Vector2(-3f, -3f);
+                rt.offsetMax = new Vector2(3f, 3f);
+                rim = rimGo.GetComponent<Image>();
+                rim.raycastTarget = false;
+            }
+            else
+            {
+                rim = rimTf.GetComponent<Image>();
+            }
+
+            if (rim == null) return;
+            rim.color = selected
+                ? new Color(1f, 0.85f, 0.35f, 1f)
+                : new Color(0f, 0f, 0f, 0f);
+            rim.enabled = selected;
         }
 
         public void OpenModal(GameObject modal)
