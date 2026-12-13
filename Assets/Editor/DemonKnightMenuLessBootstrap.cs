@@ -15,29 +15,31 @@ using UnityEngine;
 /// from raw@main, then HardWrite the FULL Scripts+Editor tree (not 4 files only).
 /// StageParallaxController is NESTED inside GameLoopManager.cs (DA-59 embed) — not a separate file.
 /// SoftPromote Persist tip strings untouched.
-/    // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
+/// tip: fix-menuless-cs1525 — reject mangled `/    // tip` / HTML HardWrites; tip history lives inside class body.
+/// </summary>
+public static class DemonKnightMenuLessBootstrap
+{
+    // tip: fix-menuless-cs1525 — tip history MUST stay as // inside class (never splice into /// <summary>).
+    // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
     // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
     // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script companion; SoftPromote Persist untouched.
-/// tip: fix-church-stage-visuals — CharDB GDT MD4 + church BG + ResolveMainSha cache companion; SoftPromote Persist untouched.
-/// tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object companion; SoftPromote Persist untouched.
-/// tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
-// tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
-/// tip: full-script-tree-sync
-/// </summary>
-public static class DemonKnightMenuLessBootstrap
-{
-    public const string TipPackageId = "enter-church-pool-stage";
+    // tip: fix-church-stage-visuals — CharDB GDT MD4 + church BG + ResolveMainSha cache companion; SoftPromote Persist untouched.
+    // tip: fix-townrng-object-ambiguity — TownRNG CS0104 UnityEngine.Object companion; SoftPromote Persist untouched.
+    // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
+    // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
+    // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
+    public const string TipPackageId = "fix-menuless-cs1525";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → enter-church-pool-stage feature 535f376. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "535f376e7c68d9eabefa653de7484ce25f70872e";
+    /// <summary>HardTip pin updated after feature land. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "PLACEHOLDER_HARDTIP_FIX_MENULESS";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -136,7 +138,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (enter-church-pool-stage)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-menuless-cs1525)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -226,10 +228,7 @@ public static class DemonKnightMenuLessBootstrap
         if (!MainMenuFullOk(mmBody) || !GameLoopFullOk(glBody))
             return true;
 
-        if (bootBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0
-            || bootBody.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
-            || bootBody.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
-            || bootBody.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0)
+        if (!MenuLessBootstrapBodyOk(bootBody))
             return true;
 
         if (pvBody.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0)
@@ -478,6 +477,45 @@ public static class DemonKnightMenuLessBootstrap
         return log.ToString();
     }
 
+
+    /// <summary>
+    /// tip: fix-menuless-cs1525 — reject truncated / HTML / mangled tip-comment injections
+    /// (e.g. lone `/    // tip:` that breaks /// summary → CS1525). SoftPromote Persist untouched.
+    /// </summary>
+    public static bool MenuLessBootstrapBodyOk(string body)
+    {
+        if (string.IsNullOrEmpty(body) || body.Length < 500) return false;
+        if (LooksTiny404(body)) return false;
+        if (body.IndexOf("public static class DemonKnightMenuLessBootstrap", StringComparison.Ordinal) < 0)
+            return false;
+        if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return false;
+        // Broken tip-bump splice: leftover `/` from `///` + `    // tip:` → CS1525.
+        if (body.IndexOf("/    // tip:", StringComparison.Ordinal) >= 0) return false;
+        // Line-scan: reject lone `/` lines (/// → // tip splice leftovers).
+        using (var reader = new System.IO.StringReader(body))
+        {
+            string line;
+            while ((line = reader.ReadLine()) != null)
+            {
+                string t = line.TrimStart();
+                if (t.Length == 0) continue;
+                if (t.StartsWith("//", StringComparison.Ordinal) || t.StartsWith("/*", StringComparison.Ordinal)
+                    || t.StartsWith("*", StringComparison.Ordinal) || t.StartsWith("#", StringComparison.Ordinal))
+                    continue;
+                // Valid: /// doc comment. Invalid: single `/` then spaces then `// tip`.
+                if (t.StartsWith("///", StringComparison.Ordinal)) continue;
+                if (t.StartsWith("/", StringComparison.Ordinal)
+                    && !t.StartsWith("/*", StringComparison.Ordinal)
+                    && !t.StartsWith("//", StringComparison.Ordinal))
+                    return false;
+            }
+        }
+        return true;
+    }
+
     static bool CoreBodyOk(string rel, string body, out string why)
     {
         why = null;
@@ -532,11 +570,10 @@ public static class DemonKnightMenuLessBootstrap
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+            // tip: fix-menuless-cs1525 — refuse mangled/truncated/HTML self HardWrite.
+            if (!MenuLessBootstrapBodyOk(body))
             {
-                why = "MenuLessBootstrap not tip-shaped (full-tree)";
+                why = "MenuLessBootstrap mangled/truncated/HTML (CS1525 belt)";
                 return false;
             }
             return true;

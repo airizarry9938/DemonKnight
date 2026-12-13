@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fix-menuless-cs1525 — MenuLess CS1525 syntax gate; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure; RunQuiet API pair (CS0117); SoftPromote Persist untouched.
         // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
@@ -53,7 +54,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "enter-church-pool-stage";
+    public const string TipPackageId = "fix-menuless-cs1525";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -799,12 +800,9 @@ public static class DemonKnightTipEscape
                         continue;
                     }
                     if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
-                            || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
-                            || body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
-                            || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0))
+                        && !ArthurianSyncFromGitHub.MenuLessBootstrapSyntaxOk(body, TipPackageId))
                     {
-                        last = new Exception("stale MenuLessBootstrap (need full-tree) via " + url);
+                        last = new Exception("stale/mangled MenuLessBootstrap (CS1525 belt) via " + url);
                         continue;
                     }
                     if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
@@ -1026,13 +1024,10 @@ public static class DemonKnightTipEscape
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: full-script-tree-sync — MenuLess must HardWrite FULL Scripts+Editor (not 4 files only).
-            if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
-                || body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+            // tip: fix-menuless-cs1525 — refuse mangled/truncated/HTML MenuLess (CS1525).
+            if (!ArthurianSyncFromGitHub.MenuLessBootstrapSyntaxOk(body, TipPackageId))
             {
-                why = "MenuLessBootstrap not tip-shaped (full-tree)";
+                why = "MenuLessBootstrap mangled/truncated/HTML (CS1525 belt)";
                 return false;
             }
             return true;
@@ -1040,7 +1035,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (enter-church-pool-stage)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-menuless-cs1525)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1102,11 +1097,8 @@ public static class DemonKnightTipEscape
         string menuLessPath = Path.Combine(root, "Assets", "Editor", "DemonKnightMenuLessBootstrap.cs");
         if (!File.Exists(menuLessPath)) return true;
         string menuLessBody = File.ReadAllText(menuLessPath);
-        // tip: full-script-tree-sync — require FULL Scripts+Editor HardWrite API (not 4-file-only MenuLess).
-        if (menuLessBody.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
-            || menuLessBody.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
-            || menuLessBody.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
-            || menuLessBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0)
+        // tip: fix-menuless-cs1525 — DiskNeedsEscape when MenuLess mangled (CS1525) or stale tip.
+        if (!ArthurianSyncFromGitHub.MenuLessBootstrapSyntaxOk(menuLessBody, TipPackageId))
             return true;
         // tip: full-script-tree-sync — leave arthurian-menu-recovery as stale until Escape lands this tip.
         if (pvBody.IndexOf("Id = \"arthurian-menu-recovery\"", StringComparison.Ordinal) >= 0) return true;

@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-menuless-cs1525 — reject mangled MenuLess `/    // tip` CS1525 HardWrite; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+SomersetChurch+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure (RunQuiet CS0117 belt); SoftPromote Persist untouched.
 // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/EscapeBreakglass; TipEscape TipLadder before ForceDelete; SoftPromote Persist untouched.
@@ -65,9 +66,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "535f376e7c68d9eabefa653de7484ce25f70872e"; // pin → enter-church-pool-stage feature 535f376
+    public const string HardTipCommitSha = "PLACEHOLDER_HARDTIP_FIX_MENULESS"; // pin → fix-menuless-cs1525 (set after feature commit)
 
-    private const string ExpectedPackageId = "enter-church-pool-stage";
+    private const string ExpectedPackageId = "fix-menuless-cs1525";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -80,6 +81,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "enter-church-pool-stage",
         "fixmissing-runquiet-api",
         "safe-mode-cs0260-escape",
         "hard-gdt-partial-seal",
@@ -817,13 +819,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: full-script-tree-sync — require FULL Scripts+Editor HardWrite (not 4-file-only).
-            if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
-                || body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0
-                || body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0)
+            // tip: fix-menuless-cs1525 — refuse mangled/truncated/HTML MenuLess (CS1525 `/    // tip`).
+            if (!MenuLessBootstrapSyntaxOk(body, ExpectedPackageId))
             {
-                why = "MenuLessBootstrap not tip-shaped (full-tree)";
+                why = "MenuLessBootstrap mangled/truncated/HTML (CS1525 belt)";
                 return false;
             }
             return true;
@@ -1130,6 +1129,49 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// tip: force-compile-loop-halt — write only when missing or normalized content differs.
     /// Strip UTF-8 BOM + normalize newlines so tip-comment/BOM churn cannot reimport forever.
     /// </summary>
+
+    /// <summary>
+    /// tip: fix-menuless-cs1525 — shared syntax gate for MenuLess HardWrite (Sync / TipEscape / MenuLess).
+    /// Rejects tip-history spliced into /// summary as `/    // tip:` (CS1525), HTML 404 pages,
+    /// and truncated bodies. SoftPromote Persist tip strings untouched.
+    /// </summary>
+    public static bool MenuLessBootstrapSyntaxOk(string body, string tipId)
+    {
+        if (string.IsNullOrEmpty(body) || body.Length < 500) return false;
+        if (string.IsNullOrEmpty(tipId)) return false;
+        string t0 = body.TrimStart();
+        if (t0.StartsWith("404", StringComparison.OrdinalIgnoreCase)
+            || t0.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)
+            || t0.StartsWith("<html", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (body.IndexOf("public static class DemonKnightMenuLessBootstrap", StringComparison.Ordinal) < 0)
+            return false;
+        if (body.IndexOf("HardWriteMenuRecoveryCoreFromMain", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf(tipId, StringComparison.Ordinal) < 0) return false;
+        if (body.IndexOf("/    // tip:", StringComparison.Ordinal) >= 0) return false;
+        using (var reader = new System.IO.StringReader(body))
+        {
+            string line;
+            while ((line = reader.ReadLine()) != null)
+            {
+                string t = line.TrimStart();
+                if (t.Length == 0) continue;
+                if (t.StartsWith("//", StringComparison.Ordinal) || t.StartsWith("/*", StringComparison.Ordinal)
+                    || t.StartsWith("*", StringComparison.Ordinal) || t.StartsWith("#", StringComparison.Ordinal)
+                    || t.StartsWith("///", StringComparison.Ordinal))
+                    continue;
+                // Lone `/` or `/    // tip:` leftover from /// → // tip splice.
+                if (t.StartsWith("/", StringComparison.Ordinal)
+                    && !t.StartsWith("//", StringComparison.Ordinal)
+                    && !t.StartsWith("/*", StringComparison.Ordinal))
+                    return false;
+            }
+        }
+        return true;
+    }
+
     public static bool WriteTextIfChanged(string dest, string body)
     {
         if (string.IsNullOrEmpty(dest) || body == null) return false;
