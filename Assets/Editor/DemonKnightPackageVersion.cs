@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "battleground-architect-bg-slot";
-    public const string GitHint = "battleground-architect-bg-slot";
+    public const string Id = "restore-tryblock-paused-town-action";
+    public const string GitHint = "restore-tryblock-paused-town-action";
+        // tip: restore-tryblock-paused-town-action — GameLoop.TryBlockPausedTownAction CS1061 restore + TipLadder ForceOverwrite; SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — Architect Tab2 ChurchyardBattle BG preview+attach still (video plane scale); SoftPromote Persist untouched.
         // tip: fix-tryblock-paused-town-action — GameLoop.TryBlockPausedTownAction CS1061 + TipLadder ForceOverwrite; SoftPromote Persist untouched.
         // tip: scout-sell-battle-pews — scout gate + Sell + war march + no loss pew refill + evil block + star mask; SoftPromote Persist untouched.
@@ -75,11 +76,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T23:55:00Z";
+    public const string BuiltUtc = "2026-12-14T00:05:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → battleground-architect-bg-slot feature 725af2305887
-    public const string HardTipSha = "725af23058875f6c6619e57f8aef238a5b461404";
+    /// HardTip pin → restore-tryblock-paused-town-action feature dba13c879f9d
+    public const string HardTipSha = "dba13c879f9d079428d40a74c9b3053758c00c2d";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -213,6 +214,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "battleground-architect-bg-slot",
             "fix-tryblock-paused-town-action",
             "scout-sell-battle-pews",
             "pause-dice-mediate-warband-priests",

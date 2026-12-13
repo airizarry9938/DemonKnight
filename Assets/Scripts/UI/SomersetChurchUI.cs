@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// Full-screen Somerset church stage: characters seated on the 12 painted pews
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
+        // tip: restore-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — companion tip mark for TipLadder; SoftPromote Persist untouched.
         // tip: fix-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.
         // tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.

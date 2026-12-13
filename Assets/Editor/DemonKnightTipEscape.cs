@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: restore-tryblock-paused-town-action — TipEscape TipLadder TryBlockPausedTownAction CS1061 restore; SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — TipEscape TipLadder Architect battle BG slot; SoftPromote Persist untouched.
         // tip: fix-tryblock-paused-town-action — TipEscape TipLadder TryBlockPausedTownAction CS1061; SoftPromote Persist untouched.
         // tip: scout-sell-battle-pews — TipEscape TipLadder gameplay five-fix; SoftPromote Persist untouched.
@@ -63,7 +64,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "battleground-architect-bg-slot";
+    public const string TipPackageId = "restore-tryblock-paused-town-action";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -500,7 +501,7 @@ public static class DemonKnightTipEscape
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
-            && body.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("restore-tryblock-paused-town-action", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1091,7 +1092,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) < 0
+                || body.IndexOf("restore-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing TryBlockPausedTownAction tip / recruit-inspect tip";
@@ -1103,7 +1105,8 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) < 0
+                || body.IndexOf("restore-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
                 why = "TownSplitUI not FULL tip (TryBlockPausedTownAction)";
@@ -1215,7 +1218,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battleground-architect-bg-slot)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (restore-tryblock-paused-town-action)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

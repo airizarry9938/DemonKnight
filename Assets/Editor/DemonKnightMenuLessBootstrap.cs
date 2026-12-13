@@ -36,7 +36,8 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "battleground-architect-bg-slot";
+    public const string TipPackageId = "restore-tryblock-paused-town-action";
+    // tip: restore-tryblock-paused-town-action — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: battleground-architect-bg-slot — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-tryblock-paused-town-action — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-church-recruit-inspect — MenuLess TipPackageId bump; SoftPromote Persist untouched.
@@ -46,8 +47,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → battleground-architect-bg-slot feature 725af2305887. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "725af23058875f6c6619e57f8aef238a5b461404";
+    /// <summary>HardTip pin → restore-tryblock-paused-town-action feature dba13c879f9d. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "dba13c879f9d079428d40a74c9b3053758c00c2d";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -154,7 +155,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (battleground-architect-bg-slot)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (restore-tryblock-paused-town-action)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -671,7 +672,7 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
-            && body.IndexOf("battleground-architect-bg-slot", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("restore-tryblock-paused-town-action", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>
