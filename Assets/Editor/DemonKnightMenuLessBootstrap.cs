@@ -44,7 +44,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-gameloop-exception-cs0246 feature (ff7d0b12aac2). SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → fix-church-recruit-inspect feature (469306343784). SoftPromote Persist untouched.
     public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
 
     /// <summary>
