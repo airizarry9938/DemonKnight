@@ -17,6 +17,7 @@ using UnityEngine;
 public static class ArthurianMenuBootstrap
 {
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
+    // tip: fix-church-recruit-inspect — TipLadder MenuBootstrap companion; SoftPromote Persist untouched.
     // tip: fix-gameloop-exception-cs0246 — TipLadder MenuBootstrap companion; SoftPromote Persist untouched.
 
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
