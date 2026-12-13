@@ -17,6 +17,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// tip: mainmenuui-full-host — FULL host ~99685 B; SoftPromote Persist untouched.
     // tip: full-script-tree-sync — FULL GameLoop (Mediate/Tavern/wave/GetWaveBoss) + StageParallax NESTED here (not separate file); SoftPromote Persist untouched.
+        /// tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
         /// tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
         /// tip: enter-church-pool-stage — TipLadder pool+church hosts; ultra-minimal pew fill + non-blue camera; SoftPromote Persist untouched.
         /// tip: arthurian-menu-recovery — FULL GameLoop EnsureExists + StageParallax embed; SoftPromote Persist untouched.

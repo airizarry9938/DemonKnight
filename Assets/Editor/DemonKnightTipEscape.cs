@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 syntax gate; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure; RunQuiet API pair (CS0117); SoftPromote Persist untouched.
@@ -54,7 +55,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-menuless-cs1525";
+    public const string TipPackageId = "fix-tipescape-chardbpath-cs0128";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -1020,6 +1021,12 @@ public static class DemonKnightTipEscape
                 why = "TipEscape missing MenuRecovery / Ensure pair HardWrite";
                 return false;
             }
+            // tip: fix-tipescape-chardbpath-cs0128 — TipLadder refuse TipEscape without charDbUnderCharsPath (CS0128 fix).
+            if (body.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing charDbUnderCharsPath (CS0128 belt)";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
@@ -1035,7 +1042,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-menuless-cs1525)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-tipescape-chardbpath-cs0128)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1520,14 +1527,15 @@ public static class DemonKnightTipEscape
             || gdtBody.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
             || gdtBody.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
             || gdtBody.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0) return true;
-        string charDbPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDatabase.cs");
-        string charDefPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDefinition.cs");
+        // tip: fix-tipescape-chardbpath-cs0128 — distinct locals (CS0128 vs named Data/ charDbPath/charDefPath above).
+        string charDbUnderCharsPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDatabase.cs");
+        string charDefUnderCharsPath = Path.Combine(root, "Assets", "Scripts", "Data", "Characters", "CharacterDefinition.cs");
         // Leftover FULL standalone → CS0101 vs GDT embed — must Escape stub.
-        if (File.Exists(charDbPath)
-            && File.ReadAllText(charDbPath).IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0)
+        if (File.Exists(charDbUnderCharsPath)
+            && File.ReadAllText(charDbUnderCharsPath).IndexOf("class CharacterDatabase", StringComparison.Ordinal) >= 0)
             return true;
-        if (File.Exists(charDefPath)
-            && File.ReadAllText(charDefPath).IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
+        if (File.Exists(charDefUnderCharsPath)
+            && File.ReadAllText(charDefUnderCharsPath).IndexOf("class CharacterDefinition", StringComparison.Ordinal) >= 0)
             return true;
         // tip: fix-church-blue-chardb — named MonoScripts must exist for Quiet Remap (fileID 11500000).
         string namedDb = Path.Combine(root, "Assets", "Scripts", "Data", "CharacterDatabase.cs");

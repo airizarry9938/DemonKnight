@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-tipescape-chardbpath-cs0128 — TipEscape DiskNeedsEscape rename charDbPath/charDefPath (CS0128); SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — reject mangled MenuLess `/    // tip` CS1525 HardWrite; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder TownRNG+SomersetChurch+thin CharDB; SoftPromote Persist untouched.
         // tip: fixmissing-runquiet-api — TipLadder FixMissing BEFORE Ensure (RunQuiet CS0117 belt); SoftPromote Persist untouched.
@@ -66,9 +67,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "17aac4198c5eecb8c3cd1dca5cf07ce7dfec9c7f"; // pin → fix-menuless-cs1525 feature 17aac41
+    public const string HardTipCommitSha = "32444f6dbfad655d4133c870b30b423ee648345a"; // pin → fix-tipescape-chardbpath-cs0128 feature 32444f6
 
-    private const string ExpectedPackageId = "fix-menuless-cs1525";
+    private const string ExpectedPackageId = "fix-tipescape-chardbpath-cs0128";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -81,6 +82,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-menuless-cs1525",
         "enter-church-pool-stage",
         "fixmissing-runquiet-api",
         "safe-mode-cs0260-escape",
@@ -813,6 +815,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("GameLoopFullHostOk", StringComparison.Ordinal) < 0)
             {
                 why = "TipEscape missing MenuRecovery / FULL-HOST PreferDelete (stale CDN)";
+                return false;
+            }
+            // tip: fix-tipescape-chardbpath-cs0128 — TipLadder refuse TipEscape without charDbUnderCharsPath (CS0128 fix).
+            if (body.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing charDbUnderCharsPath (CS0128 belt)";
                 return false;
             }
             return true;

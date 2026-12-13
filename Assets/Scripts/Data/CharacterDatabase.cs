@@ -1,3 +1,4 @@
+// tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
 // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
 // tip: enter-church-pool-stage — Classic Unity MonoScript filename for SO m_Script (CharDB SoftPromote / Resources).
 // Full members live as `partial` in GameDataTypes.cs. TipLadder lands THIS thin partial (not empty stub).

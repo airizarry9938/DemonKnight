@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// Full-screen Somerset church stage: characters seated on the 12 painted pews
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
+        // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
         // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
         // tip: enter-church-pool-stage — TipLadder church host (backdrop + ApplyArchitect); SoftPromote Persist untouched.
         // tip: fix-church-missing-scripts — SoftPromote Persist untouched companion (church Behaviour Missing Script).
