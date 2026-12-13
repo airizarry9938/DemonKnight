@@ -34,7 +34,7 @@ public static class DemonKnightSafeModeCs0260Escape
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     /// <summary>Updated to this tip feature SHA after ship pin; raw@main still preferred first.</summary>
-    public const string HardTipSha = "PLACEHOLDER_HARDTIP_SHA_REPLACE";
+    public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
 
     const string SessionGate = "DemonKnight.SafeModeArthurianRestore.Done." + TipId;
     const string PrefsOkKey = "DemonKnight.SafeModeArthurianRestore.LastOk." + TipId;

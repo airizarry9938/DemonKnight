@@ -74,7 +74,7 @@ public static class DemonKnightPackageVersion
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// HardTip pin → fix-church-backdrop-seats feature (filled after feature commit)
-    public const string HardTipSha = "PLACEHOLDER_HARDTIP_SHA_REPLACE";
+    public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

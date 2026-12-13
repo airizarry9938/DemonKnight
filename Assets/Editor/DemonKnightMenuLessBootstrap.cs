@@ -43,7 +43,7 @@ public static class DemonKnightMenuLessBootstrap
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>HardTip pin → fix-church-backdrop-seats feature (filled after pin). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "PLACEHOLDER_HARDTIP_SHA_REPLACE";
+    public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
