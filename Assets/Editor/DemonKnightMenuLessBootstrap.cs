@@ -45,8 +45,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → pause-dice-mediate-warband-priests (updated after feature commit). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "PENDING_FEATURE_SHA";
+    /// <summary>HardTip pin → pause-dice-mediate-warband-priests feature (37129d5d0962). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "37129d5d0962e9143666f9a32576c16351e71db2";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.

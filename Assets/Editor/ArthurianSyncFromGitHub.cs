@@ -72,7 +72,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "PENDING_FEATURE_SHA"; // pin → pause-dice-mediate-warband-priests feature
+    public const string HardTipCommitSha = "37129d5d0962e9143666f9a32576c16351e71db2"; // pin → pause-dice-mediate-warband-priests feature
 
     private const string ExpectedPackageId = "pause-dice-mediate-warband-priests";
 

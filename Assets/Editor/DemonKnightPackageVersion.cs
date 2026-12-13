@@ -76,8 +76,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-13T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → pause-dice-mediate-warband-priests (updated after feature commit lands)
-    public const string HardTipSha = "PENDING_FEATURE_SHA";
+    /// HardTip pin → pause-dice-mediate-warband-priests feature 37129d5d0962
+    public const string HardTipSha = "37129d5d0962e9143666f9a32576c16351e71db2";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
