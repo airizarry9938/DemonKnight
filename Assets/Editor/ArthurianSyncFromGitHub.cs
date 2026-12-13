@@ -55,15 +55,15 @@ public static class ArthurianSyncFromGitHub
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
     // tip: hard-gdt-partial-seal — Fallback MUST carry partial Character* (never enter-church 3888/4031 / 5b02fdd).
-    // Updated to tip main #124 interim; HardTip pin commit follows feature push.
-    private const string FallbackCommitSha = "ba100d29717836594d1c0a7c632cfcc5507bd383";
+    // HardTip pin → hard-gdt-partial-seal feature 91e296d
+    private const string FallbackCommitSha = "91e296de1aa91dd50309c94ea20ba52898791df5";
 
     /// <summary>
     /// Hard tip for FORCE host overwrite. Update every ship.
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "ba100d29717836594d1c0a7c632cfcc5507bd383"; // interim → tip main #124; pin → feature after push
+    public const string HardTipCommitSha = "91e296de1aa91dd50309c94ea20ba52898791df5"; // pin → hard-gdt-partial-seal feature
 
     private const string ExpectedPackageId = "hard-gdt-partial-seal";
 
