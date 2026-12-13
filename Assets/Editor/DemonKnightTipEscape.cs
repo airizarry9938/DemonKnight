@@ -14,7 +14,8 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
-        // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/Escape; TipLadder before ForceDelete; SoftPromote Persist untouched.
+        // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
+        // tip: hard-gdt-partial-seal — prior Seal (menus never ran in Safe Mode). SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
     // tip: fix-church-missing-scripts — church Behaviour Missing Script + StageParallax/PewSeatHover thin MonoScripts; SoftPromote Persist untouched.
@@ -50,7 +51,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "hard-gdt-partial-seal";
+    public const string TipPackageId = "safe-mode-cs0260-escape";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -190,10 +191,11 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                         || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                        || (body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
+                        || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                            && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
                         || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0))
-                    throw new Exception("Ensure missing CharDB/FixMissing Remap (hard-gdt-partial-seal)");
+                    throw new Exception("Ensure missing CharDB/FixMissing Remap (safe-mode-cs0260-escape)");
                 // TipEscape body must define THIS method (reject call-sites-only partials).
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
@@ -691,10 +693,10 @@ public static class DemonKnightTipEscape
                 @"public\s+(?!partial\b)class\s+CharacterDatabase\b",
                 "public partial class CharacterDatabase");
         }
-        if (next.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0)
+        if (next.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0)
         {
             const string mark =
-                "    // tip: hard-gdt-partial-seal — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
+                "    // tip: safe-mode-cs0260-escape — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
             int embed = next.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal);
             if (embed >= 0)
             {
@@ -716,7 +718,7 @@ public static class DemonKnightTipEscape
         try { File.Delete(dest); } catch { /* ignore */ }
         File.WriteAllText(dest, next, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         log?.AppendLine("EnsureGdtCharacterPartialsLocal HardWrite " + rel);
-        Debug.Log("[DemonKnight] TipEscape EnsureGdtCharacterPartialsLocal HardWrite (tip hard-gdt-partial-seal)");
+        Debug.Log("[DemonKnight] TipEscape EnsureGdtCharacterPartialsLocal HardWrite (tip safe-mode-cs0260-escape)");
         return 1;
     }
 
@@ -883,11 +885,12 @@ public static class DemonKnightTipEscape
             // tip: fix-church-missing-scripts — CharDB GDT MD4 + Fix Missing Behaviour scripts.
             if (body.IndexOf("RemapProfileUntilTyped", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryWriteScriptRefYaml", StringComparison.Ordinal) < 0
-                || (body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
+                || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                    && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                     && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
                 || body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)
             {
-                why = "Ensure missing CharDB/FixMissing Remap (hard-gdt-partial-seal)";
+                why = "Ensure missing CharDB/FixMissing Remap (safe-mode-cs0260-escape)";
                 return false;
             }
             return true;
@@ -966,7 +969,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (hard-gdt-partial-seal)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (safe-mode-cs0260-escape)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1284,7 +1287,8 @@ public static class DemonKnightTipEscape
             return true;
         // tip: fix-church-missing-scripts — Quiet Remap must also Fix Missing Behaviour scripts.
         if (ensureBody.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0
-            || (ensureBody.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
+            || (ensureBody.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                && ensureBody.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                 && ensureBody.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0))
             return true;
         // tip: force-compile-loop-halt — write-only-when-broken + typed-Load idle short-circuit.
@@ -1977,10 +1981,14 @@ public static class DemonKnightTipEscape
                     }
                     else
                     {
-                        // tip: fix-church-blue-chardb — Data/Character*.cs thin partial MonoScript.
-                        if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                        // tip: safe-mode-cs0260-escape — empty stub OR thin partial (Safe Mode CS0260 belt).
+                        if (ArthurianSyncFromGitHub.IsSafeEmbedNamespaceStub(body))
+                        {
+                            // OK — empty named Character* so non-partial GDT alone compiles.
+                        }
+                        else if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
                             throw new Exception("named Character MonoScript missing partial class " + cn + " (" + TipPackageId + ")");
-                        if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0)
+                        else if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0)
                             throw new Exception("rejected full Character* body in named MonoScript");
                     }
                 }
@@ -1991,7 +1999,8 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("UnityEngine.Random.value", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnityEngine.Object.DontDestroyOnLoad", StringComparison.Ordinal) < 0
-                        || (body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
+                        || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                            && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
                         || System.Text.RegularExpressions.Regex.IsMatch(
                             body, @"(?<!UnityEngine\.)Random\.(Range|value)")

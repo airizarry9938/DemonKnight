@@ -3808,7 +3808,8 @@ namespace ArthurianAutobattler
 
 
     // ===== force-chardb-gdt-embed EMBEDDED CharacterDefinition + CharacterDatabase =====
-    // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/EscapeBreakglass (CS0260 belt).
+    // tip: safe-mode-cs0260-escape — empty named Character* until GDT partial; asmdef Safe Mode escape.
+    // tip: hard-gdt-partial-seal — prior Seal after Force Sync/EscapeBreakglass (CS0260 belt).
     // tip: hard-gdt-partial-land — TipLadder HardWrites partial GDT BEFORE named Character*.
     // tip: force-chardb-partial-gdt — prior offline HardWrite + TipLadder refuse non-partial.
     // tip: fix-chardb-partial — BOTH embeds MUST stay `partial class` (named Data/Character*.cs are thin partials;

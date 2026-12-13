@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "hard-gdt-partial-seal";
-    public const string GitHint = "hard-gdt-partial-seal";
+    public const string Id = "safe-mode-cs0260-escape";
+    public const string GitHint = "safe-mode-cs0260-escape";
+        // tip: safe-mode-cs0260-escape — empty Character* + asmdef Safe Mode escape; SoftPromote Persist untouched.
         // tip: hard-gdt-partial-seal — ABSOLUTE LAST Seal after Force Sync/Escape; TipLadder before ForceDelete; SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — prior TipLadder GDT-before-Character* (still lost to stale Sync overwrite).
     // tip: fix-chardb-partial — CharacterDatabase/Definition GDT embeds must be partial (CS0260); SoftPromote Persist untouched.
@@ -62,11 +63,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T01:10:00Z";
+    public const string BuiltUtc = "2026-12-13T01:20:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → hard-gdt-partial-seal feature 91e296d
-    public const string HardTipSha = "91e296de1aa91dd50309c94ea20ba52898791df5";
+    /// HardTip pin → safe-mode-cs0260-escape feature 95d1181
+    public const string HardTipSha = "95d11810d90eb4721b6d562a87a8b416f8ff5f07";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -200,6 +201,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "hard-gdt-partial-seal",
             "hard-gdt-partial-land",
             "force-chardb-partial-gdt",
             "fix-chardb-partial",

@@ -54,8 +54,8 @@ public static class ArthurianSyncFromGitHub
     // tip: fix-menu-eventsystem-raycast — dead menu clicks: EventSystem + sort 29000 + hide idle Resurrection; WaitGate SILENT NO-OP kept; SoftPromote Persist untouched.
     // tip: force-ensure-waitgate-quiet — Ensure WaitGate SILENT NO-OP; OnLoad Ensure stays DISABLED; SoftPromote Persist untouched.
     // tip: force-gameloop-da59-dead — ForceOverwrite GameLoop+Ensure+PaperDoll FIRST; DA-59 OnLoad DELETE permanently empty; Ensure WaitGate kept.
-    // tip: hard-gdt-partial-seal — Fallback MUST carry partial Character* (never enter-church 3888/4031 / 5b02fdd).
-    // HardTip pin → hard-gdt-partial-seal feature 91e296d
+    // tip: safe-mode-cs0260-escape — Fallback MUST carry partial Character* (never enter-church 3888/4031 / 5b02fdd).
+    // HardTip pin → safe-mode-cs0260-escape feature 95d1181. Fallback keeps prior partial-GDT seal SHA.
     private const string FallbackCommitSha = "91e296de1aa91dd50309c94ea20ba52898791df5";
 
     /// <summary>
@@ -63,9 +63,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "91e296de1aa91dd50309c94ea20ba52898791df5"; // pin → hard-gdt-partial-seal feature
+    public const string HardTipCommitSha = "95d11810d90eb4721b6d562a87a8b416f8ff5f07"; // pin → safe-mode-cs0260-escape feature 95d1181
 
-    private const string ExpectedPackageId = "hard-gdt-partial-seal";
+    private const string ExpectedPackageId = "safe-mode-cs0260-escape";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -822,7 +822,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
             || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: hard-gdt-partial-land — TipLadder named Character* must be thin partials (body in GDT).
+            // tip: safe-mode-cs0260-escape — TipLadder named Character* may be empty stub OR thin partial.
+            // Empty stub = Safe Mode escape (non-partial GDT alone compiles); thin partial after GDT sealed.
             bool underCharacters = rel.Replace('\\', '/').IndexOf("/Characters/", StringComparison.OrdinalIgnoreCase) >= 0;
             string cn = Path.GetFileNameWithoutExtension(rel);
             if (underCharacters)
@@ -830,9 +831,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "TipLadder Character* under Characters/ not allowed (stub via Nuke/HardRestore)";
                 return false;
             }
+            if (IsSafeEmbedNamespaceStub(body))
+                return true;
             if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
             {
-                why = "TipLadder named " + cn + " missing thin partial";
+                why = "TipLadder named " + cn + " missing thin partial or empty stub";
                 return false;
             }
             return true;
@@ -1655,7 +1658,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
-                        || (body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
+                        || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+                            && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
                         || body.IndexOf("class CardFusionSystem", StringComparison.Ordinal) < 0
                         || body.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
@@ -1680,13 +1684,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     }
                     else
                     {
-                        // tip: fix-church-blue-chardb — Data/Character*.cs thin partial MonoScript (like StageLayoutProfile).
-                        if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
+                        // tip: safe-mode-cs0260-escape — empty stub OR thin partial (never full SO body).
+                        if (IsSafeEmbedNamespaceStub(body))
+                        {
+                            // OK — Safe Mode CS0260 escape shape.
+                        }
+                        else if (body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
                             throw new Exception("named Character MonoScript missing partial class " + cn);
-                        if (body.IndexOf("public class " + cn, StringComparison.Ordinal) >= 0
+                        else if (body.IndexOf("public class " + cn, StringComparison.Ordinal) >= 0
                             && body.IndexOf("partial class " + cn, StringComparison.Ordinal) < 0)
                             throw new Exception("rejected full non-partial " + cn + " (want thin partial MonoScript)");
-                        if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0)
+                        else if (body.IndexOf(": ScriptableObject", StringComparison.Ordinal) >= 0)
                             throw new Exception("rejected full Character* body in named MonoScript (want thin partial)");
                     }
                 }
@@ -2844,7 +2852,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// </summary>
 
     /// <summary>
-    /// tip: hard-gdt-partial-seal — True when on-disk GDT has BOTH Character* embeds as `partial class`.
+    /// tip: safe-mode-cs0260-escape — True when on-disk GDT has BOTH Character* embeds as `partial class`.
     /// SoftPromote Persist untouched.
     /// </summary>
     public static bool GdtHasCharacterPartialsOnDisk(string projectRoot = null)
@@ -2858,7 +2866,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: hard-gdt-partial-seal — ABSOLUTE LAST belt: Ensure → verify → tip/main HardWrite → Ensure →
+    /// tip: safe-mode-cs0260-escape — ABSOLUTE LAST belt: Ensure → verify → tip/main HardWrite → Ensure →
     /// if still non-partial, strip named Character* class decls (prevent CS0260 until next Escape).
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -2920,10 +2928,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             try
             {
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                string stub =
-                    "// tip: " + ExpectedPackageId + " — SEAL stripped class decl (GDT missing partial).\n"
-                    + "// Re-run Force Delete+Sync / Escape after tip GDT lands. SoftPromote Persist untouched.\n"
-                    + "namespace ArthurianAutobattler { }\n";
+                string stub = BuildEmptyCharacterMonoScriptStub(Path.GetFileNameWithoutExtension(rel));
                 if (WriteReplacing(dest, stub, deleteFirst: true))
                 {
                     touched++;
@@ -2941,7 +2946,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: hard-gdt-partial-seal — OFFLINE HardWrite: ensure GDT Character* embeds are `partial class`.
+    /// tip: safe-mode-cs0260-escape — OFFLINE HardWrite: ensure GDT Character* embeds are `partial class`.
     /// Named Data/Character*.cs thin partials + non-partial GDT = CS0260. No CDN required.
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -2959,10 +2964,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         string g = File.ReadAllText(dest);
         bool hasDb = g.IndexOf("partial class CharacterDatabase", StringComparison.Ordinal) >= 0;
         bool hasDef = g.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) >= 0;
-        // tip: hard-gdt-partial-seal — partial alone is enough to stop CS0260 (marker stamp optional).
+        // tip: safe-mode-cs0260-escape — partial alone is enough to stop CS0260 (marker stamp optional).
         if (hasDb && hasDef)
         {
-            if (g.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) >= 0
+            if (g.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) >= 0
+                || g.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) >= 0
                 || g.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) >= 0
                 || g.IndexOf("force-chardb-partial-gdt", StringComparison.Ordinal) >= 0)
             {
@@ -2971,7 +2977,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             // Stamp tip marker without touching class decls (avoid mtime churn rewrite of partials).
             const string mark =
-                "    // tip: hard-gdt-partial-seal — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
+                "    // tip: safe-mode-cs0260-escape — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
             string stamped = g;
             int embed = stamped.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal);
             if (embed >= 0)
@@ -3006,10 +3012,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 @"public\s+(?!partial\b)class\s+CharacterDatabase\b",
                 "public partial class CharacterDatabase");
         }
-        if (next.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0)
+        if (next.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
+            && next.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0)
         {
             const string mark =
-                "    // tip: hard-gdt-partial-seal — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
+                "    // tip: safe-mode-cs0260-escape — GDT Character* embeds MUST stay partial (CS0260 belt).\n";
             int embed = next.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal);
             if (embed >= 0)
             {
@@ -3033,7 +3040,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         try { File.Delete(dest); } catch { /* ignore */ }
         File.WriteAllText(dest, next, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         log?.AppendLine("EnsureGdtCharacterPartials HardWrite " + rel);
-        Debug.Log("[DemonKnight] EnsureGdtCharacterPartials HardWrite partial Character* into GameDataTypes (tip hard-gdt-partial-seal)");
+        Debug.Log("[DemonKnight] EnsureGdtCharacterPartials HardWrite partial Character* into GameDataTypes (tip " + ExpectedPackageId + ")");
         return 1;
     }
 
@@ -3710,7 +3717,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("force-chardb-gdt-embed EMBEDDED")
                    && body.Contains("partial class StageLayoutProfile")
                    && body.Contains("partial class ModularSpriteLibrary")
-                   && (body.Contains("hard-gdt-partial-seal")
+                   && (body.Contains("safe-mode-cs0260-escape")
+                   || body.Contains("hard-gdt-partial-seal")
                    || body.Contains("hard-gdt-partial-land")
                    || body.Contains("force-chardb-partial-gdt")
                    || body.Contains("force-autorepair-gate-inline")
@@ -4555,12 +4563,26 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             + "}\n";
     }
 
+    /// <summary>
+    /// tip: safe-mode-cs0260-escape — empty namespace stub (NO class decl) so non-partial GDT alone compiles.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static string BuildEmptyCharacterMonoScriptStub(string className)
+    {
+        return
+            "// tip: " + ExpectedPackageId + " — NO class decl until GDT is partial (CS0260 Safe Mode belt).\n"
+            + "// Was: " + className + ". Types live in GameDataTypes. SoftPromote Persist untouched.\n"
+            + "namespace ArthurianAutobattler\n"
+            + "{\n"
+            + "}\n";
+    }
+
     public static int NukeNamedProfileFiles(string root = null, System.Text.StringBuilder log = null)
     {
         if (string.IsNullOrEmpty(root))
             root = Directory.GetParent(Application.dataPath)!.FullName;
         int touched = 0;
-        // tip: hard-gdt-partial-seal — ALWAYS HardWrite partial GDT BEFORE named Character* MonoScripts.
+        // tip: safe-mode-cs0260-escape — ALWAYS HardWrite partial GDT BEFORE named Character* MonoScripts.
         try { touched += EnsureGdtCharacterPartialsOnDisk(root, log); }
         catch (System.Exception ex)
         {
@@ -4570,8 +4592,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         bool gdtPartial = GdtHasCharacterPartialsOnDisk(root);
         if (!gdtPartial)
         {
-            log?.AppendLine("NukeNamed: GDT still non-partial — skip Character* thin partials (CS0260 belt)");
-            Debug.LogWarning("[DemonKnight] NukeNamed skip Character* — GDT missing partial (tip hard-gdt-partial-seal)");
+            // tip: safe-mode-cs0260-escape — do NOT skip (skip left thin partials on disk → CS0260 Safe Mode).
+            // Actively HardWrite empty stubs so Downloads can leave Safe Mode without menus.
+            log?.AppendLine("NukeNamed: GDT still non-partial — WRITE empty Character* stubs (CS0260 Safe Mode belt)");
+            Debug.LogWarning("[DemonKnight] NukeNamed empty Character* stubs — GDT missing partial (tip " + ExpectedPackageId + ")");
         }
         foreach (string rel in NamedProfileMonoScriptPaths)
         {
@@ -4579,13 +4603,26 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 string className = Path.GetFileNameWithoutExtension(rel);
                 bool isCharacter = className == "CharacterDatabase" || className == "CharacterDefinition";
-                // tip: hard-gdt-partial-seal — NEVER land thin partial Character* while GDT is non-partial.
+                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                // tip: safe-mode-cs0260-escape — NEVER land thin partial Character* while GDT is non-partial.
+                // WRITE empty stubs (previous tip skipped → left thin partials → Safe Mode forever).
                 if (isCharacter && !gdtPartial)
                 {
-                    log?.AppendLine("HardWriteNamedProfile SKIP Character* (GDT non-partial) " + rel);
+                    string empty = BuildEmptyCharacterMonoScriptStub(className);
+                    if (File.Exists(dest) && IsSafeEmbedNamespaceStub(File.ReadAllText(dest)))
+                    {
+                        log?.AppendLine("HardWriteNamedProfile empty Character* already OK " + rel);
+                        continue;
+                    }
+                    if (WriteTextIfChanged(dest, empty))
+                    {
+                        touched++;
+                        string line = "HardWriteNamedProfile EMPTY Character* (GDT non-partial) " + rel;
+                        log?.AppendLine(line);
+                        Debug.LogWarning("[DemonKnight] " + line);
+                    }
                     continue;
                 }
-                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
                 // tip: force-compile-loop-halt — never HardWrite already-correct thin partials
                 // (tip-comment churn → mtime → reimport → compile forever).
                 if (File.Exists(dest))
