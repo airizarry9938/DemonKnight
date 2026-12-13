@@ -492,9 +492,7 @@ public static class DemonKnightMenuLessBootstrap
         if (body.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0) return false;
         if (body.IndexOf("StageParallaxController is NESTED", StringComparison.Ordinal) < 0) return false;
         if (body.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return false;
-        // Broken tip-bump splice: leftover `/` from `///` + `    // tip:` → CS1525.
-        if (body.IndexOf("/    // tip:", StringComparison.Ordinal) >= 0) return false;
-        // Line-scan: reject lone `/` lines (/// → // tip splice leftovers).
+        // Line-scan only (do NOT IndexOf the needle — this source contains that string in comments/docs).
         using (var reader = new System.IO.StringReader(body))
         {
             string line;
