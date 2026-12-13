@@ -588,8 +588,8 @@ namespace ArthurianAutobattler
                     foreach (var v in veterans)
                     {
                         if (v == null) continue;
-                        v.intelTierUnlocked = Mathf.Max(v.intelTierUnlocked, 3);
-                        GrudgeSaveManager.Instance?.RememberIntel(v.unitID, v.intelTierUnlocked);
+                        // tip: scout-sell-battle-pews — purchased intel only (no free Full Report).
+                        IntelGossip.ApplyRememberedIntelOnly(v);
                         RebindPaperDoll(v);
                     }
                     // Overlay trained/upgraded stats onto matching pew instances (or insert).
@@ -912,8 +912,8 @@ namespace ArthurianAutobattler
                 foreach (var r in recruitedParty)
                 {
                     if (r == null) continue;
-                    r.intelTierUnlocked = Mathf.Max(r.intelTierUnlocked, 3);
-                    GrudgeSaveManager.Instance?.RememberIntel(r.unitID, r.intelTierUnlocked);
+                    // tip: scout-sell-battle-pews — never free Full Report across nights.
+                    IntelGossip.ApplyRememberedIntelOnly(r);
                     RebindPaperDoll(r);
                 }
 
@@ -921,11 +921,15 @@ namespace ArthurianAutobattler
                     $"[DemonKnight] Night {currentNight}: restored party {recruitedParty.Count}, veterans {veterans?.Count ?? 0}.");
             }
 
+            // tip: scout-sell-battle-pews — after a wave loss, do NOT refill pews with new townsfolk.
+            bool refillAfterLoss = lastWaveWon != false;
             BeginTownNight(
                 keepSurvivors: recruitedParty.Count > 0,
                 restoreGoldFromSave: true,
                 savedGold: data != null ? data.playerGold : -1,
-                veterans: veterans);
+                veterans: veterans,
+                applyBankStartingBonus: true,
+                refillTownPool: refillAfterLoss);
         }
 
         private void BeginTownNight(
@@ -933,13 +937,15 @@ namespace ArthurianAutobattler
             bool restoreGoldFromSave,
             int savedGold = -1,
             List<RecruitInstance> veterans = null,
-            bool applyBankStartingBonus = true)
+            bool applyBankStartingBonus = true,
+            bool refillTownPool = true)
         {
             Debug.Log(
                 "[DemonKnight] BeginTownNight ENTER keepSurvivors=" + keepSurvivors
                 + " restoreGold=" + restoreGoldFromSave
                 + " applyBankBonus=" + applyBankStartingBonus
-                + " tip fix-enter-church-full-hosts");
+                + " refillTown=" + refillTownPool
+                + " tip scout-sell-battle-pews");
             disableTownTimer = false;
             townSecondsSpentThisPhase = 0f;
             SomersetRunes.SetGrudgeDeltaMultiplier(1f);
@@ -957,61 +963,72 @@ namespace ArthurianAutobattler
                         + " tip " + "fix-church-blue-chardb");
                 }
             }
-            Debug.Log("[DemonKnight] BeginTownNight step GenerateNewRunTown tip enter-church-pool-stage");
-            try
+
+            if (refillTownPool)
             {
-                currentTownPool = rngGenerator != null
-                    ? rngGenerator.GenerateNewRunTown()
-                    : new List<RecruitInstance>();
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError("[DemonKnight] BeginTownNight GenerateNewRunTown threw: " + ex.Message
-                    + " — empty pool belt tip enter-church-pool-stage");
-                currentTownPool = new List<RecruitInstance>();
-            }
-            if (currentTownPool == null || currentTownPool.Count == 0)
-            {
-                Debug.LogError(
-                    "[DemonKnight] BeginTownNight poolCount=0 — retry EnsureExists + GenerateNewRunTown tip enter-church-pool-stage");
+                Debug.Log("[DemonKnight] BeginTownNight step GenerateNewRunTown tip enter-church-pool-stage");
                 try
                 {
-                    rngGenerator = TownRNGGenerator.EnsureExists();
                     currentTownPool = rngGenerator != null
                         ? rngGenerator.GenerateNewRunTown()
                         : new List<RecruitInstance>();
                 }
                 catch (System.Exception ex)
                 {
-                    Debug.LogError("[DemonKnight] BeginTownNight empty-pool retry failed: " + ex.Message);
-                    currentTownPool = currentTownPool ?? new List<RecruitInstance>();
-                }
-            }
-            // tip: enter-church-pool-stage — absolute last belt when TownRNG host is stale / CharDB Missing Script.
-            if (currentTownPool == null || currentTownPool.Count == 0)
-            {
-                Debug.LogError(
-                    "[DemonKnight] BeginTownNight poolCount=0 after retry — BuildUltraMinimalTownPool tip enter-church-pool-stage");
-                try { currentTownPool = TownRNGGenerator.BuildUltraMinimalTownPool(); }
-                catch (System.Exception ex)
-                {
-                    Debug.LogError("[DemonKnight] BuildUltraMinimalTownPool failed: " + ex.Message);
+                    Debug.LogError("[DemonKnight] BeginTownNight GenerateNewRunTown threw: " + ex.Message
+                        + " — empty pool belt tip enter-church-pool-stage");
                     currentTownPool = new List<RecruitInstance>();
                 }
+                if (currentTownPool == null || currentTownPool.Count == 0)
+                {
+                    Debug.LogError(
+                        "[DemonKnight] BeginTownNight poolCount=0 — retry EnsureExists + GenerateNewRunTown tip enter-church-pool-stage");
+                    try
+                    {
+                        rngGenerator = TownRNGGenerator.EnsureExists();
+                        currentTownPool = rngGenerator != null
+                            ? rngGenerator.GenerateNewRunTown()
+                            : new List<RecruitInstance>();
+                    }
+                    catch (System.Exception ex)
+                    {
+                        Debug.LogError("[DemonKnight] BeginTownNight empty-pool retry failed: " + ex.Message);
+                        currentTownPool = currentTownPool ?? new List<RecruitInstance>();
+                    }
+                }
+                // tip: enter-church-pool-stage — absolute last belt when TownRNG host is stale / CharDB Missing Script.
+                if (currentTownPool == null || currentTownPool.Count == 0)
+                {
+                    Debug.LogError(
+                        "[DemonKnight] BeginTownNight poolCount=0 after retry — BuildUltraMinimalTownPool tip enter-church-pool-stage");
+                    try { currentTownPool = TownRNGGenerator.BuildUltraMinimalTownPool(); }
+                    catch (System.Exception ex)
+                    {
+                        Debug.LogError("[DemonKnight] BuildUltraMinimalTownPool failed: " + ex.Message);
+                        currentTownPool = new List<RecruitInstance>();
+                    }
+                }
             }
+            else
+            {
+                // tip: scout-sell-battle-pews — loss path: survivors/veterans only, no fresh pew refill.
+                currentTownPool = new List<RecruitInstance>();
+                Debug.Log(
+                    "[DemonKnight] BeginTownNight NO pew refill after loss — veterans only (tip scout-sell-battle-pews).");
+            }
+
             Debug.Log(
                 "[DemonKnight] BeginTownNight step poolCount="
                 + (currentTownPool != null ? currentTownPool.Count : -1)
-                + " tip enter-church-pool-stage");
+                + " tip scout-sell-battle-pews");
 
-            // Overlay veterans onto pews (kept stats / upgrades / intel for rehire).
+            // Overlay veterans onto pews (kept stats / upgrades / purchased intel for rehire).
             if (veterans != null && veterans.Count > 0)
             {
                 foreach (var v in veterans)
                 {
                     if (v == null) continue;
-                    v.intelTierUnlocked = Mathf.Max(v.intelTierUnlocked, 3);
-                    GrudgeSaveManager.Instance?.RememberIntel(v.unitID, v.intelTierUnlocked);
+                    IntelGossip.ApplyRememberedIntelOnly(v);
                     RebindPaperDoll(v);
                 }
                 WarbandAutosave.MergeVeteransIntoTown(currentTownPool, veterans);
@@ -1258,10 +1275,9 @@ namespace ArthurianAutobattler
             if (!string.IsNullOrEmpty(r.unitID) && !seenIds.Add(r.unitID))
                 return;
 
-            // Full stats / roles / intel visible on pew return (win or loss).
-            r.intelTierUnlocked = Mathf.Max(r.intelTierUnlocked, 3);
+            // tip: scout-sell-battle-pews — keep purchased scout only; never free Full Report on return.
             r.fusionIngredients = null;
-            GrudgeSaveManager.Instance?.RememberIntel(r.unitID, r.intelTierUnlocked);
+            IntelGossip.ApplyRememberedIntelOnly(r);
 
             // WaveVictory ★ is awarded via AwardWaveVictoryVeteranRanks (clone→canonical)
             // before disband so fused products can push rank onto leaves. Sync here only.
@@ -2044,11 +2060,38 @@ namespace ArthurianAutobattler
                 return;
             }
 
+            // tip: scout-sell-battle-pews — war message + Begin Battle button before auto-combat.
+            church?.CloseAllModals();
+            WarMarchConfirmUI.Ensure().Present(
+                BuildWarMarchMessage(),
+                BeginConfirmedBattle);
+        }
+
+        string BuildWarMarchMessage()
+        {
+            int wave = battleEngine != null ? Mathf.Max(1, battleEngine.currentBattleNumber) : 1;
+            int night = Mathf.Max(1, currentNight);
+            int n = recruitedParty != null ? recruitedParty.Count : 0;
+            return $"Night {night} · Wave {wave}\n"
+                   + $"Your warband of {n} marches into the rainy churchyard.\n"
+                   + "Steel yourselves — the horde answers no mercy.";
+        }
+
+        void BeginConfirmedBattle()
+        {
+            var church = ResolveChurchUI();
+            if (recruitedParty == null || recruitedParty.Count == 0)
+            {
+                DemonKnightCompatApi.FlashMarchBlocked(church, "Hire at least one soul before March to War.");
+                return;
+            }
+            if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
+            if (battleEngine == null) return;
+
             isTimerRunning = false;
             currentPhase = GamePhase.AutoBattle;
             // Every wave that starts MUST end with a pew disband (win or lose).
             mustDisbandPartyAfterCurrentWave = true;
-            church?.CloseAllModals();
             // tip: fix-night-wave-hud-progression — show calendar Night + combat Wave independently.
             RefreshNightHUD();
             church?.SetNight(currentNight);
@@ -2057,7 +2100,6 @@ namespace ArthurianAutobattler
             if (townCanvasObj != null) townCanvasObj.SetActive(false);
             if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(true);
             DemonKnightCompatApi.PrepareBattlefield();
-            // tip: fix-architect-apply-persist-facing — SceneBackground + battle pools on battle enter.
             try
             {
                 SceneBackgroundApplier.InvalidateCache();
@@ -2067,8 +2109,6 @@ namespace ArthurianAutobattler
                 viz?.ResolveArenaBindings();
             }
             catch { /* soft */ }
-            // tip: fix-characterdatabase-cs0246 — Force Sync CharacterDatabase MustRestore companion tip.
-            // tip: tab6-battle-combat-legend — combat verb legend + relic indicators on March.
             try { BattleCombatLegendHUD.Ensure()?.ShowForBattle(); }
             catch { /* soft */ }
             Debug.Log($"[DemonKnight] MARCH TO WAR — party {recruitedParty.Count}, wave {battleEngine.currentBattleNumber}.");

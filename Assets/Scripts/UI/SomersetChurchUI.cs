@@ -593,7 +593,8 @@ public class SomersetChurchUI : MonoBehaviour
                 new Vector2(pad + (third + gap) * 2f, 100f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
             EnsureDossierButtonChild(root, "Mediate", "Mediate",
                 new Vector2(pad, 48f), new Vector2(inner * 0.62f, 40f), new Color(0.30f, 0.20f, 0.35f));
-            EnsureDossierButtonChild(root, "DismissBtn", "Dismiss",
+            // tip: scout-sell-battle-pews — Dismiss → Sell (hire/2 refund).
+            EnsureDossierButtonChild(root, "DismissBtn", "Sell",
                 new Vector2(pad + inner * 0.62f + gap, 48f), new Vector2(inner * 0.38f - gap, 40f),
                 new Color(0.40f, 0.18f, 0.16f));
             EnsureDossierButtonChild(root, "DossierCloseX", "X",
@@ -760,14 +761,27 @@ public class SomersetChurchUI : MonoBehaviour
         void WireDismissButtons(Transform root)
         {
             if (root == null) return;
-            foreach (string name in new[] { "DismissBtn", "DossierCloseX" })
+            // tip: scout-sell-battle-pews — DismissBtn is Sell; X still closes.
+            var sell = root.Find("DismissBtn") ?? root.Find("SellBtn");
+            if (sell != null)
             {
-                var t = root.Find(name);
-                if (t == null) continue;
-                var btn = t.GetComponent<Button>();
-                if (btn == null) continue;
-                btn.onClick = new Button.ButtonClickedEvent();
-                btn.onClick.AddListener(CloseUnitSelectionMenu);
+                var btn = sell.GetComponent<Button>();
+                if (btn != null)
+                {
+                    btn.onClick = new Button.ButtonClickedEvent();
+                    btn.onClick.AddListener(SellSelected);
+                    ApplyHudButtonLabel(btn, "Sell");
+                }
+            }
+            var close = root.Find("DossierCloseX");
+            if (close != null)
+            {
+                var btn = close.GetComponent<Button>();
+                if (btn != null)
+                {
+                    btn.onClick = new Button.ButtonClickedEvent();
+                    btn.onClick.AddListener(CloseUnitSelectionMenu);
+                }
             }
         }
 
@@ -3255,12 +3269,19 @@ public class SomersetChurchUI : MonoBehaviour
                 : 0;
             var loopTrain = GameLoopManager.Instance;
             bool alreadyTrained = selected.HasTrainedThisWave(wave);
-            bool canTrainPay = !alreadyTrained
+            // tip: scout-sell-battle-pews — cannot Train until scouted.
+            bool scouted = selected.HasScoutIntel;
+            bool canTrainPay = scouted
+                               && !alreadyTrained
                                && ((Town != null && Town.playerGold >= RecruitInstance.TrainStatCostGold)
                                    || (loopTrain != null && loopTrain.trainingVouchers > 0));
-            string trainLbl(string stat) => alreadyTrained
-                ? $"{stat} ✓"
-                : $"{stat} {RecruitInstance.TrainStatCostGold}g";
+            string trainLbl(string stat)
+            {
+                if (!scouted) return $"{stat} (Scout)";
+                return alreadyTrained
+                    ? $"{stat} ✓"
+                    : $"{stat} {RecruitInstance.TrainStatCostGold}g";
+            }
             if (trainRangedButton != null)
             {
                 trainRangedButton.interactable = canTrainPay;
@@ -3275,6 +3296,21 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 trainSpeedButton.interactable = canTrainPay;
                 ApplyHudButtonLabel(trainSpeedButton, trainLbl("SPD"));
+            }
+
+            var sellT = dossierModal != null
+                ? (dossierModal.transform.Find("DismissBtn") ?? dossierModal.transform.Find("SellBtn"))
+                : null;
+            if (sellT != null)
+            {
+                var sellBtn = sellT.GetComponent<Button>();
+                bool inParty = IsSelectedHired();
+                int refund = selected.SellRefundGold;
+                if (sellBtn != null)
+                {
+                    sellBtn.interactable = inParty;
+                    ApplyHudButtonLabel(sellBtn, inParty ? $"Sell {refund}g" : "Sell");
+                }
             }
             // tip: pause-dice-mediate-warband-priests — Mediate only when this unit has a rivalry.
             int mediateCost = GameLoopManager.MediateCostGold;
@@ -3430,6 +3466,13 @@ public class SomersetChurchUI : MonoBehaviour
             if (selected == null || Town == null) return;
             var loop = GameLoopManager.Instance;
             int wave = loop != null ? loop.CurrentWaveNumber() : 0;
+            // tip: scout-sell-battle-pews — cannot upgrade until scouted.
+            if (!selected.HasScoutIntel)
+            {
+                WriteStatusFeedback("<color=#FFAA66>Scout first.</color> Train unlocks after Scout (10g).");
+                RefreshDossier();
+                return;
+            }
             if (selected.HasTrainedThisWave(wave))
             {
                 WriteStatusFeedback("<color=#FFAA66>Already trained this wave.</color> One Train per unit per wave.");
@@ -3541,10 +3584,8 @@ public class SomersetChurchUI : MonoBehaviour
                         ? CombatRole.BacklineRanged : CombatRole.FrontlineTank;
 
                 Town.playerGold -= cost;
-                // Recruited members always keep full stats visible (warband + pew return).
-                selected.intelTierUnlocked = Mathf.Max(selected.intelTierUnlocked, 3);
-                selected.isScouted = true;
-                GrudgeSaveManager.Instance?.RememberIntel(selected.unitID, selected.intelTierUnlocked);
+                // tip: scout-sell-battle-pews — hire does NOT free-unlock intel; track paid gold for Sell.
+                selected.lastHirePaidGold = cost;
                 // Phase 4 — reveal pop + gold burst on the pew seat before it leaves.
                 PlayHireRevealOnSeat(selected);
                 party.Add(selected);
@@ -3580,6 +3621,76 @@ public class SomersetChurchUI : MonoBehaviour
                 anim.PlayRecruitReveal();
                 return;
             }
+        }
+
+        bool IsSelectedHired()
+        {
+            if (selected == null || GameLoopManager.Instance?.recruitedParty == null) return false;
+            var party = GameLoopManager.Instance.recruitedParty;
+            return party.Contains(selected)
+                   || (!string.IsNullOrEmpty(selected.unitID)
+                       && party.Exists(m => m != null && m.unitID == selected.unitID));
+        }
+
+        /// <summary>
+        /// tip: scout-sell-battle-pews — Sell replaces Dismiss; refund = half of paid hire gold.
+        /// Returns the unit to pews.
+        /// </summary>
+        public void SellSelected()
+        {
+            if (Town == null || GameLoopManager.Instance == null) return;
+            if (selected == null)
+                selected = Town.PeekSelectedRecruit();
+            if (selected == null)
+            {
+                WriteStatusFeedback("<color=#FFAA66>Select a hired soul to Sell.</color>");
+                return;
+            }
+
+            var party = GameLoopManager.Instance.recruitedParty;
+            if (party == null || party.Count == 0 || !IsSelectedHired())
+            {
+                WriteStatusFeedback("<color=#FFAA66>Sell is for hired warband members.</color>");
+                RefreshDossier();
+                return;
+            }
+
+            var member = party.Find(m => m != null
+                                         && (m == selected
+                                             || (!string.IsNullOrEmpty(selected.unitID)
+                                                 && m.unitID == selected.unitID)));
+            if (member == null) member = selected;
+
+            int refund = member.SellRefundGold;
+            if (member.lastHirePaidGold <= 0)
+            {
+                // Heroes / free recruits — still allow release with 0g.
+                refund = 0;
+            }
+
+            party.Remove(member);
+            party.RemoveAll(m => m != null && !string.IsNullOrEmpty(member.unitID) && m.unitID == member.unitID);
+
+            if (GameLoopManager.Instance.currentTownPool == null)
+                GameLoopManager.Instance.currentTownPool = new List<RecruitInstance>();
+            if (!GameLoopManager.Instance.currentTownPool.Contains(member))
+                GameLoopManager.Instance.currentTownPool.Add(member);
+
+            Town.playerGold += refund;
+            WriteStatusFeedback(
+                refund > 0
+                    ? $"<color=#7CFF9A>Sold {member.characterName} for {refund}g</color> (half of {member.lastHirePaidGold}g hire)."
+                    : $"<color=#7CFF9A>Released {member.characterName}</color> (no hire paid — 0g).");
+            Debug.Log($"[DemonKnight] Sold {member.characterName} refund={refund}g paid={member.lastHirePaidGold}g.");
+
+            CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
+            DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
+            PopulatePews(GameLoopManager.Instance.currentTownPool);
+            CloseAllModals();
+            RefreshHUD();
+            UpdateWarbandHudLabel();
+            if (warbandModal != null && warbandModal.activeSelf)
+                RefreshWarbandPanel();
         }
 
         private void BuyTavernRound()
@@ -4029,16 +4140,67 @@ public class SomersetChurchUI : MonoBehaviour
                         ApplyWarbandPositionOutline(buttons[0], frontSelected);
                         ApplyWarbandPositionOutline(buttons[1], !frontSelected);
                     }
+                    AddSellButtonToWarbandRow(row, m);
                 }
                 else
                 {
                     row = BuildWarbandFallbackRow(warbandListContainer, body);
                     AddTrainButtonsToRow(row, m);
+                    AddSellButtonToWarbandRow(row, m);
                 }
             }
 
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(warbandListContainer as RectTransform);
+        }
+
+        void AddSellButtonToWarbandRow(GameObject row, RecruitInstance member)
+        {
+            if (row == null || member == null) return;
+            var existing = row.transform.Find("Sell");
+            GameObject sellGo;
+            if (existing != null)
+            {
+                sellGo = existing.gameObject;
+            }
+            else
+            {
+                sellGo = new GameObject("Sell", typeof(RectTransform), typeof(Image), typeof(Button));
+                sellGo.transform.SetParent(row.transform, false);
+                var rt = sellGo.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(1f, 0f);
+                rt.anchorMax = new Vector2(1f, 0f);
+                rt.pivot = new Vector2(1f, 0f);
+                rt.anchoredPosition = new Vector2(-8f, 6f);
+                rt.sizeDelta = new Vector2(100f, 32f);
+                sellGo.GetComponent<Image>().color = new Color(0.40f, 0.18f, 0.16f, 1f);
+                var lblGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                lblGo.transform.SetParent(sellGo.transform, false);
+                var lrt = lblGo.GetComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero;
+                lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = Vector2.zero;
+                lrt.offsetMax = Vector2.zero;
+                var tmp = lblGo.GetComponent<TextMeshProUGUI>();
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.fontSize = 15f;
+                tmp.color = Color.white;
+                tmp.raycastTarget = false;
+            }
+            int refund = member.SellRefundGold;
+            var label = sellGo.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null) label.text = $"Sell {refund}g";
+            var btn = sellGo.GetComponent<Button>();
+            if (btn != null)
+            {
+                var captured = member;
+                btn.onClick = new Button.ButtonClickedEvent();
+                btn.onClick.AddListener(() =>
+                {
+                    selected = captured;
+                    SellSelected();
+                });
+            }
         }
 
         private static void EnsureWarbandRowLayout(GameObject row)

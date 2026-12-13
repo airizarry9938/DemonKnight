@@ -36,8 +36,8 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "pause-dice-mediate-warband-priests";
-    // tip: pause-dice-mediate-warband-priests — MenuLess TipPackageId bump; SoftPromote Persist untouched.
+    public const string TipPackageId = "scout-sell-battle-pews";
+    // tip: scout-sell-battle-pews — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-church-recruit-inspect — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-gameloop-exception-cs0246 — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     const string Repo = "airizarry9938/DemonKnight";
@@ -45,7 +45,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → pause-dice-mediate-warband-priests feature (37129d5d0962). SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → scout-sell-battle-pews feature (37129d5d0962). SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "37129d5d0962e9143666f9a32576c16351e71db2";
 
     /// <summary>
@@ -153,7 +153,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (pause-dice-mediate-warband-priests)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (scout-sell-battle-pews)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -669,7 +669,7 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) >= 0
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
-            && body.IndexOf("pause-dice-mediate-warband-priests", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("scout-sell-battle-pews", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>

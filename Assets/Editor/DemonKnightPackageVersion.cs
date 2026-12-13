@@ -11,9 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "pause-dice-mediate-warband-priests";
-    public const string GitHint = "pause-dice-mediate-warband-priests";
-        // tip: pause-dice-mediate-warband-priests — pause timer, dice gambling, Mediate rivalry-only, warband outline, priest heal; SoftPromote Persist untouched.
+    public const string Id = "scout-sell-battle-pews";
+    public const string GitHint = "scout-sell-battle-pews";
+        // tip: scout-sell-battle-pews — scout gate + Sell + war march + no loss pew refill + evil block + star mask; SoftPromote Persist untouched.
         // tip: fix-church-recruit-inspect — church recruit inspect card + CharDB Load once-warn; SoftPromote Persist untouched.
         // tip: fix-gameloop-exception-cs0246 — GameLoop System.Exception CS0246 + TipLadder ForceOverwrite; SoftPromote Persist untouched.
         // tip: fix-church-backdrop-seats — default church BG + runtime seat + HUD_Bar + TipLadder TownSplit; SoftPromote Persist untouched.
@@ -73,11 +73,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-13T04:00:00Z";
+    public const string BuiltUtc = "2026-12-13T04:45:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → pause-dice-mediate-warband-priests feature 37129d5d0962
-    public const string HardTipSha = "37129d5d0962e9143666f9a32576c16351e71db2";
+    /// HardTip pin → scout-sell-battle-pews feature (set after feature commit)
+    public const string HardTipSha = "0000000000000000000000000000000000000000";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -211,6 +211,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "pause-dice-mediate-warband-priests",
             "fix-church-recruit-inspect",
             "fix-church-backdrop-seats",
             "safe-mode-arthurian-menu-restore",

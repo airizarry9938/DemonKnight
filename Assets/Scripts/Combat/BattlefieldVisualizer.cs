@@ -476,8 +476,8 @@ namespace ArthurianAutobattler
         public void SpawnPopup(CombatUnit targetUnit, string text, Color color)
         {
             if (this == null || !isActiveAndEnabled) return;
-            // tip: tab6-battle-combat-legend — feed combat legend / relic indicators from live popups.
-            try { BattleCombatLegendHUD.Ensure()?.NotifyPopup(text, color); }
+            // tip: scout-sell-battle-pews — unit status (fallen / attack / dodged) on battle display.
+            try { BattleCombatLegendHUD.Ensure()?.NotifyUnitStatus(targetUnit, text, color); }
             catch { /* soft */ }
             if (combatTextPrefab == null || targetUnit == null) return;
             if (activeActors.TryGetValue(targetUnit.unitID, out var actor) && actor != null)

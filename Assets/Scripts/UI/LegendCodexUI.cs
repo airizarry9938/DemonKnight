@@ -167,11 +167,13 @@ namespace ArthurianAutobattler
 
                 string legendId = LegendUnlockManager.LegendIdFor(entry.resultingType);
                 UnitType heroType = CardFusionSystem.NormalizeHeroType(entry.resultingType);
+                // tip: scout-sell-battle-pews — evil heroes cannot be recruited from Legends.
+                bool evilBlocked = CardFusionSystem.IsEvilHeroBlockedFromRecruit(heroType);
                 // tip: fix-intel-selected-only — always use concrete Need: copy (ignore stale SO fuse text).
                 string reqLine = CardFusionSystem.FormatLegacyRequirementLine(heroType);
                 string needLine = CardFusionSystem.FormatNeedLine(heroType);
-                bool unlocked = fusion != null && fusion.IsUnlockedThisWave(heroType);
-                bool ready = fusion != null && fusion.CanRecruitHero(heroType, party);
+                bool unlocked = !evilBlocked && fusion != null && fusion.IsUnlockedThisWave(heroType);
+                bool ready = !evilBlocked && fusion != null && fusion.CanRecruitHero(heroType, party);
                 bool alreadyHired = unlocked && !ready
                     && (party != null && party.Exists(m =>
                         m != null && CardFusionSystem.NormalizeHeroType(m.unitType) == heroType));
@@ -199,12 +201,15 @@ namespace ArthurianAutobattler
                 {
                     // Always show Need: next to the hero label (locked or unlocked).
                     string status;
-                    if (!unlocked) status = "[LOCKED]";
+                    if (evilBlocked) status = "[EVIL — NO RECRUIT]";
+                    else if (!unlocked) status = "[LOCKED]";
                     else if (ready) status = "[READY]";
                     else if (alreadyHired) status = "[IN WARBAND]";
                     else status = "";
                     string statusBit = string.IsNullOrEmpty(status) ? "" : $"  {status}";
-                    if (!unlocked)
+                    if (evilBlocked)
+                        nameTmp.text = $"<color=#AA5555>{entry.heroName}{statusBit}</color>  <color=#888888>Legend lore only</color>";
+                    else if (!unlocked)
                         nameTmp.text = $"<color=#888899>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
                     else if (ready)
                         nameTmp.text = $"<color=#7CFF9A>{entry.heroName}{statusBit}</color>  <color=#C8B89A>{needLine}</color>";
@@ -218,17 +223,24 @@ namespace ArthurianAutobattler
                 }
                 if (recipeTmp != null)
                 {
-                    // tip: fix-intel-selected-only — always readable Need: line (wave-only note).
-                    recipeTmp.text = unlocked
-                        ? $"{needLine}  ·  Wave only"
-                        : needLine;
+                    // tip: scout-sell-battle-pews — evil heroes show blocked; else Need: line.
+                    recipeTmp.text = evilBlocked
+                        ? "Cannot recruit evil heroes from Legends"
+                        : unlocked
+                            ? $"{needLine}  ·  Wave only"
+                            : needLine;
                     recipeTmp.fontSize = 17f;
                     recipeTmp.textWrappingMode = TextWrappingModes.Normal;
                     recipeTmp.overflowMode = TextOverflowModes.Overflow;
                 }
 
                 string loreBody;
-                if (!unlocked)
+                if (evilBlocked)
+                {
+                    loreBody = "Evil — cannot be recruited from the Heroes/Legends panel."
+                               + (string.IsNullOrWhiteSpace(lore) ? "" : $"\n\n{lore}");
+                }
+                else if (!unlocked)
                 {
                     loreBody = $"Locked — {needLine}."
                                + (string.IsNullOrWhiteSpace(lore) ? "" : $"\n\n{lore}");
@@ -276,11 +288,12 @@ namespace ArthurianAutobattler
                     && recruitBtn.gameObject.name.IndexOf("Expand", StringComparison.OrdinalIgnoreCase) < 0)
                 {
                     UnitType type = entry.resultingType;
-                    recruitBtn.interactable = ready;
+                    recruitBtn.interactable = ready && !evilBlocked;
                     var label = recruitBtn.GetComponentInChildren<TextMeshProUGUI>();
                     if (label != null)
                     {
-                        if (!unlocked) label.text = "Locked";
+                        if (evilBlocked) label.text = "Evil";
+                        else if (!unlocked) label.text = "Locked";
                         else if (ready) label.text = "Recruit";
                         else if (alreadyHired) label.text = "Hired";
                         else label.text = "Need";

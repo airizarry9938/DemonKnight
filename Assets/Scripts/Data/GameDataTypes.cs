@@ -168,6 +168,18 @@ namespace ArthurianAutobattler
         /// <summary>Intel / gossip scouted — hire −30% (min 5g). Dossier Potential/traits gate on intelTierUnlocked.</summary>
         public bool isScouted;
 
+        /// <summary>
+        /// tip: scout-sell-battle-pews — gold actually paid on Hire (Sell refund = half).
+        /// Not inflated by free intel; persists with the unit across nights.
+        /// </summary>
+        public int lastHirePaidGold;
+
+        /// <summary>True after Scout purchase (or MarkScouted) — gates Train + HP/ATK reveal.</summary>
+        public bool HasScoutIntel => isScouted || intelTierUnlocked >= 1;
+
+        /// <summary>Sell refund = half of what the player paid to hire.</summary>
+        public int SellRefundGold => Mathf.Max(0, lastHirePaidGold / 2);
+
         /// <summary>Combat trait id (MartyrsWard, SleeperSpike, PendragonBlood, …).</summary>
         public string hiddenTraitId;
 
@@ -597,6 +609,7 @@ namespace ArthurianAutobattler
                 battleSlotIndex = src.battleSlotIndex,
                 isDeployed = true,
                 isScouted = src.isScouted,
+                lastHirePaidGold = src.lastHirePaidGold,
                 hiddenTraitId = src.hiddenTraitId,
                 veteranRank = src.EffectiveVeteranRank,
                 victoryStars = src.EffectiveVeteranRank,
@@ -705,11 +718,17 @@ namespace ArthurianAutobattler
                 info += "\n";
             }
 
-            // tip: horde-timer-5min — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
-            if (intelTierUnlocked >= 1 || isScouted)
+            // tip: scout-sell-battle-pews — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
+            // Never free-reveal; intel persists only when purchased (RememberIntel).
+            if (HasScoutIntel)
             {
                 // Base sheet only — growth×potential stays behind Full Report so Scout cannot leak the roll.
                 info += $"HP: {maxHealth} | ATK: {attackDamage}\n";
+                // tip: scout-sell-battle-pews — known Train upgrades show on the info panel.
+                if (trainedHP + trainedATK + trainedSPD > 0)
+                    info += $"<color=#B8E986>Upgrades: HP+{trainedHP} · ATK+{trainedATK} · SPD+{trainedSPD}</color>\n";
+                else
+                    info += "<color=#888888>Upgrades: none yet (Train 50g after Scout)</color>\n";
             }
             else
                 info += $"HP: ??? | ATK: ??? (Scout {IntelTier1Cost}g)\n";
@@ -736,9 +755,11 @@ namespace ArthurianAutobattler
 
             // Hire add-ons / subtractions — same math as Recruit (Ng).
             info += $"<color=#FFE066>{hire.FormatDossierLines()}</color>\n";
+            if (lastHirePaidGold > 0)
+                info += $"<color=#C8B89A>Paid hire: {lastHirePaidGold}g · Sell refund: {SellRefundGold}g</color>\n";
 
             // Battle-only perk / rune effects — only after Scout so HP/ATK deltas do not leak.
-            if (intelTierUnlocked >= 1 || isScouted)
+            if (HasScoutIntel)
                 info += FormatBattleBonusLines();
 
             if (intelTierUnlocked >= 3)
@@ -1063,6 +1084,22 @@ namespace ArthurianAutobattler
             target.intelTierUnlocked = Mathf.Max(target.intelTierUnlocked, tier);
             MarkScouted(target);
             GrudgeSaveManager.Instance?.RememberIntel(target.unitID, target.intelTierUnlocked);
+        }
+
+        /// <summary>
+        /// tip: scout-sell-battle-pews — restore ONLY purchased intel from Grudge memory.
+        /// Never free-inflates to Full Report across nights.
+        /// </summary>
+        public static void ApplyRememberedIntelOnly(RecruitInstance r)
+        {
+            if (r == null) return;
+            int remembered = GrudgeSaveManager.Instance != null
+                ? GrudgeSaveManager.Instance.GetRememberedIntel(r.unitID) : 0;
+            if (remembered > 0)
+            {
+                r.intelTierUnlocked = Mathf.Max(r.intelTierUnlocked, remembered);
+                if (remembered >= 1) r.isScouted = true;
+            }
         }
 
         public static void MarkScouted(RecruitInstance r)
@@ -4516,11 +4553,22 @@ namespace ArthurianAutobattler
             return "Need: " + FormatLegacyRequirementLine(type);
         }
 
+        /// <summary>
+        /// tip: scout-sell-battle-pews — evil heroes cannot be recruited from Legends/Heroes panel.
+        /// Mordred remains Legend-only (allowed). Morgan / Green Knight are blocked.
+        /// </summary>
+        public static bool IsEvilHeroBlockedFromRecruit(UnitType type)
+        {
+            type = NormalizeHeroType(type);
+            return type == UnitType.MorganLeFay || type == UnitType.TheGreenKnight;
+        }
+
         /// <summary>True when the hero can be recruited this wave (unlocked + not already present).</summary>
         public bool CanRecruitHero(UnitType type, List<RecruitInstance> party)
         {
             type = NormalizeHeroType(type);
             if (type == UnitType.Merlin) return false;
+            if (IsEvilHeroBlockedFromRecruit(type)) return false;
             EvaluateWarbandUnlocks(party);
             if (!IsUnlockedThisWave(type)) return false;
             return !PartyHasHero(party, type);
@@ -4538,6 +4586,11 @@ namespace ArthurianAutobattler
             if (type == UnitType.Merlin)
             {
                 failReason = "Merlin cannot be recruited.";
+                return false;
+            }
+            if (IsEvilHeroBlockedFromRecruit(type))
+            {
+                failReason = "Evil heroes cannot be recruited from Legends.";
                 return false;
             }
             if (party == null)
@@ -5096,6 +5149,158 @@ namespace ArthurianAutobattler
         }
     }
 
+    /// <summary>
+    /// tip: scout-sell-battle-pews — March shows a war message + Begin Battle button before combat.
+    /// </summary>
+    public class WarMarchConfirmUI : MonoBehaviour
+    {
+        public static WarMarchConfirmUI Instance { get; private set; }
+
+        Canvas canvas;
+        GameObject root;
+        TextMeshProUGUI bodyText;
+        System.Action onBegin;
+
+        public static WarMarchConfirmUI Ensure()
+        {
+            if (Instance != null) return Instance;
+            var existing = FindFirstObjectByType<WarMarchConfirmUI>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return existing;
+            }
+            var go = new GameObject("WarMarchConfirmUI");
+            Instance = go.AddComponent<WarMarchConfirmUI>();
+            return Instance;
+        }
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        public void Present(string message, System.Action beginBattle)
+        {
+            onBegin = beginBattle;
+            EnsureUi();
+            if (bodyText != null) bodyText.text = message ?? "March to war.";
+            if (root != null) root.SetActive(true);
+        }
+
+        void Confirm()
+        {
+            if (root != null) root.SetActive(false);
+            var cb = onBegin;
+            onBegin = null;
+            cb?.Invoke();
+        }
+
+        void Cancel()
+        {
+            onBegin = null;
+            if (root != null) root.SetActive(false);
+        }
+
+        void EnsureUi()
+        {
+            if (canvas != null) return;
+
+            var canvasGo = new GameObject("WarMarchCanvas",
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasGo.transform.SetParent(transform, false);
+            DontDestroyOnLoad(canvasGo);
+            canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 350;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            root = new GameObject("WarMarchPanel", typeof(RectTransform), typeof(Image));
+            root.transform.SetParent(canvasGo.transform, false);
+            var rt = root.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(640f, 280f);
+            root.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.07f, 0.94f);
+
+            bodyText = CreateTmp(root.transform, "WarMessage", 22f, TextAlignmentOptions.Center,
+                new Color(0.92f, 0.88f, 0.78f));
+            var bodyRt = (RectTransform)bodyText.transform;
+            bodyRt.anchorMin = new Vector2(0f, 0.35f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.offsetMin = new Vector2(24f, 8f);
+            bodyRt.offsetMax = new Vector2(-24f, -24f);
+            bodyText.textWrappingMode = TextWrappingModes.Normal;
+
+            var beginGo = new GameObject("BeginBattle", typeof(RectTransform), typeof(Image), typeof(Button));
+            beginGo.transform.SetParent(root.transform, false);
+            var beginRt = beginGo.GetComponent<RectTransform>();
+            beginRt.anchorMin = new Vector2(0.5f, 0f);
+            beginRt.anchorMax = new Vector2(0.5f, 0f);
+            beginRt.pivot = new Vector2(0.5f, 0f);
+            beginRt.anchoredPosition = new Vector2(-110f, 28f);
+            beginRt.sizeDelta = new Vector2(200f, 48f);
+            beginGo.GetComponent<Image>().color = new Color(0.45f, 0.16f, 0.14f, 1f);
+            beginGo.GetComponent<Button>().onClick.AddListener(Confirm);
+            var beginLbl = CreateTmp(beginGo.transform, "Label", 20f, TextAlignmentOptions.Center, Color.white);
+            StretchFull((RectTransform)beginLbl.transform);
+            beginLbl.text = "Begin Battle";
+
+            var cancelGo = new GameObject("CancelMarch", typeof(RectTransform), typeof(Image), typeof(Button));
+            cancelGo.transform.SetParent(root.transform, false);
+            var cancelRt = cancelGo.GetComponent<RectTransform>();
+            cancelRt.anchorMin = new Vector2(0.5f, 0f);
+            cancelRt.anchorMax = new Vector2(0.5f, 0f);
+            cancelRt.pivot = new Vector2(0.5f, 0f);
+            cancelRt.anchoredPosition = new Vector2(110f, 28f);
+            cancelRt.sizeDelta = new Vector2(160f, 48f);
+            cancelGo.GetComponent<Image>().color = new Color(0.22f, 0.22f, 0.26f, 1f);
+            cancelGo.GetComponent<Button>().onClick.AddListener(Cancel);
+            var cancelLbl = CreateTmp(cancelGo.transform, "Label", 18f, TextAlignmentOptions.Center,
+                new Color(0.85f, 0.82f, 0.75f));
+            StretchFull((RectTransform)cancelLbl.transform);
+            cancelLbl.text = "Hold";
+
+            root.SetActive(false);
+        }
+
+        static TextMeshProUGUI CreateTmp(
+            Transform parent, string name, float size, TextAlignmentOptions align, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            var tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.fontSize = size;
+            tmp.alignment = align;
+            tmp.color = color;
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
+        static void StretchFull(RectTransform rt)
+        {
+            if (rt == null) return;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+    }
+
     // tip: force-fusion-legend-gdt-embed — ForceOverwrite GameDataTypes embed (CS0103 wipe belt).
     /// <summary>
     /// In-battle compact legend: combat verbs (Attack / Defend / Heal / Hex / Shield / Drain)
@@ -5225,38 +5430,57 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>Called from BattlefieldVisualizer.SpawnPopup — classifies live combat verbs.</summary>
-        public void NotifyPopup(string text, Color color)
+        public void NotifyPopup(string text, Color color) =>
+            NotifyUnitStatus(null, text, color);
+
+        /// <summary>
+        /// tip: scout-sell-battle-pews — unit status on the battle display
+        /// (fallen, attack, dodged/flinch, heals, powers) with unit name when known.
+        /// </summary>
+        public void NotifyUnitStatus(CombatUnit unit, string text, Color color)
         {
             if (string.IsNullOrEmpty(text)) return;
             string t = text.Trim();
             string upper = t.ToUpperInvariant();
+            string who = unit != null && !string.IsNullOrEmpty(unit.unitName)
+                ? unit.unitName
+                : null;
 
             if (upper.Contains("SCABBARD"))
                 MarkRelicUsed(RelicID.ScabbardOfExcalibur, "Scabbard saved a knight!");
             else if (upper.Contains("HEXED"))
-                FlashPower("Hex — APS halved", color);
+                FlashPower(Named(who, "Hex — APS halved"), color);
             else if (upper.Contains("WARD") || upper.Contains("MARTYR"))
-                FlashPower(upper.Contains("MARTYR") ? "Martyr Ward — survive lethal" : "Ward applied", color);
+                FlashPower(Named(who, upper.Contains("MARTYR") ? "Martyr Ward — survive lethal" : "Ward applied"), color);
+            else if (upper.Contains("FLINCH") || upper.Contains("DODG"))
+                PushFeed(Named(who, "Dodged"), new Color(0.75f, 0.75f, 0.8f));
+            else if (upper.Contains("FALLEN") || upper.Contains("DIED") || upper == "DEAD")
+                PushFeed(Named(who, "Fallen"), new Color(1f, 0.35f, 0.3f));
             else if (upper.StartsWith("+") && (color.g > color.r && color.g > color.b || upper.Contains("HEAL")))
-                FlashPower("Heal " + t, color);
+                FlashPower(Named(who, "Heal " + t), color);
             else if (upper.Contains("SHIELD"))
-                FlashPower("Shield absorb " + t, color);
+                FlashPower(Named(who, "Shield absorb " + t), color);
             else if (upper.Contains("PENDRAGON") || upper.Contains("GRAIL!") || upper.Contains("FAE!")
                      || upper.Contains("AWAKENED") || upper.Contains("REVIVED") || upper.Contains("CHARMED")
                      || upper.Contains("PETRIFIED") || upper.Contains("SEDUCED") || upper.Contains("TURNCOAT")
-                     || upper.Contains("ENDURE") || upper.Contains("FEAR") || upper.Contains("FLINCH")
-                     || upper.Contains("PIERCE") || upper.Contains("TITHE"))
-                FlashPower(t, color);
-            else if (t.StartsWith("-") || t.StartsWith("+"))
-                PushFeed(t, color); // damage / heal numbers
+                     || upper.Contains("ENDURE") || upper.Contains("FEAR")
+                     || upper.Contains("PIERCE") || upper.Contains("TITHE") || upper.Contains("NO REACH"))
+                FlashPower(Named(who, t), color);
+            else if (t.StartsWith("-"))
+                PushFeed(Named(who, "Attack " + t), color);
+            else if (t.StartsWith("+"))
+                PushFeed(Named(who, t), color);
             else
-                PushFeed(t, color);
+                PushFeed(Named(who, t), color);
 
             // Chalice: extra green heal popups while relic owned — light the chip.
             if (ownedAtBattleStart.Contains(RelicID.ChaliceOfTheGrail)
                 && t.StartsWith("+") && color.g >= 0.7f)
                 MarkRelicUsed(RelicID.ChaliceOfTheGrail, null);
         }
+
+        static string Named(string who, string verb) =>
+            string.IsNullOrEmpty(who) ? verb : $"{who} · {verb}";
 
         /// <summary>Black Mirror clone applied at battle start.</summary>
         public void NotifyMirrorClone(string peasantName)

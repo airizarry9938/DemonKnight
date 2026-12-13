@@ -73,7 +73,9 @@ namespace ArthurianAutobattler
             }
             else
             {
-                go = new GameObject(ChildName, typeof(RectTransform), typeof(Canvas), typeof(CanvasRenderer));
+                // tip: scout-sell-battle-pews — NO nested overrideSorting Canvas (stars bled through modals).
+                // Stay in pew hierarchy so RectMask2D / modal canvases correctly occlude ★.
+                go = new GameObject(ChildName, typeof(RectTransform), typeof(CanvasRenderer));
                 go.transform.SetParent(seatRoot, false);
                 var rt = go.GetComponent<RectTransform>();
                 // Top-right INSIDE the seat — front pews / masks used to clip the
@@ -83,12 +85,6 @@ namespace ArthurianAutobattler
                 rt.pivot = new Vector2(1f, 1f);
                 rt.anchoredPosition = new Vector2(-2f, -2f);
                 rt.sizeDelta = new Vector2(48f, 22f);
-
-                var canvas = go.GetComponent<Canvas>();
-                // tip: fix-menu-eventsystem-raycast — was 520 (> MainMenu 500) so nested pew badges
-                // sorted above the boot menu and could steal overlay raycasts. Stay under menu (29000).
-                canvas.overrideSorting = true;
-                canvas.sortingOrder = 40;
 
                 // Dark pill so the gold star reads on busy paper-doll art.
                 var bgGo = new GameObject("StarBg", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -144,11 +140,20 @@ namespace ArthurianAutobattler
                 migrate.sizeDelta = new Vector2(48f, 22f);
             }
 
-            var c = go.GetComponent<Canvas>();
-            if (c != null)
+            // tip: scout-sell-battle-pews — strip leftover nested Canvas overrides from older builds.
+            var stale = go.GetComponent<Canvas>();
+            if (stale != null)
             {
-                c.overrideSorting = true;
-                c.sortingOrder = 40;
+                stale.overrideSorting = false;
+                if (Application.isPlaying)
+                    Object.Destroy(stale);
+                else
+                    Object.DestroyImmediate(stale);
+            }
+            // Ensure Image children are maskable so pew / modal masks clip stars.
+            foreach (var img in go.GetComponentsInChildren<Image>(true))
+            {
+                if (img != null) img.maskable = true;
             }
             go.transform.SetAsLastSibling();
             return go;
