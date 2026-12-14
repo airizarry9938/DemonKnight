@@ -91,7 +91,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "98292d1a036768c1bdd2274b9f583283a63302ba"; // pin → sync-pin-hardtip-actors feature 98292d1a0367
+    public const string HardTipCommitSha = "3302069d57f962f8f2561fb81052ea7f71bd7356"; // pin → tipescape-hardtip-first feature 3302069d57f9
 
     private const string ExpectedPackageId = "tipescape-hardtip-first";
     // tip: tipescape-hardtip-first — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
