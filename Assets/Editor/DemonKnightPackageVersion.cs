@@ -84,8 +84,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-14T03:05:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → battle-class-sprite-slots feature (set after feature commit)
-    public const string HardTipSha = "790044f6404a19610d4bb9122927e9c403c58512";
+    /// HardTip pin → battle-class-sprite-slots feature 232eba2d8664
+    public const string HardTipSha = "232eba2d86649203456138daf09ca3e460490ba8";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

@@ -79,7 +79,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "790044f6404a19610d4bb9122927e9c403c58512"; // pin → fix-manual-facing-buttons feature 790044f6404a
+    public const string HardTipCommitSha = "232eba2d86649203456138daf09ca3e460490ba8"; // pin → battle-class-sprite-slots feature 232eba2d8664
 
     private const string ExpectedPackageId = "battle-class-sprite-slots";
 

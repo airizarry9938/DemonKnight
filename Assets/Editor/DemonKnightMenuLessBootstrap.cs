@@ -52,8 +52,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → battle-class-sprite-slots feature (set after feature commit). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "790044f6404a19610d4bb9122927e9c403c58512";
+    /// <summary>HardTip pin → battle-class-sprite-slots feature 232eba2d8664. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "232eba2d86649203456138daf09ca3e460490ba8";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
