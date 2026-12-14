@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: fix-manual-facing-buttons — Flip Good / Flip Evil companion; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-separate-good-evil-facing — independent good/evil facing companion; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-battleground-good-faces-east — good faces east companion; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-tmp-menu-glyph — HUD Menu Esc ASCII companion; SoftPromote Persist untouched.</summary>

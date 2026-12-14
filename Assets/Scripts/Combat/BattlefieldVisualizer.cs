@@ -417,6 +417,8 @@ namespace ArthurianAutobattler
 
             ResolveArenaBindings();
             CleanupDeadActors();
+            // tip: fix-manual-facing-buttons — load designer Flip Good / Flip Evil prefs before spawn.
+            UnitVisualActor.SyncFacingFromProfile();
 
             // Prefab optional — runtime UnitVisualActor still builds HP bar + block.
             for (int i = 0; i < (aliveHumans?.Count ?? 0); i++)
@@ -433,7 +435,7 @@ namespace ArthurianAutobattler
                     art = ResolveBattleSprite(u.unitType, u.unitID);
                 float scale = ResolveVisualScale(u.unitType);
                 int slot = u.battleSlotIndex >= 0 ? u.battleSlotIndex : i;
-                // tip: fix-separate-good-evil-facing — good LEFT slots; independent +scale.x east (GoodFacingScaleX).
+                // tip: fix-manual-facing-buttons — good LEFT slots; uses GoodFacingScaleX (Flip Good).
                 actor.Initialize(u, art, CalculateSlotPosition(true, slot), isGoodSide: true, scale);
                 activeActors[u.unitID] = actor;
             }
@@ -447,7 +449,7 @@ namespace ArthurianAutobattler
                 UnitVisualActor actor = SpawnActor();
                 Sprite art = ResolveBattleSprite(d.unitType, d.unitID) ?? GetDemonSprite(d.unitType);
                 float scale = ResolveVisualScale(d.unitType);
-                // tip: fix-separate-good-evil-facing — evil RIGHT slots; independent −scale.x west (EvilFacingScaleX).
+                // tip: fix-manual-facing-buttons — evil RIGHT slots; uses EvilFacingScaleX (Flip Evil).
                 // Changing good facing never touches this path.
                 int slot = d.battleSlotIndex >= 0 ? d.battleSlotIndex : i;
                 if (slot >= StageLayoutProfile.EnemyBattleCount)

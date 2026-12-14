@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: fix-manual-facing-buttons — TipEscape TipLadder Flip Good / Flip Evil; SoftPromote Persist untouched.
         // tip: fix-separate-good-evil-facing — TipEscape TipLadder independent good/evil facing; SoftPromote Persist untouched.
         // tip: fix-battleground-good-faces-east — TipEscape TipLadder good faces east; SoftPromote Persist untouched.
         // tip: fix-tmp-menu-glyph — TipEscape TipLadder HUD Menu Esc ASCII; SoftPromote Persist untouched.
@@ -67,7 +68,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-separate-good-evil-facing";
+    public const string TipPackageId = "fix-manual-facing-buttons";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -504,7 +505,7 @@ public static class DemonKnightTipEscape
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
-            && body.IndexOf("fix-separate-good-evil-facing", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("fix-manual-facing-buttons", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1095,7 +1096,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-separate-good-evil-facing", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-manual-facing-buttons", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
@@ -1108,7 +1109,7 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-separate-good-evil-facing", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-manual-facing-buttons", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1221,7 +1222,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-separate-good-evil-facing)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-manual-facing-buttons)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1352,6 +1353,8 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "fix-separate-good-evil-facing",
+            "fix-battleground-good-faces-east",
             "scout-sell-battle-pews",
             "pause-dice-mediate-warband-priests",
             "fix-church-recruit-inspect",
@@ -1638,6 +1641,9 @@ public static class DemonKnightTipEscape
         if (ensureBody.IndexOf("IsValidMultiClassScriptFileId", StringComparison.Ordinal) < 0) return true;
         if (ensureBody.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("authored facing RIGHT", StringComparison.OrdinalIgnoreCase) < 0) return true;
+        // tip: fix-manual-facing-buttons
+        if (archBody.IndexOf("Flip Good", StringComparison.Ordinal) < 0) return true;
+        if (archBody.IndexOf("DrawBattleFacingDesignerControls", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("DrawStagePlacerTab", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("PersistAllProfiles", StringComparison.Ordinal) < 0) return true;
         if (archBody.IndexOf("TryPewBodyFallbackFromGoodTroops", StringComparison.Ordinal) < 0
