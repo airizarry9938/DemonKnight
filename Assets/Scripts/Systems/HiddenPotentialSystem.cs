@@ -114,7 +114,8 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Investigate-tier Potential: archetype class ceiling as a growth band (not the exact roll).
+        /// Full Report Potential band: archetype class ceiling as a growth band (not the exact roll).
+        /// tip: full-report-traits-gate — band + traits unlock only after Full Report (30g).
         /// Matches <see cref="RollOnto"/> ranges so players see the bucket without the precise ×mult.
         /// </summary>
         public static void GetArchetypeBand(SecretArchetype arch, out float minMult, out float maxMult)
@@ -144,7 +145,7 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>Player-facing Potential line (Investigate): band / class ceiling only.</summary>
+        /// <summary>Player-facing Potential line (Full Report): band / class ceiling only.</summary>
         public static string FormatPotentialBand(SecretArchetype arch)
         {
             GetArchetypeBand(arch, out float min, out float max);

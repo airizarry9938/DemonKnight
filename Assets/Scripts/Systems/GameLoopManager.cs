@@ -5,8 +5,9 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: full-report-traits-gate — Traits/Potential gated behind Full Report 30g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
-    /// <summary>tip: warband-panel-intel-gate — warband panel Scout/Investigate gate companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
+    /// <summary>tip: warband-panel-intel-gate — warband panel Scout gate companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: warband-pew-persist — survivors carry hired; pew pool persists; end on win or can't purchase; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: battle-class-sprite-slots — Tab 6 battle class sprites (not church pew); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: fix-manual-facing-buttons — Flip Good / Flip Evil companion; SoftPromote Persist untouched.</summary>
