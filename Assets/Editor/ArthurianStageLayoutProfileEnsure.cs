@@ -71,7 +71,8 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
-    const string TipPackageId = "stable-tab6-battle-sprites";
+    const string TipPackageId = "tab6-battle-token-lock";
+    // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
     // tip: stable-tab6-battle-sprites — TipLadder Ensure companion static Tab 6 class slots; SoftPromote Persist untouched.
     // tip: pew-return-stars-night — TipLadder Ensure companion pew return with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — TipLadder Ensure companion Horde 0 → 10s auto-march; SoftPromote Persist untouched.

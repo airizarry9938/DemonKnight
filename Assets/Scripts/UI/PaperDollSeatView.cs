@@ -588,26 +588,35 @@ namespace ArthurianAutobattler
             if (actor == null) return;
             uiMode = false;
             boundRecruit = null;
-            library = ModularSpriteLibrary.Load();
+            // tip: tab6-battle-token-lock — NEVER load ModularSpriteLibrary for battle tokens.
+            // Library Idle/Pose multi-frame clips overwrote Tab 6 class slots every tick
+            // (looked like church/spliced character cycling after ResolveBattleSprite was static).
+            // Attack/Defend still bind from exact-sprite Tab 6 combat anims only.
+            library = null;
             bodySr = actor.spriteRenderer;
             // Single-sprite battle — ignore Outfit/Head/Prop children.
             outfitSr = null;
             headSr = null;
             propSr = null;
+            homeBodySprite = bodySr != null ? bodySr.sprite : null;
             // tip: architect-sprite-combat-anims — resolve exact-sprite Attack/Defend after artwork assigned.
-            TryBindCombatAnimsFromSprite(bodySr != null ? bodySr.sprite : null);
-        // tip: stable-tab6-battle-sprites — Tab 6 static class sprites companion; SoftPromote Persist untouched.
-        // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
-// tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
-// tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
+            TryBindCombatAnimsFromSprite(homeBodySprite);
+            // tip: tab6-battle-token-lock — Tab 6 static class sprites stay on body; SoftPromote Persist untouched.
+            // tip: stable-tab6-battle-sprites — Tab 6 static class sprites companion; SoftPromote Persist untouched.
+            // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
             // tip: fix-manual-facing-buttons — capture after UnitVisualActor.ApplyFacingScale
             // tip: fix-separate-good-evil-facing — capture after UnitVisualActor.ApplyFacingScale
             // so breath bob / death lerp keep independent facing (good +x east / evil −x west).
             CaptureBase();
-            ResolveClips();
+            // Idle multi-frame ONLY from exact-sprite Tab 6 binding — never ModularSpriteLibrary.
+            poseClip = boundIdleClip != null && boundIdleClip.FrameCount > 1 ? boundIdleClip : null;
+            poseMulti = poseClip != null;
             startOffset = UnityEngine.Random.Range(0f, 1.5f);
             state = AnimState.Idle;
             stateTime = 0f;
+            // Re-assert Tab 6 designated artwork (library cycle path removed).
+            if (homeBodySprite != null)
+                SetLayerSprite(0, homeBodySprite);
             enabled = true;
         }
 
@@ -817,6 +826,7 @@ namespace ArthurianAutobattler
         void ResolveClips()
         {
             // tip: architect-sprite-combat-anims — prefer per-sprite idle when bound; else library.
+            // tip: tab6-battle-token-lock — battle actors set library=null; pews may still use library Idle.
             poseClip = boundIdleClip != null && boundIdleClip.FrameCount > 0
                 ? boundIdleClip
                 : FindSpriteClip(SpriteAnimClip.Idle);

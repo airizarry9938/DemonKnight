@@ -3729,6 +3729,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Prefer Architect Tab 6 battle sprite for this unit type.
+        /// tip: tab6-battle-token-lock — pair with ModularSpriteAnimator battle idle lock (no lib cycle).
         /// tip: stable-tab6-battle-sprites — troop/evil pools use the FIRST usable Tab 6 slot
         /// (static per class: all Peasants share Peasant[0], etc.). No per-unitId hash cycling
         /// across pool entries (that looked like random church-character cycling). Legend/boss
