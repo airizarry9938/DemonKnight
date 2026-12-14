@@ -1,3 +1,5 @@
+// tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
+// tip: fix-battle-facing-apply — facing tip companion must not stomp SomersetChurchUI lambdas back to bare CloseFloatingModals.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: tipladder-church-lambda-pin — TipLadder/TipEscape HardTip-pin Church FIRST with () => CloseFloatingModals() (CS1503); SoftPromote Persist never edit.
 // tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
