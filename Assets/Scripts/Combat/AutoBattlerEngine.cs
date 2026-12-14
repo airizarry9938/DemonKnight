@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: battle-class-sprite-slots — battle tokens use Tab 6 class sprites, not church pew art; SoftPromote Persist untouched.
     // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
@@ -68,7 +69,10 @@ namespace ArthurianAutobattler
                 // Keep canonical slot for upkeep / next wave.
                 r.battleSlotIndex = slot;
                 combatRoster.Add(copy);
-                if (r.randomAvatar != null) spriteLookup[r.unitID] = r.randomAvatar;
+                // tip: battle-class-sprite-slots — do NOT feed church pew randomAvatar/bodySprite into
+                // battle. Unit stats stay on RecruitInstance/CombatUnit; battleground art resolves
+                // via Architect Tab 6 (BattleGoodEvilSpritePoolApplier) in BattlefieldVisualizer.
+                // Same unit data, different visual slots (Tab 4/pew vs Tab 6/battle).
             }
 
             SomersetRunes.ApplyMorganasMirrorClone(combatRoster);

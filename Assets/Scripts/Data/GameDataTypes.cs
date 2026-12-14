@@ -3810,13 +3810,22 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>True when sprite belongs to Tab 5 FACE pools (must not drive battle tokens).</summary>
+        /// <summary>
+        /// True when sprite belongs to church pew pipelines and must not drive battle tokens.
+        /// tip: battle-class-sprite-slots — forbid Tab 5 FACE and Tab 4 BODY (pew) graphics.
+        /// Tab 6 battle pools stay independent visual slots (same unit stats).
+        /// </summary>
         public static bool IsForbiddenForBattle(Sprite sp)
         {
             if (sp == null) return true;
             try
             {
                 if (LegendPewPortraitApplier.IsFacePoolSprite(sp)) return true;
+                // Church pew BODY (Tab 4 ClassSpritePool) must not paint battleground tokens.
+                // Only reject when the sprite is NOT also authored into a Tab 6 battle pool —
+                // Andrew may reuse the same asset file in both slots deliberately.
+                if (LegendPewPortraitApplier.IsBodyPoolSprite(sp) && !IsBattlePoolSprite(sp))
+                    return true;
             }
             catch { /* soft-fail */ }
             return false;

@@ -23,8 +23,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-manual-facing-buttons";
-    // tip: fix-manual-facing-buttons — SoftPromote Persist strings untouched (Id bumps only); Flip Good / Flip Evil.
+    public const string UiBuildId = "battle-class-sprite-slots";
+    // tip: battle-class-sprite-slots — SoftPromote Persist strings untouched (Id bumps only); Tab 6 battle class sprites.
+// tip: fix-manual-facing-buttons — SoftPromote Persist strings untouched (Id bumps only); Flip Good / Flip Evil.
     // tip: fix-separate-good-evil-facing — SoftPromote Persist strings untouched (Id bumps only); independent good/evil facing.
         // tip: fix-battleground-good-faces-east — SoftPromote Persist strings untouched (Id bumps only); good faces east.
     // tip: fix-tmp-menu-glyph — SoftPromote Persist strings untouched (Id bumps only); HUD Menu Esc ASCII.
@@ -4385,14 +4386,15 @@ public class ArthurianArtArchitectWindow : EditorWindow
     {
         EditorGUILayout.LabelField("Battle Good / Evil Sprite Pools", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "Autobattle UnitVisualActor sprites only. "
-            + "GOOD: Peasant / Warrior / Knight / Priest pools + each playable Legend slot. "
+            "Autobattle UnitVisualActor sprites only — NOT church pew art. "
+            + "GOOD: Peasant / Warrior / Knight / Priest class battle pools + Legend slots. "
             + "EVIL: DemonImp / Hellhound / DreadLord wave pools + Wave 3–10+ boss slots. "
             + "Attack / Defend: bind flipbooks to an exact sprite (not a whole class). "
-            + "Distinct from Tab 4 BODY (pew) and Tab 5 FACE — cross-assign soft-fails. "
+            + "Church pew BODY = Tab 4 · Class Sprites; pew FACE = Tab 5; scene stills/video = Tab 3. "
+            + "Same unit stats, different visual slots — Tab 6 never paints pews. "
             + "Persists on " + BattleGoodEvilProfilePath + " (must ship in player builds under Resources). "
             + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ". "
-            + "tip: tab6-battle-combat-legend",
+            + "tip: battle-class-sprite-slots",
             MessageType.Info);
 
         EditorGUILayout.BeginHorizontal();

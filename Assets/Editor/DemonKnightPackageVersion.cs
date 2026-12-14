@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-manual-facing-buttons";
-    public const string GitHint = "fix-manual-facing-buttons";
+    public const string Id = "battle-class-sprite-slots";
+    public const string GitHint = "battle-class-sprite-slots";
+        // tip: battle-class-sprite-slots — Tab 6 battle class sprites (not church pew); SoftPromote Persist untouched.
         // tip: fix-manual-facing-buttons — Flip Good / Flip Evil designer facing; SoftPromote Persist untouched.
         // tip: fix-separate-good-evil-facing — independent good east / evil west facing; SoftPromote Persist untouched.
         // tip: fix-battleground-good-faces-east — good battleground faces east/right (+scale.x); SoftPromote Persist untouched.
@@ -80,10 +81,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T02:10:00Z";
+    public const string BuiltUtc = "2026-12-14T03:05:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → fix-manual-facing-buttons feature 790044f6404a
+    /// HardTip pin → battle-class-sprite-slots feature (set after feature commit)
     public const string HardTipSha = "790044f6404a19610d4bb9122927e9c403c58512";
 
     const string Repo = "airizarry9938/DemonKnight";
