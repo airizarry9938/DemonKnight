@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: full-report-traits-gate — Traits/Potential gated behind Full Report 30g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
@@ -1739,8 +1740,10 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: pause-dice-mediate-warband-priests — Horde timer hit 0.
-        /// Party ready → March. Empty party → end/game-over screen with Main Menu path.
+        /// tip: timer-auto-march-countdown — Horde timer hit 0.
+        /// Party ready → 10s auto-march countdown (no Hold) → battleground.
+        /// Empty party → end/game-over screen with Main Menu path.
+        /// Prior tip: pause-dice-mediate-warband-priests.
         /// </summary>
         void HandleTownTimerExpired()
         {
@@ -1749,7 +1752,7 @@ namespace ArthurianAutobattler
 
             if (recruitedParty != null && recruitedParty.Count > 0)
             {
-                StartBattlePhase();
+                BeginAutoMarchCountdownAfterTimer();
                 return;
             }
 
@@ -1779,6 +1782,39 @@ namespace ArthurianAutobattler
                 // Last resort: open Main Menu so the player is never soft-locked.
                 MainMenuUI.EnsureExists()?.ShowMenu(boot: true);
             }
+        }
+
+        /// <summary>
+        /// tip: timer-auto-march-countdown — after Horde 0 with a warband: 10s counter, no Hold,
+        /// then auto BeginConfirmedBattle. SoftPromote Persist untouched.
+        /// </summary>
+        void BeginAutoMarchCountdownAfterTimer()
+        {
+            if (TryBlockPausedTownAction("March")) return;
+
+            MainMenuUI.Instance?.HideMenu();
+            var church = ResolveChurchUI();
+
+            if (recruitedParty == null || recruitedParty.Count == 0)
+            {
+                DemonKnightCompatApi.FlashMarchBlocked(church, "Hire at least one soul before March to War.");
+                return;
+            }
+
+            if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
+            if (battleEngine == null)
+            {
+                Debug.LogError("[DemonKnight] AUTO-MARCH blocked — AutoBattlerEngine missing in scene.");
+                return;
+            }
+
+            church?.CloseAllModals();
+            Debug.Log(
+                "[DemonKnight] Horde timer expired — 10s auto-march countdown (no Hold). tip timer-auto-march-countdown");
+            WarMarchConfirmUI.Ensure().PresentAutoMarchCountdown(
+                BuildWarMarchMessage() + "\nThe Horde Arrives — no holding the line.",
+                BeginConfirmedBattle,
+                WarMarchConfirmUI.AutoMarchSeconds);
         }
 
         /// <summary>

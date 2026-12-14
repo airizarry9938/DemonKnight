@@ -7,6 +7,7 @@ using System.Linq;
 using TMPro;
 
 namespace ArthurianAutobattler
+// tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
 // tip: trait-rivalry-renames — Volunteer + Crusader + Mediate rivalry pairs; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
 {
@@ -5216,15 +5217,24 @@ namespace ArthurianAutobattler
 
     /// <summary>
     /// tip: scout-sell-battle-pews — March shows a war message + Begin Battle button before combat.
+    /// tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
     /// </summary>
     public class WarMarchConfirmUI : MonoBehaviour
     {
         public static WarMarchConfirmUI Instance { get; private set; }
 
+        /// <summary>Forced auto-march after Horde timer expiry (seconds).</summary>
+        public const float AutoMarchSeconds = 10f;
+
         Canvas canvas;
         GameObject root;
+        GameObject beginButtonGo;
         TextMeshProUGUI bodyText;
+        TextMeshProUGUI countdownText;
         System.Action onBegin;
+        string baseMessage;
+        bool autoCountdownActive;
+        float autoCountdownRemaining;
 
         public static WarMarchConfirmUI Ensure()
         {
@@ -5255,26 +5265,69 @@ namespace ArthurianAutobattler
             if (Instance == this) Instance = null;
         }
 
+        void Update()
+        {
+            if (!autoCountdownActive) return;
+            autoCountdownRemaining -= Time.unscaledDeltaTime;
+            RefreshCountdownLabel();
+            if (autoCountdownRemaining > 0f) return;
+            autoCountdownActive = false;
+            Confirm();
+        }
+
+        /// <summary>Manual March — Begin Battle only (no Hold).</summary>
         public void Present(string message, System.Action beginBattle)
         {
             onBegin = beginBattle;
+            baseMessage = message ?? "March to war.";
+            autoCountdownActive = false;
+            autoCountdownRemaining = 0f;
             EnsureUi();
-            if (bodyText != null) bodyText.text = message ?? "March to war.";
+            if (bodyText != null) bodyText.text = baseMessage;
+            if (countdownText != null)
+            {
+                countdownText.gameObject.SetActive(false);
+                countdownText.text = "";
+            }
+            if (beginButtonGo != null) beginButtonGo.SetActive(true);
             if (root != null) root.SetActive(true);
+        }
+
+        /// <summary>
+        /// tip: timer-auto-march-countdown — Horde timer hit 0 with a warband.
+        /// Shows a 10s counter, no Hold button, then auto-enters battleground.
+        /// </summary>
+        public void PresentAutoMarchCountdown(string message, System.Action beginBattle, float seconds = AutoMarchSeconds)
+        {
+            onBegin = beginBattle;
+            baseMessage = message ?? "The Horde Arrives — marching to the churchyard.";
+            autoCountdownRemaining = Mathf.Max(0.1f, seconds);
+            autoCountdownActive = true;
+            EnsureUi();
+            if (bodyText != null) bodyText.text = baseMessage;
+            if (countdownText != null) countdownText.gameObject.SetActive(true);
+            // No Hold. Keep Begin Battle so the player can skip the wait.
+            if (beginButtonGo != null) beginButtonGo.SetActive(true);
+            RefreshCountdownLabel();
+            if (root != null) root.SetActive(true);
+        }
+
+        void RefreshCountdownLabel()
+        {
+            if (countdownText == null) return;
+            int secs = Mathf.Max(0, Mathf.CeilToInt(autoCountdownRemaining));
+            countdownText.text = secs > 0
+                ? $"Battle begins in {secs}"
+                : "Battle begins…";
         }
 
         void Confirm()
         {
+            autoCountdownActive = false;
             if (root != null) root.SetActive(false);
             var cb = onBegin;
             onBegin = null;
             cb?.Invoke();
-        }
-
-        void Cancel()
-        {
-            onBegin = null;
-            if (root != null) root.SetActive(false);
         }
 
         void EnsureUi()
@@ -5299,47 +5352,43 @@ namespace ArthurianAutobattler
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(640f, 280f);
+            rt.sizeDelta = new Vector2(640f, 300f);
             root.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.07f, 0.94f);
 
             bodyText = CreateTmp(root.transform, "WarMessage", 22f, TextAlignmentOptions.Center,
                 new Color(0.92f, 0.88f, 0.78f));
             var bodyRt = (RectTransform)bodyText.transform;
-            bodyRt.anchorMin = new Vector2(0f, 0.35f);
+            bodyRt.anchorMin = new Vector2(0f, 0.42f);
             bodyRt.anchorMax = new Vector2(1f, 1f);
             bodyRt.offsetMin = new Vector2(24f, 8f);
             bodyRt.offsetMax = new Vector2(-24f, -24f);
             bodyText.textWrappingMode = TextWrappingModes.Normal;
 
-            var beginGo = new GameObject("BeginBattle", typeof(RectTransform), typeof(Image), typeof(Button));
-            beginGo.transform.SetParent(root.transform, false);
-            var beginRt = beginGo.GetComponent<RectTransform>();
+            // tip: timer-auto-march-countdown — visible 10s counter (no Hold).
+            countdownText = CreateTmp(root.transform, "AutoMarchCountdown", 28f, TextAlignmentOptions.Center,
+                new Color(0.95f, 0.72f, 0.35f));
+            var countRt = (RectTransform)countdownText.transform;
+            countRt.anchorMin = new Vector2(0f, 0.28f);
+            countRt.anchorMax = new Vector2(1f, 0.42f);
+            countRt.offsetMin = new Vector2(24f, 0f);
+            countRt.offsetMax = new Vector2(-24f, 0f);
+            countdownText.gameObject.SetActive(false);
+
+            beginButtonGo = new GameObject("BeginBattle", typeof(RectTransform), typeof(Image), typeof(Button));
+            beginButtonGo.transform.SetParent(root.transform, false);
+            var beginRt = beginButtonGo.GetComponent<RectTransform>();
             beginRt.anchorMin = new Vector2(0.5f, 0f);
             beginRt.anchorMax = new Vector2(0.5f, 0f);
             beginRt.pivot = new Vector2(0.5f, 0f);
-            beginRt.anchoredPosition = new Vector2(-110f, 28f);
-            beginRt.sizeDelta = new Vector2(200f, 48f);
-            beginGo.GetComponent<Image>().color = new Color(0.45f, 0.16f, 0.14f, 1f);
-            beginGo.GetComponent<Button>().onClick.AddListener(Confirm);
-            var beginLbl = CreateTmp(beginGo.transform, "Label", 20f, TextAlignmentOptions.Center, Color.white);
+            beginRt.anchoredPosition = new Vector2(0f, 28f);
+            beginRt.sizeDelta = new Vector2(220f, 48f);
+            beginButtonGo.GetComponent<Image>().color = new Color(0.45f, 0.16f, 0.14f, 1f);
+            beginButtonGo.GetComponent<Button>().onClick.AddListener(Confirm);
+            var beginLbl = CreateTmp(beginButtonGo.transform, "Label", 20f, TextAlignmentOptions.Center, Color.white);
             StretchFull((RectTransform)beginLbl.transform);
             beginLbl.text = "Begin Battle";
 
-            var cancelGo = new GameObject("CancelMarch", typeof(RectTransform), typeof(Image), typeof(Button));
-            cancelGo.transform.SetParent(root.transform, false);
-            var cancelRt = cancelGo.GetComponent<RectTransform>();
-            cancelRt.anchorMin = new Vector2(0.5f, 0f);
-            cancelRt.anchorMax = new Vector2(0.5f, 0f);
-            cancelRt.pivot = new Vector2(0.5f, 0f);
-            cancelRt.anchoredPosition = new Vector2(110f, 28f);
-            cancelRt.sizeDelta = new Vector2(160f, 48f);
-            cancelGo.GetComponent<Image>().color = new Color(0.22f, 0.22f, 0.26f, 1f);
-            cancelGo.GetComponent<Button>().onClick.AddListener(Cancel);
-            var cancelLbl = CreateTmp(cancelGo.transform, "Label", 18f, TextAlignmentOptions.Center,
-                new Color(0.85f, 0.82f, 0.75f));
-            StretchFull((RectTransform)cancelLbl.transform);
-            cancelLbl.text = "Hold";
-
+            // tip: timer-auto-march-countdown — Hold removed; timer expiry auto-marches after 10s.
             root.SetActive(false);
         }
 

@@ -6,6 +6,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — companion tip (scout-safe warband sorts); SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — combat sort chips ignore unscouted sheets; SoftPromote Persist untouched.
