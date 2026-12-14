@@ -36,8 +36,9 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "tipescape-hardtip-first";
-    // tip: tipescape-hardtip-first — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
+    // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+    public const string TipPackageId = "force-write-tip-actors-menu";
+    // tip: force-write-tip-actors-menu — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
@@ -66,8 +67,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → sync-pin-hardtip-actors feature 98292d1a0367. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "98292d1a036768c1bdd2274b9f583283a63302ba";
+    /// <summary>HardTip pin → tipescape-hardtip-first actors 3302069 (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "3302069d57f962f8f2561fb81052ea7f71bd7356";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -174,7 +175,140 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (sync-pin-hardtip-actors)", false, 1)]
+    
+    /// <summary>
+    /// tip: force-write-tip-actors-menu — self-contained HardTip-pin GameLoop+UVA+VSB+Church.
+    /// Zero TipEscape/Sync type deps. No TipLadder Force Sync. SoftPromote Persist never edit.
+    /// </summary>
+    public static readonly string[] ForceWriteTipActorPaths =
+    {
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
+    };
+
+    [MenuItem("Arthurian/!!! Force Write Tip Actors Only", false, 0)]
+    public static void ForceWriteTipActorsOnlyMenu()
+    {
+        string report = ForceWriteTipActorsOnlyFromHardTip();
+        EditorUtility.DisplayDialog(
+            "Force Write Tip Actors Only",
+            report + "\n\nWait compile → Diagnose (" + TipPackageId + ").\n"
+            + "No TipLadder Force Sync ran. SoftPromote Persist untouched.",
+            "OK");
+    }
+
+    /// <summary>
+    /// HardTipSha-only write of the four tip actors. SoftPromote Persist untouched.
+    /// </summary>
+    public static string ForceWriteTipActorsOnlyFromHardTip()
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        var log = new StringBuilder();
+        log.AppendLine("MenuLess Force Write Tip Actors Only → tip " + TipPackageId);
+        log.AppendLine("HardTipSha=" + HardTipSha + " (no TipLadder Force Sync)");
+        int ok = 0;
+        var errors = new List<string>();
+        foreach (string rel in ForceWriteTipActorPaths)
+        {
+            try
+            {
+                string body = DownloadForceWriteActorHardTip(rel, HardTipSha);
+                if (string.IsNullOrEmpty(body) || body.Length < 80)
+                    throw new Exception("empty/tiny HardTip body");
+                if (LooksLikeHttpFailure(body))
+                    throw new Exception("HTTP failure body");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
+                    throw new Exception("GameLoop missing TryBlockPausedTownAction");
+                if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
+                    && body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0)
+                    throw new Exception("UnitVisualActor missing facing APIs");
+                if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0)
+                    throw new Exception("VictoryStarBadge missing SetSuppressedForTownModals");
+                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    try { File.Delete(dest); } catch { /* ignore */ }
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] MenuLess Force Write Tip Actors HardTip-pin " + rel
+                          + " (" + body.Length + " B) tip " + TipPackageId);
+                log.AppendLine("OK " + rel + " (" + body.Length + " B)");
+            }
+            catch (Exception ex)
+            {
+                errors.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] MenuLess Force Write FAILED " + rel + ": " + ex.Message);
+                log.AppendLine("FAIL " + rel + ": " + ex.Message);
+            }
+        }
+        log.AppendLine("Wrote " + ok + "/" + ForceWriteTipActorPaths.Length
+                       + " — SoftPromote Persist untouched");
+        if (errors.Count > 0)
+            log.AppendLine("Errors:\n" + string.Join("\n", errors));
+        return log.ToString();
+    }
+
+    static string DownloadForceWriteActorHardTip(string rel, string hard)
+    {
+        Exception last = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
+            string[] urls =
+            {
+                RawBase + hard + "/" + rel + "?" + bust,
+                RawBase + hard + "/" + rel,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel + "?" + bust,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel,
+            };
+            foreach (string url in urls)
+            {
+                try
+                {
+                    using (var wc = new WebClient())
+                    {
+                        wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                        wc.Headers.Add("User-Agent", "DemonKnight-MenuLess-ForceWrite/" + TipPackageId);
+                        wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                        wc.Headers.Add("Pragma", "no-cache");
+                        string body = wc.DownloadString(url);
+                        if (string.IsNullOrEmpty(body) || body.Length <= 80 || LooksLikeHttpFailure(body))
+                        {
+                            last = new Exception("tiny/404 HardTip");
+                            continue;
+                        }
+                        return body;
+                    }
+                }
+                catch (Exception ex) { last = ex; }
+            }
+        }
+        throw last ?? new Exception("MenuLess ForceWrite HardTip failed " + rel);
+    }
+
+    static bool LooksLikeHttpFailure(string body)
+    {
+        if (string.IsNullOrEmpty(body)) return true;
+        if (body.Length < 80) return true;
+        string t = body.TrimStart();
+        if (t.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)) return true;
+        if (t.StartsWith("<html", StringComparison.OrdinalIgnoreCase)) return true;
+        if (t.IndexOf("404: Not Found", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        return false;
+    }
+
+
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (force-write-tip-actors-menu)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);

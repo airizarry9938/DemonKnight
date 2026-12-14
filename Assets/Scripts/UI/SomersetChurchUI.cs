@@ -6,6 +6,7 @@
 // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
 // tip: force-chardb-partial-gdt — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
 // tip: fix-chardb-partial — Character* GDT partial CS0260 belt; SoftPromote Persist untouched.
+// tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;

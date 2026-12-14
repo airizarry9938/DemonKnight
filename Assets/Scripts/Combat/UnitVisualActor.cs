@@ -1,6 +1,7 @@
 // tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — Sync ACCEPT SyncFacingFromProfile/FlipGoodFacing/FlipEvilFacing/isGoodSide; SoftPromote Persist untouched.
+// tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
