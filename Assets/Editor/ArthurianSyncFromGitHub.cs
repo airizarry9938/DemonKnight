@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-battleground-good-faces-east — TipLadder good faces east; SoftPromote Persist untouched.
         // tip: fix-tmp-menu-glyph — TipLadder HUD Menu Esc ASCII glyph; SoftPromote Persist untouched.
         // tip: restore-tryblock-paused-town-action — TipLadder GameLoop TryBlockPausedTownAction CS1061 restore; SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — TipLadder Architect battle BG slot + still/video plane; SoftPromote Persist untouched.
@@ -76,9 +77,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "60beec3f9ab1f5ec941844358cfe2efa5aee54e2"; // pin → fix-tmp-menu-glyph feature 60beec3f9ab1
+    public const string HardTipCommitSha = "44b118d24c31929b71525833d79b55947abf3992"; // pin → fix-battleground-good-faces-east feature 44b118d24c31
 
-    private const string ExpectedPackageId = "fix-tmp-menu-glyph";
+    private const string ExpectedPackageId = "fix-battleground-good-faces-east";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -91,6 +92,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-tmp-menu-glyph",
         "restore-tryblock-paused-town-action",
         "battleground-architect-bg-slot",
         "fix-tryblock-paused-town-action",
@@ -856,7 +858,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-tmp-menu-glyph", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-battleground-good-faces-east", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
@@ -894,7 +896,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-tmp-menu-glyph", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-battleground-good-faces-east", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
@@ -909,7 +911,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-tmp-menu-glyph", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-battleground-good-faces-east", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -4151,8 +4153,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
-                   // tip: fix-tmp-menu-glyph — AtomicCritical AutoBattler companion.
-                   && body.Contains("fix-tmp-menu-glyph")
+                   // tip: fix-battleground-good-faces-east — AtomicCritical AutoBattler companion.
+                   && body.Contains("fix-battleground-good-faces-east")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")
@@ -4632,8 +4634,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: fix-assets-wipe-each-play — mini battle layout + aisle-outward.
         if (!body.Contains("DrawBattleMiniLayout")) return false;
         // tip: fix-architect-layout-editor-gone — case-insensitive (comment is "art authored…").
-        // Prior Sync required exact "Art authored facing LEFT" → tip Architect never passed → FORCE overwrite failed.
-        if (body.IndexOf("authored facing LEFT", StringComparison.OrdinalIgnoreCase) < 0) return false;
+        // Prior Sync required exact "Art authored facing RIGHT" → tip Architect never passed → FORCE overwrite failed.
+        if (body.IndexOf("authored facing RIGHT", StringComparison.OrdinalIgnoreCase) < 0) return false;
         if (!body.Contains("skipped during compile/import")) return false;
         if (!body.Contains("Auto-Arrange 48/20 Aisle-Outward")) return false;
         // tip: fix-architect-layout-editor-gone — Stage Placer present.

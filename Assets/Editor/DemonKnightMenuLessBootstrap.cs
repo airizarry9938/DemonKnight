@@ -36,7 +36,8 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "fix-tmp-menu-glyph";
+    public const string TipPackageId = "fix-battleground-good-faces-east";
+    // tip: fix-battleground-good-faces-east — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-tmp-menu-glyph — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: restore-tryblock-paused-town-action — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: battleground-architect-bg-slot — MenuLess TipPackageId bump; SoftPromote Persist untouched.
@@ -48,8 +49,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-tmp-menu-glyph feature 60beec3f9ab1. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "60beec3f9ab1f5ec941844358cfe2efa5aee54e2";
+    /// <summary>HardTip pin → fix-battleground-good-faces-east feature 44b118d24c31. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "44b118d24c31929b71525833d79b55947abf3992";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -156,7 +157,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-tmp-menu-glyph)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-battleground-good-faces-east)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -673,7 +674,7 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
-            && body.IndexOf("fix-tmp-menu-glyph", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("fix-battleground-good-faces-east", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>

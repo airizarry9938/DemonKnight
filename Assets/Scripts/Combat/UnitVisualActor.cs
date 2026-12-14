@@ -22,9 +22,9 @@ namespace ArthurianAutobattler
         private Image healthFill;
         private bool deathAnimPlayed;
         /// <summary>
-        /// Desired facing: true = face LEFT (evil toward good). Art is authored facing LEFT —
-        /// so facing left needs NO scale flip; facing right needs negative scale.x.
-        /// tip: fix-error-pause-lognoise
+        /// Desired facing: true = face LEFT (evil toward good). Art is authored facing RIGHT —
+        /// so facing right needs NO scale flip; facing left needs negative scale.x.
+        /// tip: fix-battleground-good-faces-east — good side faces east/right toward evil.
         /// </summary>
         bool faceLeft;
         float visualScaleAbs = 1f;
@@ -34,8 +34,9 @@ namespace ArthurianAutobattler
             boundUnit = unit;
             homePosition = spawnPos;
             transform.position = spawnPos;
-            // tip: fix-error-pause-lognoise — battle sprites authored facing LEFT.
-            // flipX here means "should face left" (Visualizer passes true for evil).
+            // tip: fix-battleground-good-faces-east — battle sprites authored facing RIGHT (east).
+            // flipX here means "should face left" (Visualizer passes true for evil only).
+            // Good passes false → natural +scale.x → faces east toward evil.
             // Do NOT use SpriteRenderer.flipX — scale.x is the reliable SoftQuad signal.
             faceLeft = flipX;
             visualScaleAbs = Mathf.Max(0.1f, Mathf.Abs(visualScale));
@@ -82,14 +83,30 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Art faces LEFT by default. Good (want RIGHT) → −scale.x; evil (want LEFT) → +scale.x.
-        /// tip: fix-error-pause-lognoise
+        /// Art faces RIGHT by default. Good (want east/RIGHT) → +scale.x; evil (want LEFT) → −scale.x.
+        /// tip: fix-battleground-good-faces-east
         /// </summary>
         public void ApplyFacingScale()
         {
-            // Natural art = left. Mirror only when we need to face right (good / left side).
-            float sx = faceLeft ? visualScaleAbs : -visualScaleAbs;
+            // Natural art = right/east. Mirror only when we need to face left (evil / right side).
+            float sx = faceLeft ? -visualScaleAbs : visualScaleAbs;
             transform.localScale = new Vector3(sx, visualScaleAbs, 1f);
+            UnflipHpChrome();
+        }
+
+        /// <summary>
+        /// Keep HP / name chrome readable when parent scale.x is negative (evil mirror).
+        /// tip: fix-battleground-good-faces-east
+        /// </summary>
+        void UnflipHpChrome()
+        {
+            var canvasTf = transform.Find("HPCanvas");
+            if (canvasTf == null) return;
+            float parentSign = Mathf.Sign(transform.localScale.x);
+            if (Mathf.Approximately(parentSign, 0f)) parentSign = 1f;
+            float abs = 0.012f;
+            // world.x = parent.x * local.x → keep world.x positive for UI.
+            canvasTf.localScale = new Vector3(parentSign * abs, abs, abs);
         }
 
         public bool FacesLeft => faceLeft;
