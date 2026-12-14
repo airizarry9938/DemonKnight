@@ -1,4 +1,5 @@
-﻿#if UNITY_EDITOR
+// tip: somerset-church-unityaction-wrap — successor of force-write-tip-actors-menu; SoftPromote Persist never FORCE overwrite.
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Net;
@@ -77,9 +78,9 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "force-write-tip-actors-menu";
-    // tip: force-write-tip-actors-menu — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
+    // tip: somerset-church-unityaction-wrap — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+    public const string TipPackageId = "somerset-church-unityaction-wrap";
+    // tip: somerset-church-unityaction-wrap — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
@@ -164,7 +165,7 @@ public static class DemonKnightTipEscape
         "Assets/Editor/ArthurianSceneBuilder.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
-        // tip: force-write-tip-actors-menu — SoftPromote Persist NEVER FORCE overwrite (omit ArthurianArchitectBuildPersist).
+        // tip: somerset-church-unityaction-wrap — SoftPromote Persist NEVER FORCE overwrite (omit ArthurianArchitectBuildPersist).
         "Assets/Editor/ArthurianFixMisplacedScripts.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
@@ -181,7 +182,7 @@ public static class DemonKnightTipEscape
     /// tip: force-ensure-quiet-remap-api — Ensure immediately before TipEscape so CS0117 cannot land TipEscape alone.
     /// </summary>
     /// <summary>
-    /// tip: force-write-tip-actors-menu — TipLadder FIRST HardTip-pins these (never tip/main CDN restale before pin sticks).
+    /// tip: somerset-church-unityaction-wrap — TipLadder FIRST HardTip-pins these (never tip/main CDN restale before pin sticks).
     /// SoftPromote Persist untouched.
     /// </summary>
     public static readonly string[] TipEscapeHardTipFirstPaths =
@@ -206,7 +207,7 @@ public static class DemonKnightTipEscape
 
     public static readonly string[] TipLadderHardWritePaths =
     {
-        // tip: force-write-tip-actors-menu — HardTip-pin actors FIRST (see TipEscapeHardTipFirstPaths HardWrite).
+        // tip: somerset-church-unityaction-wrap — HardTip-pin actors FIRST (see TipEscapeHardTipFirstPaths HardWrite).
         // tip: arthurian-menu-recovery — MenuLess bootstrap early so Arthurian menu returns without TipEscape compile.
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Andrew Downloads GameLoop stayed tip menu-loop).
@@ -474,7 +475,7 @@ public static class DemonKnightTipEscape
             // tip: fix-church-stage-visuals — reject Sync without ResolveMainSha cache (403 thrash).
             && body.IndexOf("MainShaCacheSessionKey", StringComparison.Ordinal) >= 0
             && body.IndexOf("ResolveMainSha", StringComparison.Ordinal) >= 0
-            // tip: sync-pin-hardtip-actors / force-write-tip-actors-menu — HardTip actor MustRestore + GameLoop pin.
+            // tip: sync-pin-hardtip-actors / somerset-church-unityaction-wrap — HardTip actor MustRestore + GameLoop pin.
             && body.IndexOf("HardRestoreTipActors", StringComparison.Ordinal) >= 0
             && body.IndexOf("TipActorMustPinPaths", StringComparison.Ordinal) >= 0
             && body.IndexOf("DownloadHardTipPinnedActor", StringComparison.Ordinal) >= 0
@@ -558,7 +559,7 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) >= 0
                 || body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0);
@@ -759,7 +760,7 @@ public static class DemonKnightTipEscape
         string tip = TryResolveTipSha() ?? "main";
         string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
         int ok = 0;
-        // tip: force-write-tip-actors-menu — HardTip-pin GameLoop + UVA + VSB + Church FIRST (before tip/main TipLadder).
+        // tip: somerset-church-unityaction-wrap — HardTip-pin GameLoop + UVA + VSB + Church FIRST (before tip/main TipLadder).
         // Stale TipPackageId=tab6 TipLadder was overwriting tip actors before sync-pin could stick.
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -916,7 +917,7 @@ public static class DemonKnightTipEscape
     }
 
     /// <summary>
-    /// tip: force-write-tip-actors-menu — HardTipCommitSha ONLY for GameLoop/UVA/VSB/Church (no tip/main CDN).
+    /// tip: somerset-church-unityaction-wrap — HardTipCommitSha ONLY for GameLoop/UVA/VSB/Church (no tip/main CDN).
     /// SoftPromote Persist untouched. Requires TryBlockPausedTownAction on GameLoop/Church.
     /// </summary>
     static string DownloadHardTipPinnedActorLocal(string rel)
@@ -968,7 +969,7 @@ public static class DemonKnightTipEscape
     /// <summary>
     /// tip: fix-enter-church-full-hosts — tip/main then HardTip; reject TipEscape without DownloadEnsureExistsHostRaw
     /// and MainMenu/GameLoop without EnsureExists so SoftPromote tip bump can leave silent-boot.
-    /// tip: force-write-tip-actors-menu — for HardTip-first actor paths, HardTipCommitSha is preferred FIRST.
+    /// tip: somerset-church-unityaction-wrap — for HardTip-first actor paths, HardTipCommitSha is preferred FIRST.
     /// </summary>
     static string DownloadTipLadderRawMainLocal(string rel, string tip)
     {
@@ -976,7 +977,7 @@ public static class DemonKnightTipEscape
         string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
         var shas = new System.Collections.Generic.List<string>();
         bool pinFirst = IsTipEscapeHardTipFirstPath(rel);
-        // tip: force-write-tip-actors-menu — HardTip FIRST for GameLoop/UVA/VSB/Church.
+        // tip: somerset-church-unityaction-wrap — HardTip FIRST for GameLoop/UVA/VSB/Church.
         if (pinFirst)
         {
             try
@@ -1284,7 +1285,7 @@ public static class DemonKnightTipEscape
                 || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
-                    && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
                     && body.IndexOf("tipescape-hardtip-first", StringComparison.Ordinal) < 0)
                 || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
@@ -1401,7 +1402,7 @@ public static class DemonKnightTipEscape
                 why = "TipEscape missing local MenuLessSyntaxOk / Sync pair (CS0117 belt)";
                 return false;
             }
-            // tip: force-write-tip-actors-menu — TipEscape TipLadder must HardTip-pin actors FIRST.
+            // tip: somerset-church-unityaction-wrap — TipEscape TipLadder must HardTip-pin actors FIRST.
             if (body.IndexOf("TipEscapeHardTipFirstPaths", StringComparison.Ordinal) < 0
                 || body.IndexOf("DownloadHardTipPinnedActorLocal", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsTipEscapeHardTipFirstPath", StringComparison.Ordinal) < 0)
@@ -1449,7 +1450,7 @@ public static class DemonKnightTipEscape
 
 
     /// <summary>
-    /// tip: force-write-tip-actors-menu — HardTip-pin GameLoop+UVA+VSB+Church ONLY.
+    /// tip: somerset-church-unityaction-wrap — HardTip-pin GameLoop+UVA+VSB+Church ONLY.
     /// No TipLadder Force Sync / EscapeNow. SoftPromote Persist never edit.
     /// Prefer this when TipEscape TipLadder would restale actors via stale compiled hosts.
     /// </summary>
@@ -1483,7 +1484,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "fcc6ee014b2a10b775c8b560eac26d371846160e"; // HardTip SHA fallback
+            hard = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8"; // HardTip SHA fallback
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1567,7 +1568,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-write-tip-actors-menu)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (somerset-church-unityaction-wrap)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -2519,7 +2520,7 @@ public static class DemonKnightTipEscape
         {
             try
             {
-                // tip: force-write-tip-actors-menu — SoftPromote Persist NEVER FORCE overwrite / never edit contents.
+                // tip: somerset-church-unityaction-wrap — SoftPromote Persist NEVER FORCE overwrite / never edit contents.
                 if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase))
                 {
                     log.AppendLine("SKIP SoftPromote Persist (never FORCE overwrite) " + rel);

@@ -1,3 +1,4 @@
+// tip: somerset-church-unityaction-wrap — successor of force-write-tip-actors-menu; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -36,9 +37,9 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "force-write-tip-actors-menu";
-    // tip: force-write-tip-actors-menu — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
+    // tip: somerset-church-unityaction-wrap — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+    public const string TipPackageId = "somerset-church-unityaction-wrap";
+    // tip: somerset-church-unityaction-wrap — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
@@ -67,8 +68,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → force-write-tip-actors-menu feature fcc6ee014b2a (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "fcc6ee014b2a10b775c8b560eac26d371846160e";
+    /// <summary>HardTip pin → somerset-church-unityaction-wrap feature 3d55c2ef6da9 (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -177,7 +178,7 @@ public static class DemonKnightMenuLessBootstrap
     /// </summary>
     
     /// <summary>
-    /// tip: force-write-tip-actors-menu — self-contained HardTip-pin GameLoop+UVA+VSB+Church.
+    /// tip: somerset-church-unityaction-wrap — self-contained HardTip-pin GameLoop+UVA+VSB+Church.
     /// Zero TipEscape/Sync type deps. No TipLadder Force Sync. SoftPromote Persist never edit.
     /// </summary>
     public static readonly string[] ForceWriteTipActorPaths =
@@ -312,7 +313,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (force-write-tip-actors-menu)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (somerset-church-unityaction-wrap)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
