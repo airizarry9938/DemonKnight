@@ -1,6 +1,7 @@
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
+// tip: fix-battle-facing-apply — Sync AutoRepairGate probe strings split (Diagnose ALL false); SoftPromote Persist never edit.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -502,13 +503,13 @@ public static class ArthurianSyncFromGitHub
     {
         if (string.IsNullOrEmpty(body)) return false;
         // Contiguous class token only — TipEscape probes use concatenation and must stay false.
-        if (body.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("class DemonKnight" + "AutoRepairGate", StringComparison.Ordinal) >= 0) return true;
         // Real call sites only (Arm*/Auto*/Tip*/Is*/Scripts*).
-        if (body.IndexOf("DemonKnightAutoRepairGate.Arm", StringComparison.Ordinal) >= 0) return true;
-        if (body.IndexOf("DemonKnightAutoRepairGate.Auto", StringComparison.Ordinal) >= 0) return true;
-        if (body.IndexOf("DemonKnightAutoRepairGate.Tip", StringComparison.Ordinal) >= 0) return true;
-        if (body.IndexOf("DemonKnightAutoRepairGate.Is", StringComparison.Ordinal) >= 0) return true;
-        if (body.IndexOf("DemonKnightAutoRepairGate.Scripts", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate" + ".Arm", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate" + ".Auto", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate" + ".Tip", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate" + ".Is", StringComparison.Ordinal) >= 0) return true;
+        if (body.IndexOf("DemonKnightAutoRepairGate" + ".Scripts", StringComparison.Ordinal) >= 0) return true;
         return false;
     }
 
@@ -3884,7 +3885,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 string hostPath = Path.Combine(projectRoot, hostRel.Replace('/', Path.DirectorySeparatorChar));
                 string body = File.Exists(hostPath) ? File.ReadAllText(hostPath) : "";
-                bool hasClass = body.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0;
+                bool hasClass = body.IndexOf("class DemonKnight" + "AutoRepairGate", StringComparison.Ordinal) >= 0;
                 // Real call sites only — TipEscape/Sync string probes use "DemonKnightAutoRepairGate" + ".".
                 bool hasCall = EditorHostContainsAutoRepairGateRef(body);
                 bool tipOk = body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) >= 0
@@ -3899,13 +3900,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     string src = DownloadPinned(hostRel, sha, out string source, relaxPackageId: true);
                     if (string.IsNullOrEmpty(src) || src.Length < 200)
                         throw new Exception(hostRel + " download empty (" + source + ")");
-                    if (src.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) >= 0)
+                    if (src.IndexOf("class DemonKnight" + "AutoRepairGate", StringComparison.Ordinal) >= 0)
                         throw new Exception(hostRel + " still defines AutoRepairGate class (" + source + ")");
-                    bool srcCall = src.IndexOf("DemonKnightAutoRepairGate.Arm", StringComparison.Ordinal) >= 0
-                                   || src.IndexOf("DemonKnightAutoRepairGate.Auto", StringComparison.Ordinal) >= 0
-                                   || src.IndexOf("DemonKnightAutoRepairGate.Tip", StringComparison.Ordinal) >= 0
-                                   || src.IndexOf("DemonKnightAutoRepairGate.Is", StringComparison.Ordinal) >= 0
-                                   || src.IndexOf("DemonKnightAutoRepairGate.Scripts", StringComparison.Ordinal) >= 0;
+                    bool srcCall = src.IndexOf("DemonKnightAutoRepairGate" + ".Arm", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate" + ".Auto", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate" + ".Tip", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate" + ".Is", StringComparison.Ordinal) >= 0
+                                   || src.IndexOf("DemonKnightAutoRepairGate" + ".Scripts", StringComparison.Ordinal) >= 0;
                     if (srcCall)
                         throw new Exception(hostRel + " still calls AutoRepairGate (" + source + ")");
                     WriteReplacing(hostPath, src, deleteFirst: true);
@@ -3952,7 +3953,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     || cur.IndexOf("force-sync-host-strip-apis", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-escape-strip-autorepair", StringComparison.Ordinal) >= 0
                     || cur.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) >= 0)
-                && cur.IndexOf("class DemonKnightAutoRepairGate", StringComparison.Ordinal) < 0)
+                && cur.IndexOf("class DemonKnight" + "AutoRepairGate", StringComparison.Ordinal) < 0)
                 return 0;
             string stub = AutoRepairGateStandaloneStub();
             if (!WriteTextIfChanged(dest, stub))
@@ -4398,7 +4399,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("DemonKnightAutoRepairGate.cs", StringComparison.OrdinalIgnoreCase))
         {
             // tip: fix-menu-eventsystem-raycast — stub only; TYPE DELETED.
-            return !body.Contains("class DemonKnightAutoRepairGate")
+            return !body.Contains("class DemonKnight" + "AutoRepairGate")
                    && (body.Contains("fix-menu-eventsystem-raycast")
                        || body.Contains("force-strip-hosts-once")
                        || body.Contains("force-sync-host-strip-apis")
@@ -4411,7 +4412,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             // tip: fix-menu-eventsystem-raycast — PackageVersion must not host gate type.
             return body.Contains("class DemonKnightPackageVersion")
-                   && !body.Contains("class DemonKnightAutoRepairGate")
+                   && !body.Contains("class DemonKnight" + "AutoRepairGate")
                    && (body.Contains("fix-menu-eventsystem-raycast")
                        || body.Contains("force-strip-hosts-once")
                        || body.Contains("force-sync-host-strip-apis")
@@ -4917,8 +4918,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("DemonKnightPackageVersion")
                    && body.Contains("ForceUpgradeSyncHostsFromMain")
                    && body.Contains("Package Id on disk")
-                   && !body.Contains("class DemonKnightAutoRepairGate")
-                   && !body.Contains("DemonKnightAutoRepairGate.")
+                   && !body.Contains("class DemonKnight" + "AutoRepairGate")
+                   && !body.Contains("DemonKnightAutoRepairGate" + ".")
                    && (body.Contains("force-autorepair-gate-inline") || body.Contains(ExpectedPackageId));
         }
 
