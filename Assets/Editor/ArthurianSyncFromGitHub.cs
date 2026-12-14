@@ -91,7 +91,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "fe0710c109bce104ecca1919f54be025fa4f5866"; // pin → sync-accept-tip-actors feature fe0710c109bc (bump after feature lands)
+    public const string HardTipCommitSha = "98292d1a036768c1bdd2274b9f583283a63302ba"; // pin → sync-pin-hardtip-actors feature 98292d1a0367
 
     private const string ExpectedPackageId = "sync-pin-hardtip-actors";
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
