@@ -1,3 +1,4 @@
+// tip: sync-accept-tip-actors — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-bg-fullscreen — battle BG cover fullscreen; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 using System.Collections.Generic;

@@ -77,7 +77,8 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "battle-bg-fullscreen";
+    public const string TipPackageId = "sync-accept-tip-actors";
+    // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
@@ -195,6 +196,9 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
         // tip: fix-church-backdrop-seats — church + PaperDoll + TownSplit ForceOverwrite together.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        // tip: sync-accept-tip-actors — facing + star suppress ForceOverwrite.
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: fixmissing-runquiet-api — FixMissing BEFORE Ensure (RunQuiet API); then Ensure+TipEscape.
         "Assets/Editor/ArthurianFixMissingScripts.cs",
@@ -521,7 +525,8 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0;
+            && (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0
+                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0);
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1112,13 +1117,37 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
+                || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / battle-bg-fullscreen tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / sync-accept-tip-actors tip";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0
+                || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
+                || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0)
+            {
+                why = "UnitVisualActor missing facing APIs";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0
+                || body.IndexOf("sortingOrder = 40", StringComparison.Ordinal) >= 0)
+            {
+                why = "VictoryStarBadge missing SetSuppressed or has sortingOrder = 40";
                 return false;
             }
             return true;
@@ -1127,7 +1156,8 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1240,7 +1270,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battle-bg-fullscreen)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (sync-accept-tip-actors)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1524,9 +1554,20 @@ public static class DemonKnightTipEscape
         if (gdtBody.IndexOf("ApplyOnSceneEnter", StringComparison.Ordinal) < 0) return true;
         string uvaPath = Path.Combine(root, "Assets", "Scripts", "Combat", "UnitVisualActor.cs");
         if (!File.Exists(uvaPath)) return true;
-        if (File.ReadAllText(uvaPath).IndexOf("ApplyFacingScale", StringComparison.Ordinal) < 0) return true;
+        string uvaBody = File.ReadAllText(uvaPath);
+        if (uvaBody.IndexOf("ApplyFacingScale", StringComparison.Ordinal) < 0) return true;
+        // tip: sync-accept-tip-actors — facing APIs must be on disk (Force Sync must not restale).
+        if (uvaBody.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0) return true;
+        if (uvaBody.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0) return true;
+        if (uvaBody.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0) return true;
+        if (uvaBody.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0) return true;
         // tip: fix-assets-wipe-each-play
-        if (File.ReadAllText(uvaPath).IndexOf("Art faces RIGHT by default", StringComparison.Ordinal) < 0) return true;
+        if (uvaBody.IndexOf("Art faces RIGHT by default", StringComparison.Ordinal) < 0) return true;
+        string vsbPath = Path.Combine(root, "Assets", "Scripts", "UI", "VictoryStarBadge.cs");
+        if (!File.Exists(vsbPath)) return true;
+        string vsbBody = File.ReadAllText(vsbPath);
+        if (vsbBody.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0) return true;
+        if (vsbBody.IndexOf("sortingOrder = 40", StringComparison.Ordinal) >= 0) return true;
         if (gdtBody.IndexOf("IsLiveResourcesPool", StringComparison.Ordinal) < 0) return true;
         // tip: force-profile-monoscript-remap — TipEscape HardWrites named MonoScripts; GDT holds partial bodies.
         string tipEscapePath = Path.Combine(root, "Assets", "Editor", "DemonKnightTipEscape.cs");

@@ -1,3 +1,4 @@
+// tip: sync-accept-tip-actors — Sync ACCEPT SyncFacingFromProfile/FlipGoodFacing/FlipEvilFacing/isGoodSide; SoftPromote Persist untouched.
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;

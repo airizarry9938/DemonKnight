@@ -1,3 +1,4 @@
+// tip: sync-accept-tip-actors — Sync ACCEPT SetSuppressedForTownModals; reject legacy sort-40 assign; SoftPromote Persist untouched.
 // tip: battle-bg-fullscreen — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 using System.Collections.Generic;
 using UnityEngine;
