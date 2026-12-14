@@ -77,7 +77,8 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "sync-accept-tip-actors";
+    public const string TipPackageId = "sync-pin-hardtip-actors";
+    // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
@@ -196,7 +197,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
         // tip: fix-church-backdrop-seats — church + PaperDoll + TownSplit ForceOverwrite together.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
-        // tip: sync-accept-tip-actors — facing + star suppress ForceOverwrite.
+        // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — facing + star suppress ForceOverwrite + HardTip pin.
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
@@ -445,7 +446,11 @@ public static class DemonKnightTipEscape
             && body.IndexOf("GdtHasCharacterPartialsOnDisk", StringComparison.Ordinal) >= 0
             // tip: fix-church-stage-visuals — reject Sync without ResolveMainSha cache (403 thrash).
             && body.IndexOf("MainShaCacheSessionKey", StringComparison.Ordinal) >= 0
-            && body.IndexOf("ResolveMainSha", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("ResolveMainSha", StringComparison.Ordinal) >= 0
+            // tip: sync-pin-hardtip-actors — reject Sync without HardTip actor MustRestore API.
+            && body.IndexOf("HardRestoreTipActors", StringComparison.Ordinal) >= 0
+            && body.IndexOf("TipActorMustPinPaths", StringComparison.Ordinal) >= 0
+            && body.IndexOf("DownloadHardTipPinnedActor", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
@@ -525,7 +530,8 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) >= 0
+                || body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0);
     }
 
@@ -945,6 +951,30 @@ public static class DemonKnightTipEscape
                         last = new Exception("stale/truncated Sync via " + url);
                         continue;
                     }
+                    // tip: sync-pin-hardtip-actors — reject wrong-SHA actor CDN mid-download.
+                    if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
+                            || body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0
+                            || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
+                            || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0))
+                    {
+                        last = new Exception("stale UnitVisualActor missing facing APIs via " + url);
+                        continue;
+                    }
+                    if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0
+                            || body.IndexOf("sortingOrder = 40", StringComparison.Ordinal) >= 0))
+                    {
+                        last = new Exception("stale VictoryStarBadge missing SetSuppressed via " + url);
+                        continue;
+                    }
+                    if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                        && (body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
+                            || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))
+                    {
+                        last = new Exception("stale SomersetChurchUI missing UnityAction/TryBlock via " + url);
+                        continue;
+                    }
                     return body;
                 }
                 catch (Exception ex) { last = ex; }
@@ -1117,7 +1147,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
@@ -1125,7 +1156,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / sync-accept-tip-actors tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / tip actors pin";
                 return false;
             }
             return true;
@@ -1156,7 +1187,8 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -1270,7 +1302,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (sync-accept-tip-actors)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (sync-pin-hardtip-actors)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1556,7 +1588,7 @@ public static class DemonKnightTipEscape
         if (!File.Exists(uvaPath)) return true;
         string uvaBody = File.ReadAllText(uvaPath);
         if (uvaBody.IndexOf("ApplyFacingScale", StringComparison.Ordinal) < 0) return true;
-        // tip: sync-accept-tip-actors — facing APIs must be on disk (Force Sync must not restale).
+        // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — facing APIs must be on disk.
         if (uvaBody.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0) return true;
         if (uvaBody.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0) return true;
         if (uvaBody.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0) return true;
@@ -1579,6 +1611,9 @@ public static class DemonKnightTipEscape
         if (tipEscapeBody.IndexOf("OnLoadSessionGate", StringComparison.Ordinal) < 0) return true;
         // CS0246: ALL named Profile MonoScripts + helpers-in-GDT must exist on disk.
         if (DemonKnightPackageVersion.NamedProfileScriptsNeedRestore(root)) return true;
+        // tip: sync-pin-hardtip-actors — Sync must expose HardTip actor MustRestore API.
+        if (syncBody.IndexOf("HardRestoreTipActors", StringComparison.Ordinal) < 0) return true;
+        if (syncBody.IndexOf("TipActorMustPinPaths", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("HardRestoreNamedProfileScripts", StringComparison.Ordinal) < 0) return true;
         if (syncBody.IndexOf("NukeNamedProfileFiles", StringComparison.Ordinal) < 0) return true;
         string bootPath = Path.Combine(root, "Assets", "Editor", "ArthurianMenuBootstrap.cs");
