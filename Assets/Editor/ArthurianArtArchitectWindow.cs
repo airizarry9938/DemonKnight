@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-stars-bleed-panels";
+    public const string UiBuildId = "battle-bg-fullscreen";
+    // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
     // tip: stable-tab6-battle-sprites — SoftPromote Persist strings untouched (Id bumps only); static Tab 6 class slots.
@@ -3066,7 +3067,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorGUILayout.HelpBox(
                 "Mini battle layout · Good 48 LEFT (faces RIGHT) · Evil 20 RIGHT (faces LEFT). "
                 + "Front fills from aisle/inside outward. Full Tab 6 pool sprites on slots when set; "
-                + "else assign Preview / Palette. Battle still preview scales to the video plane (14×8). "
+                + "else assign Preview / Palette. Battle still/video COVER the stage (14×8 plane, no letterbox). "
                 + "SoftPromote Persist + Save Profile keep layout.",
                 MessageType.Info);
         }
@@ -3116,7 +3117,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             "Churchyard Battle background (preview + attach still)",
             EditorStyles.boldLabel);
         showBattleBackground = EditorGUILayout.ToggleLeft(
-            "Battle background preview (scales with video plane 14×8 — match play)",
+            "Battle background preview (COVER full stage · 14×8 plane — match play)",
             showBattleBackground);
 
         SceneBackgroundEntry entry = sceneBgProfile != null
@@ -3153,8 +3154,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUILayout.LabelField("Video (play)", videoLabel, EditorStyles.miniLabel);
         EditorGUILayout.HelpBox(
             "Attach a still here (or Tab 3 · Churchyard Battle). Play uses the video loop when set; "
-            + "the still scales to the same BattleVideoBackground plane (14×8). Empty still → "
-            + "Battlefield.jpg default if present.",
+            + "still + video COVER the full battleground (14×8 design plane, camera cover — no letterbox inset). "
+            + "Empty still → Battlefield.jpg default if present.",
             MessageType.None);
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Open Tab 3 · Scene Backgrounds", GUILayout.Height(22)))
@@ -5144,8 +5145,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     }
 
     /// <summary>
-    /// tip: battleground-architect-bg-slot — draw battle still letterboxed to video plane aspect (14×8).
-    /// SoftPromote Persist untouched.
+    /// tip: battle-bg-fullscreen — draw battle still COVERING the canvas at video plane aspect (14×8).
+    /// No letterbox bars / cropped inset — overflow clipped (matches Play cover). SoftPromote Persist untouched.
     /// </summary>
     Rect DrawBattleBackgroundInRect(Rect canvas, Vector2 pan, float zoomMul)
     {
@@ -5155,15 +5156,16 @@ public class ArthurianArtArchitectWindow : EditorWindow
         float spriteAspect = BattleVideoPlaneWidth / Mathf.Max(0.01f, BattleVideoPlaneHeight);
         float rectAspect = canvas.width / Mathf.Max(1f, canvas.height);
         Rect content;
+        // Cover (opposite of letterbox): fill canvas, clip overflow outside BeginClip.
         if (spriteAspect > rectAspect)
-        {
-            float h = canvas.width / spriteAspect;
-            content = new Rect(canvas.x, canvas.y + (canvas.height - h) * 0.5f, canvas.width, h);
-        }
-        else
         {
             float w = canvas.height * spriteAspect;
             content = new Rect(canvas.x + (canvas.width - w) * 0.5f, canvas.y, w, canvas.height);
+        }
+        else
+        {
+            float h = canvas.width / spriteAspect;
+            content = new Rect(canvas.x, canvas.y + (canvas.height - h) * 0.5f, canvas.width, h);
         }
 
         Vector2 center = content.center + pan;
@@ -5181,8 +5183,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         // Labeled overlay like church stage — Andrew sees which BG plane he is editing.
         string label = "Churchyard Battle BG · " + ResolveBattleBackgroundSourceLabel()
-                       + " · video plane " + BattleVideoPlaneWidth.ToString("0") + "×"
-                       + BattleVideoPlaneHeight.ToString("0");
+                       + " · cover " + BattleVideoPlaneWidth.ToString("0") + "×"
+                       + BattleVideoPlaneHeight.ToString("0") + " plane";
         Rect labelR = new Rect(canvas.x + 8f, canvas.y + 6f, canvas.width - 16f, 18f);
         EditorGUI.DrawRect(labelR, new Color(0f, 0f, 0f, 0.45f));
         GUI.Label(labelR, label, EditorStyles.whiteMiniLabel);

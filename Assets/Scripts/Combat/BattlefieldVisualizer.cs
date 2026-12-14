@@ -1,5 +1,6 @@
+// tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8 plane, no letterbox inset); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Video;
 
@@ -46,7 +47,11 @@ namespace ArthurianAutobattler
         // tip: fix-architect-layout-editor-gone — MustRestore + HardRestore (Force Delete ValidateCritical rejected tip-less main → CS0103).
         public class BattlefieldVisualizer : MonoBehaviour
         {
-            /// <summary>tip: battleground-architect-bg-slot — matches EnsureVideoQuad default plane.</summary>
+            /// <summary>
+            /// tip: battleground-architect-bg-slot / battle-bg-fullscreen — design aspect for
+            /// BattleVideoBackground + still (14×8). Runtime cover-scales this plane to fill
+            /// the orthographic camera (no letterbox / cropped inset). SoftPromote Persist untouched.
+            /// </summary>
             public const float BattleVideoPlaneWidth = 14f;
             public const float BattleVideoPlaneHeight = 8f;
         private static BattlefieldVisualizer _instance;
@@ -214,37 +219,79 @@ namespace ArthurianAutobattler
             }
             // Ensure it draws behind unit actors (sorting).
             battleBackground.sortingOrder = -20;
-            // tip: battleground-architect-bg-slot — still matches video backdrop plane scale.
+            // tip: battle-bg-fullscreen — still + video cover the full stage (14×8 aspect).
             FitStillBackgroundToVideoPlane();
         }
 
         /// <summary>
-        /// tip: battleground-architect-bg-slot — scale BattleBackground still to the video quad
-        /// (or the same 14×8 default when the video host is not yet built). SoftPromote Persist untouched.
+        /// tip: battle-bg-fullscreen — cover-scale the 14×8 design plane to fill the orthographic
+        /// camera (no letterbox bars / cropped inset). Resizes BattleVideoBackground quad and
+        /// BattleBackground SpriteRenderer (sprite-bounds aware) to the same world size.
+        /// SoftPromote Persist untouched.
         /// </summary>
         public void FitStillBackgroundToVideoPlane()
         {
-            if (battleBackground == null) return;
+            ResolveCoverPlaneSize(out float planeW, out float planeH);
+
             Transform video = null;
             if (arenaRoot != null)
                 video = arenaRoot.Find("BattleVideoBackground");
             if (video != null)
             {
-                Vector3 vs = video.localScale;
-                battleBackground.transform.localScale = new Vector3(
-                    Mathf.Abs(vs.x) > 0.01f ? vs.x : BattleVideoPlaneWidth,
-                    Mathf.Abs(vs.y) > 0.01f ? vs.y : BattleVideoPlaneHeight,
-                    1f);
-                Vector3 lp = battleBackground.transform.localPosition;
-                float behind = video.localPosition.z + 0.1f;
-                if (lp.z < behind)
-                    battleBackground.transform.localPosition = new Vector3(lp.x, lp.y, behind);
+                video.localScale = new Vector3(planeW, planeH, 1f);
+                if (battleBackground != null)
+                {
+                    Vector3 lp = battleBackground.transform.localPosition;
+                    float behind = video.localPosition.z + 0.1f;
+                    if (lp.z < behind)
+                        battleBackground.transform.localPosition = new Vector3(lp.x, lp.y, behind);
+                }
             }
-            else
+
+            if (battleBackground == null) return;
+
+            // SpriteRenderer world size = sprite.bounds * localScale — stretch to exact plane.
+            float nativeW = 1f;
+            float nativeH = 1f;
+            if (battleBackground.sprite != null)
             {
-                battleBackground.transform.localScale = new Vector3(
-                    BattleVideoPlaneWidth, BattleVideoPlaneHeight, 1f);
+                Vector3 b = battleBackground.sprite.bounds.size;
+                nativeW = Mathf.Max(0.0001f, b.x);
+                nativeH = Mathf.Max(0.0001f, b.y);
             }
+            battleBackground.transform.localScale = new Vector3(
+                planeW / nativeW, planeH / nativeH, 1f);
+        }
+
+        /// <summary>
+        /// tip: battle-bg-fullscreen — world size of the 14×8 plane after camera cover.
+        /// Keeps design aspect; grows until both camera axes are covered.
+        /// </summary>
+        public static void ResolveCoverPlaneSize(out float width, out float height)
+        {
+            float designAspect = BattleVideoPlaneWidth / Mathf.Max(0.01f, BattleVideoPlaneHeight);
+            Camera cam = Camera.main;
+            if (cam != null && cam.orthographic)
+            {
+                float camH = Mathf.Max(0.01f, 2f * cam.orthographicSize);
+                float camW = Mathf.Max(0.01f, camH * Mathf.Max(0.01f, cam.aspect));
+                if ((camW / camH) >= designAspect)
+                {
+                    // Camera wider/taller relative → match width; overflow height.
+                    width = camW;
+                    height = camW / designAspect;
+                }
+                else
+                {
+                    height = camH;
+                    width = camH * designAspect;
+                }
+                return;
+            }
+
+            // No camera yet — keep design 14×8 (EnsureVideoQuad / scene build defaults).
+            width = BattleVideoPlaneWidth;
+            height = BattleVideoPlaneHeight;
         }
 
         /// <summary>
@@ -376,8 +423,9 @@ namespace ArthurianAutobattler
                 quadGo.transform.SetParent(arena, false);
                 quadGo.transform.localPosition = new Vector3(0f, 0.2f, 1.5f);
                 quadGo.transform.localRotation = Quaternion.identity;
-                // tip: battleground-architect-bg-slot — plane size shared with still FitStillBackgroundToVideoPlane.
-                quadGo.transform.localScale = new Vector3(BattleVideoPlaneWidth, BattleVideoPlaneHeight, 1f);
+                // tip: battle-bg-fullscreen — seed design 14×8; FitStillBackgroundToVideoPlane cover-scales to camera.
+                ResolveCoverPlaneSize(out float seedW, out float seedH);
+                quadGo.transform.localScale = new Vector3(seedW, seedH, 1f);
                 var col = quadGo.GetComponent<Collider>();
                 if (col != null) Destroy(col);
                 quadGo.SetActive(false);

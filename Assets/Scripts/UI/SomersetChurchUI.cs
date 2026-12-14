@@ -1,3 +1,4 @@
+// tip: battle-bg-fullscreen — battle BG cover fullscreen companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never above dice/Legends/warband/unit-info; SoftPromote Persist untouched.
 // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
 // tip: force-chardb-partial-gdt — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.

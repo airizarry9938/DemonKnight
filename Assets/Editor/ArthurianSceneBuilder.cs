@@ -59,7 +59,7 @@ public static class ArthurianSceneBuilder
         var bgGo = new GameObject("BattleBackground", typeof(SpriteRenderer));
         bgGo.transform.SetParent(arena.transform, false);
         bgGo.transform.localPosition = new Vector3(0f, 0f, 1.6f);
-        // tip: battleground-architect-bg-slot — still matches BattleVideoBackground plane (14×8).
+        // tip: battle-bg-fullscreen — seed design 14×8; Play FitStillBackgroundToVideoPlane cover-scales.
         bgGo.transform.localScale = new Vector3(
             BattlefieldVisualizer.BattleVideoPlaneWidth,
             BattlefieldVisualizer.BattleVideoPlaneHeight,
