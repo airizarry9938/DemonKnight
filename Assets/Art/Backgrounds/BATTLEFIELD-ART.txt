@@ -1,8 +1,10 @@
-Battlefield art — still + video (tip: battleground-architect-bg-slot)
+Battlefield art — still + video (tip: battle-bg-fullscreen)
 
 STILL BACKGROUND
   Assets/Art/Backgrounds/Battlefield.jpg (or .png) — Texture Type = Sprite
-  Scene: BattlefieldArena/BattleBackground (SpriteRenderer) — scale matches video plane 14×8
+  Scene: BattlefieldArena/BattleBackground (SpriteRenderer)
+  Play cover-scales still to fill the orthographic camera at 14×8 design aspect
+    (no letterbox bars / cropped inset). Sprite bounds are accounted for.
   Or assign Managers/BattlefieldVisualizer.battleBackgroundSprite
   Or Architect Tab 2 · Stage View ChurchyardBattle → Attach still
     (writes SceneBackgroundProfile Churchyard Battle; also Tab 3)
@@ -13,16 +15,17 @@ VIDEO LOOP (fight scene)
   Also: Assets/Resources/Art/Backgrounds/BattlefieldLoop.mp4 (auto-load)
   Or:   Assets/StreamingAssets/BattlefieldLoop.mp4
   Or:   Architect Tab 3 · Churchyard Battle → Video
+  BattleVideoBackground quad uses the same cover plane as the still.
 
 HIERARCHY
   BattlefieldArena
-    BattleBackground          ← still SpriteRenderer (scaled to video plane)
-    BattleVideoBackground     ← Quad + RT 14×8 (created at runtime if missing)
+    BattleBackground          ← still SpriteRenderer (cover-scaled to stage)
+    BattleVideoBackground     ← Quad + RT (cover-scaled 14×8 aspect)
     PlayerSlots / EnemySlots
 
 ARCHITECT TAB 2
   Stage View = ChurchyardBattle → labeled BG preview + Attach still ObjectField.
-  Preview letterboxes to the same 14×8 video plane Play uses.
+  Preview COVERS the canvas at 14×8 aspect (clips overflow — matches Play).
 
 BOSS INTRO
   Wave ≥ 2: bottom-of-frame dialog (BattleBossDialogUI) on March enter.

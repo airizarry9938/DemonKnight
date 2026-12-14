@@ -77,7 +77,8 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "fix-stars-bleed-panels";
+    public const string TipPackageId = "battle-bg-fullscreen";
+    // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
     // tip: stable-tab6-battle-sprites — TipEscape TipLadder static Tab 6 class slots; SoftPromote Persist untouched.
@@ -520,7 +521,7 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && body.IndexOf("fix-stars-bleed-panels", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1111,13 +1112,13 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-stars-bleed-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / fix-stars-bleed-panels tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / battle-bg-fullscreen tip";
                 return false;
             }
             return true;
@@ -1126,7 +1127,7 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-stars-bleed-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1239,7 +1240,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fix-stars-bleed-panels)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (battle-bg-fullscreen)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

@@ -1,3 +1,4 @@
+// tip: battle-bg-fullscreen — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
