@@ -24,7 +24,7 @@ public static class ArthurianCharacterCatalogSeeder
 
         // —— Legends / fusions ——
         SeedLegend("Priest", "unit_priest", "Town Priest", UnitType.Priest,
-            CharacterCombatRole.Backline, TraitTag.Zealot, 40, 9, 1.4f, true, false,
+            CharacterCombatRole.Backline, TraitTag.Crusader, 40, 9, 1.4f, true, false,
             CharacterPassiveType.None, 0f, "Backline support priest.",
             Rule(UnitType.Peasant, 2));
 
@@ -41,7 +41,7 @@ public static class ArthurianCharacterCatalogSeeder
         // Merlin kept as UnitType / catalog entry for narrative + combat refs, but NOT playable.
         // Empty fusion recipe → HasFusionRecipe false → never appears in fuseable Codex pool.
         SeedLegend("Merlin", "hero_merlin", "Merlin the Archmage", UnitType.Merlin,
-            CharacterCombatRole.Backline, TraitTag.Zealot, 195, 30, 1.5f, true, false,
+            CharacterCombatRole.Backline, TraitTag.Crusader, 195, 30, 1.5f, true, false,
             CharacterPassiveType.None, 0f,
             "Missing from Somerset — narrative NPC only. Cannot be fused or summoned.");
 
@@ -59,7 +59,7 @@ public static class ArthurianCharacterCatalogSeeder
             TraitOnly(TraitTag.Outlaw, 1));
 
         SeedLegend("LadyOfTheLake", "hero_lady_lake", "Lady of the Lake", UnitType.LadyOfTheLake,
-            CharacterCombatRole.Backline, TraitTag.Zealot, 210, 18, 1.4f, true, false,
+            CharacterCombatRole.Backline, TraitTag.Crusader, 210, 18, 1.4f, true, false,
             CharacterPassiveType.HealAlliesOnHit, 0f, "Blesses allies; backline mystic.",
             Rule(UnitType.Priest, 2), Rule(UnitType.Captain, 1));
 
@@ -77,7 +77,7 @@ public static class ArthurianCharacterCatalogSeeder
         SeedLegend("Galahad", "hero_galahad", "Sir Galahad", UnitType.SirGalahad,
             CharacterCombatRole.Tank, TraitTag.Loyalist, 270, 27, 1.7f, false, false,
             CharacterPassiveType.None, 0f, "Grail knight — pure of purpose.",
-            Rule(UnitType.Knight, 1, TraitTag.Zealot, TraitTag.Loyalist),
+            Rule(UnitType.Knight, 1, TraitTag.Crusader, TraitTag.Loyalist),
             Rule(UnitType.Priest, 1),
             Rule(UnitType.Warrior, 1));
 
@@ -88,9 +88,9 @@ public static class ArthurianCharacterCatalogSeeder
             Rule(UnitType.Peasant, 1, TraitTag.Outlaw, TraitTag.Noble));
 
         SeedLegend("Percival", "hero_percival", "Sir Percival", UnitType.SirPercival,
-            CharacterCombatRole.Tank, TraitTag.Zealot, 200, 22, 1.6f, false, false,
+            CharacterCombatRole.Tank, TraitTag.Crusader, 200, 22, 1.6f, false, false,
             CharacterPassiveType.None, 0f, "Questing knight of the Grail road.",
-            Rule(UnitType.Knight, 1, TraitTag.Zealot),
+            Rule(UnitType.Knight, 1, TraitTag.Crusader),
             Rule(UnitType.Peasant, 1));
 
         SeedLegend("Kay", "hero_kay", "Sir Kay", UnitType.SirKay,
@@ -109,7 +109,7 @@ public static class ArthurianCharacterCatalogSeeder
             TraitOnly(TraitTag.Noble, 1), Rule(UnitType.Priest, 1));
 
         SeedLegend("Nimue", "hero_nimue", "Nimue", UnitType.Nimue,
-            CharacterCombatRole.Backline, TraitTag.Zealot, 200, 20, 1.5f, true, false,
+            CharacterCombatRole.Backline, TraitTag.Crusader, 200, 20, 1.5f, true, false,
             CharacterPassiveType.SurviveFirstLethalAt1Hp, 1f,
             "MartyrsWard — nearest frontline ally survives first lethal at 1 HP.",
             Rule(UnitType.Priest, 2), Rule(UnitType.Captain, 1));

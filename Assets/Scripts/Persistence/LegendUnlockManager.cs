@@ -267,7 +267,7 @@ namespace ArthurianAutobattler
             "SirTristan" => "Need: Outlaw or Noble (wave only).",
             "SirLancelot" => "Need: Noble Knight (wave only).",
             "KingArthur" => "Need: Loyalist + 2 Knights (wave only).",
-            "SirGalahad" => "Need: Zealot (wave only).",
+            "SirGalahad" => "Need: Crusader (wave only).",
             "SirPercival" => "Need: Darkhorse (wave only).",
             "Merlin" => "Missing — Merlin cannot be unlocked or recruited.",
             "Nimue" => "Need: Grail-Touched / Mythic (wave only).",

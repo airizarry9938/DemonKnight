@@ -7,6 +7,7 @@ using System.Linq;
 using TMPro;
 
 namespace ArthurianAutobattler
+// tip: trait-rivalry-renames — Volunteer + Crusader + Mediate rivalry pairs; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
 {
     public enum GamePhase { TownRecruit, AutoBattle, Rewards, Resurrection, PactSelect }
@@ -23,7 +24,7 @@ namespace ArthurianAutobattler
         BossMeleagant, BossKingLot, BossQuestingBeast, BossNimue
     }
 
-    public enum TraitTag { None, Noble, Outlaw, Drunkard, Zealot, Coward, Loyalist }
+    public enum TraitTag { None, Noble, Outlaw, Drunkard, Crusader, Coward, Loyalist }
     public enum CombatRole { Unassigned, FrontlineTank, BacklineRanged }
     public enum BodyPosture { EagerForward, UprightFolded, SlouchedExit }
 
@@ -74,7 +75,7 @@ namespace ArthurianAutobattler
     /// <summary>5-tier Hidden Potential secret archetype (TownRNG weighted roll).</summary>
     public enum SecretArchetype
     {
-        Parishioner = 0,
+        Volunteer = 0,
         Liability = 1,
         Darkhorse = 2,
         GoldenEgg = 3,
@@ -190,7 +191,7 @@ namespace ArthurianAutobattler
         public string hiddenTraitId;
 
         /// <summary>5-tier secret archetype from TownRNG.</summary>
-        public SecretArchetype secretArchetype = SecretArchetype.Parishioner;
+        public SecretArchetype secretArchetype = SecretArchetype.Volunteer;
 
         /// <summary>Growth multiplier applied to trained + veteran-star pools in combat.</summary>
         public float potentialMultiplier = 1f;
@@ -856,7 +857,7 @@ namespace ArthurianAutobattler
             if (primaryTrait == TraitTag.Loyalist) return "Eager (Loyalist ÷2 hire)";
             if (primaryTrait == TraitTag.Coward) return "Fearful (Coward)";
             if (primaryTrait == TraitTag.Drunkard) return "Merry (Drunkard)";
-            if (primaryTrait == TraitTag.Zealot) return "Fervent (Zealot)";
+            if (primaryTrait == TraitTag.Crusader) return "Fervent (Crusader)";
             if (bodyPosture == BodyPosture.EagerForward) return "Eager";
             if (bodyPosture == BodyPosture.SlouchedExit) return "Uneasy";
             return "Steady";
@@ -975,7 +976,7 @@ namespace ArthurianAutobattler
                 }
             }
 
-            // Mediate cancels recruitment rivalries for this wave (Noble ↔ Outlaw, etc.).
+            // Mediate cancels recruitment rivalries for this wave (fixed pairs + hatedTrait).
             if (!RivalriesSuspendedThisWave && currentParty != null)
             {
                 foreach (var member in currentParty)
@@ -994,21 +995,35 @@ namespace ArthurianAutobattler
             return true;
         }
 
-        /// <summary>Noble refuses Outlaw (and vice versa) unless Mediate suspended rivalries.</summary>
+        /// <summary>
+        /// Fixed trait rivalries (bidirectional) unless Mediate suspended rivalries this wave:
+        /// Noble↔Outlaw, Noble↔Coward, Loyalist↔Drunkard, Outlaw↔Crusader.
+        /// tip: trait-rivalry-renames — Crusader (ex-Zealot) + expanded Mediate pairs; SoftPromote Persist untouched.
+        /// </summary>
         public static bool AreTraitRivals(RecruitInstance a, RecruitInstance b)
         {
             if (a == null || b == null) return false;
-            bool aNoble = a.primaryTrait == TraitTag.Noble;
-            bool bNoble = b.primaryTrait == TraitTag.Noble;
-            bool aOut = a.primaryTrait == TraitTag.Outlaw;
-            bool bOut = b.primaryTrait == TraitTag.Outlaw;
-            return (aNoble && bOut) || (aOut && bNoble);
+            return ArePrimaryTraitRivals(a.primaryTrait, b.primaryTrait);
         }
+
+        /// <summary>Fixed primary-trait rivalry pairs (see <see cref="AreTraitRivals"/>).</summary>
+        public static bool ArePrimaryTraitRivals(TraitTag a, TraitTag b)
+        {
+            if (a == TraitTag.None || b == TraitTag.None) return false;
+            return IsRivalPair(a, b, TraitTag.Noble, TraitTag.Outlaw)
+                || IsRivalPair(a, b, TraitTag.Noble, TraitTag.Coward)
+                || IsRivalPair(a, b, TraitTag.Loyalist, TraitTag.Drunkard)
+                || IsRivalPair(a, b, TraitTag.Outlaw, TraitTag.Crusader);
+        }
+
+        static bool IsRivalPair(TraitTag a, TraitTag b, TraitTag x, TraitTag y) =>
+            (a == x && b == y) || (a == y && b == x);
 
         /// <summary>
         /// tip: pause-dice-mediate-warband-priests — true when <paramref name="unit"/> has a
-        /// Noble↔Outlaw or hated-trait rivalry with someone already in the warband.
+        /// fixed trait-pair or hated-trait rivalry with someone already in the warband.
         /// Used to show Mediate only when a rivalry exists for that unit.
+        /// tip: trait-rivalry-renames — includes Noble↔Coward, Loyalist↔Drunkard, Outlaw↔Crusader.
         /// </summary>
         public static bool HasActiveRivalryForUnit(RecruitInstance unit, List<RecruitInstance> party)
         {
@@ -1133,7 +1148,7 @@ namespace ArthurianAutobattler
             HiddenPotentialSystem.MigrateLegacySpark(r);
             // Reveal / awaken Hidden Potential once scouted.
             if (!wasScouted
-                && (r.secretArchetype != SecretArchetype.Parishioner
+                && (r.secretArchetype != SecretArchetype.Volunteer
                     || !string.IsNullOrEmpty(r.hiddenTraitId)))
             {
                 if (!r.traitAwakened
@@ -4935,7 +4950,7 @@ namespace ArthurianAutobattler
             UnitType.SirTristan => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Noble),
             UnitType.SirLancelot => HasPrimaryTrait(p, TraitTag.Noble) && CountType(p, UnitType.Knight) >= 1,
             UnitType.KingArthur => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Knight) >= 2,
-            UnitType.SirGalahad => HasPrimaryTrait(p, TraitTag.Zealot),
+            UnitType.SirGalahad => HasPrimaryTrait(p, TraitTag.Crusader),
             UnitType.SirPercival => HasDarkhorseLabel(p),
             UnitType.Nimue => HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched)
                               || HasSecretArchetype(p, SecretArchetype.MythicVessel)
@@ -4943,7 +4958,7 @@ namespace ArthurianAutobattler
             UnitType.Mordred => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Coward),
             UnitType.MorganLeFay => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Drunkard),
             UnitType.TheGreenKnight => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Knight) >= 1,
-            UnitType.LadyOfTheLake => HasPrimaryTrait(p, TraitTag.Zealot) || HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched),
+            UnitType.LadyOfTheLake => HasPrimaryTrait(p, TraitTag.Crusader) || HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched),
             UnitType.Merlin => false,
             _ => false
         };
@@ -4968,13 +4983,13 @@ namespace ArthurianAutobattler
             UnitType.SirTristan => "Outlaw or Noble",
             UnitType.SirLancelot => "Noble Knight",
             UnitType.KingArthur => "Loyalist + 2 Knights",
-            UnitType.SirGalahad => "Zealot",
+            UnitType.SirGalahad => "Crusader",
             UnitType.SirPercival => "Darkhorse",
             UnitType.Nimue => "Grail-Touched / Mythic",
             UnitType.Mordred => "Outlaw or Coward",
             UnitType.MorganLeFay => "Outlaw or Drunkard",
             UnitType.TheGreenKnight => "Loyalist Knight",
-            UnitType.LadyOfTheLake => "Zealot or Grail-Touched",
+            UnitType.LadyOfTheLake => "Crusader or Grail-Touched",
             UnitType.Merlin => "Missing — cannot unlock",
             _ => "(no requirements)"
         };
@@ -5107,23 +5122,23 @@ namespace ArthurianAutobattler
 
         RecruitInstance CreateHeroLegacy(UnitType type) => type switch
         {
-            UnitType.Priest => CreateHero("unit_priest", "Town Priest", UnitType.Priest, priestSprite, 40, 9, 1.4f, TraitTag.Zealot, CombatRole.BacklineRanged),
-            UnitType.ArchPriestOfGlastonbury => CreateHero("hero_archpriest", "Arch Priest of Glastonbury", UnitType.ArchPriestOfGlastonbury, priestSprite, 55, 11, 1.4f, TraitTag.Zealot, CombatRole.BacklineRanged),
+            UnitType.Priest => CreateHero("unit_priest", "Town Priest", UnitType.Priest, priestSprite, 40, 9, 1.4f, TraitTag.Crusader, CombatRole.BacklineRanged),
+            UnitType.ArchPriestOfGlastonbury => CreateHero("hero_archpriest", "Arch Priest of Glastonbury", UnitType.ArchPriestOfGlastonbury, priestSprite, 55, 11, 1.4f, TraitTag.Crusader, CombatRole.BacklineRanged),
             UnitType.Captain => CreateHero("unit_captain", "Vanguard Captain", UnitType.Captain, captainSprite, 110, 16, 1.6f, TraitTag.Noble, CombatRole.FrontlineTank),
             UnitType.KingArthur => CreateHero("hero_arthur", "King Arthur", UnitType.KingArthur, kingArthurSprite, 290, 34, 1.9f, TraitTag.Loyalist, CombatRole.FrontlineTank),
             UnitType.SirLancelot => CreateHero("hero_lancelot", "Sir Lancelot", UnitType.SirLancelot, lancelotSprite, 240, 29, 2.0f, TraitTag.Noble, CombatRole.FrontlineTank),
             UnitType.MorganLeFay => CreateHero("hero_morgan", "Morgan le Fay", UnitType.MorganLeFay, morganSprite, 175, 24, 1.5f, TraitTag.Outlaw, CombatRole.BacklineRanged),
-            UnitType.LadyOfTheLake => CreateHero("hero_lady_lake", "Lady of the Lake", UnitType.LadyOfTheLake, ladyOfLakeSprite, 210, 18, 1.4f, TraitTag.Zealot, CombatRole.BacklineRanged),
+            UnitType.LadyOfTheLake => CreateHero("hero_lady_lake", "Lady of the Lake", UnitType.LadyOfTheLake, ladyOfLakeSprite, 210, 18, 1.4f, TraitTag.Crusader, CombatRole.BacklineRanged),
             UnitType.SirGawain => CreateHero("hero_gawain", "Sir Gawain", UnitType.SirGawain, gawainSprite, 245, 26, 1.6f, TraitTag.Loyalist, CombatRole.FrontlineTank),
             UnitType.Mordred => CreateHero("hero_mordred", "Mordred", UnitType.Mordred, mordredSprite, 260, 36, 1.8f, TraitTag.Outlaw, CombatRole.FrontlineTank),
             UnitType.SirGalahad => CreateHero("hero_galahad", "Sir Galahad", UnitType.SirGalahad, galahadSprite, 270, 27, 1.7f, TraitTag.Loyalist, CombatRole.FrontlineTank),
             UnitType.SirTristan => CreateHero("hero_tristan", "Sir Tristan", UnitType.SirTristan, tristanSprite, 185, 23, 1.8f, TraitTag.Noble, CombatRole.BacklineRanged),
-            UnitType.SirPercival => CreateHero("hero_percival", "Sir Percival", UnitType.SirPercival, percivalSprite, 200, 22, 1.6f, TraitTag.Zealot, CombatRole.FrontlineTank),
+            UnitType.SirPercival => CreateHero("hero_percival", "Sir Percival", UnitType.SirPercival, percivalSprite, 200, 22, 1.6f, TraitTag.Crusader, CombatRole.FrontlineTank),
             UnitType.SirKay => CreateHero("hero_kay", "Sir Kay", UnitType.SirKay, kaySprite, 135, 17, 1.5f, TraitTag.Loyalist, CombatRole.FrontlineTank),
             UnitType.SirBedivere => CreateHero("hero_bedivere", "Sir Bedivere", UnitType.SirBedivere, bedivereSprite, 190, 21, 1.7f, TraitTag.Loyalist, CombatRole.FrontlineTank),
             UnitType.Guinevere => CreateHero("hero_guinevere", "Lady Guinevere", UnitType.Guinevere, guinevereSprite, 140, 12, 1.4f, TraitTag.Noble, CombatRole.BacklineRanged),
             UnitType.LadyGuinevere => CreateHero("hero_guinevere", "Lady Guinevere", UnitType.LadyGuinevere, guinevereSprite, 140, 12, 1.4f, TraitTag.Noble, CombatRole.BacklineRanged),
-            UnitType.Nimue => CreateHero("hero_nimue", "Nimue", UnitType.Nimue, ladyOfLakeSprite, 200, 20, 1.5f, TraitTag.Zealot, CombatRole.BacklineRanged),
+            UnitType.Nimue => CreateHero("hero_nimue", "Nimue", UnitType.Nimue, ladyOfLakeSprite, 200, 20, 1.5f, TraitTag.Crusader, CombatRole.BacklineRanged),
             UnitType.TheGreenKnight => CreateHero("hero_green_knight", "The Green Knight", UnitType.TheGreenKnight, gawainSprite, 280, 28, 1.5f, TraitTag.Loyalist, CombatRole.FrontlineTank),
             _ => null
         };

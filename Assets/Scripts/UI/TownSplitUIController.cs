@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: trait-rivalry-renames — Volunteer/Crusader rivalry companion; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — Full Report traits/potential gate companion; SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — warband panel Scout gate companion; SoftPromote Persist untouched.

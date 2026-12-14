@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: trait-rivalry-renames — TipLadder Volunteer/Crusader + rivalry pairs; SoftPromote Persist untouched.
         // tip: full-report-traits-gate — TipLadder Full Report traits/potential gate; SoftPromote Persist untouched.
         // tip: train-live-refresh — TipLadder Train live refresh ATK/HP/SPD; SoftPromote Persist untouched.
         // tip: warband-panel-intel-gate — TipLadder warband panel Scout/Investigate gate; SoftPromote Persist untouched.
@@ -83,9 +84,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "8f5c14bdd3d333201538526006e7a4ef1387326a"; // pin → full-report-traits-gate feature 8f5c14bdd3d3
+    public const string HardTipCommitSha = "c80ffab258630138ba603454ac3e1b4acaa496b4"; // pin → trait-rivalry-renames feature c80ffab25863
 
-    private const string ExpectedPackageId = "full-report-traits-gate";
+    private const string ExpectedPackageId = "trait-rivalry-renames";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -98,6 +99,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "full-report-traits-gate",
         "train-live-refresh",
         "warband-panel-intel-gate",
         "warband-pew-persist",
@@ -871,7 +873,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("full-report-traits-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("trait-rivalry-renames", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
                 || body.IndexOf("KeepOrPruneSurvivor", StringComparison.Ordinal) < 0
@@ -879,7 +881,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (TryBlockPausedTownAction / full-report-traits-gate / CS0246 / pool-church)";
+                why = "GameLoop not FULL tip (TryBlockPausedTownAction / trait-rivalry-renames / CS0246 / pool-church)";
                 return false;
             }
             return true;
@@ -911,14 +913,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("full-report-traits-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("trait-rivalry-renames", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / full-report-traits-gate tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / trait-rivalry-renames tip";
                 return false;
             }
             return true;
@@ -928,7 +930,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("full-report-traits-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("trait-rivalry-renames", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -4171,7 +4173,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: fix-separate-good-evil-facing — AtomicCritical AutoBattler companion (independent facing).
-                   && body.Contains("full-report-traits-gate")
+                   && body.Contains("trait-rivalry-renames")
                    && body.Contains("TriggerWaveDefeatContinueScreen")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
@@ -4389,7 +4391,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("full-report-traits-gate")
+                   && (body.Contains("trait-rivalry-renames")
+                       || body.Contains("full-report-traits-gate")
                        || body.Contains("train-live-refresh")
                        || body.Contains("warband-panel-intel-gate")
                        || body.Contains("battleground-architect-bg-slot")

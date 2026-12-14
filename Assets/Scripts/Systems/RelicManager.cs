@@ -66,7 +66,7 @@ namespace ArthurianAutobattler
             var pool = GameLoopManager.Instance.currentTownPool;
             if (pool == null || pool.Count == 0) return;
 
-            TraitTag[] traits = { TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard, TraitTag.Zealot, TraitTag.Coward, TraitTag.Loyalist };
+            TraitTag[] traits = { TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard, TraitTag.Crusader, TraitTag.Coward, TraitTag.Loyalist };
             for (int n = 0; n < 3 && pool.Count > 0; n++)
             {
                 var r = pool[Random.Range(0, pool.Count)];

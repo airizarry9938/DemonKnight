@@ -15,6 +15,7 @@ namespace ArthurianAutobattler
     // tip: fix-church-missing-scripts — church Missing Script companion; SoftPromote Persist untouched.
     // tip: fix-church-stage-visuals — CharDB GDT remap companion; SoftPromote Persist untouched.
     // tip: fix-church-blue-chardb — never leave empty town pool when CharacterDatabase Missing Script.
+    // tip: trait-rivalry-renames — TraitTag.Crusader rolls (ex-Zealot); SoftPromote Persist untouched.
     public class TownRNGGenerator : MonoBehaviour
     {
         public List<Sprite> knightAvatars;
@@ -529,14 +530,14 @@ namespace ArthurianAutobattler
         private TraitTag RollPrimaryTrait()
         {
             if (UnityEngine.Random.value < 0.15f) return TraitTag.Loyalist;
-            TraitTag[] traits = { TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard, TraitTag.Zealot, TraitTag.Coward };
+            TraitTag[] traits = { TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard, TraitTag.Crusader, TraitTag.Coward };
             return traits[UnityEngine.Random.Range(0, traits.Length)];
         }
 
         private TraitTag RollSecondaryTrait(TraitTag exclude)
         {
             if (UnityEngine.Random.value < 0.25f) return TraitTag.None;
-            TraitTag[] traits = { TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard, TraitTag.Zealot, TraitTag.Coward, TraitTag.Loyalist };
+            TraitTag[] traits = { TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard, TraitTag.Crusader, TraitTag.Coward, TraitTag.Loyalist };
             TraitTag picked = traits[UnityEngine.Random.Range(0, traits.Length)];
             return picked == exclude ? TraitTag.None : picked;
         }

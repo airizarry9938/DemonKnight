@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "full-report-traits-gate";
+    public const string UiBuildId = "trait-rivalry-renames";
+    // tip: trait-rivalry-renames — SoftPromote Persist strings untouched (Id bumps only); Volunteer/Crusader rivalries.
     // tip: full-report-traits-gate — SoftPromote Persist strings untouched (Id bumps only); Full Report traits gate.
     // tip: train-live-refresh — SoftPromote Persist strings untouched (Id bumps only); Train live refresh.
     // tip: warband-panel-intel-gate — SoftPromote Persist strings untouched (Id bumps only); warband panel intel gate.

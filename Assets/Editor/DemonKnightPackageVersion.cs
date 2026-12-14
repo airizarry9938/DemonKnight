@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "full-report-traits-gate";
-    public const string GitHint = "full-report-traits-gate";
+    public const string Id = "trait-rivalry-renames";
+    public const string GitHint = "trait-rivalry-renames";
+        // tip: trait-rivalry-renames — Volunteer archetype + Crusader trait + Mediate rivalries; SoftPromote Persist untouched.
         // tip: full-report-traits-gate — Traits/Potential gated behind Full Report 30g; SoftPromote Persist untouched.
         // tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display; SoftPromote Persist untouched.
         // tip: warband-panel-intel-gate — warband panel Scout/Investigate gate; SoftPromote Persist untouched.
@@ -85,11 +86,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T09:00:00Z";
+    public const string BuiltUtc = "2026-12-14T10:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → full-report-traits-gate feature 8f5c14bdd3d3
-    public const string HardTipSha = "8f5c14bdd3d333201538526006e7a4ef1387326a";
+    /// HardTip pin → trait-rivalry-renames feature c80ffab25863
+    public const string HardTipSha = "c80ffab258630138ba603454ac3e1b4acaa496b4";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -223,6 +224,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "full-report-traits-gate",
             "train-live-refresh",
             "warband-panel-intel-gate",
             "warband-pew-persist",
