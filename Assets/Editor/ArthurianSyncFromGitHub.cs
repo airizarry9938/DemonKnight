@@ -78,7 +78,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0000000000000000000000000000000000000000"; // pin → fix-manual-facing-buttons feature (pending)
+    public const string HardTipCommitSha = "790044f6404a19610d4bb9122927e9c403c58512"; // pin → fix-manual-facing-buttons feature 790044f6404a
 
     private const string ExpectedPackageId = "fix-manual-facing-buttons";
 
