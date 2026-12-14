@@ -15,8 +15,7 @@ using UnityEngine;
 public static class DemonKnightTipEscape
 {
         // tip: pew-return-stars-night — TipEscape TipLadder pew return with ★; SoftPromote Persist untouched.
-        // tip: pew-return-stars-night — TipEscape TipLadder pew return with ★; SoftPromote Persist untouched.
-    // tip: timer-auto-march-countdown — TipEscape TipLadder Horde 0 → 10s auto-march; SoftPromote Persist untouched.
+        // tip: timer-auto-march-countdown — TipEscape TipLadder Horde 0 → 10s auto-march; SoftPromote Persist untouched.
         // tip: trait-rivalry-renames — TipEscape TipLadder Volunteer/Crusader + rivalry pairs; SoftPromote Persist untouched.
         // tip: full-report-traits-gate — TipEscape TipLadder Full Report traits/potential gate; SoftPromote Persist untouched.
         // tip: train-live-refresh — TipEscape TipLadder Train live refresh; SoftPromote Persist untouched.
@@ -78,6 +77,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     public const string TipPackageId = "pew-return-stars-night";
+    // tip: pew-return-stars-night — TipEscape TipLadder pew return with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — TipEscape TipLadder Horde 0 → 10s auto-march; SoftPromote Persist untouched.
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
