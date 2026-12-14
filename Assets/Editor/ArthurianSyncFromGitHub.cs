@@ -76,7 +76,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0000000000000000000000000000000000000000"; // pin → fix-tmp-menu-glyph feature
+    public const string HardTipCommitSha = "60beec3f9ab1f5ec941844358cfe2efa5aee54e2"; // pin → fix-tmp-menu-glyph feature 60beec3f9ab1
 
     private const string ExpectedPackageId = "fix-tmp-menu-glyph";
 
