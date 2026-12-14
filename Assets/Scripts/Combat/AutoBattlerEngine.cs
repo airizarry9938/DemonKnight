@@ -6,7 +6,8 @@ namespace ArthurianAutobattler
 {
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
-    // tip: warband-pew-persist — survivors stay hired after wave; loss continues mid-run; SoftPromote Persist untouched.
+    // tip: pew-return-stars-night — survivors return to pews with ★; loss continues mid-run; SoftPromote Persist untouched.
+    // tip: warband-pew-persist — pew pool persists / loss continue screen; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — battle tokens use Tab 6 class sprites, not church pew art; SoftPromote Persist untouched.
     // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
@@ -1217,17 +1218,17 @@ namespace ArthurianAutobattler
                 unlockMgr?.MarkCursedDiceOwnedThisRun();
             }
 
-            // tip: warband-pew-persist — resolve dead + purge wave-only heroes; living base troops stay hired.
+            // tip: pew-return-stars-night — EVERY EndBattle returns living base troops to pews with ★.
             Debug.Log(
-                $"[DemonKnight] === END BATTLE SURVIVOR RESOLVE START won={playerWon} wave={currentBattleNumber} tip warband-pew-persist ===");
+                $"[DemonKnight] === END BATTLE PEW RETURN START won={playerWon} wave={currentBattleNumber} tip pew-return-stars-night ===");
             ForceWaveDisband(loop, deadIds, playerWon);
             loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
             int partyNow = loop?.recruitedParty?.Count ?? -1;
-            int heroesLeft = loop?.recruitedParty?.Count(r => r != null && RecruitInstance.IsLegendUnit(r.unitType)) ?? 0;
+            int nonPersist = loop?.recruitedParty?.Count(r => r != null && !GameLoopManager.UnitPersistsAcrossWaves(r.unitType)) ?? 0;
             Debug.Log(
-                $"[DemonKnight] === END BATTLE SURVIVOR RESOLVE DONE party={partyNow} (heroesLeft={heroesLeft}) tip warband-pew-persist ===");
-            if (heroesLeft > 0)
-                Debug.LogError("[DemonKnight] !!! HERO PURGE FAILED — legend still hired after ForceWaveDisband !!!");
+                $"[DemonKnight] === END BATTLE PEW RETURN DONE party={partyNow} (nonPersist={nonPersist}) tip pew-return-stars-night ===");
+            if (nonPersist > 0)
+                Debug.LogError("[DemonKnight] !!! PEW RETURN FAILED — non-persist still hired after ForceWaveDisband !!!");
 
             // Award gold: win 200 / loss 100 + survivor bounty (+ Taxation if applicable).
             var uiGold = FindFirstObjectByType<TownSplitUIController>()
@@ -1280,8 +1281,8 @@ namespace ArthurianAutobattler
             }
             else if (!playerWon)
             {
-                // tip: warband-pew-persist — wave loss is NOT run end. Survivors + pews continue
-                // until win or the player cannot purchase any soldiers.
+                // tip: warband-pew-persist / pew-return-stars-night — wave loss is NOT run end.
+                // Survivors already on pews with ★; continue until win or cannot purchase.
                 loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
                 if (loop != null)
                 {
@@ -1290,7 +1291,7 @@ namespace ArthurianAutobattler
                 }
 
                 Debug.Log(
-                    $"[DemonKnight] Wave {currentBattleNumber} lost (+{goldEarned}g). Survivors keep hired → Next Night tip warband-pew-persist.");
+                    $"[DemonKnight] Wave {currentBattleNumber} lost (+{goldEarned}g). Survivors on pews with ★ → Next Night tip pew-return-stars-night.");
                 PerkDraftManager.SuppressAllPerkUi();
                 var merlinLoss = MerlinResurrectionManager.Instance
                                  ?? FindFirstObjectByType<MerlinResurrectionManager>();
@@ -1315,17 +1316,19 @@ namespace ArthurianAutobattler
                 {
                     if (loop.townCanvasObj != null) loop.townCanvasObj.SetActive(true);
                     if (loop.battlefieldArenaObj != null) loop.battlefieldArenaObj.SetActive(false);
-                    // tip: warband-pew-persist — survivors stay hired; only re-resolve if heroes linger.
+                    // tip: pew-return-stars-night — belt: any leftover non-persist hired → pews.
                     if (loop.recruitedParty != null
-                        && loop.recruitedParty.Any(r => r != null && RecruitInstance.IsLegendUnit(r.unitType)))
+                        && loop.recruitedParty.Any(r => r != null
+                                                        && !GameLoopManager.UnitPersistsAcrossWaves(r.unitType)))
                     {
                         ForceWaveDisband(loop, deadIds, true);
+                        DemonKnightCompatApi.SetMustDisband(loop, true);
                     }
                     DemonKnightCompatApi.SetMustDisband(loop, false);
                 }
 
                 Debug.Log(
-                    $"[DemonKnight] Wave {clearedWave} cleared (+{goldEarned}g). Showing victory → Next Night tip warband-pew-persist.");
+                    $"[DemonKnight] Wave {clearedWave} cleared (+{goldEarned}g). Showing victory → Next Night tip pew-return-stars-night.");
                 PerkDraftManager.SuppressAllPerkUi();
                 // Victory screen with Next Night (advances night). Do not silent-return to town.
                 var merlin = MerlinResurrectionManager.Instance
@@ -1342,44 +1345,53 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: warband-pew-persist — prune dead + purge wave-only heroes; living base troops stay hired.
+        /// tip: pew-return-stars-night — EnsureDisbanded + nuclear pew reseat if non-persist leftovers remain.
         /// </summary>
         private static void ForceWaveDisband(GameLoopManager loop, HashSet<string> deadIds, bool waveWon)
         {
             loop = loop ?? DemonKnightCompatApi.ResolveLoop() ?? Object.FindFirstObjectByType<GameLoopManager>();
             if (loop == null)
             {
-                Debug.LogError("[DemonKnight] ForceWaveDisband: NO GameLoopManager — cannot resolve survivors!");
+                Debug.LogError("[DemonKnight] ForceWaveDisband: NO GameLoopManager — cannot return survivors to pews!");
                 return;
             }
 
             int before = loop.recruitedParty != null ? loop.recruitedParty.Count : 0;
-            Debug.Log($"[DemonKnight] ForceWaveDisband before={before} won={waveWon} tip warband-pew-persist");
+            Debug.Log($"[DemonKnight] ForceWaveDisband before={before} won={waveWon} tip pew-return-stars-night");
             DemonKnightCompatApi.EnsureDisbandedAfterWave(loop, deadIds, waveWon);
 
             if (loop.recruitedParty == null)
                 loop.recruitedParty = new List<RecruitInstance>();
 
-            // tip: warband-pew-persist — only purge lingering heroes; never dump survivors into pews.
-            if (loop.recruitedParty.Any(r => r != null && RecruitInstance.IsLegendUnit(r.unitType)))
+            // Nuclear: Mordred may remain hired — dump any other leftovers onto pews with ★.
+            if (loop.recruitedParty.Count > 0
+                && loop.recruitedParty.Any(r => r != null && !GameLoopManager.UnitPersistsAcrossWaves(r.unitType)))
             {
                 Debug.LogWarning(
-                    "[DemonKnight] Hero purge belt — EnsureDisbandedAfterWave again tip warband-pew-persist.");
+                    "[DemonKnight] NUCLEAR PEW RETURN — non-persist leftovers still hired tip pew-return-stars-night.");
                 DemonKnightCompatApi.EnsureDisbandedAfterWave(loop, deadIds, waveWon);
                 if (loop.recruitedParty != null
-                    && loop.recruitedParty.Any(r => r != null && RecruitInstance.IsLegendUnit(r.unitType)))
+                    && loop.recruitedParty.Any(r => r != null && !GameLoopManager.UnitPersistsAcrossWaves(r.unitType)))
                 {
                     var leaves = CardFusionSystem.UnfusePartyToOriginals(loop.recruitedParty);
                     loop.recruitedParty.Clear();
+                    if (loop.currentTownPool == null)
+                        loop.currentTownPool = new List<RecruitInstance>();
                     foreach (var r in leaves)
                     {
                         if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) continue;
+                        if (GameLoopManager.UnitPersistsAcrossWaves(r.unitType))
+                        {
+                            loop.recruitedParty.Add(r);
+                            continue;
+                        }
                         IntelGossip.ApplyRememberedIntelOnly(r);
                         r.fusionIngredients = null;
                         r.SyncVeteranRankFields();
-                        if (!string.IsNullOrEmpty(r.unitID) && loop.currentTownPool != null)
-                            loop.currentTownPool.RemoveAll(t => t != null && t.unitID == r.unitID);
-                        loop.recruitedParty.Add(r);
+                        if (!string.IsNullOrEmpty(r.unitID))
+                            loop.currentTownPool.RemoveAll(t => t != null && t.unitID == r.unitID && t != r);
+                        if (!loop.currentTownPool.Contains(r))
+                            loop.currentTownPool.Add(r);
                     }
                     CardFusionSystem.PurgeHeroesFromTownPool(loop.currentTownPool);
                     CardFusionSystem.Ensure()?.ResetWaveUnlocks();
@@ -1389,7 +1401,7 @@ namespace ArthurianAutobattler
 
             DemonKnightCompatApi.SetMustDisband(loop, false);
             DemonKnightCompatApi.AutosaveWarband(loop);
-            Debug.Log($"[DemonKnight] ForceWaveDisband after={loop.recruitedParty.Count} tip warband-pew-persist");
+            Debug.Log($"[DemonKnight] ForceWaveDisband after={loop.recruitedParty.Count} tip pew-return-stars-night");
         }
 
     }

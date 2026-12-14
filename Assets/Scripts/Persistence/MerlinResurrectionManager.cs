@@ -461,7 +461,8 @@ namespace ArthurianAutobattler
             }
             string msg =
                 $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{flockLine}{mythic}\n"
-                + "Survivors keep their posts. The pews hold. Press <b>Next Night</b> to advance, or <b>End Run</b> for the Main Menu.";
+                + "Survivors return to the pews with ★. Train, Mediate, or Scout before the next March.\n"
+                + "Press <b>Next Night</b> to advance, or <b>End Run</b> for the Main Menu.";
             // Buttons once — coroutine must not re-wire (that logged Wire* twice per EndBattle).
             HideLegacyBankPanel();
             PerkDraftManager.SuppressAllPerkUi();
@@ -479,7 +480,7 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: warband-pew-persist — mid-run wave loss is NOT run end. Living survivors stay hired;
+        /// tip: pew-return-stars-night — mid-run wave loss is NOT run end. Survivors return to pews with ★;
         /// unhired pews persist. Next Night → ContinueAfterWaveVictory (retry same wave index).
         /// Run ends only on win or when the player cannot purchase any soldiers.
         /// </summary>
@@ -496,7 +497,7 @@ namespace ArthurianAutobattler
                 loopFlag.pendingMidRunWaveVictory = true;
             string msg =
                 $"<b>WAVE LOST</b> — Wave {waveFailed} (+{goldEarned}g consolation).\n"
-                + "Living soldiers keep their posts into the next night. Unhired pews remain.\n"
+                + "Survivors return to the pews. Unhired pews remain.\n"
                 + "The run ends only when you win — or can no longer purchase any soldiers.\n"
                 + "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
             HideLegacyBankPanel();
@@ -512,7 +513,7 @@ namespace ArthurianAutobattler
                 StopCoroutine(victorySequenceRoutine);
             victorySequenceRoutine = StartCoroutine(PlayWaveVictorySequence(msg));
             Debug.Log(
-                "[DemonKnight] Wave defeat continue screen — survivors carry tip warband-pew-persist.");
+                "[DemonKnight] Wave defeat continue screen — survivors on pews tip pew-return-stars-night.");
         }
 
         /// <summary>

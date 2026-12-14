@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: pew-return-stars-night — wave→town survivors reappear on pews with ★ for Train/Mediate/Scout; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: full-report-traits-gate — Traits/Potential gated behind Full Report 30g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
@@ -293,7 +294,7 @@ namespace ArthurianAutobattler
             {
                 Debug.Log("[DemonKnight] Resuming timeline from automatic warband save.");
                 ContinueTimelineFromAutosave();
-                // tip: warband-pew-persist — survivors stay hired across nights; only purge wave-only heroes.
+                // tip: pew-return-stars-night — return any leftover hired base troops to pews with ★; purge wave heroes.
                 EnsureDisbandedAfterWave();
             }
             else
@@ -557,7 +558,7 @@ namespace ArthurianAutobattler
                 if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(false);
                 if (townCanvasObj != null) townCanvasObj.SetActive(true);
 
-                // tip: warband-pew-persist — keep live pew pool + hired survivors (heroes already purged).
+                // tip: pew-return-stars-night — keep live pew pool; survivors already returned to pews with ★.
                 ContinueMidRunKeepTownAndTrainedStats(waveKeep);
 
                 RefreshNightHUD();
@@ -613,14 +614,15 @@ namespace ArthurianAutobattler
                 if (recruitedParty == null)
                     recruitedParty = new List<RecruitInstance>();
 
-                // tip: warband-pew-persist — restore living warband survivors (heroes never restore).
+                // tip: pew-return-stars-night — only persist-across-waves legends (Mordred) stay hired.
+                // Living base troops are already in the pew pool with ★ after DisbandPartyAfterMarch.
                 var survivors = WarbandAutosave.ToRecruitList(data);
                 if (survivors != null)
                 {
                     foreach (var s in survivors)
                     {
                         if (s == null || string.IsNullOrEmpty(s.unitID)) continue;
-                        if (RecruitInstance.IsLegendUnit(s.unitType)) continue;
+                        if (!UnitPersistsAcrossWaves(s.unitType)) continue;
                         if (lastWaveDeadUnitIds != null && lastWaveDeadUnitIds.Contains(s.unitID))
                             continue;
                         IntelGossip.ApplyRememberedIntelOnly(s);
@@ -632,15 +634,21 @@ namespace ArthurianAutobattler
                             RebindPaperDoll(s);
                             recruitedParty.Add(s);
                         }
-                        if (currentTownPool != null)
-                            currentTownPool.RemoveAll(t => t != null && t.unitID == s.unitID);
                     }
+                }
+
+                // Belt: any leftover hired base troops from a stale save → pews with ★.
+                if (recruitedParty.Count > 0
+                    && recruitedParty.Exists(r => r != null && !UnitPersistsAcrossWaves(r.unitType)
+                                                 && !RecruitInstance.IsLegendUnit(r.unitType)))
+                {
+                    DisbandPartyAfterMarch(lastWaveDeadUnitIds, lastWaveWon);
                 }
 
                 Debug.Log(
                     $"[DemonKnight] Mid-run keep-town: pews={currentTownPool.Count}, "
                     + $"hired={recruitedParty.Count}, veteransMerged={veterans?.Count ?? 0} "
-                    + $"(survivors carry; pew pool persists; no GenerateNewRunTown) tip warband-pew-persist.");
+                    + $"(survivors on pews with ★; pew pool persists; no GenerateNewRunTown) tip pew-return-stars-night.");
             }
             else if (battleEngine != null)
             {
@@ -894,7 +902,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Load autosave and start the next town night.
-        /// tip: warband-pew-persist — hired survivors restore; full pew pool restores (no wipe of unhired).
+        /// tip: pew-return-stars-night — pew pool restores (returned ★ troops + unhired); hired party empty after EnsureDisband.
         /// </summary>
         public void ContinueTimelineFromAutosave()
         {
@@ -924,7 +932,7 @@ namespace ArthurianAutobattler
                 if (recruitedParty != null && lastWaveDeadUnitIds != null && lastWaveDeadUnitIds.Count > 0)
                     recruitedParty.RemoveAll(r => r != null && !string.IsNullOrEmpty(r.unitID)
                                                   && lastWaveDeadUnitIds.Contains(r.unitID));
-                // tip: warband-pew-persist — heroes are wave-only; never restore into next night.
+                // tip: pew-return-stars-night — heroes wave-only; base troops return to pews via EnsureDisband after load.
                 if (recruitedParty != null)
                     recruitedParty.RemoveAll(r => r != null && RecruitInstance.IsLegendUnit(r.unitType));
                 foreach (var r in recruitedParty)
@@ -936,10 +944,10 @@ namespace ArthurianAutobattler
                 }
 
                 Debug.Log(
-                    $"[DemonKnight] Night {currentNight}: restored party {recruitedParty.Count}, pews {veterans?.Count ?? 0} tip warband-pew-persist.");
+                    $"[DemonKnight] Night {currentNight}: restored party {recruitedParty.Count}, pews {veterans?.Count ?? 0} tip pew-return-stars-night.");
             }
 
-            // tip: warband-pew-persist — never GenerateNewRunTown mid-run; unhired pews persist.
+            // tip: warband-pew-persist / pew-return-stars-night — never GenerateNewRunTown mid-run; pews persist.
             BeginTownNight(
                 keepSurvivors: recruitedParty.Count > 0,
                 restoreGoldFromSave: true,
@@ -1187,8 +1195,8 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// After every AutoBattle WAVE: living base troops stay hired into the next night.
-        /// tip: warband-pew-persist — survivors carry in warband; unhired pews untouched.
+        /// After every AutoBattle WAVE: living base troops return to pews with kept stats/★.
+        /// tip: pew-return-stars-night — survivors reappear on pews for Train/Mediate/Scout; unhired pews untouched.
         /// tip: warband-hero-unlocks — heroes are wave-only (never carry); ★/XP kept on troops.
         /// </summary>
         public void DisbandPartyAfterMarch(HashSet<string> deadUnitIds = null, bool? waveWon = null)
@@ -1214,7 +1222,7 @@ namespace ArthurianAutobattler
             var fusionLeafDead = new HashSet<string>();
             CollectFusionLeafDeaths(combatDead, fusionLeafDead);
 
-            // tip: warband-pew-persist — expand fuse leaves; keep living base troops hired;
+            // tip: pew-return-stars-night — expand fuse leaves; return living base troops to pews with ★;
             // drop heroes (wave-only); prune dead from warband + pews.
             var returning = CardFusionSystem.UnfusePartyToOriginals(recruitedParty);
             recruitedParty.Clear();
@@ -1222,13 +1230,13 @@ namespace ArthurianAutobattler
             if (currentTownPool == null)
                 currentTownPool = new List<RecruitInstance>();
 
-            // Living survivors: win −10 hire staging / loss +0 (Balance V2).
+            // Living returnees: win −10 hire staging / loss +0 (Balance V2).
             int livingDelta = won
                 ? GrudgeSaveManager.MarchWinHireDiscount
                 : GrudgeSaveManager.MarchLossHirePenalty;
 
             var seenIds = new HashSet<string>();
-            int kept = 0;
+            int returned = 0;
             int prunedDead = 0;
             int droppedHeroes = 0;
             foreach (var r in returning)
@@ -1237,7 +1245,7 @@ namespace ArthurianAutobattler
                 if (RecruitInstance.IsLegendUnit(r.unitType))
                 {
                     droppedHeroes++;
-                    continue; // heroes never carry to next night
+                    continue; // heroes never reseat
                 }
                 if (r.IsFusedLegend)
                 {
@@ -1249,15 +1257,15 @@ namespace ArthurianAutobattler
                             if (leaf != null) droppedHeroes++;
                             continue;
                         }
-                        KeepOrPruneSurvivor(
-                            leaf, combatDead, fusionLeafDead, livingDelta, seenIds,
-                            ref kept, ref prunedDead);
+                        ReturnOneToPew(
+                            leaf, combatDead, fusionLeafDead, livingDelta, won, seenIds,
+                            ref returned, ref prunedDead);
                     }
                     continue;
                 }
-                KeepOrPruneSurvivor(
-                    r, combatDead, fusionLeafDead, livingDelta, seenIds,
-                    ref kept, ref prunedDead);
+                ReturnOneToPew(
+                    r, combatDead, fusionLeafDead, livingDelta, won, seenIds,
+                    ref returned, ref prunedDead);
             }
 
             CardFusionSystem.PurgeHeroesFromTownPool(currentTownPool);
@@ -1269,30 +1277,41 @@ namespace ArthurianAutobattler
 
             mustDisbandPartyAfterCurrentWave = false;
             Debug.Log(
-                $"[DemonKnight] WAVE resolve ({(won ? "WIN" : "LOSS")}; survivors keep hired; heroes wave-only): "
-                + $"party {before} → kept={kept}, deadPruned={prunedDead}, heroesDropped={droppedHeroes} "
-                + $"tip warband-pew-persist.");
+                $"[DemonKnight] WAVE disband ({(won ? "WIN −10 hire" : "LOSS +0 hire")}; survivors → pews with ★; heroes wave-only): "
+                + $"party {before} → pews+={returned}, deadPruned={prunedDead}, heroesDropped={droppedHeroes}, hired={recruitedParty.Count} "
+                + $"tip pew-return-stars-night.");
             RefreshTownAfterDisband();
         }
 
         /// <summary>
-        /// tip: warband-pew-persist — living base troop stays in warband; dead leave warband + pews.
+        /// tip: pew-return-stars-night — living base troop reseats on pew with ★; dead leave warband + pews.
         /// </summary>
-        void KeepOrPruneSurvivor(
+        void ReturnOneToPew(
             RecruitInstance r,
             HashSet<string> combatDead,
             HashSet<string> fusionLeafDead,
             int livingDelta,
+            bool waveWon,
             HashSet<string> seenIds,
-            ref int kept,
+            ref int returned,
             ref int prunedDead)
         {
             if (r == null) return;
+            // tip: warband-hero-unlocks — heroes / persist legends never reseat for next night.
+            if (RecruitInstance.IsLegendUnit(r.unitType) || UnitPersistsAcrossWaves(r.unitType))
+            {
+                Debug.Log($"[DemonKnight] {r.characterName} discarded on disband — wave hero / no pew carry.");
+                return;
+            }
             if (!string.IsNullOrEmpty(r.unitID) && !seenIds.Add(r.unitID))
                 return;
 
+            // tip: scout-sell-battle-pews — keep purchased scout only; never free Full Report on return.
             r.fusionIngredients = null;
             IntelGossip.ApplyRememberedIntelOnly(r);
+
+            // WaveVictory ★ is awarded via AwardWaveVictoryVeteranRanks (clone→canonical)
+            // before disband so fused products can push rank onto leaves. Sync here only.
             r.SyncVeteranRankFields();
 
             bool diedInCombat = combatDead != null && !string.IsNullOrEmpty(r.unitID)
@@ -1310,7 +1329,7 @@ namespace ArthurianAutobattler
                 }
                 prunedDead++;
                 Debug.Log(
-                    $"[DemonKnight] {r.characterName} died in combat — pruned (no next-night carry).");
+                    $"[DemonKnight] {r.characterName} died in combat — pruned from pews (no carry).");
                 return;
             }
 
@@ -1323,12 +1342,12 @@ namespace ArthurianAutobattler
                 ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(r.unitID) : 0;
             r.RefreshBodyPostureFromTraits(Mathf.Max(0, grudge));
 
-            // Living survivor stays hired — remove duplicate pew seat if any.
             if (!string.IsNullOrEmpty(r.unitID) && currentTownPool != null)
-                currentTownPool.RemoveAll(t => t != null && t.unitID == r.unitID);
+                currentTownPool.RemoveAll(t => t != null && t.unitID == r.unitID && t != r);
 
-            recruitedParty.Add(r);
-            kept++;
+            if (!currentTownPool.Contains(r))
+                currentTownPool.Add(r);
+            returned++;
         }
 
         public static bool UnitPersistsAcrossWaves(UnitType type)
@@ -1368,9 +1387,9 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Idempotent wave-end hook.
-        /// tip: warband-pew-persist — living base troops stay hired; heroes purged; dead pruned;
-        /// unhired pew pool untouched.
+        /// Idempotent wave-end hook. Ends with recruitedParty empty of base troops;
+        /// survivors sit in pews with ★ for Train/Mediate/Scout.
+        /// tip: pew-return-stars-night — return to pews; heroes purged; dead pruned; unhired pews untouched.
         /// </summary>
         public void EnsureDisbandedAfterWave(HashSet<string> deadUnitIds = null, bool? waveWon = null)
         {
@@ -1378,7 +1397,7 @@ namespace ArthurianAutobattler
             if (recruitedParty == null) recruitedParty = new List<RecruitInstance>();
             int before = recruitedParty.Count;
             Debug.Log(
-                $"[DemonKnight] EnsureDisbandedAfterWave START (party={before}, flag={mustDisbandPartyAfterCurrentWave}, won={lastWaveWon}) tip warband-pew-persist.");
+                $"[DemonKnight] EnsureDisbandedAfterWave START (party={before}, flag={mustDisbandPartyAfterCurrentWave}, won={lastWaveWon}) tip pew-return-stars-night.");
 
             // Clear every GameLoopManager copy (Downloads sometimes has stale duplicates).
             var allLoops = FindObjectsByType<GameLoopManager>(FindObjectsSortMode.None);
@@ -1395,11 +1414,12 @@ namespace ArthurianAutobattler
                     g.mustDisbandPartyAfterCurrentWave = false;
             }
 
-            // Belt: if heroes somehow remain, resolve again (survivors stay hired).
-            if (recruitedParty.Exists(r => r != null && RecruitInstance.IsLegendUnit(r.unitType)))
+            // Nuclear: if Disband left non-persist troops hired, force pew return again.
+            if (recruitedParty.Exists(r => r != null
+                                           && !UnitPersistsAcrossWaves(r.unitType)))
             {
                 Debug.LogWarning(
-                    "[DemonKnight] Heroes still hired after resolve — force wave-only purge tip warband-pew-persist.");
+                    $"[DemonKnight] Disband left hired base/hero troops — force ReturnOneToPew tip pew-return-stars-night.");
                 DisbandPartyAfterMarch(deadUnitIds, lastWaveWon);
             }
 
@@ -1412,17 +1432,17 @@ namespace ArthurianAutobattler
             RefreshTownAfterDisband();
 
             int after = recruitedParty.Count;
-            int heroesLeft = 0;
+            int nonPersist = 0;
             for (int i = 0; i < recruitedParty.Count; i++)
             {
                 var r = recruitedParty[i];
-                if (r != null && RecruitInstance.IsLegendUnit(r.unitType))
-                    heroesLeft++;
+                if (r != null && !UnitPersistsAcrossWaves(r.unitType))
+                    nonPersist++;
             }
             Debug.Log(
-                $"[DemonKnight] EnsureDisbandedAfterWave END (party={after}, heroesLeft={heroesLeft}) tip warband-pew-persist.");
-            if (heroesLeft != 0)
-                Debug.LogError("[DemonKnight] WAVE HERO PURGE FAILED — legend still hired after Ensure.");
+                $"[DemonKnight] EnsureDisbandedAfterWave END (party={after}, nonPersistLeft={nonPersist}) tip pew-return-stars-night.");
+            if (nonPersist != 0)
+                Debug.LogError("[DemonKnight] WAVE PEW RETURN FAILED — non-persist troop still hired after Ensure.");
         }
 
         /// <summary>
@@ -1857,7 +1877,7 @@ namespace ArthurianAutobattler
             Debug.Log(
                 "[DemonKnight] StartTownPhase ENTER phaseWas=" + currentPhase
                 + " tip fix-church-missing-scripts");
-            // tip: warband-pew-persist — resolve dead/heroes; living survivors stay hired into town night.
+            // tip: pew-return-stars-night — resolve dead/heroes; living base troops return to pews with ★.
             if (mustDisbandPartyAfterCurrentWave
                 || (recruitedParty != null && recruitedParty.Count > 0
                     && (currentPhase == GamePhase.AutoBattle || currentPhase == GamePhase.Rewards)))
