@@ -1,3 +1,4 @@
+// tip: somerset-church-unityaction-wrap — wrap CloseFloatingModals method groups (CS1503); SoftPromote Persist untouched.
 // tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — UnityAction typed helper (CS1503); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -284,7 +285,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (modalCloseButtons != null)
             {
                 foreach (var b in modalCloseButtons)
-                    b?.onClick.AddListener(CloseFloatingModals);
+                    b?.onClick.AddListener(new UnityEngine.Events.UnityAction(CloseFloatingModals));
             }
         }
 
@@ -917,10 +918,10 @@ public class SomersetChurchUI : MonoBehaviour
 
             EnsureModalChromeButton(panel.transform, "DiceCloseX", "X",
                 new Vector2(248f, 186f), new Vector2(48f, 48f),
-                new Color(0.45f, 0.12f, 0.12f), CloseFloatingModals);
+                new Color(0.45f, 0.12f, 0.12f), new UnityEngine.Events.UnityAction(CloseFloatingModals));
             EnsureModalChromeButton(panel.transform, "DiceMinimize", "—",
                 new Vector2(192f, 186f), new Vector2(48f, 48f),
-                new Color(0.25f, 0.22f, 0.18f), CloseFloatingModals);
+                new Color(0.25f, 0.22f, 0.18f), new UnityEngine.Events.UnityAction(CloseFloatingModals));
 
             BumpTmpUnder(panel.transform, 1.35f, 18f, 36f);
         }
@@ -1295,7 +1296,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             EnsureModalChromeButton(codexModal.transform, "CodexCloseX", "X",
                 new Vector2(0f, 0f), new Vector2(48f, 48f),
-                new Color(0.45f, 0.12f, 0.12f), CloseFloatingModals);
+                new Color(0.45f, 0.12f, 0.12f), new UnityEngine.Events.UnityAction(CloseFloatingModals));
             // Pin X to top-right of the stretched modal.
             var closeTf = codexModal.transform.Find("CodexCloseX") as RectTransform;
             if (closeTf != null)
@@ -3832,7 +3833,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             EnsureModalChromeButton(warbandModal.transform, "WarbandCloseX", "X",
                 new Vector2(0f, 0f), new Vector2(48f, 48f),
-                new Color(0.45f, 0.12f, 0.12f), CloseFloatingModals);
+                new Color(0.45f, 0.12f, 0.12f), new UnityEngine.Events.UnityAction(CloseFloatingModals));
             var closeTf = warbandModal.transform.Find("WarbandCloseX") as RectTransform;
             if (closeTf != null)
             {
