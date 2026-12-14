@@ -64,7 +64,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → battle-bg-fullscreen feature e845b58c4ad2. SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → sync-accept-tip-actors feature fe0710c109bc. SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "e845b58c4ad2957d4275c08ae45114e64f910720";
 
     /// <summary>

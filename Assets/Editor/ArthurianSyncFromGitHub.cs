@@ -90,7 +90,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "e845b58c4ad2957d4275c08ae45114e64f910720"; // pin → battle-bg-fullscreen feature e845b58c4ad2
+    public const string HardTipCommitSha = "fe0710c109bce104ecca1919f54be025fa4f5866"; // pin → sync-accept-tip-actors feature fe0710c109bc
 
     private const string ExpectedPackageId = "sync-accept-tip-actors";
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
