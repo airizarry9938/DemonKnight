@@ -1546,7 +1546,9 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Defaults: good east, evil west. tip: fix-manual-facing-buttons
+        /// Defaults: good east, evil west.
+        /// tip: fix-battle-facing-apply — facing SoftPromote via CopyStageSlots + SyncFacingFromProfile.
+        /// tip: fix-manual-facing-buttons
         /// </summary>
         public void EnsureBattleFacingPrefs()
         {
