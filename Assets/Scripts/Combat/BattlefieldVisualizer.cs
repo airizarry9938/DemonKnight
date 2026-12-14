@@ -1,3 +1,4 @@
+// tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — companion tip bump; SoftPromote Persist untouched.
 // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8 plane, no letterbox inset); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.

@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UnitVisualActor+VictoryStarBadge+SomersetChurchUI; SoftPromote Persist untouched.
         // tip: sync-accept-tip-actors — TipLadder UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
         // tip: battle-bg-fullscreen — TipLadder battle BG cover fullscreen + still/video plane; SoftPromote Persist untouched.
         // tip: fix-stars-bleed-panels — TipLadder pew ★ under modals + Sync reject sortingOrder=40; SoftPromote Persist untouched.
@@ -90,9 +91,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "fe0710c109bce104ecca1919f54be025fa4f5866"; // pin → sync-accept-tip-actors feature fe0710c109bc
+    public const string HardTipCommitSha = "fe0710c109bce104ecca1919f54be025fa4f5866"; // pin → sync-accept-tip-actors feature fe0710c109bc (bump after feature lands)
 
-    private const string ExpectedPackageId = "sync-accept-tip-actors";
+    private const string ExpectedPackageId = "sync-pin-hardtip-actors";
+    // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
@@ -109,6 +111,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "sync-accept-tip-actors",
         "battle-bg-fullscreen",
         "fix-stars-bleed-panels",
         "tab6-battle-token-lock",
@@ -349,7 +352,8 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-gameloop-exception-cs0246 — ForceOverwrite GameLoop (System.Exception CS0246) with TipLadder hosts.
         // tip: fix-church-backdrop-seats — ForceOverwrite church + seat + HUD + TownSplit so Diagnose is one tip.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
-        // tip: sync-accept-tip-actors — TipLadder ForceOverwrite facing + star suppress (Force Sync must not restale).
+        // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — TipLadder ForceOverwrite facing + star suppress.
+        // MustRestore HardTip-pins these three when tip/main CDN returns wrong SHA.
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
@@ -567,6 +571,29 @@ public static class ArthurianSyncFromGitHub
     /// PackageVersion Id + Sync + Ensure + GameLoop/PaperDoll. Prefer main over HardTip.
     /// SoftPromote Persist button/API strings untouched.
     /// </summary>
+    /// <summary>
+    /// tip: sync-pin-hardtip-actors — UnitVisualActor + VictoryStarBadge + SomersetChurchUI must pin from
+    /// HardTipCommitSha when tip/main CDN serves the wrong SHA. SoftPromote Persist untouched.
+    /// </summary>
+    public static readonly string[] TipActorMustPinPaths =
+    {
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
+    };
+
+    public static bool IsTipActorMustPinPath(string rel)
+    {
+        if (string.IsNullOrEmpty(rel)) return false;
+        foreach (string p in TipActorMustPinPaths)
+        {
+            if (rel.Equals(p, StringComparison.OrdinalIgnoreCase)
+                || rel.EndsWith(Path.GetFileName(p), StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
     public static int ForceOverwriteTipLadderFromMain(List<string> errors = null, bool fromExplicitMenu = false)
     {
         if (!StripHostsHardWriteAllowed(fromExplicitMenu))
@@ -587,7 +614,17 @@ public static class ArthurianSyncFromGitHub
                 if (string.IsNullOrEmpty(body) || body.Length < 80)
                     throw new Exception("empty body from " + source);
                 if (!TipLadderBodyAcceptable(rel, body, out string why))
-                    throw new Exception(why + " (" + source + ")");
+                {
+                    // tip: sync-pin-hardtip-actors — tip/main CDN wrong SHA → HardTip force for actors.
+                    if (IsTipActorMustPinPath(rel))
+                    {
+                        body = DownloadHardTipPinnedActor(rel, out source);
+                        if (!TipLadderBodyAcceptable(rel, body, out why))
+                            throw new Exception(why + " (HardTip " + source + ")");
+                    }
+                    else
+                        throw new Exception(why + " (" + source + ")");
+                }
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
@@ -616,6 +653,24 @@ public static class ArthurianSyncFromGitHub
             {
                 errors?.Add(rel + ": " + ex.Message);
                 Debug.LogError("[DemonKnight] TipLadder ForceOverwrite FAILED " + rel + ": " + ex.Message);
+                // tip: sync-pin-hardtip-actors — last-resort HardTip write even after TipLadder catch.
+                if (IsTipActorMustPinPath(rel))
+                {
+                    try
+                    {
+                        if (HardWriteTipActorFromHardTip(projectRoot, rel, out string pinSrc))
+                        {
+                            ok++;
+                            Debug.LogWarning("[DemonKnight] TipLadder actor HardTip rescue wrote " + rel
+                                             + " via " + pinSrc);
+                            continue;
+                        }
+                    }
+                    catch (Exception exPin)
+                    {
+                        errors?.Add(rel + " (HardTip rescue): " + exPin.Message);
+                    }
+                }
                 // tip: hard-gdt-partial-land — GDT TipLadder miss must still offline-patch before Character*.
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
                 {
@@ -752,6 +807,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         Exception last = null;
         string tip = ResolveMainSha();
         if (string.IsNullOrEmpty(tip) || tip.Length < 7) tip = null;
+        bool pinActors = IsTipActorMustPinPath(rel);
         for (int attempt = 0; attempt < 4; attempt++)
         {
             string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
@@ -760,7 +816,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             var shas = new List<string>();
             if (!string.IsNullOrEmpty(tip)) shas.Add(tip);
             shas.Add("main");
-            // Intentionally NO HardTip — HardTip of stale Sync re-lands force-ensure-waitgate-quiet forever.
+            // tip: sync-pin-hardtip-actors — HardTip ONLY for UVA/VSB/Church (CDN wrong-SHA belt).
+            // Intentionally NO HardTip for Sync/PackageVersion hosts — HardTip of stale Sync
+            // re-lands force-ensure-waitgate-quiet forever.
+            if (pinActors
+                && !string.IsNullOrEmpty(HardTipCommitSha)
+                && HardTipCommitSha.Length >= 7
+                && !shas.Exists(s => string.Equals(s, HardTipCommitSha, StringComparison.OrdinalIgnoreCase)))
+                shas.Add(HardTipCommitSha);
             foreach (string sha in shas)
             {
                 urlList.Add(RawBase + sha + "/" + rel + "?" + bust);
@@ -797,6 +860,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                             || body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) < 0
                             || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0))
                         throw new Exception("stale/truncated MainMenuUI (len=" + body.Length + ")");
+                    // tip: sync-pin-hardtip-actors — reject wrong-SHA actor CDN mid-download; try next URL.
+                    if (pinActors && !TipLadderBodyAcceptable(rel, body, out string actorWhy))
+                        throw new Exception("stale actor CDN: " + actorWhy);
                     source = labelList[i] + (attempt > 0 ? "#retry" + attempt : "");
                     return body;
                 }
@@ -807,6 +873,70 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
         }
         throw last ?? new Exception("TipLadder raw tip/main download failed for " + rel);
+    }
+
+    /// <summary>
+    /// tip: sync-pin-hardtip-actors — HardTipCommitSha ONLY (no tip/main CDN) for the three actor files.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    static string DownloadHardTipPinnedActor(string rel, out string source)
+    {
+        if (string.IsNullOrEmpty(HardTipCommitSha) || HardTipCommitSha.Length < 7)
+            throw new Exception("HardTipCommitSha unset for actor pin " + rel);
+        Exception last = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
+            string sha = HardTipCommitSha;
+            string[] urls =
+            {
+                RawBase + sha + "/" + rel + "?" + bust,
+                RawBase + sha + "/" + rel,
+                JsDelivrBase + sha + "/" + rel + "?" + bust,
+                JsDelivrBase + sha + "/" + rel,
+            };
+            string[] labels =
+            {
+                "hardtip-raw@" + sha + "+bust",
+                "hardtip-raw@" + sha,
+                "hardtip-jsdelivr@" + sha + "+bust",
+                "hardtip-jsdelivr@" + sha,
+            };
+            for (int i = 0; i < urls.Length; i++)
+            {
+                try
+                {
+                    string body = DownloadString(urls[i]);
+                    if (LooksLikeHttpFailureBody(body))
+                        throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
+                    if (!TipLadderBodyAcceptable(rel, body, out string why))
+                        throw new Exception(why);
+                    source = labels[i] + (attempt > 0 ? "#retry" + attempt : "");
+                    return body;
+                }
+                catch (Exception ex)
+                {
+                    last = ex;
+                }
+            }
+        }
+        throw last ?? new Exception("HardTip actor pin download failed for " + rel);
+    }
+
+    static bool HardWriteTipActorFromHardTip(string projectRoot, string rel, out string source)
+    {
+        source = null;
+        string body = DownloadHardTipPinnedActor(rel, out source);
+        string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+        string dir = Path.GetDirectoryName(dest);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        if (File.Exists(dest))
+        {
+            try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+            TryDeleteFile(dest);
+        }
+        File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        return true;
     }
 
     /// <summary>
@@ -859,6 +989,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "Sync missing public MenuLessBootstrapSyntaxOk";
                 return false;
             }
+            // tip: sync-pin-hardtip-actors — Sync MustRestore HardTip-pin API for tip actors.
+            if (body.IndexOf("HardRestoreTipActors", StringComparison.Ordinal) < 0
+                || body.IndexOf("TipActorMustPinPaths", StringComparison.Ordinal) < 0
+                || body.IndexOf("DownloadHardTipPinnedActor", StringComparison.Ordinal) < 0)
+            {
+                why = "Sync missing HardRestoreTipActors / TipActorMustPinPaths HardTip pin API";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase))
@@ -893,7 +1031,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
@@ -902,7 +1041,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (TryBlockPausedTownAction / battle-bg-fullscreen / CS0246 / pool-church)";
+                why = "GameLoop not FULL tip (TryBlockPausedTownAction / tip-actors / CS0246 / pool-church)";
                 return false;
             }
             return true;
@@ -934,7 +1073,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
@@ -943,20 +1083,24 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / sync-accept-tip-actors tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / tip actors pin";
                 return false;
             }
             return true;
         }
         if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: sync-accept-tip-actors — TipLadder must land facing APIs (not stale TryBind-only body).
+            // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — TipLadder must land facing APIs
+            // (not stale TryBind-only body). SoftPromote Persist untouched.
             if (body.IndexOf("class UnitVisualActor", StringComparison.Ordinal) < 0
                 || body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
                 || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0
-                || body.IndexOf("ConfigureBattleActor", StringComparison.Ordinal) < 0)
+                || body.IndexOf("ConfigureBattleActor", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyFacingScale", StringComparison.Ordinal) < 0
+                || (body.IndexOf("TryBindCombatAnimsFromSprite", StringComparison.Ordinal) >= 0
+                    && body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0))
             {
                 why = "UnitVisualActor missing SyncFacingFromProfile / FlipGoodFacing / FlipEvilFacing / isGoodSide";
                 return false;
@@ -965,10 +1109,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: sync-accept-tip-actors — TipLadder must land SetSuppressed; reject sortingOrder=40.
+            // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — TipLadder must land SetSuppressed;
+            // reject sortingOrder=40. SoftPromote Persist untouched.
             if (body.IndexOf("class VictoryStarBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0
                 || body.IndexOf("NO nested overrideSorting Canvas", StringComparison.Ordinal) < 0
+                || body.IndexOf("StripStaleCanvas", StringComparison.Ordinal) < 0
                 || body.IndexOf("sortingOrder = 40", StringComparison.Ordinal) >= 0)
             {
                 why = "VictoryStarBadge missing SetSuppressedForTownModals or still has sortingOrder = 40";
@@ -981,7 +1127,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
@@ -1700,7 +1847,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/StageParallaxController.cs",
         // Church stage type — Force Delete wiped this while GameLoop/ChurchStage stayed → CS0246.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
-        // tip: sync-accept-tip-actors — Force Delete must restore facing + star suppress APIs (not stale CDN).
+        // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — Force Delete must restore facing + star suppress.
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         // tip: fix-architect-layout-editor-gone — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
@@ -2528,8 +2675,21 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             int pairOk = ForceOverwriteEnsureTipEscapePairFromMain(errors, fromExplicitMenu: true);
         int syncPairOk = ForceOverwriteSyncTipEscapePairFromMain(errors, fromExplicitMenu: true);
             Debug.Log("[DemonKnight] Force Sync Ensure+TipEscape pair: " + pairOk + "/2");
+            // tip: sync-pin-hardtip-actors — only mark TipLadder paths OK when disk body is tip-acceptable
+            // (never pretend actors succeeded when TipLadder skipped a stale CDN miss).
             foreach (string h in TipLadderForceOverwritePaths)
-                if (!okFiles.Contains(h)) okFiles.Add(h);
+            {
+                if (okFiles.Contains(h)) continue;
+                string destH = Path.Combine(projectRoot, h.Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(destH)) continue;
+                try
+                {
+                    string diskH = File.ReadAllText(destH);
+                    if (TipLadderBodyAcceptable(h, diskH, out _))
+                        okFiles.Add(h);
+                }
+                catch { /* ignore */ }
+            }
             int syncHostOk = ForceOverwriteArthurianSyncHostFromMain(errors, fromExplicitMenu: true);
             Debug.Log("[DemonKnight] Force Sync Sync-host FIRST: " + syncHostOk + "/1");
             if (syncHostOk > 0 && !okFiles.Contains(ArthurianSyncHostRel))
@@ -2587,6 +2747,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     // tip: fix-architect-pool-load-list — named Profiles kill-listed; allow Force Delete wipe.
                     // Never wipe SomersetChurchUI — stale Sync MustRestore omitted it → CS0246.
                     if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: sync-pin-hardtip-actors — never wipe tip actors (MustRestore + HardTip pin).
+                    if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // Never wipe ArchitectBuildPersist — ForceOverwrite host + Force Delete skip race → CS0103.
                     if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: fix-architect-layout-editor-gone — never wipe BattlefieldVisualizer (ValidateCritical tip-reject left hole → CS0103).
@@ -2661,6 +2824,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             try { NukeNamedProfileFiles(projectRoot); } catch { /* ignore */ } // HardWrite thin partials
             HardRestoreApplierEmbedHost(projectRoot, sha, errors, okFiles);
             HardRestoreSomersetChurchUI(projectRoot, sha, errors, okFiles);
+            // tip: sync-pin-hardtip-actors — ALWAYS HardTip-pin the three tip actors after Force Sync
+            // so tip Id on Sync hosts cannot leave stale UVA/VSB bodies.
+            HardRestoreTipActors(projectRoot, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
@@ -3154,6 +3320,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// Last-resort: re-download SomersetChurchUI after every Force Sync.
     /// Independent of MustRestore so a stale compiled Sync that wiped Church UI still
     /// re-lands the type before GameLoopManager / ChurchStageUIController compile (CS0246).
+    /// tip: sync-pin-hardtip-actors — prefer HardTipCommitSha when tip/main CDN is wrong-SHA.
     /// </summary>
     static void HardRestoreSomersetChurchUI(
         string projectRoot,
@@ -3165,7 +3332,19 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         try
         {
             string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-            string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+            string text;
+            string source;
+            // tip: sync-pin-hardtip-actors — HardTip first for Church UnityAction tip body.
+            try
+            {
+                text = DownloadHardTipPinnedActor(rel, out source);
+            }
+            catch
+            {
+                text = DownloadPinned(rel, sha, out source, relaxPackageId: true);
+                if (!TipLadderBodyAcceptable(rel, text, out string whyChurch))
+                    throw new Exception(whyChurch + " (" + source + ")");
+            }
             if (text.IndexOf("class SomersetChurchUI", StringComparison.Ordinal) < 0
                 || text.IndexOf("520f, 560f", StringComparison.Ordinal) < 0
                 || text.IndexOf("TrainATK", StringComparison.Ordinal) < 0
@@ -3173,6 +3352,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ChurchBottomDialogue", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
+                || text.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -3186,6 +3366,39 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             errors.Add($"{rel} (somerset-church hard-restore): {ex.Message}");
             Debug.LogError($"[DemonKnight] HardRestore SomersetChurchUI FAILED: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// tip: sync-pin-hardtip-actors — ALWAYS force-write tip UnitVisualActor + VictoryStarBadge +
+    /// SomersetChurchUI from HardTipCommitSha after Force Sync. Independent of MustRestore /
+    /// ResolveMainSha so tip Id on Sync hosts cannot leave stale actor bodies.
+    /// SoftPromote Persist untouched. TryBlockPausedTownAction retained on Church/GameLoop.
+    /// </summary>
+    public static void HardRestoreTipActors(
+        string projectRoot,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        foreach (string rel in TipActorMustPinPaths)
+        {
+            try
+            {
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string text = DownloadHardTipPinnedActor(rel, out string source);
+                if (!TipLadderBodyAcceptable(rel, text, out string why))
+                    throw new Exception(why + " (" + source + ")");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (!okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestoreTipActors wrote " + rel + " via " + source
+                          + " HardTip=" + HardTipCommitSha + " tip " + ExpectedPackageId);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (tip-actors hard-restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestoreTipActors FAILED " + rel + ": " + ex.Message);
+            }
         }
     }
 
@@ -4002,8 +4215,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: sync-accept-tip-actors / fix-stars-bleed-panels — ACCEPT tip SetSuppressed
-            // + no nested Canvas; REJECT sortingOrder = 40 live assign (stale bleed badge).
+            // tip: sync-pin-hardtip-actors / sync-accept-tip-actors / fix-stars-bleed-panels —
+            // ACCEPT tip SetSuppressed + no nested Canvas; REJECT sortingOrder = 40 live assign.
             // SoftPromote Persist untouched.
             return body.Contains("class VictoryStarBadge")
                    && body.Contains("StarIcon")
@@ -4012,7 +4225,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("SetSuppressedForTownModals")
                    && body.Contains("StripStaleCanvas")
                    && body.Contains("anchoredPosition = new Vector2(-2f, -2f)")
-                   && (body.Contains("sync-accept-tip-actors")
+                   && (body.Contains("sync-pin-hardtip-actors")
+                       || body.Contains("sync-accept-tip-actors")
                        || body.Contains("fix-stars-bleed-panels")
                        || body.Contains("battle-bg-fullscreen"))
                    && !body.Contains("sortingOrder = 40");
@@ -4212,9 +4426,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplySeatSpriteVisualScale")
                    && body.Contains("64f, 84f")
                    && !body.Contains("110f, 140f")
-                   // tip: sync-accept-tip-actors — typed UnityAction helper (CS1503 method-group).
+                   // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — typed UnityAction helper.
                    && body.Contains("UnityEngine.Events.UnityAction onClick")
-                   && (body.Contains("sync-accept-tip-actors")
+                   && body.Contains("TryBlockPausedTownAction")
+                   && (body.Contains("sync-pin-hardtip-actors")
+                       || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen"));
         }
 
@@ -4239,8 +4455,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
-                   // tip: fix-separate-good-evil-facing — AtomicCritical AutoBattler companion (independent facing).
-                   && (body.Contains("sync-accept-tip-actors")
+                   // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
+                   && (body.Contains("sync-pin-hardtip-actors")
+                       || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
                        || body.Contains("fix-stars-bleed-panels")
                        || body.Contains("pew-return-stars-night")
@@ -4367,18 +4584,22 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: sync-accept-tip-actors — ACCEPT tip facing APIs; REJECT bodies that only have
-            // legacy TryBindCombatAnimsFromSprite (stale CDN) without SyncFacingFromProfile.
-            // SoftPromote Persist untouched.
+            // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — ACCEPT tip facing APIs;
+            // REJECT bodies that only have legacy TryBindCombatAnimsFromSprite (stale CDN)
+            // without SyncFacingFromProfile. SoftPromote Persist untouched.
+            bool hasFacing = body.Contains("SyncFacingFromProfile")
+                             && body.Contains("FlipGoodFacing")
+                             && body.Contains("FlipEvilFacing")
+                             && body.Contains("ApplyFacingScale")
+                             && body.Contains("bool isGoodSide");
+            bool tryBindOnly = body.Contains("TryBindCombatAnimsFromSprite") && !hasFacing;
             return body.Contains("class UnitVisualActor")
                    && body.Contains("ModularSpriteAnimator")
                    && body.Contains("ConfigureBattleActor")
-                   && body.Contains("SyncFacingFromProfile")
-                   && body.Contains("FlipGoodFacing")
-                   && body.Contains("FlipEvilFacing")
-                   && body.Contains("ApplyFacingScale")
-                   && body.Contains("bool isGoodSide")
-                   && (body.Contains("sync-accept-tip-actors")
+                   && hasFacing
+                   && !tryBindOnly
+                   && (body.Contains("sync-pin-hardtip-actors")
+                       || body.Contains("sync-accept-tip-actors")
                        || body.Contains("fix-manual-facing-buttons")
                        || body.Contains("tab6-battle-token-lock")
                        || body.Contains("stable-tab6-battle-sprites"));
@@ -4473,11 +4694,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("FitStillBackgroundToVideoPlane")
                    && body.Contains("ResolveCoverPlaneSize")
-                   && (body.Contains("sync-accept-tip-actors") || body.Contains("battle-bg-fullscreen"))
+                   && (body.Contains("sync-pin-hardtip-actors")
+                       || body.Contains("sync-accept-tip-actors")
+                       || body.Contains("battle-bg-fullscreen"))
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("sync-accept-tip-actors")
+                   && (body.Contains("sync-pin-hardtip-actors")
+                       || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
                        || body.Contains("fix-stars-bleed-panels")
                        || body.Contains("pew-return-stars-night")
