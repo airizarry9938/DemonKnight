@@ -1,3 +1,4 @@
+// tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
@@ -188,7 +189,7 @@ public static class DemonKnightTipEscape
     /// </summary>
     public static readonly string[] TipEscapeHardTipFirstPaths =
     {
-        // tip: tipladder-church-lambda-pin — Church FIRST (lambda tip); stale tipescape-hardtip-first HardTip=3302069 stomped bare CloseFloatingModals.
+        // tip: fix-battle-facing-apply — Church FIRST MUST keep () => CloseFloatingModals(); stale tipescape HardTip=3302069 stomped bare groups (CS1503).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
@@ -1494,7 +1495,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "25e3e7413e23c9525377f84e9628f1b44ad4a5dd"; // HardTip SHA fallback
+            hard = "e7add3aea07f5732423a5bf9263763d3d90e9b0b"; // HardTip SHA fallback → facing tip Church lambdas e7add3a
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {

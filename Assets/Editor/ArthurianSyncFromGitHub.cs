@@ -1,3 +1,4 @@
+// tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
@@ -93,7 +94,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "eb749fc4ee84e002a056597aea8db454e9c40975"; // pin → fix-battle-facing-apply feature eb749fc
+    public const string HardTipCommitSha = "e7add3aea07f5732423a5bf9263763d3d90e9b0b"; // pin → fix-battle-facing-apply Church-lambda feature e7add3a
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     private const string ExpectedPackageId = "fix-battle-facing-apply";
@@ -586,7 +587,7 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public static readonly string[] TipActorMustPinPaths =
     {
-        // tip: tipladder-church-lambda-pin — Church FIRST lambda tip; then GameLoop/UVA/VSB. SoftPromote Persist never edit.
+        // tip: fix-battle-facing-apply — Church FIRST MUST keep () => CloseFloatingModals(); then GameLoop/UVA/VSB. SoftPromote Persist never edit.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
