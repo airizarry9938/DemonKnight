@@ -36,8 +36,9 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "fix-manual-facing-buttons";
-    // tip: fix-manual-facing-buttons — MenuLess TipPackageId bump Flip Good / Flip Evil; SoftPromote Persist untouched.
+    public const string TipPackageId = "battle-class-sprite-slots";
+    // tip: battle-class-sprite-slots — MenuLess TipPackageId bump Tab 6 battle class sprites; SoftPromote Persist untouched.
+// tip: fix-manual-facing-buttons — MenuLess TipPackageId bump Flip Good / Flip Evil; SoftPromote Persist untouched.
     // tip: fix-separate-good-evil-facing — MenuLess TipPackageId bump independent facing; SoftPromote Persist untouched.
         // tip: fix-battleground-good-faces-east — MenuLess TipPackageId bump; SoftPromote Persist untouched.
     // tip: fix-tmp-menu-glyph — MenuLess TipPackageId bump; SoftPromote Persist untouched.
@@ -51,8 +52,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-manual-facing-buttons feature 790044f6404a. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "790044f6404a19610d4bb9122927e9c403c58512";
+    /// <summary>HardTip pin → battle-class-sprite-slots feature 232eba2d8664. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "232eba2d86649203456138daf09ca3e460490ba8";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -159,7 +160,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-manual-facing-buttons)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (battle-class-sprite-slots)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -676,7 +677,7 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
-            && body.IndexOf("fix-manual-facing-buttons", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("battle-class-sprite-slots", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>

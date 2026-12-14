@@ -31,6 +31,7 @@ namespace ArthurianAutobattler
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
         // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
+        // tip: battle-class-sprite-slots — Tab 6 battle class sprites only (not church pew); SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — still BG scales to BattleVideoBackground plane; SoftPromote Persist untouched.
         // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
         // tip: fix-characterdatabase-cs0246 — SoftPromote-safe; CharacterDatabase HardRestore companion tip.
@@ -428,11 +429,17 @@ namespace ArthurianAutobattler
                 if (activeActors.ContainsKey(u.unitID)) continue;
 
                 UnitVisualActor actor = SpawnActor();
-                Sprite art = humanSprites != null && humanSprites.ContainsKey(u.unitID)
-                    ? humanSprites[u.unitID]
-                    : null;
-                if (art == null)
-                    art = ResolveBattleSprite(u.unitType, u.unitID);
+                // tip: battle-class-sprite-slots — Tab 6 battle pools win first. Never prefer church
+                // pew randomAvatar/bodySprite from humanSprites (same unit stats, different visual slot).
+                Sprite art = ResolveBattleSprite(u.unitType, u.unitID);
+                if (art == null && humanSprites != null
+                    && humanSprites.TryGetValue(u.unitID, out Sprite fromLookup)
+                    && fromLookup != null
+                    && BattleGoodEvilSpritePoolApplier.IsBattlePoolSprite(fromLookup)
+                    && !BattleGoodEvilSpritePoolApplier.IsForbiddenForBattle(fromLookup))
+                {
+                    art = fromLookup;
+                }
                 float scale = ResolveVisualScale(u.unitType);
                 int slot = u.battleSlotIndex >= 0 ? u.battleSlotIndex : i;
                 // tip: fix-manual-facing-buttons — good LEFT slots; uses GoodFacingScaleX (Flip Good).
@@ -462,18 +469,24 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Architect Tab 6 Good/Evil battle pools win when assigned; else CharacterDatabase.
         /// Soft-fails empty — demons still use GetDemonSprite fallback.
+        /// tip: battle-class-sprite-slots — never returns church pew BODY/FACE art.
         /// </summary>
         static Sprite ResolveBattleSprite(UnitType type, string unitId = null)
         {
             try
             {
                 Sprite fromArchitect = BattleGoodEvilSpritePoolApplier.ResolveBattleSprite(type, unitId);
-                if (fromArchitect != null) return fromArchitect;
+                if (fromArchitect != null
+                    && !BattleGoodEvilSpritePoolApplier.IsForbiddenForBattle(fromArchitect))
+                    return fromArchitect;
             }
             catch { /* soft-fail */ }
 
             var db = CharacterDatabase.Load();
-            return db != null ? db.GetBattleSprite(type) : null;
+            Sprite fromDb = db != null ? db.GetBattleSprite(type) : null;
+            if (fromDb != null && BattleGoodEvilSpritePoolApplier.IsForbiddenForBattle(fromDb))
+                return null;
+            return fromDb;
         }
 
         static float ResolveVisualScale(UnitType type)
