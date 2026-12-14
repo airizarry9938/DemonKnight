@@ -596,6 +596,7 @@ namespace ArthurianAutobattler
             propSr = null;
             // tip: architect-sprite-combat-anims — resolve exact-sprite Attack/Defend after artwork assigned.
             TryBindCombatAnimsFromSprite(bodySr != null ? bodySr.sprite : null);
+            // tip: fix-manual-facing-buttons — capture after UnitVisualActor.ApplyFacingScale
             // tip: fix-separate-good-evil-facing — capture after UnitVisualActor.ApplyFacingScale
             // so breath bob / death lerp keep independent facing (good +x east / evil −x west).
             CaptureBase();

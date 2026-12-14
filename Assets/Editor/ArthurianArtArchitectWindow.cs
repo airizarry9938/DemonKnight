@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-separate-good-evil-facing";
+    public const string UiBuildId = "fix-manual-facing-buttons";
+    // tip: fix-manual-facing-buttons — SoftPromote Persist strings untouched (Id bumps only); Flip Good / Flip Evil.
     // tip: fix-separate-good-evil-facing — SoftPromote Persist strings untouched (Id bumps only); independent good/evil facing.
         // tip: fix-battleground-good-faces-east — SoftPromote Persist strings untouched (Id bumps only); good faces east.
     // tip: fix-tmp-menu-glyph — SoftPromote Persist strings untouched (Id bumps only); HUD Menu Esc ASCII.
@@ -260,6 +261,33 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string stageLayoutSaveName = "MyStageLayout";
     int stageLayoutLoadIndex;
     string[] stageLayoutSavedNames; // null = dirty list
+
+    // tip: fix-manual-facing-buttons — Designer Flip menus (Play Mode + Edit). SoftPromote Persist untouched.
+    [MenuItem("Arthurian/Facing/Flip Good", false, 36)]
+    public static void MenuFlipGoodFacing()
+    {
+        UnitVisualActor.FlipGoodFacing();
+        Debug.Log($"[DemonKnight] Flip Good → {(UnitVisualActor.GoodFacesEast ? "EAST" : "WEST")} (evil untouched)");
+    }
+
+    [MenuItem("Arthurian/Facing/Flip Evil", false, 37)]
+    public static void MenuFlipEvilFacing()
+    {
+        UnitVisualActor.FlipEvilFacing();
+        Debug.Log($"[DemonKnight] Flip Evil → {(UnitVisualActor.EvilFacesEast ? "EAST" : "WEST")} (good untouched)");
+    }
+
+    [MenuItem("Arthurian/Facing/Good Face East", false, 38)]
+    public static void MenuGoodFaceEast() => UnitVisualActor.SetGoodFaceEast(true);
+
+    [MenuItem("Arthurian/Facing/Good Face West", false, 39)]
+    public static void MenuGoodFaceWest() => UnitVisualActor.SetGoodFaceEast(false);
+
+    [MenuItem("Arthurian/Facing/Evil Face East", false, 40)]
+    public static void MenuEvilFaceEast() => UnitVisualActor.SetEvilFaceEast(true);
+
+    [MenuItem("Arthurian/Facing/Evil Face West", false, 41)]
+    public static void MenuEvilFaceWest() => UnitVisualActor.SetEvilFaceEast(false);
 
     // Single menu path only — do not also register under DemonKnight/.
     [MenuItem("Arthurian/Art & Stage Architect", false, 35)]
@@ -3175,7 +3203,83 @@ public class ArthurianArtArchitectWindow : EditorWindow
             PersistStageProfile("BattleLayoutPrefs");
             Repaint();
         }
+        // tip: fix-manual-facing-buttons — Designer Flip Good / Flip Evil (independent); SoftPromote Persist untouched.
+        DrawBattleFacingDesignerControls();
         EditorGUILayout.EndVertical();
+    }
+
+    /// <summary>
+    /// Tab 2 ChurchyardBattle: Flip Good / Flip Evil + Face East/West per side.
+    /// tip: fix-manual-facing-buttons — SoftPromote Persist untouched (uses existing PersistStageProfile).
+    /// </summary>
+    void DrawBattleFacingDesignerControls()
+    {
+        if (stageProfile == null) return;
+        stageProfile.EnsureBattleFacingPrefs();
+        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField("Facing · Flip Good / Flip Evil (independent)", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Art authored facing RIGHT. Flip Good never touches evil; Flip Evil never touches good. "
+            + "Works in Edit Mode mini + Play Mode live tokens. SoftPromote Persist untouched.",
+            MessageType.Info);
+        string goodDir = stageProfile.battleGoodFaceEast ? "EAST" : "WEST";
+        string evilDir = stageProfile.battleEvilFaceEast ? "EAST" : "WEST";
+        EditorGUILayout.LabelField(
+            $"Good → {goodDir}   ·   Evil → {evilDir}",
+            EditorStyles.miniLabel);
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Flip Good", GUILayout.Height(26)))
+        {
+            Undo.RecordObject(stageProfile, "Flip Good Facing");
+            stageProfile.battleGoodFaceEast = !stageProfile.battleGoodFaceEast;
+            ApplyDesignerFacingToRuntime("FlipGood");
+        }
+        if (GUILayout.Button("Flip Evil", GUILayout.Height(26)))
+        {
+            Undo.RecordObject(stageProfile, "Flip Evil Facing");
+            stageProfile.battleEvilFaceEast = !stageProfile.battleEvilFaceEast;
+            ApplyDesignerFacingToRuntime("FlipEvil");
+        }
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Good Face East", GUILayout.Height(22)))
+        {
+            Undo.RecordObject(stageProfile, "Good Face East");
+            stageProfile.battleGoodFaceEast = true;
+            ApplyDesignerFacingToRuntime("GoodFaceEast");
+        }
+        if (GUILayout.Button("Good Face West", GUILayout.Height(22)))
+        {
+            Undo.RecordObject(stageProfile, "Good Face West");
+            stageProfile.battleGoodFaceEast = false;
+            ApplyDesignerFacingToRuntime("GoodFaceWest");
+        }
+        if (GUILayout.Button("Evil Face East", GUILayout.Height(22)))
+        {
+            Undo.RecordObject(stageProfile, "Evil Face East");
+            stageProfile.battleEvilFaceEast = true;
+            ApplyDesignerFacingToRuntime("EvilFaceEast");
+        }
+        if (GUILayout.Button("Evil Face West", GUILayout.Height(22)))
+        {
+            Undo.RecordObject(stageProfile, "Evil Face West");
+            stageProfile.battleEvilFaceEast = false;
+            ApplyDesignerFacingToRuntime("EvilFaceWest");
+        }
+        EditorGUILayout.EndHorizontal();
+    }
+
+    void ApplyDesignerFacingToRuntime(string reason)
+    {
+        if (stageProfile == null) return;
+        UnitVisualActor.GoodFacingScaleX = stageProfile.battleGoodFaceEast ? 1f : -1f;
+        UnitVisualActor.EvilFacingScaleX = stageProfile.battleEvilFaceEast ? 1f : -1f;
+        PersistStageProfile("BattleFacing_" + reason);
+        if (Application.isPlaying)
+            UnitVisualActor.ApplyFacingToAllLiveActors();
+        Repaint();
     }
 
     /// <summary>
@@ -3391,9 +3495,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 float pw = size * 2.6f * Mathf.Max(0.5f, s.aspectMultiplier.x);
                 float ph = size * 3.2f * Mathf.Max(0.5f, s.aspectMultiplier.y);
                 Rect pr = new Rect(screen.x - pw * 0.5f, screen.y - ph * 0.88f, pw, ph);
-                // tip: fix-separate-good-evil-facing — Art authored facing RIGHT (Sync tip-shape).
-                // Independent: good natural east; evil mirrored west. Changing good never mirrors evil.
-                if (evil)
+                // tip: fix-manual-facing-buttons — Art authored facing RIGHT (Sync tip-shape).
+                // Mirror when that side's designer facing is WEST (Flip Good / Flip Evil independent).
+                // Defaults when profile null: good east, evil west.
+                bool faceEast = stageProfile == null
+                    ? !evil
+                    : (evil ? stageProfile.battleEvilFaceEast : stageProfile.battleGoodFaceEast);
+                if (!faceEast)
                 {
                     Matrix4x4 prev = GUI.matrix;
                     GUIUtility.ScaleAroundPivot(new Vector2(-1f, 1f), pr.center);

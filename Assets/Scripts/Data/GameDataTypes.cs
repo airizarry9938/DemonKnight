@@ -1296,7 +1296,7 @@ namespace ArthurianAutobattler
     /// plus parallax / atmosphere toggles. Resources path: StageLayoutProfile.
     /// tip: fix-architect-layout-editor-gone — multi-class MonoScript MD4 fileID (not 11500000→WaveCasualtyEntry).
     /// tip: fix-battlefield-visualizer-cs0103 — BattlefieldVisualizer MustRestore host belt.
-    /// tip: fix-separate-good-evil-facing — front fills aisle-outward; independent facing: good (+x) east; evil (−x) west.
+        /// tip: fix-manual-facing-buttons — front aisle-outward; Flip Good / Flip Evil designer facing.
     /// </summary>
     [CreateAssetMenu(fileName = "StageLayoutProfile", menuName = "DemonKnight/Stage Layout Profile")]
     public partial class StageLayoutProfile : ScriptableObject
@@ -1355,6 +1355,16 @@ namespace ArthurianAutobattler
         [Tooltip("World spacing for depth columns behind the front.")]
         [Range(0.45f, 1.8f)]
         public float battleDepthGap = 0.85f;
+        /// <summary>
+        /// Designer facing: good faces east (right) when true. Independent of evil.
+        /// tip: fix-manual-facing-buttons — Flip Good / Face East·West; SoftPromote Persist untouched.
+        /// </summary>
+        public bool battleGoodFaceEast = true;
+        /// <summary>
+        /// Designer facing: evil faces east (right) when true; default false = west (left).
+        /// Independent of good. tip: fix-manual-facing-buttons
+        /// </summary>
+        public bool battleEvilFaceEast = false;
         /// <summary>0 = pre-aisle layout; Ensure upgrades to <see cref="CurrentBattleLayoutVersion"/>.</summary>
         public int battleLayoutVersion;
 
@@ -1490,6 +1500,15 @@ namespace ArthurianAutobattler
             battleAisleGap = Mathf.Clamp(battleAisleGap, 0.4f, 3.5f);
             battleSeatGap = Mathf.Clamp(battleSeatGap, 0.5f, 2.2f);
             battleDepthGap = Mathf.Clamp(battleDepthGap, 0.45f, 1.8f);
+            EnsureBattleFacingPrefs();
+        }
+
+        /// <summary>
+        /// Defaults: good east, evil west. tip: fix-manual-facing-buttons
+        /// </summary>
+        public void EnsureBattleFacingPrefs()
+        {
+            // Bools already default; no clamp. Kept as explicit Ensure for Visualizer / Flip sync.
         }
 
         /// <summary>
@@ -5650,8 +5669,44 @@ namespace ArthurianAutobattler
             feedRt.offsetMin = new Vector2(12f, 8f);
             feedRt.offsetMax = new Vector2(-12f, -2f);
 
+            // tip: fix-manual-facing-buttons — battle HUD Designer Flip Good / Flip Evil (independent).
+            BuildFacingDesignerButtons(canvasGo.transform);
+
             rootCanvas.gameObject.SetActive(false);
             RefreshTexts();
+        }
+
+        /// <summary>
+        /// Designer Flip Good / Flip Evil beside legend toggle (Play Mode March).
+        /// tip: fix-manual-facing-buttons — SoftPromote Persist untouched.
+        /// </summary>
+        void BuildFacingDesignerButtons(Transform canvasTf)
+        {
+            CreateFacingButton(canvasTf, "FlipGoodBtn", "Flip Good", new Vector2(148f, 16f),
+                () => UnitVisualActor.FlipGoodFacing());
+            CreateFacingButton(canvasTf, "FlipEvilBtn", "Flip Evil", new Vector2(268f, 16f),
+                () => UnitVisualActor.FlipEvilFacing());
+        }
+
+        static void CreateFacingButton(Transform parent, string name, string label, Vector2 anchored,
+            UnityEngine.Events.UnityAction onClick)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = anchored;
+            rt.sizeDelta = new Vector2(112f, 36f);
+            go.GetComponent<Image>().color = new Color(0.12f, 0.10f, 0.08f, 0.88f);
+            var btn = go.GetComponent<Button>();
+            btn.onClick.AddListener(onClick);
+            var tmp = CreateTmp(go.transform, "Label", 14, TextAlignmentOptions.Center,
+                new Color(0.92f, 0.88f, 0.78f));
+            StretchFull((RectTransform)tmp.transform);
+            tmp.text = label;
+            tmp.raycastTarget = false;
         }
 
         static TextMeshProUGUI CreateTmp(Transform parent, string name, float size,

@@ -23,37 +23,43 @@ namespace ArthurianAutobattler
         private bool deathAnimPlayed;
         /// <summary>
         /// Independent good-side facing sign. Art authored facing RIGHT (east) → +1 = face east.
-        /// Changing this never touches <see cref="EvilFacingScaleX"/>.
-        /// tip: fix-separate-good-evil-facing
+        /// Designer Flip Good toggles this without touching <see cref="EvilFacingScaleX"/>.
+        /// tip: fix-manual-facing-buttons
         /// </summary>
-        public const float GoodFacingScaleX = 1f;
+        public static float GoodFacingScaleX = 1f;
         /// <summary>
         /// Independent evil-side facing sign. Art authored facing RIGHT → −1 mirrors to face west.
-        /// Changing this never touches <see cref="GoodFacingScaleX"/>.
-        /// tip: fix-separate-good-evil-facing
+        /// Designer Flip Evil toggles this without touching <see cref="GoodFacingScaleX"/>.
+        /// tip: fix-manual-facing-buttons
         /// </summary>
-        public const float EvilFacingScaleX = -1f;
+        public static float EvilFacingScaleX = -1f;
         /// <summary>
-        /// Per-actor facing sign from independent good/evil constants (+east / −west).
-        /// tip: fix-separate-good-evil-facing — not a shared flipX polarity.
+        /// Per-actor facing sign from independent good/evil statics (+east / −west).
+        /// tip: fix-manual-facing-buttons — not a shared flipX polarity.
         /// </summary>
-        float facingScaleXSign = GoodFacingScaleX;
+        float facingScaleXSign = 1f;
         float visualScaleAbs = 1f;
+        bool goodSide = true;
+
+        public bool IsGoodSide => goodSide;
+        public static bool GoodFacesEast => GoodFacingScaleX >= 0f;
+        public static bool EvilFacesEast => EvilFacingScaleX >= 0f;
 
         /// <param name="isGoodSide">
-        /// true = good (left field) → <see cref="GoodFacingScaleX"/> east;
-        /// false = evil (right field) → <see cref="EvilFacingScaleX"/> west.
+        /// true = good (left field) → <see cref="GoodFacingScaleX"/>;
+        /// false = evil (right field) → <see cref="EvilFacingScaleX"/>.
         /// Sides are independent — flipping good never flips evil.
-        /// tip: fix-separate-good-evil-facing
+        /// tip: fix-manual-facing-buttons
         /// </param>
         public void Initialize(CombatUnit unit, Sprite artwork, Vector3 spawnPos, bool isGoodSide, float visualScale = 1f)
         {
             boundUnit = unit;
             homePosition = spawnPos;
             transform.position = spawnPos;
-            // tip: fix-separate-good-evil-facing — battle sprites authored facing RIGHT (east).
-            // Independent constants: good +scale.x (east); evil −scale.x (west). Not shared flipX.
+            // tip: fix-manual-facing-buttons — battle sprites authored facing RIGHT (east).
+            // Independent statics: designer Flip Good / Flip Evil; SoftPromote Persist untouched.
             // Do NOT use SpriteRenderer.flipX — scale.x is the reliable SoftQuad signal.
+            goodSide = isGoodSide;
             facingScaleXSign = isGoodSide ? GoodFacingScaleX : EvilFacingScaleX;
             visualScaleAbs = Mathf.Max(0.1f, Mathf.Abs(visualScale));
             ApplyFacingScale();
@@ -99,9 +105,9 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Apply independent per-side facing. Good uses <see cref="GoodFacingScaleX"/> (+east);
-        /// evil uses <see cref="EvilFacingScaleX"/> (−west). Art faces RIGHT by default.
-        /// tip: fix-separate-good-evil-facing
+        /// Apply independent per-side facing. Good uses <see cref="GoodFacingScaleX"/>;
+        /// evil uses <see cref="EvilFacingScaleX"/>. Art faces RIGHT by default.
+        /// tip: fix-manual-facing-buttons
         /// </summary>
         public void ApplyFacingScale()
         {
@@ -112,8 +118,8 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Keep HP / name chrome readable when parent scale.x is negative (evil west mirror).
-        /// tip: fix-separate-good-evil-facing
+        /// Keep HP / name chrome readable when parent scale.x is negative (west mirror).
+        /// tip: fix-manual-facing-buttons
         /// </summary>
         void UnflipHpChrome()
         {
@@ -127,6 +133,97 @@ namespace ArthurianAutobattler
         }
 
         public bool FacesLeft => facingScaleXSign < 0f;
+
+        /// <summary>
+        /// Load designer facing from Stage Layout (defaults: good east, evil west).
+        /// tip: fix-manual-facing-buttons
+        /// </summary>
+        public static void SyncFacingFromProfile(StageLayoutProfile profile = null)
+        {
+            try
+            {
+                profile ??= StageLayoutProfile.Load();
+                if (profile == null) return;
+                profile.EnsureBattleFacingPrefs();
+                GoodFacingScaleX = profile.battleGoodFaceEast ? 1f : -1f;
+                EvilFacingScaleX = profile.battleEvilFaceEast ? 1f : -1f;
+            }
+            catch { /* soft-fail stand-in / Missing Script */ }
+        }
+
+        /// <summary>Flip good only. tip: fix-manual-facing-buttons</summary>
+        public static void FlipGoodFacing()
+        {
+            GoodFacingScaleX = GoodFacingScaleX >= 0f ? -1f : 1f;
+            PersistFacingToProfile();
+            ApplyFacingToAllLiveActors();
+        }
+
+        /// <summary>Flip evil only. tip: fix-manual-facing-buttons</summary>
+        public static void FlipEvilFacing()
+        {
+            EvilFacingScaleX = EvilFacingScaleX >= 0f ? -1f : 1f;
+            PersistFacingToProfile();
+            ApplyFacingToAllLiveActors();
+        }
+
+        /// <summary>Set good Face East/West without touching evil. tip: fix-manual-facing-buttons</summary>
+        public static void SetGoodFaceEast(bool faceEast)
+        {
+            GoodFacingScaleX = faceEast ? 1f : -1f;
+            PersistFacingToProfile();
+            ApplyFacingToAllLiveActors();
+        }
+
+        /// <summary>Set evil Face East/West without touching good. tip: fix-manual-facing-buttons</summary>
+        public static void SetEvilFaceEast(bool faceEast)
+        {
+            EvilFacingScaleX = faceEast ? 1f : -1f;
+            PersistFacingToProfile();
+            ApplyFacingToAllLiveActors();
+        }
+
+        static void PersistFacingToProfile()
+        {
+            try
+            {
+                var p = StageLayoutProfile.Load();
+                if (p == null || p.isRuntimeStandIn) return;
+                p.EnsureBattleFacingPrefs();
+                p.battleGoodFaceEast = GoodFacingScaleX >= 0f;
+                p.battleEvilFaceEast = EvilFacingScaleX >= 0f;
+#if UNITY_EDITOR
+                UnityEditor.EditorUtility.SetDirty(p);
+#endif
+            }
+            catch { /* soft */ }
+        }
+
+        /// <summary>
+        /// Re-apply current good/evil statics to every live battle token (Play Mode Flip).
+        /// tip: fix-manual-facing-buttons
+        /// </summary>
+        public static void ApplyFacingToAllLiveActors()
+        {
+            UnitVisualActor[] actors;
+            try
+            {
+                actors = FindObjectsByType<UnitVisualActor>(FindObjectsSortMode.None);
+            }
+            catch
+            {
+                return;
+            }
+            for (int i = 0; i < actors.Length; i++)
+            {
+                var a = actors[i];
+                if (a == null) continue;
+                a.facingScaleXSign = a.goodSide ? GoodFacingScaleX : EvilFacingScaleX;
+                a.ApplyFacingScale();
+                var anim = a.GetComponent<ModularSpriteAnimator>();
+                anim?.RecaptureBaseScale();
+            }
+        }
 
         private void Update()
         {
