@@ -36,7 +36,8 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "battle-class-sprite-slots";
+    public const string TipPackageId = "warband-pew-persist";
+    // tip: warband-pew-persist — MenuLess TipPackageId bump survivors/pew persist; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — MenuLess TipPackageId bump Tab 6 battle class sprites; SoftPromote Persist untouched.
 // tip: fix-manual-facing-buttons — MenuLess TipPackageId bump Flip Good / Flip Evil; SoftPromote Persist untouched.
     // tip: fix-separate-good-evil-facing — MenuLess TipPackageId bump independent facing; SoftPromote Persist untouched.
@@ -52,8 +53,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → battle-class-sprite-slots feature 232eba2d8664. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "232eba2d86649203456138daf09ca3e460490ba8";
+    /// <summary>HardTip pin → warband-pew-persist feature fd7e3f905e9e. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "fd7e3f905e9e23183f56c43c472d263b2dc7909d";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -160,7 +161,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (battle-class-sprite-slots)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (warband-pew-persist)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -677,7 +678,7 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
-            && body.IndexOf("battle-class-sprite-slots", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("warband-pew-persist", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>

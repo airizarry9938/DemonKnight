@@ -13,6 +13,7 @@ namespace ArthurianAutobattler
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
+// tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
         // tip: fix-manual-facing-buttons — TipLadder companion Flip Good / Flip Evil; SoftPromote Persist untouched.
         // tip: fix-separate-good-evil-facing — TipLadder companion independent good/evil facing; SoftPromote Persist untouched.
         // tip: fix-tmp-menu-glyph — HUD Menu Esc ASCII (no U+2630); SoftPromote Persist untouched.

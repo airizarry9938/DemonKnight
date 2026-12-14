@@ -461,7 +461,7 @@ namespace ArthurianAutobattler
             }
             string msg =
                 $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{flockLine}{mythic}\n"
-                + "The pews hold. Press <b>Next Night</b> to advance, or <b>End Run</b> for the Main Menu.";
+                + "Survivors keep their posts. The pews hold. Press <b>Next Night</b> to advance, or <b>End Run</b> for the Main Menu.";
             // Buttons once — coroutine must not re-wire (that logged Wire* twice per EndBattle).
             HideLegacyBankPanel();
             PerkDraftManager.SuppressAllPerkUi();
@@ -476,6 +476,43 @@ namespace ArthurianAutobattler
             if (victorySequenceRoutine != null)
                 StopCoroutine(victorySequenceRoutine);
             victorySequenceRoutine = StartCoroutine(PlayWaveVictorySequence(msg));
+        }
+
+        /// <summary>
+        /// tip: warband-pew-persist — mid-run wave loss is NOT run end. Living survivors stay hired;
+        /// unhired pews persist. Next Night → ContinueAfterWaveVictory (retry same wave index).
+        /// Run ends only on win or when the player cannot purchase any soldiers.
+        /// </summary>
+        public void TriggerWaveDefeatContinueScreen(int waveFailed, int goldEarned)
+        {
+            if (!gameObject.activeInHierarchy)
+                gameObject.SetActive(true);
+            BeginVictoryShow();
+            EnsureResurrectionCanvas();
+            PromoteVictoryCanvas();
+            CullDuplicateEventSystems();
+            var loopFlag = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            if (loopFlag != null)
+                loopFlag.pendingMidRunWaveVictory = true;
+            string msg =
+                $"<b>WAVE LOST</b> — Wave {waveFailed} (+{goldEarned}g consolation).\n"
+                + "Living soldiers keep their posts into the next night. Unhired pews remain.\n"
+                + "The run ends only when you win — or can no longer purchase any soldiers.\n"
+                + "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
+            HideLegacyBankPanel();
+            PerkDraftManager.SuppressAllPerkUi();
+            ResolveLoreNarrativeText();
+            if (loreNarrativeText != null)
+                loreNarrativeText.text = msg;
+            RefreshDeathsSurvivorsMoralePanel();
+            WireAbandonScreenButtons(promoteOverlay: true, force: true);
+            ForceVictoryNextNightVisible();
+            RefreshBankUI();
+            if (victorySequenceRoutine != null)
+                StopCoroutine(victorySequenceRoutine);
+            victorySequenceRoutine = StartCoroutine(PlayWaveVictorySequence(msg));
+            Debug.Log(
+                "[DemonKnight] Wave defeat continue screen — survivors carry tip warband-pew-persist.");
         }
 
         /// <summary>

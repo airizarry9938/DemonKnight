@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "battle-class-sprite-slots";
+    public const string UiBuildId = "warband-pew-persist";
+    // tip: warband-pew-persist — SoftPromote Persist strings untouched (Id bumps only); survivors/pew persist.
     // tip: battle-class-sprite-slots — SoftPromote Persist strings untouched (Id bumps only); Tab 6 battle class sprites.
 // tip: fix-manual-facing-buttons — SoftPromote Persist strings untouched (Id bumps only); Flip Good / Flip Evil.
     // tip: fix-separate-good-evil-facing — SoftPromote Persist strings untouched (Id bumps only); independent good/evil facing.
@@ -4394,7 +4395,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             + "Same unit stats, different visual slots — Tab 6 never paints pews. "
             + "Persists on " + BattleGoodEvilProfilePath + " (must ship in player builds under Resources). "
             + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ". "
-            + "tip: battle-class-sprite-slots",
+            + "tip: warband-pew-persist",
             MessageType.Info);
 
         EditorGUILayout.BeginHorizontal();

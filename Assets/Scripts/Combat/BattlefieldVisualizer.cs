@@ -31,6 +31,7 @@ namespace ArthurianAutobattler
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
         // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
+        // tip: warband-pew-persist — companion tip bump; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — Tab 6 battle class sprites only (not church pew); SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — still BG scales to BattleVideoBackground plane; SoftPromote Persist untouched.
         // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
