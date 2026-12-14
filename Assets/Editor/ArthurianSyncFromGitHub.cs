@@ -91,9 +91,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "98292d1a036768c1bdd2274b9f583283a63302ba"; // pin → sync-pin-hardtip-actors feature 98292d1a0367
+    public const string HardTipCommitSha = "3302069d57f962f8f2561fb81052ea7f71bd7356"; // pin → tipescape-hardtip-first feature 3302069d57f9
 
-    private const string ExpectedPackageId = "sync-pin-hardtip-actors";
+    private const string ExpectedPackageId = "tipescape-hardtip-first";
+    // tip: tipescape-hardtip-first — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
@@ -111,6 +112,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "sync-pin-hardtip-actors",
         "sync-accept-tip-actors",
         "battle-bg-fullscreen",
         "fix-stars-bleed-panels",
@@ -290,7 +292,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
-        "Assets/Editor/ArthurianArchitectBuildPersist.cs", // stub — type embedded in ArchitectWindow
+        // tip: tipescape-hardtip-first — SoftPromote Persist NEVER FORCE overwrite (omit ArthurianArchitectBuildPersist).
         // Applier embed host for SceneBackgroundApplier + ClassSpritePoolApplier (CS0103 hard fix).
         // tip: force-chardb-gdt-embed — CharacterDatabase / Definition types live HERE (ForceOverwrite).
         "Assets/Scripts/Data/GameDataTypes.cs",
@@ -577,6 +579,8 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public static readonly string[] TipActorMustPinPaths =
     {
+        // tip: tipescape-hardtip-first — GameLoop TryBlockPausedTownAction HardTip-pin with actors.
+        "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/SomersetChurchUI.cs",
@@ -814,16 +818,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             var urlList = new List<string>();
             var labelList = new List<string>();
             var shas = new List<string>();
-            if (!string.IsNullOrEmpty(tip)) shas.Add(tip);
-            shas.Add("main");
-            // tip: sync-pin-hardtip-actors — HardTip ONLY for UVA/VSB/Church (CDN wrong-SHA belt).
+            // tip: tipescape-hardtip-first — HardTip FIRST for GameLoop/UVA/VSB/Church (stale tip/main restale belt).
             // Intentionally NO HardTip for Sync/PackageVersion hosts — HardTip of stale Sync
             // re-lands force-ensure-waitgate-quiet forever.
             if (pinActors
                 && !string.IsNullOrEmpty(HardTipCommitSha)
-                && HardTipCommitSha.Length >= 7
-                && !shas.Exists(s => string.Equals(s, HardTipCommitSha, StringComparison.OrdinalIgnoreCase)))
+                && HardTipCommitSha.Length >= 7)
                 shas.Add(HardTipCommitSha);
+            if (!string.IsNullOrEmpty(tip)
+                && !shas.Exists(s => string.Equals(s, tip, StringComparison.OrdinalIgnoreCase)))
+                shas.Add(tip);
+            if (!shas.Exists(s => string.Equals(s, "main", StringComparison.OrdinalIgnoreCase)))
+                shas.Add("main");
             foreach (string sha in shas)
             {
                 urlList.Add(RawBase + sha + "/" + rel + "?" + bust);
@@ -1031,7 +1037,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tipescape-hardtip-first", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
@@ -1180,6 +1187,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HardWriteSyncTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
             {
                 why = "TipEscape missing local MenuLessSyntaxOk / Sync pair (CS0117 belt)";
+                return false;
+            }
+            // tip: tipescape-hardtip-first — TipEscape TipLadder must HardTip-pin actors FIRST.
+            if (body.IndexOf("TipEscapeHardTipFirstPaths", StringComparison.Ordinal) < 0
+                || body.IndexOf("DownloadHardTipPinnedActorLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("IsTipEscapeHardTipFirstPath", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing TipEscapeHardTipFirstPaths HardTip-pin FIRST API";
                 return false;
             }
             return true;
@@ -2128,6 +2143,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (IsCs0103StripEditorHost(rel)) continue;
             if (IsDa59DeadHost(rel)) continue;
             if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)) continue;
+            // tip: tipescape-hardtip-first — SoftPromote Persist NEVER FORCE overwrite / never edit contents.
+            if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase))
+            {
+                Debug.Log("[DemonKnight] SKIP SoftPromote Persist FORCE host overwrite (never edit)");
+                continue;
+            }
             try
             {
                 string body = DownloadRawMainOnly(rel, out string source);

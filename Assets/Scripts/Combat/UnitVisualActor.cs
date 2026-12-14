@@ -1,3 +1,4 @@
+// tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — Sync ACCEPT SyncFacingFromProfile/FlipGoodFacing/FlipEvilFacing/isGoodSide; SoftPromote Persist untouched.
 using System.Collections;

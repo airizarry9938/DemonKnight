@@ -77,7 +77,8 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "sync-pin-hardtip-actors";
+    public const string TipPackageId = "tipescape-hardtip-first";
+    // tip: tipescape-hardtip-first — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
@@ -162,7 +163,7 @@ public static class DemonKnightTipEscape
         "Assets/Editor/ArthurianSceneBuilder.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
-        "Assets/Editor/ArthurianArchitectBuildPersist.cs",
+        // tip: tipescape-hardtip-first — SoftPromote Persist NEVER FORCE overwrite (omit ArthurianArchitectBuildPersist).
         "Assets/Editor/ArthurianFixMisplacedScripts.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
@@ -178,8 +179,33 @@ public static class DemonKnightTipEscape
     /// <summary>
     /// tip: force-ensure-quiet-remap-api — Ensure immediately before TipEscape so CS0117 cannot land TipEscape alone.
     /// </summary>
+    /// <summary>
+    /// tip: tipescape-hardtip-first — TipLadder FIRST HardTip-pins these (never tip/main CDN restale before pin sticks).
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static readonly string[] TipEscapeHardTipFirstPaths =
+    {
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
+    };
+
+    public static bool IsTipEscapeHardTipFirstPath(string rel)
+    {
+        if (string.IsNullOrEmpty(rel)) return false;
+        foreach (string p in TipEscapeHardTipFirstPaths)
+        {
+            if (rel.Equals(p, StringComparison.OrdinalIgnoreCase)
+                || rel.EndsWith(System.IO.Path.GetFileName(p), StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
     public static readonly string[] TipLadderHardWritePaths =
     {
+        // tip: tipescape-hardtip-first — HardTip-pin actors FIRST (see TipEscapeHardTipFirstPaths HardWrite).
         // tip: arthurian-menu-recovery — MenuLess bootstrap early so Arthurian menu returns without TipEscape compile.
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Andrew Downloads GameLoop stayed tip menu-loop).
@@ -447,10 +473,11 @@ public static class DemonKnightTipEscape
             // tip: fix-church-stage-visuals — reject Sync without ResolveMainSha cache (403 thrash).
             && body.IndexOf("MainShaCacheSessionKey", StringComparison.Ordinal) >= 0
             && body.IndexOf("ResolveMainSha", StringComparison.Ordinal) >= 0
-            // tip: sync-pin-hardtip-actors — reject Sync without HardTip actor MustRestore API.
+            // tip: sync-pin-hardtip-actors / tipescape-hardtip-first — HardTip actor MustRestore + GameLoop pin.
             && body.IndexOf("HardRestoreTipActors", StringComparison.Ordinal) >= 0
             && body.IndexOf("TipActorMustPinPaths", StringComparison.Ordinal) >= 0
-            && body.IndexOf("DownloadHardTipPinnedActor", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("DownloadHardTipPinnedActor", StringComparison.Ordinal) >= 0
+            && body.IndexOf("Assets/Scripts/Systems/GameLoopManager.cs", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
@@ -530,7 +557,8 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("tipescape-hardtip-first", StringComparison.Ordinal) >= 0
+                || body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0);
     }
@@ -730,8 +758,41 @@ public static class DemonKnightTipEscape
         string tip = TryResolveTipSha() ?? "main";
         string rootPath = Directory.GetParent(Application.dataPath)!.FullName;
         int ok = 0;
+        // tip: tipescape-hardtip-first — HardTip-pin GameLoop + UVA + VSB + Church FIRST (before tip/main TipLadder).
+        // Stale TipPackageId=tab6 TipLadder was overwriting tip actors before sync-pin could stick.
+        foreach (string rel in TipEscapeHardTipFirstPaths)
+        {
+            try
+            {
+                string body = DownloadHardTipPinnedActorLocal(rel);
+                if (string.IsNullOrEmpty(body) || body.Length < 80 || LooksTiny404(body))
+                    throw new Exception("empty/404 HardTip-pin body");
+                if (!TipLadderBodyOkLocal(rel, body, out string why))
+                    throw new Exception(why);
+                string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    try { File.Delete(dest); } catch { /* ignore */ }
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] TipEscape TipLadder HardTip-pin " + rel
+                          + " (" + body.Length + " B) tip " + TipPackageId + " FIRST");
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (HardTip-pin FIRST): " + ex.Message);
+                Debug.LogError("[DemonKnight] TipEscape TipLadder HardTip-pin FAILED " + rel + ": " + ex.Message);
+            }
+        }
         foreach (string rel in TipLadderHardWritePaths)
         {
+            // Already HardTip-pinned above — do not tip/main restale.
+            if (IsTipEscapeHardTipFirstPath(rel))
+                continue;
             try
             {
                 string body = DownloadTipLadderRawMainLocal(rel, tip);
@@ -854,26 +915,95 @@ public static class DemonKnightTipEscape
     }
 
     /// <summary>
+    /// tip: tipescape-hardtip-first — HardTipCommitSha ONLY for GameLoop/UVA/VSB/Church (no tip/main CDN).
+    /// SoftPromote Persist untouched. Requires TryBlockPausedTownAction on GameLoop/Church.
+    /// </summary>
+    static string DownloadHardTipPinnedActorLocal(string rel)
+    {
+        string hard;
+        try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
+        catch { hard = null; }
+        if (string.IsNullOrEmpty(hard) || hard.Length < 7)
+            throw new Exception("HardTipCommitSha unset for TipEscape HardTip-pin " + rel);
+        Exception last = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
+            string[] urls =
+            {
+                RawBase + hard + "/" + rel + "?" + bust,
+                RawBase + hard + "/" + rel,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel + "?" + bust,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel,
+            };
+            foreach (string url in urls)
+            {
+                try
+                {
+                    using var wc = new WebClient();
+                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-HardTipPin/" + TipPackageId);
+                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                    wc.Headers.Add("Pragma", "no-cache");
+                    string body = wc.DownloadString(url);
+                    if (LooksTiny404(body) || body.Length <= 80)
+                    {
+                        last = new Exception("tiny/404 HardTip");
+                        continue;
+                    }
+                    if (!TipLadderBodyOkLocal(rel, body, out string why))
+                    {
+                        last = new Exception("HardTip body rejected: " + why);
+                        continue;
+                    }
+                    return body;
+                }
+                catch (Exception ex) { last = ex; }
+            }
+        }
+        throw last ?? new Exception("HardTip-pin download failed " + rel);
+    }
+
+    /// <summary>
     /// tip: fix-enter-church-full-hosts — tip/main then HardTip; reject TipEscape without DownloadEnsureExistsHostRaw
     /// and MainMenu/GameLoop without EnsureExists so SoftPromote tip bump can leave silent-boot.
+    /// tip: tipescape-hardtip-first — for HardTip-first actor paths, HardTipCommitSha is preferred FIRST.
     /// </summary>
     static string DownloadTipLadderRawMainLocal(string rel, string tip)
     {
         Exception last = null;
         string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
         var shas = new System.Collections.Generic.List<string>();
-        if (!string.IsNullOrEmpty(tip) && tip.Length >= 7) shas.Add(tip);
-        // tip: force-pair-method-def-live — raw@main TipEscape CDN lagged (#105); prefer tip SHA + jsDelivr before raw@main.
-        shas.Add("main");
-        // tip: fix-enter-church-full-hosts — HardTip AFTER tip/main so pinned ensure-force TipEscape/hosts land pre-merge.
-        try
+        bool pinFirst = IsTipEscapeHardTipFirstPath(rel);
+        // tip: tipescape-hardtip-first — HardTip FIRST for GameLoop/UVA/VSB/Church.
+        if (pinFirst)
         {
-            string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
-            if (!string.IsNullOrEmpty(hard) && hard.Length >= 7
-                && !shas.Exists(s => string.Equals(s, hard, StringComparison.OrdinalIgnoreCase)))
-                shas.Add(hard);
+            try
+            {
+                string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
+                if (!string.IsNullOrEmpty(hard) && hard.Length >= 7)
+                    shas.Add(hard);
+            }
+            catch { /* ignore */ }
         }
-        catch { /* ignore */ }
+        if (!string.IsNullOrEmpty(tip) && tip.Length >= 7
+            && !shas.Exists(s => string.Equals(s, tip, StringComparison.OrdinalIgnoreCase)))
+            shas.Add(tip);
+        // tip: force-pair-method-def-live — raw@main TipEscape CDN lagged (#105); prefer tip SHA + jsDelivr before raw@main.
+        if (!shas.Exists(s => string.Equals(s, "main", StringComparison.OrdinalIgnoreCase)))
+            shas.Add("main");
+        // tip: fix-enter-church-full-hosts — HardTip AFTER tip/main for non-pin hosts.
+        if (!pinFirst)
+        {
+            try
+            {
+                string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
+                if (!string.IsNullOrEmpty(hard) && hard.Length >= 7
+                    && !shas.Exists(s => string.Equals(s, hard, StringComparison.OrdinalIgnoreCase)))
+                    shas.Add(hard);
+            }
+            catch { /* ignore */ }
+        }
         foreach (string sha in shas)
         {
             // tip: mainmenuui-full-host — raw FIRST for MainMenuUI/Sync (jsDelivr@main served ~34KB MainMenu partial).
@@ -909,9 +1039,11 @@ public static class DemonKnightTipEscape
                             || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0
                             || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0
                             || body.IndexOf("MainMenuFullHostOk", StringComparison.Ordinal) < 0
-                            || body.IndexOf("GameLoopFullHostOk", StringComparison.Ordinal) < 0))
+                            || body.IndexOf("GameLoopFullHostOk", StringComparison.Ordinal) < 0
+                            || body.IndexOf("TipEscapeHardTipFirstPaths", StringComparison.Ordinal) < 0
+                            || body.IndexOf("DownloadHardTipPinnedActorLocal", StringComparison.Ordinal) < 0))
                     {
-                        last = new Exception("stale TipEscape missing MenuRecovery/EnsureExists HardWrite via " + url);
+                        last = new Exception("stale TipEscape missing MenuRecovery/HardTip-pin FIRST via " + url);
                         continue;
                     }
                     if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase)
@@ -1264,6 +1396,14 @@ public static class DemonKnightTipEscape
                 why = "TipEscape missing local MenuLessSyntaxOk / Sync pair (CS0117 belt)";
                 return false;
             }
+            // tip: tipescape-hardtip-first — TipEscape TipLadder must HardTip-pin actors FIRST.
+            if (body.IndexOf("TipEscapeHardTipFirstPaths", StringComparison.Ordinal) < 0
+                || body.IndexOf("DownloadHardTipPinnedActorLocal", StringComparison.Ordinal) < 0
+                || body.IndexOf("IsTipEscapeHardTipFirstPath", StringComparison.Ordinal) < 0)
+            {
+                why = "TipEscape missing TipEscapeHardTipFirstPaths HardTip-pin FIRST API";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
@@ -1302,7 +1442,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (sync-pin-hardtip-actors)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tipescape-hardtip-first)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -2254,6 +2394,12 @@ public static class DemonKnightTipEscape
         {
             try
             {
+                // tip: tipescape-hardtip-first — SoftPromote Persist NEVER FORCE overwrite / never edit contents.
+                if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    log.AppendLine("SKIP SoftPromote Persist (never FORCE overwrite) " + rel);
+                    continue;
+                }
                 // tip: force-sync-host-strip-apis — Sync already ALWAYS wrote above.
                 if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
                 {
