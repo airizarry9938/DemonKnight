@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Cache;
+using System.Text;
 using ArthurianAutobattler;
 using UnityEditor;
 using UnityEngine;
@@ -78,6 +79,136 @@ public static class ArthurianMenuBootstrap
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
     };
+
+
+    // tip: force-write-tip-actors-menu — embed Force Write Tip Actors Only (HardTip-pin 4 actors; no TipLadder Force Sync).
+    const string ForceWriteTipActorsHardTipSha = "fcc6ee014b2a10b775c8b560eac26d371846160e";
+    static readonly string[] ForceWriteTipActorRels =
+    {
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
+    };
+
+    [MenuItem("Arthurian/!!! Force Write Tip Actors Only", false, 0)]
+    public static void ForceWriteTipActorsOnlyMenu()
+    {
+        // Prefer TipEscape host when compiled; else self-contained HardTip write.
+        try
+        {
+            var tipType = System.Type.GetType("DemonKnightTipEscape")
+                ?? System.Reflection.Assembly.Load("Assembly-CSharp-Editor")?.GetType("DemonKnightTipEscape");
+            var m = tipType?.GetMethod("ForceWriteTipActorsOnlyNow",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (m != null)
+            {
+                string via = m.Invoke(null, null) as string ?? "(null)";
+                EditorUtility.DisplayDialog(
+                    "Force Write Tip Actors Only",
+                    via + "\n\n(via TipEscape) Wait compile → Diagnose.\nSoftPromote Persist untouched.",
+                    "OK");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] MenuBootstrap Force Write TipEscape invoke: " + ex.Message);
+        }
+        string report = ForceWriteTipActorsOnlyLocal();
+        EditorUtility.DisplayDialog(
+            "Force Write Tip Actors Only",
+            report + "\n\n(via MenuBootstrap local) Wait compile → Diagnose.\n"
+            + "No TipLadder Force Sync. SoftPromote Persist untouched.",
+            "OK");
+    }
+
+    static string ForceWriteTipActorsOnlyLocal()
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        string hard = ForceWriteTipActorsHardTipSha;
+        try
+        {
+            var syncType = System.Type.GetType("ArthurianSyncFromGitHub")
+                ?? System.Reflection.Assembly.Load("Assembly-CSharp-Editor")?.GetType("ArthurianSyncFromGitHub");
+            var f = syncType?.GetField("HardTipCommitSha",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            string via = f?.GetValue(null) as string;
+            if (!string.IsNullOrEmpty(via) && via.Length >= 7) hard = via;
+        }
+        catch { /* ignore */ }
+        var log = new System.Text.StringBuilder();
+        log.AppendLine("MenuBootstrap Force Write Tip Actors Only");
+        log.AppendLine("HardTip=" + hard + " (no TipLadder Force Sync)");
+        int ok = 0;
+        foreach (string rel in ForceWriteTipActorRels)
+        {
+            try
+            {
+                string body = DownloadForceWriteActorBody(rel, hard);
+                if (string.IsNullOrEmpty(body) || body.Length < 80)
+                    throw new Exception("empty body");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
+                    throw new Exception("missing TryBlockPausedTownAction");
+                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                if (File.Exists(dest))
+                {
+                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+                    try { File.Delete(dest); } catch { /* ignore */ }
+                }
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ok++;
+                Debug.Log("[DemonKnight] MenuBootstrap Force Write Tip Actors HardTip-pin " + rel
+                          + " (" + body.Length + " B)");
+                log.AppendLine("OK " + rel + " (" + body.Length + " B)");
+            }
+            catch (Exception ex)
+            {
+                log.AppendLine("FAIL " + rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] MenuBootstrap Force Write FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        log.AppendLine("Wrote " + ok + "/" + ForceWriteTipActorRels.Length + " — SoftPromote Persist untouched");
+        return log.ToString();
+    }
+
+    static string DownloadForceWriteActorBody(string rel, string hard)
+    {
+        Exception last = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
+            string[] urls =
+            {
+                RawBase + hard + "/" + rel + "?" + bust,
+                RawBase + hard + "/" + rel,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel + "?" + bust,
+                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel,
+            };
+            foreach (string url in urls)
+            {
+                try
+                {
+                    using var wc = new WebClient();
+                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                    wc.Headers.Add("User-Agent", "DemonKnight-MenuBootstrap-ForceWrite/1.0");
+                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                    string body = wc.DownloadString(url);
+                    if (!string.IsNullOrEmpty(body) && body.Length > 80
+                        && body.IndexOf("404: Not Found", StringComparison.OrdinalIgnoreCase) < 0
+                        && !body.TrimStart().StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase))
+                        return body;
+                    last = new Exception("tiny/404");
+                }
+                catch (Exception ex) { last = ex; }
+            }
+        }
+        throw last ?? new Exception("download failed " + rel);
+    }
+
 
     [MenuItem("Arthurian/Diagnose Project", false, 1)]
     public static void DiagnoseProject()

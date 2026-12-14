@@ -2,6 +2,7 @@
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — Sync ACCEPT SetSuppressedForTownModals; reject legacy sort-40 assign; SoftPromote Persist untouched.
 // tip: battle-bg-fullscreen — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
