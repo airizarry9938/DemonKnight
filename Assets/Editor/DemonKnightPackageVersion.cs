@@ -1,4 +1,5 @@
-﻿#if UNITY_EDITOR
+// tip: somerset-church-unityaction-wrap — successor of force-write-tip-actors-menu; SoftPromote Persist never FORCE overwrite.
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,15 +12,15 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "force-write-tip-actors-menu";
-    // tip: force-write-tip-actors-menu — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
+    // tip: somerset-church-unityaction-wrap — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+    public const string Id = "somerset-church-unityaction-wrap";
+    // tip: somerset-church-unityaction-wrap — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
-    public const string GitHint = "force-write-tip-actors-menu";
+    public const string GitHint = "somerset-church-unityaction-wrap";
         // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
@@ -99,7 +100,7 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-14T05:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → force-write-tip-actors-menu feature fcc6ee014b2a
+    /// HardTip pin → somerset-church-unityaction-wrap feature fcc6ee014b2a
     public const string HardTipSha = "fcc6ee014b2a10b775c8b560eac26d371846160e";
 
     const string Repo = "airizarry9938/DemonKnight";
