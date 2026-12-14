@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "fix-tmp-menu-glyph";
+    public const string UiBuildId = "fix-battleground-good-faces-east";
+    // tip: fix-battleground-good-faces-east — SoftPromote Persist strings untouched (Id bumps only); good faces east.
     // tip: fix-tmp-menu-glyph — SoftPromote Persist strings untouched (Id bumps only); HUD Menu Esc ASCII.
     // tip: restore-tryblock-paused-town-action — SoftPromote Persist strings untouched (Id bumps only); TryBlockPausedTownAction CS1061 restore.
     // tip: battleground-architect-bg-slot — SoftPromote Persist strings untouched (Id bumps only); Tab2 battle BG preview+slot.
@@ -3389,10 +3390,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 float pw = size * 2.6f * Mathf.Max(0.5f, s.aspectMultiplier.x);
                 float ph = size * 3.2f * Mathf.Max(0.5f, s.aspectMultiplier.y);
                 Rect pr = new Rect(screen.x - pw * 0.5f, screen.y - ph * 0.88f, pw, ph);
-                // tip: fix-architect-layout-editor-gone — Art authored facing LEFT (Sync tip-shape).
-                // tip: fix-assets-wipe-each-play — art authored facing LEFT.
-                // Good needs mirror (face RIGHT); evil keeps natural left (no flip).
-                if (!evil)
+                // tip: fix-battleground-good-faces-east — Art authored facing RIGHT (Sync tip-shape).
+                // Good keeps natural right/east; evil mirrored to face LEFT toward good.
+                if (evil)
                 {
                     Matrix4x4 prev = GUI.matrix;
                     GUIUtility.ScaleAroundPivot(new Vector2(-1f, 1f), pr.center);
