@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "battle-class-sprite-slots";
-    public const string GitHint = "battle-class-sprite-slots";
+    public const string Id = "warband-pew-persist";
+    public const string GitHint = "warband-pew-persist";
+        // tip: warband-pew-persist — survivors carry hired; pew pool persists; end on win/can't purchase; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — Tab 6 battle class sprites (not church pew); SoftPromote Persist untouched.
         // tip: fix-manual-facing-buttons — Flip Good / Flip Evil designer facing; SoftPromote Persist untouched.
         // tip: fix-separate-good-evil-facing — independent good east / evil west facing; SoftPromote Persist untouched.
@@ -81,10 +82,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T03:05:00Z";
+    public const string BuiltUtc = "2026-12-14T04:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → battle-class-sprite-slots feature 232eba2d8664
+    /// HardTip pin → warband-pew-persist feature (set after feature commit)
     public const string HardTipSha = "232eba2d86649203456138daf09ca3e460490ba8";
 
     const string Repo = "airizarry9938/DemonKnight";

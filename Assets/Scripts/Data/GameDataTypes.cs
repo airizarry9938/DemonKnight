@@ -7,6 +7,7 @@ using System.Linq;
 using TMPro;
 
 namespace ArthurianAutobattler
+// tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
 {
     public enum GamePhase { TownRecruit, AutoBattle, Rewards, Resurrection, PactSelect }
 

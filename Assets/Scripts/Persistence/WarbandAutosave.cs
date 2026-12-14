@@ -7,10 +7,10 @@ namespace ArthurianAutobattler
 {
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     /// <summary>
-    /// Automatic warband + veteran persistence. No Save menu — writes JSON whenever
+    /// Automatic warband + pew-pool persistence. No Save menu — writes JSON whenever
     /// the party changes, a wave ends, or Merlin advances the timeline.
-    /// After March, the party disbands to pews; upgraded veterans (stats/roles/intel)
-    /// are stored so the next night can rehire them at higher prices with progress kept.
+    /// tip: warband-pew-persist — hired survivors carry across nights; full unhired pew pool
+    /// persists until purchased or (if hired) dead. Heroes stay wave-only.
     /// </summary>
     [Serializable]
     public class WarbandMemberSave
@@ -83,9 +83,9 @@ namespace ArthurianAutobattler
         public int night = 1;
         public int battleNumber = 1;
         public int playerGold = 250;
-        /// <summary>Currently hired party (usually empty after post-March disband).</summary>
+        /// <summary>Currently hired warband survivors (carry into next night).</summary>
         public List<WarbandMemberSave> survivors = new List<WarbandMemberSave>();
-        /// <summary>Town veterans with kept stats/upgrades/intel for rehire next night.</summary>
+        /// <summary>Full unhired pew pool (persists until hired or dead). Also holds sold/returned troops.</summary>
         public List<WarbandMemberSave> veterans = new List<WarbandMemberSave>();
         /// <summary>Flat fusion ingredient snapshots (no nested List self-ref).</summary>
         public List<WarbandFusionPartSave> fusionParts = new List<WarbandFusionPartSave>();
@@ -133,13 +133,13 @@ namespace ArthurianAutobattler
                 }
             }
 
-            // Pew veterans: anyone previously hired / fused / marched keeps stats for rehire.
+            // tip: warband-pew-persist — persist EVERY unhired pew soul (not only veterans).
             if (loop.currentTownPool != null)
             {
                 foreach (var r in loop.currentTownPool)
                 {
                     if (r == null || string.IsNullOrEmpty(r.unitID) || seen.Contains(r.unitID)) continue;
-                    if (!IsVeteran(r)) continue;
+                    if (RecruitInstance.IsLegendUnit(r.unitType)) continue;
                     data.veterans.Add(ToSaveFlat(r, data.fusionParts));
                     seen.Add(r.unitID);
                     if (r.intelTierUnlocked > 0)

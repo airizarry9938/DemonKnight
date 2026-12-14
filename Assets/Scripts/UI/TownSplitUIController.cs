@@ -6,6 +6,7 @@ using TMPro;
 namespace ArthurianAutobattler
 {
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
+// tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
     // tip: fix-manual-facing-buttons — companion tip mark Flip Good / Flip Evil; SoftPromote Persist untouched.
     // tip: fix-separate-good-evil-facing — companion tip mark independent good/evil facing; SoftPromote Persist untouched.
     // tip: fix-battleground-good-faces-east — companion tip mark good faces east; SoftPromote Persist untouched.

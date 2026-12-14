@@ -597,6 +597,7 @@ namespace ArthurianAutobattler
             // tip: architect-sprite-combat-anims — resolve exact-sprite Attack/Defend after artwork assigned.
             TryBindCombatAnimsFromSprite(bodySr != null ? bodySr.sprite : null);
         // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
+// tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
             // tip: fix-manual-facing-buttons — capture after UnitVisualActor.ApplyFacingScale
             // tip: fix-separate-good-evil-facing — capture after UnitVisualActor.ApplyFacingScale
             // so breath bob / death lerp keep independent facing (good +x east / evil −x west).
