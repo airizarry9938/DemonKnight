@@ -88,7 +88,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "390cb65ddb2fda88c57b19a7f2c12c2c54f2501e"; // pin → fix-stars-bleed-panels feature PLACEHOLDER 390cb65ddb2f
+    public const string HardTipCommitSha = "c37518846cf69ef7e03928df23da47f6a8d90f78"; // pin → fix-stars-bleed-panels feature c37518846cf6
 
     private const string ExpectedPackageId = "fix-stars-bleed-panels";
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
