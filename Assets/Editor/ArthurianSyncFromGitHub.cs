@@ -85,7 +85,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "c80ffab258630138ba603454ac3e1b4acaa496b4"; // pin → trait-rivalry-renames feature c80ffab25863
+    public const string HardTipCommitSha = "a454745eb8fdc8d750813c5bf4930b1b1b3b0f3e"; // pin → timer-auto-march-countdown feature a454745eb8fd
 
     private const string ExpectedPackageId = "timer-auto-march-countdown";
 
