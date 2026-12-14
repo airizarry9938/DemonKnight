@@ -77,7 +77,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0000000000000000000000000000000000000000"; // pin → fix-separate-good-evil-facing feature (pending)
+    public const string HardTipCommitSha = "d7f2ecd99ae2ea07858f52e5dae8acf073742ae5"; // pin → fix-separate-good-evil-facing feature d7f2ecd99ae2
 
     private const string ExpectedPackageId = "fix-separate-good-evil-facing";
 
