@@ -86,7 +86,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "a454745eb8fdc8d750813c5bf4930b1b1b3b0f3e"; // pin → timer-auto-march-countdown feature a454745eb8fd
+    public const string HardTipCommitSha = "1b57c3c2281d9b9020bd77878569d4e5600e0325"; // pin → pew-return-stars-night feature 1b57c3c2281d
 
     private const string ExpectedPackageId = "pew-return-stars-night";
 
