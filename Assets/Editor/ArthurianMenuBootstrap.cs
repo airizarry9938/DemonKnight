@@ -82,7 +82,7 @@ public static class ArthurianMenuBootstrap
 
 
     // tip: force-write-tip-actors-menu — embed Force Write Tip Actors Only (HardTip-pin 4 actors; no TipLadder Force Sync).
-    const string ForceWriteTipActorsHardTipSha = "49b7b4f03b306554911e49377d2a04775b83b363";
+    const string ForceWriteTipActorsHardTipSha = "fcc6ee014b2a10b775c8b560eac26d371846160e";
     static readonly string[] ForceWriteTipActorRels =
     {
         "Assets/Scripts/Systems/GameLoopManager.cs",
