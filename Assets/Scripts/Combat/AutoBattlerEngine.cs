@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
     // tip: warband-pew-persist — survivors stay hired after wave; loss continues mid-run; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — battle tokens use Tab 6 class sprites, not church pew art; SoftPromote Persist untouched.
