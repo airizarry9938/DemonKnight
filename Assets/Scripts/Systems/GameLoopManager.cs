@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: fix-tmp-menu-glyph — HUD Menu Esc ASCII companion; SoftPromote Persist untouched.</summary>
     /// <summary>tip: restore-tryblock-paused-town-action — TryBlockPausedTownAction public API (CS1061 restore); SoftPromote Persist untouched.</summary>
     /// <summary>tip: battleground-architect-bg-slot — companion tip mark for TipLadder; SoftPromote Persist untouched.</summary>
     /// <summary>tip: fix-tryblock-paused-town-action — TryBlockPausedTownAction public API (CS1061); SoftPromote Persist untouched.</summary>

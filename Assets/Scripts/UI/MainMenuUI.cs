@@ -152,7 +152,7 @@ namespace ArthurianAutobattler
             HandleEscapeKey();
         }
 
-        /// <summary>Shared by keyboard Esc and HUD ☰ Esc button.</summary>
+        /// <summary>Shared by keyboard Esc and HUD Menu Esc button.</summary>
         public void HandleEscapeKey()
         {
             var loop = DemonKnightCompatApi.ResolveLoop();
