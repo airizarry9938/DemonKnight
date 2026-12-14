@@ -24,6 +24,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Independent good-side facing sign. Art authored facing RIGHT (east) → +1 = face east.
         /// Designer Flip Good toggles this without touching <see cref="EvilFacingScaleX"/>.
+        // tip: stable-tab6-battle-sprites — static Tab 6 class sprite per unit token; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — battle class sprites via Tab 6; SoftPromote Persist untouched.
         /// tip: fix-manual-facing-buttons
         /// </summary>

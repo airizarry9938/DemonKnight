@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "pew-return-stars-night";
-    public const string GitHint = "pew-return-stars-night";
+    public const string Id = "stable-tab6-battle-sprites";
+    public const string GitHint = "stable-tab6-battle-sprites";
+        // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
         // tip: trait-rivalry-renames — Volunteer archetype + Crusader trait + Mediate rivalries; SoftPromote Persist untouched.
@@ -88,11 +89,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T02:20:00Z";
+    public const string BuiltUtc = "2026-12-14T02:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → pew-return-stars-night feature 1b57c3c2281d
-    public const string HardTipSha = "1b57c3c2281d9b9020bd77878569d4e5600e0325";
+    /// HardTip pin → stable-tab6-battle-sprites feature ea5eaa9c3c38
+    public const string HardTipSha = "ea5eaa9c3c385f510c21aa9c058732edf08dc5ec";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -226,6 +227,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "pew-return-stars-night",
             "timer-auto-march-countdown",
             "trait-rivalry-renames",
             "full-report-traits-gate",

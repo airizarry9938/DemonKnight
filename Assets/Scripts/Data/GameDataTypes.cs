@@ -7,6 +7,7 @@ using System.Linq;
 using TMPro;
 
 namespace ArthurianAutobattler
+// tip: stable-tab6-battle-sprites — Tab 6 battle class sprites static per Peasant/Warrior/Knight; SoftPromote Persist untouched.
 // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
 // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
 // tip: trait-rivalry-renames — Volunteer + Crusader + Mediate rivalry pairs; SoftPromote Persist untouched.
@@ -3728,8 +3729,11 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Prefer Architect Tab 6 battle sprite for this unit type.
-        /// Pools use deterministic hash(unitId); legend/boss slots are 1:1.
-        /// Returns null when empty — Visualizer falls back to CharacterDatabase / demon art.
+        /// tip: stable-tab6-battle-sprites — troop/evil pools use the FIRST usable Tab 6 slot
+        /// (static per class: all Peasants share Peasant[0], etc.). No per-unitId hash cycling
+        /// across pool entries (that looked like random church-character cycling). Legend/boss
+        /// slots stay 1:1. Returns null when empty — Visualizer falls back to CharacterDatabase.
+        /// unitId kept for API compatibility; ignored for troop/evil class pools.
         /// </summary>
         public static Sprite ResolveBattleSprite(UnitType type, string unitId = null)
         {
@@ -3757,10 +3761,10 @@ namespace ArthurianAutobattler
                     return null;
                 }
 
-                // Troop / wave-unit pools
+                // Troop / wave-unit pools — designated class slot only (index 0 usable).
+                // tip: stable-tab6-battle-sprites — static per Peasant/Warrior/Knight/(evil) class.
                 List<Sprite> pool = profile.GetTroopOrWavePool(type);
                 if (pool == null || pool.Count == 0) return null;
-                var usable = new List<Sprite>();
                 for (int i = 0; i < pool.Count; i++)
                 {
                     Sprite sp = pool[i];
@@ -3772,14 +3776,10 @@ namespace ArthurianAutobattler
                             + "' skipped in battle pool for " + type + ".");
                         continue;
                     }
-                    usable.Add(sp);
+                    // First usable = designated Architect Tab 6 class sprite (stable, not hashed).
+                    return sp;
                 }
-                if (usable.Count == 0) return null;
-                // Preferred pick sticks across battle re-syncs (stable hash).
-                int seed = ClassSpritePoolApplier.StableHash(
-                    !string.IsNullOrEmpty(unitId) ? "battle:" + unitId : "battle:" + type);
-                int want = Math.Abs(seed) % usable.Count;
-                return usable[want];
+                return null;
             }
             catch (Exception ex)
             {
