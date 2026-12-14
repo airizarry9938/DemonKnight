@@ -81,7 +81,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "fd7e3f905e9e23183f56c43c472d263b2dc7909d"; // pin → warband-panel-intel-gate feature (feature SHA pending pin) fd7e3f905e9e
+    public const string HardTipCommitSha = "8bc3ea6707cba8850186e1b722f33a6ae0597cbd"; // pin → warband-panel-intel-gate feature 8bc3ea6707cb
 
     private const string ExpectedPackageId = "warband-panel-intel-gate";
 

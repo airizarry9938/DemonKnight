@@ -86,8 +86,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-14T06:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → warband-panel-intel-gate feature fd7e3f905e9e
-    public const string HardTipSha = "fd7e3f905e9e23183f56c43c472d263b2dc7909d";
+    /// HardTip pin → warband-panel-intel-gate feature 8bc3ea6707cb
+    public const string HardTipSha = "8bc3ea6707cba8850186e1b722f33a6ae0597cbd";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
