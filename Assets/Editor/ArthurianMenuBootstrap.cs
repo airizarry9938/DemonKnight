@@ -1,4 +1,5 @@
-// tip: tipladder-church-lambda-pin — successor of somerset-church-unityaction-wrap; SoftPromote Persist never FORCE overwrite.
+// tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;

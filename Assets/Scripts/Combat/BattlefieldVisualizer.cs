@@ -1,3 +1,4 @@
+// tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: tipladder-church-lambda-pin — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.
 // tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -477,8 +478,10 @@ namespace ArthurianAutobattler
 
             ResolveArenaBindings();
             CleanupDeadActors();
+            // tip: fix-battle-facing-apply — load Architect Flip prefs (SO + prefs belt) before spawn.
             // tip: fix-manual-facing-buttons — load designer Flip Good / Flip Evil prefs before spawn.
             UnitVisualActor.SyncFacingFromProfile();
+            UnitVisualActor.ApplyFacingToAllLiveActors();
 
             // Prefab optional — runtime UnitVisualActor still builds HP bar + block.
             for (int i = 0; i < (aliveHumans?.Count ?? 0); i++)

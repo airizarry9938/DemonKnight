@@ -1,3 +1,4 @@
+// tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: tipladder-church-lambda-pin — successor of somerset-church-unityaction-wrap; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
@@ -25,7 +26,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "tipladder-church-lambda-pin";
+    public const string UiBuildId = "fix-battle-facing-apply";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -1709,6 +1710,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
         to.battleSeatGap = from.battleSeatGap;
         to.battleDepthGap = from.battleDepthGap;
         to.battleLayoutVersion = from.battleLayoutVersion;
+        // tip: fix-battle-facing-apply — SoftPromote named Save/Load + stand-in→disk must copy facing.
+        to.battleGoodFaceEast = from.battleGoodFaceEast;
+        to.battleEvilFaceEast = from.battleEvilFaceEast;
         to.EnsureSlotCounts();
     }
 
@@ -3291,8 +3295,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
     void ApplyDesignerFacingToRuntime(string reason)
     {
         if (stageProfile == null) return;
+        // tip: fix-battle-facing-apply — write SO + prefs belt so March SyncFacingFromProfile sees Flip.
         UnitVisualActor.GoodFacingScaleX = stageProfile.battleGoodFaceEast ? 1f : -1f;
         UnitVisualActor.EvilFacingScaleX = stageProfile.battleEvilFaceEast ? 1f : -1f;
+        UnitVisualActor.WriteFacingPrefsBelt();
         PersistStageProfile("BattleFacing_" + reason);
         if (Application.isPlaying)
             UnitVisualActor.ApplyFacingToAllLiveActors();

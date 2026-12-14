@@ -1,4 +1,5 @@
-// tip: tipladder-church-lambda-pin — successor of somerset-church-unityaction-wrap; SoftPromote Persist never FORCE overwrite.
+// tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
 using System.IO;
@@ -79,7 +80,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tipladder-church-lambda-pin";
+    public const string TipPackageId = "fix-battle-facing-apply";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -560,7 +561,9 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) >= 0
+                || body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) >= 0
+                || body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) >= 0
                 || body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0);
@@ -1283,7 +1286,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) < 0
+                || (body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
                     && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
@@ -1574,7 +1578,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tipladder-church-lambda-pin)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fix-battle-facing-apply)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

@@ -1,3 +1,4 @@
+// tip: fix-battle-facing-apply — Architect Flip Good/Evil → battle tokens via profile+prefs; SoftPromote Persist untouched.
 // tip: tipladder-church-lambda-pin — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.
 // tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -143,19 +144,28 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Load designer facing from Stage Layout (defaults: good east, evil west).
+        /// tip: fix-battle-facing-apply — profile SO first; EditorPrefs/PlayerPrefs belt when stand-in/Missing Script.
         /// tip: fix-manual-facing-buttons
         /// </summary>
         public static void SyncFacingFromProfile(StageLayoutProfile profile = null)
         {
+            bool fromProfile = false;
             try
             {
                 profile ??= StageLayoutProfile.Load();
-                if (profile == null) return;
-                profile.EnsureBattleFacingPrefs();
-                GoodFacingScaleX = profile.battleGoodFaceEast ? 1f : -1f;
-                EvilFacingScaleX = profile.battleEvilFaceEast ? 1f : -1f;
+                if (profile != null && !profile.isRuntimeStandIn)
+                {
+                    profile.EnsureBattleFacingPrefs();
+                    GoodFacingScaleX = profile.battleGoodFaceEast ? 1f : -1f;
+                    EvilFacingScaleX = profile.battleEvilFaceEast ? 1f : -1f;
+                    fromProfile = true;
+                    WriteFacingPrefsBelt();
+                }
             }
             catch { /* soft-fail stand-in / Missing Script */ }
+
+            if (!fromProfile)
+                ReadFacingPrefsBelt();
         }
 
         /// <summary>Flip good only. tip: fix-manual-facing-buttons</summary>
@@ -192,6 +202,8 @@ namespace ArthurianAutobattler
 
         static void PersistFacingToProfile()
         {
+            // tip: fix-battle-facing-apply — always write prefs belt so March survives domain reload / stand-in.
+            WriteFacingPrefsBelt();
             try
             {
                 var p = StageLayoutProfile.Load();
@@ -201,7 +213,59 @@ namespace ArthurianAutobattler
                 p.battleEvilFaceEast = EvilFacingScaleX >= 0f;
 #if UNITY_EDITOR
                 UnityEditor.EditorUtility.SetDirty(p);
+                UnityEditor.AssetDatabase.SaveAssets();
 #endif
+            }
+            catch { /* soft */ }
+        }
+
+        const string PrefGoodFaceEast = "DemonKnight.BattleGoodFaceEast";
+        const string PrefEvilFaceEast = "DemonKnight.BattleEvilFaceEast";
+
+        /// <summary>
+        /// tip: fix-battle-facing-apply — Architect Flip / HUD Flip belt when StageLayoutProfile is stand-in.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public static void WriteFacingPrefsBelt()
+        {
+            try
+            {
+                PlayerPrefs.SetInt(PrefGoodFaceEast, GoodFacingScaleX >= 0f ? 1 : 0);
+                PlayerPrefs.SetInt(PrefEvilFaceEast, EvilFacingScaleX >= 0f ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+            catch { /* soft */ }
+#if UNITY_EDITOR
+            try
+            {
+                UnityEditor.EditorPrefs.SetBool(PrefGoodFaceEast, GoodFacingScaleX >= 0f);
+                UnityEditor.EditorPrefs.SetBool(PrefEvilFaceEast, EvilFacingScaleX >= 0f);
+            }
+            catch { /* soft */ }
+#endif
+        }
+
+        static void ReadFacingPrefsBelt()
+        {
+#if UNITY_EDITOR
+            try
+            {
+                if (UnityEditor.EditorPrefs.HasKey(PrefGoodFaceEast)
+                    || UnityEditor.EditorPrefs.HasKey(PrefEvilFaceEast))
+                {
+                    GoodFacingScaleX = UnityEditor.EditorPrefs.GetBool(PrefGoodFaceEast, true) ? 1f : -1f;
+                    EvilFacingScaleX = UnityEditor.EditorPrefs.GetBool(PrefEvilFaceEast, false) ? 1f : -1f;
+                    return;
+                }
+            }
+            catch { /* soft */ }
+#endif
+            try
+            {
+                if (!PlayerPrefs.HasKey(PrefGoodFaceEast) && !PlayerPrefs.HasKey(PrefEvilFaceEast))
+                    return; // keep static defaults (good east / evil west)
+                GoodFacingScaleX = PlayerPrefs.GetInt(PrefGoodFaceEast, 1) != 0 ? 1f : -1f;
+                EvilFacingScaleX = PlayerPrefs.GetInt(PrefEvilFaceEast, 0) != 0 ? 1f : -1f;
             }
             catch { /* soft */ }
         }
