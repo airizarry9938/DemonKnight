@@ -87,7 +87,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "ea5eaa9c3c385f510c21aa9c058732edf08dc5ec"; // pin → tab6-battle-token-lock feature PLACEHOLDER ea5eaa9c3c38
+    public const string HardTipCommitSha = "390cb65ddb2fda88c57b19a7f2c12c2c54f2501e"; // pin → tab6-battle-token-lock feature 390cb65ddb2f
 
     private const string ExpectedPackageId = "tab6-battle-token-lock";
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
