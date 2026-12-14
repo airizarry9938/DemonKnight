@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "fix-battleground-good-faces-east";
-    public const string GitHint = "fix-battleground-good-faces-east";
+    public const string Id = "fix-separate-good-evil-facing";
+    public const string GitHint = "fix-separate-good-evil-facing";
+        // tip: fix-separate-good-evil-facing — independent good east / evil west facing; SoftPromote Persist untouched.
         // tip: fix-battleground-good-faces-east — good battleground faces east/right (+scale.x); SoftPromote Persist untouched.
         // tip: fix-tmp-menu-glyph — HUD Menu Esc ASCII (TMP LiberationSans no U+2630); SoftPromote Persist untouched.
         // tip: restore-tryblock-paused-town-action — GameLoop.TryBlockPausedTownAction CS1061 restore + TipLadder ForceOverwrite; SoftPromote Persist untouched.
@@ -78,11 +79,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T01:10:00Z";
+    public const string BuiltUtc = "2026-12-14T01:40:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → fix-battleground-good-faces-east feature 44b118d24c31
-    public const string HardTipSha = "44b118d24c31929b71525833d79b55947abf3992";
+    /// HardTip pin → fix-separate-good-evil-facing feature d7f2ecd99ae2
+    public const string HardTipSha = "d7f2ecd99ae2ea07858f52e5dae8acf073742ae5";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

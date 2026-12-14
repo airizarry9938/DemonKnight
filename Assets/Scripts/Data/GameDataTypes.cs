@@ -1296,7 +1296,7 @@ namespace ArthurianAutobattler
     /// plus parallax / atmosphere toggles. Resources path: StageLayoutProfile.
     /// tip: fix-architect-layout-editor-gone — multi-class MonoScript MD4 fileID (not 11500000→WaveCasualtyEntry).
     /// tip: fix-battlefield-visualizer-cs0103 — BattlefieldVisualizer MustRestore host belt.
-    /// tip: fix-battleground-good-faces-east — front fills aisle-outward; art faces right: good natural (+x) faces east; evil mirrored (−x) faces left.
+    /// tip: fix-separate-good-evil-facing — front fills aisle-outward; independent facing: good (+x) east; evil (−x) west.
     /// </summary>
     [CreateAssetMenu(fileName = "StageLayoutProfile", menuName = "DemonKnight/Stage Layout Profile")]
     public partial class StageLayoutProfile : ScriptableObject

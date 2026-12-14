@@ -596,8 +596,8 @@ namespace ArthurianAutobattler
             propSr = null;
             // tip: architect-sprite-combat-anims — resolve exact-sprite Attack/Defend after artwork assigned.
             TryBindCombatAnimsFromSprite(bodySr != null ? bodySr.sprite : null);
-            // tip: fix-battleground-good-faces-east — capture after UnitVisualActor.ApplyFacingScale
-            // so breath bob / death lerp keep battle facing sign (good +x / evil −x; art faces right).
+            // tip: fix-separate-good-evil-facing — capture after UnitVisualActor.ApplyFacingScale
+            // so breath bob / death lerp keep independent facing (good +x east / evil −x west).
             CaptureBase();
             ResolveClips();
             startOffset = UnityEngine.Random.Range(0f, 1.5f);
@@ -718,7 +718,7 @@ namespace ArthurianAutobattler
                 case AnimState.Attack:
                 {
                     // Lunge toward opponent: good (+scale.x east) → +X; evil (−scale.x) → −X.
-                    // tip: fix-battleground-good-faces-east
+                    // tip: fix-separate-good-evil-facing
                     float facing = Mathf.Sign(baseScale.x);
                     if (Mathf.Approximately(facing, 0f)) facing = 1f;
                     float lunged = uiMode ? 18f : 0.35f;

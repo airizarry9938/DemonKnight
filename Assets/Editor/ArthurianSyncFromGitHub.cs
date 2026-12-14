@@ -25,7 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
-        // tip: fix-battleground-good-faces-east — TipLadder good faces east; SoftPromote Persist untouched.
+        // tip: fix-separate-good-evil-facing — TipLadder independent good east / evil west facing; SoftPromote Persist untouched.
         // tip: fix-tmp-menu-glyph — TipLadder HUD Menu Esc ASCII glyph; SoftPromote Persist untouched.
         // tip: restore-tryblock-paused-town-action — TipLadder GameLoop TryBlockPausedTownAction CS1061 restore; SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — TipLadder Architect battle BG slot + still/video plane; SoftPromote Persist untouched.
@@ -77,9 +77,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "44b118d24c31929b71525833d79b55947abf3992"; // pin → fix-battleground-good-faces-east feature 44b118d24c31
+    public const string HardTipCommitSha = "d7f2ecd99ae2ea07858f52e5dae8acf073742ae5"; // pin → fix-separate-good-evil-facing feature d7f2ecd99ae2
 
-    private const string ExpectedPackageId = "fix-battleground-good-faces-east";
+    private const string ExpectedPackageId = "fix-separate-good-evil-facing";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -92,6 +92,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "fix-battleground-good-faces-east",
         "fix-tmp-menu-glyph",
         "restore-tryblock-paused-town-action",
         "battleground-architect-bg-slot",
@@ -858,7 +859,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-battleground-good-faces-east", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-separate-good-evil-facing", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
@@ -896,7 +897,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-battleground-good-faces-east", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-separate-good-evil-facing", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
@@ -911,7 +912,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("fix-battleground-good-faces-east", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-separate-good-evil-facing", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -4153,8 +4154,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
-                   // tip: fix-battleground-good-faces-east — AtomicCritical AutoBattler companion.
-                   && body.Contains("fix-battleground-good-faces-east")
+                   // tip: fix-separate-good-evil-facing — AtomicCritical AutoBattler companion (independent facing).
+                   && body.Contains("fix-separate-good-evil-facing")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")

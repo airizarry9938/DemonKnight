@@ -679,7 +679,7 @@ namespace ArthurianAutobattler
             if (!attacker.isDemon && attacker.hiddenTraitId == HiddenPotentialSystem.TraitCoward
                 && Random.value < 0.20f)
             {
-                // tip: fix-battleground-good-faces-east — formation facing companion (good east); SoftPromote Persist untouched.
+                // tip: fix-separate-good-evil-facing — formation facing companion (independent good east / evil west); SoftPromote Persist untouched.
                 // tip: fix-tmp-menu-glyph — companion tip mark Menu Esc ASCII; SoftPromote Persist untouched.
                 // tip: restore-tryblock-paused-town-action — companion tip mark; SoftPromote Persist untouched.
                 // tip: battleground-architect-bg-slot — companion tip mark; SoftPromote Persist untouched.
