@@ -89,8 +89,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-14T10:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → trait-rivalry-renames feature (pending pin after feature commit)
-    public const string HardTipSha = "8f5c14bdd3d333201538526006e7a4ef1387326a";
+    /// HardTip pin → trait-rivalry-renames feature c80ffab25863
+    public const string HardTipSha = "c80ffab258630138ba603454ac3e1b4acaa496b4";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
