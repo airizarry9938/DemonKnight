@@ -27,6 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
+    // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
     // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.

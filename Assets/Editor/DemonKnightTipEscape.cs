@@ -77,7 +77,8 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "stable-tab6-battle-sprites";
+    public const string TipPackageId = "tab6-battle-token-lock";
+    // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
     // tip: stable-tab6-battle-sprites — TipEscape TipLadder static Tab 6 class slots; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — TipEscape TipLadder Horde 0 → 10s auto-march; SoftPromote Persist untouched.
     const string Repo = "airizarry9938/DemonKnight";
@@ -518,7 +519,7 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && body.IndexOf("stable-tab6-battle-sprites", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("tab6-battle-token-lock", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1109,13 +1110,13 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("stable-tab6-battle-sprites", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab6-battle-token-lock", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / stable-tab6-battle-sprites tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / tab6-battle-token-lock tip";
                 return false;
             }
             return true;
@@ -1124,7 +1125,7 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("stable-tab6-battle-sprites", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab6-battle-token-lock", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1237,7 +1238,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (stable-tab6-battle-sprites)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab6-battle-token-lock)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1368,7 +1369,8 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
-            "warband-pew-persist",
+            "stable-tab6-battle-sprites",
+                        "warband-pew-persist",
             "battle-class-sprite-slots",
             "fix-manual-facing-buttons",
             "fix-separate-good-evil-facing",
