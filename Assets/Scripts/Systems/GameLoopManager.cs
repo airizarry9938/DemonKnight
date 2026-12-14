@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: fix-stars-bleed-panels — pew ★ under modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: tab6-battle-token-lock — lock battle tokens to Tab 6 (no lib Idle cycle); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: stable-tab6-battle-sprites — Tab 6 battle class sprites static per class; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: pew-return-stars-night — wave→town survivors reappear on pews with ★ for Train/Mediate/Scout; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>

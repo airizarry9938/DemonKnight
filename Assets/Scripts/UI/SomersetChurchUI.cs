@@ -1,3 +1,4 @@
+// tip: fix-stars-bleed-panels — pew ★ never above dice/Legends/warband/unit-info; SoftPromote Persist untouched.
 // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
 // tip: force-chardb-partial-gdt — GDT Character* offline partial HardWrite; SoftPromote Persist untouched.
 // tip: fix-chardb-partial — Character* GDT partial CS0260 belt; SoftPromote Persist untouched.
@@ -2893,6 +2894,9 @@ public class SomersetChurchUI : MonoBehaviour
 
             dossierModal.SetActive(true);
             dossierModal.transform.SetAsLastSibling();
+            // tip: fix-stars-bleed-panels — unit-info above pew ★; suppress star overlays while open.
+            RaiseTownModalAboveStars(dossierModal);
+            VictoryStarBadge.SetSuppressedForTownModals(true);
             PositionUnitStatsNearSelected(recruit);
             LockSeatHighlight(recruit);
             RefreshDossier();
@@ -2911,7 +2915,15 @@ public class SomersetChurchUI : MonoBehaviour
             if (dossierModal != null) dossierModal.SetActive(false);
             ClearSeatMenuLocks();
             if (wasOpen)
+            {
+                // tip: fix-stars-bleed-panels — restore pew ★ after unit-info closes (if no other modal).
+                if (!AnyFloatingTownModalOpen())
+                {
+                    VictoryStarBadge.SetSuppressedForTownModals(false);
+                    GameLoopManager.Resolve()?.RedrawVeteranStarIcons();
+                }
                 Debug.Log("[DemonKnight] Unit menu CLOSED (RMB deselect).");
+            }
         }
 
         /// <summary>True when the floating unit stats / recruit panel is open.</summary>
@@ -4459,7 +4471,8 @@ public class SomersetChurchUI : MonoBehaviour
         public void OpenModal(GameObject modal)
         {
             if (modal == null) return;
-            CloseFloatingModals();
+            // tip: fix-stars-bleed-panels — keep ★ suppressed across modal swaps (no flicker redraw).
+            CloseFloatingModals(restoreStars: false);
 
             bool isDice = modal == diceModal
                           || modal.name == "Panel_TavernDice"
@@ -4502,6 +4515,9 @@ public class SomersetChurchUI : MonoBehaviour
 
             modal.SetActive(true);
             modal.transform.SetAsLastSibling();
+            // tip: fix-stars-bleed-panels — modal Canvas sort beats legacy star sort 40; suppress pew ★.
+            RaiseTownModalAboveStars(modal);
+            VictoryStarBadge.SetSuppressedForTownModals(true);
 
             if (isCodex)
                 FindFirstObjectByType<LegendCodexUI>()?.RefreshCodexList();
@@ -4509,8 +4525,35 @@ public class SomersetChurchUI : MonoBehaviour
                 RefreshWarbandPanel();
         }
 
+        /// <summary>
+        /// tip: fix-stars-bleed-panels — give dice / Legends / warband / dossier their own
+        /// overrideSorting Canvas above legacy VictoryStarBadge nested sort (40), below
+        /// MainMenu (29000). SoftPromote Persist untouched.
+        /// </summary>
+        static void RaiseTownModalAboveStars(GameObject modal)
+        {
+            if (modal == null) return;
+            var canvas = modal.GetComponent<Canvas>();
+            if (canvas == null) canvas = modal.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            const int modalSort = 200; // > LegacyBleedSortOrder 40; < MainMenu 29000
+            if (canvas.sortingOrder < modalSort)
+                canvas.sortingOrder = modalSort;
+            if (modal.GetComponent<GraphicRaycaster>() == null)
+                modal.AddComponent<GraphicRaycaster>();
+        }
+
+        bool AnyFloatingTownModalOpen()
+        {
+            if (diceModalUserOpen && diceModal != null && diceModal.activeInHierarchy) return true;
+            if (codexModalUserOpen && codexModal != null && codexModal.activeInHierarchy) return true;
+            if (warbandModalUserOpen && warbandModal != null && warbandModal.activeInHierarchy) return true;
+            if (dossierModal != null && dossierModal.activeInHierarchy) return true;
+            return false;
+        }
+
         /// <summary>Close floating overlays only — keep the bottom dialogue strip visible.</summary>
-        public void CloseFloatingModals()
+        public void CloseFloatingModals(bool restoreStars = true)
         {
             diceModalUserOpen = false;
             codexModalUserOpen = false;
@@ -4527,6 +4570,13 @@ public class SomersetChurchUI : MonoBehaviour
             var codexUi = FindFirstObjectByType<LegendCodexUI>();
             if (codexUi != null && codexUi.codexPanel != null)
                 codexUi.codexPanel.SetActive(false);
+
+            // tip: fix-stars-bleed-panels — restore pew ★ after modals close (skip during OpenModal swap).
+            if (restoreStars)
+            {
+                VictoryStarBadge.SetSuppressedForTownModals(false);
+                GameLoopManager.Resolve()?.RedrawVeteranStarIcons();
+            }
         }
 
         /// <summary>Raise menu TMP floors (idempotent — never multiplies on re-layout).</summary>
