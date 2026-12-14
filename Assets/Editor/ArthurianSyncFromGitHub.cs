@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-stars-bleed-panels — TipLadder pew ★ under modals + Sync reject sortingOrder=40; SoftPromote Persist untouched.
         // tip: stable-tab6-battle-sprites — TipLadder static Tab 6 Peasant/Warrior/Knight slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — TipLadder wave→town pew return with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — TipLadder Horde 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
@@ -87,9 +88,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "390cb65ddb2fda88c57b19a7f2c12c2c54f2501e"; // pin → tab6-battle-token-lock feature 390cb65ddb2f
+    public const string HardTipCommitSha = "390cb65ddb2fda88c57b19a7f2c12c2c54f2501e"; // pin → fix-stars-bleed-panels feature PLACEHOLDER 390cb65ddb2f
 
-    private const string ExpectedPackageId = "tab6-battle-token-lock";
+    private const string ExpectedPackageId = "fix-stars-bleed-panels";
+    // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
 
     /// <summary>
@@ -103,6 +105,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "tab6-battle-token-lock",
         "stable-tab6-battle-sprites",
         "pew-return-stars-night",
         "timer-auto-march-countdown",
@@ -881,7 +884,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("tab6-battle-token-lock", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-stars-bleed-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
                 || body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) < 0
@@ -889,7 +892,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (TryBlockPausedTownAction / tab6-battle-token-lock / CS0246 / pool-church)";
+                why = "GameLoop not FULL tip (TryBlockPausedTownAction / fix-stars-bleed-panels / CS0246 / pool-church)";
                 return false;
             }
             return true;
@@ -921,14 +924,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("tab6-battle-token-lock", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-stars-bleed-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / tab6-battle-token-lock tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / fix-stars-bleed-panels tip";
                 return false;
             }
             return true;
@@ -938,7 +941,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("tab6-battle-token-lock", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-stars-bleed-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -3955,12 +3958,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-menu-eventsystem-raycast — sort 40 (was 520 above MainMenu).
+            // tip: fix-stars-bleed-panels — REJECT nested overrideSorting Canvas / sortingOrder=40
+            // (that bled through dice / Legends / warband / unit-info). Require pew-hierarchy badge.
             return body.Contains("class VictoryStarBadge")
                    && body.Contains("StarIcon")
                    && body.Contains("ChildName")
-                   && body.Contains("sortingOrder = 40")
-                   && body.Contains("anchoredPosition = new Vector2(-2f, -2f)");
+                   && body.Contains("NO nested overrideSorting Canvas")
+                   && body.Contains("fix-stars-bleed-panels")
+                   && body.Contains("SetSuppressedForTownModals")
+                   && body.Contains("anchoredPosition = new Vector2(-2f, -2f)")
+                   && !body.Contains("sortingOrder = 40");
         }
 
         if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase))
@@ -4181,7 +4188,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: fix-separate-good-evil-facing — AtomicCritical AutoBattler companion (independent facing).
-                   && (body.Contains("tab6-battle-token-lock")
+                   && (body.Contains("fix-stars-bleed-panels")
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames"))
@@ -4402,7 +4409,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("tab6-battle-token-lock")
+                   && (body.Contains("fix-stars-bleed-panels")
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")

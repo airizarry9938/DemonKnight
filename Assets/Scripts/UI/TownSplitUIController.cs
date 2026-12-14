@@ -1,3 +1,4 @@
+// tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;

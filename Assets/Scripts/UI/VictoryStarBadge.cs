@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -9,12 +10,40 @@ namespace ArthurianAutobattler
     /// (stacks; −5g hire each). Drawn gold star + count so TMP fonts without a
     /// ★ glyph still show experience. Anchored inside the seat so pew overlap /
     /// masks cannot clip it off the top edge.
+    /// tip: fix-stars-bleed-panels — never nest overrideSorting Canvas (sort 40/520
+    /// bled through dice / Legends / warband / unit-info). Suppress while town
+    /// modals are open. SoftPromote Persist untouched.
     /// </summary>
     public static class VictoryStarBadge
     {
         public const string ChildName = "VictoryStars";
+        /// <summary>Legacy nested-canvas sort that bled above TownCanvas modals.</summary>
+        public const int LegacyBleedSortOrder = 40;
+
         private static Sprite s_starSprite;
         private static Sprite s_pillSprite;
+        private static bool s_suppressedForTownModals;
+        private static readonly List<GameObject> s_liveRoots = new List<GameObject>(64);
+
+        /// <summary>
+        /// tip: fix-stars-bleed-panels — hide pew ★ while dice / Legends / warband /
+        /// unit-info are open so leftover nested Canvases cannot steal clicks.
+        /// </summary>
+        public static void SetSuppressedForTownModals(bool suppressed)
+        {
+            s_suppressedForTownModals = suppressed;
+            PruneLiveRoots();
+            for (int i = 0; i < s_liveRoots.Count; i++)
+            {
+                var go = s_liveRoots[i];
+                if (go == null) continue;
+                StripStaleCanvas(go);
+                if (suppressed)
+                    go.SetActive(false);
+            }
+        }
+
+        public static bool IsSuppressedForTownModals => s_suppressedForTownModals;
 
         public static void Apply(Transform seatRoot, RecruitInstance recruit)
         {
@@ -29,12 +58,22 @@ namespace ArthurianAutobattler
             var root = EnsureRoot(seatRoot);
             if (root == null) return;
 
+            // tip: fix-stars-bleed-panels — keep ★ under pew avatars only; never draw
+            // while a town modal is open (even if a stale nested Canvas remained).
+            if (s_suppressedForTownModals)
+            {
+                root.SetActive(false);
+                return;
+            }
+
             var starImg = root.transform.Find("StarIcon")?.GetComponent<Image>();
             var label = root.transform.Find("StarCount")?.GetComponent<TextMeshProUGUI>();
             if (starImg != null)
             {
                 starImg.sprite = StarSprite();
                 starImg.color = new Color(1f, 0.84f, 0.15f, 1f);
+                starImg.raycastTarget = false;
+                starImg.maskable = true;
                 starImg.enabled = true;
                 starImg.gameObject.SetActive(true);
             }
@@ -47,6 +86,7 @@ namespace ArthurianAutobattler
                 label.fontStyle = FontStyles.Bold;
                 label.outlineWidth = 0.25f;
                 label.outlineColor = new Color(0.12f, 0.06f, 0f, 1f);
+                label.raycastTarget = false;
                 label.enabled = true;
                 label.gameObject.SetActive(true);
             }
@@ -74,6 +114,7 @@ namespace ArthurianAutobattler
             else
             {
                 // tip: scout-sell-battle-pews — NO nested overrideSorting Canvas (stars bled through modals).
+                // tip: fix-stars-bleed-panels — stay in pew hierarchy; Sync MustRestore must NOT require sortingOrder=40.
                 // Stay in pew hierarchy so RectMask2D / modal canvases correctly occlude ★.
                 go = new GameObject(ChildName, typeof(RectTransform), typeof(CanvasRenderer));
                 go.transform.SetParent(seatRoot, false);
@@ -98,6 +139,7 @@ namespace ArthurianAutobattler
                 bg.sprite = PillSprite();
                 bg.color = new Color(0.08f, 0.05f, 0.02f, 0.82f);
                 bg.raycastTarget = false;
+                bg.maskable = true;
                 bg.type = Image.Type.Sliced;
 
                 // Gold star icon (drawn sprite — visible even if TMP lacks ★).
@@ -112,6 +154,7 @@ namespace ArthurianAutobattler
                 var img = iconGo.GetComponent<Image>();
                 img.sprite = StarSprite();
                 img.raycastTarget = false;
+                img.maskable = true;
                 img.preserveAspect = true;
 
                 // Count label
@@ -129,6 +172,8 @@ namespace ArthurianAutobattler
                 tmp.raycastTarget = false;
             }
 
+            TrackLiveRoot(go);
+
             // Migrate legacy above-seat badges (anchor top-center, outside bounds).
             var migrate = go.GetComponent<RectTransform>();
             if (migrate != null)
@@ -140,23 +185,49 @@ namespace ArthurianAutobattler
                 migrate.sizeDelta = new Vector2(48f, 22f);
             }
 
-            // tip: scout-sell-battle-pews — strip leftover nested Canvas overrides from older builds.
-            var stale = go.GetComponent<Canvas>();
-            if (stale != null)
-            {
-                stale.overrideSorting = false;
-                if (Application.isPlaying)
-                    Object.Destroy(stale);
-                else
-                    Object.DestroyImmediate(stale);
-            }
+            StripStaleCanvas(go);
             // Ensure Image children are maskable so pew / modal masks clip stars.
             foreach (var img in go.GetComponentsInChildren<Image>(true))
             {
-                if (img != null) img.maskable = true;
+                if (img == null) continue;
+                img.maskable = true;
+                img.raycastTarget = false;
             }
             go.transform.SetAsLastSibling();
             return go;
+        }
+
+        static void TrackLiveRoot(GameObject go)
+        {
+            if (go == null) return;
+            PruneLiveRoots();
+            if (!s_liveRoots.Contains(go))
+                s_liveRoots.Add(go);
+        }
+
+        static void PruneLiveRoots()
+        {
+            for (int i = s_liveRoots.Count - 1; i >= 0; i--)
+            {
+                if (s_liveRoots[i] == null)
+                    s_liveRoots.RemoveAt(i);
+            }
+        }
+
+        /// <summary>
+        /// tip: scout-sell-battle-pews / fix-stars-bleed-panels — strip leftover nested
+        /// Canvas overrides from older builds (sortingOrder 40/520 bled through modals).
+        /// </summary>
+        static void StripStaleCanvas(GameObject go)
+        {
+            if (go == null) return;
+            var stale = go.GetComponent<Canvas>();
+            if (stale == null) return;
+            stale.overrideSorting = false;
+            if (Application.isPlaying)
+                Object.Destroy(stale);
+            else
+                Object.DestroyImmediate(stale);
         }
 
         private static Sprite StarSprite()
