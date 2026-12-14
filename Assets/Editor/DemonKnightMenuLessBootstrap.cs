@@ -49,8 +49,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-battleground-good-faces-east feature (pending). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "0000000000000000000000000000000000000000";
+    /// <summary>HardTip pin → fix-battleground-good-faces-east feature 44b118d24c31. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "44b118d24c31929b71525833d79b55947abf3992";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
