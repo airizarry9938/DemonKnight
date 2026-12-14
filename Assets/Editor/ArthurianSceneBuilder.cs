@@ -189,7 +189,7 @@ public static class ArthurianSceneBuilder
         hudHlg.childForceExpandWidth = false;
         hudHlg.childForceExpandHeight = false;
 
-        var menuHudBtn = CreateButton(hud.transform, "MenuButton", "☰ Esc",
+        var menuHudBtn = CreateButton(hud.transform, "MenuButton", "Menu Esc",
             Vector2.zero, new Vector2(110f, 56f), new Color(0.18f, 0.22f, 0.28f));
         AddHudLayoutElement(menuHudBtn.gameObject, 110f, 56f);
 

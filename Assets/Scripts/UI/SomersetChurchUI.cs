@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// Full-screen Somerset church stage: characters seated on the 12 painted pews
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
+        // tip: fix-tmp-menu-glyph — HUD Menu Esc ASCII (no U+2630); SoftPromote Persist untouched.
         // tip: restore-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — companion tip mark for TipLadder; SoftPromote Persist untouched.
         // tip: fix-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.
@@ -1505,7 +1506,7 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
             ApplyHudButtonLabel(codexButton, "Legends");
             ApplyHudButtonLabel(goToWarButton, "MARCH TO WAR");
-            ApplyHudButtonLabel(menuButton, "☰ Esc");
+            ApplyHudButtonLabel(menuButton, "Menu Esc");
 
             if (forceEqualHudSlots)
             {
@@ -1991,12 +1992,12 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (menuButton == null)
             {
-                menuButton = CreateHudButton(hud, "MenuButton", "☰ Esc",
+                menuButton = CreateHudButton(hud, "MenuButton", "Menu Esc",
                     new Color(0.18f, 0.22f, 0.28f));
             }
             else
             {
-                ApplyHudButtonLabel(menuButton, "☰ Esc");
+                ApplyHudButtonLabel(menuButton, "Menu Esc");
             }
 
             menuButton.onClick = new Button.ButtonClickedEvent();

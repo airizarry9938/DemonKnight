@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-tmp-menu-glyph — companion tip mark Menu Esc ASCII; SoftPromote Persist untouched.
     // tip: restore-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.
     // tip: battleground-architect-bg-slot — companion tip mark for TipLadder; SoftPromote Persist untouched.
     // tip: fix-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.

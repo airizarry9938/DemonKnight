@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: fix-tmp-menu-glyph — TipLadder HUD Menu Esc ASCII glyph; SoftPromote Persist untouched.
         // tip: restore-tryblock-paused-town-action — TipLadder GameLoop TryBlockPausedTownAction CS1061 restore; SoftPromote Persist untouched.
         // tip: battleground-architect-bg-slot — TipLadder Architect battle BG slot + still/video plane; SoftPromote Persist untouched.
         // tip: fix-tryblock-paused-town-action — TipLadder GameLoop TryBlockPausedTownAction CS1061; SoftPromote Persist untouched.
@@ -75,9 +76,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "dba13c879f9d079428d40a74c9b3053758c00c2d"; // pin → restore-tryblock-paused-town-action feature dba13c879f9d
+    public const string HardTipCommitSha = "60beec3f9ab1f5ec941844358cfe2efa5aee54e2"; // pin → fix-tmp-menu-glyph feature 60beec3f9ab1
 
-    private const string ExpectedPackageId = "restore-tryblock-paused-town-action";
+    private const string ExpectedPackageId = "fix-tmp-menu-glyph";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -90,6 +91,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "restore-tryblock-paused-town-action",
         "battleground-architect-bg-slot",
         "fix-tryblock-paused-town-action",
         "scout-sell-battle-pews",
@@ -854,7 +856,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("restore-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tmp-menu-glyph", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
@@ -892,7 +894,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("restore-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tmp-menu-glyph", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
@@ -907,7 +909,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("restore-tryblock-paused-town-action", StringComparison.Ordinal) < 0
+                || body.IndexOf("fix-tmp-menu-glyph", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -4149,8 +4151,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
-                   // tip: restore-tryblock-paused-town-action — AtomicCritical AutoBattler companion.
-                   && body.Contains("restore-tryblock-paused-town-action")
+                   // tip: fix-tmp-menu-glyph — AtomicCritical AutoBattler companion.
+                   && body.Contains("fix-tmp-menu-glyph")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")
