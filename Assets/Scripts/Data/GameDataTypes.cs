@@ -575,6 +575,20 @@ namespace ArthurianAutobattler
             return Mathf.Clamp(attackSpeed + g * 0.1f, 0.4f, 3.0f);
         }
 
+        /// <summary>
+        /// tip: train-live-refresh — Scout-safe live sheet (base + Train/★ at ×1.0).
+        /// Potential multiplier stays behind Full Report so Scout cannot leak the roll.
+        /// </summary>
+        public void GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd)
+        {
+            int hpG = HiddenPotentialSystem.EffectiveGrowth(trainedHP, EffectiveVeteranRank, 1f);
+            int atkG = HiddenPotentialSystem.EffectiveGrowth(trainedATK, EffectiveVeteranRank, 1f);
+            int spdG = HiddenPotentialSystem.EffectiveGrowth(trainedSPD, EffectiveVeteranRank, 1f);
+            shownHp = Mathf.Max(1, maxHealth + hpG);
+            shownAtk = Mathf.Max(1, attackDamage + atkG);
+            shownSpd = Mathf.Clamp(attackSpeed + spdG * 0.1f, 0.4f, 3.0f);
+        }
+
         /// <summary>tip: fix-townrng-name-pools — party death morale nerfs HP/ATK.</summary>
         public static int ApplyPartyMoraleToStat(int value)
         {
@@ -723,8 +737,9 @@ namespace ArthurianAutobattler
             // Never free-reveal; intel persists only when purchased (RememberIntel).
             if (HasScoutIntel)
             {
-                // Base sheet only — growth×potential stays behind Full Report so Scout cannot leak the roll.
-                info += $"HP: {maxHealth} | ATK: {attackDamage}\n";
+                // tip: train-live-refresh — Scout shows base+known Train/★ immediately (no ×potential leak).
+                GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd);
+                info += $"HP: {shownHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}/s\n";
                 // tip: scout-sell-battle-pews — known Train upgrades show on the info panel.
                 if (trainedHP + trainedATK + trainedSPD > 0)
                     info += $"<color=#B8E986>Upgrades: HP+{trainedHP} · ATK+{trainedATK} · SPD+{trainedSPD}</color>\n";

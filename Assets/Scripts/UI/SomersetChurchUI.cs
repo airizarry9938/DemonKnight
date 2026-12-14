@@ -3284,27 +3284,31 @@ public class SomersetChurchUI : MonoBehaviour
                                && !alreadyTrained
                                && ((Town != null && Town.playerGold >= RecruitInstance.TrainStatCostGold)
                                    || (loopTrain != null && loopTrain.trainingVouchers > 0));
-            string trainLbl(string stat)
+            // tip: train-live-refresh — button labels show live scout-safe totals (ATK 12 → ATK 30).
+            int liveHp = 0, liveAtk = 0;
+            float liveSpd = 0f;
+            if (scouted) selected.GetScoutKnownSheet(out liveHp, out liveAtk, out liveSpd);
+            string trainLbl(string stat, string liveValue)
             {
                 if (!scouted) return $"{stat} (Scout)";
                 return alreadyTrained
-                    ? $"{stat} ✓"
-                    : $"{stat} {RecruitInstance.TrainStatCostGold}g";
+                    ? $"{stat} {liveValue} ✓"
+                    : $"{stat} {liveValue} · {RecruitInstance.TrainStatCostGold}g";
             }
             if (trainRangedButton != null)
             {
                 trainRangedButton.interactable = canTrainPay;
-                ApplyHudButtonLabel(trainRangedButton, trainLbl("ATK"));
+                ApplyHudButtonLabel(trainRangedButton, trainLbl("ATK", scouted ? liveAtk.ToString() : ""));
             }
             if (trainTankButton != null)
             {
                 trainTankButton.interactable = canTrainPay;
-                ApplyHudButtonLabel(trainTankButton, trainLbl("HP"));
+                ApplyHudButtonLabel(trainTankButton, trainLbl("HP", scouted ? liveHp.ToString() : ""));
             }
             if (trainSpeedButton != null)
             {
                 trainSpeedButton.interactable = canTrainPay;
-                ApplyHudButtonLabel(trainSpeedButton, trainLbl("SPD"));
+                ApplyHudButtonLabel(trainSpeedButton, trainLbl("SPD", scouted ? liveSpd.ToString("F1") : ""));
             }
 
             var sellT = dossierModal != null
@@ -3512,7 +3516,9 @@ public class SomersetChurchUI : MonoBehaviour
                 Town.playerGold -= RecruitInstance.TrainStatCostGold;
                 WriteStatusFeedback($"<color=#7CFF9A>Trained {bonus}!</color>");
             }
+            // tip: train-live-refresh — dossier + warband rows must show new ATK/HP/SPD immediately.
             RefreshDossier();
+            RefreshWarbandPanel();
             RefreshHUD();
         }
 

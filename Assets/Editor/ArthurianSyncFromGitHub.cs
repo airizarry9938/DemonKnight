@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: train-live-refresh — TipLadder Train live refresh ATK/HP/SPD; SoftPromote Persist untouched.
         // tip: warband-panel-intel-gate — TipLadder warband panel Scout/Investigate gate; SoftPromote Persist untouched.
         // tip: warband-pew-persist — TipLadder survivors/pew persist; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — TipLadder Tab 6 battle class sprites (not church pew); SoftPromote Persist untouched.
@@ -81,9 +82,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "8bc3ea6707cba8850186e1b722f33a6ae0597cbd"; // pin → warband-panel-intel-gate feature 8bc3ea6707cb
+    public const string HardTipCommitSha = "8bc3ea6707cba8850186e1b722f33a6ae0597cbd"; // pin → train-live-refresh feature (pending pin)
 
-    private const string ExpectedPackageId = "warband-panel-intel-gate";
+    private const string ExpectedPackageId = "train-live-refresh";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -96,6 +97,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "warband-panel-intel-gate",
         "warband-pew-persist",
         "battle-class-sprite-slots",
         "fix-manual-facing-buttons",
@@ -867,7 +869,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("warband-panel-intel-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("train-live-refresh", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
                 || body.IndexOf("KeepOrPruneSurvivor", StringComparison.Ordinal) < 0
@@ -875,7 +877,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (TryBlockPausedTownAction / warband intel gate / CS0246 / pool-church)";
+                why = "GameLoop not FULL tip (TryBlockPausedTownAction / train-live-refresh / CS0246 / pool-church)";
                 return false;
             }
             return true;
@@ -907,12 +909,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("warband-panel-intel-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("train-live-refresh", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / recruit-inspect tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / train-live-refresh tip";
                 return false;
             }
             return true;
@@ -922,7 +925,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("warband-panel-intel-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("train-live-refresh", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -4165,7 +4168,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: fix-separate-good-evil-facing — AtomicCritical AutoBattler companion (independent facing).
-                   && body.Contains("warband-panel-intel-gate")
+                   && body.Contains("train-live-refresh")
                    && body.Contains("TriggerWaveDefeatContinueScreen")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
@@ -4383,7 +4386,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("warband-panel-intel-gate")
+                   && (body.Contains("train-live-refresh")
+                       || body.Contains("warband-panel-intel-gate")
                        || body.Contains("battleground-architect-bg-slot")
                        || body.Contains("force-fusion-legend-gdt-embed")
                        || body.Contains("force-chardb-gdt-embed")

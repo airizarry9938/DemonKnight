@@ -71,7 +71,8 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
-    const string TipPackageId = "warband-panel-intel-gate";
+    const string TipPackageId = "train-live-refresh";
+    // tip: train-live-refresh — TipLadder Ensure companion Train live refresh; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — TipLadder Ensure companion warband panel intel gate; SoftPromote Persist untouched.
     // tip: warband-pew-persist — TipLadder Ensure companion Tab 6 battle class sprites; SoftPromote Persist untouched.
 // tip: fix-manual-facing-buttons — TipLadder Ensure companion Flip Good / Flip Evil; SoftPromote Persist untouched.
