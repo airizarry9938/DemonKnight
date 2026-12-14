@@ -6,6 +6,8 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: full-report-traits-gate — companion tip (scout-safe warband sorts); SoftPromote Persist untouched.
+    // tip: warband-panel-intel-gate — combat sort chips ignore unscouted sheets; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-characterdatabase-cs0246 — Force Sync AtomicCritical tip marker (CharacterDatabase belt).
     // tip: tab6-battle-combat-legend — Need: lines + warband unlock (fuse-ready banner retired).

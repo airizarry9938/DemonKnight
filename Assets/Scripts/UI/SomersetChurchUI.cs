@@ -12,7 +12,9 @@ namespace ArthurianAutobattler
     /// Full-screen Somerset church stage: characters seated on the 12 painted pews
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
-    // tip: warband-panel-intel-gate — warband panel Scout/Investigate gate; SoftPromote Persist untouched.
+    // tip: full-report-traits-gate — traits/potential/friends/rivals behind Full Report 30g; SoftPromote Persist untouched.
+    // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
+    // tip: warband-panel-intel-gate — warband panel Scout gate; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
         // tip: fix-manual-facing-buttons — TipLadder companion Flip Good / Flip Evil; SoftPromote Persist untouched.
@@ -4257,15 +4259,15 @@ public class SomersetChurchUI : MonoBehaviour
                     ? "\n<color=#B8E986>Crossbow — can attack from BACK</color>"
                     : "");
 
-            // tip: warband-panel-intel-gate — same church tiers: Scout HP+ATK(+SPD); Investigate traits; no free reveal.
+            // tip: full-report-traits-gate — Scout HP/ATK/SPD (train-live-refresh sheet); Full Report traits.
+            // tip: warband-panel-intel-gate — no free reveal on unscouted warband rows.
             string statsLine;
             string growth = "";
             string moraleBit = "";
             if (m.HasScoutIntel)
             {
-                int hp = m.GetEffectiveMaxHealth();
-                int atk = m.GetEffectiveAttackDamage();
-                float spd = m.GetEffectiveAttackSpeed();
+                // tip: train-live-refresh — scout-safe base+Train/★ (no ×potential leak via GetEffective*).
+                m.GetScoutKnownSheet(out int hp, out int atk, out float spd);
                 statsLine = $"HP {hp}  |  ATK {atk}  |  SPD {spd:F1}/s";
                 growth = (m.trainedHP + m.trainedATK + m.trainedSPD) > 0
                                 || m.EffectiveVeteranRank > 0
@@ -4288,7 +4290,7 @@ public class SomersetChurchUI : MonoBehaviour
             string traitLine;
             string friendsLine;
             string rivalsLine;
-            if (m.intelTierUnlocked >= 2)
+            if (m.HasFullReportIntel)
             {
                 traitLine = $"Mood: {mood}  ·  Trait: {m.primaryTrait}";
                 friendsLine = $"<color=#7CFF9A>Friends:</color> {DescribeFriends(m, party)}";
@@ -4296,9 +4298,9 @@ public class SomersetChurchUI : MonoBehaviour
             }
             else
             {
-                traitLine = $"Mood: {mood}  ·  Traits: ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
-                friendsLine = $"<color=#7CFF9A>Friends:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
-                rivalsLine = $"<color=#FF8888>Rivals:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
+                traitLine = $"Mood: {mood}  ·  Traits: ??? (Full Report {RecruitInstance.IntelTier3Cost}g)";
+                friendsLine = $"<color=#7CFF9A>Friends:</color> ??? (Full Report {RecruitInstance.IntelTier3Cost}g)";
+                rivalsLine = $"<color=#FF8888>Rivals:</color> ??? (Full Report {RecruitInstance.IntelTier3Cost}g)";
             }
 
             return $"<b>{numBit}{m.characterName}</b>  ({m.unitType})  ·  {m.assignedRole} → <b>{row}</b>{reachWarn}\n"

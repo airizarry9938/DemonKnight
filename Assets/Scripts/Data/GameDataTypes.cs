@@ -178,6 +178,11 @@ namespace ArthurianAutobattler
         /// <summary>True after Scout purchase (or MarkScouted) — gates Train + HP/ATK reveal.</summary>
         public bool HasScoutIntel => isScouted || intelTierUnlocked >= 1;
 
+        /// <summary>
+        /// tip: full-report-traits-gate — Traits / Potential / Friends / Rivals unlock only at Full Report (30g).
+        /// </summary>
+        public bool HasFullReportIntel => intelTierUnlocked >= 3;
+
         /// <summary>Sell refund = half of what the player paid to hire.</summary>
         public int SellRefundGold => Mathf.Max(0, lastHirePaidGold / 2);
 
@@ -317,8 +322,9 @@ namespace ArthurianAutobattler
         public const int KnightHireCeil = 160;
 
         /// <summary>
-        /// Intel costs (tip: horde-timer-5min):
-        /// Scout 10g → HP/ATK; Investigate 20g → traits + Potential band; Full Report 30g → exact Full Potential.
+        /// Intel costs (tip: full-report-traits-gate):
+        /// Scout 10g → HP/ATK/SPD (train-live-refresh sheet); Investigate 20g mid-tier;
+        /// Full Report 30g → Traits + Potential band + exact Full Potential.
         /// </summary>
         public const int IntelTier1Cost = 10;
         public const int IntelTier2Cost = 20;
@@ -733,11 +739,11 @@ namespace ArthurianAutobattler
                 info += "\n";
             }
 
-            // tip: scout-sell-battle-pews — Scout = HP/ATK only; Investigate = traits+band; Full Report = exact ×mult.
+            // tip: full-report-traits-gate — Scout = HP/ATK/SPD; Full Report = traits + Potential + exact ×mult.
+            // tip: train-live-refresh — Scout shows base+known Train/★ immediately (no ×potential leak).
             // Never free-reveal; intel persists only when purchased (RememberIntel).
             if (HasScoutIntel)
             {
-                // tip: train-live-refresh — Scout shows base+known Train/★ immediately (no ×potential leak).
                 GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd);
                 info += $"HP: {shownHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}/s\n";
                 // tip: scout-sell-battle-pews — known Train upgrades show on the info panel.
@@ -749,7 +755,7 @@ namespace ArthurianAutobattler
             else
                 info += $"HP: ??? | ATK: ??? (Scout {IntelTier1Cost}g)\n";
 
-            if (intelTierUnlocked >= 2)
+            if (HasFullReportIntel)
             {
                 info += $"<color=#FFD700>Potential: {HiddenPotentialSystem.FormatPotentialBand(secretArchetype)}</color>\n";
                 info += $"Trait: {primaryTrait} | Loves: {lovedTrait} | Hates: {hatedTrait}\n";
@@ -765,8 +771,8 @@ namespace ArthurianAutobattler
             }
             else
             {
-                info += $"Potential: ??? (Investigate {IntelTier2Cost}g)\n";
-                info += $"Traits: ??? (Investigate {IntelTier2Cost}g)\n";
+                info += $"Potential: ??? (Full Report {IntelTier3Cost}g)\n";
+                info += $"Traits: ??? (Full Report {IntelTier3Cost}g)\n";
             }
 
             // Hire add-ons / subtractions — same math as Recruit (Ng).
@@ -778,7 +784,7 @@ namespace ArthurianAutobattler
             if (HasScoutIntel)
                 info += FormatBattleBonusLines();
 
-            if (intelTierUnlocked >= 3)
+            if (HasFullReportIntel)
                 info += HiddenPotentialSystem.FormatFullPotentialLine(this);
             else
                 info += $"Full Potential: ??? (Full Report {IntelTier3Cost}g)";
