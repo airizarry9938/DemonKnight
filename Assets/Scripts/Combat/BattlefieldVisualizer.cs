@@ -27,6 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
+    // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape CS0128 companion; SoftPromote Persist untouched.

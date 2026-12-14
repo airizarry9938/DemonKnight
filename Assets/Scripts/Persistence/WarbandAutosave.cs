@@ -9,7 +9,8 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Automatic warband + pew-pool persistence. No Save menu — writes JSON whenever
     /// the party changes, a wave ends, or Merlin advances the timeline.
-    /// tip: warband-pew-persist — hired survivors carry across nights; full unhired pew pool
+    /// tip: pew-return-stars-night — after wave, survivors live in veterans/pews with ★ (party empty).
+    /// tip: warband-pew-persist — full unhired pew pool
     /// persists until purchased or (if hired) dead. Heroes stay wave-only.
     /// </summary>
     [Serializable]
@@ -83,7 +84,7 @@ namespace ArthurianAutobattler
         public int night = 1;
         public int battleNumber = 1;
         public int playerGold = 250;
-        /// <summary>Currently hired warband survivors (carry into next night).</summary>
+        /// <summary>Currently hired warband (usually empty after wave — survivors live in veterans/pews).</summary>
         public List<WarbandMemberSave> survivors = new List<WarbandMemberSave>();
         /// <summary>Full unhired pew pool (persists until hired or dead). Also holds sold/returned troops.</summary>
         public List<WarbandMemberSave> veterans = new List<WarbandMemberSave>();

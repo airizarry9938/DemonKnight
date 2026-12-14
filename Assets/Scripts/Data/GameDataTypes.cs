@@ -7,6 +7,7 @@ using System.Linq;
 using TMPro;
 
 namespace ArthurianAutobattler
+// tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
 // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
 // tip: trait-rivalry-renames — Volunteer + Crusader + Mediate rivalry pairs; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.

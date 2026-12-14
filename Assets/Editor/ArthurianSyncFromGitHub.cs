@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: pew-return-stars-night — TipLadder wave→town pew return with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — TipLadder Horde 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
         // tip: trait-rivalry-renames — TipLadder Volunteer/Crusader + rivalry pairs; SoftPromote Persist untouched.
         // tip: full-report-traits-gate — TipLadder Full Report traits/potential gate; SoftPromote Persist untouched.
@@ -85,9 +86,9 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "a454745eb8fdc8d750813c5bf4930b1b1b3b0f3e"; // pin → timer-auto-march-countdown feature a454745eb8fd
+    public const string HardTipCommitSha = "1b57c3c2281d9b9020bd77878569d4e5600e0325"; // pin → pew-return-stars-night feature 1b57c3c2281d
 
-    private const string ExpectedPackageId = "timer-auto-march-countdown";
+    private const string ExpectedPackageId = "pew-return-stars-night";
 
     /// <summary>
     /// tip: fix-menu-eventsystem-raycast — latch keys retained for Clear/Mark API compatibility.
@@ -100,6 +101,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "timer-auto-march-countdown",
         "trait-rivalry-renames",
         "full-report-traits-gate",
         "train-live-refresh",
@@ -875,15 +877,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("timer-auto-march-countdown", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-return-stars-night", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
-                || body.IndexOf("KeepOrPruneSurvivor", StringComparison.Ordinal) < 0
+                || body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (TryBlockPausedTownAction / timer-auto-march-countdown / CS0246 / pool-church)";
+                why = "GameLoop not FULL tip (TryBlockPausedTownAction / pew-return-stars-night / CS0246 / pool-church)";
                 return false;
             }
             return true;
@@ -915,14 +917,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("timer-auto-march-countdown", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-return-stars-night", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / timer-auto-march-countdown tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / pew-return-stars-night tip";
                 return false;
             }
             return true;
@@ -932,7 +934,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("timer-auto-march-countdown", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-return-stars-night", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -4175,7 +4177,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: fix-separate-good-evil-facing — AtomicCritical AutoBattler companion (independent facing).
-                   && (body.Contains("timer-auto-march-countdown")
+                   && (body.Contains("pew-return-stars-night")
+                       || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames"))
                    && body.Contains("TriggerWaveDefeatContinueScreen")
                    && body.Contains("allyPoolForSupport")
@@ -4394,7 +4397,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("timer-auto-march-countdown")
+                   && (body.Contains("pew-return-stars-night")
+                       || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
                        || body.Contains("full-report-traits-gate")
                        || body.Contains("train-live-refresh")

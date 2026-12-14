@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "timer-auto-march-countdown";
+    public const string UiBuildId = "pew-return-stars-night";
+    // tip: pew-return-stars-night — SoftPromote Persist strings untouched (Id bumps only); pew return with ★.
     // tip: timer-auto-march-countdown — SoftPromote Persist strings untouched (Id bumps only); Horde 0 → 10s auto-march.
     // tip: trait-rivalry-renames — SoftPromote Persist strings untouched (Id bumps only); Volunteer/Crusader rivalries.
     // tip: full-report-traits-gate — SoftPromote Persist strings untouched (Id bumps only); Full Report traits gate.

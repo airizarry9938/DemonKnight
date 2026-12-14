@@ -6,6 +6,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — companion tip (scout-safe warband sorts); SoftPromote Persist untouched.
