@@ -230,6 +230,10 @@ public static class DemonKnightMenuLessBootstrap
                 if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0)
                     throw new Exception("VictoryStarBadge missing SetSuppressedForTownModals");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
+                        || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing UnityAction wrap (CS1503)");
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);

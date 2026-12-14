@@ -1084,15 +1084,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
                 || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
-                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
+                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
+                    && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tipescape-hardtip-first", StringComparison.Ordinal) < 0)
                 || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
+                || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / tip actors pin";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction wrap / tip actors pin";
                 return false;
             }
             return true;
@@ -3376,6 +3379,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
                 || text.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
+                || text.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))

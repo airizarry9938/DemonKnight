@@ -1103,9 +1103,10 @@ public static class DemonKnightTipEscape
                     }
                     if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                         && (body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
+                            || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                             || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))
                     {
-                        last = new Exception("stale SomersetChurchUI missing UnityAction/TryBlock via " + url);
+                        last = new Exception("stale SomersetChurchUI missing UnityAction wrap/TryBlock via " + url);
                         continue;
                     }
                     return body;
@@ -1282,14 +1283,17 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
                 || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
-                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
+                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
+                    && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tipescape-hardtip-first", StringComparison.Ordinal) < 0)
                 || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
+                || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / tip actors pin";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction wrap / tip actors pin";
                 return false;
             }
             return true;
