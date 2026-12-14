@@ -433,8 +433,8 @@ namespace ArthurianAutobattler
                     art = ResolveBattleSprite(u.unitType, u.unitID);
                 float scale = ResolveVisualScale(u.unitType);
                 int slot = u.battleSlotIndex >= 0 ? u.battleSlotIndex : i;
-                // tip: fix-battleground-good-faces-east — good LEFT slots; face RIGHT/east (flipX false → +scale.x).
-                actor.Initialize(u, art, CalculateSlotPosition(true, slot), flipX: false, scale);
+                // tip: fix-separate-good-evil-facing — good LEFT slots; independent +scale.x east (GoodFacingScaleX).
+                actor.Initialize(u, art, CalculateSlotPosition(true, slot), isGoodSide: true, scale);
                 activeActors[u.unitID] = actor;
             }
 
@@ -447,11 +447,12 @@ namespace ArthurianAutobattler
                 UnitVisualActor actor = SpawnActor();
                 Sprite art = ResolveBattleSprite(d.unitType, d.unitID) ?? GetDemonSprite(d.unitType);
                 float scale = ResolveVisualScale(d.unitType);
-                // tip: fix-battleground-good-faces-east — evil RIGHT slots; face LEFT (flipX true → −scale.x mirror).
+                // tip: fix-separate-good-evil-facing — evil RIGHT slots; independent −scale.x west (EvilFacingScaleX).
+                // Changing good facing never touches this path.
                 int slot = d.battleSlotIndex >= 0 ? d.battleSlotIndex : i;
                 if (slot >= StageLayoutProfile.EnemyBattleCount)
                     slot = i % StageLayoutProfile.EnemyBattleCount;
-                actor.Initialize(d, art, CalculateSlotPosition(false, slot), flipX: true, scale);
+                actor.Initialize(d, art, CalculateSlotPosition(false, slot), isGoodSide: false, scale);
                 activeActors[d.unitID] = actor;
             }
         }
@@ -544,7 +545,7 @@ namespace ArthurianAutobattler
             if (slots != null && index >= 0 && index < slots.Length && slots[index] != null)
                 return slots[index].position;
 
-            // Fallback: aisle-outward grid (art faces right → good +x / evil −x via ApplyFacingScale).
+            // Fallback: aisle-outward grid (independent good +x east / evil −x west via ApplyFacingScale).
             Vector2 pos = StageLayoutProfile.BattleWorldPos(
                 index, isPlayer, aisleGap: 1.15f, seatGap: rowSpacing > 0.2f ? rowSpacing : 1.05f,
                 depthGap: colOffset > 0.2f ? colOffset * 0.7f : 0.85f);

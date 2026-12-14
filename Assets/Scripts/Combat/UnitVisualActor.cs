@@ -22,23 +22,39 @@ namespace ArthurianAutobattler
         private Image healthFill;
         private bool deathAnimPlayed;
         /// <summary>
-        /// Desired facing: true = face LEFT (evil toward good). Art is authored facing RIGHT —
-        /// so facing right needs NO scale flip; facing left needs negative scale.x.
-        /// tip: fix-battleground-good-faces-east — good side faces east/right toward evil.
+        /// Independent good-side facing sign. Art authored facing RIGHT (east) → +1 = face east.
+        /// Changing this never touches <see cref="EvilFacingScaleX"/>.
+        /// tip: fix-separate-good-evil-facing
         /// </summary>
-        bool faceLeft;
+        public const float GoodFacingScaleX = 1f;
+        /// <summary>
+        /// Independent evil-side facing sign. Art authored facing RIGHT → −1 mirrors to face west.
+        /// Changing this never touches <see cref="GoodFacingScaleX"/>.
+        /// tip: fix-separate-good-evil-facing
+        /// </summary>
+        public const float EvilFacingScaleX = -1f;
+        /// <summary>
+        /// Per-actor facing sign from independent good/evil constants (+east / −west).
+        /// tip: fix-separate-good-evil-facing — not a shared flipX polarity.
+        /// </summary>
+        float facingScaleXSign = GoodFacingScaleX;
         float visualScaleAbs = 1f;
 
-        public void Initialize(CombatUnit unit, Sprite artwork, Vector3 spawnPos, bool flipX, float visualScale = 1f)
+        /// <param name="isGoodSide">
+        /// true = good (left field) → <see cref="GoodFacingScaleX"/> east;
+        /// false = evil (right field) → <see cref="EvilFacingScaleX"/> west.
+        /// Sides are independent — flipping good never flips evil.
+        /// tip: fix-separate-good-evil-facing
+        /// </param>
+        public void Initialize(CombatUnit unit, Sprite artwork, Vector3 spawnPos, bool isGoodSide, float visualScale = 1f)
         {
             boundUnit = unit;
             homePosition = spawnPos;
             transform.position = spawnPos;
-            // tip: fix-battleground-good-faces-east — battle sprites authored facing RIGHT (east).
-            // flipX here means "should face left" (Visualizer passes true for evil only).
-            // Good passes false → natural +scale.x → faces east toward evil.
+            // tip: fix-separate-good-evil-facing — battle sprites authored facing RIGHT (east).
+            // Independent constants: good +scale.x (east); evil −scale.x (west). Not shared flipX.
             // Do NOT use SpriteRenderer.flipX — scale.x is the reliable SoftQuad signal.
-            faceLeft = flipX;
+            facingScaleXSign = isGoodSide ? GoodFacingScaleX : EvilFacingScaleX;
             visualScaleAbs = Mathf.Max(0.1f, Mathf.Abs(visualScale));
             ApplyFacingScale();
 
@@ -83,20 +99,21 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Art faces RIGHT by default. Good (want east/RIGHT) → +scale.x; evil (want LEFT) → −scale.x.
-        /// tip: fix-battleground-good-faces-east
+        /// Apply independent per-side facing. Good uses <see cref="GoodFacingScaleX"/> (+east);
+        /// evil uses <see cref="EvilFacingScaleX"/> (−west). Art faces RIGHT by default.
+        /// tip: fix-separate-good-evil-facing
         /// </summary>
         public void ApplyFacingScale()
         {
-            // Natural art = right/east. Mirror only when we need to face left (evil / right side).
-            float sx = faceLeft ? -visualScaleAbs : visualScaleAbs;
+            float sign = facingScaleXSign >= 0f ? 1f : -1f;
+            float sx = sign * visualScaleAbs;
             transform.localScale = new Vector3(sx, visualScaleAbs, 1f);
             UnflipHpChrome();
         }
 
         /// <summary>
-        /// Keep HP / name chrome readable when parent scale.x is negative (evil mirror).
-        /// tip: fix-battleground-good-faces-east
+        /// Keep HP / name chrome readable when parent scale.x is negative (evil west mirror).
+        /// tip: fix-separate-good-evil-facing
         /// </summary>
         void UnflipHpChrome()
         {
@@ -109,7 +126,7 @@ namespace ArthurianAutobattler
             canvasTf.localScale = new Vector3(parentSign * abs, abs, abs);
         }
 
-        public bool FacesLeft => faceLeft;
+        public bool FacesLeft => facingScaleXSign < 0f;
 
         private void Update()
         {

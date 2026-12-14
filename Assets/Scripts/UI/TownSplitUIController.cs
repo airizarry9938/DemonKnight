@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: fix-separate-good-evil-facing — companion tip mark independent good/evil facing; SoftPromote Persist untouched.
     // tip: fix-battleground-good-faces-east — companion tip mark good faces east; SoftPromote Persist untouched.
     // tip: fix-tmp-menu-glyph — companion tip mark Menu Esc ASCII; SoftPromote Persist untouched.
     // tip: restore-tryblock-paused-town-action — TryBlockPausedTownAction pause gates; SoftPromote Persist untouched.
