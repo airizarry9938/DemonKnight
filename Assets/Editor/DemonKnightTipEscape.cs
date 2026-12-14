@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: trait-rivalry-renames — TipEscape TipLadder Volunteer/Crusader + rivalry pairs; SoftPromote Persist untouched.
         // tip: full-report-traits-gate — TipEscape TipLadder Full Report traits/potential gate; SoftPromote Persist untouched.
         // tip: train-live-refresh — TipEscape TipLadder Train live refresh; SoftPromote Persist untouched.
         // tip: warband-panel-intel-gate — TipEscape TipLadder warband panel Scout/Investigate gate; SoftPromote Persist untouched.
@@ -73,7 +74,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "full-report-traits-gate";
+    public const string TipPackageId = "trait-rivalry-renames";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -512,7 +513,7 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("KeepOrPruneSurvivor", StringComparison.Ordinal) >= 0
-            && body.IndexOf("full-report-traits-gate", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("trait-rivalry-renames", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1103,13 +1104,13 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("full-report-traits-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("trait-rivalry-renames", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / full-report-traits-gate tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / trait-rivalry-renames tip";
                 return false;
             }
             return true;
@@ -1118,7 +1119,7 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("full-report-traits-gate", StringComparison.Ordinal) < 0
+                || body.IndexOf("trait-rivalry-renames", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1231,7 +1232,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (full-report-traits-gate)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (trait-rivalry-renames)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

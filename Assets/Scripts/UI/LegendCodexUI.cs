@@ -6,6 +6,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — companion tip (scout-safe warband sorts); SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — combat sort chips ignore unscouted sheets; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.

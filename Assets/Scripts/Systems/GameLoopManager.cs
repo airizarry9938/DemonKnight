@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ArthurianAutobattler
 {
+    /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: full-report-traits-gate — Traits/Potential gated behind Full Report 30g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: warband-panel-intel-gate — warband panel Scout gate companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>

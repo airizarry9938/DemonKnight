@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace ArthurianAutobattler
 {
+    // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
     // tip: warband-pew-persist — survivors stay hired after wave; loss continues mid-run; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — battle tokens use Tab 6 class sprites, not church pew art; SoftPromote Persist untouched.
     // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
@@ -437,7 +438,7 @@ namespace ArthurianAutobattler
                             break;
                         }
                     }
-                    if (scouted || u.secretArchetype != SecretArchetype.Parishioner)
+                    if (scouted || u.secretArchetype != SecretArchetype.Volunteer)
                     {
                         u.traitAwakened = true;
                         BattlefieldVisualizer.Instance?.SpawnPopup(

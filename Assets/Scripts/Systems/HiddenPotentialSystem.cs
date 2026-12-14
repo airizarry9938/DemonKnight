@@ -9,6 +9,7 @@ namespace ArthurianAutobattler
     /// </summary>
     public static class HiddenPotentialSystem
     {
+        // tip: trait-rivalry-renames — Parishioner→Volunteer archetype rename; SoftPromote Persist untouched.
         public const string TraitCoward = "Coward";
         public const string TraitTurncoat = "Turncoat";
         public const string TraitGlutton = "Glutton";
@@ -28,14 +29,14 @@ namespace ArthurianAutobattler
         static readonly string[] MythicVesselTraits =
             { TraitPendragonBlood, TraitGrailTouched, TraitFaeKissed };
 
-        /// <summary>Weighted pew roll: Parishioner 62 / Liability 16 / Darkhorse 12 / GoldenEgg 7 / MythicVessel 3.</summary>
+        /// <summary>Weighted pew roll: Volunteer 62 / Liability 16 / Darkhorse 12 / GoldenEgg 7 / MythicVessel 3.</summary>
         public static void RollOnto(RecruitInstance r)
         {
             if (r == null) return;
             float roll = Random.value;
             if (roll < 0.62f)
             {
-                ApplyTier(r, SecretArchetype.Parishioner, Random.Range(0.95f, 1.10f), "");
+                ApplyTier(r, SecretArchetype.Volunteer, Random.Range(0.95f, 1.10f), "");
             }
             else if (roll < 0.78f)
             {
@@ -80,7 +81,7 @@ namespace ArthurianAutobattler
         public static void MigrateLegacySpark(RecruitInstance r)
         {
             if (r == null) return;
-            if (r.secretArchetype != SecretArchetype.Parishioner || r.potentialMultiplier > 1.01f)
+            if (r.secretArchetype != SecretArchetype.Volunteer || r.potentialMultiplier > 1.01f)
                 return;
             if (string.IsNullOrEmpty(r.hiddenTraitId)) return;
 
@@ -243,7 +244,7 @@ namespace ArthurianAutobattler
             if (product == null || ingredients == null || ingredients.Count == 0) return;
 
             float maxMult = 1f;
-            SecretArchetype bestArch = SecretArchetype.Parishioner;
+            SecretArchetype bestArch = SecretArchetype.Volunteer;
             string bestTrait = "";
             int bestRank = 0;
 
@@ -280,7 +281,7 @@ namespace ArthurianAutobattler
             }
             else
             {
-                product.secretArchetype = SecretArchetype.Parishioner;
+                product.secretArchetype = SecretArchetype.Volunteer;
                 product.hiddenTraitId = "";
             }
 
