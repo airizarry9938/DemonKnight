@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: warband-panel-intel-gate — warband panel Scout/Investigate gate companion; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
     // tip: fix-manual-facing-buttons — companion tip mark Flip Good / Flip Evil; SoftPromote Persist untouched.

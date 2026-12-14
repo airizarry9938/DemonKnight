@@ -14,6 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class DemonKnightTipEscape
 {
+        // tip: warband-panel-intel-gate — TipEscape TipLadder warband panel Scout/Investigate gate; SoftPromote Persist untouched.
         // tip: warband-pew-persist — TipEscape TipLadder survivors/pew persist; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — TipEscape TipLadder Tab 6 battle class sprites (not church pew); SoftPromote Persist untouched.
 // tip: fix-manual-facing-buttons — TipEscape TipLadder Flip Good / Flip Evil; SoftPromote Persist untouched.
@@ -70,7 +71,7 @@ public static class DemonKnightTipEscape
     // tip: force-autorepair-gate-embed — prior PackageVersion embed (still CS0103 for Editor callers).
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
-    public const string TipPackageId = "warband-pew-persist";
+    public const string TipPackageId = "warband-panel-intel-gate";
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     const string PrefsKey = "DemonKnight.TipEscape.LastOk." + TipPackageId;
@@ -509,7 +510,7 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("KeepOrPruneSurvivor", StringComparison.Ordinal) >= 0
-            && body.IndexOf("warband-pew-persist", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("warband-panel-intel-gate", StringComparison.Ordinal) >= 0;
     }
 
     static bool MainMenuEnsureExistsOk(string body) => MainMenuFullHostOk(body);
@@ -1100,7 +1101,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("warband-pew-persist", StringComparison.Ordinal) < 0
+                || body.IndexOf("warband-panel-intel-gate", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
@@ -1113,7 +1114,7 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("warband-pew-persist", StringComparison.Ordinal) < 0
+                || body.IndexOf("warband-panel-intel-gate", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1226,7 +1227,7 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (warband-pew-persist)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (warband-panel-intel-gate)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1357,6 +1358,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "warband-pew-persist",
             "battle-class-sprite-slots",
             "fix-manual-facing-buttons",
             "fix-separate-good-evil-facing",

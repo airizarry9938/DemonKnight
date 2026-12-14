@@ -999,14 +999,15 @@ namespace ArthurianAutobattler
 
             list.Sort((a, b) =>
             {
+                // tip: warband-panel-intel-gate — combat sorts ignore unscouted sheets (no HP/ATK/SPD leak).
                 int cmp = mode switch
                 {
-                    MenuListSortMode.HighestHp => b.maxHealth.CompareTo(a.maxHealth),
-                    MenuListSortMode.LowestHp => a.maxHealth.CompareTo(b.maxHealth),
-                    MenuListSortMode.HighestSpeed => b.attackSpeed.CompareTo(a.attackSpeed),
-                    MenuListSortMode.LowestSpeed => a.attackSpeed.CompareTo(b.attackSpeed),
-                    MenuListSortMode.HighestAttack => b.attackDamage.CompareTo(a.attackDamage),
-                    MenuListSortMode.LowestAttack => a.attackDamage.CompareTo(b.attackDamage),
+                    MenuListSortMode.HighestHp => SortHp(b).CompareTo(SortHp(a)),
+                    MenuListSortMode.LowestHp => SortHp(a).CompareTo(SortHp(b)),
+                    MenuListSortMode.HighestSpeed => SortSpd(b).CompareTo(SortSpd(a)),
+                    MenuListSortMode.LowestSpeed => SortSpd(a).CompareTo(SortSpd(b)),
+                    MenuListSortMode.HighestAttack => SortAtk(b).CompareTo(SortAtk(a)),
+                    MenuListSortMode.LowestAttack => SortAtk(a).CompareTo(SortAtk(b)),
                     _ => 0
                 };
                 if (cmp != 0) return cmp;
@@ -1014,5 +1015,12 @@ namespace ArthurianAutobattler
             });
             return list;
         }
+
+        static int SortHp(RecruitInstance r) =>
+            r != null && r.HasScoutIntel ? r.maxHealth : 0;
+        static int SortAtk(RecruitInstance r) =>
+            r != null && r.HasScoutIntel ? r.attackDamage : 0;
+        static float SortSpd(RecruitInstance r) =>
+            r != null && r.HasScoutIntel ? r.attackSpeed : 0f;
     }
 }

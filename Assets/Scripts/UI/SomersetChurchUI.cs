@@ -12,6 +12,7 @@ namespace ArthurianAutobattler
     /// Full-screen Somerset church stage: characters seated on the 12 painted pews
     /// (3 columns × 4 rows) via SomersetPewLayout. Modals: T/C/R/B/Esc.
     /// </summary>
+    // tip: warband-panel-intel-gate — warband panel Scout/Investigate gate; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
         // tip: fix-manual-facing-buttons — TipLadder companion Flip Good / Flip Evil; SoftPromote Persist untouched.
@@ -4235,8 +4236,6 @@ public class SomersetChurchUI : MonoBehaviour
             int writ = MerlinResurrectionManager.Instance != null
                 ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
             string mood = m.FormatMoodLabel(grudge, writ);
-            string friends = DescribeFriends(m, party);
-            string rivals = DescribeRivals(m, party);
             string row = m.assignedRole == CombatRole.BacklineRanged
                 ? "BACK"
                 : m.assignedRole == CombatRole.FrontlineTank
@@ -4252,28 +4251,55 @@ public class SomersetChurchUI : MonoBehaviour
                     ? "\n<color=#B8E986>Crossbow — can attack from BACK</color>"
                     : "");
 
-            // tip: fix-townrng-name-pools — show current effective stats (trained+★+morale).
-            int hp = m.GetEffectiveMaxHealth();
-            int atk = m.GetEffectiveAttackDamage();
-            float spd = m.GetEffectiveAttackSpeed();
-            string growth = (m.trainedHP + m.trainedATK + m.trainedSPD) > 0
-                            || m.EffectiveVeteranRank > 0
-                ? $"\n<color=#B8E986>Trained HP+{m.trainedHP} ATK+{m.trainedATK} SPD+{m.trainedSPD}"
-                  + (m.EffectiveVeteranRank > 0 ? $" · ★{m.EffectiveVeteranRank}" : "")
-                  + "</color>"
-                : "";
-            float moraleLoss = GameLoopManager.Instance != null
-                ? GameLoopManager.Instance.GetMoraleLossPercent()
-                : 0f;
-            string moraleBit = moraleLoss > 0.01f
-                ? $"\n<color=#FFAA66>Morale −{moraleLoss:0}% HP/ATK</color>"
-                : "";
+            // tip: warband-panel-intel-gate — same church tiers: Scout HP+ATK(+SPD); Investigate traits; no free reveal.
+            string statsLine;
+            string growth = "";
+            string moraleBit = "";
+            if (m.HasScoutIntel)
+            {
+                int hp = m.GetEffectiveMaxHealth();
+                int atk = m.GetEffectiveAttackDamage();
+                float spd = m.GetEffectiveAttackSpeed();
+                statsLine = $"HP {hp}  |  ATK {atk}  |  SPD {spd:F1}/s";
+                growth = (m.trainedHP + m.trainedATK + m.trainedSPD) > 0
+                                || m.EffectiveVeteranRank > 0
+                    ? $"\n<color=#B8E986>Trained HP+{m.trainedHP} ATK+{m.trainedATK} SPD+{m.trainedSPD}"
+                      + (m.EffectiveVeteranRank > 0 ? $" · ★{m.EffectiveVeteranRank}" : "")
+                      + "</color>"
+                    : "";
+                float moraleLoss = GameLoopManager.Instance != null
+                    ? GameLoopManager.Instance.GetMoraleLossPercent()
+                    : 0f;
+                moraleBit = moraleLoss > 0.01f
+                    ? $"\n<color=#FFAA66>Morale −{moraleLoss:0}% HP/ATK</color>"
+                    : "";
+            }
+            else
+            {
+                statsLine = $"HP ???  |  ATK ???  |  SPD ??? (Scout {RecruitInstance.IntelTier1Cost}g)";
+            }
+
+            string traitLine;
+            string friendsLine;
+            string rivalsLine;
+            if (m.intelTierUnlocked >= 2)
+            {
+                traitLine = $"Mood: {mood}  ·  Trait: {m.primaryTrait}";
+                friendsLine = $"<color=#7CFF9A>Friends:</color> {DescribeFriends(m, party)}";
+                rivalsLine = $"<color=#FF8888>Rivals:</color> {DescribeRivals(m, party)}";
+            }
+            else
+            {
+                traitLine = $"Mood: {mood}  ·  Traits: ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
+                friendsLine = $"<color=#7CFF9A>Friends:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
+                rivalsLine = $"<color=#FF8888>Rivals:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
+            }
 
             return $"<b>{numBit}{m.characterName}</b>  ({m.unitType})  ·  {m.assignedRole} → <b>{row}</b>{reachWarn}\n"
-                   + $"HP {hp}  |  ATK {atk}  |  SPD {spd:F1}/s{growth}{moraleBit}\n"
-                   + $"Mood: {mood}  ·  Trait: {m.primaryTrait}\n"
-                   + $"<color=#7CFF9A>Friends:</color> {friends}\n"
-                   + $"<color=#FF8888>Rivals:</color> {rivals}";
+                   + $"{statsLine}{growth}{moraleBit}\n"
+                   + $"{traitLine}\n"
+                   + $"{friendsLine}\n"
+                   + rivalsLine;
         }
 
         private static string DescribeFriends(RecruitInstance m, List<RecruitInstance> party)
