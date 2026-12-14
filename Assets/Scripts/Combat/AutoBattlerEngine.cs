@@ -6,6 +6,7 @@ namespace ArthurianAutobattler
 {
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
+    // tip: stable-tab6-battle-sprites — battle tokens static Tab 6 Peasant/Warrior/Knight (evil) slots; SoftPromote Persist untouched.
     // tip: pew-return-stars-night — survivors return to pews with ★; loss continues mid-run; SoftPromote Persist untouched.
     // tip: warband-pew-persist — pew pool persists / loss continue screen; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — battle tokens use Tab 6 class sprites, not church pew art; SoftPromote Persist untouched.
@@ -73,9 +74,9 @@ namespace ArthurianAutobattler
                 // Keep canonical slot for upkeep / next wave.
                 r.battleSlotIndex = slot;
                 combatRoster.Add(copy);
-                // tip: battle-class-sprite-slots — do NOT feed church pew randomAvatar/bodySprite into
-                // battle. Unit stats stay on RecruitInstance/CombatUnit; battleground art resolves
-                // via Architect Tab 6 (BattleGoodEvilSpritePoolApplier) in BattlefieldVisualizer.
+                // tip: stable-tab6-battle-sprites / battle-class-sprite-slots — do NOT feed church pew
+                // randomAvatar/bodySprite into battle. Unit stats stay on RecruitInstance/CombatUnit;
+                // battleground art resolves via Architect Tab 6 class slots only (static per class).
                 // Same unit data, different visual slots (Tab 4/pew vs Tab 6/battle).
             }
 

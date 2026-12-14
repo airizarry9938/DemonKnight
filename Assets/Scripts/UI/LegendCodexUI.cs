@@ -6,6 +6,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: stable-tab6-battle-sprites — Tab 6 static class sprites companion; SoftPromote Persist untouched.
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.

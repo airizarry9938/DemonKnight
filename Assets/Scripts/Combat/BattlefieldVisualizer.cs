@@ -27,6 +27,7 @@ namespace ArthurianAutobattler
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
     /// </summary>
+    // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: fix-tipescape-sync-pair — Sync+TipEscape pair companion; SoftPromote Persist untouched.
@@ -432,8 +433,8 @@ namespace ArthurianAutobattler
                 if (activeActors.ContainsKey(u.unitID)) continue;
 
                 UnitVisualActor actor = SpawnActor();
-                // tip: battle-class-sprite-slots — Tab 6 battle pools win first. Never prefer church
-                // pew randomAvatar/bodySprite from humanSprites (same unit stats, different visual slot).
+                // tip: stable-tab6-battle-sprites — Tab 6 class slot (static per Peasant/Warrior/Knight).
+                // tip: battle-class-sprite-slots — never prefer church pew randomAvatar/bodySprite.
                 Sprite art = ResolveBattleSprite(u.unitType, u.unitID);
                 if (art == null && humanSprites != null
                     && humanSprites.TryGetValue(u.unitID, out Sprite fromLookup)

@@ -596,6 +596,7 @@ namespace ArthurianAutobattler
             propSr = null;
             // tip: architect-sprite-combat-anims — resolve exact-sprite Attack/Defend after artwork assigned.
             TryBindCombatAnimsFromSprite(bodySr != null ? bodySr.sprite : null);
+        // tip: stable-tab6-battle-sprites — Tab 6 static class sprites companion; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
 // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.

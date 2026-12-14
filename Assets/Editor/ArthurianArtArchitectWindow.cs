@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "pew-return-stars-night";
+    public const string UiBuildId = "stable-tab6-battle-sprites";
+    // tip: stable-tab6-battle-sprites — SoftPromote Persist strings untouched (Id bumps only); static Tab 6 class slots.
     // tip: pew-return-stars-night — SoftPromote Persist strings untouched (Id bumps only); pew return with ★.
     // tip: timer-auto-march-countdown — SoftPromote Persist strings untouched (Id bumps only); Horde 0 → 10s auto-march.
     // tip: trait-rivalry-renames — SoftPromote Persist strings untouched (Id bumps only); Volunteer/Crusader rivalries.
@@ -4396,12 +4397,14 @@ public class ArthurianArtArchitectWindow : EditorWindow
             "Autobattle UnitVisualActor sprites only — NOT church pew art. "
             + "GOOD: Peasant / Warrior / Knight / Priest class battle pools + Legend slots. "
             + "EVIL: DemonImp / Hellhound / DreadLord wave pools + Wave 3–10+ boss slots. "
+            + "Battle uses the FIRST usable sprite in each class pool (static per class — "
+            + "all Peasants share Peasant[0], etc.). Put the designated class art in slot 0. "
             + "Attack / Defend: bind flipbooks to an exact sprite (not a whole class). "
             + "Church pew BODY = Tab 4 · Class Sprites; pew FACE = Tab 5; scene stills/video = Tab 3. "
             + "Same unit stats, different visual slots — Tab 6 never paints pews. "
             + "Persists on " + BattleGoodEvilProfilePath + " (must ship in player builds under Resources). "
             + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ". "
-            + "tip: train-live-refresh",
+            + "tip: stable-tab6-battle-sprites",
             MessageType.Info);
 
         EditorGUILayout.BeginHorizontal();
