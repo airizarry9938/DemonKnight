@@ -89,7 +89,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "c37518846cf69ef7e03928df23da47f6a8d90f78"; // pin → fix-stars-bleed-panels feature c37518846cf6
+    public const string HardTipCommitSha = "e845b58c4ad2957d4275c08ae45114e64f910720"; // pin → battle-bg-fullscreen feature e845b58c4ad2
 
     private const string ExpectedPackageId = "battle-bg-fullscreen";
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
