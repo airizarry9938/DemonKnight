@@ -23,7 +23,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
-    public const string UiBuildId = "warband-panel-intel-gate";
+    public const string UiBuildId = "train-live-refresh";
+    // tip: train-live-refresh — SoftPromote Persist strings untouched (Id bumps only); Train live refresh.
     // tip: warband-panel-intel-gate — SoftPromote Persist strings untouched (Id bumps only); warband panel intel gate.
     // tip: warband-pew-persist — SoftPromote Persist strings untouched (Id bumps only); survivors/pew persist.
     // tip: battle-class-sprite-slots — SoftPromote Persist strings untouched (Id bumps only); Tab 6 battle class sprites.
@@ -4396,7 +4397,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             + "Same unit stats, different visual slots — Tab 6 never paints pews. "
             + "Persists on " + BattleGoodEvilProfilePath + " (must ship in player builds under Resources). "
             + "Use Save/Load Pool Profile for named snapshots under " + ArchitectPoolsBattleFolder + ". "
-            + "tip: warband-panel-intel-gate",
+            + "tip: train-live-refresh",
             MessageType.Info);
 
         EditorGUILayout.BeginHorizontal();

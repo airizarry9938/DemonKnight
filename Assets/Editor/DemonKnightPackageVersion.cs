@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "warband-panel-intel-gate";
-    public const string GitHint = "warband-panel-intel-gate";
+    public const string Id = "train-live-refresh";
+    public const string GitHint = "train-live-refresh";
+        // tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display; SoftPromote Persist untouched.
         // tip: warband-panel-intel-gate — warband panel Scout/Investigate gate; SoftPromote Persist untouched.
         // tip: warband-pew-persist — survivors carry hired; pew pool persists; end on win/can't purchase; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — Tab 6 battle class sprites (not church pew); SoftPromote Persist untouched.
@@ -83,11 +84,11 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T06:00:00Z";
+    public const string BuiltUtc = "2026-12-14T07:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → warband-panel-intel-gate feature 8bc3ea6707cb
-    public const string HardTipSha = "8bc3ea6707cba8850186e1b722f33a6ae0597cbd";
+    /// HardTip pin → train-live-refresh feature 2bb60d8b9a05
+    public const string HardTipSha = "2bb60d8b9a05f10b939f409accddac50533425ae";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -221,6 +222,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "warband-panel-intel-gate",
             "warband-pew-persist",
             "fix-separate-good-evil-facing",
             "fix-battleground-good-faces-east",

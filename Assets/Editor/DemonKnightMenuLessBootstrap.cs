@@ -36,7 +36,8 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    public const string TipPackageId = "warband-panel-intel-gate";
+    public const string TipPackageId = "train-live-refresh";
+    // tip: train-live-refresh — MenuLess TipPackageId bump Train live refresh; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — MenuLess TipPackageId bump warband panel Scout/Investigate gate; SoftPromote Persist untouched.
     // tip: warband-pew-persist — MenuLess TipPackageId bump survivors/pew persist; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — MenuLess TipPackageId bump Tab 6 battle class sprites; SoftPromote Persist untouched.
@@ -54,8 +55,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → warband-panel-intel-gate feature 8bc3ea6707cb. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "8bc3ea6707cba8850186e1b722f33a6ae0597cbd";
+    /// <summary>HardTip pin → train-live-refresh feature 2bb60d8b9a05. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "2bb60d8b9a05f10b939f409accddac50533425ae";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -162,7 +163,7 @@ public static class DemonKnightMenuLessBootstrap
     /// Always available under Arthurian even when TipEscape.cs fails to compile.
     /// SoftPromote Persist untouched.
     /// </summary>
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (warband-panel-intel-gate)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (train-live-refresh)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -679,7 +680,7 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) >= 0
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
-            && body.IndexOf("warband-panel-intel-gate", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("train-live-refresh", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>

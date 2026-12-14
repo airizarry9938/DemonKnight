@@ -5,6 +5,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — warband panel Scout/Investigate gate companion; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
