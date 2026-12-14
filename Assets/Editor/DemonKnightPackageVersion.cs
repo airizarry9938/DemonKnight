@@ -1,4 +1,4 @@
-// tip: somerset-church-unityaction-wrap — successor of force-write-tip-actors-menu; SoftPromote Persist never FORCE overwrite.
+// tip: tipladder-church-lambda-pin — successor of somerset-church-unityaction-wrap; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -12,15 +12,15 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    // tip: somerset-church-unityaction-wrap — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "somerset-church-unityaction-wrap";
-    // tip: somerset-church-unityaction-wrap — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
+    // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+    public const string Id = "tipladder-church-lambda-pin";
+    // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
-    public const string GitHint = "somerset-church-unityaction-wrap";
+    public const string GitHint = "tipladder-church-lambda-pin";
         // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
@@ -97,10 +97,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T05:00:00Z";
+    public const string BuiltUtc = "2026-12-14T05:30:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → somerset-church-unityaction-wrap feature 3d55c2ef6da9
+    /// HardTip pin → tipladder-church-lambda-pin feature 3d55c2ef6da9
     public const string HardTipSha = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8";
 
     const string Repo = "airizarry9938/DemonKnight";
@@ -235,6 +235,8 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "somerset-church-unityaction-wrap",
+            "force-write-tip-actors-menu",
             "tipescape-hardtip-first",
             "sync-pin-hardtip-actors",
             "sync-accept-tip-actors",

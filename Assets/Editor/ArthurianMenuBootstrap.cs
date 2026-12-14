@@ -1,4 +1,4 @@
-// tip: somerset-church-unityaction-wrap — successor of force-write-tip-actors-menu; SoftPromote Persist never FORCE overwrite.
+// tip: tipladder-church-lambda-pin — successor of somerset-church-unityaction-wrap; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -82,7 +82,7 @@ public static class ArthurianMenuBootstrap
     };
 
 
-    // tip: somerset-church-unityaction-wrap — embed Force Write Tip Actors Only (HardTip-pin 4 actors; no TipLadder Force Sync).
+    // tip: tipladder-church-lambda-pin — embed Force Write Tip Actors Only (HardTip-pin 4 actors; no TipLadder Force Sync).
     const string ForceWriteTipActorsHardTipSha = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8";
     static readonly string[] ForceWriteTipActorRels =
     {
