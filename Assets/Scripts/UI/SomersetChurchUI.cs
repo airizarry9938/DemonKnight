@@ -1,4 +1,4 @@
-// tip: somerset-church-unityaction-wrap — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.
+// tip: tipladder-church-lambda-pin — TipLadder/TipEscape HardTip-pin Church FIRST with () => CloseFloatingModals() (CS1503); SoftPromote Persist never edit.
 // tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — UnityAction typed helper (CS1503); SoftPromote Persist untouched. TryBlockPausedTownAction retained.

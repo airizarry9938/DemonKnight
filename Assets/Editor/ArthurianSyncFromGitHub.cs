@@ -1,4 +1,4 @@
-// tip: somerset-church-unityaction-wrap — successor of force-write-tip-actors-menu; SoftPromote Persist never FORCE overwrite.
+// tip: tipladder-church-lambda-pin — successor of somerset-church-unityaction-wrap; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -92,11 +92,11 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8"; // pin → somerset-church-unityaction-wrap feature 3d55c2ef6da9
+    public const string HardTipCommitSha = "25e3e7413e23c9525377f84e9628f1b44ad4a5dd"; // pin → tipladder-church-lambda-pin feature 25e3e74
 
-    // tip: somerset-church-unityaction-wrap — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "somerset-church-unityaction-wrap";
-    // tip: somerset-church-unityaction-wrap — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
+    // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+    private const string ExpectedPackageId = "tipladder-church-lambda-pin";
+    // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
@@ -114,6 +114,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "somerset-church-unityaction-wrap",
+        "force-write-tip-actors-menu",
         "tipescape-hardtip-first",
         "sync-pin-hardtip-actors",
         "sync-accept-tip-actors",
@@ -295,7 +297,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
-        // tip: somerset-church-unityaction-wrap — SoftPromote Persist NEVER FORCE overwrite (omit ArthurianArchitectBuildPersist).
+        // tip: tipladder-church-lambda-pin — SoftPromote Persist NEVER FORCE overwrite (omit ArthurianArchitectBuildPersist).
         // Applier embed host for SceneBackgroundApplier + ClassSpritePoolApplier (CS0103 hard fix).
         // tip: force-chardb-gdt-embed — CharacterDatabase / Definition types live HERE (ForceOverwrite).
         "Assets/Scripts/Data/GameDataTypes.cs",
@@ -582,11 +584,11 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public static readonly string[] TipActorMustPinPaths =
     {
-        // tip: somerset-church-unityaction-wrap — GameLoop TryBlockPausedTownAction HardTip-pin with actors.
+        // tip: tipladder-church-lambda-pin — Church FIRST lambda tip; then GameLoop/UVA/VSB. SoftPromote Persist never edit.
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
-        "Assets/Scripts/UI/SomersetChurchUI.cs",
     };
 
     public static bool IsTipActorMustPinPath(string rel)
@@ -613,25 +615,39 @@ public static class ArthurianSyncFromGitHub
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
         int ok = 0;
+        // tip: tipladder-church-lambda-pin — HardTip-pin Church FIRST then GameLoop/UVA/VSB (no tip/main restale).
+        // Stale tipescape-hardtip-first HardTip=3302069 wrote bare CloseFloatingModals → CS1503.
+        foreach (string rel in TipActorMustPinPaths)
+        {
+            try
+            {
+                if (HardWriteTipActorFromHardTip(projectRoot, rel, out string pinSrc))
+                {
+                    ok++;
+                    Debug.Log("[DemonKnight] TipLadder HardTip-pin " + rel + " via " + pinSrc
+                              + " tip " + ExpectedPackageId + " FIRST");
+                }
+                else
+                    throw new Exception("HardTip-pin write returned false");
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (HardTip-pin FIRST): " + ex.Message);
+                Debug.LogError("[DemonKnight] TipLadder HardTip-pin FAILED " + rel + ": " + ex.Message);
+            }
+        }
         foreach (string rel in TipLadderForceOverwritePaths)
         {
+            // Already HardTip-pinned above — do not tip/main restale (Church lambda belt).
+            if (IsTipActorMustPinPath(rel))
+                continue;
             try
             {
                 string body = DownloadTipLadderRawMain(rel, out string source);
                 if (string.IsNullOrEmpty(body) || body.Length < 80)
                     throw new Exception("empty body from " + source);
                 if (!TipLadderBodyAcceptable(rel, body, out string why))
-                {
-                    // tip: sync-pin-hardtip-actors — tip/main CDN wrong SHA → HardTip force for actors.
-                    if (IsTipActorMustPinPath(rel))
-                    {
-                        body = DownloadHardTipPinnedActor(rel, out source);
-                        if (!TipLadderBodyAcceptable(rel, body, out why))
-                            throw new Exception(why + " (HardTip " + source + ")");
-                    }
-                    else
-                        throw new Exception(why + " (" + source + ")");
-                }
+                    throw new Exception(why + " (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
@@ -821,7 +837,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             var urlList = new List<string>();
             var labelList = new List<string>();
             var shas = new List<string>();
-            // tip: somerset-church-unityaction-wrap — HardTip FIRST for GameLoop/UVA/VSB/Church (stale tip/main restale belt).
+            // tip: tipladder-church-lambda-pin — HardTip FIRST for GameLoop/UVA/VSB/Church (stale tip/main restale belt).
             // Intentionally NO HardTip for Sync/PackageVersion hosts — HardTip of stale Sync
             // re-lands force-ensure-waitgate-quiet forever.
             if (pinActors
@@ -1040,7 +1056,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
+                    && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
@@ -1083,20 +1101,25 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
+                    && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
-                    && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
                     && body.IndexOf("tipescape-hardtip-first", StringComparison.Ordinal) < 0)
                 || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
+                || body.IndexOf("AddListener(CloseFloatingModals)", StringComparison.Ordinal) >= 0
+                || body.IndexOf(", CloseFloatingModals)", StringComparison.Ordinal) >= 0
+                || body.IndexOf("UnityAction(CloseFloatingModals)", StringComparison.Ordinal) >= 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction wrap / tip actors pin";
+                why = "SomersetChurchUI missing lambda CloseFloatingModals wraps / tip actors pin (reject bare method-group CS1503)";
                 return false;
             }
             return true;
@@ -1195,7 +1218,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "TipEscape missing local MenuLessSyntaxOk / Sync pair (CS0117 belt)";
                 return false;
             }
-            // tip: somerset-church-unityaction-wrap — TipEscape TipLadder must HardTip-pin actors FIRST.
+            // tip: tipladder-church-lambda-pin — TipEscape TipLadder must HardTip-pin actors FIRST.
             if (body.IndexOf("TipEscapeHardTipFirstPaths", StringComparison.Ordinal) < 0
                 || body.IndexOf("DownloadHardTipPinnedActorLocal", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsTipEscapeHardTipFirstPath", StringComparison.Ordinal) < 0)
@@ -2149,7 +2172,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (IsCs0103StripEditorHost(rel)) continue;
             if (IsDa59DeadHost(rel)) continue;
             if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)) continue;
-            // tip: somerset-church-unityaction-wrap — SoftPromote Persist NEVER FORCE overwrite / never edit contents.
+            // tip: tipladder-church-lambda-pin — SoftPromote Persist NEVER FORCE overwrite / never edit contents.
             if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase))
             {
                 Debug.Log("[DemonKnight] SKIP SoftPromote Persist FORCE host overwrite (never edit)");
@@ -3392,7 +3415,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         catch (Exception ex)
         {
-            errors.Add($"{rel} (somerset-church hard-restore): {ex.Message}");
+            errors.Add($"{rel} (church-lambda hard-restore): {ex.Message}");
             Debug.LogError($"[DemonKnight] HardRestore SomersetChurchUI FAILED: {ex.Message}");
         }
     }

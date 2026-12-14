@@ -1,4 +1,4 @@
-// tip: somerset-church-unityaction-wrap — successor of force-write-tip-actors-menu; SoftPromote Persist never FORCE overwrite.
+// tip: tipladder-church-lambda-pin — successor of somerset-church-unityaction-wrap; SoftPromote Persist never FORCE overwrite.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -37,9 +37,9 @@ public static class DemonKnightMenuLessBootstrap
     // tip: fix-church-blue-chardb — CharacterDatabase Quiet Remap companion; SoftPromote Persist untouched.
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
-    // tip: somerset-church-unityaction-wrap — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "somerset-church-unityaction-wrap";
-    // tip: somerset-church-unityaction-wrap — TipEscape TipLadder FIRST HardTip-pin UVA/VSB/Church/GameLoop; SoftPromote Persist never FORCE overwrite.
+    // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+    public const string TipPackageId = "tipladder-church-lambda-pin";
+    // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
@@ -68,8 +68,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → somerset-church-unityaction-wrap feature 3d55c2ef6da9 (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8";
+    /// <summary>HardTip pin → tipladder-church-lambda-pin feature 25e3e74 (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "25e3e7413e23c9525377f84e9628f1b44ad4a5dd";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -178,15 +178,16 @@ public static class DemonKnightMenuLessBootstrap
     /// </summary>
     
     /// <summary>
-    /// tip: somerset-church-unityaction-wrap — self-contained HardTip-pin GameLoop+UVA+VSB+Church.
+    /// tip: tipladder-church-lambda-pin — self-contained HardTip-pin GameLoop+UVA+VSB+Church.
     /// Zero TipEscape/Sync type deps. No TipLadder Force Sync. SoftPromote Persist never edit.
     /// </summary>
     public static readonly string[] ForceWriteTipActorPaths =
     {
+        // tip: tipladder-church-lambda-pin — Church FIRST lambda tip.
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
-        "Assets/Scripts/UI/SomersetChurchUI.cs",
     };
 
     [MenuItem("Arthurian/!!! Force Write Tip Actors Only", false, 0)]
@@ -233,8 +234,11 @@ public static class DemonKnightMenuLessBootstrap
                     throw new Exception("VictoryStarBadge missing SetSuppressedForTownModals");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
-                        || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0))
-                    throw new Exception("SomersetChurchUI missing UnityAction wrap (CS1503)");
+                        || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
+                        || body.IndexOf("AddListener(CloseFloatingModals)", StringComparison.Ordinal) >= 0
+                        || body.IndexOf(", CloseFloatingModals)", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("UnityAction(CloseFloatingModals)", StringComparison.Ordinal) >= 0))
+                    throw new Exception("SomersetChurchUI missing lambda CloseFloatingModals wraps (CS1503)");
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -313,7 +317,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (somerset-church-unityaction-wrap)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tipladder-church-lambda-pin)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
