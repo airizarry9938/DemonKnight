@@ -1,3 +1,4 @@
+// tip: sync-accept-tip-actors — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;

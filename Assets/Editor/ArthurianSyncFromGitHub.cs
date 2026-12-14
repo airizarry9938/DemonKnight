@@ -25,6 +25,7 @@ public static class ArthurianSyncFromGitHub
     /// RunSync prefers ResolveMainSha() so Force Sync tracks main without raw overwrites.
     /// </summary>
     // Ship pin = this tip feature SHA (full-script-tree-sync). Prefer API tip / raw@main FIRST.
+        // tip: sync-accept-tip-actors — TipLadder UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
         // tip: battle-bg-fullscreen — TipLadder battle BG cover fullscreen + still/video plane; SoftPromote Persist untouched.
         // tip: fix-stars-bleed-panels — TipLadder pew ★ under modals + Sync reject sortingOrder=40; SoftPromote Persist untouched.
         // tip: stable-tab6-battle-sprites — TipLadder static Tab 6 Peasant/Warrior/Knight slots; SoftPromote Persist untouched.
@@ -91,7 +92,8 @@ public static class ArthurianSyncFromGitHub
     /// </summary>
     public const string HardTipCommitSha = "e845b58c4ad2957d4275c08ae45114e64f910720"; // pin → battle-bg-fullscreen feature e845b58c4ad2
 
-    private const string ExpectedPackageId = "battle-bg-fullscreen";
+    private const string ExpectedPackageId = "sync-accept-tip-actors";
+    // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
@@ -107,6 +109,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+        "battle-bg-fullscreen",
         "fix-stars-bleed-panels",
         "tab6-battle-token-lock",
         "stable-tab6-battle-sprites",
@@ -346,6 +349,9 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-gameloop-exception-cs0246 — ForceOverwrite GameLoop (System.Exception CS0246) with TipLadder hosts.
         // tip: fix-church-backdrop-seats — ForceOverwrite church + seat + HUD + TownSplit so Diagnose is one tip.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        // tip: sync-accept-tip-actors — TipLadder ForceOverwrite facing + star suppress (Force Sync must not restale).
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
@@ -887,7 +893,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
                 || body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) < 0
@@ -927,14 +934,44 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
+                || body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing TryBlockPausedTownAction tip / battle-bg-fullscreen tip";
+                why = "SomersetChurchUI missing TryBlockPausedTownAction / UnityAction / sync-accept-tip-actors tip";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: sync-accept-tip-actors — TipLadder must land facing APIs (not stale TryBind-only body).
+            if (body.IndexOf("class UnitVisualActor", StringComparison.Ordinal) < 0
+                || body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0
+                || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
+                || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0
+                || body.IndexOf("ConfigureBattleActor", StringComparison.Ordinal) < 0)
+            {
+                why = "UnitVisualActor missing SyncFacingFromProfile / FlipGoodFacing / FlipEvilFacing / isGoodSide";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: sync-accept-tip-actors — TipLadder must land SetSuppressed; reject sortingOrder=40.
+            if (body.IndexOf("class VictoryStarBadge", StringComparison.Ordinal) < 0
+                || body.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0
+                || body.IndexOf("NO nested overrideSorting Canvas", StringComparison.Ordinal) < 0
+                || body.IndexOf("sortingOrder = 40", StringComparison.Ordinal) >= 0)
+            {
+                why = "VictoryStarBadge missing SetSuppressedForTownModals or still has sortingOrder = 40";
                 return false;
             }
             return true;
@@ -944,7 +981,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0
+                || (body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
+                    && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("Gambling on", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
@@ -1662,6 +1700,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/StageParallaxController.cs",
         // Church stage type — Force Delete wiped this while GameLoop/ChurchStage stayed → CS0246.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        // tip: sync-accept-tip-actors — Force Delete must restore facing + star suppress APIs (not stale CDN).
+        "Assets/Scripts/Combat/UnitVisualActor.cs",
+        "Assets/Scripts/UI/VictoryStarBadge.cs",
         // tip: fix-architect-layout-editor-gone — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         // tip: fix-characterdatabase-cs0246 — Force Delete + ValidateCritical tip-marker reject wiped DB → TownRNG CS0246.
@@ -3961,15 +4002,19 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase))
         {
-            // tip: fix-stars-bleed-panels — REJECT nested overrideSorting Canvas / sortingOrder=40
-            // (that bled through dice / Legends / warband / unit-info). Require pew-hierarchy badge.
+            // tip: sync-accept-tip-actors / fix-stars-bleed-panels — ACCEPT tip SetSuppressed
+            // + no nested Canvas; REJECT sortingOrder = 40 live assign (stale bleed badge).
+            // SoftPromote Persist untouched.
             return body.Contains("class VictoryStarBadge")
                    && body.Contains("StarIcon")
                    && body.Contains("ChildName")
                    && body.Contains("NO nested overrideSorting Canvas")
-                   && body.Contains("fix-stars-bleed-panels")
                    && body.Contains("SetSuppressedForTownModals")
+                   && body.Contains("StripStaleCanvas")
                    && body.Contains("anchoredPosition = new Vector2(-2f, -2f)")
+                   && (body.Contains("sync-accept-tip-actors")
+                       || body.Contains("fix-stars-bleed-panels")
+                       || body.Contains("battle-bg-fullscreen"))
                    && !body.Contains("sortingOrder = 40");
         }
 
@@ -4166,7 +4211,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    // tip: fix-architect-48-seat-preview — compact hitboxes + independent sprite scale.
                    && body.Contains("ApplySeatSpriteVisualScale")
                    && body.Contains("64f, 84f")
-                   && !body.Contains("110f, 140f");
+                   && !body.Contains("110f, 140f")
+                   // tip: sync-accept-tip-actors — typed UnityAction helper (CS1503 method-group).
+                   && body.Contains("UnityEngine.Events.UnityAction onClick")
+                   && (body.Contains("sync-accept-tip-actors")
+                       || body.Contains("battle-bg-fullscreen"));
         }
 
         if (rel.EndsWith("ChurchStageUIController.cs", StringComparison.OrdinalIgnoreCase))
@@ -4191,7 +4240,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: fix-separate-good-evil-facing — AtomicCritical AutoBattler companion (independent facing).
-                   && (body.Contains("battle-bg-fullscreen")
+                   && (body.Contains("sync-accept-tip-actors")
+                       || body.Contains("battle-bg-fullscreen")
                        || body.Contains("fix-stars-bleed-panels")
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
@@ -4317,9 +4367,21 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase))
         {
+            // tip: sync-accept-tip-actors — ACCEPT tip facing APIs; REJECT bodies that only have
+            // legacy TryBindCombatAnimsFromSprite (stale CDN) without SyncFacingFromProfile.
+            // SoftPromote Persist untouched.
             return body.Contains("class UnitVisualActor")
                    && body.Contains("ModularSpriteAnimator")
-                   && body.Contains("TryBindCombatAnimsFromSprite");
+                   && body.Contains("ConfigureBattleActor")
+                   && body.Contains("SyncFacingFromProfile")
+                   && body.Contains("FlipGoodFacing")
+                   && body.Contains("FlipEvilFacing")
+                   && body.Contains("ApplyFacingScale")
+                   && body.Contains("bool isGoodSide")
+                   && (body.Contains("sync-accept-tip-actors")
+                       || body.Contains("fix-manual-facing-buttons")
+                       || body.Contains("tab6-battle-token-lock")
+                       || body.Contains("stable-tab6-battle-sprites"));
         }
 
         if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase))
@@ -4411,11 +4473,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyVideoBackground")
                    && body.Contains("FitStillBackgroundToVideoPlane")
                    && body.Contains("ResolveCoverPlaneSize")
-                   && body.Contains("battle-bg-fullscreen")
+                   && (body.Contains("sync-accept-tip-actors") || body.Contains("battle-bg-fullscreen"))
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
-                   && (body.Contains("battle-bg-fullscreen")
+                   && (body.Contains("sync-accept-tip-actors")
+                       || body.Contains("battle-bg-fullscreen")
                        || body.Contains("fix-stars-bleed-panels")
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
