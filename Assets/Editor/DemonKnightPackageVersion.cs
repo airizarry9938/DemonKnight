@@ -11,8 +11,9 @@ using UnityEngine;
 /// <summary>Bump when shipping package updates so Diagnose can prove Unity loaded the new build.</summary>
 public static class DemonKnightPackageVersion
 {
-    public const string Id = "warband-pew-persist";
-    public const string GitHint = "warband-pew-persist";
+    public const string Id = "warband-panel-intel-gate";
+    public const string GitHint = "warband-panel-intel-gate";
+        // tip: warband-panel-intel-gate — warband panel Scout/Investigate gate; SoftPromote Persist untouched.
         // tip: warband-pew-persist — survivors carry hired; pew pool persists; end on win/can't purchase; SoftPromote Persist untouched.
         // tip: battle-class-sprite-slots — Tab 6 battle class sprites (not church pew); SoftPromote Persist untouched.
         // tip: fix-manual-facing-buttons — Flip Good / Flip Evil designer facing; SoftPromote Persist untouched.
@@ -82,10 +83,10 @@ public static class DemonKnightPackageVersion
     // tip: fix-battlefield-visualizer-cs0103 — restore BattlefieldVisualizer MustRestore/HardRestore (CS0103).
     // tip: fix-assets-wipe-each-play — demote Play Mode milestone logs (Console Error Pause freeze).
     // tip: fix-error-pause-lognoise — keep March/victory/New Game/disband as Log (not LogError).
-    public const string BuiltUtc = "2026-12-14T04:30:00Z";
+    public const string BuiltUtc = "2026-12-14T06:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → warband-pew-persist feature fd7e3f905e9e
+    /// HardTip pin → warband-panel-intel-gate feature fd7e3f905e9e
     public const string HardTipSha = "fd7e3f905e9e23183f56c43c472d263b2dc7909d";
 
     const string Repo = "airizarry9938/DemonKnight";
@@ -220,6 +221,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "warband-pew-persist",
             "fix-separate-good-evil-facing",
             "fix-battleground-good-faces-east",
             "fix-tmp-menu-glyph",
