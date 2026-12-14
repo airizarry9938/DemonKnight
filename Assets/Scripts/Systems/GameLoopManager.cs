@@ -1,3 +1,4 @@
+// tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 using System.Collections.Generic;

@@ -1,3 +1,4 @@
+// tip: tipescape-hardtip-first — HardTip-pin FIRST via TipEscape TipLadder; SoftPromote Persist untouched.
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — UnityAction typed helper (CS1503); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-bg-fullscreen — battle BG cover fullscreen companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
