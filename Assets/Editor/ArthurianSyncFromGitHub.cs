@@ -80,7 +80,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "232eba2d86649203456138daf09ca3e460490ba8"; // pin → warband-pew-persist feature 232eba2d8664
+    public const string HardTipCommitSha = "fd7e3f905e9e23183f56c43c472d263b2dc7909d"; // pin → warband-pew-persist feature fd7e3f905e9e
 
     private const string ExpectedPackageId = "warband-pew-persist";
 

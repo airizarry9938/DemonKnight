@@ -53,8 +53,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → warband-pew-persist feature 232eba2d8664. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "232eba2d86649203456138daf09ca3e460490ba8";
+    /// <summary>HardTip pin → warband-pew-persist feature fd7e3f905e9e. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "fd7e3f905e9e23183f56c43c472d263b2dc7909d";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
