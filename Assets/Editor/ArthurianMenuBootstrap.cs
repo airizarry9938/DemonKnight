@@ -83,7 +83,7 @@ public static class ArthurianMenuBootstrap
 
 
     // tip: somerset-church-unityaction-wrap — embed Force Write Tip Actors Only (HardTip-pin 4 actors; no TipLadder Force Sync).
-    const string ForceWriteTipActorsHardTipSha = "fcc6ee014b2a10b775c8b560eac26d371846160e";
+    const string ForceWriteTipActorsHardTipSha = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8";
     static readonly string[] ForceWriteTipActorRels =
     {
         "Assets/Scripts/Systems/GameLoopManager.cs",

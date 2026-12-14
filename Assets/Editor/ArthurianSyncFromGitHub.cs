@@ -92,7 +92,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "fcc6ee014b2a10b775c8b560eac26d371846160e"; // pin → somerset-church-unityaction-wrap feature fcc6ee014b2a
+    public const string HardTipCommitSha = "3d55c2ef6da97e1de640c09bf83b2a79b4ae2cd8"; // pin → somerset-church-unityaction-wrap feature 3d55c2ef6da9
 
     // tip: somerset-church-unityaction-wrap — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     private const string ExpectedPackageId = "somerset-church-unityaction-wrap";
