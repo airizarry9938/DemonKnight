@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using UnityEngine;
 

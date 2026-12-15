@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
@@ -30,6 +31,17 @@ namespace ArthurianAutobattler
         DemonImp, DemonHellhound, DemonDreadLord, SirenEnchantress,
         BossBlackKnight, BossVortigern, BossGreenKnight, BossAccolon,
         BossMeleagant, BossKingLot, BossQuestingBeast, BossNimue
+    }
+
+    /// <summary>
+    /// tip: difficulty-thieves — New Game Easy / Normal / Hard. Persisted for the run.
+    /// Seeds 1 / 3 / 6 hidden pew Thieves that tax gold at March until Sold or killed.
+    /// </summary>
+    public enum GameDifficulty
+    {
+        Easy = 0,
+        Normal = 1,
+        Hard = 2
     }
 
     public enum TraitTag { None, Noble, Outlaw, Drunkard, Crusader, Coward, Loyalist }
@@ -183,6 +195,13 @@ namespace ArthurianAutobattler
         /// Not inflated by free intel; persists with the unit across nights.
         /// </summary>
         public int lastHirePaidGold;
+
+        /// <summary>
+        /// tip: difficulty-thieves — hidden pew Thief. Looks like a normal Peasant/Warrior/Knight
+        /// until Full Report; living thieves tax gold at March. Sell / combat death clears the flag
+        /// by removing the unit from pool/party.
+        /// </summary>
+        public bool isHiddenThief;
 
         /// <summary>True after Scout purchase (or MarkScouted) — gates Train + HP/ATK reveal.</summary>
         public bool HasScoutIntel => isScouted || intelTierUnlocked >= 1;
@@ -646,6 +665,7 @@ namespace ArthurianAutobattler
                 isDeployed = true,
                 isScouted = src.isScouted,
                 lastHirePaidGold = src.lastHirePaidGold,
+                isHiddenThief = src.isHiddenThief,
                 hiddenTraitId = src.hiddenTraitId,
                 veteranRank = src.EffectiveVeteranRank,
                 victoryStars = src.EffectiveVeteranRank,
@@ -800,7 +820,12 @@ namespace ArthurianAutobattler
                 info += FormatBattleBonusLines();
 
             if (HasFullReportIntel)
+            {
+                // tip: difficulty-thieves — Full Report reveals hidden Thief identity.
+                if (isHiddenThief)
+                    info += "<color=#FF6644><b>THIEF</b> — steals gold at March until Sold or killed.</color>\n";
                 info += HiddenPotentialSystem.FormatFullPotentialLine(this);
+            }
             else
                 info += $"Full Potential: ??? (Full Report {IntelTier3Cost}g)";
 
@@ -4895,6 +4920,8 @@ namespace ArthurianAutobattler
                 battleSlotIndex = src.battleSlotIndex,
                 isDeployed = src.isDeployed,
                 isScouted = src.isScouted,
+                isHiddenThief = src.isHiddenThief,
+                lastHirePaidGold = src.lastHirePaidGold,
                 hiddenTraitId = src.hiddenTraitId,
                 secretArchetype = src.secretArchetype,
                 potentialMultiplier = src.potentialMultiplier,

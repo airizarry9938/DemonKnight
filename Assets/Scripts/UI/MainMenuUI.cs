@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard picker + hidden Thieves tax at March; SoftPromote Persist untouched.
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -50,6 +51,13 @@ namespace ArthurianAutobattler
         public Button quitButton;
         public Button closeMenuButton;
         public GameObject slotsPanel;
+        // tip: difficulty-thieves — Easy / Normal / Hard picker before prologue.
+        GameObject difficultyPanel;
+        Button easyDiffButton;
+        Button normalDiffButton;
+        Button hardDiffButton;
+        Button difficultyBackButton;
+        GameDifficulty pendingDifficulty = GameDifficulty.Normal;
         public Button[] slotLoadButtons = new Button[3];
         public Button[] slotSaveButtons = new Button[3];
         public TextMeshProUGUI[] slotLabels = new TextMeshProUGUI[3];
@@ -280,6 +288,7 @@ namespace ArthurianAutobattler
                 back.onClick.AddListener(() => { slotsPanel.SetActive(false); RefreshMainButtons(); });
             }
 
+            EnsureDifficultyPanelBuilt();
             EnsureParchmentBuilt();
             // Older Downloads scenes may have menuRoot without Story button — add if missing.
             if (storyButton == null && menuRoot != null)
@@ -343,10 +352,24 @@ namespace ArthurianAutobattler
 
         private void WireButtons()
         {
+            EnsureDifficultyPanelBuilt();
             newGameButton?.onClick.RemoveAllListeners();
             newGameButton?.onClick.AddListener(OnNewGame);
             storyButton?.onClick.RemoveAllListeners();
             storyButton?.onClick.AddListener(OnStoryPrologue);
+            easyDiffButton?.onClick.RemoveAllListeners();
+            easyDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Easy));
+            normalDiffButton?.onClick.RemoveAllListeners();
+            normalDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Normal));
+            hardDiffButton?.onClick.RemoveAllListeners();
+            hardDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Hard));
+            difficultyBackButton?.onClick.RemoveAllListeners();
+            difficultyBackButton?.onClick.AddListener(() =>
+            {
+                if (difficultyPanel != null) difficultyPanel.SetActive(false);
+                RefreshMainButtons();
+                SetStatus("Pick New Game or Load a slot.");
+            });
             continueButton?.onClick.RemoveAllListeners();
             continueButton?.onClick.AddListener(OnContinue);
             loadGameButton?.onClick.RemoveAllListeners();
@@ -634,6 +657,60 @@ namespace ArthurianAutobattler
         private void OnNewGame()
         {
             showMenuSuppressUntilFrame = -1;
+            ShowDifficultyPicker();
+        }
+
+        void EnsureDifficultyPanelBuilt()
+        {
+            if (difficultyPanel != null || menuRoot == null) return;
+
+            difficultyPanel = new GameObject("DifficultyPanel", typeof(RectTransform), typeof(Image));
+            difficultyPanel.transform.SetParent(menuRoot.transform, false);
+            var rt = difficultyPanel.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(620f, 360f);
+            rt.anchoredPosition = new Vector2(0f, -10f);
+            difficultyPanel.GetComponent<Image>().color = new Color(0.1f, 0.12f, 0.14f, 0.98f);
+
+            var title = MakeTmp(difficultyPanel.transform, "DiffTitle", "CHOOSE DIFFICULTY", 26f,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560f, 40f));
+            title.alignment = TextAlignmentOptions.Center;
+            title.color = new Color(0.92f, 0.86f, 0.7f);
+            title.rectTransform.anchoredPosition = new Vector2(0f, 130f);
+
+            var blurb = MakeTmp(difficultyPanel.transform, "DiffBlurb",
+                "Thieves hide among the pews. Full Report exposes them.\nSell or kill a Thief to stop their March tax.",
+                16f, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560f, 56f));
+            blurb.alignment = TextAlignmentOptions.Center;
+            blurb.color = new Color(0.75f, 0.8f, 0.85f);
+            blurb.rectTransform.anchoredPosition = new Vector2(0f, 80f);
+
+            easyDiffButton = MakeButton(difficultyPanel.transform, "Easy",
+                "Easy — 1 Thief · 2g", new Vector2(0f, 20f), new Vector2(420f, 48f));
+            normalDiffButton = MakeButton(difficultyPanel.transform, "Normal",
+                "Normal — 3 Thieves · 5g", new Vector2(0f, -40f), new Vector2(420f, 48f));
+            hardDiffButton = MakeButton(difficultyPanel.transform, "Hard",
+                "Hard — 6 Thieves · 10g", new Vector2(0f, -100f), new Vector2(420f, 48f));
+            difficultyBackButton = MakeButton(difficultyPanel.transform, "DiffBack",
+                "Back", new Vector2(0f, -160f), new Vector2(160f, 40f));
+
+            difficultyPanel.SetActive(false);
+        }
+
+        void ShowDifficultyPicker()
+        {
+            EnsureBuilt();
+            EnsureDifficultyPanelBuilt();
+            if (slotsPanel != null) slotsPanel.SetActive(false);
+            if (difficultyPanel != null) difficultyPanel.SetActive(true);
+            SetStatus("Pick Easy / Normal / Hard — thieves tax gold at March.");
+        }
+
+        void OnPickDifficulty(GameDifficulty d)
+        {
+            pendingDifficulty = d;
+            if (difficultyPanel != null) difficultyPanel.SetActive(false);
+            SetStatus(ThiefTaxSystem.Describe(d));
             ShowParchment(startNewGameAfter: true);
         }
 
@@ -836,6 +913,11 @@ namespace ArthurianAutobattler
                 Debug.Log("[DemonKnight] BeginFreshCampaign step SetMustDisband+Clear party loop=" + loop.name);
                 DemonKnightCompatApi.SetMustDisband(loop, false);
                 loop.recruitedParty?.Clear();
+                // tip: difficulty-thieves — lock Easy/Normal/Hard before town seed.
+                loop.runDifficulty = pendingDifficulty;
+                Debug.Log(
+                    "[DemonKnight] BeginFreshCampaign difficulty=" + pendingDifficulty
+                    + " tip difficulty-thieves");
                 Debug.Log("[DemonKnight] BeginFreshCampaign step InitializeFreshCampaign CALL");
                 try
                 {
@@ -889,12 +971,14 @@ namespace ArthurianAutobattler
             HideMenu();
             if (menuRoot != null) menuRoot.SetActive(false);
             SetStatus(
-                $"New Game — {GameLoopManager.StartingGold}g; runes/perks/relics/sins/pacts off.");
+                $"New Game ({pendingDifficulty}) — {GameLoopManager.StartingGold}g; "
+                + ThiefTaxSystem.Describe(pendingDifficulty));
             var loopPhase = loop != null ? loop.currentPhase.ToString() : "null";
             Debug.Log(
                 "[DemonKnight] === Enter Church → town OK phase=" + loopPhase
+                + " difficulty=" + pendingDifficulty
                 + " suppressShowMenuUntilFrame=" + showMenuSuppressUntilFrame
-                + " tip " + TipEnterChurchFullHosts + " ===");
+                + " tip difficulty-thieves ===");
         }
 
         private void OnContinue()

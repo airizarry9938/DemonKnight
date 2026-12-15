@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — persist runDifficulty + isHiddenThief; SoftPromote Persist untouched.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -44,6 +45,8 @@ namespace ArthurianAutobattler
         public bool isScouted;
         /// <summary>tip: scout-sell-battle-pews — gold paid on Hire (Sell = half).</summary>
         public int lastHirePaidGold;
+        /// <summary>tip: difficulty-thieves — hidden pew Thief flag.</summary>
+        public bool isHiddenThief;
         public string hiddenTraitId;
         public int secretArchetype;
         public float potentialMultiplier = 1f;
@@ -84,6 +87,8 @@ namespace ArthurianAutobattler
         public int night = 1;
         public int battleNumber = 1;
         public int playerGold = 250;
+        /// <summary>tip: difficulty-thieves — Easy=0 / Normal=1 / Hard=2 for the run.</summary>
+        public int runDifficulty = (int)GameDifficulty.Normal;
         /// <summary>Currently hired warband (usually empty after wave — survivors live in veterans/pews).</summary>
         public List<WarbandMemberSave> survivors = new List<WarbandMemberSave>();
         /// <summary>Full unhired pew pool (persists until hired or dead). Also holds sold/returned troops.</summary>
@@ -114,6 +119,7 @@ namespace ArthurianAutobattler
                 night = Mathf.Max(1, loop.currentNight),
                 battleNumber = loop.battleEngine != null ? Mathf.Max(1, loop.battleEngine.currentBattleNumber) : 1,
                 playerGold = Mathf.Max(0, playerGold),
+                runDifficulty = (int)loop.runDifficulty,
                 survivors = new List<WarbandMemberSave>(),
                 veterans = new List<WarbandMemberSave>(),
                 fusionParts = new List<WarbandFusionPartSave>()
@@ -269,6 +275,7 @@ namespace ArthurianAutobattler
             dest.isDeployed = src.isDeployed;
             dest.isScouted = dest.isScouted || src.isScouted;
             dest.lastHirePaidGold = Mathf.Max(dest.lastHirePaidGold, src.lastHirePaidGold);
+            dest.isHiddenThief = dest.isHiddenThief || src.isHiddenThief;
             if (!string.IsNullOrEmpty(src.hiddenTraitId)) dest.hiddenTraitId = src.hiddenTraitId;
             if (src.potentialMultiplier > dest.potentialMultiplier)
                 dest.potentialMultiplier = src.potentialMultiplier;
@@ -407,6 +414,7 @@ namespace ArthurianAutobattler
                 isDeployed = r.isDeployed,
                 isScouted = r.isScouted,
                 lastHirePaidGold = r.lastHirePaidGold,
+                isHiddenThief = r.isHiddenThief,
                 hiddenTraitId = r.hiddenTraitId ?? "",
                 secretArchetype = (int)r.secretArchetype,
                 potentialMultiplier = r.potentialMultiplier,
@@ -486,6 +494,7 @@ namespace ArthurianAutobattler
                 isDeployed = !s.hasDeployFlag || s.isDeployed,
                 isScouted = s.isScouted || s.intelTierUnlocked >= 1,
                 lastHirePaidGold = s.lastHirePaidGold,
+                isHiddenThief = s.isHiddenThief,
                 hiddenTraitId = s.hiddenTraitId,
                 secretArchetype = (SecretArchetype)s.secretArchetype,
                 potentialMultiplier = s.potentialMultiplier > 0.01f ? s.potentialMultiplier : 1f,

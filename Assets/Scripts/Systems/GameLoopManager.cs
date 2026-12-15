@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -22,6 +23,7 @@ namespace ArthurianAutobattler
     /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
+    /// <summary>tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: full-report-traits-gate — prior Full Report traits gate; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
@@ -208,6 +210,11 @@ namespace ArthurianAutobattler
         public const int StartingGold = 250;
         public const int WaveVictoryGold = 200;
         public const int WaveLossGold = 100;
+
+        /// <summary>
+        /// tip: difficulty-thieves — New Game Easy / Normal / Hard. Persisted in autosave for the run.
+        /// </summary>
+        public GameDifficulty runDifficulty = GameDifficulty.Normal;
 
         /// <summary>
         /// tip: fix-enter-church-full-hosts — set before EnsureExists creates a new GameLoop so Start()
@@ -934,6 +941,10 @@ namespace ArthurianAutobattler
                 PlayerPrefs.SetInt(NightPrefsKey, currentNight);
                 PlayerPrefs.Save();
 
+                // tip: difficulty-thieves — restore Easy/Normal/Hard for the run.
+                runDifficulty = (GameDifficulty)Mathf.Clamp(
+                    data.runDifficulty, (int)GameDifficulty.Easy, (int)GameDifficulty.Hard);
+
                 // Restore wave index from autosave (mid-run victory keeps battleNumber > 1).
                 if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
                 if (battleEngine != null && data.battleNumber > 0)
@@ -1089,6 +1100,19 @@ namespace ArthurianAutobattler
                 currentTownPool.RemoveAll(p => p != null && partyIds.Contains(p.unitID));
             }
 
+            // tip: fix-enter-church-menu-loop — NEVER End-Run abandon on fresh New Game.
+            // Priced-out → Merlin → End Run → ShowMenu looked like Enter Church looping to main menu.
+            // Fresh campaign: applyBankStartingBonus=false && !restoreGoldFromSave && !keepSurvivors.
+            bool freshNewGame = !restoreGoldFromSave && !keepSurvivors && !applyBankStartingBonus;
+
+            // tip: difficulty-thieves — seed hidden pew Thieves once on fresh New Game (persist via pew autosave).
+            if (freshNewGame)
+            {
+                ThiefTaxSystem.SeedHiddenThieves(
+                    currentTownPool,
+                    ThiefTaxSystem.ThiefCountFor(runDifficulty));
+            }
+
             // Bank Treasury only applies to a true fresh start — never re-add onto autosaved gold
             // (that compounded +15g×level every Merlin night / Continue).
             int bonusGold = 0;
@@ -1109,10 +1133,6 @@ namespace ArthurianAutobattler
                 : (restoreGoldFromSave && savedGold >= 0
                     ? Mathf.Max(0, savedGold)
                     : StartingGold + Mathf.Max(0, bonusGold));
-            // tip: fix-enter-church-menu-loop — NEVER End-Run abandon on fresh New Game.
-            // Priced-out → Merlin → End Run → ShowMenu looked like Enter Church looping to main menu.
-            // Fresh campaign: applyBankStartingBonus=false && !restoreGoldFromSave && !keepSurvivors.
-            bool freshNewGame = !restoreGoldFromSave && !keepSurvivors && !applyBankStartingBonus;
             Debug.Log(
                 "[DemonKnight] BeginTownNight freshNewGame=" + freshNewGame
                 + " gold=" + gold + " pool=" + (currentTownPool != null ? currentTownPool.Count : -1)
@@ -2201,9 +2221,17 @@ namespace ArthurianAutobattler
             int wave = battleEngine != null ? Mathf.Max(1, battleEngine.currentBattleNumber) : 1;
             int night = Mathf.Max(1, currentNight);
             int n = recruitedParty != null ? recruitedParty.Count : 0;
+            int thieves = ThiefTaxSystem.CountLivingThieves(currentTownPool, recruitedParty);
+            int taxable = ThiefTaxSystem.CountTaxableUnits(currentTownPool, recruitedParty);
+            int rate = ThiefTaxSystem.GoldPerTaxableUnitFor(runDifficulty);
+            int preview = thieves > 0 && taxable > 0 ? thieves * rate * taxable : 0;
+            string thiefLine = thieves > 0
+                ? $"\nThieves stir — expect −{preview}g at March ({thieves}×{rate}g×{taxable}). Full Report finds them."
+                : "";
             return $"Night {night} · Wave {wave}\n"
                    + $"Your warband of {n} marches into the rainy churchyard.\n"
-                   + "Steel yourselves — the horde answers no mercy.";
+                   + "Steel yourselves — the horde answers no mercy."
+                   + thiefLine;
         }
 
         void BeginConfirmedBattle()
@@ -2216,6 +2244,9 @@ namespace ArthurianAutobattler
             }
             if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
             if (battleEngine == null) return;
+
+            // tip: difficulty-thieves — once-per-wave tax at March confirm (not night tick).
+            ThiefTaxSystem.ApplyMarchTax(this, runDifficulty);
 
             isTimerRunning = false;
             currentPhase = GamePhase.AutoBattle;

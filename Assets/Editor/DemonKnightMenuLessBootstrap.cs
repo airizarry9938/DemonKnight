@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
@@ -44,7 +45,8 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "investigate-potential-band";
+    public const string TipPackageId = "difficulty-thieves";
+    // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -74,7 +76,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-        /// <summary>HardTip pin → investigate-potential-band feature 1e1b92b (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
+        /// <summary>HardTip pin → difficulty-thieves feature (pending pin). SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "1e1b92b2e1959373a576448ddccdd645317faa57";
 
     /// <summary>
@@ -323,7 +325,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (investigate-potential-band)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (difficulty-thieves)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -841,7 +843,8 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
+                || body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0
             || body.IndexOf("survive-wave-gold", StringComparison.Ordinal) >= 0
             || body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) >= 0
                 || body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0

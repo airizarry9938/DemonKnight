@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
@@ -101,7 +102,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "1e1b92b2e1959373a576448ddccdd645317faa57"; // pin → investigate-potential-band feature 1e1b92b
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "investigate-potential-band";
+    private const string ExpectedPackageId = "difficulty-thieves";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -120,6 +121,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "investigate-potential-band",
             "survive-wave-gold",
             "dice-three-strike-bets",
             "intel-unlock-stat-gates",
@@ -1067,7 +1069,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
+                || (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
+                    && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
                     && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
@@ -1116,7 +1119,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
+                || (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
+                    && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
                     && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
@@ -1185,7 +1189,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
+                || (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
+                    && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
                     && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
@@ -4532,7 +4537,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -4784,7 +4789,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")
