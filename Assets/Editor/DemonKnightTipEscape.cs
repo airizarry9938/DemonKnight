@@ -1500,7 +1500,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "e7add3aea07f5732423a5bf9263763d3d90e9b0b"; // HardTip SHA fallback → facing tip Church lambdas e7add3a
+            hard = "1a13ba348ddbb28ac81d2dd752b36e20a7f27b49"; // HardTip SHA fallback → facing tip Church lambdas e7add3a
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
