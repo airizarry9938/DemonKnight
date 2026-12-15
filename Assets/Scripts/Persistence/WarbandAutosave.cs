@@ -1,3 +1,4 @@
+// tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — persist runDifficulty + isHiddenThief; SoftPromote Persist untouched.
 using System;
 using System.Collections.Generic;

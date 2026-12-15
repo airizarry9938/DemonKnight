@@ -1,3 +1,4 @@
+// tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
@@ -85,12 +86,14 @@ public static class ArthurianMenuBootstrap
 
 
     // tip: tipladder-church-lambda-pin — embed Force Write Tip Actors Only (HardTip-pin 4 actors; no TipLadder Force Sync).
-    const string ForceWriteTipActorsHardTipSha = "e7add3aea07f5732423a5bf9263763d3d90e9b0b"; // facing tip Church lambdas e7add3a
+    const string ForceWriteTipActorsHardTipSha = "5855da3dddfb55301073520df6361a11849ed78c"; // difficulty-thieves feature (GameLoop+ThiefTax)
     // tip: fix-battle-facing-apply — Church FIRST (lambda wraps); then GameLoop/UVA/VSB. SoftPromote Persist never edit.
     static readonly string[] ForceWriteTipActorRels =
     {
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: thieves-tip-compile-pin — HardTip-pin ThiefTax with GameLoop.
+        "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
     };
@@ -154,8 +157,14 @@ public static class ArthurianMenuBootstrap
                 if (string.IsNullOrEmpty(body) || body.Length < 80)
                     throw new Exception("empty body");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
-                    && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
-                    throw new Exception("missing TryBlockPausedTownAction");
+                    && (body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0))
+                    throw new Exception("missing TryBlockPausedTownAction / runDifficulty / ThiefTaxSystem");
+                if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0))
+                    throw new Exception("ThiefTaxSystem missing ApplyMarchTax");
                 string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
                 if (File.Exists(dest))

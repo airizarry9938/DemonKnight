@@ -1,3 +1,4 @@
+// tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -45,7 +46,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "difficulty-thieves";
+    public const string TipPackageId = "thieves-tip-compile-pin";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -159,6 +160,8 @@ public static class DemonKnightMenuLessBootstrap
         "Assets/Scripts/Systems/TavernDiceMinigame.cs",
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
         "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
+        // tip: thieves-tip-compile-pin — FullScripts must include ThiefTax.
+        "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/UI/SomersetPewLayout.cs",
         "Assets/Scripts/UI/ChurchPewLayout.cs",
         "Assets/Scripts/UI/MainMenuUI.cs",
@@ -194,6 +197,8 @@ public static class DemonKnightMenuLessBootstrap
         // tip: tipladder-church-lambda-pin — Church FIRST lambda tip.
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: thieves-tip-compile-pin — HardTip-pin ThiefTax with GameLoop.
+        "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
     };
@@ -231,8 +236,14 @@ public static class DemonKnightMenuLessBootstrap
                 if (LooksLikeHttpFailure(body))
                     throw new Exception("HTTP failure body");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
-                    && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
-                    throw new Exception("GameLoop missing TryBlockPausedTownAction");
+                    && (body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoop missing TryBlockPausedTownAction / runDifficulty / ThiefTaxSystem");
+                if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0))
+                    throw new Exception("ThiefTaxSystem missing ApplyMarchTax");
                 if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
                     && body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0)
@@ -325,7 +336,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (difficulty-thieves)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (thieves-tip-compile-pin)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -717,7 +728,21 @@ public static class DemonKnightMenuLessBootstrap
         {
             if (!GameLoopFullOk(body))
             {
-                why = "GameLoop not FULL (EnsureExists/Mediate/Tavern/wave/StageParallax embed)";
+                why = "GameLoop not FULL (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: thieves-tip-compile-pin — MenuLess FullScripts must accept ThiefTax (CS0103).
+            if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
+                || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
+                || (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
+                    && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0))
+            {
+                why = "ThiefTaxSystem missing ApplyMarchTax / tip marker";
                 return false;
             }
             return true;
@@ -843,7 +868,11 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
+            // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
+            && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) >= 0
+                || body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
                 || body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0
             || body.IndexOf("survive-wave-gold", StringComparison.Ordinal) >= 0
             || body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) >= 0

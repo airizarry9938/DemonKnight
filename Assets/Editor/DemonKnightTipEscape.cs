@@ -1,3 +1,4 @@
+// tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -86,7 +87,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "difficulty-thieves";
+    public const string TipPackageId = "thieves-tip-compile-pin";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -135,6 +136,8 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/MainMenuUI.cs",
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: thieves-tip-compile-pin — ThiefTax HostRels with GameLoop.
+        "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         // tip: fixmissing-runquiet-api — FixMissing with Ensure (RunQuiet).
         "Assets/Editor/ArthurianFixMissingScripts.cs",
@@ -198,6 +201,8 @@ public static class DemonKnightTipEscape
         // tip: fix-battle-facing-apply — Church FIRST MUST keep () => CloseFloatingModals(); stale tipescape HardTip=3302069 stomped bare groups (CS1503).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: thieves-tip-compile-pin — HardTip FIRST ThiefTax with GameLoop (CS0103).
+        "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
     };
@@ -222,6 +227,8 @@ public static class DemonKnightTipEscape
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Andrew Downloads GameLoop stayed tip menu-loop).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: thieves-tip-compile-pin — ThiefTax TipLadder HardWrite with GameLoop.
+        "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Scripts/Data/GameDataTypes.cs",
@@ -568,7 +575,11 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
+            // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
+            && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
+            && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) >= 0
+                || body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
                 || body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0
                 || body.IndexOf("survive-wave-gold", StringComparison.Ordinal) >= 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) >= 0
@@ -1265,15 +1276,34 @@ public static class DemonKnightTipEscape
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
             // tip: enter-church-pool-stage — FULL GameLoop + StageParallax + pool/church belts.
+            // tip: thieves-tip-compile-pin — require runDifficulty + ThiefTaxSystem (partial Sync CS1061).
             if (!GameLoopFullHostOk(body)
                 || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
+                || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0
+                || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
+                || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (pause/timer / CS0246 System.Exception / pool-church)";
+                why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: thieves-tip-compile-pin — TipEscape TipLadder must accept ThiefTax (CS0103 belt).
+            if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
+                || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
+                || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
+                || (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
+                    && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0))
+            {
+                why = "ThiefTaxSystem missing ApplyMarchTax / tip marker";
                 return false;
             }
             return true;
@@ -1298,7 +1328,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
+                || (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
+                    && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
                     && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
@@ -1354,7 +1385,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
+                || (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
+                    && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
                     && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
@@ -1535,8 +1567,14 @@ public static class DemonKnightTipEscape
                 if (!TipLadderBodyOkLocal(rel, body, out string why))
                     throw new Exception(why);
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
-                    && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
-                    throw new Exception("GameLoop missing TryBlockPausedTownAction");
+                    && (body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoop missing TryBlockPausedTownAction / runDifficulty / ThiefTaxSystem");
+                if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0))
+                    throw new Exception("ThiefTaxSystem missing ApplyMarchTax");
                 string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
                 string dir = Path.GetDirectoryName(dest);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -1601,7 +1639,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (difficulty-thieves)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (thieves-tip-compile-pin)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
