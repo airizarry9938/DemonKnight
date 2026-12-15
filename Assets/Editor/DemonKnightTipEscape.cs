@@ -1512,7 +1512,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "80d821fa7045cbe200851c643ff9513fbc80e67e"; // HardTip SHA fallback → investigate-potential-band (pending pin; was survive-wave-gold 80d821f)
+            hard = "1e1b92b2e1959373a576448ddccdd645317faa57"; // HardTip SHA fallback → investigate-potential-band feature 1e1b92b
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
