@@ -1,3 +1,4 @@
+// tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
@@ -104,7 +105,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "338c0d62b0e77c256194130ab63cde2a176490b8"; // pin → warband-intel-thief feature 338c0d6
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "warband-intel-thief";
+    private const string ExpectedPackageId = "keyboard-selector";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -123,6 +124,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "warband-intel-thief",
             "thieves-tip-compile-pin",
             "difficulty-thieves",
             "investigate-potential-band",
@@ -1077,7 +1079,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                || (body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
+                    && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
@@ -1111,7 +1114,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                || (body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
+                    && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0))
             {
@@ -1147,7 +1151,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                || (body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
+                    && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
@@ -1219,7 +1224,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                || (body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
+                    && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
@@ -4319,7 +4325,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
+                   && (body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
 
 
@@ -4591,7 +4597,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -4845,7 +4851,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")

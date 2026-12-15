@@ -1,3 +1,4 @@
+// tip: keyboard-selector — WASD/arrows move pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF mark; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
@@ -124,6 +125,8 @@ public class SomersetChurchUI : MonoBehaviour
 
         private RecruitInstance selected;
         private readonly List<PaperDollSeatView> seats = new List<PaperDollSeatView>();
+        /// <summary>tip: keyboard-selector — pew seat under WASD/arrow focus (−1 = none). SoftPromote Persist untouched.</summary>
+        private int keyboardFocusSeat = -1;
         private bool hudButtonsWired;
         /// <summary>True only while the player opened Dice via HUD/hotkey T.</summary>
         private bool diceModalUserOpen;
@@ -2203,6 +2206,202 @@ public class SomersetChurchUI : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.C)) ToggleCodexModal();
             if (Input.GetKeyDown(KeyCode.R)) ToggleWarbandModal();
             if (Input.GetKeyDown(KeyCode.B)) BuyTavernRound();
+            // tip: keyboard-selector — WASD / arrows move pew/unit selector (mouse unchanged).
+            HandleSelectorHotkeys();
+        }
+
+        /// <summary>
+        /// tip: keyboard-selector — move pew focus / open selection between occupied seats.
+        /// SoftPromote Persist untouched. Mouse hover + LMB/RMB still work.
+        /// </summary>
+        void HandleSelectorHotkeys()
+        {
+            var mainMenu = FindFirstObjectByType<MainMenuUI>();
+            if (mainMenu != null && mainMenu.IsMenuOpen) return;
+            // Block while Dice / Legends / Warband steal focus — unit dossier stays keyboard-navigable.
+            if (diceModalUserOpen || codexModalUserOpen || warbandModalUserOpen) return;
+
+            int dx = 0;
+            int dy = 0;
+            if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) dx = -1;
+            else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) dx = 1;
+            else if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)) dy = 1;
+            else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) dy = -1;
+            else return;
+
+            MoveSelector(dx, dy);
+        }
+
+        /// <summary>
+        /// tip: keyboard-selector — grid step across 12 pews × 4 seats; skip empties.
+        /// dx = slot/pew-col, dy = pew-row (W/Up toward altar). SoftPromote Persist untouched.
+        /// </summary>
+        void MoveSelector(int dx, int dy)
+        {
+            if (dx == 0 && dy == 0) return;
+
+            int fromSeat = keyboardFocusSeat;
+            if (fromSeat < 0 && selected != null)
+                fromSeat = Mathf.Clamp(selected.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1);
+            if (fromSeat < 0)
+            {
+                fromSeat = FindFirstOccupiedSeat();
+                if (fromSeat < 0) return;
+                ApplyKeyboardSelector(fromSeat);
+                return;
+            }
+
+            int target = FindOccupiedSeatInDirection(fromSeat, dx, dy);
+            if (target < 0 || target == fromSeat) return;
+            ApplyKeyboardSelector(target);
+        }
+
+        int FindFirstOccupiedSeat()
+        {
+            int best = -1;
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var v = seats[i];
+                if (v == null || v.Bound == null) continue;
+                int seat = Mathf.Clamp(v.Bound.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1);
+                if (best < 0 || seat < best) best = seat;
+            }
+            return best;
+        }
+
+        RecruitInstance FindRecruitAtSeat(int seatIndex)
+        {
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var v = seats[i];
+                if (v == null || v.Bound == null) continue;
+                if (v.Bound.pewSeatIndex == seatIndex) return v.Bound;
+            }
+            return null;
+        }
+
+        static void DecodeSeat(int seat, out int pewRow, out int pewCol, out int slot)
+        {
+            int s = Mathf.Clamp(seat, 0, SomersetPewLayout.TotalSeats - 1);
+            int pew = s / SomersetPewLayout.SeatsPerPew;
+            slot = s % SomersetPewLayout.SeatsPerPew;
+            pewCol = pew % SomersetPewLayout.PewColumns;
+            pewRow = pew / SomersetPewLayout.PewColumns;
+        }
+
+        static int EncodeSeat(int pewRow, int pewCol, int slot)
+        {
+            pewRow = Mathf.Clamp(pewRow, 0, SomersetPewLayout.PewRows - 1);
+            pewCol = Mathf.Clamp(pewCol, 0, SomersetPewLayout.PewColumns - 1);
+            slot = Mathf.Clamp(slot, 0, SomersetPewLayout.SeatsPerPew - 1);
+            int pew = pewRow * SomersetPewLayout.PewColumns + pewCol;
+            return pew * SomersetPewLayout.SeatsPerPew + slot;
+        }
+
+        int FindOccupiedSeatInDirection(int fromSeat, int dx, int dy)
+        {
+            DecodeSeat(fromSeat, out int row, out int col, out int slot);
+
+            // Prefer same-direction steps; skip empty seats up to full grid span.
+            int maxSteps = SomersetPewLayout.TotalSeats;
+            for (int step = 1; step <= maxSteps; step++)
+            {
+                int tryRow = row;
+                int tryCol = col;
+                int trySlot = slot;
+
+                if (dx != 0)
+                {
+                    int flat = col * SomersetPewLayout.SeatsPerPew + slot + dx * step;
+                    if (flat < 0 || flat >= SomersetPewLayout.PewColumns * SomersetPewLayout.SeatsPerPew)
+                        return -1;
+                    tryCol = flat / SomersetPewLayout.SeatsPerPew;
+                    trySlot = flat % SomersetPewLayout.SeatsPerPew;
+                }
+                else if (dy != 0)
+                {
+                    tryRow = row + dy * step;
+                    if (tryRow < 0 || tryRow >= SomersetPewLayout.PewRows)
+                        return -1;
+                }
+
+                int seat = EncodeSeat(tryRow, tryCol, trySlot);
+                if (FindRecruitAtSeat(seat) != null)
+                    return seat;
+            }
+            return -1;
+        }
+
+        void ApplyKeyboardSelector(int seatIndex)
+        {
+            var recruit = FindRecruitAtSeat(seatIndex);
+            if (recruit == null) return;
+
+            keyboardFocusSeat = seatIndex;
+            ClearKeyboardFocusHighlights();
+            SetKeyboardFocusHighlight(recruit);
+
+            if (IsUnitSelectionMenuOpen)
+            {
+                // Move the open unit card — do not toggle-close (mouse LMB still toggles).
+                OpenUnitSelectionOn(recruit);
+            }
+            else
+            {
+                ShowHoverPreview(recruit);
+            }
+        }
+
+        void ClearKeyboardFocusHighlights()
+        {
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var v = seats[i];
+                if (v == null) continue;
+                v.GetComponent<PewSeatHoverHighlight>()?.SetKeyboardFocused(false);
+            }
+        }
+
+        void SetKeyboardFocusHighlight(RecruitInstance recruit)
+        {
+            if (recruit == null) return;
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var v = seats[i];
+                if (v == null || v.Bound != recruit) continue;
+                v.GetComponent<PewSeatHoverHighlight>()?.SetKeyboardFocused(true);
+                break;
+            }
+        }
+
+        /// <summary>Open unit card on a recruit without LMB toggle-close behavior.</summary>
+        void OpenUnitSelectionOn(RecruitInstance recruit)
+        {
+            if (recruit == null) return;
+            AutoWireDossierFromTownUI();
+            HideBottomDialogueStrip();
+            CompactUnitStatsPanel();
+            RewireDossierActionButtons();
+
+            selected = recruit;
+            if (dossierModal == null)
+            {
+                Debug.LogWarning(
+                    "[DemonKnight] OpenUnitSelectionOn: Panel_Dossier still null after Ensure — "
+                    + "cannot show recruit card (tip keyboard-selector).");
+                return;
+            }
+
+            dossierModal.SetActive(true);
+            dossierModal.transform.SetAsLastSibling();
+            RaiseTownModalAboveStars(dossierModal);
+            VictoryStarBadge.SetSuppressedForTownModals(true);
+            PositionUnitStatsNearSelected(recruit);
+            LockSeatHighlight(recruit);
+            SetKeyboardFocusHighlight(recruit);
+            RefreshDossier();
+            Town?.RememberChurchSelection(recruit);
+            EnsurePanelStatusLine();
         }
 
         /// <summary>Push TownSplitUIController.playerGold into the HUD gold label.</summary>
@@ -2252,6 +2451,8 @@ public class SomersetChurchUI : MonoBehaviour
 
             foreach (Transform child in pewSeatLayer) Destroy(child.gameObject);
             seats.Clear();
+            // tip: keyboard-selector — pew rebuild clears WASD focus.
+            keyboardFocusSeat = -1;
             InvalidateChurchAssignCache();
 
             town ??= new List<RecruitInstance>();
@@ -2907,6 +3108,8 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             selected = recruit;
+            // tip: keyboard-selector — mouse select syncs WASD focus seat (mouse path unchanged).
+            keyboardFocusSeat = Mathf.Clamp(recruit.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1);
             if (dossierModal == null)
             {
                 Debug.LogWarning(
@@ -2922,6 +3125,8 @@ public class SomersetChurchUI : MonoBehaviour
             VictoryStarBadge.SetSuppressedForTownModals(true);
             PositionUnitStatsNearSelected(recruit);
             LockSeatHighlight(recruit);
+            ClearKeyboardFocusHighlights();
+            SetKeyboardFocusHighlight(recruit);
             RefreshDossier();
             // Keep TownSplit selection in sync for hire/intel helpers — portrait is already on the card.
             Town?.RememberChurchSelection(recruit);
@@ -2937,6 +3142,13 @@ public class SomersetChurchUI : MonoBehaviour
             bool wasOpen = dossierModal != null && dossierModal.activeSelf;
             if (dossierModal != null) dossierModal.SetActive(false);
             ClearSeatMenuLocks();
+            // tip: keyboard-selector — keep seat focus rim after menu close so WASD can continue.
+            if (keyboardFocusSeat >= 0)
+            {
+                var focused = FindRecruitAtSeat(keyboardFocusSeat);
+                ClearKeyboardFocusHighlights();
+                if (focused != null) SetKeyboardFocusHighlight(focused);
+            }
             if (wasOpen)
             {
                 // tip: fix-stars-bleed-panels — restore pew ★ after unit-info closes (if no other modal).
