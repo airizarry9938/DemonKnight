@@ -116,7 +116,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Full Report Potential band: archetype class ceiling as a growth band (not the exact roll).
-        /// tip: full-report-traits-gate — band + traits unlock only after Full Report (30g).
+        /// tip: intel-unlock-stat-gates — Potential unlocks only after Full Report (30g); traits at Investigate.
         /// Matches <see cref="RollOnto"/> ranges so players see the bucket without the precise ×mult.
         /// </summary>
         public static void GetArchetypeBand(SecretArchetype arch, out float minMult, out float maxMult)

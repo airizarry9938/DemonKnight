@@ -1,3 +1,4 @@
+// tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: battle-bg-fullscreen — battle BG cover fullscreen; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -186,7 +187,12 @@ namespace ArthurianAutobattler
         public bool HasScoutIntel => isScouted || intelTierUnlocked >= 1;
 
         /// <summary>
-        /// tip: full-report-traits-gate — Traits / Potential / Friends / Rivals unlock only at Full Report (30g).
+        /// tip: intel-unlock-stat-gates — Investigate (20g) unlocks traits / Friends / Rivals / Spark.
+        /// </summary>
+        public bool HasInvestigateIntel => intelTierUnlocked >= 2;
+
+        /// <summary>
+        /// tip: intel-unlock-stat-gates — Full Report (30g) unlocks Potential band + exact Full Potential.
         /// </summary>
         public bool HasFullReportIntel => intelTierUnlocked >= 3;
 
@@ -329,9 +335,10 @@ namespace ArthurianAutobattler
         public const int KnightHireCeil = 160;
 
         /// <summary>
-        /// Intel costs (tip: full-report-traits-gate):
-        /// Scout 10g → HP/ATK/SPD (train-live-refresh sheet); Investigate 20g mid-tier;
-        /// Full Report 30g → Traits + Potential band + exact Full Potential.
+        /// Intel costs (tip: intel-unlock-stat-gates):
+        /// Scout 10g → HP/ATK only; Investigate 20g → traits;
+        /// Full Report 30g → Potential band + exact Full Potential.
+        /// Gates persist via RememberIntel across waves.
         /// </summary>
         public const int IntelTier1Cost = 10;
         public const int IntelTier2Cost = 20;
@@ -746,13 +753,13 @@ namespace ArthurianAutobattler
                 info += "\n";
             }
 
-            // tip: full-report-traits-gate — Scout = HP/ATK/SPD; Full Report = traits + Potential + exact ×mult.
-            // tip: train-live-refresh — Scout shows base+known Train/★ immediately (no ×potential leak).
+            // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential.
+            // tip: train-live-refresh — Scout sheet uses GetScoutKnownSheet (no ×potential leak).
             // Never free-reveal; intel persists only when purchased (RememberIntel).
             if (HasScoutIntel)
             {
-                GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd);
-                info += $"HP: {shownHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}/s\n";
+                GetScoutKnownSheet(out int shownHp, out int shownAtk, out float _);
+                info += $"HP: {shownHp} | ATK: {shownAtk}\n";
                 // tip: scout-sell-battle-pews — known Train upgrades show on the info panel.
                 if (trainedHP + trainedATK + trainedSPD > 0)
                     info += $"<color=#B8E986>Upgrades: HP+{trainedHP} · ATK+{trainedATK} · SPD+{trainedSPD}</color>\n";
@@ -762,9 +769,8 @@ namespace ArthurianAutobattler
             else
                 info += $"HP: ??? | ATK: ??? (Scout {IntelTier1Cost}g)\n";
 
-            if (HasFullReportIntel)
+            if (HasInvestigateIntel)
             {
-                info += $"<color=#FFD700>Potential: {HiddenPotentialSystem.FormatPotentialBand(secretArchetype)}</color>\n";
                 info += $"Trait: {primaryTrait} | Loves: {lovedTrait} | Hates: {hatedTrait}\n";
                 if (!string.IsNullOrEmpty(hiddenTraitId))
                 {
@@ -777,10 +783,12 @@ namespace ArthurianAutobattler
                     info += "Spark: —\n";
             }
             else
-            {
+                info += $"Traits: ??? (Investigate {IntelTier2Cost}g)\n";
+
+            if (HasFullReportIntel)
+                info += $"<color=#FFD700>Potential: {HiddenPotentialSystem.FormatPotentialBand(secretArchetype)}</color>\n";
+            else
                 info += $"Potential: ??? (Full Report {IntelTier3Cost}g)\n";
-                info += $"Traits: ??? (Full Report {IntelTier3Cost}g)\n";
-            }
 
             // Hire add-ons / subtractions — same math as Recruit (Ng).
             info += $"<color=#FFE066>{hire.FormatDossierLines()}</color>\n";

@@ -19,7 +19,8 @@ namespace ArthurianAutobattler
     /// <summary>tip: pew-return-stars-night — wave→town survivors reappear on pews with ★ for Train/Mediate/Scout; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
-    /// <summary>tip: full-report-traits-gate — Traits/Potential gated behind Full Report 30g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
+    /// <summary>tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
+    /// <summary>tip: full-report-traits-gate — prior Full Report traits gate; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: warband-panel-intel-gate — warband panel Scout gate companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: warband-pew-persist — survivors carry hired; pew pool persists; end on win or can't purchase; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
