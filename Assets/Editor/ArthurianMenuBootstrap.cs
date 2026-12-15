@@ -86,7 +86,7 @@ public static class ArthurianMenuBootstrap
 
 
     // tip: tipladder-church-lambda-pin — embed Force Write Tip Actors Only (HardTip-pin 4 actors; no TipLadder Force Sync).
-    const string ForceWriteTipActorsHardTipSha = "5855da3dddfb55301073520df6361a11849ed78c"; // difficulty-thieves feature (GameLoop+ThiefTax)
+    const string ForceWriteTipActorsHardTipSha = "21d1aa7b3d1d77106cf4167baae6fe8e86f85ac8"; // thieves-tip-compile-pin feature 21d1aa7 (GameLoop+ThiefTax)
     // tip: fix-battle-facing-apply — Church FIRST (lambda wraps); then GameLoop/UVA/VSB. SoftPromote Persist never edit.
     static readonly string[] ForceWriteTipActorRels =
     {
