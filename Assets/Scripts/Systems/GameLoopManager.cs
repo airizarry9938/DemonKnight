@@ -19,6 +19,7 @@ namespace ArthurianAutobattler
     /// <summary>tip: pew-return-stars-night — wave→town survivors reappear on pews with ★ for Train/Mediate/Scout; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
+    /// <summary>tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: full-report-traits-gate — prior Full Report traits gate; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
@@ -168,8 +169,8 @@ namespace ArthurianAutobattler
         /// <summary>Hire discount for all units after Buy Tavern Round (this wave).</summary>
         public const int TavernRoundHireDiscount = 10;
 
-        /// <summary>Balance V2: +10g per living marcher at wave end.</summary>
-        public const int SurvivorBountyGold = 10;
+        /// <summary>tip: survive-wave-gold — +20g per living marcher at wave end (was Balance V2 +10).</summary>
+        public const int SurvivorBountyGold = 20;
 
         /// <summary>Phase 5 Dice Big Win — free Train purchases.</summary>
         public int trainingVouchers;

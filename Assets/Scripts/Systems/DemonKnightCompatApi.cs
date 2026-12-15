@@ -16,7 +16,8 @@ namespace ArthurianAutobattler
     {
         public const int WaveVictoryGold = 200;
         public const int WaveLossGold = 100;
-        public const int SurvivorBountyGold = 10;
+        /// <summary>tip: survive-wave-gold — +20g per living marcher at wave end.</summary>
+        public const int SurvivorBountyGold = 20;
 
         const BindingFlags InstancePublic =
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
