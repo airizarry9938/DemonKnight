@@ -20,7 +20,8 @@ namespace ArthurianAutobattler
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
-    // tip: survive-wave-gold — companion tip (survivor +20g); SoftPromote Persist untouched.
+    // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
+// tip: survive-wave-gold — companion tip (survivor +20g); SoftPromote Persist untouched.
     // tip: dice-three-strike-bets — companion tip (dice strike/bets); SoftPromote Persist untouched.
     // tip: intel-unlock-stat-gates — companion tip (scout-safe warband sorts); SoftPromote Persist untouched.
     // tip: full-report-traits-gate — prior companion tip; SoftPromote Persist untouched.

@@ -20,6 +20,7 @@ namespace ArthurianAutobattler
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader rivalry companion; SoftPromote Persist untouched.
     // tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
+// tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: intel-unlock-stat-gates — Scout/Investigate/Full Report layer gates companion; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — prior Full Report traits gate companion; SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
