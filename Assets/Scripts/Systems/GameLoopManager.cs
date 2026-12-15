@@ -19,6 +19,7 @@ namespace ArthurianAutobattler
     /// <summary>tip: pew-return-stars-night — wave→town survivors reappear on pews with ★ for Train/Mediate/Scout; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
+    /// <summary>tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: full-report-traits-gate — prior Full Report traits gate; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>

@@ -28,6 +28,7 @@ namespace ArthurianAutobattler
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched.
+    // tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
     // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — prior Full Report traits gate (superseded); SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
@@ -969,6 +970,9 @@ public class SomersetChurchUI : MonoBehaviour
             if (town.startDiceButton != null) widgets.Add(town.startDiceButton.transform);
             if (town.rollDiceButton != null) widgets.Add(town.rollDiceButton.transform);
             if (town.cashOutButton != null) widgets.Add(town.cashOutButton.transform);
+            // tip: dice-three-strike-bets — scoop Bet± into Panel_TavernDice with Start/Roll/CashOut.
+            if (town.betDownButton != null) widgets.Add(town.betDownButton.transform);
+            if (town.betUpButton != null) widgets.Add(town.betUpButton.transform);
             if (widgets.Count == 0) return;
 
             // Already under a dedicated dice panel?
@@ -1132,6 +1136,8 @@ public class SomersetChurchUI : MonoBehaviour
             AddRootFrom(town.startDiceButton);
             AddRootFrom(town.rollDiceButton);
             AddRootFrom(town.cashOutButton);
+            AddRootFrom(town.betDownButton);
+            AddRootFrom(town.betUpButton);
         }
 
         private static GameObject FindDicePanelRoot(Transform leaf)
@@ -1189,6 +1195,8 @@ public class SomersetChurchUI : MonoBehaviour
                 HideIfOrphanDiceWidget(town.startDiceButton != null ? town.startDiceButton.gameObject : null);
                 HideIfOrphanDiceWidget(town.rollDiceButton != null ? town.rollDiceButton.gameObject : null);
                 HideIfOrphanDiceWidget(town.cashOutButton != null ? town.cashOutButton.gameObject : null);
+                HideIfOrphanDiceWidget(town.betDownButton != null ? town.betDownButton.gameObject : null);
+                HideIfOrphanDiceWidget(town.betUpButton != null ? town.betUpButton.gameObject : null);
             }
 
             // Always re-assert HUD Dice visibility after any hide pass.

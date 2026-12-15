@@ -1,3 +1,4 @@
+// tip: dice-three-strike-bets — 3 busts lock ante gambling per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
 using UnityEngine;
 using UnityEngine.Events;
 using System.Collections.Generic;
@@ -6,16 +7,74 @@ namespace ArthurianAutobattler
 {
     public class TavernDiceMinigame : MonoBehaviour
     {
+        /// <summary>Default ante ladder. Keep any smaller serialized entryFee; always include 5 / 20 / 50.</summary>
+        public static readonly int[] RequiredBetSteps = { 5, 20, 50 };
+
         public int entryFee = 5;
         public int currentPot = 0;
         public int rollStreak = 0;
         public bool isPlaying = false;
 
+        /// <summary>Sorted unique ante steps for this session (includes RequiredBetSteps + any smaller existing fee).</summary>
+        public List<int> betSteps = new List<int>();
+
         public UnityEvent<int, int> OnRollSuccess = new UnityEvent<int, int>();
         public UnityEvent OnBust = new UnityEvent();
 
+        private void Awake()
+        {
+            RebuildBetSteps();
+        }
+
+        /// <summary>
+        /// Build ante ladder: keep existing smaller bets if present, always add 5g / 20g / 50g.
+        /// </summary>
+        public void RebuildBetSteps()
+        {
+            var set = new SortedSet<int>();
+            if (entryFee > 0 && entryFee < RequiredBetSteps[0])
+                set.Add(entryFee);
+            foreach (int step in RequiredBetSteps)
+                if (step > 0) set.Add(step);
+            // Preserve any inspector/runtime steps already collected that are positive.
+            if (betSteps != null)
+            {
+                foreach (int s in betSteps)
+                    if (s > 0) set.Add(s);
+            }
+            betSteps = new List<int>(set);
+            if (betSteps.Count == 0)
+                betSteps.Add(5);
+            // Snap entryFee onto the ladder (prefer current if already on it).
+            if (!betSteps.Contains(entryFee))
+                entryFee = betSteps[0];
+        }
+
+        public void CycleBet(int direction)
+        {
+            if (isPlaying) return;
+            RebuildBetSteps();
+            if (betSteps.Count == 0) return;
+            int idx = betSteps.IndexOf(entryFee);
+            if (idx < 0) idx = 0;
+            idx = (idx + direction) % betSteps.Count;
+            if (idx < 0) idx += betSteps.Count;
+            entryFee = betSteps[idx];
+        }
+
+        public void SetBet(int amount)
+        {
+            if (isPlaying) return;
+            RebuildBetSteps();
+            if (betSteps.Contains(amount))
+                entryFee = amount;
+        }
+
         public void StartGame(ref int playerGold)
         {
+            // tip: dice-three-strike-bets — three strikes lock ante gambling for this wave/night.
+            if (DiceManager.Ensure().IsAnteGamblingLocked)
+                return;
             if (playerGold < entryFee || isPlaying) return;
             playerGold -= entryFee;
             currentPot = entryFee;
@@ -45,6 +104,7 @@ namespace ArthurianAutobattler
                 rollStreak = 0;
                 isPlaying = false;
                 if (cursedDice) ApplyCursedDiceGrudge();
+                DiceManager.Ensure().RecordAnteBust();
                 OnBust?.Invoke();
             }
             else
@@ -91,6 +151,7 @@ namespace ArthurianAutobattler
     /// Master Spec Phase 5 — free stakes roll once per StartTownRecruitPhase.
     /// Small Win 1.5× gold · Big Win +2 Training Voucher · Jackpot free hire.
     /// Cursed Dice relic: wager +1 staged grudge for guaranteed Jackpot.
+    /// tip: dice-three-strike-bets — ante bust strikes lock gambling per wave; reset next night.
     /// </summary>
     public class DiceManager : MonoBehaviour
     {
@@ -98,13 +159,23 @@ namespace ArthurianAutobattler
 
         public const string LegendSparkId = RecruitInstance.LegendSparkId;
 
+        /// <summary>Three strikes you're out — ante gambling locks after this many busts per wave.</summary>
+        public const int MaxAnteBustsPerWave = 3;
+
         [Tooltip("Free stakes rolls remaining this town phase.")]
         public int freeRollsRemaining;
 
         [Tooltip("When true and Cursed Dice relic owned, next free roll wagers +1 staged grudge for Jackpot.")]
         public bool wagerCursedDiceForJackpot;
 
+        [Tooltip("Ante busts (rolled a 1) counted this wave/night.")]
+        public int anteBustsThisWave;
+
         public string lastResultMessage = "";
+
+        public bool IsAnteGamblingLocked => anteBustsThisWave >= MaxAnteBustsPerWave;
+
+        public int AnteStrikesRemaining => Mathf.Max(0, MaxAnteBustsPerWave - anteBustsThisWave);
 
         public static DiceManager Ensure()
         {
@@ -122,13 +193,37 @@ namespace ArthurianAutobattler
             else if (Instance != this) Destroy(gameObject);
         }
 
-        /// <summary>Call from StartTownRecruitPhase — grants exactly 1 free roll.</summary>
+        /// <summary>Call from StartTownRecruitPhase — grants exactly 1 free roll; resets ante strikes.</summary>
         public void GrantTownPhaseFreeRoll()
         {
             freeRollsRemaining = 1;
             wagerCursedDiceForJackpot = false;
+            ResetWaveAnteStrikes();
             lastResultMessage = "Free stakes roll ready.";
-            Debug.Log("[DemonKnight] DiceManager: +1 free stakes roll this town phase.");
+            Debug.Log("[DemonKnight] DiceManager: +1 free stakes roll this town phase; ante strikes reset.");
+        }
+
+        /// <summary>Reset three-strike bust counter for the new wave/night.</summary>
+        public void ResetWaveAnteStrikes()
+        {
+            anteBustsThisWave = 0;
+        }
+
+        /// <summary>Record an ante gambling bust. Returns true when the wave lock engages.</summary>
+        public bool RecordAnteBust()
+        {
+            anteBustsThisWave = Mathf.Min(MaxAnteBustsPerWave, anteBustsThisWave + 1);
+            bool locked = IsAnteGamblingLocked;
+            if (locked)
+            {
+                lastResultMessage = "Three strikes — dice gambling locked this wave.";
+                Debug.Log("[DemonKnight] DiceManager: ante gambling LOCKED (3 busts this wave).");
+            }
+            else
+            {
+                lastResultMessage = $"Bust! Strikes {anteBustsThisWave}/{MaxAnteBustsPerWave} this wave.";
+            }
+            return locked;
         }
 
         public bool HasCursedDiceRelic => SomersetRunes.HasRelic(RelicID.CursedDiceOfCaerleon);
@@ -136,6 +231,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Spend one free roll. When <paramref name="cursedWager"/> and relic held,
         /// stage +1 grudge on a random pew soul and force Jackpot.
+        /// Free stakes are independent of ante three-strike lock.
         /// </summary>
         public bool TryFreeRoll(bool cursedWager, out string message)
         {
