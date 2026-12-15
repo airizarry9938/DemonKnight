@@ -1,6 +1,7 @@
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
+// tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -94,10 +95,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "e7add3aea07f5732423a5bf9263763d3d90e9b0b"; // pin → fix-battle-facing-apply Church-lambda feature e7add3a
+    public const string HardTipCommitSha = "1a13ba348ddbb28ac81d2dd752b36e20a7f27b49"; // pin → intel-unlock-stat-gates feature 1a13ba3
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "fix-battle-facing-apply";
+    private const string ExpectedPackageId = "intel-unlock-stat-gates";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -116,6 +117,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "fix-battle-facing-apply",
             "tipladder-church-lambda-pin",
         "somerset-church-unityaction-wrap",
         "force-write-tip-actors-menu",
@@ -1059,7 +1061,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
+                || (body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
                     && body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
                     && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
@@ -1105,7 +1108,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
+                || (body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
                     && body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
                     && body.IndexOf("force-write-tip-actors-menu", StringComparison.Ordinal) < 0
@@ -1119,6 +1123,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf(", CloseFloatingModals)", StringComparison.Ordinal) >= 0
                 || body.IndexOf("UnityAction(CloseFloatingModals)", StringComparison.Ordinal) >= 0
                 || body.IndexOf("GetScoutKnownSheet", StringComparison.Ordinal) < 0
+                || body.IndexOf("HasInvestigateIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
@@ -1168,7 +1173,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: fix-church-backdrop-seats — TownSplit must ForceOverwrite with church HUD hosts.
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || (body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
+                || (body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
+                    && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
@@ -4763,6 +4769,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
+                       || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")
                        || body.Contains("train-live-refresh")
                        || body.Contains("warband-panel-intel-gate")

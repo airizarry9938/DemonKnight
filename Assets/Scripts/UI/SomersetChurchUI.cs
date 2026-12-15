@@ -28,7 +28,8 @@ namespace ArthurianAutobattler
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched.
-    // tip: full-report-traits-gate — traits/potential/friends/rivals behind Full Report 30g; SoftPromote Persist untouched.
+    // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
+    // tip: full-report-traits-gate — prior Full Report traits gate (superseded); SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — warband panel Scout gate; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
@@ -4286,7 +4287,7 @@ public class SomersetChurchUI : MonoBehaviour
                     ? "\n<color=#B8E986>Crossbow — can attack from BACK</color>"
                     : "");
 
-            // tip: full-report-traits-gate — Scout HP/ATK/SPD (train-live-refresh sheet); Full Report traits.
+            // tip: intel-unlock-stat-gates — Scout HP/ATK; Investigate traits; Full Report potential.
             // tip: warband-panel-intel-gate — no free reveal on unscouted warband rows.
             string statsLine;
             string growth = "";
@@ -4294,8 +4295,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (m.HasScoutIntel)
             {
                 // tip: train-live-refresh — scout-safe base+Train/★ (no ×potential leak via GetEffective*).
-                m.GetScoutKnownSheet(out int hp, out int atk, out float spd);
-                statsLine = $"HP {hp}  |  ATK {atk}  |  SPD {spd:F1}/s";
+                m.GetScoutKnownSheet(out int hp, out int atk, out float _);
+                statsLine = $"HP {hp}  |  ATK {atk}";
                 growth = (m.trainedHP + m.trainedATK + m.trainedSPD) > 0
                                 || m.EffectiveVeteranRank > 0
                     ? $"\n<color=#B8E986>Trained HP+{m.trainedHP} ATK+{m.trainedATK} SPD+{m.trainedSPD}"
@@ -4311,13 +4312,13 @@ public class SomersetChurchUI : MonoBehaviour
             }
             else
             {
-                statsLine = $"HP ???  |  ATK ???  |  SPD ??? (Scout {RecruitInstance.IntelTier1Cost}g)";
+                statsLine = $"HP ???  |  ATK ??? (Scout {RecruitInstance.IntelTier1Cost}g)";
             }
 
             string traitLine;
             string friendsLine;
             string rivalsLine;
-            if (m.HasFullReportIntel)
+            if (m.HasInvestigateIntel)
             {
                 traitLine = $"Mood: {mood}  ·  Trait: {m.primaryTrait}";
                 friendsLine = $"<color=#7CFF9A>Friends:</color> {DescribeFriends(m, party)}";
@@ -4325,9 +4326,9 @@ public class SomersetChurchUI : MonoBehaviour
             }
             else
             {
-                traitLine = $"Mood: {mood}  ·  Traits: ??? (Full Report {RecruitInstance.IntelTier3Cost}g)";
-                friendsLine = $"<color=#7CFF9A>Friends:</color> ??? (Full Report {RecruitInstance.IntelTier3Cost}g)";
-                rivalsLine = $"<color=#FF8888>Rivals:</color> ??? (Full Report {RecruitInstance.IntelTier3Cost}g)";
+                traitLine = $"Mood: {mood}  ·  Traits: ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
+                friendsLine = $"<color=#7CFF9A>Friends:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
+                rivalsLine = $"<color=#FF8888>Rivals:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
             }
 
             return $"<b>{numBit}{m.characterName}</b>  ({m.unitType})  ·  {m.assignedRole} → <b>{row}</b>{reachWarn}\n"

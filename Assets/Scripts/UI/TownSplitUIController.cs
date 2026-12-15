@@ -19,7 +19,8 @@ namespace ArthurianAutobattler
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader rivalry companion; SoftPromote Persist untouched.
-    // tip: full-report-traits-gate — Full Report traits/potential gate companion; SoftPromote Persist untouched.
+    // tip: intel-unlock-stat-gates — Scout/Investigate/Full Report layer gates companion; SoftPromote Persist untouched.
+    // tip: full-report-traits-gate — prior Full Report traits gate companion; SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — warband panel Scout gate companion; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
