@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — facing tip companion must not stomp SomersetChurchUI lambdas back to bare CloseFloatingModals.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -4343,12 +4344,18 @@ public class SomersetChurchUI : MonoBehaviour
                 potentialLine = $"Potential: ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
             }
 
+            // tip: difficulty-thieves — Full Report on warband row reveals hidden Thief.
+            string thiefLine = "";
+            if (m.HasFullReportIntel && m.isHiddenThief)
+                thiefLine = "\n<color=#FF6644><b>THIEF</b> — steals gold at March until Sold or killed.</color>";
+
             return $"<b>{numBit}{m.characterName}</b>  ({m.unitType})  ·  {m.assignedRole} → <b>{row}</b>{reachWarn}\n"
                    + $"{statsLine}{growth}{moraleBit}\n"
                    + $"{traitLine}\n"
                    + $"{friendsLine}\n"
                    + $"{rivalsLine}\n"
-                   + potentialLine;
+                   + potentialLine
+                   + thiefLine;
         }
 
         private static string DescribeFriends(RecruitInstance m, List<RecruitInstance> party)

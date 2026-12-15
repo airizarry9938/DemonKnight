@@ -1,3 +1,4 @@
+// tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
@@ -85,7 +86,8 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "investigate-potential-band";
+    public const string TipPackageId = "difficulty-thieves";
+    // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -566,7 +568,8 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
+                || body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0
                 || body.IndexOf("survive-wave-gold", StringComparison.Ordinal) >= 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) >= 0
                 || body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) >= 0
@@ -1295,7 +1298,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
+                || (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
+                    && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
                     && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
@@ -1350,7 +1354,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
+                || (body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
+                    && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
                     && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
@@ -1512,7 +1517,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "1e1b92b2e1959373a576448ddccdd645317faa57"; // HardTip SHA fallback → investigate-potential-band feature 1e1b92b
+            hard = "5855da3dddfb55301073520df6361a11849ed78c"; // HardTip SHA fallback → difficulty-thieves feature 5855da3
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1596,7 +1601,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (investigate-potential-band)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (difficulty-thieves)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
