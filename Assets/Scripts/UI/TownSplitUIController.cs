@@ -19,7 +19,8 @@ namespace ArthurianAutobattler
     // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader rivalry companion; SoftPromote Persist untouched.
-    // tip: intel-unlock-stat-gates — Scout/Investigate/Full Report layer gates companion; SoftPromote Persist untouched.
+    // tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
+// tip: intel-unlock-stat-gates — Scout/Investigate/Full Report layer gates companion; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — prior Full Report traits gate companion; SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — warband panel Scout gate companion; SoftPromote Persist untouched.
@@ -52,6 +53,10 @@ namespace ArthurianAutobattler
         public Button startDiceButton;
         public Button rollDiceButton;
         public Button cashOutButton;
+        [Tooltip("Cycle ante down through 5/20/50g (keeps smaller fees if present).")]
+        public Button betDownButton;
+        [Tooltip("Cycle ante up through 5/20/50g.")]
+        public Button betUpButton;
 
         [Header("Town Crowd → Church Pews")]
         [Tooltip("Parent for seat buttons. Prefer PewSeatLayer under ChurchBackground.")]
@@ -853,9 +858,13 @@ namespace ArthurianAutobattler
             startDiceButton?.onClick.AddListener(OnStartDiceClicked);
             rollDiceButton?.onClick.AddListener(OnRollDiceClicked);
             cashOutButton?.onClick.AddListener(OnCashOutOrCursedWagerClicked);
+            EnsureDiceBetButtons();
+            betDownButton?.onClick.AddListener(() => AdjustDiceBet(-1));
+            betUpButton?.onClick.AddListener(() => AdjustDiceBet(+1));
 
             if (diceGame != null)
             {
+                diceGame.RebuildBetSteps();
                 diceGame.OnRollSuccess.AddListener((roll, pot) =>
                 {
                     int gambler = SomersetRunes.GetRank(BankRuneID.Gambler);
@@ -864,9 +873,113 @@ namespace ArthurianAutobattler
                         : "";
                     UpdateDiceUI($"Rolled {roll}! Pot: {pot}g{extra}");
                 });
-                diceGame.OnBust.AddListener(() => UpdateDiceUI("<color=red>ROLLED A 1! BUST!</color>"));
+                // tip: dice-three-strike-bets — bust counts toward per-wave three-strike lock.
+                diceGame.OnBust.AddListener(OnDiceBustUi);
             }
             RefreshDiceButtonLabels();
+        }
+
+        void OnDiceBustUi()
+        {
+            var dm = DiceManager.Ensure();
+            if (dm.IsAnteGamblingLocked)
+            {
+                UpdateDiceUI(
+                    "<color=red>ROLLED A 1! BUST!</color> "
+                    + "<color=#FF8866>Three strikes — gambling locked this wave.</color>");
+            }
+            else
+            {
+                UpdateDiceUI(
+                    $"<color=red>ROLLED A 1! BUST!</color> "
+                    + $"Strikes {dm.anteBustsThisWave}/{DiceManager.MaxAnteBustsPerWave} this wave.");
+            }
+        }
+
+        void AdjustDiceBet(int direction)
+        {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Dice"))
+                return;
+            if (diceGame == null) return;
+            if (diceGame.isPlaying) return;
+            if (DiceManager.Ensure().IsAnteGamblingLocked)
+            {
+                UpdateDiceUI("Gambling locked this wave (3 strikes).");
+                RefreshDiceButtonLabels();
+                return;
+            }
+            diceGame.CycleBet(direction);
+            UpdateDiceUI($"Ante set to {diceGame.entryFee}g.");
+            RefreshDiceButtonLabels();
+        }
+
+        /// <summary>Create Bet− / Bet+ under the dice panel when scene refs are missing.</summary>
+        void EnsureDiceBetButtons()
+        {
+            if (diceGame == null)
+            {
+                diceGame = FindFirstObjectByType<TavernDiceMinigame>()
+                           ?? gameObject.AddComponent<TavernDiceMinigame>();
+            }
+            diceGame.RebuildBetSteps();
+
+            Transform panel = null;
+            if (startDiceButton != null) panel = startDiceButton.transform.parent;
+            else if (rollDiceButton != null) panel = rollDiceButton.transform.parent;
+            else if (cashOutButton != null) panel = cashOutButton.transform.parent;
+            if (panel == null) return;
+
+            if (betDownButton == null)
+            {
+                var existing = panel.Find("BetDown");
+                if (existing != null) betDownButton = existing.GetComponent<Button>();
+            }
+            if (betUpButton == null)
+            {
+                var existing = panel.Find("BetUp");
+                if (existing != null) betUpButton = existing.GetComponent<Button>();
+            }
+
+            if (betDownButton == null)
+                betDownButton = CreateRuntimeDiceChromeButton(panel, "BetDown", "Bet −", new Vector2(-110f, -160f));
+            if (betUpButton == null)
+                betUpButton = CreateRuntimeDiceChromeButton(panel, "BetUp", "Bet +", new Vector2(110f, -160f));
+        }
+
+        static Button CreateRuntimeDiceChromeButton(Transform parent, string name, string label, Vector2 anchoredPos)
+        {
+            var existing = parent.Find(name);
+            if (existing != null)
+            {
+                var b = existing.GetComponent<Button>();
+                if (b != null) return b;
+            }
+
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(120f, 36f);
+            rt.anchoredPosition = anchoredPos;
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.28f, 0.20f, 0.12f, 0.95f);
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+
+            var textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(go.transform, false);
+            var textRt = textGo.GetComponent<RectTransform>();
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = Vector2.zero;
+            textRt.offsetMax = Vector2.zero;
+            var tmp = textGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.fontSize = 16;
+            tmp.color = Color.white;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            return btn;
         }
 
         void OnStartDiceClicked()
@@ -889,6 +1002,12 @@ namespace ArthurianAutobattler
             }
 
             if (diceGame == null) return;
+            if (DiceManager.Ensure().IsAnteGamblingLocked)
+            {
+                UpdateDiceUI("Three strikes — dice gambling locked this wave.");
+                RefreshDiceButtonLabels();
+                return;
+            }
             if (!diceGame.isPlaying)
                 diceGame.StartGame(ref playerGold);
             UpdateHUD();
@@ -913,6 +1032,13 @@ namespace ArthurianAutobattler
 
             if (!diceGame.isPlaying)
             {
+                // tip: dice-three-strike-bets — lock ante start after 3 busts this wave.
+                if (DiceManager.Ensure().IsAnteGamblingLocked)
+                {
+                    UpdateDiceUI("Three strikes — dice gambling locked this wave.");
+                    RefreshDiceButtonLabels();
+                    return;
+                }
                 // Free stakes is Start's job; Roll always ante-starts the gambling loop.
                 if (playerGold < diceGame.entryFee)
                 {
@@ -970,12 +1096,19 @@ namespace ArthurianAutobattler
         {
             var dm = DiceManager.Ensure();
             bool antePlaying = diceGame != null && diceGame.isPlaying;
+            bool anteLocked = dm.IsAnteGamblingLocked;
+            if (diceGame != null) diceGame.RebuildBetSteps();
+
             if (currentPotText != null)
             {
+                string strikes = anteLocked
+                    ? "LOCKED (3 strikes)"
+                    : $"Strikes {dm.anteBustsThisWave}/{DiceManager.MaxAnteBustsPerWave}";
                 if (dm.freeRollsRemaining > 0 && !antePlaying)
-                    currentPotText.text = $"Free roll: {dm.freeRollsRemaining}";
+                    currentPotText.text = $"Free roll: {dm.freeRollsRemaining} · {strikes}";
                 else
-                    currentPotText.text = $"Pot: {(diceGame != null ? diceGame.currentPot : 0)}g";
+                    currentPotText.text =
+                        $"Pot: {(diceGame != null ? diceGame.currentPot : 0)}g · Ante {diceGame?.entryFee ?? 5}g · {strikes}";
             }
 
             if (startDiceButton != null)
@@ -987,10 +1120,12 @@ namespace ArthurianAutobattler
                 }
                 else
                 {
-                    startDiceButton.interactable = !antePlaying
+                    startDiceButton.interactable = !anteLocked && !antePlaying
                         && diceGame != null && playerGold >= diceGame.entryFee;
                     SetButtonLabel(startDiceButton,
-                        diceGame != null ? $"Start ({diceGame.entryFee}g)" : "Start");
+                        anteLocked
+                            ? "Locked (3 strikes)"
+                            : (diceGame != null ? $"Start ({diceGame.entryFee}g)" : "Start"));
                 }
             }
 
@@ -998,8 +1133,10 @@ namespace ArthurianAutobattler
             if (rollDiceButton != null)
             {
                 rollDiceButton.interactable = antePlaying
-                    || (diceGame != null && playerGold >= diceGame.entryFee);
-                if (!antePlaying)
+                    || (!anteLocked && diceGame != null && playerGold >= diceGame.entryFee);
+                if (anteLocked && !antePlaying)
+                    SetButtonLabel(rollDiceButton, "Locked");
+                else if (!antePlaying)
                     SetButtonLabel(rollDiceButton, "Roll (start)");
                 else
                     SetButtonLabel(rollDiceButton, "Roll");
@@ -1018,6 +1155,19 @@ namespace ArthurianAutobattler
                     cashOutButton.interactable = antePlaying && diceGame != null && diceGame.currentPot > 0;
                     SetButtonLabel(cashOutButton, "Cash Out");
                 }
+            }
+
+            bool canAdjustBet = !antePlaying && !anteLocked;
+            if (betDownButton != null)
+            {
+                betDownButton.interactable = canAdjustBet;
+                SetButtonLabel(betDownButton, "Bet −");
+            }
+            if (betUpButton != null)
+            {
+                betUpButton.interactable = canAdjustBet;
+                SetButtonLabel(betUpButton,
+                    diceGame != null ? $"Bet + ({diceGame.entryFee}g)" : "Bet +");
             }
         }
 

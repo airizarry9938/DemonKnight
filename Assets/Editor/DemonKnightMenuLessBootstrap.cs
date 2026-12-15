@@ -2,6 +2,7 @@
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
 // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
+// tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -41,7 +42,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "intel-unlock-stat-gates";
+    public const string TipPackageId = "dice-three-strike-bets";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -71,8 +72,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → intel-unlock-stat-gates feature 1a13ba3 (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "1a13ba348ddbb28ac81d2dd752b36e20a7f27b49";
+    /// <summary>HardTip pin → dice-three-strike-bets feature cd63745 (TryBlockPausedTownAction). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "cd6374523e30e10a8b50b3ddc2f9a547ce5b51d5";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -320,7 +321,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (intel-unlock-stat-gates)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (dice-three-strike-bets)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -838,7 +839,8 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) >= 0
+            || body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) >= 0
                 || body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) >= 0
                 || body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) >= 0);
     }

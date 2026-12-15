@@ -230,6 +230,11 @@ public static class ArthurianSceneBuilder
             new Vector2(0f, -50f), new Vector2(100f, 44f), new Color(0.30f, 0.22f, 0.12f));
         townUI.cashOutButton = CreateButton(dicePanel.transform, "CashOut", "Cash Out",
             new Vector2(110f, -50f), new Vector2(140f, 44f), new Color(0.15f, 0.35f, 0.18f));
+        // tip: dice-three-strike-bets — ante ladder 5/20/50g (Bet− / Bet+).
+        townUI.betDownButton = CreateButton(dicePanel.transform, "BetDown", "Bet −",
+            new Vector2(-110f, -160f), new Vector2(120f, 36f), new Color(0.28f, 0.20f, 0.12f));
+        townUI.betUpButton = CreateButton(dicePanel.transform, "BetUp", "Bet + (5g)",
+            new Vector2(110f, -160f), new Vector2(120f, 36f), new Color(0.28f, 0.20f, 0.12f));
         townUI.tavernRoundButton = CreateButton(dicePanel.transform, "TavernRound", "Buy Round (50g)",
             new Vector2(0f, -110f), new Vector2(220f, 40f), new Color(0.40f, 0.25f, 0.10f));
         var diceClose = CreateButton(dicePanel.transform, "DiceCloseX", "X",

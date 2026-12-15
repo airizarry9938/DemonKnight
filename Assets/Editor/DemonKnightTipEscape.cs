@@ -2,6 +2,7 @@
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
 // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
+// tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
 #if UNITY_EDITOR
 using System;
 using System.IO;
@@ -82,7 +83,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "intel-unlock-stat-gates";
+    public const string TipPackageId = "dice-three-strike-bets";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -563,7 +564,8 @@ public static class DemonKnightTipEscape
             && body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) >= 0
             && body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) >= 0
             && body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) >= 0
+                || body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) >= 0
                 || body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) >= 0
                 || body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) >= 0
@@ -1289,7 +1291,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
+                || (body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
+                    && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-battle-facing-apply", StringComparison.Ordinal) < 0
                     && body.IndexOf("tipladder-church-lambda-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-church-unityaction-wrap", StringComparison.Ordinal) < 0
@@ -1340,7 +1343,10 @@ public static class DemonKnightTipEscape
         {
             if (body.IndexOf("class TownSplitUIController", StringComparison.Ordinal) < 0
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
-                || (body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
+                || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
+                || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
+                || (body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
+                    && body.IndexOf("intel-unlock-stat-gates", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-pin-hardtip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
@@ -1500,7 +1506,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "1a13ba348ddbb28ac81d2dd752b36e20a7f27b49"; // HardTip SHA fallback → intel-unlock-stat-gates feature 1a13ba3
+            hard = "cd6374523e30e10a8b50b3ddc2f9a547ce5b51d5"; // HardTip SHA fallback → dice-three-strike-bets feature cd63745
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1584,7 +1590,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (intel-unlock-stat-gates)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (dice-three-strike-bets)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -1715,6 +1721,7 @@ public static class DemonKnightTipEscape
 
         string[] stale =
         {
+            "intel-unlock-stat-gates",
             "stable-tab6-battle-sprites",
                         "warband-pew-persist",
             "battle-class-sprite-slots",
