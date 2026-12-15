@@ -1,3 +1,4 @@
+// tip: warband-intel-thief — warband gates match church + Full Report THIEF mark; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — facing tip companion must not stomp SomersetChurchUI lambdas back to bare CloseFloatingModals.
@@ -34,6 +35,7 @@ namespace ArthurianAutobattler
     // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — prior Full Report traits gate (superseded); SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
+    // tip: warband-intel-thief — warband gates match church + Full Report THIEF mark; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — warband panel Scout gate; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
@@ -3986,9 +3988,15 @@ public class SomersetChurchUI : MonoBehaviour
                     : "?";
                 float x = startX + i * (boxW + 0.02f);
                 bool meleeBack = r.IsMeleeStuckInBackRow;
-                Color fill = meleeBack ? new Color(0.55f, 0.12f, 0.10f) : boxColor;
-                string label = meleeBack ? $"#{num}!" : $"#{num}";
-                string letter = meleeBack ? "✗" : typeLetter;
+                // tip: warband-intel-thief — revealed thieves mark on battalion map so player can FRONT them to die.
+                bool revealedThief = r.HasFullReportIntel && r.isHiddenThief;
+                Color fill = revealedThief
+                    ? new Color(0.62f, 0.10f, 0.28f)
+                    : meleeBack ? new Color(0.55f, 0.12f, 0.10f) : boxColor;
+                string label = revealedThief
+                    ? $"#{num} T"
+                    : meleeBack ? $"#{num}!" : $"#{num}";
+                string letter = revealedThief ? "T" : meleeBack ? "✗" : typeLetter;
                 MakeFormationUnitBox(parent, label, letter, fill, x, anchorY, dim: false);
             }
         }
@@ -4297,7 +4305,8 @@ public class SomersetChurchUI : MonoBehaviour
                     ? "\n<color=#B8E986>Crossbow — can attack from BACK</color>"
                     : "");
 
-            // tip: investigate-potential-band — Scout HP/ATK; Investigate traits+Potential band; Full Report exact Full Potential (dossier only).
+            // tip: warband-intel-thief — warband gates match church dossier:
+            // Scout=HP/ATK; Investigate=traits+Potential band; Full Report=Full Potential + THIEF mark.
             // tip: warband-panel-intel-gate — no free reveal on unscouted warband rows.
             string statsLine;
             string growth = "";
@@ -4344,17 +4353,27 @@ public class SomersetChurchUI : MonoBehaviour
                 potentialLine = $"Potential: ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
             }
 
-            // tip: difficulty-thieves — Full Report on warband row reveals hidden Thief.
+            // tip: warband-intel-thief — Full Report = exact Full Potential + reveal THIEF (reposition to encourage death).
+            string fullPotentialLine;
             string thiefLine = "";
-            if (m.HasFullReportIntel && m.isHiddenThief)
-                thiefLine = "\n<color=#FF6644><b>THIEF</b> — steals gold at March until Sold or killed.</color>";
+            if (m.HasFullReportIntel)
+            {
+                fullPotentialLine = HiddenPotentialSystem.FormatFullPotentialLine(m);
+                if (m.isHiddenThief)
+                    thiefLine = "\n<color=#FF6644><b>THIEF</b> — steals gold at March · move FRONT to encourage death · Sell or kill stops tax.</color>";
+            }
+            else
+            {
+                fullPotentialLine = $"Full Potential: ??? (Full Report {RecruitInstance.IntelTier3Cost}g)";
+            }
 
             return $"<b>{numBit}{m.characterName}</b>  ({m.unitType})  ·  {m.assignedRole} → <b>{row}</b>{reachWarn}\n"
                    + $"{statsLine}{growth}{moraleBit}\n"
                    + $"{traitLine}\n"
                    + $"{friendsLine}\n"
                    + $"{rivalsLine}\n"
-                   + potentialLine
+                   + $"{potentialLine}\n"
+                   + fullPotentialLine
                    + thiefLine;
         }
 

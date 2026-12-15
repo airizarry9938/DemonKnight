@@ -25,6 +25,7 @@ namespace ArthurianAutobattler
 // tip: intel-unlock-stat-gates — Scout/Investigate/Full Report layer gates companion; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — prior Full Report traits gate companion; SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
+    // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
     // tip: warband-panel-intel-gate — warband panel Scout gate companion; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — companion tip bump; SoftPromote Persist untouched.
 // tip: warband-pew-persist — survivors carry hired; pew pool persists; SoftPromote Persist untouched.
