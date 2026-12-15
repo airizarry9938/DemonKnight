@@ -1,3 +1,4 @@
+// tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
@@ -47,7 +48,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "warband-intel-thief";
+    public const string TipPackageId = "keyboard-selector";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -78,8 +79,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-        /// <summary>HardTip pin → warband-intel-thief feature 338c0d6. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "338c0d62b0e77c256194130ab63cde2a176490b8";
+            /// <summary>HardTip pin → keyboard-selector feature 5aee8e1. SoftPromote Persist untouched.</summary>
+        public const string HardTipSha = "5aee8e165e79a61a327058a0438f9582c688fee9";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -337,7 +338,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (warband-intel-thief)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (keyboard-selector)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -740,7 +741,8 @@ public static class DemonKnightMenuLessBootstrap
             if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
-                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                || (body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
+                    && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0))
             {
@@ -873,7 +875,8 @@ public static class DemonKnightMenuLessBootstrap
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("keyboard-selector", StringComparison.Ordinal) >= 0
+                || body.IndexOf("warband-intel-thief", StringComparison.Ordinal) >= 0
                 || body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) >= 0
                 || body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
                 || body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0

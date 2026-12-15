@@ -1,3 +1,4 @@
+// tip: keyboard-selector — SetKeyboardFocused for WASD/arrow pew focus; SoftPromote Persist untouched.
 // tip: warband-intel-thief — hire reveal VFX only (no free Scout unlock); SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -332,6 +333,7 @@ namespace ArthurianAutobattler
         Vector3 baseScale = Vector3.one;
         bool hovering;
         bool menuLocked;
+        bool keyboardFocused;
         bool occupied = true;
         Action onHoverInfo;
         Action onRightClick;
@@ -354,13 +356,14 @@ namespace ArthurianAutobattler
             occupied = isOccupied;
             this.onHoverInfo = onHoverInfo;
             this.onRightClick = onRightClick;
-            if (!hovering && !menuLocked) baseScale = transform.localScale;
+            if (!hovering && !menuLocked && !keyboardFocused) baseScale = transform.localScale;
             EnsureRim();
             ApplyVisual();
             if (!occupied)
             {
                 hovering = false;
                 menuLocked = false;
+                keyboardFocused = false;
                 transform.localScale = baseScale;
             }
         }
@@ -373,6 +376,18 @@ namespace ArthurianAutobattler
         }
 
         public bool IsMenuLocked => menuLocked;
+
+        /// <summary>
+        /// tip: keyboard-selector — WASD/arrows move pew focus (mouse hover still works).
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public void SetKeyboardFocused(bool focused)
+        {
+            keyboardFocused = focused && occupied;
+            ApplyVisual();
+        }
+
+        public bool IsKeyboardFocused => keyboardFocused;
 
         void EnsureRim()
         {
@@ -400,7 +415,7 @@ namespace ArthurianAutobattler
             ApplyOutlineStyle(rim);
             rim.enabled = occupied;
             rim.raycastTarget = false;
-            if (rim.color.a > 0.01f && !hovering && !menuLocked)
+            if (rim.color.a > 0.01f && !hovering && !menuLocked && !keyboardFocused)
                 rim.color = RimIdle;
         }
 
@@ -486,7 +501,7 @@ namespace ArthurianAutobattler
         void ApplyVisual()
         {
             EnsureRim();
-            bool lit = occupied && (hovering || menuLocked);
+            bool lit = occupied && (hovering || menuLocked || keyboardFocused);
             if (rim != null)
             {
                 rim.enabled = occupied;
