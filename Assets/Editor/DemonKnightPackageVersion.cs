@@ -249,6 +249,7 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "thieves-tip-compile-pin",
             "difficulty-thieves",
             "investigate-potential-band",
             "survive-wave-gold",
@@ -392,7 +393,6 @@ public static class DemonKnightPackageVersion
 
     static bool HasPackageIdAssign(string body, string key, string value)
     {
-            "thieves-tip-compile-pin",
         if (string.IsNullOrEmpty(body) || string.IsNullOrEmpty(key) || string.IsNullOrEmpty(value))
             return false;
         string needle = key + " = \"" + value + "\"";

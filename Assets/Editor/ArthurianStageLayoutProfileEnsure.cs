@@ -121,6 +121,7 @@ public static class ArthurianStageLayoutProfileEnsure
 
     static readonly string[] StaleHostMarkers =
     {
+        "thieves-tip-compile-pin",
         "tipladder-church-lambda-pin",
         "restore-tryblock-paused-town-action",
         "fixmissing-runquiet-api",
@@ -1836,7 +1837,6 @@ if (n > 0)
         }
         if (File.Exists(sync))
         {
-            "thieves-tip-compile-pin",
             string s = File.ReadAllText(sync);
             if (s.IndexOf(TipPackageId, StringComparison.Ordinal) < 0) return true;
             if (s.IndexOf("HardRestoreNamedProfileScripts", StringComparison.Ordinal) < 0) return true;
