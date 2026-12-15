@@ -1,3 +1,4 @@
+// tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
@@ -87,7 +88,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "thieves-tip-compile-pin";
+    public const string TipPackageId = "warband-intel-thief";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -578,7 +579,8 @@ public static class DemonKnightTipEscape
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) >= 0
+                || body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) >= 0
                 || body.IndexOf("difficulty-thieves", StringComparison.Ordinal) >= 0
                 || body.IndexOf("investigate-potential-band", StringComparison.Ordinal) >= 0
                 || body.IndexOf("survive-wave-gold", StringComparison.Ordinal) >= 0
@@ -1300,7 +1302,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
+                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                    && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0))
             {
                 why = "ThiefTaxSystem missing ApplyMarchTax / tip marker";
@@ -1328,7 +1331,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
+                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                    && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
@@ -1385,7 +1389,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
+                || (body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
+                    && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("investigate-potential-band", StringComparison.Ordinal) < 0
                     && body.IndexOf("survive-wave-gold", StringComparison.Ordinal) < 0
@@ -1549,7 +1554,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "21d1aa7b3d1d77106cf4167baae6fe8e86f85ac8"; // HardTip SHA fallback → thieves-tip-compile-pin feature 21d1aa7
+            hard = "338c0d62b0e77c256194130ab63cde2a176490b8"; // HardTip SHA fallback → warband-intel-thief feature 338c0d6
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1639,7 +1644,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (thieves-tip-compile-pin)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (warband-intel-thief)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

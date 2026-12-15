@@ -1,3 +1,4 @@
+// tip: warband-intel-thief — hire reveal VFX only (no free Scout unlock); SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: tipladder-church-lambda-pin — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.
@@ -684,15 +685,14 @@ namespace ArthurianAutobattler
                 proceduralRoutine = StartCoroutine(ProceduralRoutine(next));
         }
 
-        /// <summary>Hire reveal: tint → white, 1.08× pop, gold coin burst.</summary>
+        /// <summary>
+        /// Hire reveal VFX only (tint → white, 1.08× pop, gold coin burst).
+        /// tip: warband-intel-thief — must NOT free-unlock Scout / intel tiers (hire ≠ Scout 10g).
+        /// </summary>
         public void PlayRecruitReveal()
         {
             if (!isActiveAndEnabled) return;
-            if (boundRecruit != null)
-            {
-                boundRecruit.isScouted = true;
-                boundRecruit.intelTierUnlocked = Mathf.Max(boundRecruit.intelTierUnlocked, 1);
-            }
+            // tip: warband-intel-thief — hire reveal does NOT free-unlock Scout / intel (gates match church).
             if (proceduralRoutine != null) StopCoroutine(proceduralRoutine);
             proceduralRoutine = StartCoroutine(RecruitRevealRoutine());
         }

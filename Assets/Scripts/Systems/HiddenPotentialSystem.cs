@@ -117,6 +117,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Investigate Potential band: archetype class ceiling as a growth band (not the exact roll).
+        /// tip: warband-intel-thief — dossier + warband share Potential band / Full Potential gates.
         /// tip: investigate-potential-band — Potential band at Investigate (20g); exact Full Potential at Full Report (30g).
         /// Matches <see cref="RollOnto"/> ranges so players see the bucket without the precise ×mult.
         /// </summary>
