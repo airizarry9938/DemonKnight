@@ -114,8 +114,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-15T04:50:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → warband-intel-thief feature (pending pin commit). SoftPromote Persist untouched.
-    public const string HardTipSha = "21d1aa7b3d1d77106cf4167baae6fe8e86f85ac8";
+    /// HardTip pin → warband-intel-thief feature 338c0d6. SoftPromote Persist untouched.
+    public const string HardTipSha = "338c0d62b0e77c256194130ab63cde2a176490b8";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

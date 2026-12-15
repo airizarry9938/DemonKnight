@@ -101,7 +101,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "21d1aa7b3d1d77106cf4167baae6fe8e86f85ac8"; // pin → thieves-tip-compile-pin feature 21d1aa7 (will repin to warband-intel-thief feature)
+    public const string HardTipCommitSha = "338c0d62b0e77c256194130ab63cde2a176490b8"; // pin → warband-intel-thief feature 338c0d6
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     private const string ExpectedPackageId = "warband-intel-thief";
