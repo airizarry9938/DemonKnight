@@ -29,6 +29,7 @@ namespace ArthurianAutobattler
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched.
     // tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
+    // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
     // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
     // tip: full-report-traits-gate — prior Full Report traits gate (superseded); SoftPromote Persist untouched.
     // tip: train-live-refresh — Train live refresh companion; SoftPromote Persist untouched.
@@ -4295,7 +4296,7 @@ public class SomersetChurchUI : MonoBehaviour
                     ? "\n<color=#B8E986>Crossbow — can attack from BACK</color>"
                     : "");
 
-            // tip: intel-unlock-stat-gates — Scout HP/ATK; Investigate traits; Full Report potential.
+            // tip: investigate-potential-band — Scout HP/ATK; Investigate traits+Potential band; Full Report exact Full Potential (dossier only).
             // tip: warband-panel-intel-gate — no free reveal on unscouted warband rows.
             string statsLine;
             string growth = "";
@@ -4326,24 +4327,28 @@ public class SomersetChurchUI : MonoBehaviour
             string traitLine;
             string friendsLine;
             string rivalsLine;
+            string potentialLine;
             if (m.HasInvestigateIntel)
             {
                 traitLine = $"Mood: {mood}  ·  Trait: {m.primaryTrait}";
                 friendsLine = $"<color=#7CFF9A>Friends:</color> {DescribeFriends(m, party)}";
                 rivalsLine = $"<color=#FF8888>Rivals:</color> {DescribeRivals(m, party)}";
+                potentialLine = $"<color=#FFD700>Potential:</color> {HiddenPotentialSystem.FormatPotentialBand(m.secretArchetype)}";
             }
             else
             {
                 traitLine = $"Mood: {mood}  ·  Traits: ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
                 friendsLine = $"<color=#7CFF9A>Friends:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
                 rivalsLine = $"<color=#FF8888>Rivals:</color> ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
+                potentialLine = $"Potential: ??? (Investigate {RecruitInstance.IntelTier2Cost}g)";
             }
 
             return $"<b>{numBit}{m.characterName}</b>  ({m.unitType})  ·  {m.assignedRole} → <b>{row}</b>{reachWarn}\n"
                    + $"{statsLine}{growth}{moraleBit}\n"
                    + $"{traitLine}\n"
                    + $"{friendsLine}\n"
-                   + rivalsLine;
+                   + $"{rivalsLine}\n"
+                   + potentialLine;
         }
 
         private static string DescribeFriends(RecruitInstance m, List<RecruitInstance> party)

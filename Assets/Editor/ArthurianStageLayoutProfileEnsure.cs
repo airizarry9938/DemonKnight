@@ -3,6 +3,7 @@
 // tip: fix-battle-facing-apply — successor of tipladder-church-lambda-pin; SoftPromote Persist never FORCE overwrite.
 // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
 // tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
+// tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched.
 #if UNITY_EDITOR
 using System;
@@ -78,7 +79,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    const string TipPackageId = "survive-wave-gold";
+    const string TipPackageId = "investigate-potential-band";
     // tip: intel-unlock-stat-gates — TipLadder Ensure companion intel unlock stat gates; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.

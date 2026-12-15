@@ -1,3 +1,4 @@
+// tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: tipladder-church-lambda-pin — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.
@@ -21,6 +22,7 @@ namespace ArthurianAutobattler
     /// <summary>tip: trait-rivalry-renames — Volunteer/Crusader + Mediate rivalry pairs; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
+    /// <summary>tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: full-report-traits-gate — prior Full Report traits gate; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>
     /// <summary>tip: train-live-refresh — Train purchase live-refreshes ATK/HP/SPD display companion; SoftPromote Persist untouched. TryBlockPausedTownAction retained.</summary>

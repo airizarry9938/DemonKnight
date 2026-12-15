@@ -1,3 +1,4 @@
+// tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: battle-bg-fullscreen — battle BG cover fullscreen; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -187,12 +188,12 @@ namespace ArthurianAutobattler
         public bool HasScoutIntel => isScouted || intelTierUnlocked >= 1;
 
         /// <summary>
-        /// tip: intel-unlock-stat-gates — Investigate (20g) unlocks traits / Friends / Rivals / Spark.
+        /// tip: investigate-potential-band — Investigate (20g) unlocks traits / Friends / Rivals / Spark + Potential band.
         /// </summary>
         public bool HasInvestigateIntel => intelTierUnlocked >= 2;
 
         /// <summary>
-        /// tip: intel-unlock-stat-gates — Full Report (30g) unlocks Potential band + exact Full Potential.
+        /// tip: investigate-potential-band — Full Report (30g) unlocks exact Full Potential (×mult + projected sheet) only.
         /// </summary>
         public bool HasFullReportIntel => intelTierUnlocked >= 3;
 
@@ -335,9 +336,9 @@ namespace ArthurianAutobattler
         public const int KnightHireCeil = 160;
 
         /// <summary>
-        /// Intel costs (tip: intel-unlock-stat-gates):
-        /// Scout 10g → HP/ATK only; Investigate 20g → traits;
-        /// Full Report 30g → Potential band + exact Full Potential.
+        /// Intel costs (tip: investigate-potential-band):
+        /// Scout 10g → HP/ATK only; Investigate 20g → traits + Potential band;
+        /// Full Report 30g → exact Full Potential (×mult + projected sheet) only.
         /// Gates persist via RememberIntel across waves.
         /// </summary>
         public const int IntelTier1Cost = 10;
@@ -597,7 +598,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// tip: train-live-refresh — Scout-safe live sheet (base + Train/★ at ×1.0).
-        /// Potential multiplier stays behind Full Report so Scout cannot leak the roll.
+        /// Exact Potential multiplier stays behind Full Report so Scout/Investigate cannot leak the roll.
         /// </summary>
         public void GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd)
         {
@@ -753,7 +754,7 @@ namespace ArthurianAutobattler
                 info += "\n";
             }
 
-            // tip: intel-unlock-stat-gates — Scout=HP/ATK; Investigate=traits; Full Report=potential.
+            // tip: investigate-potential-band — Scout=HP/ATK; Investigate=traits+Potential band; Full Report=exact Full Potential.
             // tip: train-live-refresh — Scout sheet uses GetScoutKnownSheet (no ×potential leak).
             // Never free-reveal; intel persists only when purchased (RememberIntel).
             if (HasScoutIntel)
@@ -781,14 +782,13 @@ namespace ArthurianAutobattler
                 }
                 else
                     info += "Spark: —\n";
+                info += $"<color=#FFD700>Potential: {HiddenPotentialSystem.FormatPotentialBand(secretArchetype)}</color>\n";
             }
             else
+            {
                 info += $"Traits: ??? (Investigate {IntelTier2Cost}g)\n";
-
-            if (HasFullReportIntel)
-                info += $"<color=#FFD700>Potential: {HiddenPotentialSystem.FormatPotentialBand(secretArchetype)}</color>\n";
-            else
-                info += $"Potential: ??? (Full Report {IntelTier3Cost}g)\n";
+                info += $"Potential: ??? (Investigate {IntelTier2Cost}g)\n";
+            }
 
             // Hire add-ons / subtractions — same math as Recruit (Ng).
             info += $"<color=#FFE066>{hire.FormatDossierLines()}</color>\n";
