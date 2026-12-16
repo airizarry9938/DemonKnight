@@ -1,3 +1,4 @@
+// tip: tab7-stringcomparison-land — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System for StringComparison; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 aliases + Tab 7 custom frames beat Tab 6 Attack clips; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
