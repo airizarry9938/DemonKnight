@@ -83,8 +83,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → somerset-gameplay-overhaul feature a7ad0f1. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "a7ad0f1238417f91f480c99beb56cf45f223d5cc";
+    /// <summary>HardTip pin → overhaul-autobattler-cs0246 feature 652ed6d. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "652ed6d3c2cc60a88cc1ccabccb903501c5048df";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
