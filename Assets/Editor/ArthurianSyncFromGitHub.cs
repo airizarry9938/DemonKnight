@@ -1,3 +1,4 @@
+// tip: overhaul-autobattler-cs0246 — Force Sync lands GameLoopManager and AutoBattlerEngine together; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
@@ -106,10 +107,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "a7ad0f1238417f91f480c99beb56cf45f223d5cc"; // pin → somerset-gameplay-overhaul feature a7ad0f1
+    public const string HardTipCommitSha = "652ed6d3c2cc60a88cc1ccabccb903501c5048df"; // pin → overhaul-autobattler-cs0246 feature 652ed6d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "somerset-gameplay-overhaul";
+    private const string ExpectedPackageId = "overhaul-autobattler-cs0246";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -128,6 +129,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "somerset-gameplay-overhaul",
             "tab7-architect-window-land",
             "tab7-vfxduration-cs1061",
             "architect-tab7-combat-timeline",
@@ -314,6 +316,8 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — AutoBattlerEngine must overwrite with GameLoop (CS0246 if GameLoop lands alone).
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         // tip: fixmissing-runquiet-api — FixMissing RunQuiet with Ensure.
         "Assets/Editor/ArthurianFixMissingScripts.cs",
@@ -379,6 +383,8 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — TipLadder overwrites AutoBattlerEngine immediately after GameLoop.
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         // tip: thieves-tip-compile-pin — ThiefTax with GameLoop TipLadder ForceOverwrite.
         "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
@@ -402,7 +408,6 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: somerset-gameplay-overhaul — MustRestore every touched gameplay file.
-        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
         "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
@@ -1102,7 +1107,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
@@ -1141,7 +1147,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
@@ -1182,7 +1189,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
@@ -1259,7 +1267,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
@@ -1886,10 +1895,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // SomersetChurchUI BEFORE GameLoop/ChurchStage consumers (CS0246 Force Delete race).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — ScriptPaths downloads AutoBattlerEngine with GameLoop.
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Scripts/UI/ChurchStageUIController.cs",
         // Wave boss HUD — keep early so night label Sync never references a missing type.
         "Assets/Scripts/UI/WaveBossHudView.cs",
-        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/Combat/BattleBossDialogUI.cs",
         "Assets/Scripts/Combat/DemonHordeGenerator.cs",
@@ -1975,13 +1985,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // SomersetChurchUI before GameLoop/ChurchStage (CS0246).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — AtomicCritical AutoBattlerEngine with GameLoop (CS0246).
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         // tip: thieves-tip-compile-pin — ThiefTax AtomicCritical with GameLoop.
         "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/UI/ChurchStageUIController.cs",
         "Assets/Scripts/UI/WaveBossHudView.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Scripts/UI/MainMenuUI.cs",
-        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
@@ -2039,11 +2050,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // Embed hosts (DA-59 — Phase 2–5 types live here).
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — MustRestore AutoBattlerEngine with GameLoop so Force Delete cannot leave CS0246.
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         // tip: thieves-tip-compile-pin — MustRestore ThiefTax so Force Delete cannot leave CS0103.
         "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/Systems/TavernDiceMinigame.cs",
-        // tip: somerset-gameplay-overhaul — Force Delete must restore every touched gameplay host.
-        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
         "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
@@ -2972,7 +2983,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: thieves-tip-compile-pin — never wipe ThiefTax (MustRestore + HardTip pin).
                     if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
-                    // tip: somerset-gameplay-overhaul — never wipe touched gameplay hosts during Force Delete.
+                    // tip: overhaul-autobattler-cs0246 — never wipe AutoBattlerEngine (GameLoop CS0246 if the type file is gone).
                     if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -3214,13 +3225,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 Debug.Log("[DemonKnight] ResolveMainSha cache (rate-limited) tip=" + cached);
             return cached;
         }
-        if (rateLimited && !string.IsNullOrEmpty(cached) && cached.Length == 40)
-        {
-            Debug.LogWarning("[DemonKnight] ResolveMainSha still rate-limited — using stale cache " + cached);
-            return cached;
-        }
         if (rateLimited)
         {
+            // tip: overhaul-autobattler-cs0246 — API rate-limit still prefers github.com commits/main over keyboard-selector cache or HardTip.
+            string mainWhileLimited = TryResolveMainShaFromGithubPage(now);
+            if (!string.IsNullOrEmpty(mainWhileLimited)) return mainWhileLimited;
+            if (!string.IsNullOrEmpty(cached) && cached.Length == 40)
+            {
+                Debug.LogWarning("[DemonKnight] ResolveMainSha still rate-limited — using stale cache " + cached);
+                return cached;
+            }
             Debug.LogWarning("[DemonKnight] ResolveMainSha rate-limited — HardTipCommitSha (no thrash)");
             return HardTipCommitSha;
         }
@@ -3236,7 +3250,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        && json.Length < 200))
             {
                 SessionState.SetBool(MainShaRateLimitKey, true);
-                Debug.LogWarning("[DemonKnight] ResolveMainSha API rate-limit payload — cache/HardTip (tip fix-church-stage-visuals)");
+                Debug.LogWarning("[DemonKnight] ResolveMainSha API rate-limit payload — prefer main page, then cache/HardTip (tip overhaul-autobattler-cs0246)");
+                string mainAfterLimit = TryResolveMainShaFromGithubPage(now);
+                if (!string.IsNullOrEmpty(mainAfterLimit)) return mainAfterLimit;
                 if (!string.IsNullOrEmpty(cached) && cached.Length == 40) return cached;
                 return HardTipCommitSha;
             }
@@ -3252,7 +3268,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 Debug.Log("[DemonKnight] ResolveMainSha API tip=" + sha + " (cached " + (int)MainShaCacheSeconds + "s)");
                 return sha;
             }
-            Debug.LogWarning("[DemonKnight] ResolveMainSha: no sha in API JSON — HardTipCommitSha");
+            Debug.LogWarning("[DemonKnight] ResolveMainSha: no sha in API JSON — prefer main page");
         }
         catch (Exception ex)
         {
@@ -3263,16 +3279,45 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (is403)
             {
                 SessionState.SetBool(MainShaRateLimitKey, true);
-                Debug.LogWarning("[DemonKnight] ResolveMainSha API 403/429 — latch rate-limit, use cache/HardTip (tip fix-church-stage-visuals)");
-                if (!string.IsNullOrEmpty(cached) && cached.Length == 40) return cached;
+                Debug.LogWarning("[DemonKnight] ResolveMainSha API 403/429 — latch rate-limit, prefer main page then cache/HardTip (tip overhaul-autobattler-cs0246)");
             }
             else
             {
-                Debug.LogWarning("[DemonKnight] ResolveMainSha API failed: " + msg + " — HardTipCommitSha");
+                Debug.LogWarning("[DemonKnight] ResolveMainSha API failed: " + msg + " — prefer main page");
             }
         }
+        // tip: overhaul-autobattler-cs0246 — commits/main on github.com is not api.github.com; use it before cache or HardTip.
+        string mainPage = TryResolveMainShaFromGithubPage(now);
+        if (!string.IsNullOrEmpty(mainPage)) return mainPage;
         if (!string.IsNullOrEmpty(cached) && cached.Length == 40) return cached;
         return HardTipCommitSha;
+    }
+
+    /// <summary>
+    /// tip: overhaul-autobattler-cs0246 — resolve main SHA from the public commits/main atom feed.
+    /// Returns null when the feed is unreachable so ResolveMainSha can fall back.
+    /// </summary>
+    static string TryResolveMainShaFromGithubPage(double now)
+    {
+        try
+        {
+            string atom = DownloadString("https://github.com/" + Repo + "/commits/main.atom");
+            if (string.IsNullOrEmpty(atom)) return null;
+            var m = Regex.Match(atom, @"Commit/([0-9a-f]{40})");
+            if (!m.Success)
+                m = Regex.Match(atom, @"/commit/([0-9a-f]{40})");
+            if (!m.Success) return null;
+            string sha = m.Groups[1].Value;
+            SessionState.SetString(MainShaCacheSessionKey, sha);
+            SessionState.SetString(MainShaCacheUtcKey, now.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Debug.Log("[DemonKnight] ResolveMainSha github main tip=" + sha);
+            return sha;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] ResolveMainSha main page failed: " + (ex.Message ?? ""));
+            return null;
+        }
     }
 
     private static string DownloadPinned(string rel, string sha, out string source, bool relaxPackageId)
@@ -4430,7 +4475,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
+                   && (body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
 
 
@@ -4699,10 +4744,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("AwardWaveVictoryVeteranRanks")
                    && body.Contains("RefreshTownAfterDisband")
                    && body.Contains("StageLayoutProfile")
-                   && body.Contains("FlockEconomy")
+                   // tip: overhaul-autobattler-cs0246 — overhaul victory ledger no longer calls FlockEconomy.
+                   // Accept the live BuildVictoryLedger body, or the retained FlockEconomy token for older tips.
+                   && body.Contains("class AutoBattlerEngine")
+                   && (body.Contains("BuildVictoryLedger") || body.Contains("FlockEconomy"))
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -4956,7 +5004,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")

@@ -1,3 +1,4 @@
+// tip: overhaul-autobattler-cs0246 — Force Sync lands GameLoopManager with AutoBattlerEngine; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — 240g, tick thieves, early-start, victory ledger; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.

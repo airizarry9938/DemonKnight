@@ -93,7 +93,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "somerset-gameplay-overhaul";
+    public const string TipPackageId = "overhaul-autobattler-cs0246";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -120,6 +120,8 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/MainMenuUI.cs",
         // StageParallaxController is NESTED in GameLoopManager.cs (DA-59) — not a separate file.
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — Escape core restores AutoBattlerEngine with GameLoop (CS0246).
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
         "Assets/Editor/ArthurianFixMissingScripts.cs",
@@ -142,6 +144,8 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/MainMenuUI.cs",
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — HostRels overwrite AutoBattlerEngine with GameLoop.
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         // tip: thieves-tip-compile-pin — ThiefTax HostRels with GameLoop.
         "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
@@ -220,6 +224,8 @@ public static class DemonKnightTipEscape
         // tip: fix-battle-facing-apply — Church FIRST MUST keep () => CloseFloatingModals(); stale tipescape HardTip=3302069 stomped bare groups (CS1503).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — HardTip FIRST AutoBattlerEngine with GameLoop (CS0246).
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         // tip: thieves-tip-compile-pin — HardTip FIRST ThiefTax with GameLoop (CS0103).
         "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
@@ -246,6 +252,8 @@ public static class DemonKnightTipEscape
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Andrew Downloads GameLoop stayed tip menu-loop).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: overhaul-autobattler-cs0246 — TipLadder HardWrite AutoBattlerEngine with GameLoop.
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         // tip: thieves-tip-compile-pin — ThiefTax TipLadder HardWrite with GameLoop.
         "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Editor/DemonKnightPackageVersion.cs",
@@ -269,7 +277,6 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: somerset-gameplay-overhaul — TipLadder ForceOverwrite every touched gameplay file.
-        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
         "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
@@ -608,7 +615,8 @@ public static class DemonKnightTipEscape
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) >= 0
+                || body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) >= 0
                 || body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) >= 0
@@ -1336,7 +1344,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
@@ -1370,7 +1379,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
@@ -1433,7 +1443,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                    && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
@@ -1718,7 +1729,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (somerset-gameplay-overhaul)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (overhaul-autobattler-cs0246)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
