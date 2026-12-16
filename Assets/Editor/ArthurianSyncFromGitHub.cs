@@ -1,3 +1,4 @@
+// tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Tab 7 combat timeline + battle runtime; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
@@ -104,10 +105,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "54bc7e1e22d3b4422635464871aafabd77bae7e1"; // pin → tab7-vfxduration-cs1061 feature 54bc7e1
+    public const string HardTipCommitSha = "5934de0da00a73a680359aff2a644379238bea4b"; // pin → tab7-architect-window-land feature 5934de0
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "tab7-vfxduration-cs1061";
+    private const string ExpectedPackageId = "tab7-architect-window-land";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -126,6 +127,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "tab7-vfxduration-cs1061",
             "architect-tab7-combat-timeline",
             "keyboard-selector",
             "warband-intel-thief",
@@ -320,6 +322,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        // tip: tab7-architect-window-land — Architect window + Tab 7 drawer MustRestore together (7 · Combat Timeline).
         // tip: tipladder-church-lambda-pin — SoftPromote Persist NEVER FORCE overwrite (omit ArthurianArchitectBuildPersist).
         // Applier embed host for SceneBackgroundApplier + ClassSpritePoolApplier (CS0103 hard fix).
         // tip: force-chardb-gdt-embed — CharacterDatabase / Definition types live HERE (ForceOverwrite).
@@ -398,6 +401,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        // tip: tab7-architect-window-land — TipLadder ForceOverwrite Architect + Tab 7 drawer together.
         // tip: fixmissing-runquiet-api — FixMissing BEFORE Ensure (RunQuiet); then Ensure+TipEscape.
         "Assets/Editor/ArthurianFixMissingScripts.cs",
         // tip: force-ensure-quiet-remap-api — Ensure THEN TipEscape last (atomic CS0117 belt).
@@ -1089,7 +1093,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -1126,7 +1131,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -1165,7 +1171,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -1240,7 +1247,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -1459,10 +1467,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             if (!IsTipArchitectBody(body)) { why = "Architect not tip-shaped"; return false; }
             // tip: tab7-vfxduration-cs1061 — Tab 7 inspector must compile against CombatTimelineKeyframe.vfxDuration.
+            // tip: tab7-architect-window-land — Force Sync must land the 7-tab window, not keep stale 6-tab.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
-                || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0)
+                || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0
+                || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0)
             {
-                why = "Architect Tab 7 missing DrawCombatTimelineTab / vfxDuration";
+                why = "Architect Tab 7 missing DrawCombatTimelineTab / vfxDuration / 7 · Combat Timeline";
                 return false;
             }
             return true;
@@ -4385,7 +4395,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
+                   && (body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
 
 
@@ -4657,7 +4667,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -4911,7 +4921,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")
@@ -5105,8 +5115,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (!body.Contains("class ArthurianArtArchitectWindow")) return false;
         if (!body.Contains("Art & Stage Architect")) return false;
         if (!body.Contains("SpriteCategory")) return false;
-        // Tip: 6 tabs including Battle Good/Evil sprite pools.
-        if (!body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }"))
+        // tip: tab7-architect-window-land — 7-tab Architect (Tab 7 Combat Timeline) is tip-shaped.
+        // Exact 6-tab enum `{ … BattleGoodEvil }` REJECTED tip 7-tab windows so Force Sync
+        // left the stale 6-tab Architect on disk even when other Tab 7 scripts landed.
+        if (!body.Contains("CombatTimeline")
+            || !body.Contains("DrawCombatTimelineTab")
+            || !body.Contains("7 · Combat Timeline"))
+            return false;
+        if (!body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }"))
             return false;
         if (!body.Contains("Sheet Splicer")) return false;
         if (!body.Contains("Manual Box Crop")) return false;
@@ -5323,7 +5339,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return "Architect tip markers: SpriteCategory=NO UiBuildId=NO PaperDoll remnant=YES (file MISSING)";
             string body = File.ReadAllText(path);
             bool sprite = body.Contains("SpriteCategory")
-                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }");
+                          && body.Contains("DrawCombatTimelineTab")
+                          && body.Contains("7 · Combat Timeline")
+                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }");
             bool ui = body.Contains("UiBuildId");
             bool remnant = body.Contains("Paper-Doll Unit Generator")
                            || body.Contains("enum SheetCategory")

@@ -1,3 +1,4 @@
+// tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Tab 7 combat timeline + battle runtime; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
@@ -91,7 +92,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab7-vfxduration-cs1061";
+    public const string TipPackageId = "tab7-architect-window-land";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -589,7 +590,8 @@ public static class DemonKnightTipEscape
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) >= 0
+                || body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) >= 0
                 || body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) >= 0
                 || body.IndexOf("keyboard-selector", StringComparison.Ordinal) >= 0
                 || body.IndexOf("warband-intel-thief", StringComparison.Ordinal) >= 0
@@ -1315,7 +1317,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -1347,7 +1350,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -1408,7 +1412,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -1484,6 +1489,14 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("SoftPromote Persist → Play", StringComparison.Ordinal) < 0)
             {
                 why = "Architect missing SoftPromote Persist → Play";
+                return false;
+            }
+            // tip: tab7-architect-window-land — TipLadder must land 7-tab window + Tab 7 drawer together.
+            if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0
+                || body.IndexOf("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }", StringComparison.Ordinal) < 0)
+            {
+                why = "Architect missing Tab 7 Combat Timeline drawer";
                 return false;
             }
             return true;
@@ -1683,7 +1696,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tab7-vfxduration-cs1061)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab7-architect-window-land)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
