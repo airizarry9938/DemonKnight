@@ -1,4 +1,5 @@
 // tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.
+// tip: row-attack-defense — BACK attacks, FRONT defends; deployed count is not capped at 6; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — FlashThiefGlint is a PaperDollSeatView member; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — PlayThiefStealTell calls PaperDollSeatView.FlashThiefGlint; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — parish pills, intel arrest, Sponsor hire, intro/help; SoftPromote Persist untouched.
@@ -4197,14 +4198,11 @@ public class SomersetChurchUI : MonoBehaviour
             foreach (Transform c in formationDiagramRoot)
                 Destroy(c.gameObject);
 
-            bool anyMeleeBack = party != null && party.Exists(r => r != null && r.IsMeleeStuckInBackRow);
-            string captionText = anyMeleeBack
-                ? "BATTALION — Melee in BACK cannot attack!"
-                : "BATTALION — Front faces the horde · BACK fires ranged (Warriors keep NO REACH)";
+            string captionText = "BATTALION — BACK attacks · FRONT defends · melee BACK still intercepts 25%";
             var caption = MakeFormationLabel(formationDiagramRoot, "Caption",
                 captionText,
                 new Vector2(0.5f, 0.92f), 14f,
-                anyMeleeBack ? new Color(1f, 0.55f, 0.35f) : new Color(0.85f, 0.82f, 0.72f));
+                new Color(0.85f, 0.82f, 0.72f));
             caption.alignment = TextAlignmentOptions.Center;
 
             // Collect slots by formation. Unassigned defaults to FRONT until trained.
@@ -4224,9 +4222,9 @@ public class SomersetChurchUI : MonoBehaviour
                 }
             }
 
-            MakeFormationLabel(formationDiagramRoot, "BackLabel", "BACK ROW — Ranged Attack Only • Melee Intercepts 25% Hits",
+            MakeFormationLabel(formationDiagramRoot, "BackLabel", "BACK ROW — Attacks each volley • Melee Intercepts 25% Hits",
                 new Vector2(0.42f, 0.68f), 12f, new Color(0.55f, 0.75f, 0.95f));
-            MakeFormationLabel(formationDiagramRoot, "FrontLabel", "FRONT ROW — Melee & Ranged Can Attack",
+            MakeFormationLabel(formationDiagramRoot, "FrontLabel", "FRONT ROW — Defends • Does not attack",
                 new Vector2(0.42f, 0.28f), 12f, new Color(0.95f, 0.70f, 0.45f));
 
             PlaceFormationBoxes(formationDiagramRoot, back, 0.52f, new Color(0.18f, 0.28f, 0.40f));
@@ -4574,14 +4572,11 @@ public class SomersetChurchUI : MonoBehaviour
                     ? "FRONT"
                     : "FRONT (unassigned)";
             string numBit = unitNum > 0 ? $"#{unitNum}  " : "";
-            string reachWarn = m.IsMeleeStuckInBackRow
-                ? (m.unitType == UnitType.Warrior
-                    ? "\n<color=#FF6644><b>NO REACH</b> — Warriors cannot attack from BACK. Move to FRONT</color>"
-                    : "\n<color=#FF6644><b>NO REACH</b> — melee in BACK cannot attack. Move to FRONT</color>")
-                : (m.assignedRole == CombatRole.BacklineRanged && m.canAttackFromBack
-                   && m.unitType != UnitType.Warrior && !RecruitInstance.IsRangedUnitType(m.unitType)
-                    ? "\n<color=#B8E986>Crossbow — can attack from BACK</color>"
-                    : "");
+            string reachWarn = m.assignedRole == CombatRole.BacklineRanged
+                ? (RecruitInstance.IsRangedUnitType(m.unitType)
+                    ? "\n<color=#B8E986>BACK — attacks in the player volley</color>"
+                    : "\n<color=#B8E986>BACK — attacks, and intercepts 25% of FRONT hits</color>")
+                : "\n<color=#F0C040>FRONT — defends; does not take the attack swing</color>";
 
             // tip: warband-intel-thief — warband gates match church dossier:
             // Scout=HP/ATK; Investigate=traits+Potential band; Full Report=Full Potential + THIEF mark.
@@ -5183,13 +5178,12 @@ public class SomersetChurchUI : MonoBehaviour
                 for (int i = 0; i < loop.recruitedParty.Count; i++)
                     if (loop.recruitedParty[i] != null && loop.recruitedParty[i].isDeployed) deployed++;
             }
-            deployed = Mathf.Min(6, deployed);
             if (frontlineCounterPill != null)
             {
                 int empty = Mathf.Max(0, 6 - deployed);
                 frontlineCounterPill.text = empty > 0
-                    ? $"Deployed: {deployed} / 6   Underdog Bonus: +15g/empty slot"
-                    : $"Deployed: {deployed} / 6";
+                    ? $"Deployed: {deployed}   Underdog Bonus: +15g/empty slot (under 6)"
+                    : $"Deployed: {deployed}";
             }
         }
 
@@ -5338,7 +5332,7 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 1 => "<b>Intel & Sponsor's Edge</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g.\nInvestigate 20g: Traits, Rivalries (−20g Mediate), Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× growth, gold badge.",
                 2 => "<b>Legends vs. Draft Heroes</b>\nChurch Legends show Need: from Night 1. Hire locks in the last 30s. They leave after 1 wave; a surviving Legend grants +1★ to 2 same-row troops.\nKing's Draft heroes persist until killed. Full roster: Swap or Salvage +60g.",
-                3 => "<b>Rows & Stars</b>\nFRONT: melee and ranged attack.\nBACK: ranged only. Melee in BACK intercept 25% of hits on FRONT.\n★ at 1/3/5 waves (1/2/3 with Sponsor). ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3 +40% + class capstone.",
+                3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\n★ at 1/3/5 waves (1/2/3 with Sponsor). ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3 +40% + class capstone.",
                 _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
             };
         }

@@ -1,4 +1,5 @@
 // tip: tab7-play-basic-attack — ResolvePlayDurationSec covers custom frame holds in battle; SoftPromote Persist untouched.
+// tip: row-attack-defense — BACK attacks / FRONT defends; acting is not capped at 6; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS, time grid, frame hold seconds; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — 240g purse, intel Sponsor's Edge, stars 1/3/5; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
@@ -832,11 +833,15 @@ namespace ArthurianAutobattler
             var hire = ComputeHireBreakdown(grudgePenalty, globalDiscount);
 
             string info = $"<b>{characterName}</b> ({unitType}) | Pew {PewIndex + 1}/12 (seat {pewSeatIndex}) | Role: <b>{assignedRole}</b>\n";
-            if (IsMeleeStuckInBackRow)
+            if (assignedRole == CombatRole.BacklineRanged)
             {
-                info += unitType == UnitType.Warrior
-                    ? "<color=#FFB040><b>NO REACH</b> — melee in BACK cannot attack, but intercepts 25% of hits aimed at FRONT. Move to FRONT to fight.</color>\n"
-                    : "<color=#FFB040><b>NO REACH</b> — melee in BACK cannot attack, but intercepts 25% of hits aimed at FRONT. Move to FRONT to fight.</color>\n";
+                info += IsRangedUnitType(unitType)
+                    ? "<color=#B8E986><b>BACK</b> — attacks in the player volley.</color>\n"
+                    : "<color=#B8E986><b>BACK</b> — attacks in the player volley, and intercepts 25% of hits aimed at FRONT.</color>\n";
+            }
+            else
+            {
+                info += "<color=#F0C040><b>FRONT</b> — defends. Does not take the player-phase attack swing.</color>\n";
             }
             else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack
                      && unitType != UnitType.Warrior && !IsRangedUnitType(unitType))
@@ -1051,7 +1056,7 @@ namespace ArthurianAutobattler
         public bool CanAttackFromCurrentRow =>
             isDemon || IsFrontRow || CanFightFromBackRow;
 
-        /// <summary>Melee in BACK without crossbow — cannot reach (Warriors always if BACK).</summary>
+        /// <summary>Melee in BACK. They now attack in the player volley and can still intercept.</summary>
         public bool IsMeleeStuckInBackRow =>
             !isDemon && IsBackRow && !CanFightFromBackRow;
 
@@ -1976,7 +1981,7 @@ namespace ArthurianAutobattler
     {
         public const string ResourcesPath = "StageLayoutProfile";
         public const int ChurchPewCount = 48;
-        /// <summary>Good / LEFT placement capacity (combat frontlineSize=6 still gates acting).</summary>
+        /// <summary>Good / LEFT placement capacity. Acting is not capped at 6.</summary>
         public const int PlayerBattleCount = 48;
         /// <summary>Evil / RIGHT placement capacity.</summary>
         public const int EnemyBattleCount = 20;

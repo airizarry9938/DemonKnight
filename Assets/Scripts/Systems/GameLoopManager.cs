@@ -15,6 +15,7 @@
 // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sync-accept-tip-actors — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+// tip: row-attack-defense — King's Draft joins the warband past the old 6-deploy cap; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;
@@ -2574,7 +2575,8 @@ namespace ArthurianAutobattler
             pendingKingsDraft.persistsUntilKilled = true;
             if (recruitedParty == null) recruitedParty = new List<RecruitInstance>();
             int deployed = CountDeployedMarchers();
-            if (deployed < 6)
+            // tip: row-attack-defense — draft hero marches whenever a battle slot remains (48), not only under 6.
+            if (deployed < StageLayoutProfile.PlayerBattleCount)
                 recruitedParty.Add(pendingKingsDraft);
             else
                 currentTownPool.Add(pendingKingsDraft);
