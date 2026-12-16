@@ -1,3 +1,4 @@
+// tip: tab7-timeline-preview — Tab 7 Editor preview anim+SFX; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
@@ -27,7 +28,7 @@ using UnityEngine;
 public static class DemonKnightPackageVersion
 {
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "architect-cs0104-land";
+    public const string Id = "tab7-timeline-preview";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
     // tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched.
@@ -39,7 +40,7 @@ public static class DemonKnightPackageVersion
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
-    public const string GitHint = "architect-cs0104-land";
+    public const string GitHint = "tab7-timeline-preview";
         // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: tab7-timeline-preview — Tab 7 Editor preview plays anim frames + SFX on the timeline; SoftPromote Persist untouched.
 // tip: architect-cs0104-land — Tab 7 preview uses UnityEngine.Object; 6-tab enum comment stays for a keyboard-selector Sync; SoftPromote Persist untouched.
 // tip: seatview-sync-land — 7-tab Architect still lands with the seat/church Force Sync; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — 7-tab Architect still lands with the seat view Force Sync; SoftPromote Persist untouched.
@@ -45,7 +46,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "architect-cs0104-land";
+    public const string UiBuildId = "tab7-timeline-preview";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -250,6 +251,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
     int combatPoolLoadIndex;
     string[] combatPoolSavedNames;
     CombatTimelineTrack combatAddTrack = CombatTimelineTrack.Animation;
+    // tip: tab7-timeline-preview — Editor preview state (no Play Mode required).
+    float combatTimelinePrevPlayhead;
+    string combatPreviewSfxLabel = "";
+    string combatPreviewAnimLabel = "";
+    readonly HashSet<int> combatPreviewFiredSoundKeys = new HashSet<int>();
 
     // ── Tab 1: Splicer ─────────────────────────────────────────────────────
     Texture2D sheetTexture;
@@ -440,12 +446,14 @@ public class ArthurianArtArchitectWindow : EditorWindow
     void OnDisable()
     {
         EditorApplication.playModeStateChanged -= OnArchitectPlayModeChanged;
+        StopCombatTimelinePreviewAudio();
         PersistAllProfiles("OnDisable");
     }
 
     void OnDestroy()
     {
         // Belt: some EditorWindow close paths hit OnDestroy without a reliable OnDisable Persist.
+        StopCombatTimelinePreviewAudio();
         PersistAllProfiles("OnDestroy");
     }
 
@@ -6238,7 +6246,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
             + "Save lands on " + CombatPresentationProfilePath + " (Resources — battle runtime loads this).\n"
             + "Named snapshots: " + ArchitectPoolsCombatFolder + ".\n"
             + "Battle hook: UnitVisualActor.PlayAttackLunge → CombatPresentationPlayer "
-            + "(basic_attack_1) / PlayHitFlash → defend. Preview works on live battle actors in Play Mode.\n"
+            + "(basic_attack_1) / PlayHitFlash → defend.\n"
+            + "Editor Preview (no Play Mode): Play / scrub the timeline to see animation frames and hear SFX at their key times.\n"
+            + "Live battle actor preview still needs Play Mode / March.\n"
             + "tip: " + UiBuildId,
             MessageType.Info);
 
@@ -6315,7 +6325,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
             string label = $"[{slot.kind}] {slot.displayName}";
             if (slot.HasContent) label += $" · {slot.keyframes.Count} keys";
             if (GUILayout.Toggle(combatTimelineSlotIndex == i, label, EditorStyles.miniButton))
-                combatTimelineSlotIndex = i;
+            {
+                if (combatTimelineSlotIndex != i)
+                {
+                    combatTimelineSlotIndex = i;
+                    StopCombatTimelinePlayback();
+                }
+            }
         }
         EditorGUILayout.EndScrollView();
         EditorGUILayout.BeginHorizontal();
@@ -6347,13 +6363,17 @@ public class ArthurianArtArchitectWindow : EditorWindow
         activeSlot.durationSec = Mathf.Max(0.05f, EditorGUILayout.FloatField("Duration (sec)", activeSlot.durationSec));
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button(combatTimelinePlaying ? "Pause" : "Play", GUILayout.Width(60)))
+        if (GUILayout.Button(combatTimelinePlaying ? "Pause Preview" : "Play Preview", GUILayout.Width(110)))
             ToggleCombatTimelinePlayback(activeSlot);
         if (GUILayout.Button("Stop", GUILayout.Width(50)))
             StopCombatTimelinePlayback();
-        combatTimelinePlayhead = EditorGUILayout.Slider("Playhead", combatTimelinePlayhead, 0f, activeSlot.durationSec);
+        EditorGUI.BeginChangeCheck();
+        float scrubbed = EditorGUILayout.Slider("Playhead", combatTimelinePlayhead, 0f, activeSlot.durationSec);
+        if (EditorGUI.EndChangeCheck())
+            ScrubCombatTimelinePreview(activeSlot, scrubbed);
         EditorGUILayout.EndHorizontal();
 
+        DrawCombatTimelinePreview(activeSlot);
         DrawCombatTimelineTracks(activeSlot);
 
         EditorGUILayout.BeginHorizontal();
@@ -6486,14 +6506,14 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUI.DrawRect(new Rect(px - 1f, trackRect.y + pad, 2f, trackRect.height - pad * 2f),
             new Color(1f, 0.35f, 0.35f, 1f));
 
-        // Scrub click on track
+        // Scrub click on track — keep Editor preview sprite in sync and audition SFX under the playhead.
         if (Event.current.type == EventType.MouseDown && trackRect.Contains(Event.current.mousePosition)
             && Event.current.button == 0)
         {
             float local = Event.current.mousePosition.x - (trackRect.x + pad + 52f);
             float usable = trackRect.width - pad * 2f - 56f;
-            combatTimelinePlayhead = Mathf.Clamp01(local / Mathf.Max(1f, usable)) * dur;
-            combatTimelinePlaying = false;
+            float next = Mathf.Clamp01(local / Mathf.Max(1f, usable)) * dur;
+            ScrubCombatTimelinePreview(slot, next);
             Event.current.Use();
             Repaint();
         }
@@ -6557,6 +6577,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (combatTimelinePlaying)
         {
             combatTimelinePlaying = false;
+            StopCombatTimelinePreviewAudio();
             return;
         }
         combatTimelinePlaying = true;
@@ -6566,13 +6587,22 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             combatTimelinePlayhead = 0f;
             combatTimelinePlayStartPlayhead = 0f;
+            combatPreviewFiredSoundKeys.Clear();
         }
+        combatTimelinePrevPlayhead = combatTimelinePlayhead;
+        // Fire SFX sitting on the start playhead (including t=0) when preview starts.
+        FireCombatPreviewSoundsAt(slot, combatTimelinePlayhead);
+        UpdateCombatPreviewLabels(slot);
     }
 
     void StopCombatTimelinePlayback()
     {
         combatTimelinePlaying = false;
         combatTimelinePlayhead = 0f;
+        combatTimelinePrevPlayhead = 0f;
+        combatPreviewFiredSoundKeys.Clear();
+        combatPreviewSfxLabel = "";
+        StopCombatTimelinePreviewAudio();
     }
 
     void TickCombatTimelinePlayback()
@@ -6584,13 +6614,294 @@ public class ArthurianArtArchitectWindow : EditorWindow
         var slot = entry.slots[combatTimelineSlotIndex];
         if (slot == null) return;
         float elapsed = (float)(EditorApplication.timeSinceStartup - combatTimelinePlayStartEditorTime);
+        float prev = combatTimelinePlayhead;
         combatTimelinePlayhead = combatTimelinePlayStartPlayhead + elapsed;
         if (combatTimelinePlayhead >= slot.durationSec)
         {
             combatTimelinePlayhead = slot.durationSec;
             combatTimelinePlaying = false;
         }
+        FireCombatPreviewSoundsBetween(slot, prev, combatTimelinePlayhead);
+        UpdateCombatPreviewLabels(slot);
+        combatTimelinePrevPlayhead = combatTimelinePlayhead;
         Repaint();
+    }
+
+    /// <summary>
+    /// tip: tab7-timeline-preview — Editor preview of the selected slot (anim frames + SFX).
+    /// Works without Play Mode. Live battle actor preview stays on the Play Mode button.
+    /// SoftPromote Persist untouched. Uses UnityEngine.Object qualification (CS0104 belt).
+    /// </summary>
+    void DrawCombatTimelinePreview(CombatPresentationSlot slot)
+    {
+        if (slot == null) return;
+        slot.EnsureLists();
+        UpdateCombatPreviewLabels(slot);
+
+        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField("Editor Preview — Animation + SFX", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Play Preview / scrub to hear SFX at key times and see the active animation frame. "
+            + "No Play Mode required. Assign AudioClips on Sound keys; custom frames on Animation keys "
+            + "(empty anim frames fall back to the Tab 6 battle sprite + Tab 6 Attack/Defend flipbook).",
+            MessageType.None);
+
+        EditorGUILayout.BeginHorizontal();
+        Rect previewRect = GUILayoutUtility.GetRect(168f, 168f, GUILayout.Width(168f), GUILayout.Height(168f));
+        EditorGUI.DrawRect(previewRect, new Color(0.08f, 0.08f, 0.1f, 1f));
+        Sprite frame = ResolveCombatPreviewSprite(slot, combatTimelinePlayhead, out int frameIndex, out int frameCount);
+        if (frame != null && frame.texture != null)
+        {
+            Rect uv = SpritePreviewUv(frame);
+            Rect inner = new Rect(previewRect.x + 8f, previewRect.y + 8f, previewRect.width - 16f, previewRect.height - 16f);
+            GUI.DrawTextureWithTexCoords(inner, frame.texture, uv, true);
+        }
+        else
+        {
+            GUI.Label(previewRect, "No sprite", EditorStyles.centeredGreyMiniLabel);
+        }
+
+        EditorGUILayout.BeginVertical();
+        EditorGUILayout.LabelField(
+            $"t = {combatTimelinePlayhead:0.00}s / {slot.durationSec:0.00}s",
+            EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Anim: " + (string.IsNullOrEmpty(combatPreviewAnimLabel) ? "(idle / Tab 6 sprite)" : combatPreviewAnimLabel));
+        if (frameCount > 0)
+            EditorGUILayout.LabelField($"Frame {Mathf.Clamp(frameIndex + 1, 1, frameCount)} / {frameCount}");
+        EditorGUILayout.LabelField("SFX: " + (string.IsNullOrEmpty(combatPreviewSfxLabel) ? "—" : combatPreviewSfxLabel));
+        EditorGUILayout.LabelField(
+            combatTimelinePlaying ? "Playing…" : "Paused / scrubbing",
+            EditorStyles.miniLabel);
+        if (GUILayout.Button("Audition SFX at Playhead", GUILayout.Width(180)))
+        {
+            FireCombatPreviewSoundsAt(slot, combatTimelinePlayhead);
+            UpdateCombatPreviewLabels(slot);
+        }
+        EditorGUILayout.EndVertical();
+        EditorGUILayout.EndHorizontal();
+    }
+
+    void ScrubCombatTimelinePreview(CombatPresentationSlot slot, float nextPlayhead)
+    {
+        if (slot == null) return;
+        float prev = combatTimelinePlayhead;
+        combatTimelinePlaying = false;
+        combatTimelinePlayhead = Mathf.Clamp(nextPlayhead, 0f, Mathf.Max(0.05f, slot.durationSec));
+        if (combatTimelinePlayhead + 0.0001f < prev)
+        {
+            // Scrubbing backward — reset fired SFX so forward scrub can re-audition.
+            combatPreviewFiredSoundKeys.Clear();
+            StopCombatTimelinePreviewAudio();
+        }
+        FireCombatPreviewSoundsBetween(slot, prev, combatTimelinePlayhead);
+        FireCombatPreviewSoundsAt(slot, combatTimelinePlayhead);
+        UpdateCombatPreviewLabels(slot);
+        combatTimelinePrevPlayhead = combatTimelinePlayhead;
+    }
+
+    void UpdateCombatPreviewLabels(CombatPresentationSlot slot)
+    {
+        combatPreviewAnimLabel = "";
+        if (slot?.keyframes == null) return;
+        CombatTimelineKeyframe anim = FindActiveAnimKey(slot, combatTimelinePlayhead);
+        if (anim != null)
+        {
+            combatPreviewAnimLabel = string.IsNullOrEmpty(anim.label)
+                ? (anim.animStateName ?? SpriteAnimClip.Attack)
+                : anim.label + " · " + (anim.animStateName ?? SpriteAnimClip.Attack);
+        }
+    }
+
+    Sprite ResolveCombatPreviewSprite(
+        CombatPresentationSlot slot, float playhead, out int frameIndex, out int frameCount)
+    {
+        frameIndex = 0;
+        frameCount = 0;
+        Sprite fallback = null;
+        try { fallback = BattleGoodEvilSpritePoolApplier.ResolveBattleSprite(combatTimelineUnit); }
+        catch { /* soft */ }
+
+        CombatTimelineKeyframe anim = FindActiveAnimKey(slot, playhead);
+        if (anim == null)
+            return fallback;
+
+        anim.EnsureLists();
+        anim.RematerializeFromPaths();
+        if (anim.customClip != null && anim.customClip.FrameCount > 0)
+        {
+            frameCount = anim.customClip.FrameCount;
+            float fps = Mathf.Max(1f, anim.customClip.framesPerSecond);
+            float elapsed = Mathf.Max(0f, playhead - anim.timeSec);
+            int idx = Mathf.FloorToInt(elapsed * fps);
+            if (anim.customClip.loop && frameCount > 0)
+                idx %= frameCount;
+            else
+                idx = Mathf.Clamp(idx, 0, frameCount - 1);
+            frameIndex = idx;
+            Sprite custom = anim.customClip.FrameAt(idx);
+            return custom != null ? custom : fallback;
+        }
+
+        // No custom frames — use Tab 6 Attack/Defend flipbook for this battle sprite when bound.
+        SpriteCombatAnimBinding binding = null;
+        try
+        {
+            if (fallback != null)
+                binding = BattleGoodEvilSpritePoolApplier.FindCombatAnimBinding(fallback);
+        }
+        catch { /* soft */ }
+
+        SpriteAnimClip clip = null;
+        string state = anim.animStateName ?? "";
+        if (binding != null)
+        {
+            binding.EnsureLists();
+            if (string.Equals(state, SpriteAnimClip.Idle, StringComparison.OrdinalIgnoreCase))
+                clip = null;
+            else if (string.Equals(state, SpriteAnimClip.Hit, StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(state, SpriteAnimClip.Defend, StringComparison.OrdinalIgnoreCase))
+                clip = binding.defendClip;
+            else
+                clip = binding.attackClip;
+        }
+
+        if (clip != null && clip.FrameCount > 0)
+        {
+            frameCount = clip.FrameCount;
+            float fps = Mathf.Max(1f, clip.framesPerSecond);
+            float elapsed = Mathf.Max(0f, playhead - anim.timeSec);
+            int idx = Mathf.FloorToInt(elapsed * fps);
+            if (clip.loop && frameCount > 0) idx %= frameCount;
+            else idx = Mathf.Clamp(idx, 0, frameCount - 1);
+            frameIndex = idx;
+            Sprite fr = clip.FrameAt(idx);
+            if (fr != null) return fr;
+        }
+
+        return fallback;
+    }
+
+    static CombatTimelineKeyframe FindActiveAnimKey(CombatPresentationSlot slot, float playhead)
+    {
+        if (slot?.keyframes == null) return null;
+        CombatTimelineKeyframe best = null;
+        for (int i = 0; i < slot.keyframes.Count; i++)
+        {
+            var key = slot.keyframes[i];
+            if (key == null || key.track != CombatTimelineTrack.Animation) continue;
+            if (key.timeSec > playhead + 0.0001f) continue;
+            if (best == null || key.timeSec >= best.timeSec)
+                best = key;
+        }
+        return best;
+    }
+
+    void FireCombatPreviewSoundsBetween(CombatPresentationSlot slot, float fromExclusive, float toInclusive)
+    {
+        if (slot?.keyframes == null) return;
+        float lo = Mathf.Min(fromExclusive, toInclusive);
+        float hi = Mathf.Max(fromExclusive, toInclusive);
+        for (int i = 0; i < slot.keyframes.Count; i++)
+        {
+            var key = slot.keyframes[i];
+            if (key == null || key.track != CombatTimelineTrack.Sound) continue;
+            if (key.timeSec <= lo + 0.0001f || key.timeSec > hi + 0.0001f) continue;
+            if (!combatPreviewFiredSoundKeys.Add(i)) continue;
+            PlayCombatPreviewSoundKey(key);
+        }
+    }
+
+    void FireCombatPreviewSoundsAt(CombatPresentationSlot slot, float playhead)
+    {
+        if (slot?.keyframes == null) return;
+        for (int i = 0; i < slot.keyframes.Count; i++)
+        {
+            var key = slot.keyframes[i];
+            if (key == null || key.track != CombatTimelineTrack.Sound) continue;
+            if (Mathf.Abs(key.timeSec - playhead) > 0.02f) continue;
+            if (!combatPreviewFiredSoundKeys.Add(i)) continue;
+            PlayCombatPreviewSoundKey(key);
+        }
+    }
+
+    void PlayCombatPreviewSoundKey(CombatTimelineKeyframe key)
+    {
+        if (key == null) return;
+        key.RematerializeFromPaths();
+        if (key.audioClip == null)
+        {
+            combatPreviewSfxLabel = string.IsNullOrEmpty(key.label)
+                ? "(Sound key — assign an AudioClip)"
+                : key.label + " (no clip)";
+            return;
+        }
+        combatPreviewSfxLabel = string.IsNullOrEmpty(key.label) ? key.audioClip.name : key.label + " · " + key.audioClip.name;
+        PlayEditorPreviewClip(key.audioClip);
+    }
+
+    static Rect SpritePreviewUv(Sprite sprite)
+    {
+        if (sprite == null || sprite.texture == null) return new Rect(0, 0, 1, 1);
+        Rect tr = sprite.textureRect;
+        Texture2D tex = sprite.texture;
+        float tw = Mathf.Max(1f, tex.width);
+        float th = Mathf.Max(1f, tex.height);
+        return new Rect(tr.x / tw, tr.y / th, tr.width / tw, tr.height / th);
+    }
+
+    static void PlayEditorPreviewClip(AudioClip clip)
+    {
+        if (clip == null) return;
+        try
+        {
+            var audioUtil = typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
+            if (audioUtil == null) return;
+            // Unity 6: PlayPreviewClip(AudioClip, int startSample, bool loop)
+            var play = audioUtil.GetMethod(
+                "PlayPreviewClip",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                null,
+                new[] { typeof(AudioClip), typeof(int), typeof(bool) },
+                null);
+            if (play != null)
+            {
+                play.Invoke(null, new object[] { clip, 0, false });
+                return;
+            }
+            play = audioUtil.GetMethod(
+                "PlayClip",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                null,
+                new[] { typeof(AudioClip) },
+                null);
+            play?.Invoke(null, new object[] { clip });
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Tab 7 SFX preview soft-fail: " + ex.Message);
+        }
+    }
+
+    static void StopCombatTimelinePreviewAudio()
+    {
+        try
+        {
+            var audioUtil = typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
+            if (audioUtil == null) return;
+            var stop = audioUtil.GetMethod(
+                "StopAllPreviewClips",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            if (stop != null)
+            {
+                stop.Invoke(null, null);
+                return;
+            }
+            stop = audioUtil.GetMethod(
+                "StopAllClips",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            stop?.Invoke(null, null);
+        }
+        catch { /* soft */ }
     }
 
     void PreviewCombatSlotOnLiveActors(UnitType unitType, CombatPresentationSlot slot)
