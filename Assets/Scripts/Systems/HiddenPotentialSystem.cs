@@ -382,7 +382,6 @@ namespace ArthurianAutobattler
 
             r.hasAscended = true;
             // Star breakthroughs own HP/ATK growth — keep trait awaken, skip the old +25% sheet bump.
-            r.isScouted = r.isScouted;
             if (!r.traitAwakened && !string.IsNullOrEmpty(r.hiddenTraitId))
             {
                 r.traitAwakened = true;

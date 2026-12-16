@@ -107,10 +107,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0fa8bfb34f97f0350741e06d2fd589cc9cb0357a"; // pin → seatview-flashthief-cs0103 feature 0fa8bfb
+    public const string HardTipCommitSha = "0f9820caa31f0aa170dd26220f81405a806fff03"; // pin → seatview-compile-scope feature 0f9820c
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "seatview-flashthief-cs0103";
+    private const string ExpectedPackageId = "seatview-compile-scope";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -129,6 +129,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "seatview-flashthief-cs0103",
             "overhaul-autobattler-cs0246",
             "somerset-gameplay-overhaul",
             "tab7-architect-window-land",
@@ -1113,7 +1114,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
+                || (body.IndexOf("seatview-compile-scope", StringComparison.Ordinal) < 0
+                    && body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
@@ -1154,7 +1156,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
+                || (body.IndexOf("seatview-compile-scope", StringComparison.Ordinal) < 0
+                    && body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
@@ -1197,7 +1200,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
+                || (body.IndexOf("seatview-compile-scope", StringComparison.Ordinal) < 0
+                    && body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
@@ -1277,7 +1281,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
+                || (body.IndexOf("seatview-compile-scope", StringComparison.Ordinal) < 0
+                    && body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
@@ -1316,6 +1321,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ThiefGlintRoutine", StringComparison.Ordinal) < 0)
             {
                 why = "PaperDoll missing EnsureModularLayers / FlashThiefGlint";
+                return false;
+            }
+            // tip: seatview-compile-scope — FlashThiefGlint after ModularSpriteAnimator is not a PaperDollSeatView member (CS1061 / CS0103).
+            int flashAt = body.IndexOf("void FlashThiefGlint", StringComparison.Ordinal);
+            int animAt = body.IndexOf("class ModularSpriteAnimator", StringComparison.Ordinal);
+            if (flashAt < 0 || animAt < 0 || flashAt > animAt)
+            {
+                why = "PaperDoll FlashThiefGlint is outside PaperDollSeatView";
                 return false;
             }
             return true;
@@ -3693,8 +3706,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (text.IndexOf("class PaperDollSeatView", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureModularLayers", StringComparison.Ordinal) < 0
                 || text.IndexOf("void FlashThiefGlint", StringComparison.Ordinal) < 0
-                || text.IndexOf("ThiefGlintRoutine", StringComparison.Ordinal) < 0)
-                throw new Exception("PaperDoll missing EnsureModularLayers / FlashThiefGlint (" + source + ")");
+                || text.IndexOf("ThiefGlintRoutine", StringComparison.Ordinal) < 0
+                || text.IndexOf("void FlashThiefGlint", StringComparison.Ordinal) > text.IndexOf("class ModularSpriteAnimator", StringComparison.Ordinal))
+                throw new Exception("PaperDoll missing EnsureModularLayers / FlashThiefGlint on PaperDollSeatView (" + source + ")");
             WriteReplacing(dest, text, deleteFirst: true);
             if (!okFiles.Contains(rel)) okFiles.Add(rel);
             Debug.Log($"[DemonKnight] HardRestore PaperDollSeatView via {source} @ {sha}");
@@ -4543,7 +4557,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
+                   && (body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
 
 
@@ -4819,7 +4833,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && (body.Contains("BuildVictoryLedger") || body.Contains("FlockEconomy"))
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -4930,6 +4944,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("EnsureModularLayers")
                    && body.Contains("void FlashThiefGlint")
                    && body.Contains("ThiefGlintRoutine")
+                   && body.IndexOf("void FlashThiefGlint", StringComparison.Ordinal) < body.IndexOf("class ModularSpriteAnimator", StringComparison.Ordinal)
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
 
@@ -5084,7 +5099,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")
