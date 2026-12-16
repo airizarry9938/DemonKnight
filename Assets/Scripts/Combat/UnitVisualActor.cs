@@ -1,3 +1,4 @@
+// tip: architect-tab7-combat-timeline — PlayAttackLunge/HitFlash consume Tab 7 timelines; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil → battle tokens via profile+prefs; SoftPromote Persist untouched.
 // tip: tipladder-church-lambda-pin — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.
@@ -345,6 +346,13 @@ namespace ArthurianAutobattler
         public void PlayAttackLunge(Vector3 targetPos)
         {
             if (!gameObject.activeInHierarchy) return;
+            // tip: architect-tab7-combat-timeline — prefer Tab 7 authored basic_attack_1 timeline.
+            UnitType type = boundUnit != null ? boundUnit.unitType : UnitType.Peasant;
+            var presenter = CombatPresentationPlayer.EnsureOn(gameObject);
+            if (presenter != null
+                && presenter.TryPlaySlot(type, CombatPresentationSlots.BasicAttack1, targetPos))
+                return;
+
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null)
             {
@@ -358,6 +366,13 @@ namespace ArthurianAutobattler
         public void PlayHitFlash()
         {
             if (!gameObject.activeInHierarchy) return;
+            // tip: architect-tab7-combat-timeline — prefer Tab 7 authored defend timeline.
+            UnitType type = boundUnit != null ? boundUnit.unitType : UnitType.Peasant;
+            var presenter = CombatPresentationPlayer.EnsureOn(gameObject);
+            if (presenter != null
+                && presenter.TryPlaySlot(type, CombatPresentationSlots.Defend, null))
+                return;
+
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null)
             {
@@ -365,6 +380,14 @@ namespace ArthurianAutobattler
                 return;
             }
             StartCoroutine(FlashRedRoutine());
+        }
+
+        /// <summary>
+        /// tip: architect-tab7-combat-timeline — procedural lunge when Tab 7 slot has SFX/VFX but no anim keys.
+        /// </summary>
+        public IEnumerator PlayProceduralLungeOnly(Vector3 targetPos)
+        {
+            yield return LungeRoutine(targetPos);
         }
 
         private IEnumerator LungeRoutine(Vector3 targetPos)
