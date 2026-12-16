@@ -1,3 +1,4 @@
+// tip: seatview-sync-land — Force Sync must keep FlashThiefGlint inside PaperDollSeatView; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — FlashThiefGlint lives inside PaperDollSeatView, before ModularSpriteAnimator; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — EnsureModularLayers + FlashThiefGlint stay on the seat view; SoftPromote Persist untouched.
 // tip: keyboard-selector — SetKeyboardFocused for WASD/arrow pew focus; SoftPromote Persist untouched.

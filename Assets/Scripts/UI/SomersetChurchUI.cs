@@ -1,3 +1,4 @@
+// tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — FlashThiefGlint is a PaperDollSeatView member; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — PlayThiefStealTell calls PaperDollSeatView.FlashThiefGlint; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — parish pills, intel arrest, Sponsor hire, intro/help; SoftPromote Persist untouched.

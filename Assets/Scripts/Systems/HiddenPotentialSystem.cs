@@ -1,3 +1,4 @@
+// tip: seatview-sync-land — no r.isScouted self-assignment (CS1717); SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — Potential Tier + wave % growth; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 using System.Collections.Generic;
