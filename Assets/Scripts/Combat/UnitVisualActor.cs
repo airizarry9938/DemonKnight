@@ -103,7 +103,14 @@ namespace ArthurianAutobattler
 
             RefreshHpText();
             if (nameLabel != null && unit != null)
-                nameLabel.text = string.IsNullOrEmpty(unit.unitName) ? unit.unitType.ToString() : unit.unitName;
+            {
+                string nm = string.IsNullOrEmpty(unit.unitName) ? unit.unitType.ToString() : unit.unitName;
+                if (unit.hasSponsorsEdge) nm += " ★";
+                nameLabel.text = nm;
+                nameLabel.color = unit.hasSponsorsEdge
+                    ? new Color(1f, 0.84f, 0.25f)
+                    : new Color(0.95f, 0.9f, 0.8f);
+            }
 
             // Phase 4 — battle token Idle/Attack/Hit/Death juice.
             // tip: tab6-battle-token-lock — ConfigureBattleActor locks Tab 6 artwork (no ModularSpriteLibrary Idle cycle).

@@ -48,6 +48,12 @@ namespace ArthurianAutobattler
         public int lastHirePaidGold;
         /// <summary>tip: difficulty-thieves — hidden pew Thief flag.</summary>
         public bool isHiddenThief;
+        public int thiefGoldStolenThisNight;
+        public bool sponsorsEdgeOffered;
+        public bool hasSponsorsEdge;
+        public int mediateCostReduction;
+        public bool isDraftHero;
+        public bool persistsUntilKilled;
         public string hiddenTraitId;
         public int secretArchetype;
         public float potentialMultiplier = 1f;
@@ -277,6 +283,12 @@ namespace ArthurianAutobattler
             dest.isScouted = dest.isScouted || src.isScouted;
             dest.lastHirePaidGold = Mathf.Max(dest.lastHirePaidGold, src.lastHirePaidGold);
             dest.isHiddenThief = dest.isHiddenThief || src.isHiddenThief;
+            dest.thiefGoldStolenThisNight = Mathf.Max(dest.thiefGoldStolenThisNight, src.thiefGoldStolenThisNight);
+            dest.sponsorsEdgeOffered = dest.sponsorsEdgeOffered || src.sponsorsEdgeOffered;
+            dest.hasSponsorsEdge = dest.hasSponsorsEdge || src.hasSponsorsEdge;
+            dest.mediateCostReduction = Mathf.Max(dest.mediateCostReduction, src.mediateCostReduction);
+            dest.isDraftHero = dest.isDraftHero || src.isDraftHero;
+            dest.persistsUntilKilled = dest.persistsUntilKilled || src.persistsUntilKilled;
             if (!string.IsNullOrEmpty(src.hiddenTraitId)) dest.hiddenTraitId = src.hiddenTraitId;
             if (src.potentialMultiplier > dest.potentialMultiplier)
                 dest.potentialMultiplier = src.potentialMultiplier;
@@ -416,6 +428,12 @@ namespace ArthurianAutobattler
                 isScouted = r.isScouted,
                 lastHirePaidGold = r.lastHirePaidGold,
                 isHiddenThief = r.isHiddenThief,
+                thiefGoldStolenThisNight = r.thiefGoldStolenThisNight,
+                sponsorsEdgeOffered = r.sponsorsEdgeOffered,
+                hasSponsorsEdge = r.hasSponsorsEdge,
+                mediateCostReduction = r.mediateCostReduction,
+                isDraftHero = r.isDraftHero,
+                persistsUntilKilled = r.persistsUntilKilled,
                 hiddenTraitId = r.hiddenTraitId ?? "",
                 secretArchetype = (int)r.secretArchetype,
                 potentialMultiplier = r.potentialMultiplier,
@@ -496,6 +514,12 @@ namespace ArthurianAutobattler
                 isScouted = s.isScouted || s.intelTierUnlocked >= 1,
                 lastHirePaidGold = s.lastHirePaidGold,
                 isHiddenThief = s.isHiddenThief,
+                thiefGoldStolenThisNight = s.thiefGoldStolenThisNight,
+                sponsorsEdgeOffered = s.sponsorsEdgeOffered,
+                hasSponsorsEdge = s.hasSponsorsEdge,
+                mediateCostReduction = s.mediateCostReduction,
+                isDraftHero = s.isDraftHero,
+                persistsUntilKilled = s.persistsUntilKilled,
                 hiddenTraitId = s.hiddenTraitId,
                 secretArchetype = (SecretArchetype)s.secretArchetype,
                 potentialMultiplier = s.potentialMultiplier > 0.01f ? s.potentialMultiplier : 1f,

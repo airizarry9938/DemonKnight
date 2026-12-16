@@ -1,3 +1,4 @@
+// tip: somerset-gameplay-overhaul — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Tab 7 combat timeline + battle runtime; SoftPromote Persist untouched.
@@ -51,7 +52,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab7-architect-window-land";
+    public const string TipPackageId = "somerset-gameplay-overhaul";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -82,8 +83,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → tab7-architect-window-land feature 5934de0. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "5934de0da00a73a680359aff2a644379238bea4b";
+    /// <summary>HardTip pin → somerset-gameplay-overhaul feature 54bc7e1. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "54bc7e1e22d3b4422635464871aafabd77bae7e1";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -129,7 +130,7 @@ public static class DemonKnightMenuLessBootstrap
         "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
-        // tip: tab7-vfxduration-cs1061 — Tab 7 profile + battle player with GDT.
+        // tip: somerset-gameplay-overhaul — Tab 7 profile + battle player with GDT.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
@@ -344,7 +345,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab7-architect-window-land)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (somerset-gameplay-overhaul)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -747,7 +748,8 @@ public static class DemonKnightMenuLessBootstrap
             if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
@@ -884,7 +886,8 @@ public static class DemonKnightMenuLessBootstrap
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) >= 0
+                || body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) >= 0
                 || body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) >= 0
                 || body.IndexOf("keyboard-selector", StringComparison.Ordinal) >= 0

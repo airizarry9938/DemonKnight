@@ -119,7 +119,17 @@ namespace ArthurianAutobattler
                 if (recruit != null && recruit.isSirenEnchantress) seatLabel.text = "♪";
                 else if (!hasArt && recruit != null) seatLabel.text = recruit.unitType.ToString()[..1];
                 else seatLabel.text = "";
+                if (recruit != null && recruit.hasSponsorsEdge)
+                    seatLabel.text = string.IsNullOrEmpty(seatLabel.text) ? "★ EDGE" : seatLabel.text + " ★";
             }
+
+            if (recruit != null && recruit.IsMeleeStuckInBackRow && seatLabel != null)
+            {
+                seatLabel.color = new Color(1f, 0.72f, 0.2f);
+                if (string.IsNullOrEmpty(seatLabel.text)) seatLabel.text = "!";
+            }
+            else if (seatLabel != null)
+                seatLabel.color = new Color(0.95f, 0.9f, 0.8f);
 
             if (seatButton == null) seatButton = GetComponent<Button>() ?? gameObject.AddComponent<Button>();
             seatButton.interactable = true;
@@ -1120,6 +1130,24 @@ namespace ArthurianAutobattler
                 t += Time.deltaTime;
                 yield return null;
             }
+        }
+
+        /// <summary>tip: somerset-gameplay-overhaul — brief red pew glint when a thief steals.</summary>
+        public void FlashThiefGlint()
+        {
+            StopCoroutine(nameof(ThiefGlintRoutine));
+            StartCoroutine(ThiefGlintRoutine());
+        }
+
+        System.Collections.IEnumerator ThiefGlintRoutine()
+        {
+            var layers = EnsureModularLayers();
+            Image target = layers != null && layers.body != null ? layers.body : GetComponent<Image>();
+            if (target == null) yield break;
+            Color orig = target.color;
+            target.color = new Color(1f, 0.15f, 0.12f, 1f);
+            yield return new WaitForSecondsRealtime(0.28f);
+            if (target != null) target.color = orig;
         }
 
         static Sprite s_quad;

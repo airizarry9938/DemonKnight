@@ -359,11 +359,11 @@ namespace ArthurianAutobattler
             storyButton?.onClick.RemoveAllListeners();
             storyButton?.onClick.AddListener(OnStoryPrologue);
             easyDiffButton?.onClick.RemoveAllListeners();
-            easyDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Easy));
+            easyDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Normal));
             normalDiffButton?.onClick.RemoveAllListeners();
-            normalDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Normal));
+            normalDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Hard));
             hardDiffButton?.onClick.RemoveAllListeners();
-            hardDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Hard));
+            hardDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Nightmare));
             difficultyBackButton?.onClick.RemoveAllListeners();
             difficultyBackButton?.onClick.AddListener(() =>
             {
@@ -680,18 +680,18 @@ namespace ArthurianAutobattler
             title.rectTransform.anchoredPosition = new Vector2(0f, 130f);
 
             var blurb = MakeTmp(difficultyPanel.transform, "DiffBlurb",
-                "Thieves hide among the pews. Full Report exposes them.\nSell or kill a Thief to stop their March tax.",
+                "Thieves hide among the pews and steal gold every 20s.\nScout arrests a pickpocket for a +15g bounty.",
                 16f, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560f, 56f));
             blurb.alignment = TextAlignmentOptions.Center;
             blurb.color = new Color(0.75f, 0.8f, 0.85f);
             blurb.rectTransform.anchoredPosition = new Vector2(0f, 80f);
 
             easyDiffButton = MakeButton(difficultyPanel.transform, "Easy",
-                "Easy — 1 Thief · 2g", new Vector2(0f, 20f), new Vector2(420f, 48f));
+                "Normal — 1 Thief · 2g/20s", new Vector2(0f, 20f), new Vector2(420f, 48f));
             normalDiffButton = MakeButton(difficultyPanel.transform, "Normal",
-                "Normal — 3 Thieves · 5g", new Vector2(0f, -40f), new Vector2(420f, 48f));
+                "Hard — 2 Thieves · 4g/20s", new Vector2(0f, -40f), new Vector2(420f, 48f));
             hardDiffButton = MakeButton(difficultyPanel.transform, "Hard",
-                "Hard — 6 Thieves · 10g", new Vector2(0f, -100f), new Vector2(420f, 48f));
+                "Nightmare — 3 Thieves · 6g/20s", new Vector2(0f, -100f), new Vector2(420f, 48f));
             difficultyBackButton = MakeButton(difficultyPanel.transform, "DiffBack",
                 "Back", new Vector2(0f, -160f), new Vector2(160f, 40f));
 
@@ -704,12 +704,12 @@ namespace ArthurianAutobattler
             EnsureDifficultyPanelBuilt();
             if (slotsPanel != null) slotsPanel.SetActive(false);
             if (difficultyPanel != null) difficultyPanel.SetActive(true);
-            SetStatus("Pick Easy / Normal / Hard — thieves tax gold at March.");
+            SetStatus("Pick Normal / Hard / Nightmare — thieves steal gold every 20s.");
         }
 
         void OnPickDifficulty(GameDifficulty d)
         {
-            pendingDifficulty = d;
+            pendingDifficulty = ThiefTaxSystem.NormalizeDifficulty(d);
             if (difficultyPanel != null) difficultyPanel.SetActive(false);
             SetStatus(ThiefTaxSystem.Describe(d));
             ShowParchment(startNewGameAfter: true);

@@ -1,3 +1,4 @@
+// tip: somerset-gameplay-overhaul — parish pills, intel arrest, Sponsor hire, intro/help; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows move pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF mark; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
@@ -3507,7 +3508,7 @@ public class SomersetChurchUI : MonoBehaviour
                 ApplyHudButtonLabel(tier1Button,
                     selected.intelTierUnlocked >= 1
                         ? "Scout done"
-                        : $"Scout ({RecruitInstance.IntelTier1Cost}g)");
+                        : $"Scout {RecruitInstance.IntelTier1Cost}g\nStats + Arrest Thief +15g");
             }
             if (tier2Button != null)
             {
@@ -3515,7 +3516,7 @@ public class SomersetChurchUI : MonoBehaviour
                 ApplyHudButtonLabel(tier2Button,
                     selected.intelTierUnlocked >= 2
                         ? "Investigate done"
-                        : $"Investigate ({RecruitInstance.IntelTier2Cost}g)");
+                        : $"Investigate {RecruitInstance.IntelTier2Cost}g\nTraits, Rivalries −20g Mediate, Potential Tier");
             }
             if (tier3Button != null)
             {
@@ -3523,7 +3524,8 @@ public class SomersetChurchUI : MonoBehaviour
                 ApplyHudButtonLabel(tier3Button,
                     selected.intelTierUnlocked >= 3
                         ? "Full Report done"
-                        : $"Full Report ({RecruitInstance.IntelTier3Cost}g)");
+                        : $"Full Report {RecruitInstance.IntelTier3Cost}g\nExact Potential % + Sponsor's Edge");
+                EnsureFullReportHoverCallout();
             }
             if (hireButton != null) hireButton.interactable = true;
 
@@ -3534,9 +3536,10 @@ public class SomersetChurchUI : MonoBehaviour
             bool alreadyTrained = selected.HasTrainedThisWave(wave);
             // tip: scout-sell-battle-pews — cannot Train until scouted.
             bool scouted = selected.HasScoutIntel;
+            int trainCostLive = selected.TrainCostGold;
             bool canTrainPay = scouted
                                && !alreadyTrained
-                               && ((Town != null && Town.playerGold >= RecruitInstance.TrainStatCostGold)
+                               && ((Town != null && Town.playerGold >= trainCostLive)
                                    || (loopTrain != null && loopTrain.trainingVouchers > 0));
             // tip: train-live-refresh — button labels show live scout-safe totals (ATK 12 → ATK 30).
             int liveHp = 0, liveAtk = 0;
@@ -3547,7 +3550,7 @@ public class SomersetChurchUI : MonoBehaviour
                 if (!scouted) return $"{stat} (Scout)";
                 return alreadyTrained
                     ? $"{stat} {liveValue} ✓"
-                    : $"{stat} {liveValue} · {RecruitInstance.TrainStatCostGold}g";
+                    : $"{stat} {liveValue} · {trainCostLive}g";
             }
             if (trainRangedButton != null)
             {
@@ -3580,7 +3583,9 @@ public class SomersetChurchUI : MonoBehaviour
                 }
             }
             // tip: pause-dice-mediate-warband-priests — Mediate only when this unit has a rivalry.
-            int mediateCost = GameLoopManager.MediateCostGold;
+            int mediateCost = GameLoopManager.Instance != null
+                ? GameLoopManager.Instance.CurrentMediateCost(selected)
+                : GameLoopManager.MediateCostGold;
             if (mediateButton != null)
             {
                 bool mediated = GameLoopManager.Instance != null
@@ -3594,9 +3599,10 @@ public class SomersetChurchUI : MonoBehaviour
                 if (rivalry || mediated)
                 {
                     mediateButton.interactable = mediated
+                        || mediateCost <= 0
                         || (Town != null && Town.playerGold >= mediateCost);
                     ApplyHudButtonLabel(mediateButton,
-                        mediated ? "Mediated ✓" : $"Mediate ({mediateCost}g)");
+                        mediated ? "Mediated ✓" : (mediateCost <= 0 ? "Mediate (FREE)" : $"Mediate ({mediateCost}g)"));
                 }
             }
         }
@@ -3713,6 +3719,9 @@ public class SomersetChurchUI : MonoBehaviour
 
         private void UnlockIntel(int tier)
         {
+            if (GameLoopManager.Instance != null
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
+                return;
             if (selected == null || Town == null) return;
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (Town.playerGold < cost || selected.intelTierUnlocked >= tier) return;
@@ -3720,9 +3729,49 @@ public class SomersetChurchUI : MonoBehaviour
             // tip: horde-timer-5min — unlock ONLY the selected recruit (no adjacent seats).
             var pool = GameLoopManager.Instance?.currentTownPool;
             IntelGossip.ApplyIntelPurchase(selected, tier, pool);
+            HandleIntelAftermath(selected, tier);
             if (pool != null) PopulatePews(pool);
             RefreshDossier();
             RefreshHUD();
+        }
+
+        /// <summary>tip: somerset-gameplay-overhaul — Scout arrests a revealed thief (+15g).</summary>
+        public void HandleIntelAftermath(RecruitInstance target, int tier)
+        {
+            if (target == null || tier < 1) return;
+            var loop = GameLoopManager.Instance;
+            if (loop == null) return;
+            if (tier == 1 && target.isHiddenThief && ThiefTaxSystem.TryArrestScoutedThief(loop, target))
+            {
+                WriteStatusFeedback(
+                    $"<color=#7CFF9A>Arrested {target.characterName}!</color> +{ThiefTaxSystem.ScoutArrestBountyGold}g bounty.");
+                if (selected == target) selected = null;
+                if (loop.currentTownPool != null) PopulatePews(loop.currentTownPool);
+                CloseAllModals();
+            }
+        }
+
+        public void PlayThiefStealTell(List<RecruitInstance> thieves, int stolen)
+        {
+            if (stolen > 0)
+                WriteStatusFeedback($"<color=#FF6644>Coin clink!</color> Pickpockets stole {stolen}g.");
+            if (thieves == null) return;
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var seat = seats[i];
+                if (seat == null || seat.Bound == null) continue;
+                for (int t = 0; t < thieves.Count; t++)
+                {
+                    if (thieves[t] == seat.Bound
+                        || (!string.IsNullOrEmpty(seat.Bound.unitID)
+                            && thieves[t] != null
+                            && thieves[t].unitID == seat.Bound.unitID))
+                    {
+                        seat.FlashThiefGlint();
+                        break;
+                    }
+                }
+            }
         }
 
         private void TrainStat(RecruitInstance.TrainStatKind kind)
@@ -3747,9 +3796,10 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
             bool useVoucher = loop != null && loop.trainingVouchers > 0;
-            if (!useVoucher && Town.playerGold < RecruitInstance.TrainStatCostGold)
+            int trainCost = selected.TrainCostGold;
+            if (!useVoucher && Town.playerGold < trainCost)
             {
-                WriteStatusFeedback($"<color=#FFAA66>Need {RecruitInstance.TrainStatCostGold}g to train.</color>");
+                WriteStatusFeedback($"<color=#FFAA66>Need {trainCost}g to train.</color>");
                 RefreshDossier();
                 return;
             }
@@ -3767,7 +3817,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             else
             {
-                Town.playerGold -= RecruitInstance.TrainStatCostGold;
+                Town.playerGold -= trainCost;
                 WriteStatusFeedback($"<color=#7CFF9A>Trained {bonus}!</color>");
             }
             // tip: train-live-refresh — dossier + warband rows must show new ATK/HP/SPD immediately.
@@ -3784,8 +3834,8 @@ public class SomersetChurchUI : MonoBehaviour
         {
             if (Town == null || GameLoopManager.Instance == null) return;
             if (GameLoopManager.Instance.TryBlockPausedTownAction("Mediate")) return;
-            int cost = GameLoopManager.MediateCostGold;
-            if (Town.playerGold < cost) return;
+            int cost = GameLoopManager.Instance.CurrentMediateCost(selected);
+            if (cost > 0 && Town.playerGold < cost) return;
 
             if (GameLoopManager.Instance.rivalriesSuspendedThisWave)
             {
@@ -3794,11 +3844,13 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
 
-            Town.playerGold -= cost;
+            if (cost > 0) Town.playerGold -= cost;
             GameLoopManager.Instance.rivalriesSuspendedThisWave = true;
             WriteStatusFeedback(
-                $"<color=#7CFF9A>Mediated ({cost}g).</color> Rivalries canceled for this wave — "
-                + "formerly incompatible souls may recruit together until March ends.");
+                cost <= 0
+                    ? "<color=#7CFF9A>Mediated free</color> — a 20g+ Dice hand this night cleared the cost."
+                    : $"<color=#7CFF9A>Mediated ({cost}g).</color> Rivalries canceled for this wave — "
+                      + "formerly incompatible souls may recruit together until March ends.");
             Debug.Log($"[DemonKnight] Mediate {cost}g — rivalries suspended this wave.");
             RefreshDossier();
             RefreshHUD();
@@ -3837,6 +3889,12 @@ public class SomersetChurchUI : MonoBehaviour
                 ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selected.unitID) : 0;
             int discount = MerlinResurrectionManager.Instance != null
                 ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
+            if (RecruitInstance.IsLegendUnit(selected.unitType)
+                && GameLoopManager.Instance.IsLegendHireLocked())
+            {
+                WriteStatusFeedback("<color=#FFAA66>Legend hire locked</color> — last 30 seconds of the recruit clock.");
+                return;
+            }
             int cost = selected.GetFinalHireCost(grudge, discount);
             if (Town.playerGold < cost) return;
             if (!PartySynergyEvaluator.CanJoinParty(selected, party, out string reason))
@@ -3855,6 +3913,7 @@ public class SomersetChurchUI : MonoBehaviour
                 Town.playerGold -= cost;
                 // tip: scout-sell-battle-pews — hire does NOT free-unlock intel; track paid gold for Sell.
                 selected.lastHirePaidGold = cost;
+                ApplySponsorsEdgeOnHire(selected);
                 // Phase 4 — reveal pop + gold burst on the pew seat before it leaves.
                 PlayHireRevealOnSeat(selected);
                 party.Add(selected);
@@ -3974,10 +4033,13 @@ public class SomersetChurchUI : MonoBehaviour
             town.playerGold -= cost;
 
             if (loop != null)
+            {
                 loop.tavernRoundHireDiscountActive = true;
+                loop.thiefStealFrozenUntilUnscaled = Time.unscaledTime + ThiefTaxSystem.TavernFreezeSeconds;
+            }
 
             WriteStatusFeedback(
-                $"<color=yellow>Tavern Round ({cost}g)!</color> All hires −{GameLoopManager.TavernRoundHireDiscount}g this wave.");
+                $"<color=yellow>Tavern Round ({cost}g)!</color> All hires −{GameLoopManager.TavernRoundHireDiscount}g this wave. Thief ticks frozen 60s.");
 
             // Refresh hire button price with the new discount.
             if (selected != null)
@@ -4159,10 +4221,10 @@ public class SomersetChurchUI : MonoBehaviour
                 }
             }
 
-            MakeFormationLabel(formationDiagramRoot, "BackLabel", "BACK (Ranged)",
-                new Vector2(0.12f, 0.68f), 13f, new Color(0.55f, 0.75f, 0.95f));
-            MakeFormationLabel(formationDiagramRoot, "FrontLabel", "FRONT (Tank)",
-                new Vector2(0.12f, 0.28f), 13f, new Color(0.95f, 0.70f, 0.45f));
+            MakeFormationLabel(formationDiagramRoot, "BackLabel", "BACK ROW — Ranged Attack Only • Melee Intercepts 25% Hits",
+                new Vector2(0.42f, 0.68f), 12f, new Color(0.55f, 0.75f, 0.95f));
+            MakeFormationLabel(formationDiagramRoot, "FrontLabel", "FRONT ROW — Melee & Ranged Can Attack",
+                new Vector2(0.42f, 0.28f), 12f, new Color(0.95f, 0.70f, 0.45f));
 
             PlaceFormationBoxes(formationDiagramRoot, back, 0.52f, new Color(0.18f, 0.28f, 0.40f));
             PlaceFormationBoxes(formationDiagramRoot, front, 0.12f, new Color(0.40f, 0.28f, 0.16f));
@@ -4208,7 +4270,8 @@ public class SomersetChurchUI : MonoBehaviour
                 string label = revealedThief
                     ? $"#{num} T"
                     : meleeBack ? $"#{num}!" : $"#{num}";
-                string letter = revealedThief ? "T" : meleeBack ? "✗" : typeLetter;
+                string letter = revealedThief ? "T" : meleeBack ? "!" : typeLetter;
+                if (meleeBack) fill = new Color(0.85f, 0.55f, 0.12f);
                 MakeFormationUnitBox(parent, label, letter, fill, x, anchorY, dim: false);
             }
         }
@@ -4986,6 +5049,8 @@ public class SomersetChurchUI : MonoBehaviour
                 }
             }
             if (goldText != null && town != null) goldText.text = $"Royal Gold: {town.playerGold}g";
+            RefreshParishStatusPills(loop);
+            TickParishOverlays(loop);
             UpdateWarbandHudLabel();
             RefreshShepherdsVowBadge(loop);
             if (timerText != null && loop != null)
@@ -5063,6 +5128,338 @@ public class SomersetChurchUI : MonoBehaviour
             soulsLostHudText.alignment = TextAlignmentOptions.Center;
             soulsLostHudText.raycastTarget = false;
             soulsLostHudText.text = "Souls Lost: 0";
+        }
+
+        void ApplySponsorsEdgeOnHire(RecruitInstance recruit)
+        {
+            if (recruit == null || !recruit.sponsorsEdgeOffered || recruit.hasSponsorsEdge) return;
+            recruit.hasSponsorsEdge = true;
+            recruit.maxHealth = Mathf.Max(1, Mathf.RoundToInt(recruit.maxHealth * 1.15f));
+            recruit.attackDamage = Mathf.Max(1, Mathf.RoundToInt(recruit.attackDamage * 1.15f));
+            if (Town != null)
+            {
+                Town.playerGold += RecruitInstance.SponsorHireRefundGold;
+                Town.UpdateHUD();
+            }
+            WriteStatusFeedback(
+                $"<color=#FFD700>Sponsor's Edge!</color> −15g hire refund, +15% HP/ATK, 1.5× growth on {recruit.characterName}.");
+        }
+
+        TextMeshProUGUI parishSecurityPill;
+        TextMeshProUGUI frontlineCounterPill;
+        GameObject parishHelpModal;
+        GameObject churchIntroModal;
+        TextMeshProUGUI churchIntroBody;
+        TextMeshProUGUI parishHelpBody;
+        int parishHelpTab;
+        int churchIntroLine;
+        bool churchIntroBuilt;
+
+        void RefreshParishStatusPills(GameLoopManager loop)
+        {
+            EnsureParishStatusPills();
+            if (loop == null) return;
+            int thieves = ThiefTaxSystem.CountLivingThieves(loop.currentTownPool, loop.recruitedParty);
+            int rate = thieves * ThiefTaxSystem.StealPerTickFor(loop.runDifficulty);
+            if (parishSecurityPill != null)
+            {
+                if (thieves <= 0)
+                {
+                    parishSecurityPill.text = "Parish Safe (+25g at Wave Start)";
+                    parishSecurityPill.color = new Color(0.45f, 0.9f, 0.5f);
+                }
+                else
+                {
+                    parishSecurityPill.text = $"Pickpockets Active! (−{rate}g/20s)";
+                    parishSecurityPill.color = new Color(1f, 0.4f, 0.35f);
+                }
+            }
+            int deployed = 0;
+            if (loop.recruitedParty != null)
+            {
+                for (int i = 0; i < loop.recruitedParty.Count; i++)
+                    if (loop.recruitedParty[i] != null && loop.recruitedParty[i].isDeployed) deployed++;
+            }
+            deployed = Mathf.Min(6, deployed);
+            if (frontlineCounterPill != null)
+            {
+                int empty = Mathf.Max(0, 6 - deployed);
+                frontlineCounterPill.text = empty > 0
+                    ? $"Deployed: {deployed} / 6   Underdog Bonus: +15g/empty slot"
+                    : $"Deployed: {deployed} / 6";
+            }
+        }
+
+        void EnsureParishStatusPills()
+        {
+            if (parishSecurityPill != null && frontlineCounterPill != null) return;
+            Transform hud = transform.Find("HUD_Bar");
+            if (hud == null)
+            {
+                foreach (var t in GetComponentsInChildren<Transform>(true))
+                    if (t != null && t.name == "HUD_Bar") { hud = t; break; }
+            }
+            if (hud == null) hud = transform;
+            if (parishSecurityPill == null)
+                parishSecurityPill = MakeHudPill(hud, "ParishSecurityPill", new Vector2(0.02f, -0.55f), new Vector2(0.42f, -0.05f));
+            if (frontlineCounterPill == null)
+                frontlineCounterPill = MakeHudPill(hud, "FrontlineCounterPill", new Vector2(0.44f, -0.55f), new Vector2(0.78f, -0.05f));
+            EnsureHelpButton(hud);
+        }
+
+        TextMeshProUGUI MakeHudPill(Transform hud, string name, Vector2 aMin, Vector2 aMax)
+        {
+            var existing = hud.Find(name);
+            if (existing != null) return existing.GetComponent<TextMeshProUGUI>();
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(hud, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = aMin;
+            rt.anchorMax = aMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.fontSize = 14f;
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.raycastTarget = true;
+            return tmp;
+        }
+
+        void EnsureHelpButton(Transform hud)
+        {
+            if (hud.Find("ParishHelpBtn") != null) return;
+            var go = new GameObject("ParishHelpBtn", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(hud, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.93f, 0.15f);
+            rt.anchorMax = new Vector2(0.99f, 0.85f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.GetComponent<Image>().color = new Color(0.2f, 0.18f, 0.12f, 0.95f);
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+            var lrt = labelGo.GetComponent<RectTransform>();
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = Vector2.zero;
+            lrt.offsetMax = Vector2.zero;
+            var ltmp = labelGo.GetComponent<TextMeshProUGUI>();
+            ltmp.text = "?";
+            ltmp.alignment = TextAlignmentOptions.Center;
+            ltmp.fontSize = 22f;
+            ltmp.color = new Color(1f, 0.9f, 0.55f);
+            go.GetComponent<Button>().onClick.AddListener(() => ToggleParishHelp());
+        }
+
+        void ToggleParishHelp()
+        {
+            EnsureParishHelpModal();
+            bool open = parishHelpModal != null && !parishHelpModal.activeSelf;
+            if (parishHelpModal != null) parishHelpModal.SetActive(open);
+            GameLoopManager.Instance?.HoldTownClockForOverlay(
+                GameLoopManager.Instance != null && GameLoopManager.Instance.churchIntroOpen, open);
+            if (open) RefreshParishHelpBody();
+        }
+
+        void EnsureParishHelpModal()
+        {
+            if (parishHelpModal != null) return;
+            Transform parent = FindTownCanvasTransform() ?? transform;
+            parishHelpModal = new GameObject("ParishLedgerHelp", typeof(RectTransform), typeof(Image));
+            parishHelpModal.transform.SetParent(parent, false);
+            var rt = parishHelpModal.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.18f, 0.16f);
+            rt.anchorMax = new Vector2(0.82f, 0.84f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            parishHelpModal.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.05f, 0.97f);
+            string[] tabs = { "Gold & Bounties", "Intel & Sponsor's Edge", "Legends vs Draft", "Rows & Stars" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int idx = i;
+                var bgo = new GameObject("Tab" + i, typeof(RectTransform), typeof(Image), typeof(Button));
+                bgo.transform.SetParent(parishHelpModal.transform, false);
+                var brt = bgo.GetComponent<RectTransform>();
+                brt.anchorMin = new Vector2(0.02f + i * 0.24f, 0.88f);
+                brt.anchorMax = new Vector2(0.25f + i * 0.24f, 0.98f);
+                brt.offsetMin = Vector2.zero;
+                brt.offsetMax = Vector2.zero;
+                bgo.GetComponent<Image>().color = new Color(0.22f, 0.18f, 0.1f);
+                var lt = new GameObject("L", typeof(RectTransform), typeof(TextMeshProUGUI));
+                lt.transform.SetParent(bgo.transform, false);
+                var lrt = lt.GetComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
+                var tmp = lt.GetComponent<TextMeshProUGUI>();
+                tmp.text = tabs[i];
+                tmp.fontSize = 14f;
+                tmp.alignment = TextAlignmentOptions.Center;
+                bgo.GetComponent<Button>().onClick.AddListener(() => { parishHelpTab = idx; RefreshParishHelpBody(); });
+            }
+            var body = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+            body.transform.SetParent(parishHelpModal.transform, false);
+            var bodyRt = body.GetComponent<RectTransform>();
+            bodyRt.anchorMin = new Vector2(0.04f, 0.12f);
+            bodyRt.anchorMax = new Vector2(0.96f, 0.86f);
+            bodyRt.offsetMin = Vector2.zero;
+            bodyRt.offsetMax = Vector2.zero;
+            parishHelpBody = body.GetComponent<TextMeshProUGUI>();
+            parishHelpBody.fontSize = 18f;
+            parishHelpBody.alignment = TextAlignmentOptions.TopLeft;
+            parishHelpBody.textWrappingMode = TextWrappingModes.Normal;
+            parishHelpBody.richText = true;
+            var close = new GameObject("Close", typeof(RectTransform), typeof(Image), typeof(Button));
+            close.transform.SetParent(parishHelpModal.transform, false);
+            var crt = close.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0.4f, 0.02f);
+            crt.anchorMax = new Vector2(0.6f, 0.1f);
+            crt.offsetMin = Vector2.zero;
+            crt.offsetMax = Vector2.zero;
+            close.GetComponent<Image>().color = new Color(0.35f, 0.15f, 0.12f);
+            var cl = new GameObject("L", typeof(RectTransform), typeof(TextMeshProUGUI));
+            cl.transform.SetParent(close.transform, false);
+            var clrt = cl.GetComponent<RectTransform>();
+            clrt.anchorMin = Vector2.zero; clrt.anchorMax = Vector2.one;
+            var ctmp = cl.GetComponent<TextMeshProUGUI>();
+            ctmp.text = "Close";
+            ctmp.alignment = TextAlignmentOptions.Center;
+            close.GetComponent<Button>().onClick.AddListener(() => ToggleParishHelp());
+            parishHelpModal.SetActive(false);
+        }
+
+        void RefreshParishHelpBody()
+        {
+            if (parishHelpBody == null) return;
+            parishHelpBody.text = parishHelpTab switch
+            {
+                1 => "<b>Intel & Sponsor's Edge</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g.\nInvestigate 20g: Traits, Rivalries (−20g Mediate), Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× growth, gold badge.",
+                2 => "<b>Legends vs. Draft Heroes</b>\nChurch Legends show Need: from Night 1. Hire locks in the last 30s. They leave after 1 wave; a surviving Legend grants +1★ to 2 same-row troops.\nKing's Draft heroes persist until killed. Full roster: Swap or Salvage +60g.",
+                3 => "<b>Rows & Stars</b>\nFRONT: melee and ranged attack.\nBACK: ranged only. Melee in BACK intercept 25% of hits on FRONT.\n★ at 1/3/5 waves (1/2/3 with Sponsor). ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3 +40% + class capstone.",
+                _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
+            };
+        }
+
+        void TickParishOverlays(GameLoopManager loop)
+        {
+            if (loop == null || loop.currentPhase != GamePhase.TownRecruit) return;
+            if (loop.churchIntroOpen)
+            {
+                EnsureChurchIntroModal();
+                if (churchIntroModal != null) churchIntroModal.SetActive(true);
+                if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape))
+                    AdvanceOrDismissChurchIntro(loop);
+            }
+            else if (churchIntroModal != null && churchIntroModal.activeSelf)
+                churchIntroModal.SetActive(false);
+
+            if (loop.parishHelpOpen && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space)))
+                ToggleParishHelp();
+        }
+
+        void EnsureChurchIntroModal()
+        {
+            if (churchIntroBuilt && churchIntroModal != null) return;
+            Transform parent = FindTownCanvasTransform() ?? transform;
+            churchIntroModal = new GameObject("ChurchIntroDialogue", typeof(RectTransform), typeof(Image), typeof(Button));
+            churchIntroModal.transform.SetParent(parent, false);
+            var rt = churchIntroModal.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.12f, 0.18f);
+            rt.anchorMax = new Vector2(0.88f, 0.72f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            churchIntroModal.GetComponent<Image>().color = new Color(0.07f, 0.06f, 0.04f, 0.96f);
+            var body = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+            body.transform.SetParent(churchIntroModal.transform, false);
+            var brt = body.GetComponent<RectTransform>();
+            brt.anchorMin = new Vector2(0.05f, 0.12f);
+            brt.anchorMax = new Vector2(0.95f, 0.92f);
+            brt.offsetMin = Vector2.zero;
+            brt.offsetMax = Vector2.zero;
+            churchIntroBody = body.GetComponent<TextMeshProUGUI>();
+            churchIntroBody.fontSize = 20f;
+            churchIntroBody.alignment = TextAlignmentOptions.TopLeft;
+            churchIntroBody.textWrappingMode = TextWrappingModes.Normal;
+            churchIntroBody.richText = true;
+            churchIntroModal.GetComponent<Button>().onClick.AddListener(() =>
+            {
+                var loop = GameLoopManager.Instance;
+                if (loop != null) AdvanceOrDismissChurchIntro(loop);
+            });
+            churchIntroLine = 0;
+            churchIntroBuilt = true;
+            ShowChurchIntroLine();
+        }
+
+        static readonly string[] ChurchIntroLines =
+        {
+            "<b>Priest Aldric:</b> Hold your tongue, stranger! This is a King's tax gathering—not a tavern for ragged wanderers.",
+            "<b>The Traveler:</b> Keep your taxes, Father—there won't be a parish left to tax by dawn! Merlin is gone, and a demon host marches on Somerset. They'll breach these doors in five minutes!",
+            "<b>Townsman:</b> Demons? In Somerset? Have you been drinking the communion wine?",
+            "<b>The Traveler:</b> Believe what you will, Commander—but you and I know what's coming. Take this war chest. You have five minutes to rally whoever will fight before the doors give way. Scout the pews to arrest pickpockets for a bounty, or pay for a Full Report to back your strongest fighters with Sponsor's Edge. Put six steel-nerved souls on the front line—keep blades out of the back row unless you only want them soaking arrows. Hold the line tonight, and King Arthur's finest will answer your call after the battle!"
+        };
+
+        void ShowChurchIntroLine()
+        {
+            if (churchIntroBody == null) return;
+            var loop = GameLoopManager.Instance;
+            bool shorten = loop != null && loop.campaignRunCount >= 2;
+            if (shorten)
+            {
+                churchIntroBody.text = "<b>The Traveler:</b> Five minutes, Commander. Scout pickpockets, back your best with Sponsor's Edge, and keep blades out of the back row.\n<color=#AAAAAA>Click / Space / Esc to skip</color>";
+                return;
+            }
+            int i = Mathf.Clamp(churchIntroLine, 0, ChurchIntroLines.Length - 1);
+            churchIntroBody.text = ChurchIntroLines[i] + "\n\n<color=#AAAAAA>Click / Space / Esc — skip</color>";
+        }
+
+        void AdvanceOrDismissChurchIntro(GameLoopManager loop)
+        {
+            bool shorten = loop != null && loop.campaignRunCount >= 2;
+            bool skipAll = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space);
+            if (!shorten && !skipAll && churchIntroLine < ChurchIntroLines.Length - 1
+                && !Input.GetMouseButtonDown(0))
+            {
+                // click advances; handled below
+            }
+            if (shorten || skipAll)
+            {
+                DismissChurchIntro(loop);
+                return;
+            }
+            // Mouse click: advance one line, last line dismisses.
+            if (churchIntroLine < ChurchIntroLines.Length - 1)
+            {
+                churchIntroLine++;
+                ShowChurchIntroLine();
+            }
+            else
+                DismissChurchIntro(loop);
+        }
+
+        void DismissChurchIntro(GameLoopManager loop)
+        {
+            if (loop != null)
+                loop.HoldTownClockForOverlay(false, loop.parishHelpOpen);
+            if (churchIntroModal != null) churchIntroModal.SetActive(false);
+        }
+
+        void EnsureFullReportHoverCallout()
+        {
+            if (tier3Button == null) return;
+            var trigger = tier3Button.GetComponent<UnityEngine.EventSystems.EventTrigger>()
+                          ?? tier3Button.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+            if (trigger.triggers != null && trigger.triggers.Count > 0) return;
+            var enter = new UnityEngine.EventSystems.EventTrigger.Entry
+            {
+                eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter
+            };
+            enter.callback.AddListener(_ =>
+            {
+                WriteStatusFeedback(
+                    "<color=#FFD700>Sponsor's Edge:</color> Full Report then hire refunds 15g, +15% HP/ATK, and 1.5× star/stat growth.");
+            });
+            trigger.triggers.Add(enter);
         }
 
         private void Update()

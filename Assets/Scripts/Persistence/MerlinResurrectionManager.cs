@@ -459,10 +459,14 @@ namespace ArthurianAutobattler
                 mythic = "\n<color=#FFD700><b>MYTHIC VESSEL ASCENDED</b> — a bloodline awakens (+25% HP/ATK/SPD).</color>\n";
                 loopMythic.lastMythicVesselAscensionBanner = false;
             }
+            string promo = loopMythic != null && !string.IsNullOrEmpty(loopMythic.lastPromotionCardText)
+                ? "\n" + loopMythic.lastPromotionCardText + "\n"
+                : "";
             string msg =
-                $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{flockLine}{mythic}\n"
-                + "Survivors return to the pews with ★. Train, Mediate, or Scout before the next March.\n"
-                + "Press <b>Next Night</b> to advance, or <b>End Run</b> for the Main Menu.";
+                $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{flockLine}{promo}{mythic}\n"
+                + "Open the <b>King's Draft Pack</b>, then press <b>Next Night</b>.\n"
+                + "Survivors return to the pews with ★. Train, Mediate, or Scout before the next March.";
+            EnsureKingsDraftButtons();
             // Buttons once — coroutine must not re-wire (that logged Wire* twice per EndBattle).
             HideLegacyBankPanel();
             PerkDraftManager.SuppressAllPerkUi();
@@ -1054,6 +1058,128 @@ namespace ArthurianAutobattler
             gamblerRuneRank = 0;
             bloodOathRuneRank = 0;
             peasantsCrownRuneRank = 0;
+        }
+
+        Button kingsDraftOpenBtn;
+        Button kingsDraftSalvageBtn;
+        Button kingsDraftSwapBtn;
+        TextMeshProUGUI kingsDraftLabel;
+
+        void EnsureKingsDraftButtons()
+        {
+            EnsureResurrectionCanvas();
+            Transform host = resurrectionCanvas != null
+                ? (resurrectionCanvas.transform.Find("ResurrectionPanel") ?? resurrectionCanvas.transform)
+                : null;
+            if (host == null) return;
+            if (kingsDraftLabel == null)
+            {
+                var go = new GameObject("KingsDraftCard", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(host, false);
+                var rt = go.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.08f, 0.12f);
+                rt.anchorMax = new Vector2(0.92f, 0.22f);
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                kingsDraftLabel = go.GetComponent<TextMeshProUGUI>();
+                kingsDraftLabel.fontSize = 18f;
+                kingsDraftLabel.alignment = TextAlignmentOptions.Center;
+                kingsDraftLabel.richText = true;
+            }
+            kingsDraftOpenBtn = EnsureDraftButton(host, "KingsDraftOpen", "Open King's Draft Pack", 0.08f, OnOpenKingsDraft);
+            kingsDraftSalvageBtn = EnsureDraftButton(host, "KingsDraftSalvage", "Salvage +60g", 0.38f, OnSalvageKingsDraft);
+            kingsDraftSwapBtn = EnsureDraftButton(host, "KingsDraftSwap", "Swap last warband unit", 0.68f, OnSwapKingsDraft);
+            RefreshKingsDraftCard();
+        }
+
+        Button EnsureDraftButton(Transform host, string name, string label, float x, UnityEngine.Events.UnityAction click)
+        {
+            var existing = host.Find(name);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            if (existing == null) go.transform.SetParent(host, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(x, 0.04f);
+            rt.anchorMax = new Vector2(x + 0.24f, 0.11f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.GetComponent<Image>().color = new Color(0.28f, 0.22f, 0.1f, 0.95f);
+            var tmpTf = go.transform.Find("L");
+            TextMeshProUGUI tmp;
+            if (tmpTf == null)
+            {
+                var lgo = new GameObject("L", typeof(RectTransform), typeof(TextMeshProUGUI));
+                lgo.transform.SetParent(go.transform, false);
+                var lrt = lgo.GetComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero;
+                lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = Vector2.zero;
+                lrt.offsetMax = Vector2.zero;
+                tmp = lgo.GetComponent<TextMeshProUGUI>();
+            }
+            else tmp = tmpTf.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.fontSize = 14f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            var btn = go.GetComponent<Button>();
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(click);
+            go.SetActive(true);
+            return btn;
+        }
+
+        void RefreshKingsDraftCard()
+        {
+            var loop = GameLoopManager.Instance;
+            var draft = loop != null ? loop.pendingKingsDraft : null;
+            if (kingsDraftLabel != null)
+            {
+                kingsDraftLabel.text = draft != null
+                    ? $"<color=#FFD700>KING'S DRAFT</color>  {draft.characterName} ({draft.unitType}) ★{draft.EffectiveVeteranRank}"
+                    : (loop != null && loop.kingsDraftOpened
+                        ? "King's Draft resolved."
+                        : "King's Draft pack sealed.");
+            }
+            bool pending = draft != null;
+            if (kingsDraftOpenBtn != null) kingsDraftOpenBtn.interactable = pending;
+            if (kingsDraftSalvageBtn != null) kingsDraftSalvageBtn.interactable = pending;
+            if (kingsDraftSwapBtn != null) kingsDraftSwapBtn.interactable = pending;
+        }
+
+        void OnOpenKingsDraft()
+        {
+            var loop = GameLoopManager.Instance;
+            if (loop == null) return;
+            if (loop.TryAcceptKingsDraft(out string fail))
+                RefreshKingsDraftCard();
+            else if (kingsDraftLabel != null)
+                kingsDraftLabel.text = fail ?? "Could not take draft.";
+        }
+
+        void OnSalvageKingsDraft()
+        {
+            GameLoopManager.Instance?.TrySalvageKingsDraft();
+            RefreshKingsDraftCard();
+        }
+
+        void OnSwapKingsDraft()
+        {
+            var loop = GameLoopManager.Instance;
+            if (loop == null || loop.pendingKingsDraft == null) return;
+            string id = null;
+            if (loop.recruitedParty != null && loop.recruitedParty.Count > 0)
+            {
+                var last = loop.recruitedParty[loop.recruitedParty.Count - 1];
+                if (last != null) id = last.unitID;
+            }
+            if (string.IsNullOrEmpty(id) && loop.currentTownPool != null && loop.currentTownPool.Count > 0)
+            {
+                var last = loop.currentTownPool[loop.currentTownPool.Count - 1];
+                if (last != null) id = last.unitID;
+            }
+            if (loop.TrySwapKingsDraft(id, out string fail))
+                RefreshKingsDraftCard();
+            else if (kingsDraftLabel != null)
+                kingsDraftLabel.text = fail ?? "Swap failed.";
         }
 
         private static Type FindType(string fullName)

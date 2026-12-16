@@ -483,6 +483,8 @@ namespace ArthurianAutobattler
             playerGold -= cost;
             var pool = GameLoopManager.Instance?.currentTownPool ?? activeTownPool;
             IntelGossip.ApplyIntelPurchase(selectedRecruit, tier, pool);
+            var churchIntel = FindFirstObjectByType<SomersetChurchUI>();
+            churchIntel?.HandleIntelAftermath(selectedRecruit, tier);
             UpdateHUD();
             RefreshDossierUI(GrudgeSaveManager.Instance != null
                 ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selectedRecruit.unitID)
@@ -593,7 +595,8 @@ namespace ArthurianAutobattler
                 return;
             }
             bool useVoucher = loop != null && loop.trainingVouchers > 0;
-            if (!useVoucher && playerGold < RecruitInstance.TrainStatCostGold) return;
+            int trainCost = selectedRecruit.TrainCostGold;
+            if (!useVoucher && playerGold < trainCost) return;
             if (!selectedRecruit.TrainChosenStat(kind, wave, out string bonus))
             {
                 if (characterDialogueText != null)
@@ -606,7 +609,7 @@ namespace ArthurianAutobattler
             if (useVoucher)
                 loop.trainingVouchers--;
             else
-                playerGold -= RecruitInstance.TrainStatCostGold;
+                playerGold -= trainCost;
             UpdateHUD();
             RefreshDossierUI(GrudgeSaveManager.Instance != null
                 ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selectedRecruit.unitID)
@@ -644,8 +647,9 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            int cost = GameLoopManager.MediateCostGold;
-            if (playerGold < cost || GameLoopManager.Instance == null) return;
+            int cost = GameLoopManager.Instance.CurrentMediateCost(selectedRecruit);
+            if (GameLoopManager.Instance == null) return;
+            if (cost > 0 && playerGold < cost) return;
             if (GameLoopManager.Instance.rivalriesSuspendedThisWave)
             {
                 if (characterDialogueText != null)
@@ -653,7 +657,7 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            playerGold -= cost;
+            if (cost > 0) playerGold -= cost;
             GameLoopManager.Instance.rivalriesSuspendedThisWave = true;
             UpdateHUD();
             if (characterDialogueText != null)
@@ -677,13 +681,17 @@ namespace ArthurianAutobattler
             playerGold -= cost;
 
             if (GameLoopManager.Instance != null)
+            {
                 GameLoopManager.Instance.tavernRoundHireDiscountActive = true;
+                GameLoopManager.Instance.thiefStealFrozenUntilUnscaled =
+                    Time.unscaledTime + ThiefTaxSystem.TavernFreezeSeconds;
+            }
 
             UpdateHUD();
             if (characterDialogueText != null)
             {
                 characterDialogueText.text =
-                    $"<color=yellow>Tavern Round ({cost}g)!</color> All hires −{GameLoopManager.TavernRoundHireDiscount}g this wave.";
+                    $"<color=yellow>Tavern Round ({cost}g)!</color> All hires −{GameLoopManager.TavernRoundHireDiscount}g this wave. Thief ticks frozen 60s.";
             }
             if (selectedRecruit != null)
             {
@@ -739,15 +747,16 @@ namespace ArthurianAutobattler
             bool alreadyTrained = selectedRecruit.HasTrainedThisWave(wave);
             var loopTrain = GameLoopManager.Instance;
             bool scouted = selectedRecruit.HasScoutIntel;
+            int trainCostLive = selectedRecruit.TrainCostGold;
             bool canTrainPay = scouted
                                && !alreadyTrained
-                               && (playerGold >= RecruitInstance.TrainStatCostGold
+                               && (playerGold >= trainCostLive
                                    || (loopTrain != null && loopTrain.trainingVouchers > 0));
             string trainLbl(string stat) => !scouted
                 ? $"{stat} (Scout)"
                 : alreadyTrained
                 ? $"{stat} ✓"
-                : $"{stat} {RecruitInstance.TrainStatCostGold}g";
+                : $"{stat} {trainCostLive}g";
             if (trainTankButton != null)
             {
                 trainTankButton.interactable = canTrainPay;
@@ -777,12 +786,21 @@ namespace ArthurianAutobattler
                 if (rivalry || mediated)
                 {
                     mediateRivalryButton.interactable = mediated
-                        || playerGold >= GameLoopManager.MediateCostGold;
+                        || (GameLoopManager.Instance != null
+                            && GameLoopManager.Instance.CurrentMediateCost(selectedRecruit) <= 0)
+                        || playerGold >= (GameLoopManager.Instance != null
+                            ? GameLoopManager.Instance.CurrentMediateCost(selectedRecruit)
+                            : GameLoopManager.MediateCostGold);
                     var medLbl = mediateRivalryButton.GetComponentInChildren<TextMeshProUGUI>();
                     if (medLbl != null)
+                    {
+                        int mc = GameLoopManager.Instance != null
+                            ? GameLoopManager.Instance.CurrentMediateCost(selectedRecruit)
+                            : GameLoopManager.MediateCostGold;
                         medLbl.text = mediated
                             ? "Mediated ✓"
-                            : $"Mediate ({GameLoopManager.MediateCostGold}g)";
+                            : (mc <= 0 ? "Mediate (FREE)" : $"Mediate ({mc}g)");
+                    }
                 }
             }
         }

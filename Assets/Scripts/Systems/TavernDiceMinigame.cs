@@ -122,8 +122,10 @@ namespace ArthurianAutobattler
         public void CashOut(ref int playerGold)
         {
             if (!isPlaying) return;
+            int cashed = currentPot;
             playerGold += currentPot;
             currentPot = 0;
+            GameLoopManager.Instance?.NotifyDiceHandWon(cashed);
             rollStreak = 0;
             isPlaying = false;
 
@@ -287,6 +289,7 @@ namespace ArthurianAutobattler
             // 1.5× gold → add 50% of current purse (min +10g).
             int bonus = Mathf.Max(10, Mathf.RoundToInt(before * 0.5f));
             if (town != null) town.playerGold = before + bonus;
+            GameLoopManager.Instance?.NotifyDiceHandWon(bonus);
             message = $"<color=#7CFF9A>Small Win!</color> Gold ×1.5 (+{bonus}g → {(town != null ? town.playerGold : before)}g).";
             SyncHud();
         }
