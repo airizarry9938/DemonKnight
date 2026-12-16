@@ -1,3 +1,4 @@
+// tip: tab7-action1-battle — Action 1 / action_1 resolves as the battle attack slot; Tab 7 wins over Tab 6; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — ResolvePlayDurationSec covers custom frame holds in battle; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — recruit card BACK/FRONT lines no longer leave a dangling else if (CS8641); SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK attacks / FRONT defends; acting is not capped at 6; SoftPromote Persist untouched.
@@ -1463,6 +1464,8 @@ namespace ArthurianAutobattler
         public const string BasicAttack1 = "basic_attack_1";
         public const string Defend = "defend";
         public const string Taunt = "taunt";
+        /// <summary>Tab 7 + Action default id. Battle attack also accepts this alias.</summary>
+        public const string Action1 = "action_1";
     }
 
     /// <summary>One keyframe on a Tab 7 timeline track (Animation / Sound / Effect).</summary>
@@ -1696,6 +1699,28 @@ namespace ArthurianAutobattler
                 return false;
             }
         }
+
+        /// <summary>True when any animation key has at least one custom sprite.</summary>
+        public bool HasCustomAnimFrames
+        {
+            get
+            {
+                if (keyframes == null) return false;
+                for (int i = 0; i < keyframes.Count; i++)
+                {
+                    var key = keyframes[i];
+                    if (key == null || key.track != CombatTimelineTrack.Animation) continue;
+                    key.EnsureLists();
+                    key.RematerializeFromPaths();
+                    if (key.customClip != null && key.customClip.FrameCount > 0)
+                    {
+                        for (int f = 0; f < key.customClip.frames.Count; f++)
+                            if (key.customClip.frames[f] != null) return true;
+                    }
+                }
+                return false;
+            }
+        }
     }
 
     /// <summary>Per-unit catalog of combat presentation slots (Architect Tab 7).</summary>
@@ -1747,6 +1772,40 @@ namespace ArthurianAutobattler
                     return s;
             }
             return null;
+        }
+
+        /// <summary>
+        /// tip: tab7-action1-battle — battle attack plays basic_attack_1, then Action 1 aliases
+        /// (action_1 / action1 / display name Action 1), then the first Action slot with keys.
+        /// </summary>
+        public CombatPresentationSlot FindAttackSlot()
+        {
+            var canonical = FindSlot(CombatPresentationSlots.BasicAttack1);
+            if (canonical != null && canonical.HasContent) return canonical;
+            var a1 = FindSlot(CombatPresentationSlots.Action1);
+            if (a1 != null && a1.HasContent) return a1;
+            var a1b = FindSlot("action1");
+            if (a1b != null && a1b.HasContent) return a1b;
+            if (slots == null) return canonical;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var s = slots[i];
+                if (s == null || !s.HasContent) continue;
+                if (string.Equals(s.displayName, "Action 1", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.displayName, "action1", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.displayName, "Basic Attack 1", StringComparison.OrdinalIgnoreCase))
+                    return s;
+            }
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var s = slots[i];
+                if (s == null || !s.HasContent) continue;
+                if (s.kind != CombatPresentationSlotKind.Action) continue;
+                if (string.Equals(s.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                return s;
+            }
+            return canonical;
         }
 
         public int RematerializeFromPaths()
@@ -1867,6 +1926,12 @@ namespace ArthurianAutobattler
         {
             var entry = FindUnit(type);
             return entry?.FindSlot(slotId);
+        }
+
+        public CombatPresentationSlot FindAttackSlot(UnitType type)
+        {
+            var entry = FindUnit(type);
+            return entry?.FindAttackSlot();
         }
 
         public int RematerializeFromPaths()

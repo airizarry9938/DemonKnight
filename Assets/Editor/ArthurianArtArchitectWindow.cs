@@ -1,3 +1,4 @@
+// tip: tab7-action1-battle — Action 1 is a battle attack alias; Tab 7 frames win over Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK volley / FRONT defend; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — Tab 7 defaults to Basic Attack 1 and Save always lands the live Resources profile; SoftPromote Persist untouched.
@@ -50,7 +51,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "fix-gamedatatypes-else";
+    public const string UiBuildId = "tab7-action1-battle";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -6357,7 +6358,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
             var slot = entry.slots[i];
             if (slot == null) continue;
             string label = $"[{slot.kind}] {slot.displayName}";
-            if (string.Equals(slot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(slot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slot.slotId, CombatPresentationSlots.Action1, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slot.slotId, "action1", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slot.displayName, "Action 1", StringComparison.OrdinalIgnoreCase))
                 label += " · battle attack";
             else if (string.Equals(slot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
                 label += " · battle hit";
@@ -6405,13 +6409,26 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorGUILayout.LabelField("Slot Id", activeSlot.slotId);
         else
             activeSlot.slotId = EditorGUILayout.TextField("Slot Id", activeSlot.slotId);
-        if (!string.Equals(activeSlot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
+        bool battleAttackSlot =
+            string.Equals(activeSlot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.slotId, CombatPresentationSlots.Action1, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.slotId, "action1", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.displayName, "Action 1", StringComparison.OrdinalIgnoreCase);
+        if (!battleAttackSlot
             && !string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
         {
             EditorGUILayout.HelpBox(
-                "Battle attacks play Basic Attack 1 (basic_attack_1). Hits play Defend. "
-                + "Idle / custom slots preview here but do not replace the Peasant attack in play.",
+                "BACK-row attacks play Basic Attack 1, or Action 1 if Basic Attack 1 is empty. "
+                + "FRONT-row units play Defend and do not swing. Put the Peasant in BACK to see action 1. "
+                + "Idle / other custom slots preview here but do not replace the battle attack.",
                 MessageType.Warning);
+        }
+        else if (battleAttackSlot)
+        {
+            EditorGUILayout.HelpBox(
+                "This slot can play on a BACK-row Peasant attack. Save, put the Peasant in BACK, then March. "
+                + "Tab 7 frames win over Tab 6 Attack clips when this slot has keyframes.",
+                MessageType.Info);
         }
         activeSlot.kind = (CombatPresentationSlotKind)EditorGUILayout.EnumPopup("Kind", activeSlot.kind);
         activeSlot.durationSec = Mathf.Max(0.05f, EditorGUILayout.FloatField("Duration (sec)", activeSlot.durationSec));

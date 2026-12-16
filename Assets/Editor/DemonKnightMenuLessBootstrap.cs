@@ -1,3 +1,4 @@
+// tip: tab7-action1-battle — Peasant Tab 7 Action 1 plays in battle; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK volley / FRONT defend; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — Tab 7 Peasant basic_attack_1 plays in battle; SoftPromote Persist untouched.
@@ -57,7 +58,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "fix-gamedatatypes-else";
+    public const string TipPackageId = "tab7-action1-battle";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -88,8 +89,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → fix-gamedatatypes-else feature b5fbcd8. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "b5fbcd80b9e2a88a0bb5d7c585179362db9b6377";
+    /// <summary>HardTip pin → tab7-action1-battle feature 7f0b5ea. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "7f0b5ea38532c6182aa940d82625fe307938187e";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -358,7 +359,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (fix-gamedatatypes-else)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab7-action1-battle)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -761,7 +762,8 @@ public static class DemonKnightMenuLessBootstrap
             if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
                     && body.IndexOf("row-attack-defense", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
@@ -909,7 +911,8 @@ public static class DemonKnightMenuLessBootstrap
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) >= 0
+                || body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) >= 0
             || body.IndexOf("row-attack-defense", StringComparison.Ordinal) >= 0
             || body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) >= 0
