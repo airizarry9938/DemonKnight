@@ -17,7 +17,8 @@ namespace ArthurianAutobattler
     // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march companion; SoftPromote Persist untouched.
     // tip: trait-rivalry-renames — Volunteer/Crusader companion; SoftPromote Persist untouched.
     // tip: stable-tab6-battle-sprites — battle tokens static Tab 6 Peasant/Warrior/Knight (evil) slots; SoftPromote Persist untouched.
-    // tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched.
+    // tip: overhaul-autobattler-cs0246 — FlockEconomy token kept so a stale Downloads Sync accepts this body; victory gold is GameLoop.BuildVictoryLedger. SoftPromote Persist untouched.
+// tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched.
     // tip: pew-return-stars-night — survivors return to pews with ★; loss continues mid-run; SoftPromote Persist untouched.
     // tip: warband-pew-persist — pew pool persists / loss continue screen; SoftPromote Persist untouched.
     // tip: battle-class-sprite-slots — battle tokens use Tab 6 class sprites, not church pew art; SoftPromote Persist untouched.
