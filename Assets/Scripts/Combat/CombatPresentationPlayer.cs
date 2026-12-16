@@ -1,3 +1,4 @@
+// tip: tab7-action1-battle — Action 1 aliases + Tab 7 custom frames beat Tab 6 Attack clips; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — Force Sync companion; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — play Peasant basic_attack_1 custom frames through hold duration; SoftPromote Persist untouched.
@@ -13,6 +14,7 @@ namespace ArthurianAutobattler
     /// Plays Architect Tab 7 combat presentation timelines on a live battle actor.
     /// tip: architect-tab7-combat-timeline — SoftPromote Persist untouched.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public class CombatPresentationPlayer : MonoBehaviour
     {
         static UnitCombatPresentationProfile cachedProfile;
@@ -68,8 +70,15 @@ namespace ArthurianAutobattler
         {
             var profile = Profile;
             if (profile == null) return null;
-            var slot = profile.FindSlot(unitType, slotId);
+            CombatPresentationSlot slot;
+            if (string.Equals(slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slotId, CombatPresentationSlots.Action1, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slotId, "action1", StringComparison.OrdinalIgnoreCase))
+                slot = profile.FindAttackSlot(unitType);
+            else
+                slot = profile.FindSlot(unitType, slotId);
             if (slot == null || !slot.HasContent) return null;
+            slot.RematerializeFromPaths();
             return slot;
         }
 
@@ -126,6 +135,8 @@ namespace ArthurianAutobattler
             float duration = slot.ResolvePlayDurationSec();
             activePlaySlot = slot;
             var animLock = GetComponent<ModularSpriteAnimator>();
+            // Tab 7 owns the body for this slot so Tab 6 Attack / idle clips cannot overwrite frames.
+            animLock?.LockBodySprite(true);
             while (t < duration || next < keys.Count)
             {
                 while (next < keys.Count && keys[next].timeSec <= t + 0.0001f)
@@ -144,7 +155,11 @@ namespace ArthurianAutobattler
             if (animLock != null)
             {
                 animLock.LockBodySprite(false);
+                // Restore Tab 6 idle first, then rebind Tab 6 Attack/Defend from that body sprite.
                 animLock.Play(ModularSpriteAnimator.AnimState.Idle);
+                var actor = GetComponent<UnitVisualActor>();
+                if (actor != null && actor.spriteRenderer != null)
+                    animLock.TryBindCombatAnimsFromSprite(actor.spriteRenderer.sprite);
             }
         }
 
@@ -191,30 +206,39 @@ namespace ArthurianAutobattler
                        ?? ModularSpriteAnimator.EnsureOn(gameObject);
             if (anim == null) return;
 
-            if (key.customClip != null && key.customClip.FrameCount > 0)
+            bool hasSprite = false;
+            if (key.customClip != null && key.customClip.frames != null)
+            {
+                for (int i = 0; i < key.customClip.frames.Count; i++)
+                    if (key.customClip.frames[i] != null) { hasSprite = true; break; }
+            }
+            if (hasSprite)
             {
                 float fps = activePlaySlot != null ? activePlaySlot.animatorFps : 8f;
                 key.customClip.framesPerSecond = Mathf.Max(1f, fps);
-                // Bind as a one-shot Attack override when frames authored on the key.
-                var binding = new SpriteCombatAnimBinding
-                {
-                    attackClip = key.customClip,
-                    defendClip = key.customClip
-                };
-                anim.BindSpriteCombatAnims(binding);
+                // Do not BindSpriteCombatAnims — that would replace Tab 6 clips.
+                // CombatPresentationPlayer LateUpdate paints Tab 7 frames while the body is locked.
                 anim.LockBodySprite(true);
-                anim.Play(MapState(key.animStateName));
                 holdKey = key;
                 holdStart = Time.time;
                 holdFps = Mathf.Max(1f, fps);
                 holdLoop = key.customClip.loop;
                 holdDrive = true;
+                int idx = key.ResolveFrameIndex(0f, holdFps, holdLoop);
+                Sprite first = key.customClip.FrameAt(idx);
+                var actor = GetComponent<UnitVisualActor>();
+                if (first != null && actor != null && actor.spriteRenderer != null)
+                {
+                    actor.spriteRenderer.sprite = first;
+                    actor.spriteRenderer.enabled = true;
+                }
                 return;
             }
 
+            // Slot has keys but this anim key has no custom sprites — keep Tab 7 lock.
+            // Tab 6 Attack is fallback only when the whole slot is empty (TryPlaySlot false).
             holdDrive = false;
-            anim.LockBodySprite(false);
-            anim.Play(MapState(key.animStateName));
+            anim.LockBodySprite(true);
         }
 
         static ModularSpriteAnimator.AnimState MapState(string name)

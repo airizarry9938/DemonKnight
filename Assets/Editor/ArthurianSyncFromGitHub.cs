@@ -1,3 +1,4 @@
+// tip: tab7-action1-battle — Peasant Tab 7 Action 1 plays in battle; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK volley / FRONT defend; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — Tab 7 Peasant basic_attack_1 plays in battle; SoftPromote Persist untouched.
@@ -112,10 +113,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "b5fbcd80b9e2a88a0bb5d7c585179362db9b6377"; // pin → fix-gamedatatypes-else feature b5fbcd8
+    public const string HardTipCommitSha = "b5fbcd80b9e2a88a0bb5d7c585179362db9b6377"; // pin → tab7-action1-battle feature PENDING
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "fix-gamedatatypes-else";
+    private const string ExpectedPackageId = "tab7-action1-battle";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -134,6 +135,9 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "fix-gamedatatypes-else",
+            "row-attack-defense",
+            "tab7-play-basic-attack",
             "tab7-fps-time-grid",
             "tab7-timeline-preview",
             "architect-cs0104-land",
@@ -1140,7 +1144,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
                     && body.IndexOf("row-attack-defense", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
@@ -1189,7 +1194,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
                     && body.IndexOf("row-attack-defense", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
@@ -1240,7 +1246,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
                     && body.IndexOf("row-attack-defense", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
@@ -1330,7 +1337,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
                     && body.IndexOf("row-attack-defense", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
@@ -1514,13 +1522,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("public float animatorFps", StringComparison.Ordinal) < 0
                 || body.IndexOf("public float gridIntervalSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0
-                || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0)
+                || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0
+                || body.IndexOf("FindAttackSlot", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes CombatTimelineKeyframe missing vfxDuration / animatorFps / grid / frameHoldSec / play duration";
+                why = "GameDataTypes CombatTimelineKeyframe missing vfxDuration / animatorFps / grid / frameHoldSec / play duration / FindAttackSlot";
                 return false;
             }
             // tip: fix-gamedatatypes-else — reject the row-attack-defense body whose recruit card else if has no matching if (CS8641).
-            if (body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
+            if (body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
                 || body.IndexOf("else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack", StringComparison.Ordinal) >= 0)
             {
                 why = "GameDataTypes missing fix-gamedatatypes-else or still has dangling recruit-card else if";
@@ -1535,9 +1545,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TryPlaySlot", StringComparison.Ordinal) < 0
                 || body.IndexOf("animatorFps", StringComparison.Ordinal) < 0
                 || body.IndexOf("holdDrive", StringComparison.Ordinal) < 0
-                || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0)
+                || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0
+                || body.IndexOf("FindAttackSlot", StringComparison.Ordinal) < 0
+                || body.IndexOf("LockBodySprite", StringComparison.Ordinal) < 0)
             {
-                why = "CombatPresentationPlayer missing vfxDuration / TryPlaySlot / animatorFps hold drive / play duration";
+                why = "CombatPresentationPlayer missing vfxDuration / TryPlaySlot / animatorFps hold drive / play duration / Tab 7 lock";
                 return false;
             }
             return true;
@@ -2497,6 +2509,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("public float animatorFps", StringComparison.Ordinal) < 0
                         || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0
                         || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0
+                        || body.IndexOf("FindAttackSlot", StringComparison.Ordinal) < 0
                         || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
@@ -4754,7 +4767,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
+                   && (body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
 
 
@@ -4878,7 +4891,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview"))
                    // tip: fix-gamedatatypes-else — Force Sync must land the compilable recruit-card body.
-                   && body.Contains("fix-gamedatatypes-else")
+                   && body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else")
                    && !body.Contains("else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack");
         }
 
@@ -5036,7 +5049,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ResolvePlayerVolley")
                    && body.Contains("ResolveEnemyVolley")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -5304,7 +5317,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")
