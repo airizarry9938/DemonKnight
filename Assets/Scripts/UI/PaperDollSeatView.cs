@@ -1,3 +1,4 @@
+// tip: seatview-compile-scope — FlashThiefGlint lives inside PaperDollSeatView, before ModularSpriteAnimator; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — EnsureModularLayers + FlashThiefGlint stay on the seat view; SoftPromote Persist untouched.
 // tip: keyboard-selector — SetKeyboardFocused for WASD/arrow pew focus; SoftPromote Persist untouched.
 // tip: warband-intel-thief — hire reveal VFX only (no free Scout unlock); SoftPromote Persist untouched.
@@ -312,6 +313,26 @@ namespace ArthurianAutobattler
                 t = t.parent;
             }
             return false;
+        }
+
+        /// <summary>tip: somerset-gameplay-overhaul — brief red pew glint when a thief steals.</summary>
+        /// <summary>tip: seatview-compile-scope — FlashThiefGlint must stay inside PaperDollSeatView, not ModularSpriteAnimator.</summary>
+        public void FlashThiefGlint()
+        {
+            StopCoroutine(nameof(ThiefGlintRoutine));
+            StartCoroutine(ThiefGlintRoutine());
+        }
+
+        System.Collections.IEnumerator ThiefGlintRoutine()
+        {
+            // LayerSet is a struct; do not compare it to null.
+            var layers = EnsureModularLayers();
+            Image target = layers.body != null ? layers.body : GetComponent<Image>();
+            if (target == null) yield break;
+            Color orig = target.color;
+            target.color = new Color(1f, 0.15f, 0.12f, 1f);
+            yield return new WaitForSecondsRealtime(0.28f);
+            if (target != null) target.color = orig;
         }
     }
 
@@ -1131,26 +1152,6 @@ namespace ArthurianAutobattler
                 t += Time.deltaTime;
                 yield return null;
             }
-        }
-
-        /// <summary>tip: somerset-gameplay-overhaul — brief red pew glint when a thief steals.</summary>
-        /// <summary>tip: seatview-flashthief-cs0103 — church PlayThiefStealTell calls this; SoftPromote Persist untouched.</summary>
-        public void FlashThiefGlint()
-        {
-            StopCoroutine(nameof(ThiefGlintRoutine));
-            StartCoroutine(ThiefGlintRoutine());
-        }
-
-        System.Collections.IEnumerator ThiefGlintRoutine()
-        {
-            // tip: seatview-flashthief-cs0103 — LayerSet is a struct; do not compare it to null.
-            var layers = EnsureModularLayers();
-            Image target = layers.body != null ? layers.body : GetComponent<Image>();
-            if (target == null) yield break;
-            Color orig = target.color;
-            target.color = new Color(1f, 0.15f, 0.12f, 1f);
-            yield return new WaitForSecondsRealtime(0.28f);
-            if (target != null) target.color = orig;
         }
 
         static Sprite s_quad;
