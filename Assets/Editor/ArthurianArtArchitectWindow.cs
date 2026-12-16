@@ -1,3 +1,4 @@
+// tip: architect-tab7-combat-timeline — Tab 7 keyframe anim/SFX/VFX + battle runtime; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
@@ -26,7 +27,7 @@ using UnityEngine.Video;
 /// <summary>
 /// Master Spec Phase 3 — Art &amp; Stage Architect.
 /// Menu: Arthurian → Art &amp; Stage Architect
-/// Tabs: Sheet Splicer | Stage Placer | Scene Backgrounds | Class Sprites / Unit Pools | Legend / Pew Portraits | Battle Good/Evil
+/// Tabs: Sheet Splicer | Stage Placer | Scene Backgrounds | Class Sprites / Unit Pools | Legend / Pew Portraits | Battle Good/Evil | Combat Timeline
 /// Single sprite category only (no paperdoll / multi-layer body·outfit·head).
 /// </summary>
 public class ArthurianArtArchitectWindow : EditorWindow
@@ -34,8 +35,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: safe-mode-arthurian-menu-restore — SafeMode asmdef HardWrite FULL Editor tip (Arthurian menus without Assembly-CSharp-Editor); SoftPromote Persist untouched.
 
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
+    // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "keyboard-selector";
+    public const string UiBuildId = "architect-tab7-combat-timeline";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -115,6 +117,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     const string ClassPoolProfilePath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewProfilePath = "Assets/Resources/LegendPewPortraitProfile.asset";
     const string BattleGoodEvilProfilePath = "Assets/Resources/BattleGoodEvilSpritePoolProfile.asset";
+    /// <summary>tip: architect-tab7-combat-timeline — live Tab 7 profile battle runtime loads.</summary>
+    const string CombatPresentationProfilePath = "Assets/Resources/UnitCombatPresentationProfile.asset";
     /// <summary>Named Save/Load Pool Profile snapshots (tip fix-architect-pool-load-list).</summary>
     const string ArchitectPoolsRoot = "Assets/Resources/ArchitectPools";
     const string ArchitectPoolsBodyFolder = ArchitectPoolsRoot + "/Body";
@@ -122,6 +126,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     const string ArchitectPoolsBattleFolder = ArchitectPoolsRoot + "/Battle";
     /// <summary>Named Save/Load Stage Layout snapshots (tip fix-stage-placer-profiles).</summary>
     const string ArchitectPoolsStageFolder = ArchitectPoolsRoot + "/Stage";
+    /// <summary>Named Save/Load Tab 7 combat timeline snapshots.</summary>
+    const string ArchitectPoolsCombatFolder = ArchitectPoolsRoot + "/Combat";
     /// <summary>Same art as SomersetChurchUI / SomersetPewLayout (play stage).</summary>
     const string ChurchBackgroundPath = "Assets/Art/Backgrounds/SomersetChurchInterior.jpg";
     /// <summary>Reference pixel size of SomersetChurchInterior (play layout tuned to this).</summary>
@@ -140,7 +146,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
-    enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
+    enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
     enum StageViewMode { SomersetChurch, ChurchyardBattle }
     enum BattleSlotSide { Player, Enemy }
     enum CropToolMode { ManualBox, GridCrop, AutoIsland }
@@ -216,6 +222,23 @@ public class ArthurianArtArchitectWindow : EditorWindow
     Sprite combatAnimPickSprite;
     float combatAnimFps = 8f;
     bool combatAnimLoop;
+
+    // ── Tab 7: Combat Timeline ─────────────────────────────────────────────
+    // tip: architect-tab7-combat-timeline — SoftPromote Persist untouched.
+    UnitCombatPresentationProfile combatPresentationProfile;
+    UnitType combatTimelineUnit = UnitType.Peasant;
+    int combatTimelineSlotIndex;
+    int combatTimelineSelectedKey = -1;
+    float combatTimelinePlayhead;
+    bool combatTimelinePlaying;
+    double combatTimelinePlayStartEditorTime;
+    float combatTimelinePlayStartPlayhead;
+    Vector2 combatTimelineSlotScroll;
+    Vector2 combatTimelineKeyScroll;
+    string combatPoolSaveName = "PeasantBasicAttack";
+    int combatPoolLoadIndex;
+    string[] combatPoolSavedNames;
+    CombatTimelineTrack combatAddTrack = CombatTimelineTrack.Animation;
 
     // ── Tab 1: Splicer ─────────────────────────────────────────────────────
     Texture2D sheetTexture;
@@ -329,7 +352,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         win.minSize = new Vector2(780, 560);
         win.Show();
         win.Focus();
-        Debug.Log($"[DemonKnight] Opened Art & Stage Architect ({UiBuildId}) — Category: Sprite, 6 tabs.");
+        Debug.Log($"[DemonKnight] Opened Art & Stage Architect ({UiBuildId}) — Category: Sprite, 7 tabs.");
     }
 
     public static void CloseAllArchitectWindows()
@@ -388,14 +411,19 @@ public class ArthurianArtArchitectWindow : EditorWindow
         battleGoodEvilProfile?.EnsureSlotsAndLists();
         int battleRestored = battleGoodEvilProfile != null ? battleGoodEvilProfile.RematerializeSpritesFromPaths() : 0;
 
+        combatPresentationProfile = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
+        combatPresentationProfile?.EnsureUnitsAndSlots();
+        int combatRestored = combatPresentationProfile != null ? combatPresentationProfile.RematerializeFromPaths() : 0;
+        try { CombatPresentationPlayer.InvalidateCache(); } catch { /* ignore */ }
+
         try { ClassSpritePoolApplier.InvalidateCache(); } catch { /* ignore */ }
         try { LegendPewPortraitApplier.InvalidateCache(); } catch { /* ignore */ }
         try { BattleGoodEvilSpritePoolApplier.InvalidateCache(); } catch { /* ignore */ }
         try { SomersetChurchUI.InvalidateChurchAssignCache(); } catch { /* ignore */ }
 
-        if (poolRestored > 0 || faceRestored > 0 || battleRestored > 0)
+        if (poolRestored > 0 || faceRestored > 0 || battleRestored > 0 || combatRestored > 0)
             Debug.Log(
-                $"[DemonKnight] Architect reload ({reason}): rematerialized pools={poolRestored} faces={faceRestored} battle={battleRestored}.");
+                $"[DemonKnight] Architect reload ({reason}): rematerialized pools={poolRestored} faces={faceRestored} battle={battleRestored} combat={combatRestored}.");
     }
 
     void OnDisable()
@@ -471,6 +499,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         PersistClassPoolProfile(reason);
         PersistLegendPewProfile(reason);
         PersistBattleGoodEvilProfile(reason);
+        // tip: architect-tab7-combat-timeline — direct Resources save (SoftPromote Persist class untouched).
+        PersistCombatPresentationProfile(reason);
 
         try { ArthurianArchitectBuildPersist.FlushDeferredSoftPromoteImports(); }
         catch { /* soft */ }
@@ -491,13 +521,16 @@ public class ArthurianArtArchitectWindow : EditorWindow
             legendPewProfile = ArthurianStageLayoutProfileEnsure.EnsureLegendPewPortraitAsset();
         if (battleGoodEvilProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(battleGoodEvilProfile)))
             battleGoodEvilProfile = ArthurianStageLayoutProfileEnsure.EnsureBattleGoodEvilSpritePoolAsset();
+        if (combatPresentationProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(combatPresentationProfile)))
+            combatPresentationProfile = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
         Debug.Log(
             "[DemonKnight] SoftPromote Persist adopt typed profiles (" + reason + "): "
             + "Stage=" + (stageProfile != null)
             + " SceneBg=" + (sceneBgProfile != null)
             + " Body=" + (classPoolProfile != null)
             + " Face=" + (legendPewProfile != null)
-            + " Battle=" + (battleGoodEvilProfile != null));
+            + " Battle=" + (battleGoodEvilProfile != null)
+            + " Combat=" + (combatPresentationProfile != null));
     }
 
     void OnArchitectPlayModeChanged(PlayModeStateChange state)
@@ -529,6 +562,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             case ArchitectTab.ClassSprites: DrawClassSpritesTab(); break;
             case ArchitectTab.LegendPewPortraits: DrawLegendPewPortraitsTab(); break;
             case ArchitectTab.BattleGoodEvil: DrawBattleGoodEvilTab(); break;
+            case ArchitectTab.CombatTimeline: DrawCombatTimelineTab(); break;
         }
         EditorGUILayout.EndScrollView();
     }
@@ -548,14 +582,18 @@ public class ArthurianArtArchitectWindow : EditorWindow
             tab = ArchitectTab.LegendPewPortraits;
         if (GUILayout.Toggle(tab == ArchitectTab.BattleGoodEvil, "6 · Battle Good / Evil", EditorStyles.toolbarButton))
             tab = ArchitectTab.BattleGoodEvil;
+        if (GUILayout.Toggle(tab == ArchitectTab.CombatTimeline, "7 · Combat Timeline", EditorStyles.toolbarButton))
+            tab = ArchitectTab.CombatTimeline;
         GUILayout.FlexibleSpace();
         // tip: tab6-battle-combat-legend — SoftPromote Persist lands typed Resources for Play.
+        // tip: architect-tab7-combat-timeline — also persists Tab 7 combat profile (SoftPromote Persist class untouched).
         if (GUILayout.Button("SoftPromote Persist → Play", EditorStyles.toolbarButton, GUILayout.Width(180)))
         {
             PersistAllProfiles("ToolbarSoftPromotePlay");
             EditorUtility.DisplayDialog(
                 "SoftPromote Persist → Play",
                 "Remapped + SoftPromoted Stage / SceneBg / Body / Face / Battle into Resources.\n"
+                + "Tab 7 Combat Timeline saved to UnitCombatPresentationProfile (battle runtime).\n"
                 + "Path backups written under ArchitectArt. Play Mode + player builds rematerialize from these.\n"
                 + "tip: " + UiBuildId,
                 "OK");
@@ -6098,6 +6136,594 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             Debug.LogWarning("[DemonKnight] SoftPromote " + methodName + " soft-fail: " + ex.Message);
         }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // Tab 7 — Combat Timeline (anim / SFX / VFX keyframes → battle runtime)
+    // tip: architect-tab7-combat-timeline — SoftPromote Persist class untouched.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    void PersistCombatPresentationProfile(string reason)
+    {
+        if (combatPresentationProfile == null)
+            combatPresentationProfile = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
+        if (combatPresentationProfile == null) return;
+
+        string path = AssetDatabase.GetAssetPath(combatPresentationProfile);
+        if (string.IsNullOrEmpty(path))
+        {
+            var disk = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
+            if (disk != null && !ReferenceEquals(disk, combatPresentationProfile))
+            {
+                UnitCombatPresentationProfile.CopyEntries(combatPresentationProfile, disk);
+                combatPresentationProfile = disk;
+            }
+            path = AssetDatabase.GetAssetPath(combatPresentationProfile);
+        }
+        if (string.IsNullOrEmpty(path))
+        {
+            Debug.LogWarning("[DemonKnight] Tab 7 Persist refused — no asset path (" + reason + ")");
+            return;
+        }
+
+        combatPresentationProfile.EnsureUnitsAndSlots();
+        SyncCombatPresentationAssetPaths(combatPresentationProfile);
+        EditorUtility.SetDirty(combatPresentationProfile);
+        AssetDatabase.SaveAssets();
+        try { CombatPresentationPlayer.InvalidateCache(); } catch { /* ignore */ }
+        Debug.Log("[DemonKnight] Tab 7 Combat Timeline persisted (" + reason + ") → " + path);
+    }
+
+    static void SyncCombatPresentationAssetPaths(UnitCombatPresentationProfile p)
+    {
+        if (p == null) return;
+        p.EnsureUnitsAndSlots();
+        for (int u = 0; u < p.units.Count; u++)
+        {
+            var entry = p.units[u];
+            if (entry?.slots == null) continue;
+            for (int s = 0; s < entry.slots.Count; s++)
+            {
+                var slot = entry.slots[s];
+                if (slot?.keyframes == null) continue;
+                for (int k = 0; k < slot.keyframes.Count; k++)
+                {
+                    var key = slot.keyframes[k];
+                    if (key == null) continue;
+                    key.EnsureLists();
+                    if (key.customClip?.frames != null)
+                    {
+                        key.animFramePaths ??= new List<string>();
+                        key.animFramePaths.Clear();
+                        for (int f = 0; f < key.customClip.frames.Count; f++)
+                        {
+                            var sp = key.customClip.frames[f];
+                            string ap = sp != null ? AssetDatabase.GetAssetPath(sp) : "";
+                            key.animFramePaths.Add(ap ?? "");
+                        }
+                    }
+                    if (key.audioClip != null)
+                        key.audioClipPath = AssetDatabase.GetAssetPath(key.audioClip) ?? key.audioClipPath;
+                    if (key.vfxPrefab != null)
+                        key.vfxPrefabPath = AssetDatabase.GetAssetPath(key.vfxPrefab) ?? key.vfxPrefabPath;
+                }
+            }
+        }
+    }
+
+    void DrawCombatTimelineTab()
+    {
+        TickCombatTimelinePlayback();
+
+        EditorGUILayout.LabelField("Combat Timeline — Anim / SFX / VFX", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Author per-unit battle presentation profiles on a video-editing-style timeline.\n"
+            + "Pick a unit → action/stance/taunt slot → add Animation, Sound, and Effect keyframes.\n"
+            + "Save lands on " + CombatPresentationProfilePath + " (Resources — battle runtime loads this).\n"
+            + "Named snapshots: " + ArchitectPoolsCombatFolder + ".\n"
+            + "Battle hook: UnitVisualActor.PlayAttackLunge → CombatPresentationPlayer "
+            + "(basic_attack_1) / PlayHitFlash → defend. Preview works on live battle actors in Play Mode.\n"
+            + "tip: " + UiBuildId,
+            MessageType.Info);
+
+        EditorGUILayout.BeginHorizontal();
+        combatPresentationProfile = (UnitCombatPresentationProfile)EditorGUILayout.ObjectField(
+            "UnitCombatPresentationProfile", combatPresentationProfile,
+            typeof(UnitCombatPresentationProfile), false);
+        if (GUILayout.Button("Reload from disk", GUILayout.Width(120)))
+            ReloadProfilesFromDisk("Tab7Reload");
+        EditorGUILayout.EndHorizontal();
+
+        if (combatPresentationProfile == null
+            || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(combatPresentationProfile)))
+        {
+            EditorGUILayout.HelpBox(
+                "Tab 7 profile missing — Ensure creates Resources/UnitCombatPresentationProfile.asset.",
+                MessageType.Warning);
+            if (GUILayout.Button("Ensure Combat Presentation Profile Asset", GUILayout.Height(26)))
+                combatPresentationProfile = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
+            if (combatPresentationProfile == null) return;
+        }
+        combatPresentationProfile.EnsureUnitsAndSlots();
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Save UnitCombatPresentationProfile", GUILayout.Height(26)))
+            PersistCombatPresentationProfile("SaveButton");
+        if (GUILayout.Button("Ping Asset", GUILayout.Width(90)))
+        {
+            Selection.activeObject = combatPresentationProfile;
+            EditorGUIUtility.PingObject(combatPresentationProfile);
+        }
+        EditorGUILayout.EndHorizontal();
+
+        DrawNamedPoolProfileBar(
+            "Tab 7 COMBAT",
+            ArchitectPoolsCombatFolder,
+            "t:UnitCombatPresentationProfile",
+            ref combatPoolSaveName,
+            ref combatPoolLoadIndex,
+            ref combatPoolSavedNames,
+            SaveNamedCombatPoolProfile,
+            LoadNamedCombatPoolProfile);
+
+        EditorGUILayout.LabelField(
+            "Asset: " + AssetDatabase.GetAssetPath(combatPresentationProfile), EditorStyles.miniLabel);
+
+        EditorGUILayout.Space(4);
+        EditorGUILayout.BeginHorizontal();
+        combatTimelineUnit = (UnitType)EditorGUILayout.EnumPopup("Unit", combatTimelineUnit);
+        if (GUILayout.Button("Peasant", GUILayout.Width(70)))
+            combatTimelineUnit = UnitType.Peasant;
+        if (GUILayout.Button("Warrior", GUILayout.Width(70)))
+            combatTimelineUnit = UnitType.Warrior;
+        if (GUILayout.Button("Knight", GUILayout.Width(70)))
+            combatTimelineUnit = UnitType.Knight;
+        EditorGUILayout.EndHorizontal();
+
+        var entry = combatPresentationProfile.FindUnit(combatTimelineUnit);
+        if (entry == null)
+        {
+            EditorGUILayout.HelpBox("No entry for " + combatTimelineUnit, MessageType.Warning);
+            return;
+        }
+        entry.EnsureDefaultSlots();
+
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.BeginVertical(GUILayout.Width(220));
+        EditorGUILayout.LabelField("Slots (Action / Stance / Taunt)", EditorStyles.boldLabel);
+        combatTimelineSlotScroll = EditorGUILayout.BeginScrollView(combatTimelineSlotScroll, GUILayout.Height(220));
+        for (int i = 0; i < entry.slots.Count; i++)
+        {
+            var slot = entry.slots[i];
+            if (slot == null) continue;
+            string label = $"[{slot.kind}] {slot.displayName}";
+            if (slot.HasContent) label += $" · {slot.keyframes.Count} keys";
+            if (GUILayout.Toggle(combatTimelineSlotIndex == i, label, EditorStyles.miniButton))
+                combatTimelineSlotIndex = i;
+        }
+        EditorGUILayout.EndScrollView();
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("+ Action"))
+            AddCombatSlot(entry, CombatPresentationSlotKind.Action);
+        if (GUILayout.Button("+ Stance"))
+            AddCombatSlot(entry, CombatPresentationSlotKind.Stance);
+        if (GUILayout.Button("+ Taunt"))
+            AddCombatSlot(entry, CombatPresentationSlotKind.Taunt);
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.EndVertical();
+
+        combatTimelineSlotIndex = Mathf.Clamp(combatTimelineSlotIndex, 0, Mathf.Max(0, entry.slots.Count - 1));
+        var activeSlot = entry.slots.Count > 0 ? entry.slots[combatTimelineSlotIndex] : null;
+        EditorGUILayout.BeginVertical();
+        if (activeSlot == null)
+        {
+            EditorGUILayout.HelpBox("Select or add a slot.", MessageType.Info);
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.EndHorizontal();
+            return;
+        }
+
+        Undo.RecordObject(combatPresentationProfile, "Edit Combat Slot");
+        activeSlot.EnsureLists();
+        activeSlot.displayName = EditorGUILayout.TextField("Slot Name", activeSlot.displayName);
+        activeSlot.slotId = EditorGUILayout.TextField("Slot Id", activeSlot.slotId);
+        activeSlot.kind = (CombatPresentationSlotKind)EditorGUILayout.EnumPopup("Kind", activeSlot.kind);
+        activeSlot.durationSec = Mathf.Max(0.05f, EditorGUILayout.FloatField("Duration (sec)", activeSlot.durationSec));
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button(combatTimelinePlaying ? "Pause" : "Play", GUILayout.Width(60)))
+            ToggleCombatTimelinePlayback(activeSlot);
+        if (GUILayout.Button("Stop", GUILayout.Width(50)))
+            StopCombatTimelinePlayback();
+        combatTimelinePlayhead = EditorGUILayout.Slider("Playhead", combatTimelinePlayhead, 0f, activeSlot.durationSec);
+        EditorGUILayout.EndHorizontal();
+
+        DrawCombatTimelineTracks(activeSlot);
+
+        EditorGUILayout.BeginHorizontal();
+        combatAddTrack = (CombatTimelineTrack)EditorGUILayout.EnumPopup(combatAddTrack, GUILayout.Width(100));
+        if (GUILayout.Button("Add Keyframe at Playhead", GUILayout.Height(22)))
+        {
+            Undo.RecordObject(combatPresentationProfile, "Add Combat Keyframe");
+            var key = new CombatTimelineKeyframe
+            {
+                timeSec = combatTimelinePlayhead,
+                track = combatAddTrack,
+                label = combatAddTrack.ToString(),
+                animStateName = activeSlot.slotId == CombatPresentationSlots.Defend
+                    ? SpriteAnimClip.Defend
+                    : SpriteAnimClip.Attack
+            };
+            key.EnsureLists();
+            activeSlot.keyframes.Add(key);
+            combatTimelineSelectedKey = activeSlot.keyframes.Count - 1;
+            PersistCombatPresentationProfile("AddKeyframe");
+        }
+        if (GUILayout.Button("Delete Selected Key", GUILayout.Width(140))
+            && combatTimelineSelectedKey >= 0
+            && combatTimelineSelectedKey < activeSlot.keyframes.Count)
+        {
+            Undo.RecordObject(combatPresentationProfile, "Delete Combat Keyframe");
+            activeSlot.keyframes.RemoveAt(combatTimelineSelectedKey);
+            combatTimelineSelectedKey = -1;
+            PersistCombatPresentationProfile("DeleteKeyframe");
+        }
+        EditorGUILayout.EndHorizontal();
+
+        DrawCombatKeyframeInspector(activeSlot);
+
+        EditorGUILayout.Space(6);
+        EditorGUILayout.BeginHorizontal();
+        EditorGUI.BeginDisabledGroup(!EditorApplication.isPlaying);
+        if (GUILayout.Button("Preview on Live Battle Actors (Play Mode)", GUILayout.Height(28)))
+            PreviewCombatSlotOnLiveActors(combatTimelineUnit, activeSlot);
+        EditorGUI.EndDisabledGroup();
+        if (GUILayout.Button("Seed Peasant Basic Attack 1 (demo keys)", GUILayout.Height(28)))
+            SeedPeasantBasicAttackDemo(entry, activeSlot);
+        EditorGUILayout.EndHorizontal();
+        if (!EditorApplication.isPlaying)
+            EditorGUILayout.HelpBox(
+                "Enter Play Mode (March into Autobattle) to Preview on live UnitVisualActors.",
+                MessageType.None);
+
+        EditorGUILayout.EndVertical();
+        EditorGUILayout.EndHorizontal();
+    }
+
+    void AddCombatSlot(UnitCombatPresentationEntry entry, CombatPresentationSlotKind kind)
+    {
+        if (entry == null || combatPresentationProfile == null) return;
+        Undo.RecordObject(combatPresentationProfile, "Add Combat Slot");
+        string baseId = kind switch
+        {
+            CombatPresentationSlotKind.Stance => "stance",
+            CombatPresentationSlotKind.Taunt => "taunt",
+            _ => "action"
+        };
+        int n = 1;
+        string id;
+        do { id = baseId + "_" + n; n++; }
+        while (entry.FindSlot(id) != null);
+        var slot = new CombatPresentationSlot
+        {
+            slotId = id,
+            displayName = kind + " " + (n - 1),
+            kind = kind,
+            durationSec = 1f,
+            keyframes = new List<CombatTimelineKeyframe>()
+        };
+        slot.EnsureLists();
+        entry.slots.Add(slot);
+        combatTimelineSlotIndex = entry.slots.Count - 1;
+        PersistCombatPresentationProfile("AddSlot");
+    }
+
+    void DrawCombatTimelineTracks(CombatPresentationSlot slot)
+    {
+        Rect trackRect = GUILayoutUtility.GetRect(10, 96, GUILayout.ExpandWidth(true));
+        EditorGUI.DrawRect(trackRect, new Color(0.12f, 0.12f, 0.14f, 1f));
+        float dur = Mathf.Max(0.05f, slot.durationSec);
+        float pad = 4f;
+        float rowH = (trackRect.height - pad * 2f) / 3f;
+        string[] rowNames = { "ANIM", "SFX", "VFX" };
+        CombatTimelineTrack[] rows =
+        {
+            CombatTimelineTrack.Animation,
+            CombatTimelineTrack.Sound,
+            CombatTimelineTrack.Effect
+        };
+        Color[] rowColors =
+        {
+            new Color(0.35f, 0.55f, 0.95f, 0.9f),
+            new Color(0.95f, 0.75f, 0.25f, 0.9f),
+            new Color(0.45f, 0.9f, 0.45f, 0.9f)
+        };
+
+        for (int r = 0; r < 3; r++)
+        {
+            Rect row = new Rect(trackRect.x + pad, trackRect.y + pad + r * rowH, trackRect.width - pad * 2f, rowH - 2f);
+            EditorGUI.DrawRect(row, new Color(0.18f, 0.18f, 0.2f, 1f));
+            GUI.Label(new Rect(row.x + 4f, row.y, 48f, row.height), rowNames[r], EditorStyles.miniLabel);
+
+            if (slot.keyframes == null) continue;
+            for (int i = 0; i < slot.keyframes.Count; i++)
+            {
+                var key = slot.keyframes[i];
+                if (key == null || key.track != rows[r]) continue;
+                float x = row.x + 52f + (row.width - 56f) * Mathf.Clamp01(key.timeSec / dur);
+                Rect kr = new Rect(x - 5f, row.y + 2f, 10f, row.height - 4f);
+                bool sel = combatTimelineSelectedKey == i;
+                EditorGUI.DrawRect(kr, sel ? Color.white : rowColors[r]);
+                if (Event.current.type == EventType.MouseDown && kr.Contains(Event.current.mousePosition))
+                {
+                    combatTimelineSelectedKey = i;
+                    combatTimelinePlayhead = key.timeSec;
+                    Event.current.Use();
+                    GUI.changed = true;
+                }
+            }
+        }
+
+        // Playhead
+        float px = trackRect.x + pad + 52f
+                   + (trackRect.width - pad * 2f - 56f) * Mathf.Clamp01(combatTimelinePlayhead / dur);
+        EditorGUI.DrawRect(new Rect(px - 1f, trackRect.y + pad, 2f, trackRect.height - pad * 2f),
+            new Color(1f, 0.35f, 0.35f, 1f));
+
+        // Scrub click on track
+        if (Event.current.type == EventType.MouseDown && trackRect.Contains(Event.current.mousePosition)
+            && Event.current.button == 0)
+        {
+            float local = Event.current.mousePosition.x - (trackRect.x + pad + 52f);
+            float usable = trackRect.width - pad * 2f - 56f;
+            combatTimelinePlayhead = Mathf.Clamp01(local / Mathf.Max(1f, usable)) * dur;
+            combatTimelinePlaying = false;
+            Event.current.Use();
+            Repaint();
+        }
+    }
+
+    void DrawCombatKeyframeInspector(CombatPresentationSlot slot)
+    {
+        EditorGUILayout.LabelField("Keyframe Inspector", EditorStyles.boldLabel);
+        if (combatTimelineSelectedKey < 0 || combatTimelineSelectedKey >= slot.keyframes.Count)
+        {
+            EditorGUILayout.HelpBox("Click a diamond on the timeline to edit a keyframe.", MessageType.None);
+            return;
+        }
+        var key = slot.keyframes[combatTimelineSelectedKey];
+        if (key == null) return;
+        key.EnsureLists();
+        Undo.RecordObject(combatPresentationProfile, "Edit Combat Keyframe");
+        key.timeSec = Mathf.Clamp(EditorGUILayout.FloatField("Time (sec)", key.timeSec), 0f, slot.durationSec);
+        key.track = (CombatTimelineTrack)EditorGUILayout.EnumPopup("Track", key.track);
+        key.label = EditorGUILayout.TextField("Label", key.label ?? "");
+
+        switch (key.track)
+        {
+            case CombatTimelineTrack.Animation:
+                key.animStateName = EditorGUILayout.TextField("Anim State", key.animStateName ?? SpriteAnimClip.Attack);
+                key.customClip.framesPerSecond = EditorGUILayout.FloatField("FPS", key.customClip.framesPerSecond);
+                key.customClip.loop = EditorGUILayout.Toggle("Loop", key.customClip.loop);
+                EditorGUILayout.LabelField("Custom Frames (optional — empty uses ModularSpriteAnimator state)");
+                int removeFrame = -1;
+                for (int i = 0; i < key.customClip.frames.Count; i++)
+                {
+                    EditorGUILayout.BeginHorizontal();
+                    key.customClip.frames[i] = (Sprite)EditorGUILayout.ObjectField(
+                        key.customClip.frames[i], typeof(Sprite), false);
+                    if (GUILayout.Button("×", GUILayout.Width(22))) removeFrame = i;
+                    EditorGUILayout.EndHorizontal();
+                }
+                if (removeFrame >= 0) key.customClip.frames.RemoveAt(removeFrame);
+                if (GUILayout.Button("Add Frame Slot", GUILayout.Width(120)))
+                    key.customClip.frames.Add(null);
+                if (paletteSelectedSprite != null && GUILayout.Button("Push Palette Sprite → Frames", GUILayout.Width(220)))
+                    key.customClip.frames.Add(paletteSelectedSprite);
+                break;
+            case CombatTimelineTrack.Sound:
+                key.audioClip = (AudioClip)EditorGUILayout.ObjectField("Audio Clip", key.audioClip, typeof(AudioClip), false);
+                key.audioVolume = EditorGUILayout.Slider("Volume", key.audioVolume, 0f, 1f);
+                break;
+            case CombatTimelineTrack.Effect:
+                key.vfxPrefab = (GameObject)EditorGUILayout.ObjectField("VFX Prefab", key.vfxPrefab, typeof(GameObject), false);
+                key.vfxLocalOffset = EditorGUILayout.Vector3Field("Local Offset", key.vfxLocalOffset);
+                key.vfxDuration = Mathf.Max(0.05f, EditorGUILayout.FloatField("VFX Life (sec)", key.vfxDuration));
+                break;
+        }
+
+        if (GUILayout.Button("Apply Keyframe Edits → Save", GUILayout.Height(22)))
+            PersistCombatPresentationProfile("EditKeyframe");
+    }
+
+    void ToggleCombatTimelinePlayback(CombatPresentationSlot slot)
+    {
+        if (combatTimelinePlaying)
+        {
+            combatTimelinePlaying = false;
+            return;
+        }
+        combatTimelinePlaying = true;
+        combatTimelinePlayStartEditorTime = EditorApplication.timeSinceStartup;
+        combatTimelinePlayStartPlayhead = combatTimelinePlayhead;
+        if (combatTimelinePlayhead >= slot.durationSec - 0.001f)
+        {
+            combatTimelinePlayhead = 0f;
+            combatTimelinePlayStartPlayhead = 0f;
+        }
+    }
+
+    void StopCombatTimelinePlayback()
+    {
+        combatTimelinePlaying = false;
+        combatTimelinePlayhead = 0f;
+    }
+
+    void TickCombatTimelinePlayback()
+    {
+        if (!combatTimelinePlaying || combatPresentationProfile == null) return;
+        var entry = combatPresentationProfile.FindUnit(combatTimelineUnit);
+        if (entry == null || entry.slots == null || entry.slots.Count == 0) return;
+        combatTimelineSlotIndex = Mathf.Clamp(combatTimelineSlotIndex, 0, entry.slots.Count - 1);
+        var slot = entry.slots[combatTimelineSlotIndex];
+        if (slot == null) return;
+        float elapsed = (float)(EditorApplication.timeSinceStartup - combatTimelinePlayStartEditorTime);
+        combatTimelinePlayhead = combatTimelinePlayStartPlayhead + elapsed;
+        if (combatTimelinePlayhead >= slot.durationSec)
+        {
+            combatTimelinePlayhead = slot.durationSec;
+            combatTimelinePlaying = false;
+        }
+        Repaint();
+    }
+
+    void PreviewCombatSlotOnLiveActors(UnitType unitType, CombatPresentationSlot slot)
+    {
+        if (!EditorApplication.isPlaying || slot == null) return;
+        PersistCombatPresentationProfile("PreviewSave");
+        CombatPresentationPlayer.InvalidateCache();
+        int n = 0;
+        var actors = Object.FindObjectsByType<UnitVisualActor>(FindObjectsSortMode.None);
+        for (int i = 0; i < actors.Length; i++)
+        {
+            var a = actors[i];
+            if (a == null || a.boundUnit == null) continue;
+            if (a.boundUnit.unitType != unitType) continue;
+            var player = CombatPresentationPlayer.EnsureOn(a.gameObject);
+            player?.PlaySlot(slot, null);
+            n++;
+        }
+        EditorUtility.DisplayDialog(
+            "Tab 7 Preview",
+            n > 0
+                ? $"Played '{slot.displayName}' on {n} live {unitType} battle actor(s)."
+                : $"No live {unitType} UnitVisualActor found. March into Autobattle first.",
+            "OK");
+    }
+
+    void SeedPeasantBasicAttackDemo(UnitCombatPresentationEntry entry, CombatPresentationSlot activeSlot)
+    {
+        if (combatPresentationProfile == null || entry == null) return;
+        Undo.RecordObject(combatPresentationProfile, "Seed Peasant Basic Attack");
+        combatTimelineUnit = UnitType.Peasant;
+        var attack = entry.FindSlot(CombatPresentationSlots.BasicAttack1);
+        if (attack == null)
+        {
+            entry.EnsureDefaultSlots();
+            attack = entry.FindSlot(CombatPresentationSlots.BasicAttack1);
+        }
+        if (attack == null) return;
+        attack.displayName = "Basic Attack 1";
+        attack.kind = CombatPresentationSlotKind.Action;
+        attack.durationSec = 0.85f;
+        attack.keyframes = new List<CombatTimelineKeyframe>
+        {
+            new CombatTimelineKeyframe
+            {
+                timeSec = 0f,
+                track = CombatTimelineTrack.Animation,
+                label = "Wind-up",
+                animStateName = SpriteAnimClip.Attack
+            },
+            new CombatTimelineKeyframe
+            {
+                timeSec = 0.12f,
+                track = CombatTimelineTrack.Sound,
+                label = "Swing SFX",
+                audioVolume = 1f
+            },
+            new CombatTimelineKeyframe
+            {
+                timeSec = 0.18f,
+                track = CombatTimelineTrack.Effect,
+                label = "Impact VFX",
+                vfxLocalOffset = new Vector3(0.4f, 0.2f, 0f),
+                vfxDuration = 0.45f
+            }
+        };
+        for (int i = 0; i < attack.keyframes.Count; i++)
+            attack.keyframes[i].EnsureLists();
+
+        for (int i = 0; i < entry.slots.Count; i++)
+        {
+            if (entry.slots[i] == attack) { combatTimelineSlotIndex = i; break; }
+        }
+        combatTimelineSelectedKey = 0;
+        PersistCombatPresentationProfile("SeedPeasantBasicAttack");
+        EditorUtility.DisplayDialog(
+            "Tab 7 Seed",
+            "Seeded Peasant basic_attack_1 with Anim @0s, Sound @0.12s, Effect @0.18s.\n"
+            + "Assign AudioClip / VFX prefab on the Sound & Effect keys, Save, then March to validate in battle.\n"
+            + "Saved → " + CombatPresentationProfilePath,
+            "OK");
+    }
+
+    void SaveNamedCombatPoolProfile()
+    {
+        if (combatPresentationProfile == null) return;
+        string name = SanitizePoolProfileName(combatPoolSaveName);
+        if (string.IsNullOrEmpty(name))
+        {
+            EditorUtility.DisplayDialog("Save Pool Profile", "Enter a name for this COMBAT timeline profile.", "OK");
+            return;
+        }
+        PersistCombatPresentationProfile("SaveNamedPool:" + name);
+        EnsureArchitectPoolsFolder(ArchitectPoolsCombatFolder);
+        string dest = ArchitectPoolsCombatFolder + "/" + name + ".asset";
+        var named = EnsureNamedPoolAssetAtPath<UnitCombatPresentationProfile>(dest);
+        if (named == null)
+        {
+            EditorUtility.DisplayDialog("Save Pool Profile", "Could not create:\n" + dest, "OK");
+            return;
+        }
+        UnitCombatPresentationProfile.CopyEntries(combatPresentationProfile, named);
+        SyncCombatPresentationAssetPaths(named);
+        named.name = name;
+        EditorUtility.SetDirty(named);
+        FinalizeNamedPoolSave(
+            dest, name, ArchitectPoolsCombatFolder, "t:UnitCombatPresentationProfile",
+            ref combatPoolSavedNames, ref combatPoolLoadIndex, ref combatPoolSaveName);
+        EditorUtility.DisplayDialog(
+            "Save Pool Profile",
+            "Saved COMBAT timeline as '" + name + "'.\n\n" + dest + "\n\nLive Resources profile saved for battle.",
+            "OK");
+    }
+
+    void LoadNamedCombatPoolProfile(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return;
+        string path = ArchitectPoolsCombatFolder + "/" + name + ".asset";
+        var named = AssetDatabase.LoadAssetAtPath<UnitCombatPresentationProfile>(path);
+        if (named == null)
+        {
+            string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
+                path.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(full)
+                && ArthurianStageLayoutProfileEnsure.TryRemapNamedPoolScript(full, typeof(UnitCombatPresentationProfile)))
+            {
+                AssetDatabase.ImportAsset(path);
+                named = AssetDatabase.LoadAssetAtPath<UnitCombatPresentationProfile>(path);
+            }
+        }
+        if (named == null)
+        {
+            EditorUtility.DisplayDialog("Load Pool Profile", "Missing asset:\n" + path, "OK");
+            combatPoolSavedNames = null;
+            return;
+        }
+        if (combatPresentationProfile == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(combatPresentationProfile)))
+            combatPresentationProfile = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
+        if (combatPresentationProfile == null)
+        {
+            EditorUtility.DisplayDialog("Load Pool Profile", "Could not ensure live UnitCombatPresentationProfile.", "OK");
+            return;
+        }
+        named.RematerializeFromPaths();
+        Undo.RecordObject(combatPresentationProfile, "Load Named Combat Profile");
+        UnitCombatPresentationProfile.CopyEntries(named, combatPresentationProfile);
+        PersistCombatPresentationProfile("LoadNamedPool:" + name);
+        combatPoolSaveName = name;
+        Debug.Log("[DemonKnight] Load Pool Profile (COMBAT) ← " + path);
     }
 
     static void SoftPromoteStageLayoutIntoResources(StageLayoutProfile p)

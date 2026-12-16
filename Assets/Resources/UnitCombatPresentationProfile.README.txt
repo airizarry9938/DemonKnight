@@ -1,0 +1,9 @@
+UnitCombatPresentationProfile (Architect Tab 7)
+==============================================
+Live battle path: Assets/Resources/UnitCombatPresentationProfile.asset
+Named snapshots: Assets/Resources/ArchitectPools/Combat/*.asset
+
+Created/ensured by Art & Stage Architect → Tab 7 · Combat Timeline.
+Battle runtime: UnitVisualActor → CombatPresentationPlayer (basic_attack_1 / defend).
+SoftPromote Persist class is NOT used for this profile (direct Resources save).
+tip: architect-tab7-combat-timeline

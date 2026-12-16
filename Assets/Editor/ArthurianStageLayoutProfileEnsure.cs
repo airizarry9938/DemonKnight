@@ -1,3 +1,4 @@
+// tip: architect-tab7-combat-timeline — Tab 7 combat timeline + battle runtime; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
@@ -83,7 +84,8 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: fix-architect-layout-editor-gone — multi-class GDT fileID fallback only.
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    const string TipPackageId = "keyboard-selector";
+    // tip: architect-tab7-combat-timeline — Tab 7 combat timeline Ensure; SoftPromote Persist untouched.
+    const string TipPackageId = "architect-tab7-combat-timeline";
     // tip: intel-unlock-stat-gates — TipLadder Ensure companion intel unlock stat gates; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -112,6 +114,8 @@ public static class ArthurianStageLayoutProfileEnsure
     const string ClassPoolAssetPath = "Assets/Resources/ClassSpritePoolProfile.asset";
     const string LegendPewAssetPath = "Assets/Resources/LegendPewPortraitProfile.asset";
     const string BattleGoodEvilAssetPath = "Assets/Resources/BattleGoodEvilSpritePoolProfile.asset";
+    // tip: architect-tab7-combat-timeline — Tab 7 live profile battle runtime loads.
+    const string CombatPresentationAssetPath = "Assets/Resources/UnitCombatPresentationProfile.asset";
     // tip: fix-church-blue-chardb — CharacterDatabase Resources SO + named MonoScript Quiet Remap.
     const string CharDbAssetPath = "Assets/Resources/Data/CharacterDatabase.asset";
     const string CharDbNamedMono = "Assets/Scripts/Data/CharacterDatabase.cs";
@@ -314,6 +318,7 @@ public static class ArthurianStageLayoutProfileEnsure
                 EnsureClassSpritePoolAsset();
                 EnsureLegendPewPortraitAsset();
                 EnsureBattleGoodEvilSpritePoolAsset();
+                try { EnsureUnitCombatPresentationAsset(); } catch { /* ignore */ }
                 try { EnsureCharacterDatabaseAsset(); } catch { /* ignore */ }
                 if (!ProfilesTypedLoadIdleOk())
                     Debug.LogWarning(
@@ -1007,6 +1012,90 @@ public static class ArthurianStageLayoutProfileEnsure
     static bool TryRemapBattleGoodEvilScriptGuid(string fullPath)
         => TryRemapScriptGuid(fullPath, typeof(BattleGoodEvilSpritePoolProfile));
 
+    static bool TryRemapCombatPresentationScriptGuid(string fullPath)
+        => TryRemapScriptGuid(fullPath, typeof(UnitCombatPresentationProfile));
+
+    /// <summary>
+    /// tip: architect-tab7-combat-timeline — live Resources profile for Tab 7 / battle runtime.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static UnitCombatPresentationProfile EnsureUnitCombatPresentationAsset()
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/Resources"))
+            AssetDatabase.CreateFolder("Assets", "Resources");
+
+        var existing = AssetDatabase.LoadAssetAtPath<UnitCombatPresentationProfile>(CombatPresentationAssetPath);
+        if (existing != null)
+        {
+            existing.EnsureUnitsAndSlots();
+            existing.RematerializeFromPaths();
+            return existing;
+        }
+
+        string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
+            CombatPresentationAssetPath.Replace('/', Path.DirectorySeparatorChar));
+        if (File.Exists(full))
+        {
+            if (TryRemapCombatPresentationScriptGuid(full))
+            {
+                AssetDatabase.ImportAsset(CombatPresentationAssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<UnitCombatPresentationProfile>(CombatPresentationAssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureUnitsAndSlots();
+                    existing.RematerializeFromPaths();
+                    return existing;
+                }
+            }
+            if (ScriptsBusy)
+            {
+                ScheduleEnsureAfterCompile("UnitCombatPresentationProfile");
+                return null;
+            }
+            if (TryForceNamedMonoScriptRemap(full, typeof(UnitCombatPresentationProfile))
+                || TryForceMd4Remap(full, typeof(UnitCombatPresentationProfile)))
+            {
+                AssetDatabase.ImportAsset(CombatPresentationAssetPath);
+                existing = AssetDatabase.LoadAssetAtPath<UnitCombatPresentationProfile>(CombatPresentationAssetPath);
+                if (existing != null)
+                {
+                    existing.EnsureUnitsAndSlots();
+                    existing.RematerializeFromPaths();
+                    return existing;
+                }
+            }
+            Debug.LogWarning(
+                "[DemonKnight] UnitCombatPresentationProfile.asset keep-yaml (no DeleteAsset) — tip "
+                + TipPackageId);
+            return null;
+        }
+
+        if (ScriptsBusy)
+        {
+            ScheduleEnsureAfterCompile("UnitCombatPresentationProfile-create");
+            return null;
+        }
+
+        var created = CreateProfileInstance<UnitCombatPresentationProfile>();
+        if (created == null) return null;
+        created.EnsureUnitsAndSlots();
+        AssetDatabase.CreateAsset(created, CombatPresentationAssetPath);
+        AssetDatabase.SaveAssets();
+        if (File.Exists(full))
+            TryRemapCombatPresentationScriptGuid(full);
+
+        AssetDatabase.ImportAsset(CombatPresentationAssetPath);
+        existing = AssetDatabase.LoadAssetAtPath<UnitCombatPresentationProfile>(CombatPresentationAssetPath);
+        if (existing != null)
+        {
+            existing.EnsureUnitsAndSlots();
+            existing.RematerializeFromPaths();
+        }
+        existing = RefuseStandIn(existing, created, CombatPresentationAssetPath);
+        existing?.EnsureUnitsAndSlots();
+        return existing;
+    }
+
     /// <summary>
     /// Bind asset m_Script to GameDataTypes MonoScript for this SO type (multi-class fileID).
     /// Remap preserves YAML assigns — never wipe pools on reopen.
@@ -1210,6 +1299,7 @@ public static class ArthurianStageLayoutProfileEnsure
             ("Assets/Resources/ClassSpritePoolProfile.asset", typeof(ClassSpritePoolProfile)),
             ("Assets/Resources/LegendPewPortraitProfile.asset", typeof(LegendPewPortraitProfile)),
             ("Assets/Resources/BattleGoodEvilSpritePoolProfile.asset", typeof(BattleGoodEvilSpritePoolProfile)),
+            ("Assets/Resources/UnitCombatPresentationProfile.asset", typeof(UnitCombatPresentationProfile)),
             ("Assets/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
             ("Assets/Resources/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
             // tip: fix-church-blue-chardb — CharacterDatabase Missing Script after Force Sync → empty pews / blue church.
@@ -1303,11 +1393,17 @@ if (n > 0)
     public static bool ProfilesTypedLoadIdleOk()
     {
         if (ScriptsBusy) return false;
-        return TypedLoadOk(AssetPath, typeof(StageLayoutProfile))
+        bool core = TypedLoadOk(AssetPath, typeof(StageLayoutProfile))
                && TypedLoadOk(SceneBgAssetPath, typeof(SceneBackgroundProfile))
                && TypedLoadOk(ClassPoolAssetPath, typeof(ClassSpritePoolProfile))
                && TypedLoadOk(LegendPewAssetPath, typeof(LegendPewPortraitProfile))
                && TypedLoadOk(BattleGoodEvilAssetPath, typeof(BattleGoodEvilSpritePoolProfile));
+        if (!core) return false;
+        // tip: architect-tab7-combat-timeline — optional until first Tab 7 Ensure/Save.
+        string combatFull = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
+            CombatPresentationAssetPath.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(combatFull)) return true;
+        return TypedLoadOk(CombatPresentationAssetPath, typeof(UnitCombatPresentationProfile));
     }
 
     static Type GuessPoolTypeFromPath(string fullPath)
@@ -1319,6 +1415,8 @@ if (n > 0)
             return typeof(LegendPewPortraitProfile);
         if (norm.IndexOf("/ArchitectPools/Battle/", StringComparison.OrdinalIgnoreCase) >= 0)
             return typeof(BattleGoodEvilSpritePoolProfile);
+        if (norm.IndexOf("/ArchitectPools/Combat/", StringComparison.OrdinalIgnoreCase) >= 0)
+            return typeof(UnitCombatPresentationProfile);
         if (norm.IndexOf("/ArchitectPools/Stage/", StringComparison.OrdinalIgnoreCase) >= 0)
             return typeof(StageLayoutProfile);
         // Fall through: sniff YAML class identifier.
@@ -1331,6 +1429,8 @@ if (n > 0)
                 return typeof(LegendPewPortraitProfile);
             if (yaml.IndexOf("BattleGoodEvilSpritePoolProfile", StringComparison.Ordinal) >= 0)
                 return typeof(BattleGoodEvilSpritePoolProfile);
+            if (yaml.IndexOf("UnitCombatPresentationProfile", StringComparison.Ordinal) >= 0)
+                return typeof(UnitCombatPresentationProfile);
             if (yaml.IndexOf("StageLayoutProfile", StringComparison.Ordinal) >= 0)
                 return typeof(StageLayoutProfile);
             if (yaml.IndexOf("SceneBackgroundProfile", StringComparison.Ordinal) >= 0)

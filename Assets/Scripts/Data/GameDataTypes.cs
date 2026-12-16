@@ -1358,6 +1358,401 @@ namespace ArthurianAutobattler
         }
     }
 
+    // ===== Architect Tab 7 — Combat presentation timeline (anim / SFX / VFX) =====
+    // tip: architect-tab7-combat-timeline — SoftPromote Persist untouched.
+    public enum CombatPresentationSlotKind { Action, Stance, Taunt }
+
+    public enum CombatTimelineTrack { Animation, Sound, Effect }
+
+    /// <summary>Canonical action-slot ids used by battle runtime + Architect Tab 7.</summary>
+    public static class CombatPresentationSlots
+    {
+        public const string Idle = "idle";
+        public const string BasicAttack1 = "basic_attack_1";
+        public const string Defend = "defend";
+        public const string Taunt = "taunt";
+    }
+
+    /// <summary>One keyframe on a Tab 7 timeline track (Animation / Sound / Effect).</summary>
+    [Serializable]
+    public class CombatTimelineKeyframe
+    {
+        [Tooltip("Seconds from slot start.")]
+        public float timeSec;
+        public CombatTimelineTrack track = CombatTimelineTrack.Animation;
+        public string label;
+
+        [Header("Animation")]
+        [Tooltip("Attack / Idle / Hit / Defend / Death, or empty to use customClip frames.")]
+        public string animStateName = SpriteAnimClip.Attack;
+        public SpriteAnimClip customClip = new SpriteAnimClip
+        {
+            clipName = SpriteAnimClip.Attack,
+            loop = false,
+            framesPerSecond = 8f
+        };
+        public List<string> animFramePaths = new List<string>();
+
+        [Header("Sound")]
+        public AudioClip audioClip;
+        public string audioClipPath;
+        [Range(0f, 1f)] public float audioVolume = 1f;
+
+        [Header("Effect / VFX")]
+        public GameObject vfxPrefab;
+        public string vfxPrefabPath;
+        public Vector3 vfxLocalOffset = Vector3.zero;
+        public float vfxLifetime = 1f;
+
+        public void EnsureLists()
+        {
+            customClip ??= new SpriteAnimClip
+            {
+                clipName = SpriteAnimClip.Attack,
+                loop = false,
+                framesPerSecond = 8f
+            };
+            customClip.frames ??= new List<Sprite>();
+            animFramePaths ??= new List<string>();
+            if (string.IsNullOrEmpty(customClip.clipName))
+                customClip.clipName = SpriteAnimClip.Attack;
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureLists();
+            int n = 0;
+            n += ClassSpritePoolProfile.RematerializeList(customClip.frames, animFramePaths);
+            if (audioClip == null && !string.IsNullOrEmpty(audioClipPath))
+            {
+#if UNITY_EDITOR
+                audioClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(audioClipPath);
+#endif
+                if (audioClip == null)
+                    audioClip = Resources.Load<AudioClip>(StripResourcesExt(audioClipPath));
+                if (audioClip != null) n++;
+            }
+            if (vfxPrefab == null && !string.IsNullOrEmpty(vfxPrefabPath))
+            {
+#if UNITY_EDITOR
+                vfxPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(vfxPrefabPath);
+#endif
+                if (vfxPrefab == null)
+                    vfxPrefab = Resources.Load<GameObject>(StripResourcesExt(vfxPrefabPath));
+                if (vfxPrefab != null) n++;
+            }
+            return n;
+        }
+
+        static string StripResourcesExt(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return path;
+            string p = path.Replace('\\', '/');
+            const string root = "Assets/Resources/";
+            if (p.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                p = p.Substring(root.Length);
+            int dot = p.LastIndexOf('.');
+            if (dot > 0) p = p.Substring(0, dot);
+            return p;
+        }
+    }
+
+    /// <summary>One action / stance / taunt slot with a scrubbable keyframe timeline.</summary>
+    [Serializable]
+    public class CombatPresentationSlot
+    {
+        public string slotId = CombatPresentationSlots.BasicAttack1;
+        public string displayName = "Basic Attack 1";
+        public CombatPresentationSlotKind kind = CombatPresentationSlotKind.Action;
+        [Tooltip("Timeline length in seconds.")]
+        public float durationSec = 1f;
+        public List<CombatTimelineKeyframe> keyframes = new List<CombatTimelineKeyframe>();
+
+        public void EnsureLists()
+        {
+            if (string.IsNullOrEmpty(slotId)) slotId = CombatPresentationSlots.BasicAttack1;
+            if (string.IsNullOrEmpty(displayName)) displayName = slotId;
+            keyframes ??= new List<CombatTimelineKeyframe>();
+            durationSec = Mathf.Max(0.05f, durationSec);
+            for (int i = 0; i < keyframes.Count; i++)
+                keyframes[i]?.EnsureLists();
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureLists();
+            int n = 0;
+            for (int i = 0; i < keyframes.Count; i++)
+                if (keyframes[i] != null) n += keyframes[i].RematerializeFromPaths();
+            return n;
+        }
+
+        public bool HasContent
+        {
+            get
+            {
+                if (keyframes == null || keyframes.Count == 0) return false;
+                for (int i = 0; i < keyframes.Count; i++)
+                    if (keyframes[i] != null) return true;
+                return false;
+            }
+        }
+    }
+
+    /// <summary>Per-unit catalog of combat presentation slots (Architect Tab 7).</summary>
+    [Serializable]
+    public class UnitCombatPresentationEntry
+    {
+        public UnitType unitType = UnitType.Peasant;
+        public List<CombatPresentationSlot> slots = new List<CombatPresentationSlot>();
+
+        public void EnsureDefaultSlots()
+        {
+            slots ??= new List<CombatPresentationSlot>();
+            EnsureSlot(CombatPresentationSlots.Idle, "Idle", CombatPresentationSlotKind.Stance, 1f);
+            EnsureSlot(CombatPresentationSlots.BasicAttack1, "Basic Attack 1", CombatPresentationSlotKind.Action, 1f);
+            EnsureSlot(CombatPresentationSlots.Defend, "Defend", CombatPresentationSlotKind.Action, 0.6f);
+            EnsureSlot(CombatPresentationSlots.Taunt, "Taunt", CombatPresentationSlotKind.Taunt, 1.2f);
+        }
+
+        void EnsureSlot(string id, string name, CombatPresentationSlotKind kind, float dur)
+        {
+            for (int i = 0; i < slots.Count; i++)
+            {
+                if (slots[i] != null
+                    && string.Equals(slots[i].slotId, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    slots[i].EnsureLists();
+                    return;
+                }
+            }
+            var slot = new CombatPresentationSlot
+            {
+                slotId = id,
+                displayName = name,
+                kind = kind,
+                durationSec = dur,
+                keyframes = new List<CombatTimelineKeyframe>()
+            };
+            slot.EnsureLists();
+            slots.Add(slot);
+        }
+
+        public CombatPresentationSlot FindSlot(string slotId)
+        {
+            if (slots == null || string.IsNullOrEmpty(slotId)) return null;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var s = slots[i];
+                if (s != null && string.Equals(s.slotId, slotId, StringComparison.OrdinalIgnoreCase))
+                    return s;
+            }
+            return null;
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureDefaultSlots();
+            int n = 0;
+            for (int i = 0; i < slots.Count; i++)
+                if (slots[i] != null) n += slots[i].RematerializeFromPaths();
+            return n;
+        }
+    }
+
+    /// <summary>
+    /// Architect Tab 7 live profile — battle runtime loads via Resources.
+    /// Path: Assets/Resources/UnitCombatPresentationProfile.asset
+    /// tip: architect-tab7-combat-timeline — SoftPromote Persist untouched.
+    /// </summary>
+    [CreateAssetMenu(
+        fileName = "UnitCombatPresentationProfile",
+        menuName = "DemonKnight/Unit Combat Presentation Profile")]
+    public partial class UnitCombatPresentationProfile : ScriptableObject
+    {
+        public const string ResourcesPath = "UnitCombatPresentationProfile";
+
+        public List<UnitCombatPresentationEntry> units = new List<UnitCombatPresentationEntry>();
+
+        [System.NonSerialized] public bool isRuntimeStandIn;
+
+        public static UnitCombatPresentationProfile Load()
+        {
+            UnitCombatPresentationProfile p = null;
+            try { p = Resources.Load<UnitCombatPresentationProfile>(ResourcesPath); }
+            catch { /* missing MonoScript */ }
+            if (p != null)
+            {
+                p.EnsureUnitsAndSlots();
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#if UNITY_EDITOR
+            try
+            {
+                p = UnityEditor.AssetDatabase.LoadAssetAtPath<UnitCombatPresentationProfile>(
+                    "Assets/Resources/" + ResourcesPath + ".asset");
+            }
+            catch { /* broken m_Script */ }
+            if (p != null)
+            {
+                p.EnsureUnitsAndSlots();
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#endif
+            p = CreateInstance<UnitCombatPresentationProfile>();
+            p.name = "UnitCombatPresentationProfile_Runtime";
+            p.isRuntimeStandIn = true;
+            p.EnsureUnitsAndSlots();
+            return p;
+        }
+
+        public void EnsureUnitsAndSlots()
+        {
+            units ??= new List<UnitCombatPresentationEntry>();
+            EnsureUnit(UnitType.Peasant);
+            EnsureUnit(UnitType.Warrior);
+            EnsureUnit(UnitType.Knight);
+            EnsureUnit(UnitType.Priest);
+            EnsureUnit(UnitType.Captain);
+            EnsureUnit(UnitType.KingArthur);
+            EnsureUnit(UnitType.Merlin);
+            EnsureUnit(UnitType.SirLancelot);
+            EnsureUnit(UnitType.MorganLeFay);
+            EnsureUnit(UnitType.LadyOfTheLake);
+            EnsureUnit(UnitType.SirGawain);
+            EnsureUnit(UnitType.Mordred);
+            EnsureUnit(UnitType.SirGalahad);
+            EnsureUnit(UnitType.DemonImp);
+            EnsureUnit(UnitType.DemonHellhound);
+            EnsureUnit(UnitType.DemonDreadLord);
+            EnsureUnit(UnitType.SirenEnchantress);
+            EnsureUnit(UnitType.BossBlackKnight);
+            EnsureUnit(UnitType.BossVortigern);
+            EnsureUnit(UnitType.BossGreenKnight);
+            EnsureUnit(UnitType.BossAccolon);
+            EnsureUnit(UnitType.BossNimue);
+            for (int i = 0; i < units.Count; i++)
+                units[i]?.EnsureDefaultSlots();
+        }
+
+        void EnsureUnit(UnitType type)
+        {
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] != null && units[i].unitType == type)
+                    return;
+            }
+            units.Add(new UnitCombatPresentationEntry
+            {
+                unitType = type,
+                slots = new List<CombatPresentationSlot>()
+            });
+        }
+
+        public UnitCombatPresentationEntry FindUnit(UnitType type)
+        {
+            EnsureUnitsAndSlots();
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] != null && units[i].unitType == type)
+                    return units[i];
+            }
+            return null;
+        }
+
+        public CombatPresentationSlot FindSlot(UnitType type, string slotId)
+        {
+            var entry = FindUnit(type);
+            return entry?.FindSlot(slotId);
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureUnitsAndSlots();
+            int n = 0;
+            for (int i = 0; i < units.Count; i++)
+                if (units[i] != null) n += units[i].RematerializeFromPaths();
+            return n;
+        }
+
+        public static void CopyEntries(UnitCombatPresentationProfile from, UnitCombatPresentationProfile to)
+        {
+            if (from == null || to == null) return;
+            from.EnsureUnitsAndSlots();
+            to.units ??= new List<UnitCombatPresentationEntry>();
+            to.units.Clear();
+            for (int i = 0; i < from.units.Count; i++)
+            {
+                var src = from.units[i];
+                if (src == null) continue;
+                var dest = new UnitCombatPresentationEntry
+                {
+                    unitType = src.unitType,
+                    slots = new List<CombatPresentationSlot>()
+                };
+                if (src.slots != null)
+                {
+                    for (int s = 0; s < src.slots.Count; s++)
+                    {
+                        var ss = src.slots[s];
+                        if (ss == null) continue;
+                        var ds = new CombatPresentationSlot
+                        {
+                            slotId = ss.slotId,
+                            displayName = ss.displayName,
+                            kind = ss.kind,
+                            durationSec = ss.durationSec,
+                            keyframes = new List<CombatTimelineKeyframe>()
+                        };
+                        if (ss.keyframes != null)
+                        {
+                            for (int k = 0; k < ss.keyframes.Count; k++)
+                            {
+                                var sk = ss.keyframes[k];
+                                if (sk == null) continue;
+                                sk.EnsureLists();
+                                var dk = new CombatTimelineKeyframe
+                                {
+                                    timeSec = sk.timeSec,
+                                    track = sk.track,
+                                    label = sk.label,
+                                    animStateName = sk.animStateName,
+                                    customClip = new SpriteAnimClip
+                                    {
+                                        clipName = sk.customClip != null ? sk.customClip.clipName : SpriteAnimClip.Attack,
+                                        loop = sk.customClip != null && sk.customClip.loop,
+                                        framesPerSecond = sk.customClip != null ? sk.customClip.framesPerSecond : 8f,
+                                        frames = sk.customClip?.frames != null
+                                            ? new List<Sprite>(sk.customClip.frames)
+                                            : new List<Sprite>()
+                                    },
+                                    animFramePaths = sk.animFramePaths != null
+                                        ? new List<string>(sk.animFramePaths)
+                                        : new List<string>(),
+                                    audioClip = sk.audioClip,
+                                    audioClipPath = sk.audioClipPath,
+                                    audioVolume = sk.audioVolume,
+                                    vfxPrefab = sk.vfxPrefab,
+                                    vfxPrefabPath = sk.vfxPrefabPath,
+                                    vfxLocalOffset = sk.vfxLocalOffset,
+                                    vfxLifetime = sk.vfxDuration
+                                };
+                                ds.keyframes.Add(dk);
+                            }
+                        }
+                        dest.slots.Add(ds);
+                    }
+                }
+                to.units.Add(dest);
+            }
+            to.EnsureUnitsAndSlots();
+        }
+    }
+
 
     // ===== Architect Profile ScriptableObjects LIVE HERE (MustRestore) =====
     // tip: force-autorepair-gate-inline — no AutoRepairGate type; SoftPromote Persist untouched (not GDT).
