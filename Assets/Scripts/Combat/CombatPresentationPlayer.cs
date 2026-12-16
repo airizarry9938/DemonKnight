@@ -1,9 +1,11 @@
+// tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System for StringComparison; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 aliases + Tab 7 custom frames beat Tab 6 Attack clips; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — Force Sync companion; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — play Peasant basic_attack_1 custom frames through hold duration; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS + per-frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -71,9 +73,9 @@ namespace ArthurianAutobattler
             var profile = Profile;
             if (profile == null) return null;
             CombatPresentationSlot slot;
-            if (string.Equals(slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(slotId, CombatPresentationSlots.Action1, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(slotId, "action1", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(slotId, CombatPresentationSlots.BasicAttack1, System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slotId, CombatPresentationSlots.Action1, System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slotId, "action1", System.StringComparison.OrdinalIgnoreCase))
                 slot = profile.FindAttackSlot(unitType);
             else
                 slot = profile.FindSlot(unitType, slotId);
