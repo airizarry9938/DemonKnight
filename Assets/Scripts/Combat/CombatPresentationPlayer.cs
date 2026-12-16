@@ -1,3 +1,4 @@
+// tip: tab7-play-basic-attack — play Peasant basic_attack_1 custom frames through hold duration; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS + per-frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 using System.Collections;
@@ -14,6 +15,7 @@ namespace ArthurianAutobattler
     {
         static UnitCombatPresentationProfile cachedProfile;
         static int cachedFrame = -1;
+        static bool warnedStandIn;
 
         AudioSource audioSource;
         Coroutine playRoutine;
@@ -32,6 +34,12 @@ namespace ArthurianAutobattler
                 {
                     cachedProfile = UnitCombatPresentationProfile.Load();
                     cachedFrame = Time.frameCount;
+                    if (cachedProfile != null && cachedProfile.isRuntimeStandIn && !warnedStandIn)
+                    {
+                        warnedStandIn = true;
+                        Debug.LogWarning(
+                            "[DemonKnight] Tab 7 UnitCombatPresentationProfile missing or untyped — battle is using an empty stand-in. Open Architect Tab 7 and Save.");
+                    }
                 }
                 return cachedProfile;
             }
@@ -79,6 +87,8 @@ namespace ArthurianAutobattler
             if (slot == null || !gameObject.activeInHierarchy) return;
             if (playRoutine != null) StopCoroutine(playRoutine);
             holdDrive = false;
+            var anim = GetComponent<ModularSpriteAnimator>();
+            anim?.LockBodySprite(false);
             playRoutine = StartCoroutine(PlayRoutine(slot, lungeTarget));
         }
 
@@ -110,8 +120,10 @@ namespace ArthurianAutobattler
 
             float t = 0f;
             int next = 0;
-            float duration = Mathf.Max(0.05f, slot.durationSec);
+            // Keep the timeline alive through custom frame holds, not only Duration.
+            float duration = slot.ResolvePlayDurationSec();
             activePlaySlot = slot;
+            var animLock = GetComponent<ModularSpriteAnimator>();
             while (t < duration || next < keys.Count)
             {
                 while (next < keys.Count && keys[next].timeSec <= t + 0.0001f)
@@ -127,6 +139,11 @@ namespace ArthurianAutobattler
 
             holdDrive = false;
             playRoutine = null;
+            if (animLock != null)
+            {
+                animLock.LockBodySprite(false);
+                animLock.Play(ModularSpriteAnimator.AnimState.Idle);
+            }
         }
 
         CombatPresentationSlot activePlaySlot;
@@ -140,7 +157,10 @@ namespace ArthurianAutobattler
             if (sp == null) return;
             var actor = GetComponent<UnitVisualActor>();
             if (actor != null && actor.spriteRenderer != null)
+            {
                 actor.spriteRenderer.sprite = sp;
+                actor.spriteRenderer.enabled = true;
+            }
         }
 
         void FireKey(CombatTimelineKeyframe key)
@@ -180,6 +200,7 @@ namespace ArthurianAutobattler
                     defendClip = key.customClip
                 };
                 anim.BindSpriteCombatAnims(binding);
+                anim.LockBodySprite(true);
                 anim.Play(MapState(key.animStateName));
                 holdKey = key;
                 holdStart = Time.time;
@@ -190,6 +211,7 @@ namespace ArthurianAutobattler
             }
 
             holdDrive = false;
+            anim.LockBodySprite(false);
             anim.Play(MapState(key.animStateName));
         }
 

@@ -1,3 +1,4 @@
+// tip: tab7-play-basic-attack — PlayAttackLunge plays Tab 7 basic_attack_1 and warns on empty fallback; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — PlayAttackLunge/HitFlash consume Tab 7 timelines; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
@@ -360,6 +361,10 @@ namespace ArthurianAutobattler
             if (presenter != null
                 && presenter.TryPlaySlot(type, CombatPresentationSlots.BasicAttack1, targetPos))
                 return;
+
+            Debug.LogWarning(
+                "[DemonKnight] Tab 7 basic_attack_1 empty for " + type
+                + " — falling back to ModularSpriteAnimator Attack. Author Peasant → Basic Attack 1 and Save.");
 
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null)

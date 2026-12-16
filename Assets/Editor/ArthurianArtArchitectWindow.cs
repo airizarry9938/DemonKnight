@@ -1,3 +1,4 @@
+// tip: tab7-play-basic-attack — Tab 7 defaults to Basic Attack 1 and Save always lands the live Resources profile; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS, time grid, frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-timeline-preview — Tab 7 Editor preview plays anim frames + SFX on the timeline; SoftPromote Persist untouched.
 // tip: architect-cs0104-land — Tab 7 preview uses UnityEngine.Object; 6-tab enum comment stays for a keyboard-selector Sync; SoftPromote Persist untouched.
@@ -47,7 +48,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "tab7-fps-time-grid";
+    public const string UiBuildId = "tab7-play-basic-attack";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -241,6 +242,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     UnitCombatPresentationProfile combatPresentationProfile;
     UnitType combatTimelineUnit = UnitType.Peasant;
     int combatTimelineSlotIndex;
+    bool combatTimelineSlotDefaulted;
+    UnitType combatTimelineSlotDefaultUnit = UnitType.Peasant;
     int combatTimelineSelectedKey = -1;
     float combatTimelinePlayhead;
     bool combatTimelinePlaying;
@@ -6174,15 +6177,20 @@ public class ArthurianArtArchitectWindow : EditorWindow
             combatPresentationProfile = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
         if (combatPresentationProfile == null) return;
 
-        string path = AssetDatabase.GetAssetPath(combatPresentationProfile);
-        if (string.IsNullOrEmpty(path))
+        // Always write the live Resources profile battle loads — never a named pool snapshot.
+        var live = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
+        if (live != null && !ReferenceEquals(live, combatPresentationProfile))
         {
-            var disk = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
-            if (disk != null && !ReferenceEquals(disk, combatPresentationProfile))
-            {
-                UnitCombatPresentationProfile.CopyEntries(combatPresentationProfile, disk);
-                combatPresentationProfile = disk;
-            }
+            UnitCombatPresentationProfile.CopyEntries(combatPresentationProfile, live);
+            combatPresentationProfile = live;
+        }
+        string path = AssetDatabase.GetAssetPath(combatPresentationProfile);
+        if (!string.IsNullOrEmpty(path)
+            && path.Replace('\\', '/').IndexOf("/ArchitectPools/Combat/", StringComparison.OrdinalIgnoreCase) >= 0
+            && live != null)
+        {
+            UnitCombatPresentationProfile.CopyEntries(combatPresentationProfile, live);
+            combatPresentationProfile = live;
             path = AssetDatabase.GetAssetPath(combatPresentationProfile);
         }
         if (string.IsNullOrEmpty(path))
@@ -6301,13 +6309,18 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         EditorGUILayout.Space(4);
         EditorGUILayout.BeginHorizontal();
-        combatTimelineUnit = (UnitType)EditorGUILayout.EnumPopup("Unit", combatTimelineUnit);
+        UnitType nextUnit = (UnitType)EditorGUILayout.EnumPopup("Unit", combatTimelineUnit);
         if (GUILayout.Button("Peasant", GUILayout.Width(70)))
-            combatTimelineUnit = UnitType.Peasant;
+            nextUnit = UnitType.Peasant;
         if (GUILayout.Button("Warrior", GUILayout.Width(70)))
-            combatTimelineUnit = UnitType.Warrior;
+            nextUnit = UnitType.Warrior;
         if (GUILayout.Button("Knight", GUILayout.Width(70)))
-            combatTimelineUnit = UnitType.Knight;
+            nextUnit = UnitType.Knight;
+        if (nextUnit != combatTimelineUnit)
+        {
+            combatTimelineUnit = nextUnit;
+            combatTimelineSlotDefaulted = false;
+        }
         EditorGUILayout.EndHorizontal();
 
         var entry = combatPresentationProfile.FindUnit(combatTimelineUnit);
@@ -6317,6 +6330,21 @@ public class ArthurianArtArchitectWindow : EditorWindow
             return;
         }
         entry.EnsureDefaultSlots();
+        if (!combatTimelineSlotDefaulted || combatTimelineSlotDefaultUnit != combatTimelineUnit)
+        {
+            combatTimelineSlotDefaulted = true;
+            combatTimelineSlotDefaultUnit = combatTimelineUnit;
+            for (int i = 0; i < entry.slots.Count; i++)
+            {
+                if (entry.slots[i] != null
+                    && string.Equals(entry.slots[i].slotId, CombatPresentationSlots.BasicAttack1,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    combatTimelineSlotIndex = i;
+                    break;
+                }
+            }
+        }
 
         EditorGUILayout.BeginHorizontal();
         EditorGUILayout.BeginVertical(GUILayout.Width(220));
@@ -6327,6 +6355,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
             var slot = entry.slots[i];
             if (slot == null) continue;
             string label = $"[{slot.kind}] {slot.displayName}";
+            if (string.Equals(slot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase))
+                label += " · battle attack";
+            else if (string.Equals(slot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
+                label += " · battle hit";
             if (slot.HasContent) label += $" · {slot.keyframes.Count} keys";
             if (GUILayout.Toggle(combatTimelineSlotIndex == i, label, EditorStyles.miniButton))
             {
@@ -6362,7 +6394,23 @@ public class ArthurianArtArchitectWindow : EditorWindow
         Undo.RecordObject(combatPresentationProfile, "Edit Combat Slot");
         activeSlot.EnsureLists();
         activeSlot.displayName = EditorGUILayout.TextField("Slot Name", activeSlot.displayName);
-        activeSlot.slotId = EditorGUILayout.TextField("Slot Id", activeSlot.slotId);
+        bool canonicalSlot =
+            string.Equals(activeSlot.slotId, CombatPresentationSlots.Idle, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.slotId, CombatPresentationSlots.Taunt, StringComparison.OrdinalIgnoreCase);
+        if (canonicalSlot)
+            EditorGUILayout.LabelField("Slot Id", activeSlot.slotId);
+        else
+            activeSlot.slotId = EditorGUILayout.TextField("Slot Id", activeSlot.slotId);
+        if (!string.Equals(activeSlot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
+        {
+            EditorGUILayout.HelpBox(
+                "Battle attacks play Basic Attack 1 (basic_attack_1). Hits play Defend. "
+                + "Idle / custom slots preview here but do not replace the Peasant attack in play.",
+                MessageType.Warning);
+        }
         activeSlot.kind = (CombatPresentationSlotKind)EditorGUILayout.EnumPopup("Kind", activeSlot.kind);
         activeSlot.durationSec = Mathf.Max(0.05f, EditorGUILayout.FloatField("Duration (sec)", activeSlot.durationSec));
 
