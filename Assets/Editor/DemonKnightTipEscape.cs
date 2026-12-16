@@ -1,3 +1,4 @@
+// tip: tab7-play-basic-attack — Tab 7 Peasant basic_attack_1 plays in battle; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — Tab 7 slot animator FPS + time grid + frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-timeline-preview — Tab 7 Editor preview anim+SFX; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
@@ -95,7 +96,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab7-fps-time-grid";
+    public const string TipPackageId = "tab7-play-basic-attack";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -620,7 +621,8 @@ public static class DemonKnightTipEscape
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) >= 0
+                || body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-timeline-preview", StringComparison.Ordinal) >= 0
                 || body.IndexOf("architect-cs0104-land", StringComparison.Ordinal) >= 0
                 || body.IndexOf("seatview-sync-land", StringComparison.Ordinal) >= 0
@@ -1355,7 +1357,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-timeline-preview", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-cs0104-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("seatview-sync-land", StringComparison.Ordinal) < 0
@@ -1396,7 +1399,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-timeline-preview", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-cs0104-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("seatview-sync-land", StringComparison.Ordinal) < 0
@@ -1443,9 +1447,11 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
-                || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0)
+                || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryPlaySlot", StringComparison.Ordinal) < 0
+                || body.IndexOf("basic_attack_1", StringComparison.Ordinal) < 0)
             {
-                why = "UnitVisualActor missing facing APIs";
+                why = "UnitVisualActor missing facing APIs / Tab 7 basic_attack_1 hook";
                 return false;
             }
             return true;
@@ -1466,7 +1472,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-play-basic-attack", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-fps-time-grid", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-timeline-preview", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-cs0104-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("seatview-sync-land", StringComparison.Ordinal) < 0
@@ -1531,9 +1538,10 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("class CombatTimelineKeyframe", StringComparison.Ordinal) < 0
                 || body.IndexOf("public float vfxDuration", StringComparison.Ordinal) < 0
                 || body.IndexOf("public float animatorFps", StringComparison.Ordinal) < 0
-                || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0)
+                || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0
+                || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes CombatTimelineKeyframe missing vfxDuration / animatorFps / frameHoldSec";
+                why = "GameDataTypes CombatTimelineKeyframe missing vfxDuration / animatorFps / frameHoldSec / play duration";
                 return false;
             }
             return true;
@@ -1543,9 +1551,10 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("class CombatPresentationPlayer", StringComparison.Ordinal) < 0
                 || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0
                 || body.IndexOf("holdDrive", StringComparison.Ordinal) < 0
-                || body.IndexOf("animatorFps", StringComparison.Ordinal) < 0)
+                || body.IndexOf("animatorFps", StringComparison.Ordinal) < 0
+                || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0)
             {
-                why = "CombatPresentationPlayer missing vfxDuration / animatorFps hold drive";
+                why = "CombatPresentationPlayer missing vfxDuration / animatorFps hold drive / play duration";
                 return false;
             }
             return true;
@@ -1767,7 +1776,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tab7-fps-time-grid)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab7-play-basic-attack)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

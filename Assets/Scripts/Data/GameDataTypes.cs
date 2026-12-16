@@ -1,3 +1,4 @@
+// tip: tab7-play-basic-attack — ResolvePlayDurationSec covers custom frame holds in battle; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS, time grid, frame hold seconds; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — 240g purse, intel Sponsor's Edge, stars 1/3/5; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
@@ -1642,6 +1643,32 @@ namespace ArthurianAutobattler
             if (!snapToGrid) return t;
             float g = Mathf.Max(0.01f, gridIntervalSec);
             return Mathf.Clamp(Mathf.Round(t / g) * g, 0f, durationSec);
+        }
+
+        /// <summary>
+        /// tip: tab7-play-basic-attack — battle must keep playing until custom frame holds finish,
+        /// even when slot Duration is shorter than the authored clip.
+        /// </summary>
+        public float ResolvePlayDurationSec()
+        {
+            EnsureLists();
+            float d = Mathf.Max(0.05f, durationSec);
+            if (keyframes == null) return d;
+            for (int i = 0; i < keyframes.Count; i++)
+            {
+                var key = keyframes[i];
+                if (key == null) continue;
+                d = Mathf.Max(d, key.timeSec);
+                if (key.track != CombatTimelineTrack.Animation) continue;
+                key.EnsureLists();
+                int n = key.customClip != null ? key.customClip.FrameCount : 0;
+                if (n <= 0) continue;
+                float clip = 0f;
+                for (int f = 0; f < n; f++)
+                    clip += key.HoldForFrame(f, animatorFps);
+                d = Mathf.Max(d, key.timeSec + clip);
+            }
+            return Mathf.Max(0.05f, d);
         }
 
         public int RematerializeFromPaths()
