@@ -1,3 +1,4 @@
+// tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

@@ -1,3 +1,4 @@
+// tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
@@ -7,7 +8,7 @@
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: battle-bg-fullscreen — battle BG cover fullscreen; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -1402,7 +1403,11 @@ namespace ArthurianAutobattler
         public GameObject vfxPrefab;
         public string vfxPrefabPath;
         public Vector3 vfxLocalOffset = Vector3.zero;
-        public float vfxLifetime = 1f;
+        /// <summary>
+        /// tip: tab7-vfxduration-cs1061 — canonical VFX lifetime field.
+        /// Architect Tab 7, CopyEntries, and CombatPresentationPlayer all use vfxDuration.
+        /// </summary>
+        public float vfxDuration = 1f;
 
         public void EnsureLists()
         {
@@ -1739,7 +1744,7 @@ namespace ArthurianAutobattler
                                     vfxPrefab = sk.vfxPrefab,
                                     vfxPrefabPath = sk.vfxPrefabPath,
                                     vfxLocalOffset = sk.vfxLocalOffset,
-                                    vfxLifetime = sk.vfxDuration
+                                    vfxDuration = sk.vfxDuration
                                 };
                                 ds.keyframes.Add(dk);
                             }
