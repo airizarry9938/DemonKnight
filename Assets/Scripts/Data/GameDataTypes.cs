@@ -1,3 +1,4 @@
+// tip: tab7-fps-time-grid — slot animator FPS, time grid, frame hold seconds; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — 240g purse, intel Sponsor's Edge, stars 1/3/5; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
@@ -1492,6 +1493,14 @@ namespace ArthurianAutobattler
         /// </summary>
         public float vfxDuration = 1f;
 
+        /// <summary>
+        /// tip: tab7-fps-time-grid — per-frame hold in seconds (max 5). 0 = use slot animator FPS.
+        /// Keyframes do not own FPS; CombatPresentationSlot.animatorFps does.
+        /// </summary>
+        public List<float> frameHoldSec = new List<float>();
+
+        public const float MaxFrameHoldSec = 5f;
+
         public void EnsureLists()
         {
             customClip ??= new SpriteAnimClip
@@ -1502,8 +1511,55 @@ namespace ArthurianAutobattler
             };
             customClip.frames ??= new List<Sprite>();
             animFramePaths ??= new List<string>();
+            frameHoldSec ??= new List<float>();
             if (string.IsNullOrEmpty(customClip.clipName))
                 customClip.clipName = SpriteAnimClip.Attack;
+            SyncFrameHolds();
+        }
+
+        public void SyncFrameHolds()
+        {
+            frameHoldSec ??= new List<float>();
+            int n = customClip != null && customClip.frames != null ? customClip.frames.Count : 0;
+            while (frameHoldSec.Count < n) frameHoldSec.Add(0f);
+            while (frameHoldSec.Count > n) frameHoldSec.RemoveAt(frameHoldSec.Count - 1);
+            for (int i = 0; i < frameHoldSec.Count; i++)
+            {
+                if (frameHoldSec[i] <= 0f) frameHoldSec[i] = 0f;
+                else frameHoldSec[i] = Mathf.Clamp(frameHoldSec[i], 0.01f, MaxFrameHoldSec);
+            }
+        }
+
+        public float HoldForFrame(int index, float animatorFps)
+        {
+            SyncFrameHolds();
+            float fallback = 1f / Mathf.Max(0.1f, animatorFps);
+            if (frameHoldSec == null || index < 0 || index >= frameHoldSec.Count)
+                return fallback;
+            float hold = frameHoldSec[index];
+            if (hold <= 0.0001f) return fallback;
+            return Mathf.Clamp(hold, 0.01f, MaxFrameHoldSec);
+        }
+
+        /// <summary>Frame index at elapsed seconds, using per-frame holds or slot animator FPS.</summary>
+        public int ResolveFrameIndex(float elapsed, float animatorFps, bool loop)
+        {
+            EnsureLists();
+            int n = customClip != null ? customClip.FrameCount : 0;
+            if (n <= 0) return 0;
+            float t = Mathf.Max(0f, elapsed);
+            float total = 0f;
+            for (int i = 0; i < n; i++)
+                total += HoldForFrame(i, animatorFps);
+            if (loop && total > 0.0001f)
+                t %= total;
+            float acc = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                acc += HoldForFrame(i, animatorFps);
+                if (t < acc - 0.00001f) return i;
+            }
+            return n - 1;
         }
 
         public int RematerializeFromPaths()
@@ -1554,6 +1610,11 @@ namespace ArthurianAutobattler
         public CombatPresentationSlotKind kind = CombatPresentationSlotKind.Action;
         [Tooltip("Timeline length in seconds.")]
         public float durationSec = 1f;
+        /// <summary>tip: tab7-fps-time-grid — slot animator FPS. Keyframes never own FPS.</summary>
+        public float animatorFps = 8f;
+        /// <summary>tip: tab7-fps-time-grid — timeline grid step in seconds.</summary>
+        public float gridIntervalSec = 0.25f;
+        public bool snapToGrid = true;
         public List<CombatTimelineKeyframe> keyframes = new List<CombatTimelineKeyframe>();
 
         public void EnsureLists()
@@ -1562,8 +1623,25 @@ namespace ArthurianAutobattler
             if (string.IsNullOrEmpty(displayName)) displayName = slotId;
             keyframes ??= new List<CombatTimelineKeyframe>();
             durationSec = Mathf.Max(0.05f, durationSec);
+            animatorFps = Mathf.Clamp(animatorFps <= 0.1f ? 8f : animatorFps, 1f, 60f);
+            gridIntervalSec = Mathf.Clamp(gridIntervalSec <= 0.001f ? 0.25f : gridIntervalSec, 0.01f, 5f);
             for (int i = 0; i < keyframes.Count; i++)
-                keyframes[i]?.EnsureLists();
+            {
+                var key = keyframes[i];
+                if (key == null) continue;
+                key.EnsureLists();
+                // Keep legacy clip FPS mirrored from the slot animator — not authored per key.
+                if (key.customClip != null)
+                    key.customClip.framesPerSecond = animatorFps;
+            }
+        }
+
+        public float SnapTime(float timeSec)
+        {
+            float t = Mathf.Clamp(timeSec, 0f, Mathf.Max(0.05f, durationSec));
+            if (!snapToGrid) return t;
+            float g = Mathf.Max(0.01f, gridIntervalSec);
+            return Mathf.Clamp(Mathf.Round(t / g) * g, 0f, durationSec);
         }
 
         public int RematerializeFromPaths()
@@ -1794,6 +1872,9 @@ namespace ArthurianAutobattler
                             displayName = ss.displayName,
                             kind = ss.kind,
                             durationSec = ss.durationSec,
+                            animatorFps = ss.animatorFps,
+                            gridIntervalSec = ss.gridIntervalSec,
+                            snapToGrid = ss.snapToGrid,
                             keyframes = new List<CombatTimelineKeyframe>()
                         };
                         if (ss.keyframes != null)
@@ -1813,7 +1894,7 @@ namespace ArthurianAutobattler
                                     {
                                         clipName = sk.customClip != null ? sk.customClip.clipName : SpriteAnimClip.Attack,
                                         loop = sk.customClip != null && sk.customClip.loop,
-                                        framesPerSecond = sk.customClip != null ? sk.customClip.framesPerSecond : 8f,
+                                        framesPerSecond = ss.animatorFps > 0.1f ? ss.animatorFps : 8f,
                                         frames = sk.customClip?.frames != null
                                             ? new List<Sprite>(sk.customClip.frames)
                                             : new List<Sprite>()
@@ -1821,6 +1902,9 @@ namespace ArthurianAutobattler
                                     animFramePaths = sk.animFramePaths != null
                                         ? new List<string>(sk.animFramePaths)
                                         : new List<string>(),
+                                    frameHoldSec = sk.frameHoldSec != null
+                                        ? new List<float>(sk.frameHoldSec)
+                                        : new List<float>(),
                                     audioClip = sk.audioClip,
                                     audioClipPath = sk.audioClipPath,
                                     audioVolume = sk.audioVolume,

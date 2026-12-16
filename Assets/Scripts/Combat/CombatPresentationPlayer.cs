@@ -1,3 +1,4 @@
+// tip: tab7-fps-time-grid — slot animator FPS + per-frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 using System.Collections;
 using System.Collections.Generic;
@@ -16,6 +17,12 @@ namespace ArthurianAutobattler
 
         AudioSource audioSource;
         Coroutine playRoutine;
+        // tip: tab7-fps-time-grid — drive custom frames from slot animator FPS / per-frame holds.
+        bool holdDrive;
+        CombatTimelineKeyframe holdKey;
+        float holdStart;
+        float holdFps = 8f;
+        bool holdLoop;
 
         public static UnitCombatPresentationProfile Profile
         {
@@ -71,6 +78,7 @@ namespace ArthurianAutobattler
         {
             if (slot == null || !gameObject.activeInHierarchy) return;
             if (playRoutine != null) StopCoroutine(playRoutine);
+            holdDrive = false;
             playRoutine = StartCoroutine(PlayRoutine(slot, lungeTarget));
         }
 
@@ -103,6 +111,7 @@ namespace ArthurianAutobattler
             float t = 0f;
             int next = 0;
             float duration = Mathf.Max(0.05f, slot.durationSec);
+            activePlaySlot = slot;
             while (t < duration || next < keys.Count)
             {
                 while (next < keys.Count && keys[next].timeSec <= t + 0.0001f)
@@ -116,7 +125,22 @@ namespace ArthurianAutobattler
                 yield return null;
             }
 
+            holdDrive = false;
             playRoutine = null;
+        }
+
+        CombatPresentationSlot activePlaySlot;
+
+        void LateUpdate()
+        {
+            if (!holdDrive || holdKey == null) return;
+            holdKey.EnsureLists();
+            int idx = holdKey.ResolveFrameIndex(Time.time - holdStart, holdFps, holdLoop);
+            Sprite sp = holdKey.customClip != null ? holdKey.customClip.FrameAt(idx) : null;
+            if (sp == null) return;
+            var actor = GetComponent<UnitVisualActor>();
+            if (actor != null && actor.spriteRenderer != null)
+                actor.spriteRenderer.sprite = sp;
         }
 
         void FireKey(CombatTimelineKeyframe key)
@@ -147,6 +171,8 @@ namespace ArthurianAutobattler
 
             if (key.customClip != null && key.customClip.FrameCount > 0)
             {
+                float fps = activePlaySlot != null ? activePlaySlot.animatorFps : 8f;
+                key.customClip.framesPerSecond = Mathf.Max(1f, fps);
                 // Bind as a one-shot Attack override when frames authored on the key.
                 var binding = new SpriteCombatAnimBinding
                 {
@@ -155,9 +181,15 @@ namespace ArthurianAutobattler
                 };
                 anim.BindSpriteCombatAnims(binding);
                 anim.Play(MapState(key.animStateName));
+                holdKey = key;
+                holdStart = Time.time;
+                holdFps = Mathf.Max(1f, fps);
+                holdLoop = key.customClip.loop;
+                holdDrive = true;
                 return;
             }
 
+            holdDrive = false;
             anim.Play(MapState(key.animStateName));
         }
 
