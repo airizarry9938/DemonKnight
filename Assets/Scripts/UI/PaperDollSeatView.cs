@@ -1,3 +1,4 @@
+// tip: seatview-flashthief-cs0103 — EnsureModularLayers + FlashThiefGlint stay on the seat view; SoftPromote Persist untouched.
 // tip: keyboard-selector — SetKeyboardFocused for WASD/arrow pew focus; SoftPromote Persist untouched.
 // tip: warband-intel-thief — hire reveal VFX only (no free Scout unlock); SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
@@ -241,7 +242,7 @@ namespace ArthurianAutobattler
             PewSeatHoverHighlight.Ensure(gameObject, false, null, null);
         }
 
-        TownsfolkVisualApplier.LayerSet EnsureModularLayers()
+        public TownsfolkVisualApplier.LayerSet EnsureModularLayers()
         {
             // Migrate legacy single Image on root → Body child when needed.
             if (bodyLayer != null && bodyLayer.transform == transform)
@@ -1133,6 +1134,7 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>tip: somerset-gameplay-overhaul — brief red pew glint when a thief steals.</summary>
+        /// <summary>tip: seatview-flashthief-cs0103 — church PlayThiefStealTell calls this; SoftPromote Persist untouched.</summary>
         public void FlashThiefGlint()
         {
             StopCoroutine(nameof(ThiefGlintRoutine));
@@ -1141,8 +1143,9 @@ namespace ArthurianAutobattler
 
         System.Collections.IEnumerator ThiefGlintRoutine()
         {
+            // tip: seatview-flashthief-cs0103 — LayerSet is a struct; do not compare it to null.
             var layers = EnsureModularLayers();
-            Image target = layers != null && layers.body != null ? layers.body : GetComponent<Image>();
+            Image target = layers.body != null ? layers.body : GetComponent<Image>();
             if (target == null) yield break;
             Color orig = target.color;
             target.color = new Color(1f, 0.15f, 0.12f, 1f);

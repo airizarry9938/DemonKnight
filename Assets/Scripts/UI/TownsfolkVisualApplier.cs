@@ -1,3 +1,4 @@
+// tip: seatview-flashthief-cs0103 — LayerSet stays with PaperDollSeatView.EnsureModularLayers; SoftPromote Persist untouched.
 using UnityEngine;
 using UnityEngine.UI;
 
