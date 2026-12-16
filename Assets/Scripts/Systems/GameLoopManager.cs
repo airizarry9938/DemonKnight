@@ -7,6 +7,7 @@
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
+// tip: victory-panel-spacing — spaced Deaths / Survivors / Morale columns; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
@@ -879,59 +880,94 @@ namespace ArthurianAutobattler
             return null;
         }
 
+        /// <summary>tip: victory-panel-spacing — left column: deaths with morale notes.</summary>
+        public string FormatDeathsColumn()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"<color=#FF8888><b>Deaths ({lastWaveDeaths.Count})</b></color>");
+            sb.AppendLine();
+            if (lastWaveDeaths.Count == 0 && lastWaveSurvivors.Count == 0)
+            {
+                sb.AppendLine("<i>No march roster recorded.</i>");
+                return sb.ToString().TrimEnd();
+            }
+            if (lastWaveDeaths.Count == 0)
+            {
+                sb.AppendLine("— none —");
+                return sb.ToString().TrimEnd();
+            }
+            foreach (var d in lastWaveDeaths)
+            {
+                if (d == null) continue;
+                sb.AppendLine($"✕  <b>{d.characterName}</b>  ({d.unitType})");
+                sb.AppendLine($"     {d.rewardNote}");
+                sb.AppendLine();
+            }
+            return sb.ToString().TrimEnd();
+        }
+
+        /// <summary>tip: victory-panel-spacing — right column: survivors with HP / ATK / SPD / trained / ★ notes.</summary>
+        public string FormatSurvivorsColumn()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"<color=#7CFF9A><b>Survivors ({lastWaveSurvivors.Count})</b></color>");
+            sb.AppendLine();
+            if (lastWaveDeaths.Count == 0 && lastWaveSurvivors.Count == 0)
+            {
+                sb.AppendLine("<i>No march roster recorded.</i>");
+                return sb.ToString().TrimEnd();
+            }
+            if (lastWaveSurvivors.Count == 0)
+            {
+                sb.AppendLine("— none —");
+                return sb.ToString().TrimEnd();
+            }
+            foreach (var s in lastWaveSurvivors)
+            {
+                if (s == null) continue;
+                string train = (s.trainedHP + s.trainedATK + s.trainedSPD) > 0
+                    ? $"trained  HP+{s.trainedHP}   ATK+{s.trainedATK}   SPD+{s.trainedSPD}"
+                    : "trained stats kept";
+                sb.AppendLine($"✓  <b>{s.characterName}</b>  ({s.unitType})");
+                sb.AppendLine($"     HP {s.effectiveHp}    ATK {s.effectiveAtk}    SPD {s.effectiveSpd:F1}/s");
+                sb.AppendLine($"     {train}");
+                sb.AppendLine($"     {s.rewardNote}");
+                sb.AppendLine();
+            }
+            return sb.ToString().TrimEnd();
+        }
+
+        /// <summary>tip: victory-panel-spacing — morale footer under the two roster columns.</summary>
+        public string FormatMoraleFooter()
+        {
+            float waveLoss = lastWaveMoraleLossPercent;
+            float runLoss = GetMoraleLossPercent();
+            if (waveLoss > 0.01f || runLoss > 0.01f)
+            {
+                return
+                    $"<color=#FFAA66>Lost Morale: −{waveLoss:0}% this wave "
+                    + $"(run −{runLoss:0}% HP/ATK on remaining, cap −{MoraleLossCap * 100f:0}%)</color>";
+            }
+            return "<color=#B8E986>Morale steady — no deaths this wave.</color>";
+        }
+
         /// <summary>Rich text block for victory / defeat / Merlin end screens.</summary>
         public string FormatDeathsSurvivorsMoralePanel()
         {
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("<b>DEATHS / SURVIVORS / MORALE</b>");
-            float waveLoss = lastWaveMoraleLossPercent;
-            float runLoss = GetMoraleLossPercent();
+            sb.AppendLine();
             if (lastWaveDeaths.Count == 0 && lastWaveSurvivors.Count == 0)
             {
                 sb.AppendLine("<i>No march roster recorded.</i>");
-                return sb.ToString();
+                return sb.ToString().TrimEnd();
             }
 
-            sb.AppendLine($"<color=#FF8888>Deaths ({lastWaveDeaths.Count})</color>");
-            if (lastWaveDeaths.Count == 0)
-                sb.AppendLine("  — none —");
-            else
-            {
-                foreach (var d in lastWaveDeaths)
-                {
-                    if (d == null) continue;
-                    sb.AppendLine(
-                        $"  ✕ <b>{d.characterName}</b> ({d.unitType}) — {d.rewardNote}");
-                }
-            }
-
-            sb.AppendLine($"<color=#7CFF9A>Survivors ({lastWaveSurvivors.Count})</color>");
-            if (lastWaveSurvivors.Count == 0)
-                sb.AppendLine("  — none —");
-            else
-            {
-                foreach (var s in lastWaveSurvivors)
-                {
-                    if (s == null) continue;
-                    string train = (s.trainedHP + s.trainedATK + s.trainedSPD) > 0
-                        ? $" · trained HP+{s.trainedHP}/ATK+{s.trainedATK}/SPD+{s.trainedSPD}"
-                        : "";
-                    sb.AppendLine(
-                        $"  ✓ <b>{s.characterName}</b> ({s.unitType})  "
-                        + $"HP {s.effectiveHp} | ATK {s.effectiveAtk} | SPD {s.effectiveSpd:F1}/s"
-                        + $"{train}\n     {s.rewardNote}");
-                }
-            }
-
-            if (waveLoss > 0.01f || runLoss > 0.01f)
-            {
-                sb.AppendLine(
-                    $"<color=#FFAA66>Lost Morale: −{waveLoss:0}% this wave "
-                    + $"(run −{runLoss:0}% HP/ATK on remaining, cap −{MoraleLossCap * 100f:0}%)</color>");
-            }
-            else
-                sb.AppendLine("<color=#B8E986>Morale steady — no deaths this wave.</color>");
-
+            sb.AppendLine(FormatDeathsColumn());
+            sb.AppendLine();
+            sb.AppendLine(FormatSurvivorsColumn());
+            sb.AppendLine();
+            sb.AppendLine(FormatMoraleFooter());
             return sb.ToString().TrimEnd();
         }
 
@@ -2473,20 +2509,21 @@ namespace ArthurianAutobattler
             int survGold = survivors * SurvivorBountyGold + survivorStars * SurvivorStarBonusGold;
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("<b>VICTORY GOLD LEDGER</b>");
+            sb.AppendLine();
             sb.AppendLine($"Base Wave Victory: +{WaveVictoryGold}g");
-            sb.AppendLine($"Survivors: +{survGold}g  ({survivors}×{SurvivorBountyGold}g + {survivorStars}★×{SurvivorStarBonusGold}g)");
+            sb.AppendLine($"Survivors: +{survGold}g    ({survivors}×{SurvivorBountyGold}g  +  {survivorStars}★×{SurvivorStarBonusGold}g)");
             if (flawless)
-                sb.AppendLine($"Flawless Wave: +{FlawlessWaveBonusGold}g +1★ to 1 survivor");
+                sb.AppendLine($"Flawless Wave: +{FlawlessWaveBonusGold}g    +1★ to 1 survivor");
             else
-                sb.AppendLine("<color=#888888>Flawless Wave: +0g  (need 0 warband deaths)</color>");
+                sb.AppendLine("<color=#888888>Flawless Wave: +0g    (need 0 warband deaths)</color>");
             if (parishSafe)
                 sb.AppendLine($"Safe Parish: +{SafeParishBonusGold}g");
             else
-                sb.AppendLine("<color=#888888>Safe Parish: +0g  (thieves still in church at March)</color>");
+                sb.AppendLine("<color=#888888>Safe Parish: +0g    (thieves still in church at March)</color>");
             if (under > 0)
-                sb.AppendLine($"Underdog: +{under}g  ({underSlots} empty slot{(underSlots == 1 ? "" : "s")})");
+                sb.AppendLine($"Underdog: +{under}g    ({underSlots} empty slot{(underSlots == 1 ? "" : "s")})");
             else
-                sb.AppendLine("<color=#888888>Underdog: +0g  (deployed a full 6)</color>");
+                sb.AppendLine("<color=#888888>Underdog: +0g    (deployed a full 6)</color>");
             if (lastEarlyStartBonusGold > 0)
                 sb.AppendLine($"Early Start: +{lastEarlyStartBonusGold}g");
             lastVictoryLedgerText = sb.ToString();

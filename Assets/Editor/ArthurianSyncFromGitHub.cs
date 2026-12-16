@@ -1,3 +1,4 @@
+// tip: victory-panel-spacing — Force Sync MustRestore Merlin + GameLoop + Church victory layout; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System / System.StringComparison CS0103; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Peasant Tab 7 Action 1 plays in battle; Tab 7 beats Tab 6; SoftPromote Persist untouched.
@@ -118,7 +119,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "496d5720c929dbd31609b759e8b016ae1d48644b"; // pin → tab7-battle-custom-frames feature 496d572
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "tab7-battle-custom-frames";
+    private const string ExpectedPackageId = "victory-panel-spacing";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -1190,6 +1191,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && body.IndexOf("sync-accept-tip-actors", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-bg-fullscreen", StringComparison.Ordinal) < 0)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                || body.IndexOf("FormatDeathsColumn", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-panel-spacing", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
@@ -1305,6 +1308,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HasInvestigateIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                || body.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-panel-spacing", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0)
@@ -4784,6 +4789,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("soulsLostThisRun")
                    && body.Contains("GetMoraleStatMultiplier")
                    && body.Contains("FormatDeathsSurvivorsMoralePanel")
+                   && body.Contains("FormatDeathsColumn")
+                   && body.Contains("FormatSurvivorsColumn")
+                   && body.Contains("FormatMoraleFooter")
+                   && body.Contains("victory-panel-spacing")
                    && body.Contains("CaptureWaveCasualties")
                    && body.Contains("DiceManager")
                    && body.Contains("DA-59 EMBEDDED StageParallaxController")
@@ -5056,6 +5065,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — typed UnityAction helper.
                    && body.Contains("UnityEngine.Events.UnityAction onClick")
                    && body.Contains("TryBlockPausedTownAction")
+                   && body.Contains("LayoutVictoryReadability")
+                   && body.Contains("victory-panel-spacing")
                    && body.Contains("FlashThiefGlint")
                    && (body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
@@ -5148,6 +5159,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("GetVictoryButtonHost")
                    && body.Contains("RefreshDeathsSurvivorsMoralePanel")
                    && body.Contains("DeathsSurvivorsMorale")
+                   && body.Contains("LayoutVictoryReadability")
+                   && body.Contains("DeathsColumn")
+                   && body.Contains("SurvivorsColumn")
+                   && body.Contains("VictoryGoldLedger")
+                   && body.Contains("victory-panel-spacing")
                    && !body.Contains("nextRunButtonWired")
                    && !body.Contains("endRunButtonWired")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] Wave victory screen ready")
