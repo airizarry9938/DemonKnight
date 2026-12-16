@@ -1,4 +1,5 @@
 // tip: tab7-play-basic-attack — ResolvePlayDurationSec covers custom frame holds in battle; SoftPromote Persist untouched.
+// tip: fix-gamedatatypes-else — recruit card BACK/FRONT lines no longer leave a dangling else if (CS8641); SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK attacks / FRONT defends; acting is not capped at 6; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS, time grid, frame hold seconds; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — 240g purse, intel Sponsor's Edge, stars 1/3/5; SoftPromote Persist untouched.
@@ -843,8 +844,8 @@ namespace ArthurianAutobattler
             {
                 info += "<color=#F0C040><b>FRONT</b> — defends. Does not take the player-phase attack swing.</color>\n";
             }
-            else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack
-                     && unitType != UnitType.Warrior && !IsRangedUnitType(unitType))
+            if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack
+                && unitType != UnitType.Warrior && !IsRangedUnitType(unitType))
                 info += "<color=#B8E986>Crossbow kit — can attack from BACK</color>\n";
             if (isSirenEnchantress)
             {

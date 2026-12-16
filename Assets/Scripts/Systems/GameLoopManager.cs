@@ -1,3 +1,4 @@
+// tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: architect-cs0104-land — keyboard-selector Sync still requires fix-characterdatabase-cs0246 or tab6-battle-combat-legend; SoftPromote Persist untouched.
 // tip: fix-characterdatabase-cs0246 — kept so a stale keyboard-selector Sync accepts this GameLoop; SoftPromote Persist untouched.
 // tip: tab6-battle-combat-legend — kept so a stale keyboard-selector Sync accepts this GameLoop; SoftPromote Persist untouched.
