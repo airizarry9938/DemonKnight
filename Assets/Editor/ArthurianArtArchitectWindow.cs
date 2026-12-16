@@ -1,3 +1,4 @@
+// tip: tab7-fps-time-grid — slot animator FPS, time grid, frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-timeline-preview — Tab 7 Editor preview plays anim frames + SFX on the timeline; SoftPromote Persist untouched.
 // tip: architect-cs0104-land — Tab 7 preview uses UnityEngine.Object; 6-tab enum comment stays for a keyboard-selector Sync; SoftPromote Persist untouched.
 // tip: seatview-sync-land — 7-tab Architect still lands with the seat/church Force Sync; SoftPromote Persist untouched.
@@ -46,7 +47,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "tab7-timeline-preview";
+    public const string UiBuildId = "tab7-fps-time-grid";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -6215,6 +6216,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     var key = slot.keyframes[k];
                     if (key == null) continue;
                     key.EnsureLists();
+                    key.SyncFrameHolds();
+                    if (key.customClip != null)
+                        key.customClip.framesPerSecond = slot.animatorFps;
                     if (key.customClip?.frames != null)
                     {
                         key.animFramePaths ??= new List<string>();
@@ -6362,6 +6366,22 @@ public class ArthurianArtArchitectWindow : EditorWindow
         activeSlot.kind = (CombatPresentationSlotKind)EditorGUILayout.EnumPopup("Kind", activeSlot.kind);
         activeSlot.durationSec = Mathf.Max(0.05f, EditorGUILayout.FloatField("Duration (sec)", activeSlot.durationSec));
 
+        EditorGUILayout.LabelField("Animator + Time Grid", EditorStyles.boldLabel);
+        activeSlot.animatorFps = EditorGUILayout.Slider("Animator FPS", activeSlot.animatorFps, 1f, 60f);
+        EditorGUILayout.BeginHorizontal();
+        activeSlot.gridIntervalSec = EditorGUILayout.Slider("Grid (sec)", activeSlot.gridIntervalSec, 0.01f, 5f);
+        if (GUILayout.Button("0.10", GUILayout.Width(42))) activeSlot.gridIntervalSec = 0.10f;
+        if (GUILayout.Button("0.25", GUILayout.Width(42))) activeSlot.gridIntervalSec = 0.25f;
+        if (GUILayout.Button("0.50", GUILayout.Width(42))) activeSlot.gridIntervalSec = 0.50f;
+        if (GUILayout.Button("1.00", GUILayout.Width(42))) activeSlot.gridIntervalSec = 1.00f;
+        EditorGUILayout.EndHorizontal();
+        activeSlot.snapToGrid = EditorGUILayout.Toggle("Snap to Grid", activeSlot.snapToGrid);
+        activeSlot.EnsureLists();
+        EditorGUILayout.HelpBox(
+            "Animator FPS is set on this slot — not on a keyframe. "
+            + "Timeline keys snap to the time grid. Each sprite/frame can hold for up to 5 seconds.",
+            MessageType.None);
+
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button(combatTimelinePlaying ? "Pause Preview" : "Play Preview", GUILayout.Width(110)))
             ToggleCombatTimelinePlayback(activeSlot);
@@ -6370,7 +6390,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUI.BeginChangeCheck();
         float scrubbed = EditorGUILayout.Slider("Playhead", combatTimelinePlayhead, 0f, activeSlot.durationSec);
         if (EditorGUI.EndChangeCheck())
-            ScrubCombatTimelinePreview(activeSlot, scrubbed);
+            ScrubCombatTimelinePreview(activeSlot, activeSlot.SnapTime(scrubbed));
         EditorGUILayout.EndHorizontal();
 
         DrawCombatTimelinePreview(activeSlot);
@@ -6383,7 +6403,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             Undo.RecordObject(combatPresentationProfile, "Add Combat Keyframe");
             var key = new CombatTimelineKeyframe
             {
-                timeSec = combatTimelinePlayhead,
+                timeSec = activeSlot.SnapTime(combatTimelinePlayhead),
                 track = combatAddTrack,
                 label = combatAddTrack.ToString(),
                 animStateName = activeSlot.slotId == CombatPresentationSlots.Defend
@@ -6493,11 +6513,24 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 if (Event.current.type == EventType.MouseDown && kr.Contains(Event.current.mousePosition))
                 {
                     combatTimelineSelectedKey = i;
-                    combatTimelinePlayhead = key.timeSec;
+                    combatTimelinePlayhead = slot.SnapTime(key.timeSec);
                     Event.current.Use();
                     GUI.changed = true;
                 }
             }
+        }
+
+        // tip: tab7-fps-time-grid — draw customizable time grid over tracks, under playhead.
+        float grid = Mathf.Max(0.01f, slot.gridIntervalSec);
+        float trackLeft = trackRect.x + pad + 52f;
+        float trackUsable = trackRect.width - pad * 2f - 56f;
+        for (float gt = 0f; gt <= dur + 0.0001f; gt += grid)
+        {
+            float gx = trackLeft + trackUsable * Mathf.Clamp01(gt / dur);
+            bool major = Mathf.Abs(gt - Mathf.Round(gt)) < 0.001f || grid >= 0.5f;
+            EditorGUI.DrawRect(
+                new Rect(gx, trackRect.y + pad, 1f, trackRect.height - pad * 2f),
+                major ? new Color(0.55f, 0.55f, 0.6f, 0.55f) : new Color(0.35f, 0.35f, 0.4f, 0.35f));
         }
 
         // Playhead
@@ -6513,7 +6546,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             float local = Event.current.mousePosition.x - (trackRect.x + pad + 52f);
             float usable = trackRect.width - pad * 2f - 56f;
             float next = Mathf.Clamp01(local / Mathf.Max(1f, usable)) * dur;
-            ScrubCombatTimelinePreview(slot, next);
+            ScrubCombatTimelinePreview(slot, slot.SnapTime(next));
             Event.current.Use();
             Repaint();
         }
@@ -6531,7 +6564,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (key == null) return;
         key.EnsureLists();
         Undo.RecordObject(combatPresentationProfile, "Edit Combat Keyframe");
-        key.timeSec = Mathf.Clamp(EditorGUILayout.FloatField("Time (sec)", key.timeSec), 0f, slot.durationSec);
+        key.timeSec = slot.SnapTime(EditorGUILayout.FloatField("Time (sec)", key.timeSec));
         key.track = (CombatTimelineTrack)EditorGUILayout.EnumPopup("Track", key.track);
         key.label = EditorGUILayout.TextField("Label", key.label ?? "");
 
@@ -6539,23 +6572,42 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             case CombatTimelineTrack.Animation:
                 key.animStateName = EditorGUILayout.TextField("Anim State", key.animStateName ?? SpriteAnimClip.Attack);
-                key.customClip.framesPerSecond = EditorGUILayout.FloatField("FPS", key.customClip.framesPerSecond);
+                EditorGUILayout.LabelField(
+                    "FPS comes from the slot Animator FPS (" + slot.animatorFps.ToString("0.#")
+                    + "). A keyframe does not set FPS.");
                 key.customClip.loop = EditorGUILayout.Toggle("Loop", key.customClip.loop);
-                EditorGUILayout.LabelField("Custom Frames (optional — empty uses ModularSpriteAnimator state)");
+                EditorGUILayout.LabelField("Custom Frames — Hold (sec) syncs each sprite, max 5s. 0 = use Animator FPS.");
+                key.SyncFrameHolds();
                 int removeFrame = -1;
                 for (int i = 0; i < key.customClip.frames.Count; i++)
                 {
                     EditorGUILayout.BeginHorizontal();
                     key.customClip.frames[i] = (Sprite)EditorGUILayout.ObjectField(
                         key.customClip.frames[i], typeof(Sprite), false);
+                    float hold = i < key.frameHoldSec.Count ? key.frameHoldSec[i] : 0f;
+                    hold = EditorGUILayout.FloatField(hold, GUILayout.Width(48));
+                    GUILayout.Label("s", GUILayout.Width(12));
                     if (GUILayout.Button("×", GUILayout.Width(22))) removeFrame = i;
                     EditorGUILayout.EndHorizontal();
+                    if (i < key.frameHoldSec.Count)
+                        key.frameHoldSec[i] = hold <= 0f ? 0f : Mathf.Clamp(hold, 0.01f, CombatTimelineKeyframe.MaxFrameHoldSec);
                 }
-                if (removeFrame >= 0) key.customClip.frames.RemoveAt(removeFrame);
+                if (removeFrame >= 0)
+                {
+                    key.customClip.frames.RemoveAt(removeFrame);
+                    if (removeFrame < key.frameHoldSec.Count) key.frameHoldSec.RemoveAt(removeFrame);
+                }
                 if (GUILayout.Button("Add Frame Slot", GUILayout.Width(120)))
+                {
                     key.customClip.frames.Add(null);
+                    key.frameHoldSec.Add(0f);
+                }
                 if (paletteSelectedSprite != null && GUILayout.Button("Push Palette Sprite → Frames", GUILayout.Width(220)))
+                {
                     key.customClip.frames.Add(paletteSelectedSprite);
+                    key.frameHoldSec.Add(0f);
+                }
+                key.SyncFrameHolds();
                 break;
             case CombatTimelineTrack.Sound:
                 key.audioClip = (AudioClip)EditorGUILayout.ObjectField("Audio Clip", key.audioClip, typeof(AudioClip), false);
@@ -6642,8 +6694,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUILayout.LabelField("Editor Preview — Animation + SFX", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
             "Play Preview / scrub to hear SFX at key times and see the active animation frame. "
-            + "No Play Mode required. Assign AudioClips on Sound keys; custom frames on Animation keys "
-            + "(empty anim frames fall back to the Tab 6 battle sprite + Tab 6 Attack/Defend flipbook).",
+            + "No Play Mode required. Animator FPS and the time grid live on the slot. "
+            + "Assign AudioClips on Sound keys; custom frames on Animation keys "
+            + "(empty anim frames fall back to the Tab 6 battle sprite + Tab 6 Attack/Defend flipbook). "
+            + "Hold (sec) on each custom frame can run up to 5 seconds.",
             MessageType.None);
 
         EditorGUILayout.BeginHorizontal();
@@ -6730,13 +6784,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (anim.customClip != null && anim.customClip.FrameCount > 0)
         {
             frameCount = anim.customClip.FrameCount;
-            float fps = Mathf.Max(1f, anim.customClip.framesPerSecond);
+            float fps = Mathf.Max(1f, slot.animatorFps);
             float elapsed = Mathf.Max(0f, playhead - anim.timeSec);
-            int idx = Mathf.FloorToInt(elapsed * fps);
-            if (anim.customClip.loop && frameCount > 0)
-                idx %= frameCount;
-            else
-                idx = Mathf.Clamp(idx, 0, frameCount - 1);
+            int idx = anim.ResolveFrameIndex(elapsed, fps, anim.customClip.loop);
             frameIndex = idx;
             Sprite custom = anim.customClip.FrameAt(idx);
             return custom != null ? custom : fallback;
@@ -6768,7 +6818,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (clip != null && clip.FrameCount > 0)
         {
             frameCount = clip.FrameCount;
-            float fps = Mathf.Max(1f, clip.framesPerSecond);
+            float fps = Mathf.Max(1f, slot.animatorFps);
             float elapsed = Mathf.Max(0f, playhead - anim.timeSec);
             int idx = Mathf.FloorToInt(elapsed * fps);
             if (clip.loop && frameCount > 0) idx %= frameCount;
@@ -6943,6 +6993,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
         attack.displayName = "Basic Attack 1";
         attack.kind = CombatPresentationSlotKind.Action;
         attack.durationSec = 0.85f;
+        attack.animatorFps = 8f;
+        attack.gridIntervalSec = 0.25f;
+        attack.snapToGrid = true;
         attack.keyframes = new List<CombatTimelineKeyframe>
         {
             new CombatTimelineKeyframe
