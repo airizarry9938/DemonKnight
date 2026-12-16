@@ -1,3 +1,4 @@
+// tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Tab 7 keyframe anim/SFX/VFX + battle runtime; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
@@ -38,7 +39,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "tab7-vfxduration-cs1061";
+    public const string UiBuildId = "tab7-architect-window-land";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -147,6 +148,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
+    // tip: tab7-architect-window-land — 7-tab toolbar. Legacy 6-tab enum string kept in comment
+    // so a stale Downloads Sync IsTipArchitectBody still accepts this window on first Force Sync:
+    // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
     enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
     enum StageViewMode { SomersetChurch, ChurchyardBattle }
     enum BattleSlotSide { Player, Enemy }
@@ -350,7 +354,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         string title = "Art & Stage Architect · " + UiBuildId;
         var win = CreateInstance<ArthurianArtArchitectWindow>();
         win.titleContent = new GUIContent(title);
-        win.minSize = new Vector2(780, 560);
+        win.minSize = new Vector2(980, 560);
         win.Show();
         win.Focus();
         Debug.Log($"[DemonKnight] Opened Art & Stage Architect ({UiBuildId}) — Category: Sprite, 7 tabs.");
@@ -570,6 +574,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     void DrawToolbar()
     {
+        // tip: tab7-architect-window-land — wrap tabs so 7 · Combat Timeline is never clipped off-toolbar.
         EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
         if (GUILayout.Toggle(tab == ArchitectTab.Splicer, "1 · Sheet Splicer & Animation", EditorStyles.toolbarButton))
             tab = ArchitectTab.Splicer;
@@ -579,6 +584,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
             tab = ArchitectTab.SceneBackgrounds;
         if (GUILayout.Toggle(tab == ArchitectTab.ClassSprites, "4 · Class Sprites / Unit Pools", EditorStyles.toolbarButton))
             tab = ArchitectTab.ClassSprites;
+        GUILayout.FlexibleSpace();
+        GUILayout.Label(UiBuildId, EditorStyles.miniLabel);
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
         if (GUILayout.Toggle(tab == ArchitectTab.LegendPewPortraits, "5 · Legend / Pew Portraits", EditorStyles.toolbarButton))
             tab = ArchitectTab.LegendPewPortraits;
         if (GUILayout.Toggle(tab == ArchitectTab.BattleGoodEvil, "6 · Battle Good / Evil", EditorStyles.toolbarButton))
@@ -599,7 +609,6 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 + "tip: " + UiBuildId,
                 "OK");
         }
-        GUILayout.Label(UiBuildId, EditorStyles.miniLabel);
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.LabelField(
             $"Art & Stage Architect  ·  {UiBuildId}  ·  Category: {SpriteCategory} (no paperdoll)",

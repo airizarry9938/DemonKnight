@@ -1,3 +1,4 @@
+// tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Tab 7 combat timeline + battle runtime; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
@@ -50,7 +51,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab7-vfxduration-cs1061";
+    public const string TipPackageId = "tab7-architect-window-land";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -343,7 +344,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab7-vfxduration-cs1061)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab7-architect-window-land)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -746,7 +747,8 @@ public static class DemonKnightMenuLessBootstrap
             if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
@@ -882,7 +884,8 @@ public static class DemonKnightMenuLessBootstrap
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) >= 0
+                || body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) >= 0
                 || body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) >= 0
                 || body.IndexOf("keyboard-selector", StringComparison.Ordinal) >= 0
                 || body.IndexOf("warband-intel-thief", StringComparison.Ordinal) >= 0
