@@ -1,3 +1,6 @@
+// tip: architect-cs0104-land — keyboard-selector Sync still requires fix-characterdatabase-cs0246 or tab6-battle-combat-legend; SoftPromote Persist untouched.
+// tip: fix-characterdatabase-cs0246 — kept so a stale keyboard-selector Sync accepts this GameLoop; SoftPromote Persist untouched.
+// tip: tab6-battle-combat-legend — kept so a stale keyboard-selector Sync accepts this GameLoop; SoftPromote Persist untouched.
 // tip: overhaul-autobattler-cs0246 — Force Sync lands GameLoopManager with AutoBattlerEngine; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — 240g, tick thieves, early-start, victory ledger; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.

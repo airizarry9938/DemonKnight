@@ -52,7 +52,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "seatview-sync-land";
+    public const string TipPackageId = "architect-cs0104-land";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -83,8 +83,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → seatview-sync-land feature 1cbf287. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "1cbf287cf3aeb74d86871a0b2459bbb0f37b8e7f";
+    /// <summary>HardTip pin → architect-cs0104-land feature 1a5f511. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "1a5f51146d0717257a91cd4d145073452598b982";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -353,7 +353,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (seatview-sync-land)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (architect-cs0104-land)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -756,7 +756,8 @@ public static class DemonKnightMenuLessBootstrap
             if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
-                || (body.IndexOf("seatview-sync-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("architect-cs0104-land", StringComparison.Ordinal) < 0
+                    && body.IndexOf("seatview-sync-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("seatview-compile-scope", StringComparison.Ordinal) < 0
                     && body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
@@ -898,7 +899,8 @@ public static class DemonKnightMenuLessBootstrap
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("seatview-sync-land", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("architect-cs0104-land", StringComparison.Ordinal) >= 0
+                || body.IndexOf("seatview-sync-land", StringComparison.Ordinal) >= 0
                 || body.IndexOf("seatview-compile-scope", StringComparison.Ordinal) >= 0
                 || body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) >= 0
                 || body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) >= 0
