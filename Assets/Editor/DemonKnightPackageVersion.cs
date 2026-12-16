@@ -119,8 +119,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-15T05:15:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → somerset-gameplay-overhaul feature 49c61f1. SoftPromote Persist untouched.
-    public const string HardTipSha = "49c61f1ff4c0231661f1dee319b268c051a3935e";
+    /// HardTip pin → somerset-gameplay-overhaul feature a7ad0f1. SoftPromote Persist untouched.
+    public const string HardTipSha = "a7ad0f1238417f91f480c99beb56cf45f223d5cc";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
