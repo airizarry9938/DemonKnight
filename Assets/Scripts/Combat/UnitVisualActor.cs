@@ -1,3 +1,4 @@
+// tip: tab7-battle-custom-frames — PlayAttackLunge needs Tab 7 custom frames on Basic Attack 1 or Action 1; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — PlayAttackLunge resolves Action 1 aliases; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — PlayAttackLunge plays Tab 7 basic_attack_1 and warns on empty fallback; SoftPromote Persist untouched.
@@ -366,8 +367,8 @@ namespace ArthurianAutobattler
                 return;
 
             Debug.LogWarning(
-                "[DemonKnight] Tab 7 attack slot empty for " + type
-                + " — falling back to Tab 6 ModularSpriteAnimator Attack. Author Peasant → Basic Attack 1 or Action 1 and Save.");
+                "[DemonKnight] Tab 7 attack slot has no custom frames for " + type
+                + " — falling back to Tab 6 ModularSpriteAnimator Attack. Author Peasant → Basic Attack 1 or Action 1, assign frames, and Save.");
 
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null)

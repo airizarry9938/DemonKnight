@@ -1,3 +1,4 @@
+// tip: tab7-battle-custom-frames — FindAttackSlot prefers Action 1 / basic_attack_1 slots that have custom frames; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 / action_1 resolves as the battle attack slot; Tab 7 wins over Tab 6; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — ResolvePlayDurationSec covers custom frame holds in battle; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — recruit card BACK/FRONT lines no longer leave a dangling else if (CS8641); SoftPromote Persist untouched.
@@ -1775,22 +1776,38 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: tab7-action1-battle — battle attack plays basic_attack_1, then Action 1 aliases
-        /// (action_1 / action1 / display name Action 1), then the first Action slot with keys.
+        /// tip: tab7-battle-custom-frames — battle attack prefers a slot that actually has custom frames.
+        /// Empty Basic Attack 1 keys (seed / Add Keyframe with no sprites) must not hide Action 1 frames.
+        /// Order: basic_attack_1, action_1 / action1, display name Action 1 / Basic Attack 1, then any Action slot.
         /// </summary>
         public CombatPresentationSlot FindAttackSlot()
         {
+            var framed = FindAttackSlotMatching(requireCustomFrames: true);
+            if (framed != null) return framed;
+            var keyed = FindAttackSlotMatching(requireCustomFrames: false);
+            if (keyed != null) return keyed;
+            return FindSlot(CombatPresentationSlots.BasicAttack1);
+        }
+
+        CombatPresentationSlot FindAttackSlotMatching(bool requireCustomFrames)
+        {
+            bool Match(CombatPresentationSlot s)
+            {
+                if (s == null) return false;
+                return requireCustomFrames ? s.HasCustomAnimFrames : s.HasContent;
+            }
+
             var canonical = FindSlot(CombatPresentationSlots.BasicAttack1);
-            if (canonical != null && canonical.HasContent) return canonical;
+            if (Match(canonical)) return canonical;
             var a1 = FindSlot(CombatPresentationSlots.Action1);
-            if (a1 != null && a1.HasContent) return a1;
+            if (Match(a1)) return a1;
             var a1b = FindSlot("action1");
-            if (a1b != null && a1b.HasContent) return a1b;
-            if (slots == null) return canonical;
+            if (Match(a1b)) return a1b;
+            if (slots == null) return null;
             for (int i = 0; i < slots.Count; i++)
             {
                 var s = slots[i];
-                if (s == null || !s.HasContent) continue;
+                if (!Match(s)) continue;
                 if (string.Equals(s.displayName, "Action 1", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(s.displayName, "action1", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(s.displayName, "Basic Attack 1", StringComparison.OrdinalIgnoreCase))
@@ -1799,13 +1816,13 @@ namespace ArthurianAutobattler
             for (int i = 0; i < slots.Count; i++)
             {
                 var s = slots[i];
-                if (s == null || !s.HasContent) continue;
+                if (!Match(s)) continue;
                 if (s.kind != CombatPresentationSlotKind.Action) continue;
                 if (string.Equals(s.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
                     continue;
                 return s;
             }
-            return canonical;
+            return null;
         }
 
         public int RematerializeFromPaths()

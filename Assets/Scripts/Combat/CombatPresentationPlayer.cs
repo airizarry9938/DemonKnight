@@ -1,3 +1,4 @@
+// tip: tab7-battle-custom-frames — battle plays Tab 7 only when the resolved slot has custom frames; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-land — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System for StringComparison; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 aliases + Tab 7 custom frames beat Tab 6 Attack clips; SoftPromote Persist untouched.
@@ -82,6 +83,9 @@ namespace ArthurianAutobattler
                 slot = profile.FindSlot(unitType, slotId);
             if (slot == null || !slot.HasContent) return null;
             slot.RematerializeFromPaths();
+            // tip: tab7-battle-custom-frames — keys without sprites are not a Tab 7 battle clip.
+            // Returning them locked the body and skipped Tab 6 Attack, so battle looked frozen.
+            if (!slot.HasCustomAnimFrames) return null;
             return slot;
         }
 
