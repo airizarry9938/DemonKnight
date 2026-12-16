@@ -1,4 +1,5 @@
-// tip: tab7-stringcomparison-land — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
+// tip: tab7-battle-custom-frames — Tab 7 battle plays Action 1 / Basic Attack 1 only when custom frames are saved; SoftPromote Persist untouched.
+// tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer StringComparison CS0103; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 is a battle attack alias; Tab 7 frames win over Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
@@ -53,7 +54,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "tab7-stringcomparison-land";
+    public const string UiBuildId = "tab7-battle-custom-frames";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -6367,7 +6368,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 label += " · battle attack";
             else if (string.Equals(slot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
                 label += " · battle hit";
-            if (slot.HasContent) label += $" · {slot.keyframes.Count} keys";
+            if (slot.HasCustomAnimFrames) label += " · frames";
+            else if (slot.HasContent) label += $" · {slot.keyframes.Count} keys (no frames)";
             if (GUILayout.Toggle(combatTimelineSlotIndex == i, label, EditorStyles.miniButton))
             {
                 if (combatTimelineSlotIndex != i)
@@ -6420,7 +6422,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             && !string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
         {
             EditorGUILayout.HelpBox(
-                "BACK-row attacks play Basic Attack 1, or Action 1 if Basic Attack 1 is empty. "
+                "BACK-row attacks play Basic Attack 1 or Action 1 when that slot has custom frames. "
                 + "FRONT-row units play Defend and do not swing. Put the Peasant in BACK to see action 1. "
                 + "Idle / other custom slots preview here but do not replace the battle attack.",
                 MessageType.Warning);
@@ -6428,8 +6430,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         else if (battleAttackSlot)
         {
             EditorGUILayout.HelpBox(
-                "This slot can play on a BACK-row Peasant attack. Save, put the Peasant in BACK, then March. "
-                + "Tab 7 frames win over Tab 6 Attack clips when this slot has keyframes.",
+                "This slot can play on a BACK-row Peasant attack. Assign custom frames, Save, put the Peasant in BACK, then March. "
+                + "Tab 7 frames win over Tab 6 Attack clips when this slot has custom frames. Keys without frames do not play in battle.",
                 MessageType.Info);
         }
         activeSlot.kind = (CombatPresentationSlotKind)EditorGUILayout.EnumPopup("Kind", activeSlot.kind);
@@ -6691,6 +6693,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         if (GUILayout.Button("Apply Keyframe Edits → Save", GUILayout.Height(22)))
             PersistCombatPresentationProfile("EditKeyframe");
+        else if (GUI.changed)
+            PersistCombatPresentationProfile("EditKeyframeLive");
     }
 
     void ToggleCombatTimelinePlayback(CombatPresentationSlot slot)

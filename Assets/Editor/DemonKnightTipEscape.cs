@@ -1,4 +1,4 @@
-// tip: tab7-stringcomparison-land — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
+// tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System / System.StringComparison CS0103; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Peasant Tab 7 Action 1 plays in battle; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
@@ -101,7 +101,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab7-stringcomparison-land";
+    public const string TipPackageId = "tab7-battle-custom-frames";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -626,7 +626,7 @@ public static class DemonKnightTipEscape
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && ((body.IndexOf("tab7-stringcomparison-land", StringComparison.Ordinal) >= 0
+            && ((body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-stringcomparison-cs0103", StringComparison.Ordinal) >= 0)
                 || body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) >= 0
                 || body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) >= 0
@@ -1082,7 +1082,7 @@ public static class DemonKnightTipEscape
             }
             catch { /* ignore */ }
         }
-        // tip: tab7-stringcomparison-land — player prefers raw@main so a cached #190 SHA cannot restale CS0103.
+        // tip: tab7-battle-custom-frames — player prefers raw@main so a cached #190 SHA cannot restale CS0103.
         if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
             && !shas.Exists(s => string.Equals(s, "main", StringComparison.OrdinalIgnoreCase)))
             shas.Add("main");
@@ -1183,7 +1183,7 @@ public static class DemonKnightTipEscape
                         last = new Exception("stale/truncated Sync via " + url);
                         continue;
                     }
-                    // tip: tab7-stringcomparison-land — reject CS0103 CombatPresentationPlayer mid-download.
+                    // tip: tab7-battle-custom-frames — reject CS0103 CombatPresentationPlayer mid-download.
                     if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
                         && (body.IndexOf("using System;", StringComparison.Ordinal) < 0
                             || body.IndexOf("System.StringComparison", StringComparison.Ordinal) < 0
@@ -1380,7 +1380,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-stringcomparison-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-stringcomparison-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
@@ -1427,7 +1427,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-stringcomparison-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-stringcomparison-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
@@ -1505,7 +1505,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-stringcomparison-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-stringcomparison-cs0103", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
                     && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
@@ -1578,19 +1578,17 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("public float animatorFps", StringComparison.Ordinal) < 0
                 || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0
-                || body.IndexOf("FindAttackSlot", StringComparison.Ordinal) < 0)
+                || body.IndexOf("FindAttackSlot", StringComparison.Ordinal) < 0
+                || body.IndexOf("FindAttackSlotMatching", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes CombatTimelineKeyframe missing vfxDuration / animatorFps / frameHoldSec / play duration / FindAttackSlot";
+                why = "GameDataTypes CombatTimelineKeyframe missing vfxDuration / animatorFps / frameHoldSec / play duration / FindAttackSlotMatching";
                 return false;
             }
             // tip: fix-gamedatatypes-else — reject the dangling recruit-card else if (CS8641).
-            if (body.IndexOf("tab7-stringcomparison-land", StringComparison.Ordinal) < 0
-                    && body.IndexOf("tab7-stringcomparison-cs0103", StringComparison.Ordinal) < 0
-                    && body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) < 0
-                    && body.IndexOf("fix-gamedatatypes-else", StringComparison.Ordinal) < 0
+            if (body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) < 0
                 || body.IndexOf("else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack", StringComparison.Ordinal) >= 0)
             {
-                why = "GameDataTypes missing fix-gamedatatypes-else or still has dangling recruit-card else if";
+                why = "GameDataTypes missing tab7-battle-custom-frames or still has dangling recruit-card else if";
                 return false;
             }
             return true;
@@ -1603,6 +1601,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("animatorFps", StringComparison.Ordinal) < 0
                 || body.IndexOf("ResolvePlayDurationSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("FindAttackSlot", StringComparison.Ordinal) < 0
+                || body.IndexOf("HasCustomAnimFrames", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) < 0
                 || body.IndexOf("LockBodySprite", StringComparison.Ordinal) < 0
                 || body.IndexOf("using System;", StringComparison.Ordinal) < 0
                 || body.IndexOf("System.StringComparison", StringComparison.Ordinal) < 0
@@ -1830,7 +1830,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tab7-stringcomparison-land)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab7-battle-custom-frames)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
