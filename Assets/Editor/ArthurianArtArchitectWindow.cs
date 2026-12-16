@@ -1,3 +1,4 @@
+// tip: architect-cs0104-land — Tab 7 preview uses UnityEngine.Object; 6-tab enum comment stays for a keyboard-selector Sync; SoftPromote Persist untouched.
 // tip: seatview-sync-land — 7-tab Architect still lands with the seat/church Force Sync; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — 7-tab Architect still lands with the seat view Force Sync; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — 7-tab Architect still lands with the seat/church pair; SoftPromote Persist untouched.
@@ -44,7 +45,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "seatview-sync-land";
+    public const string UiBuildId = "architect-cs0104-land";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -6598,7 +6599,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         PersistCombatPresentationProfile("PreviewSave");
         CombatPresentationPlayer.InvalidateCache();
         int n = 0;
-        var actors = Object.FindObjectsByType<UnitVisualActor>(FindObjectsSortMode.None);
+        var actors = UnityEngine.Object.FindObjectsByType<UnitVisualActor>(FindObjectsSortMode.None);
         for (int i = 0; i < actors.Length; i++)
         {
             var a = actors[i];
