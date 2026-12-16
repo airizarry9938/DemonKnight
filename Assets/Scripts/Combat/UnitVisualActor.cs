@@ -1,4 +1,5 @@
 // tip: tab7-play-basic-attack — PlayAttackLunge plays Tab 7 basic_attack_1 and warns on empty fallback; SoftPromote Persist untouched.
+// tip: row-attack-defense — PlayDefendStance uses Tab 7 defend for FRONT-row guard; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — PlayAttackLunge/HitFlash consume Tab 7 timelines; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
@@ -377,6 +378,12 @@ namespace ArthurianAutobattler
         }
 
         public void PlayHitFlash()
+        {
+            PlayDefendStance();
+        }
+
+        /// <summary>FRONT defend / hit reaction. Tab 7 defend slot, else Tab 6 Hit clip.</summary>
+        public void PlayDefendStance()
         {
             if (!gameObject.activeInHierarchy) return;
             // tip: architect-tab7-combat-timeline — prefer Tab 7 authored defend timeline.

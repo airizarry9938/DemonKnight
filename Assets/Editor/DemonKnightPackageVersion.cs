@@ -1,3 +1,4 @@
+// tip: row-attack-defense — BACK volley / FRONT defend; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — Tab 7 Peasant basic_attack_1 plays in battle; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — Tab 7 slot animator FPS + time grid + frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-timeline-preview — Tab 7 Editor preview anim+SFX; SoftPromote Persist untouched.
@@ -30,7 +31,7 @@ using UnityEngine;
 public static class DemonKnightPackageVersion
 {
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "tab7-play-basic-attack";
+    public const string Id = "row-attack-defense";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
     // tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched.
@@ -42,7 +43,7 @@ public static class DemonKnightPackageVersion
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
-    public const string GitHint = "tab7-play-basic-attack";
+    public const string GitHint = "row-attack-defense";
         // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
@@ -122,8 +123,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → tab7-play-basic-attack feature 528b506. SoftPromote Persist untouched.
-    public const string HardTipSha = "528b50610f0d8d1c0f0daf6b5fbc061350a59947";
+    /// HardTip pin → row-attack-defense feature 93bd074. SoftPromote Persist untouched.
+    public const string HardTipSha = "93bd07424f9412e7205e9a3adf9e36f85f018d7c";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

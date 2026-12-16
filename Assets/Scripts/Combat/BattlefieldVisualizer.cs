@@ -7,6 +7,7 @@
 // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8 plane, no letterbox inset); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+// tip: row-attack-defense — FRONT defend stance uses Tab 7 defend; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Video;
@@ -577,6 +578,14 @@ namespace ArthurianAutobattler
                 atk.PlayAttackLunge(def.transform.position);
                 def.PlayHitFlash();
             }
+        }
+
+        /// <summary>FRONT-row defend stance: Tab 7 defend slot, no attack lunge.</summary>
+        public void TriggerDefendVisual(CombatUnit defender)
+        {
+            if (this == null || !isActiveAndEnabled || defender == null) return;
+            if (activeActors.TryGetValue(defender.unitID, out var actor) && actor != null)
+                actor.PlayDefendStance();
         }
 
         /// <summary>Phase 4 — ensure Churchyard arena has a parallax controller.</summary>

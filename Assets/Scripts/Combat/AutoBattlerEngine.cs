@@ -25,6 +25,7 @@ namespace ArthurianAutobattler
     // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
+    // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.
     public class AutoBattlerEngine : MonoBehaviour
     {
         public DemonHordeGenerator hordeGenerator;
@@ -33,7 +34,11 @@ namespace ArthurianAutobattler
         public bool isBattling = false;
         /// <summary>Blocks re-entrant EndBattle (double victory wire / double Next Night).</summary>
         private bool endingBattle;
+        /// <summary>Line-pierce column width. Acting and targeting are no longer capped at 6.</summary>
         public int frontlineSize = 6;
+        [Tooltip("Seconds of paced combat time between the player volley and the enemy volley.")]
+        [Range(0.25f, 2.5f)]
+        public float volleyInterval = 1.0f;
 
         [Header("Pacing")]
         [Tooltip("Combat time scale. 1 = full speed; lower = slower/more tense. Default 0.38.")]
@@ -60,9 +65,9 @@ namespace ArthurianAutobattler
             foreach (var r in recruitedParty)
             {
                 if (r == null) continue;
-                // tip: fix-battle-ground-layout — only deployed units march (cap 48 good LEFT slots).
+                // tip: row-attack-defense — every deployed unit marches (cap 48 good LEFT slots). No 6-attacker cap.
                 if (!r.isDeployed) continue;
-                if (nextSlot >= 6) break; // Frontline 6 — underdog bonus uses the same cap
+                if (nextSlot >= StageLayoutProfile.PlayerBattleCount) break;
 
                 // Sequential formation slots 0..47 (front aisle-outward; columns of 6 for line-pierce).
                 int slot = nextSlot;
@@ -99,6 +104,7 @@ namespace ArthurianAutobattler
             ApplyUsurpationStarterLegends(combatRoster);
 
             // Re-stamp unique slots 0..47 after pact clones / mirror so line-pierce columns stay valid.
+            // tip: row-attack-defense — pact extras may push past the old 6, still within 48 slots.
             for (int i = 0; i < combatRoster.Count && i < StageLayoutProfile.PlayerBattleCount; i++)
             {
                 if (combatRoster[i] == null) continue;
@@ -206,7 +212,7 @@ namespace ArthurianAutobattler
                 }
             }
 
-            // tip: fix-battle-ground-layout — stamp evil slots 0..19 (RIGHT, aisle-outward front).
+            // tip: row-attack-defense — every living demon can act; visual slots wrap at EnemyBattleCount.
             for (int i = 0; i < demonArmy.Count; i++)
             {
                 if (demonArmy[i] == null) continue;
@@ -217,6 +223,8 @@ namespace ArthurianAutobattler
             }
             ApplyFolkHeroAuras();
             TriggerBattleStartPassives();
+            _playerVolleyNext = true;
+            _volleyTimer = 0f;
             isBattling = true;
             BattlefieldVisualizer.Instance?.EnsureParallaxHost();
             // Phase 4 — boss wave micro-shake.
@@ -426,7 +434,7 @@ namespace ArthurianAutobattler
             {
                 foreach (var foe in demonArmy.Where(d => d != null && d.IsAlive))
                 {
-                    // Horde has no formation; treat first frontlineSize as front.
+                    // Horde has no formation; every living demon is a legal target.
                     foe.attackDamage = Mathf.Max(1, Mathf.RoundToInt(foe.attackDamage * 0.85f));
                 }
             }
@@ -503,6 +511,9 @@ namespace ArthurianAutobattler
 
         int _combatTurnIndex;
         private float _postAttackPauseTimer;
+        /// <summary>tip: row-attack-defense — true = player BACK volley next; false = enemy volley next.</summary>
+        private bool _playerVolleyNext = true;
+        private float _volleyTimer;
 
         private void Update()
         {
@@ -550,32 +561,78 @@ namespace ArthurianAutobattler
             // Visuals: every living party member / hero / demon / boss (HP bars + color blocks).
             BattlefieldVisualizer.Instance?.SyncFrontlineVisuals(allHumans, allDemons, spriteLookup);
 
-            // Acting slots: fill FRONT (Tank/Unassigned) first, then BACK (Ranged).
-            var actingHumans = SelectActingUnitsByFormation(allHumans, frontlineSize);
-            var actingDemons = allDemons.Take(frontlineSize).ToList();
-
             if (allHumans.Count == 0 || allDemons.Count == 0)
             {
                 EndBattle(allHumans.Count > 0);
                 return;
             }
 
-            // Humans attack demons (no formation on horde).
-            // tip: pause-dice-mediate-warband-priests — pass full warband so Priests heal all allies.
-            bool struck = ProcessSideActions(actingHumans, actingDemons, dt, allHumans);
-            actingDemons = demonArmy.Where(u => u.IsAlive).Take(frontlineSize).ToList();
-            if (actingDemons.Count > 0)
+            _volleyTimer -= dt;
+            if (_volleyTimer > 0f) return;
+            _volleyTimer = Mathf.Max(0.25f, volleyInterval);
+
+            bool struck;
+            if (_playerVolleyNext)
             {
-                // Demons MUST target FRONT before BACK — pass all living humans into the filter.
-                struck |= ProcessSideActions(actingDemons, GetFrontRowTargets(allHumans), dt);
+                // Player phase: FRONT defends (Tab 7 defend). Every living BACK unit attacks once.
+                struck = ResolvePlayerVolley(allHumans, allDemons);
+                _playerVolleyNext = false;
             }
-            if (struck)
+            else
             {
+                // Enemy phase: every living demon attacks. FRONT first; BACK only if FRONT is wiped.
+                struck = ResolveEnemyVolley(allHumans, allDemons);
+                _playerVolleyNext = true;
                 _combatTurnIndex++;
                 ApplyGreenKnightTurnRegen();
-                if (attackResolvePause > 0f)
-                    _postAttackPauseTimer = attackResolvePause;
             }
+
+            if (struck && attackResolvePause > 0f)
+                _postAttackPauseTimer = attackResolvePause;
+        }
+
+        /// <summary>FRONT holds Tab 7 defend. BACK units each take one attack swing.</summary>
+        bool ResolvePlayerVolley(List<CombatUnit> allHumans, List<CombatUnit> allDemons)
+        {
+            bool struck = false;
+            foreach (var front in allHumans)
+            {
+                if (front == null || !front.IsAlive || !front.IsFrontRow) continue;
+                BattlefieldVisualizer.Instance?.TriggerDefendVisual(front);
+            }
+
+            var backAttackers = allHumans.Where(u => u != null && u.IsAlive && u.IsBackRow).ToList();
+            foreach (var attacker in backAttackers)
+            {
+                if (!attacker.IsAlive || attacker.petrifiedTimer > 0f || attacker.charmedTimer > 0f)
+                    continue;
+                if (allDemons.Count == 0) break;
+                attacker.battleElapsed += volleyInterval;
+                // tip: pause-dice-mediate-warband-priests — pass full warband so Priests heal all allies.
+                ExecuteUnitAction(attacker, allHumans, allDemons.Where(d => d != null && d.IsAlive).ToList());
+                attacker.ResetAttackCooldown();
+                struck = true;
+            }
+            return struck;
+        }
+
+        /// <summary>Every living enemy attacks once against the current legal player row.</summary>
+        bool ResolveEnemyVolley(List<CombatUnit> allHumans, List<CombatUnit> allDemons)
+        {
+            bool struck = false;
+            var targets = GetFrontRowTargets(allHumans);
+            foreach (var attacker in allDemons)
+            {
+                if (attacker == null || !attacker.IsAlive || attacker.petrifiedTimer > 0f || attacker.charmedTimer > 0f)
+                    continue;
+                targets = GetFrontRowTargets(playerArmy.Where(u => u != null && u.IsAlive).ToList());
+                if (targets.Count == 0) break;
+                attacker.battleElapsed += volleyInterval;
+                ExecuteUnitAction(attacker, allDemons, targets);
+                attacker.ResetAttackCooldown();
+                struck = true;
+            }
+            return struck;
         }
 
         void ApplyFolkHeroAuras()
@@ -701,15 +758,7 @@ namespace ArthurianAutobattler
                 attacker.attackTimer -= dt;
                 if (attacker.attackTimer <= 0f)
                 {
-                    // Melee in BACK cannot reach — teach formation vs unit type.
-                    if (attacker.IsMeleeStuckInBackRow)
-                    {
-                        BattlefieldVisualizer.Instance?.SpawnPopup(
-                            attacker, "NO REACH!", new Color(1f, 0.55f, 0.2f));
-                        attacker.ResetAttackCooldown();
-                        continue;
-                    }
-
+                    // tip: row-attack-defense — BACK row attacks; FRONT defends. NO REACH skip removed.
                     ExecuteUnitAction(attacker, supportAllies, defenders);
                     attacker.ResetAttackCooldown();
                     anyStrike = true;
@@ -955,7 +1004,9 @@ namespace ArthurianAutobattler
             CombatUnit guard = null;
             foreach (var u in playerArmy)
             {
-                if (u == null || !u.IsAlive || !u.IsMeleeStuckInBackRow) continue;
+                // BACK melee still intercept FRONT hits even though they now also attack in the player volley.
+                if (u == null || !u.IsAlive || !u.IsBackRow) continue;
+                if (RecruitInstance.IsRangedUnitType(u.unitType)) continue;
                 guard = u;
                 break;
             }
