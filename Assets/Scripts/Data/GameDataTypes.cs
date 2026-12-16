@@ -1,3 +1,4 @@
+// tip: somerset-gameplay-overhaul — 240g purse, intel Sponsor's Edge, stars 1/3/5; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
@@ -38,14 +39,16 @@ namespace ArthurianAutobattler
     }
 
     /// <summary>
-    /// tip: difficulty-thieves — New Game Easy / Normal / Hard. Persisted for the run.
-    /// Seeds 1 / 3 / 6 hidden pew Thieves that tax gold at March until Sold or killed.
+    /// tip: somerset-gameplay-overhaul — New Game Normal / Hard / Nightmare.
+    /// Easy is kept only so old saves migrate to Normal.
+    /// Seeds 1 / 2 / 3 hidden pew Thieves that steal gold every 20s until Scout-arrested.
     /// </summary>
     public enum GameDifficulty
     {
         Easy = 0,
         Normal = 1,
-        Hard = 2
+        Hard = 2,
+        Nightmare = 3
     }
 
     public enum TraitTag { None, Noble, Outlaw, Drunkard, Crusader, Coward, Loyalist }
@@ -129,9 +132,10 @@ namespace ArthurianAutobattler
         public int preFloorCost;
         public int floorApplied;
         public int finalCost;
-        /// <summary>Phase 5 scout: gold shaved by 30% (min 5g) after other mods.</summary>
+        /// <summary>Phase 5 scout: gold shaved by 30% (min 5g) after other mods. Overhaul: unused (stars −5g).</summary>
         public int scoutCut;
         public bool jackpotFree;
+        public int sponsorRefund;
 
         /// <summary>Net vs base hire before Loyalist ÷2 / floor (for dialogue).</summary>
         public int NetModsBeforeLoyalistAndFloor =>
@@ -160,6 +164,7 @@ namespace ArthurianAutobattler
             if (floorApplied > 0 && finalCost == floorApplied && preFloorCost < floorApplied)
                 sb.Append($"; floor ≥{floorApplied}g");
             if (scoutCut > 0) sb.Append($"; Scout −30% (−{scoutCut}g, min {RecruitInstance.ScoutHireMinGold}g)");
+            if (sponsorRefund > 0) sb.Append($"; Sponsor refund {sponsorRefund}g after hire");
             sb.Append(')');
             return sb.ToString();
         }
@@ -207,16 +212,34 @@ namespace ArthurianAutobattler
         /// </summary>
         public bool isHiddenThief;
 
-        /// <summary>True after Scout purchase (or MarkScouted) — gates Train + HP/ATK reveal.</summary>
+        /// <summary>tip: somerset-gameplay-overhaul — gold this thief already stole this night (cap per difficulty).</summary>
+        public int thiefGoldStolenThisNight;
+
+        /// <summary>Full Report purchased — unlocks Sponsor's Edge on hire.</summary>
+        public bool sponsorsEdgeOffered;
+
+        /// <summary>Hired after Full Report — refund, +15% HP/ATK, 1.5× growth, faster stars.</summary>
+        public bool hasSponsorsEdge;
+
+        /// <summary>Investigate revealed a rivalry — Mediate −20g for this unit.</summary>
+        public int mediateCostReduction;
+
+        /// <summary>King's Draft hero — persists until killed (unlike wave-only Church Legends).</summary>
+        public bool isDraftHero;
+
+        /// <summary>Named draft / unique persist flag.</summary>
+        public bool persistsUntilKilled;
+
+        /// <summary>True after Scout purchase (or MarkScouted) — gates Train + HP/ATK/SPD + Thief flag.</summary>
         public bool HasScoutIntel => isScouted || intelTierUnlocked >= 1;
 
         /// <summary>
-        /// tip: investigate-potential-band — Investigate (20g) unlocks traits / Friends / Rivals / Spark + Potential band.
+        /// Investigate (20g) unlocks Traits, Rivalries, and Potential Tier (Low / Avg / High).
         /// </summary>
         public bool HasInvestigateIntel => intelTierUnlocked >= 2;
 
         /// <summary>
-        /// tip: investigate-potential-band — Full Report (30g) unlocks exact Full Potential (×mult + projected sheet) only.
+        /// Full Report (30g) unlocks Exact Potential %, Hidden Trait, Synergy Tag, and Sponsor's Edge.
         /// </summary>
         public bool HasFullReportIntel => intelTierUnlocked >= 3;
 
@@ -324,8 +347,44 @@ namespace ArthurianAutobattler
         public void AddVeteranRank(int delta = 1)
         {
             SyncVeteranRankFields();
-            veteranRank = Mathf.Max(0, veteranRank) + Mathf.Max(0, delta);
+            veteranRank = Mathf.Clamp(Mathf.Max(0, veteranRank) + Mathf.Max(0, delta), 0, 3);
             victoryStars = veteranRank;
+        }
+
+        public float StarHpAtkMultiplier()
+        {
+            int s = EffectiveVeteranRank;
+            if (s >= 3) return 1.40f;
+            if (s >= 2) return 1.25f;
+            if (s >= 1) return 1.15f;
+            return 1f;
+        }
+
+        public float StarSpdMultiplier() => EffectiveVeteranRank >= 1 ? 1.05f : 1f;
+
+        public float StarCritBlockBonus() => EffectiveVeteranRank >= 2 ? 0.10f : 0f;
+
+        public int StarMilestoneNeed(int starRank)
+        {
+            bool fast = hasSponsorsEdge;
+            if (starRank <= 1) return 1;
+            if (starRank == 2) return fast ? 2 : 3;
+            return fast ? 3 : 5;
+        }
+
+        public void RefreshStarRankFromWaves()
+        {
+            int want = 0;
+            if (wavesSurvived >= StarMilestoneNeed(1)) want = 1;
+            if (wavesSurvived >= StarMilestoneNeed(2)) want = 2;
+            if (wavesSurvived >= StarMilestoneNeed(3)) want = 3;
+            if (want > EffectiveVeteranRank)
+            {
+                veteranRank = want;
+                victoryStars = want;
+            }
+            else
+                SyncVeteranRankFields();
         }
 
         /// <summary>Copy modular ids + tints from appearance (spawn / rebind).</summary>
@@ -350,27 +409,41 @@ namespace ArthurianAutobattler
         public static bool IsBaseTroopType(UnitType t) =>
             t == UnitType.Peasant || t == UnitType.Warrior || t == UnitType.Knight;
 
-        /// <summary>Balance V2 hire bands.</summary>
+        /// <summary>tip: somerset-gameplay-overhaul hire bands.</summary>
         public const int PeasantHireFloor = 10;
-        public const int PeasantHireCeil = 15;
-        public const int WarriorHireFloor = 35;
-        public const int WarriorHireCeil = 55;
-        public const int KnightHireFloor = 110;
-        public const int KnightHireCeil = 160;
+        public const int PeasantHireCeil = 20;
+        public const int WarriorHireFloor = 50;
+        public const int WarriorHireCeil = 100;
+        public const int KnightHireFloor = 160;
+        public const int KnightHireCeil = 280;
 
         /// <summary>
-        /// Intel costs (tip: investigate-potential-band):
-        /// Scout 10g → HP/ATK only; Investigate 20g → traits + Potential band;
-        /// Full Report 30g → exact Full Potential (×mult + projected sheet) only.
-        /// Gates persist via RememberIntel across waves.
+        /// Intel costs: Scout 10g → HP/ATK/SPD + Thief flag (arrest +15g);
+        /// Investigate 20g → Traits, Rivalries, Potential Tier;
+        /// Full Report 30g → Exact Potential %, Hidden Trait, Synergy Tag, Sponsor's Edge.
         /// </summary>
         public const int IntelTier1Cost = 10;
         public const int IntelTier2Cost = 20;
         public const int IntelTier3Cost = 30;
+        public const int SponsorHireRefundGold = 15;
+        public const int HireDiscountFloorGold = 5;
 
-        /// <summary>Paid Train (ATK / HP / SPD) — 50g, +20 to the chosen pool, once per unit per wave.</summary>
+        /// <summary>Paid Train +20 chosen pool, once per unit per wave. Cost is class-scaled.</summary>
         public const int TrainStatCostGold = 50;
+        public const int TrainPeasantCostGold = 20;
+        public const int TrainWarriorCostGold = 35;
+        public const int TrainKnightCostGold = 50;
         public const int TrainStatBonus = 20;
+
+        public static int TrainCostFor(UnitType type) => type switch
+        {
+            UnitType.Peasant => TrainPeasantCostGold,
+            UnitType.Warrior => TrainWarriorCostGold,
+            UnitType.Knight => TrainKnightCostGold,
+            _ => TrainStatCostGold
+        };
+
+        public int TrainCostGold => TrainCostFor(unitType);
 
         public static int IntelCostForTier(int tier) => tier switch
         {
@@ -451,28 +524,16 @@ namespace ArthurianAutobattler
                 + b.jealousyTax - b.starDiscount - b.tavernCut);
             if (b.loyalistHalf) cost = Mathf.Max(1, cost / 2);
             b.preFloorCost = cost;
-            // Tier floors after ALL modifiers so Loyalist / Crown / Writ / Tavern
-            // cannot undercut band floors on Fresh New Game townsfolk.
-            b.finalCost = Mathf.Max(cost, b.floorApplied);
-
-            // Phase 5: scouted → −30% hire (min 5g), applied after floors.
-            if (isScouted)
-            {
-                int afterScout = Mathf.Max(ScoutHireMinGold, Mathf.RoundToInt(b.finalCost * ScoutHireMult));
-                b.scoutCut = Mathf.Max(0, b.finalCost - afterScout);
-                b.finalCost = afterScout;
-            }
+            // tip: somerset-gameplay-overhaul — star/tavern discounts floor at 5g.
+            b.floorApplied = HireDiscountFloorGold;
+            b.finalCost = Mathf.Max(cost, HireDiscountFloorGold);
+            if (sponsorsEdgeOffered && !hasSponsorsEdge)
+                b.sponsorRefund = SponsorHireRefundGold;
             return b;
         }
 
-        /// <summary>Minimum displayed/paid hire after modifiers (matches initial hire bands).</summary>
-        public static int HireFloorFor(UnitType type) => type switch
-        {
-            UnitType.Peasant => PeasantHireFloor,
-            UnitType.Warrior => WarriorHireFloor,
-            UnitType.Knight => KnightHireFloor,
-            _ => 1
-        };
+        /// <summary>Minimum displayed/paid hire after modifiers.</summary>
+        public static int HireFloorFor(UnitType type) => HireDiscountFloorGold;
 
         public static bool IsLegendUnit(UnitType t)
         {
@@ -599,24 +660,26 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>Effective combat HP after trained+star growth × potential × death-morale.</summary>
+        /// <summary>Effective combat HP after trained growth + star breakthrough % × death-morale.</summary>
         public int GetEffectiveMaxHealth()
         {
-            int g = HiddenPotentialSystem.EffectiveGrowth(trainedHP, EffectiveVeteranRank, potentialMultiplier);
-            return ApplyPartyMoraleToStat(Mathf.Max(1, maxHealth + g));
+            int g = HiddenPotentialSystem.EffectiveGrowth(trainedHP, 0, 1f);
+            int raw = Mathf.Max(1, Mathf.RoundToInt((maxHealth + g) * StarHpAtkMultiplier()));
+            return ApplyPartyMoraleToStat(raw);
         }
 
         public int GetEffectiveAttackDamage()
         {
-            int g = HiddenPotentialSystem.EffectiveGrowth(trainedATK, EffectiveVeteranRank, potentialMultiplier);
-            return ApplyPartyMoraleToStat(Mathf.Max(1, attackDamage + g));
+            int g = HiddenPotentialSystem.EffectiveGrowth(trainedATK, 0, 1f);
+            int raw = Mathf.Max(1, Mathf.RoundToInt((attackDamage + g) * StarHpAtkMultiplier()));
+            return ApplyPartyMoraleToStat(raw);
         }
 
         public float GetEffectiveAttackSpeed()
         {
-            int g = HiddenPotentialSystem.EffectiveGrowth(trainedSPD, EffectiveVeteranRank, potentialMultiplier);
+            int g = HiddenPotentialSystem.EffectiveGrowth(trainedSPD, 0, 1f);
             // SPD is not morale-nerfed — deaths tax HP/ATK only.
-            return Mathf.Clamp(attackSpeed + g * 0.1f, 0.4f, 3.0f);
+            return Mathf.Clamp((attackSpeed + g * 0.1f) * StarSpdMultiplier(), 0.4f, 3.0f);
         }
 
         /// <summary>
@@ -625,12 +688,12 @@ namespace ArthurianAutobattler
         /// </summary>
         public void GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd)
         {
-            int hpG = HiddenPotentialSystem.EffectiveGrowth(trainedHP, EffectiveVeteranRank, 1f);
-            int atkG = HiddenPotentialSystem.EffectiveGrowth(trainedATK, EffectiveVeteranRank, 1f);
-            int spdG = HiddenPotentialSystem.EffectiveGrowth(trainedSPD, EffectiveVeteranRank, 1f);
-            shownHp = Mathf.Max(1, maxHealth + hpG);
-            shownAtk = Mathf.Max(1, attackDamage + atkG);
-            shownSpd = Mathf.Clamp(attackSpeed + spdG * 0.1f, 0.4f, 3.0f);
+            int hpG = HiddenPotentialSystem.EffectiveGrowth(trainedHP, 0, 1f);
+            int atkG = HiddenPotentialSystem.EffectiveGrowth(trainedATK, 0, 1f);
+            int spdG = HiddenPotentialSystem.EffectiveGrowth(trainedSPD, 0, 1f);
+            shownHp = Mathf.Max(1, Mathf.RoundToInt((maxHealth + hpG) * StarHpAtkMultiplier()));
+            shownAtk = Mathf.Max(1, Mathf.RoundToInt((attackDamage + atkG) * StarHpAtkMultiplier()));
+            shownSpd = Mathf.Clamp((attackSpeed + spdG * 0.1f) * StarSpdMultiplier(), 0.4f, 3.0f);
         }
 
         /// <summary>tip: fix-townrng-name-pools — party death morale nerfs HP/ATK.</summary>
@@ -670,6 +733,12 @@ namespace ArthurianAutobattler
                 isScouted = src.isScouted,
                 lastHirePaidGold = src.lastHirePaidGold,
                 isHiddenThief = src.isHiddenThief,
+                thiefGoldStolenThisNight = src.thiefGoldStolenThisNight,
+                sponsorsEdgeOffered = src.sponsorsEdgeOffered,
+                hasSponsorsEdge = src.hasSponsorsEdge,
+                mediateCostReduction = src.mediateCostReduction,
+                isDraftHero = src.isDraftHero,
+                persistsUntilKilled = src.persistsUntilKilled,
                 hiddenTraitId = src.hiddenTraitId,
                 veteranRank = src.EffectiveVeteranRank,
                 victoryStars = src.EffectiveVeteranRank,
@@ -764,8 +833,8 @@ namespace ArthurianAutobattler
             if (IsMeleeStuckInBackRow)
             {
                 info += unitType == UnitType.Warrior
-                    ? "<color=#FF6644><b>NO REACH</b> — Warriors cannot attack from BACK. Move to FRONT.</color>\n"
-                    : "<color=#FF6644><b>NO REACH</b> — melee in BACK cannot attack. Move to FRONT.</color>\n";
+                    ? "<color=#FFB040><b>NO REACH</b> — melee in BACK cannot attack, but intercepts 25% of hits aimed at FRONT. Move to FRONT to fight.</color>\n"
+                    : "<color=#FFB040><b>NO REACH</b> — melee in BACK cannot attack, but intercepts 25% of hits aimed at FRONT. Move to FRONT to fight.</color>\n";
             }
             else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack
                      && unitType != UnitType.Warrior && !IsRangedUnitType(unitType))
@@ -783,30 +852,24 @@ namespace ArthurianAutobattler
             // Never free-reveal; intel persists only when purchased (RememberIntel).
             if (HasScoutIntel)
             {
-                GetScoutKnownSheet(out int shownHp, out int shownAtk, out float _);
-                info += $"HP: {shownHp} | ATK: {shownAtk}\n";
-                // tip: scout-sell-battle-pews — known Train upgrades show on the info panel.
+                GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd);
+                info += $"HP: {shownHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}\n";
+                if (isHiddenThief)
+                    info += "<color=#FF6644><b>THIEF</b> — Scout arrests for +15g bounty.</color>\n";
+                else
+                    info += "Thief: no\n";
                 if (trainedHP + trainedATK + trainedSPD > 0)
                     info += $"<color=#B8E986>Upgrades: HP+{trainedHP} · ATK+{trainedATK} · SPD+{trainedSPD}</color>\n";
                 else
-                    info += "<color=#888888>Upgrades: none yet (Train 50g after Scout)</color>\n";
+                    info += $"<color=#888888>Upgrades: none yet (Train {TrainCostGold}g after Scout)</color>\n";
             }
             else
-                info += $"HP: ??? | ATK: ??? (Scout {IntelTier1Cost}g)\n";
+                info += $"HP: ??? | ATK: ??? | SPD: ??? (Scout {IntelTier1Cost}g)\n";
 
             if (HasInvestigateIntel)
             {
-                info += $"Trait: {primaryTrait} | Loves: {lovedTrait} | Hates: {hatedTrait}\n";
-                if (!string.IsNullOrEmpty(hiddenTraitId))
-                {
-                    info += $"<color=#FFD700>Spark: {hiddenTraitId}</color>"
-                            + (traitAwakened ? " <color=#FFE066>[AWAKENED]</color>" : "")
-                            + (hasAscended ? " <color=#FFAA66>[ASCENDED]</color>" : "")
-                            + "\n";
-                }
-                else
-                    info += "Spark: —\n";
-                info += $"<color=#FFD700>Potential: {HiddenPotentialSystem.FormatPotentialBand(secretArchetype)}</color>\n";
+                info += $"Trait: {primaryTrait} | Rivalries: Loves {lovedTrait} / Hates {hatedTrait}\n";
+                info += $"<color=#FFD700>Potential Tier: {HiddenPotentialSystem.FormatPotentialTier(secretArchetype, potentialMultiplier)}</color>\n";
             }
             else
             {
@@ -825,10 +888,11 @@ namespace ArthurianAutobattler
 
             if (HasFullReportIntel)
             {
-                // tip: difficulty-thieves — Full Report reveals hidden Thief identity.
-                if (isHiddenThief)
-                    info += "<color=#FF6644><b>THIEF</b> — steals gold at March until Sold or killed.</color>\n";
                 info += HiddenPotentialSystem.FormatFullPotentialLine(this);
+                if (hasSponsorsEdge)
+                    info += "\n<color=#FFD700><b>SPONSOR'S EDGE</b></color>";
+                else if (sponsorsEdgeOffered)
+                    info += "\n<color=#FFD700>Sponsor's Edge ready — hire refunds 15g, +15% HP/ATK, 1.5× growth.</color>";
             }
             else
                 info += $"Full Potential: ??? (Full Report {IntelTier3Cost}g)";
@@ -951,6 +1015,15 @@ namespace ArthurianAutobattler
         public bool gluttonHealTick;
         /// <summary>Train Ranged crossbow — allows melee to fire from BACK.</summary>
         public bool canAttackFromBack;
+
+        /// <summary>tip: somerset-gameplay-overhaul combat flags copied from the recruit.</summary>
+        public int veteranRank;
+        public bool hasSponsorsEdge;
+        public float critChance;
+        public float blockChance;
+        public bool folkHeroAura;
+        public bool vanguardCleave;
+        public bool bulwarkKnight;
 
         /// <summary>Formation slot 0..47 good / 0..19 evil — StageLayoutProfile battle slots / line-pierce column.</summary>
         public int battleSlotIndex;
@@ -1163,6 +1236,15 @@ namespace ArthurianAutobattler
             _ = townPool; // tip: horde-timer-5min — do not gossip / fan-out to other seats.
             target.intelTierUnlocked = Mathf.Max(target.intelTierUnlocked, tier);
             MarkScouted(target);
+            if (tier >= 2)
+            {
+                var party = GameLoopManager.Instance != null
+                    ? GameLoopManager.Instance.recruitedParty
+                    : null;
+                if (PartySynergyEvaluator.HasActiveRivalryForUnit(target, party))
+                    target.mediateCostReduction = Mathf.Max(target.mediateCostReduction, 20);
+            }
+            if (tier >= 3) target.sponsorsEdgeOffered = true;
             GrudgeSaveManager.Instance?.RememberIntel(target.unitID, target.intelTierUnlocked);
         }
 
@@ -1189,6 +1271,7 @@ namespace ArthurianAutobattler
             r.isScouted = true;
             if (r.intelTierUnlocked < 1) r.intelTierUnlocked = 1;
             HiddenPotentialSystem.MigrateLegacySpark(r);
+            if (r.intelTierUnlocked >= 3) r.sponsorsEdgeOffered = true;
             // Reveal / awaken Hidden Potential once scouted.
             if (!wasScouted
                 && (r.secretArchetype != SecretArchetype.Volunteer
@@ -5080,6 +5163,8 @@ namespace ArthurianAutobattler
             if (IsEvilHeroBlockedFromRecruit(type)) return false;
             EvaluateWarbandUnlocks(party);
             if (!IsUnlockedThisWave(type)) return false;
+            var loop = GameLoopManager.Instance;
+            if (loop != null && loop.IsLegendHireLocked()) return false;
             return !PartyHasHero(party, type);
         }
 
@@ -5100,6 +5185,12 @@ namespace ArthurianAutobattler
             if (IsEvilHeroBlockedFromRecruit(type))
             {
                 failReason = "Evil heroes cannot be recruited from Legends.";
+                return false;
+            }
+            var lockLoop = GameLoopManager.Instance;
+            if (lockLoop != null && lockLoop.IsLegendHireLocked())
+            {
+                failReason = "Legend hiring is locked in the final 30 seconds.";
                 return false;
             }
             if (party == null)

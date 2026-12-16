@@ -61,7 +61,7 @@ namespace ArthurianAutobattler
                 if (r == null) continue;
                 // tip: fix-battle-ground-layout — only deployed units march (cap 48 good LEFT slots).
                 if (!r.isDeployed) continue;
-                if (nextSlot >= StageLayoutProfile.PlayerBattleCount) break;
+                if (nextSlot >= 6) break; // Frontline 6 — underdog bonus uses the same cap
 
                 // Sequential formation slots 0..47 (front aisle-outward; columns of 6 for line-pierce).
                 int slot = nextSlot;
@@ -170,7 +170,14 @@ namespace ArthurianAutobattler
                     secretArchetype = r.secretArchetype,
                     traitAwakened = r.traitAwakened,
                     martyrsWard = r.hiddenTraitId == HiddenPotentialSystem.TraitMartyrsWard,
-                    sleeperSpikeArmed = r.hiddenTraitId == HiddenPotentialSystem.TraitSleeperSpike
+                    sleeperSpikeArmed = r.hiddenTraitId == HiddenPotentialSystem.TraitSleeperSpike,
+                    veteranRank = r.EffectiveVeteranRank,
+                    hasSponsorsEdge = r.hasSponsorsEdge,
+                    critChance = r.StarCritBlockBonus(),
+                    blockChance = r.StarCritBlockBonus(),
+                    folkHeroAura = r.unitType == UnitType.Peasant && r.EffectiveVeteranRank >= 3,
+                    vanguardCleave = r.unitType == UnitType.Warrior && r.EffectiveVeteranRank >= 3,
+                    bulwarkKnight = r.unitType == UnitType.Knight && r.EffectiveVeteranRank >= 3
                 };
                 cu.ResetAttackCooldown();
                 playerArmy.Add(cu);
@@ -207,6 +214,7 @@ namespace ArthurianAutobattler
                     : (i % StageLayoutProfile.EnemyBattleCount);
                 demonArmy[i].ResetAttackCooldown();
             }
+            ApplyFolkHeroAuras();
             TriggerBattleStartPassives();
             isBattling = true;
             BattlefieldVisualizer.Instance?.EnsureParallaxHost();
@@ -569,6 +577,22 @@ namespace ArthurianAutobattler
             }
         }
 
+        void ApplyFolkHeroAuras()
+        {
+            foreach (var hero in playerArmy)
+            {
+                if (hero == null || !hero.folkHeroAura || !hero.IsAlive) continue;
+                foreach (var ally in playerArmy)
+                {
+                    if (ally == null || ally == hero || !ally.IsAlive) continue;
+                    if (Mathf.Abs(ally.battleSlotIndex - hero.battleSlotIndex) != 1) continue;
+                    if (ally.IsFrontRow != hero.IsFrontRow) continue;
+                    ally.attackDamage = Mathf.Max(1, Mathf.RoundToInt(ally.attackDamage * 1.15f));
+                    BattlefieldVisualizer.Instance?.SpawnPopup(ally, "FOLK HERO", new Color(1f, 0.85f, 0.3f));
+                }
+            }
+        }
+
         void ApplyGreenKnightTurnRegen()
         {
             foreach (var gk in playerArmy.Where(u => u != null && u.IsAlive && u.unitType == UnitType.TheGreenKnight))
@@ -712,6 +736,11 @@ namespace ArthurianAutobattler
             }
 
             int dmg = attacker.attackDamage;
+            if (!attacker.isDemon && attacker.critChance > 0f && Random.value < attacker.critChance)
+            {
+                dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * 2f));
+                BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "CRIT!", new Color(1f, 0.85f, 0.2f));
+            }
             // Sir Gawain Morning Sun: +35% ATK first 3 combat turns (replaces old 8s double).
             if (attacker.unitType == UnitType.SirGawain && _combatTurnIndex < 3)
                 dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * 1.35f));
@@ -901,15 +930,54 @@ namespace ArthurianAutobattler
                     {
                         target = PickRandomTarget(enemies);
                     }
-                    if (target != null) DealDamage(attacker, target, dmg);
+                    if (target != null)
+                    {
+                        DealDamage(attacker, target, dmg);
+                        if (attacker.vanguardCleave && target != null)
+                        {
+                            foreach (var splash in enemies)
+                            {
+                                if (splash == null || splash == target || !splash.IsAlive) continue;
+                                if (Mathf.Abs(splash.battleSlotIndex - target.battleSlotIndex) != 1) continue;
+                                DealDamage(attacker, splash, Mathf.Max(1, Mathf.RoundToInt(dmg * 0.35f)));
+                            }
+                        }
+                    }
                     break;
                 }
             }
         }
 
+        CombatUnit TryGuardIntercept(CombatUnit intended)
+        {
+            if (intended == null || intended.isDemon || !intended.IsFrontRow) return intended;
+            CombatUnit guard = null;
+            foreach (var u in playerArmy)
+            {
+                if (u == null || !u.IsAlive || !u.IsMeleeStuckInBackRow) continue;
+                guard = u;
+                break;
+            }
+            if (guard != null && Random.value < 0.25f)
+            {
+                BattlefieldVisualizer.Instance?.SpawnPopup(guard, "INTERCEPT!", new Color(0.95f, 0.7f, 0.25f));
+                return guard;
+            }
+            return intended;
+        }
+
         private int DealDamage(CombatUnit attacker, CombatUnit target, int rawDamage)
         {
+            if (attacker != null && attacker.isDemon)
+                target = TryGuardIntercept(target);
             int finalDamage = rawDamage;
+            if (target != null && !target.isDemon && target.blockChance > 0f && Random.value < target.blockChance)
+            {
+                BattlefieldVisualizer.Instance?.SpawnPopup(target, "BLOCK!", new Color(0.6f, 0.8f, 1f));
+                return 0;
+            }
+            if (target != null && target.bulwarkKnight)
+                finalDamage = Mathf.Max(1, Mathf.RoundToInt(finalDamage * 0.75f));
 
             // Liability Turncoat: 12% chance to strike a random living ally instead.
             if (attacker != null && !attacker.isDemon
@@ -987,6 +1055,13 @@ namespace ArthurianAutobattler
             BattlefieldVisualizer.Instance?.TriggerAttackVisual(attacker, target);
             if (finalDamage > 0)
                 BattlefieldVisualizer.Instance?.SpawnPopup(target, $"-{finalDamage}", Color.red);
+            if (target.bulwarkKnight && attacker != null && attacker.IsAlive && attacker.isDemon && finalDamage > 0)
+            {
+                int refl = Mathf.Max(1, Mathf.RoundToInt(finalDamage * 0.20f));
+                attacker.currentHealth -= refl;
+                BattlefieldVisualizer.Instance?.SpawnPopup(attacker, $"REFLECT -{refl}", new Color(0.8f, 0.8f, 1f));
+                if (attacker.currentHealth <= 0) HandleUnitDeath(attacker);
+            }
 
             // Questing Beast: fear / grudge on hit (living humans only).
             if (attacker.unitType == UnitType.BossQuestingBeast
@@ -1142,28 +1217,35 @@ namespace ArthurianAutobattler
             BattlefieldVisualizer.Instance?.ClearAllActors();
             BattlefieldVisualizer.Instance?.StopBattleVideo();
 
-            // Phase 5 flock upkeep from the +200g victory base (loss uses consolation, no upkeep).
             int marched = playerArmy.Count(u => u != null && !u.isDemon);
-            int basePayout = playerWon
-                ? DemonKnightCompatApi.WaveVictoryGold
-                : DemonKnightCompatApi.WaveLossGold;
-            int flockUpkeep = playerWon ? FlockEconomy.ComputeUpkeep(marched) : 0;
-            int netBase = Mathf.Max(0, basePayout - flockUpkeep);
-            int goldEarned = netBase;
-            // survive-wave-gold: +20g per surviving marcher.
             int survivors = playerArmy.Count(u => u != null && !u.isDemon && u.IsAlive);
-            int bounty = survivors * DemonKnightCompatApi.SurvivorBountyGold;
-            goldEarned += bounty;
-            // Arthur's Taxation: +15g per wave win while perk owned.
-            if (playerWon
-                && PerkDraftManager.Instance != null
-                && PerkDraftManager.Instance.unlockedPerks.Contains(RunPerkID.ArthursTaxation))
-                goldEarned += PerkDraftManager.TaxationPerWaveWin;
-
+            int survivorStars = 0;
+            foreach (var u in playerArmy)
+            {
+                if (u != null && !u.isDemon && u.IsAlive)
+                    survivorStars += Mathf.Max(0, u.veteranRank);
+            }
+            int deaths = playerArmy.Count(u => u != null && !u.isDemon && !u.IsAlive);
+            bool flawless = playerWon && deaths == 0;
             var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
-            string flockBreakdown = playerWon
-                ? FlockEconomy.FormatBreakdown(marched, basePayout, flockUpkeep, netBase)
-                : "";
+            bool parishSafe = loop != null && loop.parishSafeAtBattleStart;
+            int deployed = marched;
+            int goldEarned;
+            string flockBreakdown = "";
+            int flockUpkeep = 0;
+            int netBase = 0;
+            int bounty = survivors * DemonKnightCompatApi.SurvivorBountyGold;
+            if (playerWon && loop != null)
+            {
+                goldEarned = loop.ComputeVictoryGoldTotal(survivors, survivorStars, flawless, parishSafe, deployed);
+                flockBreakdown = loop.BuildVictoryLedger(survivors, survivorStars, flawless, parishSafe, deployed);
+                netBase = GameLoopManager.WaveVictoryGold;
+            }
+            else
+            {
+                goldEarned = DemonKnightCompatApi.WaveLossGold + bounty;
+                netBase = DemonKnightCompatApi.WaveLossGold;
+            }
             if (loop != null) loop.lastFlockUpkeepBreakdown = flockBreakdown;
 
             // Hire-price memory: Balance V2 death penalty is +0 (call kept for compatibility).
@@ -1213,7 +1295,10 @@ namespace ArthurianAutobattler
                     if (u != null && !u.isDemon && u.IsAlive && !string.IsNullOrEmpty(u.unitID))
                         surviving.Add(u.unitID);
                 }
-                DemonKnightCompatApi.AwardWaveVictoryVeteranRanks(loop, surviving);
+                if (loop != null)
+                    loop.ApplyWaveVictoryProgression(surviving, flawless);
+                else
+                    DemonKnightCompatApi.AwardWaveVictoryVeteranRanks(loop, surviving);
 
                 int staged = GrudgeSaveManager.Instance != null
                     ? GrudgeSaveManager.Instance.CountPositiveStagedGrudges()
@@ -1345,6 +1430,7 @@ namespace ArthurianAutobattler
                 // Victory screen with Next Night (advances night). Do not silent-return to town.
                 var merlin = MerlinResurrectionManager.Instance
                              ?? FindFirstObjectByType<MerlinResurrectionManager>();
+                if (loop != null) loop.RollKingsDraft();
                 if (merlin != null)
                     merlin.TriggerWaveVictoryScreen(clearedWave, goldEarned, flockBreakdown);
                 else

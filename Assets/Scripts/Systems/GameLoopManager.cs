@@ -1,3 +1,4 @@
+// tip: somerset-gameplay-overhaul — 240g, tick thieves, early-start, victory ledger; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
@@ -140,7 +141,7 @@ namespace ArthurianAutobattler
         public bool? lastWaveWon;
 
         /// <summary>
-        /// Mediate (100g) suspends Noble/Outlaw + hatedTrait rivalries until this wave ends.
+        /// Mediate (40g) suspends Noble/Outlaw + hatedTrait rivalries until this wave ends.
         /// Cleared on <see cref="EnsureDisbandedAfterWave"/> / new night — per-wave, not permanent.
         /// </summary>
         public bool rivalriesSuspendedThisWave;
@@ -151,9 +152,16 @@ namespace ArthurianAutobattler
         /// </summary>
         public bool tavernRoundHireDiscountActive;
 
-        /// <summary>Gold cost to Mediate (wave-scoped rivalry cancel). Preference: 100g.</summary>
-        // tip: pause-dice-mediate-warband-priests — Mediate 100g (not Balance V2 50g).
-        public const int MediateCostGold = 100;
+        /// <summary>Gold cost to Mediate (wave-scoped rivalry cancel). Overhaul: 40g.</summary>
+        public const int MediateCostGold = 40;
+        public const int EarlyStartBonusGold = 15;
+        public const float EarlyStartRemainSeconds = 60f;
+        public const float LegendHireLockSeconds = 30f;
+        public const int SafeParishBonusGold = 25;
+        public const int FlawlessWaveBonusGold = 50;
+        public const int UnderdogBonusPerSlotGold = 15;
+        public const int SurvivorStarBonusGold = 10;
+        public const int KingsDraftSalvageGold = 60;
 
         /// <summary>
         /// tip: pause-dice-mediate-warband-priests — Esc/Menu pause freezes Horde timer and blocks
@@ -164,7 +172,8 @@ namespace ArthurianAutobattler
             get
             {
                 var menu = MainMenuUI.Instance;
-                return menu != null && menu.IsMenuOpen;
+                if (menu != null && menu.IsMenuOpen) return true;
+                return churchIntroOpen || parishHelpOpen;
             }
         }
 
@@ -210,15 +219,65 @@ namespace ArthurianAutobattler
         private const string NightPrefsKey = "SomersetNight";
         private GamePhase previousPhase;
 
-        /// <summary>Base purse for a fresh night / New Game (before bank rune bonus). Balance V2: 250g.</summary>
-        public const int StartingGold = 250;
+        /// <summary>Base purse for a fresh night / New Game (before bank rune bonus). Overhaul: 240g.</summary>
+        public const int StartingGold = 240;
         public const int WaveVictoryGold = 200;
         public const int WaveLossGold = 100;
 
         /// <summary>
-        /// tip: difficulty-thieves — New Game Easy / Normal / Hard. Persisted in autosave for the run.
+        /// tip: somerset-gameplay-overhaul — New Game Normal / Hard / Nightmare. Easy migrates to Normal.
         /// </summary>
         public GameDifficulty runDifficulty = GameDifficulty.Normal;
+
+        public bool diceWin20PlusThisNight;
+        public bool parishSafeAtBattleStart;
+        public float thiefStealFrozenUntilUnscaled;
+        public float thiefStealAccum;
+        public bool churchIntroOpen;
+        public bool parishHelpOpen;
+        public int campaignRunCount;
+        [System.NonSerialized] public string lastVictoryLedgerText = "";
+        [System.NonSerialized] public string lastPromotionCardText = "";
+        [System.NonSerialized] public RecruitInstance pendingKingsDraft;
+        [System.NonSerialized] public bool kingsDraftOpened;
+        [System.NonSerialized] public int lastEarlyStartBonusGold;
+
+        public bool IsLegendHireLocked()
+        {
+            if (currentPhase != GamePhase.TownRecruit) return false;
+            return GetRemainingTime() <= LegendHireLockSeconds;
+        }
+
+        public int CurrentMediateCost()
+        {
+            return CurrentMediateCost(null);
+        }
+
+        public int CurrentMediateCost(RecruitInstance unit)
+        {
+            if (diceWin20PlusThisNight) return 0;
+            int cut = unit != null ? Mathf.Max(0, unit.mediateCostReduction) : 0;
+            if (cut <= 0 && recruitedParty != null)
+            {
+                for (int i = 0; i < recruitedParty.Count; i++)
+                {
+                    var r = recruitedParty[i];
+                    if (r != null) cut = Mathf.Max(cut, r.mediateCostReduction);
+                }
+            }
+            return Mathf.Max(0, MediateCostGold - cut);
+        }
+
+        public void NotifyDiceHandWon(int goldWon)
+        {
+            if (goldWon >= 20) diceWin20PlusThisNight = true;
+        }
+
+        public void HoldTownClockForOverlay(bool intro, bool help)
+        {
+            churchIntroOpen = intro;
+            parishHelpOpen = help;
+        }
 
         /// <summary>
         /// tip: fix-enter-church-full-hosts — set before EnsureExists creates a new GameLoop so Start()
@@ -332,7 +391,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Brand-new campaign. Wipes leftover economy (autosave, grudges, Merlin bank,
-        /// perks, relics, sins, pacts) and starts at exactly <see cref="StartingGold"/> (250g).
+        /// perks, relics, sins, pacts) and starts at exactly <see cref="StartingGold"/> (240g).
         /// </summary>
         public void InitializeFreshCampaign()
         {
@@ -345,6 +404,8 @@ namespace ArthurianAutobattler
             WarbandAutosave.Clear();
             currentNight = 1;
             pendingMidRunWaveVictory = false;
+            campaignRunCount = PlayerPrefs.GetInt("SomersetCampaignRuns", 0) + 1;
+            PlayerPrefs.SetInt("SomersetCampaignRuns", campaignRunCount);
             PlayerPrefs.SetInt(NightPrefsKey, 1);
             PlayerPrefs.Save();
             if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
@@ -498,7 +559,7 @@ namespace ArthurianAutobattler
                 + $"Jealousy={jealousy} Lust={lust} Pact={pact} timerOff={disableTownTimer}");
         }
 
-        /// <summary>Force HUD / town purse to exactly StartingGold (250).</summary>
+        /// <summary>Force HUD / town purse to exactly StartingGold (240).</summary>
         public void ForceStartingGoldExact()
         {
             if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
@@ -556,6 +617,11 @@ namespace ArthurianAutobattler
             pendingMidRunWaveVictory = false;
             try
             {
+                if (pendingKingsDraft != null)
+                {
+                    if (!TryAcceptKingsDraft(out _))
+                        TrySalvageKingsDraft();
+                }
                 if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
                 if (battleEngine != null)
                     battleEngine.isBattling = false;
@@ -936,6 +1002,7 @@ namespace ArthurianAutobattler
             var data = WarbandAutosave.Load();
             recruitedParty.Clear();
             List<RecruitInstance> veterans = null;
+            campaignRunCount = Mathf.Max(1, PlayerPrefs.GetInt("SomersetCampaignRuns", 1));
 
             if (data != null)
             {
@@ -945,9 +1012,9 @@ namespace ArthurianAutobattler
                 PlayerPrefs.SetInt(NightPrefsKey, currentNight);
                 PlayerPrefs.Save();
 
-                // tip: difficulty-thieves — restore Easy/Normal/Hard for the run.
-                runDifficulty = (GameDifficulty)Mathf.Clamp(
-                    data.runDifficulty, (int)GameDifficulty.Easy, (int)GameDifficulty.Hard);
+                // Easy saves migrate to Normal; Nightmare is valid.
+                runDifficulty = ThiefTaxSystem.NormalizeDifficulty(
+                    (GameDifficulty)Mathf.Clamp(data.runDifficulty, 0, (int)GameDifficulty.Nightmare));
 
                 // Restore wave index from autosave (mid-run victory keeps battleNumber > 1).
                 if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
@@ -1109,13 +1176,17 @@ namespace ArthurianAutobattler
             // Fresh campaign: applyBankStartingBonus=false && !restoreGoldFromSave && !keepSurvivors.
             bool freshNewGame = !restoreGoldFromSave && !keepSurvivors && !applyBankStartingBonus;
 
-            // tip: difficulty-thieves — seed hidden pew Thieves once on fresh New Game (persist via pew autosave).
-            if (freshNewGame)
-            {
-                ThiefTaxSystem.SeedHiddenThieves(
-                    currentTownPool,
-                    ThiefTaxSystem.ThiefCountFor(runDifficulty));
-            }
+            runDifficulty = ThiefTaxSystem.NormalizeDifficulty(runDifficulty);
+            ThiefTaxSystem.ResetNightStealCounters(currentTownPool, recruitedParty);
+            ThiefTaxSystem.SeedHiddenThieves(
+                currentTownPool,
+                ThiefTaxSystem.ThiefCountFor(runDifficulty));
+            diceWin20PlusThisNight = false;
+            thiefStealAccum = 0f;
+            thiefStealFrozenUntilUnscaled = 0f;
+            parishSafeAtBattleStart = false;
+            pendingKingsDraft = null;
+            kingsDraftOpened = false;
 
             // Bank Treasury only applies to a true fresh start — never re-add onto autosaved gold
             // (that compounded +15g×level every Merlin night / Continue).
@@ -1180,32 +1251,83 @@ namespace ArthurianAutobattler
         /// </summary>
         public void AwardWaveVictoryVeteranRanks(HashSet<string> survivingUnitIds)
         {
+            ApplyWaveVictoryProgression(survivingUnitIds, flawless: false);
+        }
+
+        public void ApplyWaveVictoryProgression(HashSet<string> survivingUnitIds, bool flawless)
+        {
             if (survivingUnitIds == null || survivingUnitIds.Count == 0) return;
             if (recruitedParty == null) return;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("<b>WARBAND PROMOTIONS</b>");
             int awarded = 0;
             bool mythicBanner = false;
+            var survivors = new List<RecruitInstance>();
             foreach (var r in recruitedParty)
             {
                 if (r == null || string.IsNullOrEmpty(r.unitID)) continue;
                 if (!survivingUnitIds.Contains(r.unitID)) continue;
-                r.AddVeteranRank(1);
+                survivors.Add(r);
+                int beforeStars = r.EffectiveVeteranRank;
+                HiddenPotentialSystem.ApplyWaveSurvivorGrowth(
+                    r, out int bHp, out int bAtk, out int aHp, out int aAtk);
+                HiddenPotentialSystem.TryAscendSurvivor(r);
+                r.RefreshStarRankFromWaves();
+                float pct = bHp > 0 ? 100f * (aHp - bHp) / bHp : 0f;
+                sb.AppendLine(
+                    $"{r.characterName}: HP {bHp}→{aHp}  ATK {bAtk}→{aAtk}  (+{pct:0.#}%)"
+                    + (r.EffectiveVeteranRank > beforeStars ? $"  ★{r.EffectiveVeteranRank}" : ""));
                 awarded++;
-                if (HiddenPotentialSystem.TryAscendSurvivor(r))
+                if (r.hasAscended && r.secretArchetype == SecretArchetype.MythicVessel)
                     mythicBanner = true;
-                if (r.IsFusedLegend && r.fusionIngredients != null)
-                {
-                    foreach (var leaf in r.fusionIngredients)
-                    {
-                        if (leaf == null) continue;
-                        leaf.AddVeteranRank(1);
-                        if (HiddenPotentialSystem.TryAscendSurvivor(leaf))
-                            mythicBanner = true;
-                    }
-                }
             }
+
+            if (flawless && survivors.Count > 0)
+            {
+                var pick = survivors[Random.Range(0, survivors.Count)];
+                pick.AddVeteranRank(1);
+                sb.AppendLine($"Flawless: {pick.characterName} +1★");
+            }
+
+            ApplyLegendVeteranStars(survivors, sb);
+
+            lastPromotionCardText = sb.ToString();
             if (mythicBanner)
                 lastMythicVesselAscensionBanner = true;
-            Debug.Log($"[DemonKnight] WaveVictory veteranRank +1 on {awarded} canonical recruit(s).");
+            Debug.Log($"[DemonKnight] WaveVictory progression on {awarded} survivor(s) tip somerset-gameplay-overhaul");
+        }
+
+        void ApplyLegendVeteranStars(List<RecruitInstance> survivors, System.Text.StringBuilder sb)
+        {
+            if (survivors == null || recruitedParty == null) return;
+            foreach (var legend in recruitedParty)
+            {
+                if (legend == null || !RecruitInstance.IsLegendUnit(legend.unitType)) continue;
+                bool lived = false;
+                for (int i = 0; i < survivors.Count; i++)
+                    if (survivors[i] != null && survivors[i].unitID == legend.unitID) { lived = true; break; }
+                if (!lived) continue;
+                var row = new List<RecruitInstance>();
+                foreach (var t in survivors)
+                {
+                    if (t == null || RecruitInstance.IsLegendUnit(t.unitType) || t.isDraftHero) continue;
+                    if (t.assignedRole == legend.assignedRole
+                        || (legend.assignedRole != CombatRole.BacklineRanged
+                            && t.assignedRole != CombatRole.BacklineRanged)
+                        || (legend.assignedRole == CombatRole.BacklineRanged
+                            && t.assignedRole == CombatRole.BacklineRanged))
+                        row.Add(t);
+                }
+                int grants = 0;
+                while (grants < 2 && row.Count > 0)
+                {
+                    int idx = Random.Range(0, row.Count);
+                    row[idx].AddVeteranRank(1);
+                    sb.AppendLine($"Legend veteran: {row[idx].characterName} +1★");
+                    row.RemoveAt(idx);
+                    grants++;
+                }
+            }
         }
 
         /// <summary>Set when a MythicVessel ascends this wave — victory UI may append a banner line.</summary>
@@ -1286,6 +1408,13 @@ namespace ArthurianAutobattler
                 {
                     droppedHeroes++;
                     continue; // heroes never reseat
+                }
+                if ((r.isDraftHero || r.persistsUntilKilled)
+                    && (combatDead == null || string.IsNullOrEmpty(r.unitID) || !combatDead.Contains(r.unitID)))
+                {
+                    r.isDeployed = true;
+                    recruitedParty.Add(r);
+                    continue; // King's Draft heroes stay in the warband until killed
                 }
                 if (r.IsFusedLegend)
                 {
@@ -1780,6 +1909,8 @@ namespace ArthurianAutobattler
             // tip: pause-dice-mediate-warband-priests — pause freezes Horde timer + blocks hotkeys/moves.
             if (IsGameplayPaused) return;
 
+            TickTownThieves();
+
             if (isTimerRunning && !disableTownTimer)
             {
                 currentTimer -= Time.deltaTime;
@@ -1934,6 +2065,14 @@ namespace ArthurianAutobattler
             townSecondsSpentThisPhase = 0f;
             // tip: pause-dice-mediate-warband-priests — allow a fresh expiry each town night.
             townTimerExpiryHandled = false;
+            thiefStealAccum = 0f;
+            if (currentNight <= 1)
+            {
+                churchIntroOpen = true;
+            }
+            else
+                churchIntroOpen = false;
+            parishHelpOpen = false;
 
             // tip: fix-church-missing-scripts — recreate ChurchStage/TownCanvas roots even when
             // scene Behaviours are Missing Script (Force Sync GUID churn / empty named stubs).
@@ -2226,12 +2365,10 @@ namespace ArthurianAutobattler
             int night = Mathf.Max(1, currentNight);
             int n = recruitedParty != null ? recruitedParty.Count : 0;
             int thieves = ThiefTaxSystem.CountLivingThieves(currentTownPool, recruitedParty);
-            int taxable = ThiefTaxSystem.CountTaxableUnits(currentTownPool, recruitedParty);
-            int rate = ThiefTaxSystem.GoldPerTaxableUnitFor(runDifficulty);
-            int preview = thieves > 0 && taxable > 0 ? thieves * rate * taxable : 0;
+            int rate = ThiefTaxSystem.StealPerTickFor(runDifficulty);
             string thiefLine = thieves > 0
-                ? $"\nThieves stir — expect −{preview}g at March ({thieves}×{rate}g×{taxable}). Full Report finds them."
-                : "";
+                ? $"\nPickpockets active — {thieves} thief(ves) steal {rate}g every 20s. Scout to arrest (+15g)."
+                : "\nParish Safe (+25g at Wave Start).";
             return $"Night {night} · Wave {wave}\n"
                    + $"Your warband of {n} marches into the rainy churchyard.\n"
                    + "Steel yourselves — the horde answers no mercy."
@@ -2249,10 +2386,24 @@ namespace ArthurianAutobattler
             if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
             if (battleEngine == null) return;
 
-            // tip: difficulty-thieves — once-per-wave tax at March confirm (not night tick).
+            lastEarlyStartBonusGold = 0;
+            if (GetRemainingTime() >= EarlyStartRemainSeconds)
+            {
+                lastEarlyStartBonusGold = EarlyStartBonusGold;
+                if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
+                if (townUI != null)
+                {
+                    townUI.playerGold += EarlyStartBonusGold;
+                    townUI.UpdateHUD();
+                }
+            }
+
+            // Snapshot parish safety; tick steal already ran during town.
             ThiefTaxSystem.ApplyMarchTax(this, runDifficulty);
 
             isTimerRunning = false;
+            churchIntroOpen = false;
+            parishHelpOpen = false;
             currentPhase = GamePhase.AutoBattle;
             // Every wave that starts MUST end with a pew disband (win or lose).
             mustDisbandPartyAfterCurrentWave = true;
@@ -2285,6 +2436,178 @@ namespace ArthurianAutobattler
         {
             currentTimer = Mathf.Min(600f, currentTimer + seconds);
             townTimeLimit = Mathf.Min(600f, townTimeLimit + seconds);
+        }
+
+        void TickTownThieves()
+        {
+            if (currentPhase != GamePhase.TownRecruit) return;
+            if (!isTimerRunning && !disableTownTimer) { /* still tick while clock runs or hourglass */ }
+            thiefStealAccum += Time.deltaTime;
+            if (thiefStealAccum < ThiefTaxSystem.StealIntervalSeconds) return;
+            thiefStealAccum = 0f;
+            ThiefTaxSystem.TickSteal(this);
+        }
+
+        public int CountDeployedMarchers()
+        {
+            int n = 0;
+            if (recruitedParty == null) return 0;
+            for (int i = 0; i < recruitedParty.Count; i++)
+            {
+                var r = recruitedParty[i];
+                if (r != null && r.isDeployed) n++;
+            }
+            return n;
+        }
+
+        public string BuildVictoryLedger(int survivors, int survivorStars, bool flawless, bool parishSafe, int deployed)
+        {
+            int underSlots = Mathf.Max(0, 6 - Mathf.Max(0, deployed));
+            int under = underSlots * UnderdogBonusPerSlotGold;
+            int survGold = survivors * SurvivorBountyGold + survivorStars * SurvivorStarBonusGold;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("<b>VICTORY GOLD LEDGER</b>");
+            sb.AppendLine($"Base Wave Victory: +{WaveVictoryGold}g");
+            sb.AppendLine($"Survivors: +{survGold}g  ({survivors}×{SurvivorBountyGold}g + {survivorStars}★×{SurvivorStarBonusGold}g)");
+            if (flawless)
+                sb.AppendLine($"Flawless Wave: +{FlawlessWaveBonusGold}g +1★ to 1 survivor");
+            else
+                sb.AppendLine("<color=#888888>Flawless Wave: +0g  (need 0 warband deaths)</color>");
+            if (parishSafe)
+                sb.AppendLine($"Safe Parish: +{SafeParishBonusGold}g");
+            else
+                sb.AppendLine("<color=#888888>Safe Parish: +0g  (thieves still in church at March)</color>");
+            if (under > 0)
+                sb.AppendLine($"Underdog: +{under}g  ({underSlots} empty slot{(underSlots == 1 ? "" : "s")})");
+            else
+                sb.AppendLine("<color=#888888>Underdog: +0g  (deployed a full 6)</color>");
+            if (lastEarlyStartBonusGold > 0)
+                sb.AppendLine($"Early Start: +{lastEarlyStartBonusGold}g");
+            lastVictoryLedgerText = sb.ToString();
+            return lastVictoryLedgerText;
+        }
+
+        public int ComputeVictoryGoldTotal(int survivors, int survivorStars, bool flawless, bool parishSafe, int deployed)
+        {
+            int underSlots = Mathf.Max(0, 6 - Mathf.Max(0, deployed));
+            int gold = WaveVictoryGold
+                       + survivors * SurvivorBountyGold
+                       + survivorStars * SurvivorStarBonusGold
+                       + (flawless ? FlawlessWaveBonusGold : 0)
+                       + (parishSafe ? SafeParishBonusGold : 0)
+                       + underSlots * UnderdogBonusPerSlotGold;
+            return gold;
+        }
+
+        public RecruitInstance RollKingsDraft()
+        {
+            int night = Mathf.Max(1, currentNight);
+            float roll = Random.value;
+            UnitType type;
+            int stars;
+            string name;
+            bool named = false;
+            if (night <= 3)
+            {
+                if (roll < 0.60f) { type = UnitType.Warrior; stars = 1; name = "Veteran Warrior"; }
+                else if (roll < 0.90f) { type = UnitType.Knight; stars = 0; name = "Knight"; }
+                else { type = UnitType.Warrior; stars = 1; name = PickNamedHero(); named = true; }
+            }
+            else if (night <= 6)
+            {
+                if (roll < 0.35f) { type = UnitType.Warrior; stars = 2; name = "Veteran Warrior"; }
+                else if (roll < 0.80f) { type = UnitType.Knight; stars = 1; name = "Knight"; }
+                else { type = UnitType.Knight; stars = 1; name = PickNamedHero(); named = true; }
+            }
+            else
+            {
+                if (roll < 0.40f) { type = UnitType.Knight; stars = 2; name = "Knight"; }
+                else if (roll < 0.85f) { type = UnitType.Knight; stars = 2; name = PickNamedHero(); named = true; }
+                else { type = UnitType.Knight; stars = 3; name = "Relic Guard"; named = true; }
+            }
+
+            var hero = new RecruitInstance
+            {
+                unitID = "draft_" + Random.Range(100000, 999999) + "_" + Random.Range(100, 999),
+                characterName = name,
+                unitType = type,
+                maxHealth = type == UnitType.Knight ? 130 : 55,
+                attackDamage = type == UnitType.Knight ? 16 : 8,
+                attackSpeed = type == UnitType.Knight ? 1.8f : 1.4f,
+                assignedRole = type == UnitType.Peasant ? CombatRole.BacklineRanged : CombatRole.FrontlineTank,
+                intelTierUnlocked = 3,
+                isScouted = true,
+                isDraftHero = true,
+                persistsUntilKilled = true,
+                veteranRank = stars,
+                victoryStars = stars,
+                lastHirePaidGold = 0,
+                isDeployed = true,
+                potentialMultiplier = named ? 1.35f : 1.1f
+            };
+            pendingKingsDraft = hero;
+            kingsDraftOpened = false;
+            return hero;
+        }
+
+        static string PickNamedHero()
+        {
+            string[] names =
+            {
+                "Sir Bors", "Lady Lynette", "Owen the Red", "Mira of the Ford",
+                "Gareth Ash", "Elaine Cart", "Pellinore Pike", "Nimue's Squire"
+            };
+            return names[Random.Range(0, names.Length)];
+        }
+
+        public bool TryAcceptKingsDraft(out string fail)
+        {
+            fail = null;
+            if (pendingKingsDraft == null) { fail = "No draft card."; return false; }
+            if (currentTownPool == null) currentTownPool = new List<RecruitInstance>();
+            pendingKingsDraft.isDeployed = true;
+            pendingKingsDraft.isDraftHero = true;
+            pendingKingsDraft.persistsUntilKilled = true;
+            if (recruitedParty == null) recruitedParty = new List<RecruitInstance>();
+            int deployed = CountDeployedMarchers();
+            if (deployed < 6)
+                recruitedParty.Add(pendingKingsDraft);
+            else
+                currentTownPool.Add(pendingKingsDraft);
+            pendingKingsDraft = null;
+            kingsDraftOpened = true;
+            AutosaveWarband();
+            return true;
+        }
+
+        public bool TrySalvageKingsDraft()
+        {
+            if (pendingKingsDraft == null) return false;
+            if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
+            if (townUI != null)
+            {
+                townUI.playerGold += KingsDraftSalvageGold;
+                townUI.UpdateHUD();
+            }
+            pendingKingsDraft = null;
+            kingsDraftOpened = true;
+            AutosaveWarband();
+            return true;
+        }
+
+        public bool TrySwapKingsDraft(string unitId, out string fail)
+        {
+            fail = null;
+            if (pendingKingsDraft == null) { fail = "No draft card."; return false; }
+            RecruitInstance drop = null;
+            if (currentTownPool != null)
+                drop = currentTownPool.Find(r => r != null && r.unitID == unitId);
+            if (drop == null && recruitedParty != null)
+                drop = recruitedParty.Find(r => r != null && r.unitID == unitId);
+            if (drop == null) { fail = "Pick a unit to swap."; return false; }
+            if (currentTownPool != null) currentTownPool.Remove(drop);
+            if (recruitedParty != null) recruitedParty.Remove(drop);
+            return TryAcceptKingsDraft(out fail);
         }
     }
 
@@ -2803,3 +3126,4 @@ namespace ArthurianAutobattler
     }
 
 }
+

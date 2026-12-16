@@ -1,3 +1,4 @@
+// tip: somerset-gameplay-overhaul — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: tab7-architect-window-land — Force Sync lands 7-tab Architect + Tab 7 Combat Timeline; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Tab 7 combat timeline + battle runtime; SoftPromote Persist untouched.
@@ -105,10 +106,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "5934de0da00a73a680359aff2a644379238bea4b"; // pin → tab7-architect-window-land feature 5934de0
+    public const string HardTipCommitSha = "a7ad0f1238417f91f480c99beb56cf45f223d5cc"; // pin → somerset-gameplay-overhaul feature a7ad0f1
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "tab7-architect-window-land";
+    private const string ExpectedPackageId = "somerset-gameplay-overhaul";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -127,6 +128,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "tab7-architect-window-land",
             "tab7-vfxduration-cs1061",
             "architect-tab7-combat-timeline",
             "keyboard-selector",
@@ -333,7 +335,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
-        // tip: tab7-vfxduration-cs1061 — Tab 7 thin partial + battle player ForceOverwrite with GDT.
+        // tip: somerset-gameplay-overhaul — Tab 7 thin partial + battle player ForceOverwrite with GDT.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
@@ -383,7 +385,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         // tip: hard-gdt-partial-land — partial GDT HardWrite FIRST; named Character* AFTER Ensure.
         "Assets/Scripts/Data/GameDataTypes.cs",
-        // tip: tab7-vfxduration-cs1061 — Tab 7 type + battle player must land with GDT (CS1061 belt).
+        // tip: somerset-gameplay-overhaul — Tab 7 type + battle player must land with GDT (CS1061 belt).
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         // tip: enter-church-pool-stage — thin CharDB MonoScripts (not empty stubs) + pool/church hosts.
@@ -399,6 +401,13 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
+        // tip: somerset-gameplay-overhaul — MustRestore every touched gameplay file.
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
+        "Assets/Scripts/Persistence/WarbandAutosave.cs",
+        "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+        "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
+        "Assets/Scripts/Systems/TavernDiceMinigame.cs",
+        "Assets/Scripts/Systems/TownRNGGenerator.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
         // tip: tab7-architect-window-land — TipLadder ForceOverwrite Architect + Tab 7 drawer together.
@@ -1093,7 +1102,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
@@ -1131,7 +1141,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
@@ -1171,7 +1182,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
@@ -1247,7 +1259,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
+                || (body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
+                    && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
                     && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
@@ -1397,7 +1410,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing CharDB once-warn tip fix-church-recruit-inspect";
                 return false;
             }
-            // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe lives in GameDataTypes; reject broken vfxLifetime-only body.
+            // tip: somerset-gameplay-overhaul — CombatTimelineKeyframe lives in GameDataTypes; reject broken vfxLifetime-only body.
             if (body.IndexOf("class CombatTimelineKeyframe", StringComparison.Ordinal) < 0
                 || body.IndexOf("public float vfxDuration", StringComparison.Ordinal) < 0
                 || body.IndexOf("vfxDuration = sk.vfxDuration", StringComparison.Ordinal) < 0)
@@ -1466,8 +1479,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             if (!IsTipArchitectBody(body)) { why = "Architect not tip-shaped"; return false; }
-            // tip: tab7-vfxduration-cs1061 — Tab 7 inspector must compile against CombatTimelineKeyframe.vfxDuration.
-            // tip: tab7-architect-window-land — Force Sync must land the 7-tab window, not keep stale 6-tab.
+            // tip: somerset-gameplay-overhaul — Force Sync must land the 7-tab window, not keep stale 6-tab.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0
                 || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0)
@@ -1853,6 +1865,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        // tip: somerset-gameplay-overhaul — ScriptPaths must download Tab 7 profile + battle player.
+        "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
+        "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -1938,6 +1953,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        // tip: somerset-gameplay-overhaul — Tab 7 profile + battle player AtomicCritical with GDT.
+        "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
+        "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -2024,6 +2042,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: thieves-tip-compile-pin — MustRestore ThiefTax so Force Delete cannot leave CS0103.
         "Assets/Scripts/Systems/ThiefTaxSystem.cs",
         "Assets/Scripts/Systems/TavernDiceMinigame.cs",
+        // tip: somerset-gameplay-overhaul — Force Delete must restore every touched gameplay host.
+        "Assets/Scripts/Combat/AutoBattlerEngine.cs",
+        "Assets/Scripts/Persistence/WarbandAutosave.cs",
+        "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+        "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
+        "Assets/Scripts/Systems/TownRNGGenerator.cs",
+        "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/MenuListSortBar.cs",
         // tip: fix-church-missing-scripts — thin partial MonoScripts (not empty stubs).
@@ -2940,12 +2966,21 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: sync-pin-hardtip-actors — never wipe tip actors (MustRestore + HardTip pin).
                     if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase)) continue;
-                    // tip: tab7-vfxduration-cs1061 — never wipe Tab 7 battle player (CS1061 if GDT lands without it).
+                    // tip: somerset-gameplay-overhaul — never wipe Tab 7 battle player (CS1061 if GDT lands without it).
                     if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("UnitCombatPresentationProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: thieves-tip-compile-pin — never wipe ThiefTax (MustRestore + HardTip pin).
                     if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: somerset-gameplay-overhaul — never wipe touched gameplay hosts during Force Delete.
+                    if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("HiddenPotentialSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // Never wipe ArchitectBuildPersist — ForceOverwrite host + Force Delete skip race → CS0103.
                     if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: fix-architect-layout-editor-gone — never wipe BattlefieldVisualizer (ValidateCritical tip-reject left hole → CS0103).
@@ -4395,7 +4430,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
+                   && (body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
 
 
@@ -4667,7 +4702,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -4921,7 +4956,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")
@@ -5115,8 +5150,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (!body.Contains("class ArthurianArtArchitectWindow")) return false;
         if (!body.Contains("Art & Stage Architect")) return false;
         if (!body.Contains("SpriteCategory")) return false;
-        // tip: tab7-architect-window-land — 7-tab Architect (Tab 7 Combat Timeline) is tip-shaped.
-        // Exact 6-tab enum `{ … BattleGoodEvil }` REJECTED tip 7-tab windows so Force Sync
+        // tip: somerset-gameplay-overhaul — 7-tab Architect (Tab 7 Combat Timeline) is tip-shaped.
+        // Exact 6-tab enum `{ … BattleGoodEvil }` rejected tip 7-tab windows so Force Sync
         // left the stale 6-tab Architect on disk even when other Tab 7 scripts landed.
         if (!body.Contains("CombatTimeline")
             || !body.Contains("DrawCombatTimelineTab")

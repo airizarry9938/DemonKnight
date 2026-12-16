@@ -193,9 +193,9 @@ namespace ArthurianAutobattler
                 list.Add(r);
             }
             for (int i = 0; i < 12; i++)
-                Add($"knight_{i}", UnitType.Knight, i, 130, 16, 1.8f, 130);
+                Add($"knight_{i}", UnitType.Knight, i, 130, 16, 1.8f, 220);
             for (int i = 0; i < 14; i++)
-                Add($"warrior_{i}", UnitType.Warrior, 12 + i, 55, 8, 1.4f, 45);
+                Add($"warrior_{i}", UnitType.Warrior, 12 + i, 55, 8, 1.4f, 75);
             for (int i = 0; i < 22; i++)
                 Add($"peasant_{i}", UnitType.Peasant, 26 + i, 30, 4, 1.2f, 15);
             return list;
@@ -225,9 +225,9 @@ namespace ArthurianAutobattler
                 });
             }
             for (int i = 0; i < 12; i++)
-                Add($"knight_{i}", UnitType.Knight, i, 130, 16, 1.8f, 130);
+                Add($"knight_{i}", UnitType.Knight, i, 130, 16, 1.8f, 220);
             for (int i = 0; i < 14; i++)
-                Add($"warrior_{i}", UnitType.Warrior, 12 + i, 55, 8, 1.4f, 45);
+                Add($"warrior_{i}", UnitType.Warrior, 12 + i, 55, 8, 1.4f, 75);
             for (int i = 0; i < 22; i++)
                 Add($"peasant_{i}", UnitType.Peasant, 26 + i, 30, 4, 1.2f, 15);
             Debug.Log("[DemonKnight] BuildUltraMinimalTownPool count=" + list.Count + " tip enter-church-pool-stage");
@@ -402,7 +402,7 @@ namespace ArthurianAutobattler
             {
                 case UnitType.Knight:
                 {
-                    // Balance V2: HP 115–145, ATK 14–19 → hire 110–160.
+                    // Overhaul: hire 160–280.
                     int hpLo = 115, hpHi = 146;
                     int atkLo = 14, atkHi = 20;
                     r.maxHealth = Mathf.RoundToInt(UnityEngine.Random.Range(hpLo, hpHi) * hpMult);
@@ -415,7 +415,7 @@ namespace ArthurianAutobattler
                 }
                 case UnitType.Warrior:
                 {
-                    // Balance V2: HP 45–65, ATK 7–10 → hire 35–55.
+                    // Overhaul: hire 50–100.
                     int hpLo = 45, hpHi = 66;
                     int atkLo = 7, atkHi = 11;
                     r.maxHealth = Mathf.RoundToInt(UnityEngine.Random.Range(hpLo, hpHi) * hpMult);
@@ -428,7 +428,7 @@ namespace ArthurianAutobattler
                 }
                 case UnitType.Peasant:
                 {
-                    // Balance V2: HP 14–22, ATK 2–3 → hire 10–15.
+                    // Overhaul: hire 10–20.
                     int hpLo = 14, hpHi = 23;
                     int atkLo = 2, atkHi = 4;
                     r.maxHealth = Mathf.RoundToInt(UnityEngine.Random.Range(hpLo, hpHi) * hpMult);

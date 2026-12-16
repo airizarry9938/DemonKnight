@@ -1,3 +1,4 @@
+// tip: somerset-gameplay-overhaul — Potential Tier + wave % growth; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using UnityEngine;
@@ -148,11 +149,44 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>Player-facing Potential line (Investigate): band / class ceiling only.</summary>
+        /// <summary>Player-facing Potential line (Investigate): Low / Avg / High tier.</summary>
         public static string FormatPotentialBand(SecretArchetype arch)
         {
-            GetArchetypeBand(arch, out float min, out float max);
-            return $"{arch} · band ×{min:F2}–{max:F2}";
+            return FormatPotentialTier(arch, 0f);
+        }
+
+        public static string FormatPotentialTier(SecretArchetype arch, float potentialMultiplier)
+        {
+            if (potentialMultiplier > 0.01f)
+            {
+                if (potentialMultiplier < 1.0f) return "Low";
+                if (potentialMultiplier < 1.35f) return "Avg";
+                return "High";
+            }
+            return arch switch
+            {
+                SecretArchetype.Liability => "Low",
+                SecretArchetype.Volunteer => "Avg",
+                _ => "High"
+            };
+        }
+
+        /// <summary>Exact Potential % for Full Report (multiplier 1.35 → 135%).</summary>
+        public static int ExactPotentialPercent(RecruitInstance r)
+        {
+            float mult = r != null && r.potentialMultiplier > 0.01f ? r.potentialMultiplier : 1f;
+            return Mathf.RoundToInt(mult * 100f);
+        }
+
+        /// <summary>
+        /// Spec UnitPotentialPercent for wave survivor growth.
+        /// Potential is stored as potentialMultiplier, not a 0–1 fraction and not a band.
+        /// Convert the multiplier to the fractional percent the formula adds to 1:
+        /// 1.35 displays as 135% and UnitPotentialPercent = 1.35.
+        /// </summary>
+        public static float UnitPotentialPercent(RecruitInstance r)
+        {
+            return r != null && r.potentialMultiplier > 0.01f ? r.potentialMultiplier : 1f;
         }
 
         /// <summary>
@@ -162,10 +196,13 @@ namespace ArthurianAutobattler
         {
             if (r == null) return "Full Potential: —";
             float mult = r.potentialMultiplier > 0.01f ? r.potentialMultiplier : 1f;
+            string hidden = string.IsNullOrEmpty(r.hiddenTraitId) ? "—" : r.hiddenTraitId;
+            string synergy = $"Synergy: {r.lovedTrait} bond / {r.hatedTrait} clash";
             string line =
-                $"<color=#55FF55>Full Potential: ×{mult:F2} exact → "
+                $"<color=#55FF55>Exact Potential: {ExactPotentialPercent(r)}% → "
                 + $"HP {r.GetEffectiveMaxHealth()} · ATK {r.GetEffectiveAttackDamage()} · "
-                + $"SPD {r.GetEffectiveAttackSpeed():F1}/s</color>";
+                + $"SPD {r.GetEffectiveAttackSpeed():F1}/s</color>\n"
+                + $"Hidden Trait: {hidden}\n{synergy}";
             if (r.trainedHP + r.trainedATK + r.trainedSPD > 0 || r.EffectiveVeteranRank > 0)
             {
                 line += $"\n<color=#B8E986>(base {r.maxHealth}/{r.attackDamage}/{r.attackSpeed:F1}"
@@ -191,7 +228,7 @@ namespace ArthurianAutobattler
         public static void ApplyGrowthToClone(RecruitInstance clone, RecruitInstance canonical)
         {
             if (clone == null || canonical == null) return;
-            int stars = canonical.EffectiveVeteranRank;
+            canonical.SyncVeteranRankFields();
             float mult = canonical.potentialMultiplier > 0f ? canonical.potentialMultiplier : 1f;
             clone.potentialMultiplier = mult;
             clone.secretArchetype = canonical.secretArchetype;
@@ -204,12 +241,36 @@ namespace ArthurianAutobattler
             clone.hasAscended = canonical.hasAscended;
             clone.traitAwakened = canonical.traitAwakened;
             clone.isScouted = canonical.isScouted;
+            clone.hasSponsorsEdge = canonical.hasSponsorsEdge;
+            clone.veteranRank = canonical.EffectiveVeteranRank;
+            clone.victoryStars = canonical.EffectiveVeteranRank;
 
-            clone.maxHealth = Mathf.Max(1, clone.maxHealth + EffectiveGrowth(canonical.trainedHP, stars, mult));
-            clone.attackDamage = Mathf.Max(1, clone.attackDamage + EffectiveGrowth(canonical.trainedATK, stars, mult));
-            // SPD: each trained point = 0.1 APS; growth multiplies the trained+star pool.
-            float spdGrowth = EffectiveGrowth(canonical.trainedSPD, stars, mult) * 0.1f;
-            clone.attackSpeed = Mathf.Clamp(clone.attackSpeed + spdGrowth, 0.4f, 3.0f);
+            clone.maxHealth = Mathf.Max(1, clone.maxHealth + EffectiveGrowth(canonical.trainedHP, 0, 1f));
+            clone.attackDamage = Mathf.Max(1, clone.attackDamage + EffectiveGrowth(canonical.trainedATK, 0, 1f));
+            clone.maxHealth = Mathf.Max(1, Mathf.RoundToInt(clone.maxHealth * canonical.StarHpAtkMultiplier()));
+            clone.attackDamage = Mathf.Max(1, Mathf.RoundToInt(clone.attackDamage * canonical.StarHpAtkMultiplier()));
+            float spdGrowth = EffectiveGrowth(canonical.trainedSPD, 0, 1f) * 0.1f;
+            clone.attackSpeed = Mathf.Clamp((clone.attackSpeed + spdGrowth) * canonical.StarSpdMultiplier(), 0.4f, 3.0f);
+        }
+
+        /// <summary>
+        /// Wave victory: survivors permanently gain 10% * (1 + UnitPotentialPercent) of current Max HP and ATK.
+        /// UnitPotentialPercent is potentialMultiplier (1.35 → 1.35). Sponsor's Edge multiplies that wave's gain by 1.5x.
+        /// </summary>
+        public static void ApplyWaveSurvivorGrowth(RecruitInstance r, out int beforeHp, out int beforeAtk, out int afterHp, out int afterAtk)
+        {
+            beforeHp = r != null ? r.maxHealth : 0;
+            beforeAtk = r != null ? r.attackDamage : 0;
+            afterHp = beforeHp;
+            afterAtk = beforeAtk;
+            if (r == null) return;
+            float unitPotentialPercent = UnitPotentialPercent(r);
+            float gain = 0.10f * (1f + unitPotentialPercent);
+            if (r.hasSponsorsEdge) gain *= 1.5f;
+            r.maxHealth = Mathf.Max(1, Mathf.RoundToInt(r.maxHealth * (1f + gain)));
+            r.attackDamage = Mathf.Max(1, Mathf.RoundToInt(r.attackDamage * (1f + gain)));
+            afterHp = r.maxHealth;
+            afterAtk = r.attackDamage;
         }
 
         public static bool IsAscensionEligible(SecretArchetype arch) =>
@@ -320,11 +381,8 @@ namespace ArthurianAutobattler
             if (r.wavesSurvived < 3) return false;
 
             r.hasAscended = true;
-            r.maxHealth = Mathf.Max(1, Mathf.RoundToInt(r.maxHealth * 1.25f));
-            r.attackDamage = Mathf.Max(1, Mathf.RoundToInt(r.attackDamage * 1.25f));
-            r.attackSpeed = Mathf.Min(3f, r.attackSpeed * 1.25f);
-            r.isScouted = true;
-            r.intelTierUnlocked = Mathf.Max(r.intelTierUnlocked, 1);
+            // Star breakthroughs own HP/ATK growth — keep trait awaken, skip the old +25% sheet bump.
+            r.isScouted = r.isScouted;
             if (!r.traitAwakened && !string.IsNullOrEmpty(r.hiddenTraitId))
             {
                 r.traitAwakened = true;

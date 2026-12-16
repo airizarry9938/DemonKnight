@@ -1,3 +1,4 @@
+// tip: somerset-gameplay-overhaul — tick steal 20s + Scout arrest; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax gold at March; SoftPromote Persist untouched.
 using System.Collections.Generic;
@@ -6,32 +7,70 @@ using UnityEngine;
 namespace ArthurianAutobattler
 {
     /// <summary>
-    /// tip: difficulty-thieves — New Game difficulty seeds hidden pew Thieves.
-    /// Tax applies once per wave at March confirm (BeginConfirmedBattle), not on night tick.
-    /// Full Report reveals identity; Sell / combat death removes the thief and stops their share.
+    /// tip: somerset-gameplay-overhaul — difficulty thieves steal gold every 20s during town.
+    /// Scout (10g) reveals the Thief flag and immediately arrests (+15g bounty).
+    /// Tavern Round freezes steal ticks for 60s. Caps are per thief per night.
     /// SoftPromote Persist untouched.
     /// </summary>
     public static class ThiefTaxSystem
     {
-        public static int ThiefCountFor(GameDifficulty d) => d switch
-        {
-            GameDifficulty.Easy => 1,
-            GameDifficulty.Hard => 6,
-            _ => 3
-        };
+        public const float StealIntervalSeconds = 20f;
+        public const int ScoutArrestBountyGold = 15;
+        public const float TavernFreezeSeconds = 60f;
 
-        public static int GoldPerTaxableUnitFor(GameDifficulty d) => d switch
+        public static GameDifficulty NormalizeDifficulty(GameDifficulty d)
         {
-            GameDifficulty.Easy => 2,
-            GameDifficulty.Hard => 10,
-            _ => 5
-        };
+            // Old Easy saves migrate to Normal. Nightmare is new.
+            if (d == GameDifficulty.Easy) return GameDifficulty.Normal;
+            if ((int)d < 0) return GameDifficulty.Normal;
+            if (d == GameDifficulty.Nightmare) return GameDifficulty.Nightmare;
+            if (d == GameDifficulty.Hard) return GameDifficulty.Hard;
+            return GameDifficulty.Normal;
+        }
+
+        public static int ThiefCountFor(GameDifficulty d)
+        {
+            d = NormalizeDifficulty(d);
+            return d switch
+            {
+                GameDifficulty.Hard => 2,
+                GameDifficulty.Nightmare => 3,
+                _ => 1
+            };
+        }
+
+        public static int StealPerTickFor(GameDifficulty d)
+        {
+            d = NormalizeDifficulty(d);
+            return d switch
+            {
+                GameDifficulty.Hard => 4,
+                GameDifficulty.Nightmare => 6,
+                _ => 2
+            };
+        }
+
+        public static int NightCapPerThiefFor(GameDifficulty d)
+        {
+            d = NormalizeDifficulty(d);
+            return d switch
+            {
+                GameDifficulty.Hard => 30,
+                GameDifficulty.Nightmare => 40,
+                _ => 20
+            };
+        }
+
+        /// <summary>Force Sync token — previously March tax per taxable unit. Now steal-per-tick.</summary>
+        public static int GoldPerTaxableUnitFor(GameDifficulty d) => StealPerTickFor(d);
 
         public static string Describe(GameDifficulty d)
         {
+            d = NormalizeDifficulty(d);
             int n = ThiefCountFor(d);
-            int g = GoldPerTaxableUnitFor(d);
-            return $"{d}: {n} Thief{(n == 1 ? "" : "ves")} · {g}g each per experienced/bought unit at March";
+            int g = StealPerTickFor(d);
+            int cap = NightCapPerThiefFor(d);
+            return $"{d}: {n} Thief{(n == 1 ? "" : "ves")} · {g}g every 20s · cap {cap}g/night each";
         }
 
         /// <summary>
@@ -63,12 +102,13 @@ namespace ArthurianAutobattler
             {
                 int pick = Random.Range(0, candidates.Count);
                 candidates[pick].isHiddenThief = true;
+                candidates[pick].thiefGoldStolenThisNight = 0;
                 candidates.RemoveAt(pick);
                 seeded++;
             }
 
             Debug.Log(
-                $"[DemonKnight] ThiefTax seeded {seeded} hidden thieves (want {count}, had {have}) tip difficulty-thieves");
+                $"[DemonKnight] ThiefTax seeded {seeded} hidden thieves (want {count}, had {have}) tip somerset-gameplay-overhaul");
             return seeded;
         }
 
@@ -96,75 +136,133 @@ namespace ArthurianAutobattler
             return n;
         }
 
-        /// <summary>
-        /// Experienced (★) or bought (hired / lastHirePaidGold / in warband) non-thief pew units.
-        /// </summary>
+        /// <summary>Kept for Force Sync ValidateCritical. Tick steal no longer taxes per bought unit.</summary>
         public static int CountTaxableUnits(List<RecruitInstance> townPool, List<RecruitInstance> party)
         {
-            var seen = new HashSet<string>();
-            int n = 0;
-            void Consider(RecruitInstance r, bool inParty)
-            {
-                if (r == null || r.isHiddenThief) return;
-                if (RecruitInstance.IsLegendUnit(r.unitType)) return;
-                if (!string.IsNullOrEmpty(r.unitID) && !seen.Add(r.unitID)) return;
-                bool bought = inParty || r.lastHirePaidGold > 0 || r.assignedRole != CombatRole.Unassigned;
-                bool experienced = r.EffectiveVeteranRank > 0;
-                if (bought || experienced) n++;
-            }
+            return CountLivingThieves(townPool, party);
+        }
 
+        public static void ResetNightStealCounters(List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            void Reset(RecruitInstance r)
+            {
+                if (r != null) r.thiefGoldStolenThisNight = 0;
+            }
             if (party != null)
             {
-                for (int i = 0; i < party.Count; i++)
-                    Consider(party[i], inParty: true);
+                for (int i = 0; i < party.Count; i++) Reset(party[i]);
             }
             if (townPool != null)
             {
-                for (int i = 0; i < townPool.Count; i++)
-                    Consider(townPool[i], inParty: false);
+                for (int i = 0; i < townPool.Count; i++) Reset(townPool[i]);
             }
-            return n;
         }
 
         /// <summary>
-        /// Once-per-wave tax at March confirm. Returns gold stolen (0 if no living thieves / no taxable).
+        /// One 20s steal tick. Returns gold stolen this tick (0 if frozen / capped / no thieves).
+        /// </summary>
+        public static int TickSteal(GameLoopManager loop)
+        {
+            if (loop == null) return 0;
+            if (loop.thiefStealFrozenUntilUnscaled > Time.unscaledTime) return 0;
+
+            int per = StealPerTickFor(loop.runDifficulty);
+            int cap = NightCapPerThiefFor(loop.runDifficulty);
+            var stolenSeats = new List<RecruitInstance>();
+            int total = 0;
+
+            void Consider(RecruitInstance r)
+            {
+                if (r == null || !r.isHiddenThief) return;
+                int room = Mathf.Max(0, cap - Mathf.Max(0, r.thiefGoldStolenThisNight));
+                if (room <= 0) return;
+                int take = Mathf.Min(per, room);
+                r.thiefGoldStolenThisNight += take;
+                total += take;
+                stolenSeats.Add(r);
+            }
+
+            var seen = new HashSet<string>();
+            if (loop.recruitedParty != null)
+            {
+                for (int i = 0; i < loop.recruitedParty.Count; i++)
+                {
+                    var r = loop.recruitedParty[i];
+                    if (r == null) continue;
+                    if (!string.IsNullOrEmpty(r.unitID) && !seen.Add(r.unitID)) continue;
+                    Consider(r);
+                }
+            }
+            if (loop.currentTownPool != null)
+            {
+                for (int i = 0; i < loop.currentTownPool.Count; i++)
+                {
+                    var r = loop.currentTownPool[i];
+                    if (r == null) continue;
+                    if (!string.IsNullOrEmpty(r.unitID) && !seen.Add(r.unitID)) continue;
+                    Consider(r);
+                }
+            }
+
+            if (total <= 0) return 0;
+
+            var town = loop.townUI ?? Object.FindFirstObjectByType<TownSplitUIController>();
+            if (town == null) return 0;
+            int before = town.playerGold;
+            town.playerGold = Mathf.Max(0, before - total);
+            int stolen = before - town.playerGold;
+            try { town.UpdateHUD(); } catch { /* soft */ }
+
+            var church = loop.ResolveChurchUI() ?? Object.FindFirstObjectByType<SomersetChurchUI>();
+            church?.PlayThiefStealTell(stolenSeats, stolen);
+            Debug.Log($"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves) tip somerset-gameplay-overhaul");
+            return stolen;
+        }
+
+        /// <summary>
+        /// Scout arrest: remove thief from church/warband and award +15g bounty.
+        /// Returns true when a thief was arrested.
+        /// </summary>
+        public static bool TryArrestScoutedThief(GameLoopManager loop, RecruitInstance target)
+        {
+            if (loop == null || target == null || !target.isHiddenThief) return false;
+
+            if (loop.recruitedParty != null)
+            {
+                loop.recruitedParty.Remove(target);
+                if (!string.IsNullOrEmpty(target.unitID))
+                    loop.recruitedParty.RemoveAll(m => m != null && m.unitID == target.unitID);
+            }
+            if (loop.currentTownPool != null)
+            {
+                loop.currentTownPool.Remove(target);
+                if (!string.IsNullOrEmpty(target.unitID))
+                    loop.currentTownPool.RemoveAll(m => m != null && m.unitID == target.unitID);
+            }
+
+            var town = loop.townUI ?? Object.FindFirstObjectByType<TownSplitUIController>();
+            if (town != null)
+            {
+                town.playerGold += ScoutArrestBountyGold;
+                try { town.UpdateHUD(); } catch { /* soft */ }
+            }
+
+            target.isHiddenThief = false;
+            Debug.Log($"[DemonKnight] Scout arrested {target.characterName} +{ScoutArrestBountyGold}g bounty.");
+            return true;
+        }
+
+        /// <summary>
+        /// Once-per-wave tax at March confirm. Tick steal replaced March tax — snapshot parish only.
+        /// Returns 0 gold (Force Sync token ApplyMarchTax retained).
         /// </summary>
         public static int ApplyMarchTax(GameLoopManager loop, GameDifficulty difficulty)
         {
             if (loop == null) return 0;
-            int thieves = CountLivingThieves(loop.currentTownPool, loop.recruitedParty);
-            if (thieves <= 0) return 0;
-
-            int taxable = CountTaxableUnits(loop.currentTownPool, loop.recruitedParty);
-            if (taxable <= 0) return 0;
-
-            int rate = GoldPerTaxableUnitFor(difficulty);
-            int total = thieves * rate * taxable;
-            if (total <= 0) return 0;
-
-            var town = loop.townUI ?? Object.FindFirstObjectByType<TownSplitUIController>();
-            if (town == null)
-            {
-                Debug.LogWarning("[DemonKnight] ThiefTax skipped — no TownSplitUIController for gold.");
-                return 0;
-            }
-
-            int before = town.playerGold;
-            town.playerGold = Mathf.Max(0, before - total);
-            int stolen = before - town.playerGold;
+            loop.parishSafeAtBattleStart = CountLivingThieves(loop.currentTownPool, loop.recruitedParty) <= 0;
             Debug.Log(
-                $"[DemonKnight] ThiefTax March −{stolen}g ({thieves} thieves × {rate}g × {taxable} taxable, "
-                + $"diff={difficulty}) tip difficulty-thieves");
-            try { town.UpdateHUD(); } catch { /* soft */ }
-            try
-            {
-                var church = Object.FindFirstObjectByType<SomersetChurchUI>();
-                church?.FlashMarchBlocked(
-                    $"Thieves stole {stolen}g ({thieves}×{rate}g×{taxable}). "
-                    + "Full Report exposes them — Sell or kill to stop the tax.");
-            }
-            catch { /* soft */ }
-            return stolen;
+                $"[DemonKnight] Parish snapshot safe={loop.parishSafeAtBattleStart} diff={NormalizeDifficulty(difficulty)} tip somerset-gameplay-overhaul");
+            return 0;
         }
     }
 }
