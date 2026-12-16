@@ -1,3 +1,4 @@
+// tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration CS1061; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Tab 7 combat timeline + battle runtime; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
@@ -106,7 +107,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "f05a18d4e5321865937ccfafae99c8f8b0549031"; // pin → architect-tab7-combat-timeline feature f05a18d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "architect-tab7-combat-timeline";
+    private const string ExpectedPackageId = "tab7-vfxduration-cs1061";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -125,6 +126,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "architect-tab7-combat-timeline",
             "keyboard-selector",
             "warband-intel-thief",
             "thieves-tip-compile-pin",
@@ -328,6 +330,9 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        // tip: tab7-vfxduration-cs1061 — Tab 7 thin partial + battle player ForceOverwrite with GDT.
+        "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
+        "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: fix-church-blue-chardb — named Character* MonoScripts (thin partials; bodies in GDT).
         "Assets/Scripts/Data/CharacterDatabase.cs",
@@ -375,6 +380,9 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         // tip: hard-gdt-partial-land — partial GDT HardWrite FIRST; named Character* AFTER Ensure.
         "Assets/Scripts/Data/GameDataTypes.cs",
+        // tip: tab7-vfxduration-cs1061 — Tab 7 type + battle player must land with GDT (CS1061 belt).
+        "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
+        "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         // tip: enter-church-pool-stage — thin CharDB MonoScripts (not empty stubs) + pool/church hosts.
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -1081,7 +1089,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BuildUltraMinimalTownPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("enter-church-pool-stage", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-gameloop-exception-cs0246", StringComparison.Ordinal) < 0
-                || (body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                    && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
@@ -1117,7 +1126,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
                 || body.IndexOf("GoldPerTaxableUnitFor", StringComparison.Ordinal) < 0
-                || (body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                    && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
@@ -1155,7 +1165,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureRuntimeDossierModal", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0
                 || body.IndexOf("fix-church-backdrop-seats", StringComparison.Ordinal) < 0
-                || (body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                    && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
@@ -1229,7 +1240,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("recruitAvatarButtonPrefab", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsAnteGamblingLocked", StringComparison.Ordinal) < 0
                 || body.IndexOf("dice-three-strike-bets", StringComparison.Ordinal) < 0
-                || (body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
+                || (body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
+                    && body.IndexOf("architect-tab7-combat-timeline", StringComparison.Ordinal) < 0
                     && body.IndexOf("keyboard-selector", StringComparison.Ordinal) < 0
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
@@ -1377,6 +1389,34 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing CharDB once-warn tip fix-church-recruit-inspect";
                 return false;
             }
+            // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe lives in GameDataTypes; reject broken vfxLifetime-only body.
+            if (body.IndexOf("class CombatTimelineKeyframe", StringComparison.Ordinal) < 0
+                || body.IndexOf("public float vfxDuration", StringComparison.Ordinal) < 0
+                || body.IndexOf("vfxDuration = sk.vfxDuration", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes CombatTimelineKeyframe missing vfxDuration (CS1061 belt)";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("class CombatPresentationPlayer", StringComparison.Ordinal) < 0
+                || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryPlaySlot", StringComparison.Ordinal) < 0)
+            {
+                why = "CombatPresentationPlayer missing vfxDuration / TryPlaySlot";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("UnitCombatPresentationProfile.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("partial class UnitCombatPresentationProfile", StringComparison.Ordinal) < 0)
+            {
+                why = "UnitCombatPresentationProfile thin partial missing";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
@@ -1418,6 +1458,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             if (!IsTipArchitectBody(body)) { why = "Architect not tip-shaped"; return false; }
+            // tip: tab7-vfxduration-cs1061 — Tab 7 inspector must compile against CombatTimelineKeyframe.vfxDuration.
+            if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0)
+            {
+                why = "Architect Tab 7 missing DrawCombatTimelineTab / vfxDuration";
+                return false;
+            }
             return true;
         }
         return true;
@@ -2287,6 +2334,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("partial class CharacterDefinition", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDatabase", StringComparison.Ordinal) < 0
                         || body.IndexOf("class CharacterDefinition", StringComparison.Ordinal) < 0
+                        || body.IndexOf("public float vfxDuration", StringComparison.Ordinal) < 0
                         || (body.IndexOf("safe-mode-cs0260-escape", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-seal", StringComparison.Ordinal) < 0
                             && body.IndexOf("hard-gdt-partial-land", StringComparison.Ordinal) < 0)
@@ -2882,6 +2930,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: sync-pin-hardtip-actors — never wipe tip actors (MustRestore + HardTip pin).
                     if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: tab7-vfxduration-cs1061 — never wipe Tab 7 battle player (CS1061 if GDT lands without it).
+                    if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("UnitCombatPresentationProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: thieves-tip-compile-pin — never wipe ThiefTax (MustRestore + HardTip pin).
                     if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -4334,7 +4385,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
+                   && (body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
 
 
@@ -4606,7 +4657,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlockEconomy")
                    && body.Contains("ApplyLinePierceSplash")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
-                   && (body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                   && (body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -4860,7 +4911,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("pew-return-stars-night")
                        || body.Contains("timer-auto-march-countdown")
                        || body.Contains("trait-rivalry-renames")
-                       || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
+                       || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("dice-three-strike-bets")
                        || body.Contains("intel-unlock-stat-gates")
                        || body.Contains("full-report-traits-gate")

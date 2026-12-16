@@ -1,3 +1,4 @@
+// tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — PlayAttackLunge/HitFlash consume Tab 7 timelines; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil → battle tokens via profile+prefs; SoftPromote Persist untouched.
