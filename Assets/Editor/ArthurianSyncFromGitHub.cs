@@ -128,6 +128,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "tab7-architect-window-land",
             "tab7-vfxduration-cs1061",
             "architect-tab7-combat-timeline",
             "keyboard-selector",
@@ -1478,9 +1479,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             if (!IsTipArchitectBody(body)) { why = "Architect not tip-shaped"; return false; }
-            // tip: somerset-gameplay-overhaul — Tab 7 inspector must compile against CombatTimelineKeyframe.vfxDuration.
-            // tip: tab7-vfxduration-cs1061 — Tab 7 inspector must compile against CombatTimelineKeyframe.vfxDuration.
-            // tip: tab7-architect-window-land — Force Sync must land the 7-tab window, not keep stale 6-tab.
+            // tip: somerset-gameplay-overhaul — Force Sync must land the 7-tab window, not keep stale 6-tab.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0
                 || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0)
@@ -1866,6 +1865,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        // tip: somerset-gameplay-overhaul — ScriptPaths must download Tab 7 profile + battle player.
+        "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
+        "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -1951,6 +1953,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/ClassSpritePoolProfile.cs",
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
+        // tip: somerset-gameplay-overhaul — Tab 7 profile + battle player AtomicCritical with GDT.
+        "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
+        "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -5145,8 +5150,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (!body.Contains("class ArthurianArtArchitectWindow")) return false;
         if (!body.Contains("Art & Stage Architect")) return false;
         if (!body.Contains("SpriteCategory")) return false;
-        // tip: tab7-architect-window-land — 7-tab Architect (Tab 7 Combat Timeline) is tip-shaped.
-        // Exact 6-tab enum `{ … BattleGoodEvil }` REJECTED tip 7-tab windows so Force Sync
+        // tip: somerset-gameplay-overhaul — 7-tab Architect (Tab 7 Combat Timeline) is tip-shaped.
+        // Exact 6-tab enum `{ … BattleGoodEvil }` rejected tip 7-tab windows so Force Sync
         // left the stale 6-tab Architect on disk even when other Tab 7 scripts landed.
         if (!body.Contains("CombatTimeline")
             || !body.Contains("DrawCombatTimelineTab")

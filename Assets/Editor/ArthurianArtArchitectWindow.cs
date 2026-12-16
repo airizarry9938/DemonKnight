@@ -149,7 +149,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
-    // tip: tab7-architect-window-land — 7-tab toolbar. Legacy 6-tab enum string kept in comment
+    // tip: somerset-gameplay-overhaul — 7-tab toolbar. Legacy 6-tab enum string kept in comment
     // so a stale Downloads Sync IsTipArchitectBody still accepts this window on first Force Sync:
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
     enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
@@ -575,7 +575,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     void DrawToolbar()
     {
-        // tip: tab7-architect-window-land — wrap tabs so 7 · Combat Timeline is never clipped off-toolbar.
+        // tip: somerset-gameplay-overhaul — wrap tabs so 7 · Combat Timeline is never clipped off-toolbar.
         EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
         if (GUILayout.Toggle(tab == ArchitectTab.Splicer, "1 · Sheet Splicer & Animation", EditorStyles.toolbarButton))
             tab = ArchitectTab.Splicer;

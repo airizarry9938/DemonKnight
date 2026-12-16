@@ -1513,7 +1513,7 @@ public static class DemonKnightTipEscape
                 why = "Architect missing SoftPromote Persist → Play";
                 return false;
             }
-            // tip: tab7-architect-window-land — TipLadder must land 7-tab window + Tab 7 drawer together.
+            // tip: somerset-gameplay-overhaul — TipLadder must land 7-tab window + Tab 7 drawer together.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0
                 || body.IndexOf("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }", StringComparison.Ordinal) < 0)

@@ -179,6 +179,17 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
+        /// Spec UnitPotentialPercent for wave survivor growth.
+        /// Potential is stored as potentialMultiplier, not a 0–1 fraction and not a band.
+        /// Convert the multiplier to the fractional percent the formula adds to 1:
+        /// 1.35 displays as 135% and UnitPotentialPercent = 1.35.
+        /// </summary>
+        public static float UnitPotentialPercent(RecruitInstance r)
+        {
+            return r != null && r.potentialMultiplier > 0.01f ? r.potentialMultiplier : 1f;
+        }
+
+        /// <summary>
         /// Player-facing Full Potential line (Full Report only): exact rolled ×mult + projected combat sheet.
         /// </summary>
         public static string FormatFullPotentialLine(RecruitInstance r)
@@ -243,8 +254,8 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Wave victory: survivors permanently gain 10% * potentialMultiplier of current Max HP and ATK.
-        /// Sponsor's Edge multiplies that wave's gain by 1.5x.
+        /// Wave victory: survivors permanently gain 10% * (1 + UnitPotentialPercent) of current Max HP and ATK.
+        /// UnitPotentialPercent is potentialMultiplier (1.35 → 1.35). Sponsor's Edge multiplies that wave's gain by 1.5x.
         /// </summary>
         public static void ApplyWaveSurvivorGrowth(RecruitInstance r, out int beforeHp, out int beforeAtk, out int afterHp, out int afterAtk)
         {
@@ -253,8 +264,8 @@ namespace ArthurianAutobattler
             afterHp = beforeHp;
             afterAtk = beforeAtk;
             if (r == null) return;
-            float pot = r.potentialMultiplier > 0.01f ? r.potentialMultiplier : 1f;
-            float gain = 0.10f * pot;
+            float unitPotentialPercent = UnitPotentialPercent(r);
+            float gain = 0.10f * (1f + unitPotentialPercent);
             if (r.hasSponsorsEdge) gain *= 1.5f;
             r.maxHealth = Mathf.Max(1, Mathf.RoundToInt(r.maxHealth * (1f + gain)));
             r.attackDamage = Mathf.Max(1, Mathf.RoundToInt(r.attackDamage * (1f + gain)));
