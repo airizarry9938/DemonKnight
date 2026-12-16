@@ -52,7 +52,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "overhaul-autobattler-cs0246";
+    public const string TipPackageId = "seatview-flashthief-cs0103";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -144,6 +144,9 @@ public static class DemonKnightMenuLessBootstrap
         "Assets/Scripts/UI/MenuListSortBar.cs",
         "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
         "Assets/Scripts/UI/SomersetChurchUI.cs",
+        // tip: seatview-flashthief-cs0103 — FullScripts writes PaperDoll with Church.
+        "Assets/Scripts/UI/PaperDollSeatView.cs",
+        "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
         // tip: overhaul-autobattler-cs0246 — FullScripts writes AutoBattlerEngine with GameLoop.
         "Assets/Scripts/Combat/AutoBattlerEngine.cs",
@@ -350,7 +353,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (overhaul-autobattler-cs0246)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (seatview-flashthief-cs0103)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);
@@ -753,7 +756,8 @@ public static class DemonKnightMenuLessBootstrap
             if (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0
                 || body.IndexOf("SeedHiddenThieves", StringComparison.Ordinal) < 0
-                || (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
+                || (body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) < 0
+                    && body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) < 0
                     && body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) < 0
                     && body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) < 0
@@ -892,7 +896,8 @@ public static class DemonKnightMenuLessBootstrap
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
-            && (body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) >= 0
+            && (body.IndexOf("seatview-flashthief-cs0103", StringComparison.Ordinal) >= 0
+                || body.IndexOf("overhaul-autobattler-cs0246", StringComparison.Ordinal) >= 0
                 || body.IndexOf("somerset-gameplay-overhaul", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-architect-window-land", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-vfxduration-cs1061", StringComparison.Ordinal) >= 0
