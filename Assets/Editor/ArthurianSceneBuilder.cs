@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+// tip: victory-leaderboard — scene lore type matches the victory overlay; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Events;
@@ -438,9 +439,10 @@ public static class ArthurianSceneBuilder
         resPanelRt.offsetMin = Vector2.zero;
         resPanelRt.offsetMax = Vector2.zero;
         var lore = CreateTMP(resPanel.transform, "LoreText",
-            "The Grail Nightmare… Broken Vigil…", 22, TextAlignmentOptions.Center,
+            "The Grail Nightmare… Broken Vigil…", 24, TextAlignmentOptions.Center,
             new Vector2(0f, 280f), new Vector2(1100f, 160f));
-        lore.lineSpacing = 10f;
+        lore.lineSpacing = 8f;
+        // tip: victory-leaderboard — runtime Merlin lays out gold, roster, leaderboard, and King's Draft cards.
         lore.textWrappingMode = TextWrappingModes.Normal;
 
         // Legacy bank panel removed — Next Night advances the night; End Run → Main Menu.

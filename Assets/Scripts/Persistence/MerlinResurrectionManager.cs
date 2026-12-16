@@ -8,6 +8,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: victory-leaderboard — victory overlay: King's Draft card explainers, full roster scroll, top-units board.
     // tip: victory-panel-spacing — victory / deaths / survivors screens use smaller type, split columns, extra gap.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class MerlinResurrectionManager : MonoBehaviour
@@ -50,6 +51,10 @@ namespace ArthurianAutobattler
         /// <summary>tip: victory-panel-spacing — gold ledger sits under the headline, not inside it.</summary>
         private TextMeshProUGUI victoryGoldLedgerText;
         private string lastVictoryGoldLedger;
+        /// <summary>tip: victory-leaderboard — top units from this wave's marched roster.</summary>
+        private TextMeshProUGUI topUnitsLeaderboardText;
+        private bool victoryDraftVisible;
+        private string lastPromotionSummary;
         /// <summary>Blocks double AdvanceNight when scene persistent + runtime listeners both fire.</summary>
         private bool advancingNight;
         /// <summary>One wire pass per victory/resurrection show — stops EndBattle double-bind logs.</summary>
@@ -474,10 +479,11 @@ namespace ArthurianAutobattler
                 ? "\n" + loopMythic.lastPromotionCardText + "\n"
                 : "";
             lastVictoryGoldLedger = flockBreakdown ?? "";
+            lastPromotionSummary = promo;
             string msg =
-                $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{promo}{mythic}\n\n"
-                + "Open the <b>King's Draft Pack</b>, then press <b>Next Night</b>.\n\n"
-                + "Survivors return to the pews with ★. Train, Mediate, or Scout before the next March.";
+                $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{mythic}\n"
+                + "Choose one King's Draft card, then press <b>Next Night</b>. Survivors return to the pews with ★.";
+            victoryDraftVisible = true;
             EnsureKingsDraftButtons();
             LayoutVictoryReadability();
             // Buttons once — coroutine must not re-wire (that logged Wire* twice per EndBattle).
@@ -513,11 +519,12 @@ namespace ArthurianAutobattler
             if (loopFlag != null)
                 loopFlag.pendingMidRunWaveVictory = true;
             lastVictoryGoldLedger = "";
+            lastPromotionSummary = "";
+            victoryDraftVisible = false;
+            HideKingsDraftChrome();
             string msg =
-                $"<b>WAVE LOST</b> — Wave {waveFailed} (+{goldEarned}g consolation).\n\n"
-                + "Survivors return to the pews. Unhired pews remain.\n\n"
-                + "The run ends only when you win — or can no longer purchase any soldiers.\n\n"
-                + "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
+                $"<b>WAVE LOST</b> — Wave {waveFailed} (+{goldEarned}g consolation).\n"
+                + "Survivors return to the pews. Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
             LayoutVictoryReadability();
             HideLegacyBankPanel();
             PerkDraftManager.SuppressAllPerkUi();
@@ -553,15 +560,28 @@ namespace ArthurianAutobattler
             string morale = loop != null
                 ? loop.FormatMoraleFooter()
                 : "<b>DEATHS / SURVIVORS / MORALE</b>";
+            if (!string.IsNullOrEmpty(lastPromotionSummary))
+                survivors = survivors + "\n\n" + lastPromotionSummary.Trim();
             if (deathsColumnText != null)
             {
                 deathsColumnText.text = deaths;
                 deathsColumnText.gameObject.SetActive(true);
+                FitRosterColumn(deathsColumnText);
             }
             if (survivorsColumnText != null)
             {
                 survivorsColumnText.text = survivors;
                 survivorsColumnText.gameObject.SetActive(true);
+                FitRosterColumn(survivorsColumnText);
+            }
+            EnsureTopUnitsLeaderboard();
+            if (topUnitsLeaderboardText != null)
+            {
+                topUnitsLeaderboardText.text = loop != null
+                    ? loop.FormatTopUnitsLeaderboard()
+                    : "<color=#FFD700><b>TOP UNITS</b></color>\n<i>No roster.</i>";
+                topUnitsLeaderboardText.gameObject.SetActive(true);
+                FitRosterColumn(topUnitsLeaderboardText);
             }
             if (deathsSurvivorsMoraleText != null)
             {
@@ -583,6 +603,7 @@ namespace ArthurianAutobattler
 
             deathsColumnText = EnsureRosterColumn(host, "DeathsColumn", deathsColumnText);
             survivorsColumnText = EnsureRosterColumn(host, "SurvivorsColumn", survivorsColumnText);
+            EnsureTopUnitsLeaderboard();
 
             if (deathsSurvivorsMoraleText == null)
             {
@@ -636,8 +657,8 @@ namespace ArthurianAutobattler
             bodyRt.anchorMin = new Vector2(0f, 1f);
             bodyRt.anchorMax = new Vector2(1f, 1f);
             bodyRt.pivot = new Vector2(0.5f, 1f);
-            bodyRt.anchoredPosition = Vector2.zero;
-            bodyRt.sizeDelta = new Vector2(-28f, 0f);
+            bodyRt.anchoredPosition = new Vector2(0f, -8f);
+            bodyRt.sizeDelta = new Vector2(-32f, 0f);
             var fitter = tmp.GetComponent<ContentSizeFitter>();
             if (fitter == null) fitter = tmp.gameObject.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
@@ -649,8 +670,37 @@ namespace ArthurianAutobattler
             scroll.horizontal = false;
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
-            StyleReadableTmp(tmp, 15f, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.90f, 0.80f, 1f));
+            scroll.scrollSensitivity = 28f;
+            StyleReadableTmp(tmp, 16f, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.90f, 0.80f, 1f));
+            tmp.margin = new Vector4(10f, 8f, 10f, 8f);
             return tmp;
+        }
+
+        void EnsureTopUnitsLeaderboard()
+        {
+            Transform host = GetVictoryPanelHost();
+            if (host == null) return;
+            topUnitsLeaderboardText = EnsureRosterColumn(host, "TopUnitsLeaderboard", topUnitsLeaderboardText);
+        }
+
+        static void FitRosterColumn(TextMeshProUGUI tmp)
+        {
+            if (tmp == null) return;
+            var body = tmp.rectTransform;
+            var host = body.parent as RectTransform;
+            if (host == null) return;
+            Canvas.ForceUpdateCanvases();
+            tmp.ForceMeshUpdate();
+            float width = Mathf.Max(80f, host.rect.width - 28f);
+            body.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            float height = Mathf.Max(host.rect.height, tmp.preferredHeight + 24f);
+            body.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            var scroll = host.GetComponent<ScrollRect>();
+            if (scroll != null)
+            {
+                scroll.vertical = true;
+                scroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         void EnsureVictoryGoldLedger()
@@ -684,8 +734,8 @@ namespace ArthurianAutobattler
             tmp.richText = true;
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.lineSpacing = 10f;
-            tmp.paragraphSpacing = 6f;
+            tmp.lineSpacing = 8f;
+            tmp.paragraphSpacing = 8f;
             tmp.overflowMode = TextOverflowModes.Overflow;
         }
 
@@ -700,8 +750,8 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: victory-panel-spacing — spread headline, gold, deaths, survivors, and morale
-        /// into separate bands with smaller readable type.
+        /// tip: victory-leaderboard — separate bands: headline, gold, leaderboard,
+        /// deaths, survivors, morale, then three explained King's Draft cards.
         /// </summary>
         public void LayoutVictoryReadability()
         {
@@ -711,35 +761,55 @@ namespace ArthurianAutobattler
             if (host == null) return;
 
             EnsureVictoryGoldLedger();
+            EnsureTopUnitsLeaderboard();
 
             bool hasGold = !string.IsNullOrEmpty(lastVictoryGoldLedger);
-            float loreBottom = hasGold ? 0.80f : 0.72f;
+            bool showDraft = victoryDraftVisible;
+            float loreBottom = showDraft ? 0.905f : 0.835f;
             if (loreNarrativeText != null)
             {
-                PlaceBand(loreNarrativeText.rectTransform, 0.08f, 0.92f, loreBottom, 0.965f);
-                StyleReadableTmp(loreNarrativeText, 22f, TextAlignmentOptions.Center, new Color(0.95f, 0.88f, 0.65f, 1f));
+                PlaceBand(loreNarrativeText.rectTransform, 0.06f, 0.94f, loreBottom, 0.985f);
+                StyleReadableTmp(loreNarrativeText, 24f, TextAlignmentOptions.Center, new Color(0.95f, 0.88f, 0.65f, 1f));
             }
+
+            float midTop = showDraft ? 0.895f : 0.825f;
+            float midBottom = showDraft ? 0.745f : 0.675f;
             if (victoryGoldLedgerText != null)
             {
-                PlaceBand(victoryGoldLedgerText.rectTransform, 0.10f, 0.90f, 0.655f, 0.792f);
+                if (hasGold)
+                    PlaceBand(victoryGoldLedgerText.rectTransform, 0.04f, 0.48f, midBottom, midTop);
                 victoryGoldLedgerText.gameObject.SetActive(hasGold);
+                StyleReadableTmp(victoryGoldLedgerText, 17f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
+            }
+            if (topUnitsLeaderboardText != null)
+            {
+                float x0 = hasGold ? 0.52f : 0.18f;
+                float x1 = hasGold ? 0.96f : 0.82f;
+                PlaceBand(topUnitsLeaderboardText.transform.parent as RectTransform, x0, x1, midBottom, midTop);
+                topUnitsLeaderboardText.gameObject.SetActive(true);
             }
 
-            float columnsTop = hasGold ? 0.645f : 0.705f;
+            float columnsTop = midBottom - 0.012f;
+            float columnsBottom = showDraft ? 0.500f : 0.220f;
             if (deathsColumnText != null)
-                PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.04f, 0.48f, 0.365f, columnsTop);
+                PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.04f, 0.49f, columnsBottom, columnsTop);
             if (survivorsColumnText != null)
-                PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.52f, 0.96f, 0.365f, columnsTop);
+                PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.51f, 0.96f, columnsBottom, columnsTop);
             if (deathsSurvivorsMoraleText != null)
-                PlaceBand(deathsSurvivorsMoraleText.rectTransform, 0.08f, 0.92f, 0.318f, 0.358f);
+            {
+                float moraleTop = columnsBottom - 0.006f;
+                float moraleBottom = showDraft ? 0.458f : 0.176f;
+                PlaceBand(deathsSurvivorsMoraleText.rectTransform, 0.06f, 0.94f, moraleBottom, moraleTop);
+                StyleReadableTmp(deathsSurvivorsMoraleText, 16f, TextAlignmentOptions.Center, new Color(0.9f, 0.88f, 0.78f, 1f));
+            }
 
             if (runeStatusText != null)
-            {
-                PlaceBand(runeStatusText.rectTransform, 0.12f, 0.88f, 0.278f, 0.314f);
-                StyleReadableTmp(runeStatusText, 15f, TextAlignmentOptions.Center, new Color(0.8f, 0.85f, 0.9f, 1f));
-            }
-            if (kingsDraftLabel != null)
-                PlaceBand(kingsDraftLabel.rectTransform, 0.10f, 0.90f, 0.230f, 0.272f);
+                runeStatusText.gameObject.SetActive(false);
+
+            LayoutKingsDraftCards(showDraft);
+            FitRosterColumn(deathsColumnText);
+            FitRosterColumn(survivorsColumnText);
+            FitRosterColumn(topUnitsLeaderboardText);
         }
 
         /// <summary>Last-resort: always leave a clickable Next Night on the victory canvas.</summary>
@@ -968,6 +1038,9 @@ namespace ArthurianAutobattler
         {
             BeginVictoryShow();
             lastVictoryGoldLedger = "";
+            lastPromotionSummary = "";
+            victoryDraftVisible = false;
+            HideKingsDraftChrome();
             EnsureResurrectionCanvas();
             PromoteVictoryCanvas();
             HideLegacyBankPanel();
@@ -1155,18 +1228,12 @@ namespace ArthurianAutobattler
             if (rationsBankText != null)
                 rationsBankText.gameObject.SetActive(false);
             if (runeStatusText != null)
-            {
-                runeStatusText.text =
-                    "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
-                runeStatusText.fontSize = 15f;
-                runeStatusText.textWrappingMode = TextWrappingModes.Normal;
-                runeStatusText.gameObject.SetActive(true);
-            }
+                runeStatusText.gameObject.SetActive(false);
             if (loreNarrativeText != null)
             {
-                loreNarrativeText.fontSize = 22f;
+                loreNarrativeText.fontSize = 24f;
                 loreNarrativeText.textWrappingMode = TextWrappingModes.Normal;
-                loreNarrativeText.lineSpacing = 10f;
+                loreNarrativeText.lineSpacing = 8f;
             }
             LayoutVictoryReadability();
         }
@@ -1227,6 +1294,12 @@ namespace ArthurianAutobattler
         Button kingsDraftSalvageBtn;
         Button kingsDraftSwapBtn;
         TextMeshProUGUI kingsDraftLabel;
+        TextMeshProUGUI kingsDraftOpenHelp;
+        TextMeshProUGUI kingsDraftSalvageHelp;
+        TextMeshProUGUI kingsDraftSwapHelp;
+        RectTransform kingsDraftOpenCard;
+        RectTransform kingsDraftSalvageCard;
+        RectTransform kingsDraftSwapCard;
 
         void EnsureKingsDraftButtons()
         {
@@ -1239,33 +1312,56 @@ namespace ArthurianAutobattler
             {
                 var go = new GameObject("KingsDraftCard", typeof(RectTransform), typeof(TextMeshProUGUI));
                 go.transform.SetParent(host, false);
-                var rt = go.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(0.10f, 0.230f);
-                rt.anchorMax = new Vector2(0.90f, 0.272f);
-                rt.offsetMin = Vector2.zero;
-                rt.offsetMax = Vector2.zero;
                 kingsDraftLabel = go.GetComponent<TextMeshProUGUI>();
-                kingsDraftLabel.fontSize = 16f;
-                kingsDraftLabel.alignment = TextAlignmentOptions.Center;
-                kingsDraftLabel.richText = true;
-                kingsDraftLabel.textWrappingMode = TextWrappingModes.Normal;
-                kingsDraftLabel.lineSpacing = 6f;
+                StyleReadableTmp(kingsDraftLabel, 18f, TextAlignmentOptions.Center, new Color(1f, 0.86f, 0.4f, 1f));
             }
-            kingsDraftOpenBtn = EnsureDraftButton(host, "KingsDraftOpen", "Open King's Draft Pack", 0.08f, OnOpenKingsDraft);
-            kingsDraftSalvageBtn = EnsureDraftButton(host, "KingsDraftSalvage", "Salvage +60g", 0.38f, OnSalvageKingsDraft);
-            kingsDraftSwapBtn = EnsureDraftButton(host, "KingsDraftSwap", "Swap last warband unit", 0.68f, OnSwapKingsDraft);
+            kingsDraftOpenCard = EnsureDraftCard(host, "KingsDraftOpenCard", out kingsDraftOpenHelp);
+            kingsDraftSalvageCard = EnsureDraftCard(host, "KingsDraftSalvageCard", out kingsDraftSalvageHelp);
+            kingsDraftSwapCard = EnsureDraftCard(host, "KingsDraftSwapCard", out kingsDraftSwapHelp);
+            kingsDraftOpenBtn = EnsureDraftButton(kingsDraftOpenCard, "KingsDraftOpen", "Open King's Draft Pack", OnOpenKingsDraft);
+            kingsDraftSalvageBtn = EnsureDraftButton(kingsDraftSalvageCard, "KingsDraftSalvage", "Salvage +60g", OnSalvageKingsDraft);
+            kingsDraftSwapBtn = EnsureDraftButton(kingsDraftSwapCard, "KingsDraftSwap", "Swap last warband unit", OnSwapKingsDraft);
             RefreshKingsDraftCard();
             LayoutVictoryReadability();
         }
 
-        Button EnsureDraftButton(Transform host, string name, string label, float x, UnityEngine.Events.UnityAction click)
+        RectTransform EnsureDraftCard(Transform host, string name, out TextMeshProUGUI help)
         {
-            var existing = host.Find(name);
-            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            Transform existing = host.Find(name);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image));
             if (existing == null) go.transform.SetParent(host, false);
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.12f, 0.10f, 0.06f, 0.92f);
+            img.raycastTarget = true;
+            Transform helpTf = go.transform.Find("Help");
+            if (helpTf == null)
+            {
+                var helpGo = new GameObject("Help", typeof(RectTransform), typeof(TextMeshProUGUI));
+                helpGo.transform.SetParent(go.transform, false);
+                help = helpGo.GetComponent<TextMeshProUGUI>();
+            }
+            else help = helpTf.GetComponent<TextMeshProUGUI>();
+            StyleReadableTmp(help, 15f, TextAlignmentOptions.TopLeft, new Color(0.93f, 0.90f, 0.78f, 1f));
+            var hrt = help.rectTransform;
+            hrt.anchorMin = new Vector2(0.06f, 0.28f);
+            hrt.anchorMax = new Vector2(0.94f, 0.94f);
+            hrt.offsetMin = Vector2.zero;
+            hrt.offsetMax = Vector2.zero;
+            go.SetActive(true);
+            return go.GetComponent<RectTransform>();
+        }
+
+        Button EnsureDraftButton(Transform card, string name, string label, UnityEngine.Events.UnityAction click)
+        {
+            Transform host = GetVictoryPanelHost();
+            Transform existing = card != null ? card.Find(name) : null;
+            if (existing == null && host != null) existing = host.Find(name);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            if (card != null) go.transform.SetParent(card, false);
+            else if (existing == null && host != null) go.transform.SetParent(host, false);
             var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(x, 0.180f);
-            rt.anchorMax = new Vector2(x + 0.24f, 0.224f);
+            rt.anchorMin = new Vector2(0.06f, 0.04f);
+            rt.anchorMax = new Vector2(0.94f, 0.24f);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             go.GetComponent<Image>().color = new Color(0.28f, 0.22f, 0.1f, 0.95f);
@@ -1275,23 +1371,48 @@ namespace ArthurianAutobattler
             {
                 var lgo = new GameObject("L", typeof(RectTransform), typeof(TextMeshProUGUI));
                 lgo.transform.SetParent(go.transform, false);
-                var lrt = lgo.GetComponent<RectTransform>();
-                lrt.anchorMin = Vector2.zero;
-                lrt.anchorMax = Vector2.one;
-                lrt.offsetMin = Vector2.zero;
-                lrt.offsetMax = Vector2.zero;
                 tmp = lgo.GetComponent<TextMeshProUGUI>();
             }
             else tmp = tmpTf.GetComponent<TextMeshProUGUI>();
+            var lrt = tmp.rectTransform;
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = Vector2.zero;
+            lrt.offsetMax = Vector2.zero;
             tmp.text = label;
-            tmp.fontSize = 15f;
+            tmp.fontSize = 16f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.color = new Color(0.98f, 0.92f, 0.72f, 1f);
             var btn = go.GetComponent<Button>();
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(click);
             go.SetActive(true);
             return btn;
+        }
+
+        void LayoutKingsDraftCards(bool show)
+        {
+            if (kingsDraftLabel != null)
+            {
+                PlaceBand(kingsDraftLabel.rectTransform, 0.06f, 0.94f, 0.418f, 0.454f);
+                kingsDraftLabel.gameObject.SetActive(show);
+            }
+            PlaceBand(kingsDraftOpenCard, 0.04f, 0.34f, 0.185f, 0.412f);
+            PlaceBand(kingsDraftSalvageCard, 0.36f, 0.64f, 0.185f, 0.412f);
+            PlaceBand(kingsDraftSwapCard, 0.66f, 0.96f, 0.185f, 0.412f);
+            if (kingsDraftOpenCard != null) kingsDraftOpenCard.gameObject.SetActive(show);
+            if (kingsDraftSalvageCard != null) kingsDraftSalvageCard.gameObject.SetActive(show);
+            if (kingsDraftSwapCard != null) kingsDraftSwapCard.gameObject.SetActive(show);
+            if (kingsDraftOpenBtn != null) kingsDraftOpenBtn.gameObject.SetActive(show);
+            if (kingsDraftSalvageBtn != null) kingsDraftSalvageBtn.gameObject.SetActive(show);
+            if (kingsDraftSwapBtn != null) kingsDraftSwapBtn.gameObject.SetActive(show);
+        }
+
+        void HideKingsDraftChrome()
+        {
+            victoryDraftVisible = false;
+            LayoutKingsDraftCards(false);
         }
 
         void RefreshKingsDraftCard()
@@ -1301,10 +1422,31 @@ namespace ArthurianAutobattler
             if (kingsDraftLabel != null)
             {
                 kingsDraftLabel.text = draft != null
-                    ? $"<color=#FFD700>KING'S DRAFT</color>  {draft.characterName} ({draft.unitType}) ★{draft.EffectiveVeteranRank}"
+                    ? $"<color=#FFD700>KING'S DRAFT</color>   {draft.characterName}  ({draft.unitType})  ★{draft.EffectiveVeteranRank}   — pick one card"
                     : (loop != null && loop.kingsDraftOpened
-                        ? "King's Draft resolved."
+                        ? "King's Draft resolved. Press Next Night when ready."
                         : "King's Draft pack sealed.");
+            }
+            if (kingsDraftOpenHelp != null)
+            {
+                kingsDraftOpenHelp.text =
+                    "<b>What:</b> Take this hero.\n"
+                    + "<b>Goes:</b> Warband if a battle slot is free (up to 48); else town pool / pews.\n"
+                    + "<b>Use:</b> Next March. Draft heroes stay until killed. Next Night auto-opens if you skip.";
+            }
+            if (kingsDraftSalvageHelp != null)
+            {
+                kingsDraftSalvageHelp.text =
+                    "<b>What:</b> Discard the hero for +60g.\n"
+                    + "<b>Goes:</b> Church purse, right now.\n"
+                    + "<b>Use:</b> Next night in church — hire, Train, Scout, and other town costs.";
+            }
+            if (kingsDraftSwapHelp != null)
+            {
+                kingsDraftSwapHelp.text =
+                    "<b>What:</b> Drop the last warband unit (or last town-pool unit if the warband is empty).\n"
+                    + "<b>Goes:</b> Draft hero takes that place, same as Open.\n"
+                    + "<b>Use:</b> This victory screen, when you want the new hero instead of that last unit.";
             }
             bool pending = draft != null;
             if (kingsDraftOpenBtn != null) kingsDraftOpenBtn.interactable = pending;
