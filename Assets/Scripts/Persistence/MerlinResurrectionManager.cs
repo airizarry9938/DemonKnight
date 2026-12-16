@@ -8,6 +8,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: victory-panel-spacing — victory / deaths / survivors screens use smaller type, split columns, extra gap.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
     public class MerlinResurrectionManager : MonoBehaviour
     {
@@ -40,8 +41,15 @@ namespace ArthurianAutobattler
 
         private Button endRunButton;
         private Button nextNightButton;
-        /// <summary>tip: fix-survivor-stats-victory-morale — deaths / survivors / morale panel body.</summary>
+        /// <summary>tip: fix-survivor-stats-victory-morale — morale footer (and fallback combined body).</summary>
         private TextMeshProUGUI deathsSurvivorsMoraleText;
+        /// <summary>tip: victory-panel-spacing — left deaths column.</summary>
+        private TextMeshProUGUI deathsColumnText;
+        /// <summary>tip: victory-panel-spacing — right survivors column.</summary>
+        private TextMeshProUGUI survivorsColumnText;
+        /// <summary>tip: victory-panel-spacing — gold ledger sits under the headline, not inside it.</summary>
+        private TextMeshProUGUI victoryGoldLedgerText;
+        private string lastVictoryGoldLedger;
         /// <summary>Blocks double AdvanceNight when scene persistent + runtime listeners both fire.</summary>
         private bool advancingNight;
         /// <summary>One wire pass per victory/resurrection show — stops EndBattle double-bind logs.</summary>
@@ -253,6 +261,7 @@ namespace ArthurianAutobattler
                 }
             }
             ResolveLoreNarrativeText();
+            LayoutVictoryReadability();
         }
 
         void ResolveLoreNarrativeText()
@@ -332,12 +341,12 @@ namespace ArthurianAutobattler
             tmp.gameObject.SetActive(true);
             tmp.text = label;
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.fontSize = 32f;
+            tmp.fontSize = 26f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.color = new Color(0.08f, 0.06f, 0.04f, 1f); // dark ink on amber
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            if (tmp.fontSize < 28f) tmp.fontSize = 32f;
+            tmp.lineSpacing = 4f;
         }
 
         void EnsureLegacyBankPanelRef()
@@ -410,7 +419,10 @@ namespace ArthurianAutobattler
             lrt.offsetMax = Vector2.zero;
             loreNarrativeText = loreGo.GetComponent<TextMeshProUGUI>();
             loreNarrativeText.alignment = TextAlignmentOptions.Center;
-            loreNarrativeText.fontSize = 36f;
+            loreNarrativeText.fontSize = 22f;
+            loreNarrativeText.lineSpacing = 10f;
+            loreNarrativeText.paragraphSpacing = 8f;
+            loreNarrativeText.textWrappingMode = TextWrappingModes.Normal;
             loreNarrativeText.color = new Color(0.95f, 0.88f, 0.65f);
 
             var statusGo = new GameObject("RuneStatus", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -422,7 +434,9 @@ namespace ArthurianAutobattler
             srt.offsetMax = Vector2.zero;
             runeStatusText = statusGo.GetComponent<TextMeshProUGUI>();
             runeStatusText.alignment = TextAlignmentOptions.Center;
-            runeStatusText.fontSize = 22f;
+            runeStatusText.fontSize = 16f;
+            runeStatusText.lineSpacing = 6f;
+            runeStatusText.textWrappingMode = TextWrappingModes.Normal;
             runeStatusText.color = new Color(0.8f, 0.85f, 0.9f);
 
             resurrectionCanvas = canvasGo;
@@ -449,9 +463,6 @@ namespace ArthurianAutobattler
                 var loop = loopFlag ?? GameLoopManager.Instance;
                 flockBreakdown = loop != null ? loop.lastFlockUpkeepBreakdown : null;
             }
-            string flockLine = string.IsNullOrEmpty(flockBreakdown)
-                ? ""
-                : $"\n{flockBreakdown}\n";
             string mythic = "";
             var loopMythic = GameLoopManager.Instance;
             if (loopMythic != null && loopMythic.lastMythicVesselAscensionBanner)
@@ -462,11 +473,13 @@ namespace ArthurianAutobattler
             string promo = loopMythic != null && !string.IsNullOrEmpty(loopMythic.lastPromotionCardText)
                 ? "\n" + loopMythic.lastPromotionCardText + "\n"
                 : "";
+            lastVictoryGoldLedger = flockBreakdown ?? "";
             string msg =
-                $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{flockLine}{promo}{mythic}\n"
-                + "Open the <b>King's Draft Pack</b>, then press <b>Next Night</b>.\n"
+                $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{promo}{mythic}\n\n"
+                + "Open the <b>King's Draft Pack</b>, then press <b>Next Night</b>.\n\n"
                 + "Survivors return to the pews with ★. Train, Mediate, or Scout before the next March.";
             EnsureKingsDraftButtons();
+            LayoutVictoryReadability();
             // Buttons once — coroutine must not re-wire (that logged Wire* twice per EndBattle).
             HideLegacyBankPanel();
             PerkDraftManager.SuppressAllPerkUi();
@@ -499,11 +512,13 @@ namespace ArthurianAutobattler
             var loopFlag = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
             if (loopFlag != null)
                 loopFlag.pendingMidRunWaveVictory = true;
+            lastVictoryGoldLedger = "";
             string msg =
-                $"<b>WAVE LOST</b> — Wave {waveFailed} (+{goldEarned}g consolation).\n"
-                + "Survivors return to the pews. Unhired pews remain.\n"
-                + "The run ends only when you win — or can no longer purchase any soldiers.\n"
+                $"<b>WAVE LOST</b> — Wave {waveFailed} (+{goldEarned}g consolation).\n\n"
+                + "Survivors return to the pews. Unhired pews remain.\n\n"
+                + "The run ends only when you win — or can no longer purchase any soldiers.\n\n"
                 + "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
+            LayoutVictoryReadability();
             HideLegacyBankPanel();
             PerkDraftManager.SuppressAllPerkUi();
             ResolveLoreNarrativeText();
@@ -527,63 +542,204 @@ namespace ArthurianAutobattler
         public void RefreshDeathsSurvivorsMoralePanel()
         {
             EnsureDeathsSurvivorsMoralePanel();
+            LayoutVictoryReadability();
             var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
-            string body = loop != null
-                ? loop.FormatDeathsSurvivorsMoralePanel()
-                : "<b>DEATHS / SURVIVORS / MORALE</b>\n<i>No roster.</i>";
+            string deaths = loop != null
+                ? loop.FormatDeathsColumn()
+                : "<color=#FF8888><b>Deaths</b></color>\n<i>No roster.</i>";
+            string survivors = loop != null
+                ? loop.FormatSurvivorsColumn()
+                : "<color=#7CFF9A><b>Survivors</b></color>\n<i>No roster.</i>";
+            string morale = loop != null
+                ? loop.FormatMoraleFooter()
+                : "<b>DEATHS / SURVIVORS / MORALE</b>";
+            if (deathsColumnText != null)
+            {
+                deathsColumnText.text = deaths;
+                deathsColumnText.gameObject.SetActive(true);
+            }
+            if (survivorsColumnText != null)
+            {
+                survivorsColumnText.text = survivors;
+                survivorsColumnText.gameObject.SetActive(true);
+            }
             if (deathsSurvivorsMoraleText != null)
             {
-                deathsSurvivorsMoraleText.text = body;
+                deathsSurvivorsMoraleText.text = morale;
                 deathsSurvivorsMoraleText.gameObject.SetActive(true);
             }
             // Also mirror into runeStatus when dedicated TMP missing (Downloads partial UI).
             else if (runeStatusText != null)
-                runeStatusText.text = body;
+                runeStatusText.text = loop != null
+                    ? loop.FormatDeathsSurvivorsMoralePanel()
+                    : morale;
         }
 
         void EnsureDeathsSurvivorsMoralePanel()
         {
             EnsureResurrectionCanvas();
-            if (deathsSurvivorsMoraleText != null) return;
-
-            Transform host = resurrectionCanvas != null
-                ? (resurrectionCanvas.transform.Find("ResurrectionPanel")
-                   ?? resurrectionCanvas.transform)
-                : null;
+            Transform host = GetVictoryPanelHost();
             if (host == null) return;
 
-            Transform existing = host.Find("DeathsSurvivorsMorale");
-            if (existing != null)
-            {
-                deathsSurvivorsMoraleText = existing.GetComponent<TextMeshProUGUI>();
-                if (deathsSurvivorsMoraleText != null) return;
-            }
+            deathsColumnText = EnsureRosterColumn(host, "DeathsColumn", deathsColumnText);
+            survivorsColumnText = EnsureRosterColumn(host, "SurvivorsColumn", survivorsColumnText);
 
-            var go = new GameObject("DeathsSurvivorsMorale", typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(host, false);
+            if (deathsSurvivorsMoraleText == null)
+            {
+                Transform existing = host.Find("DeathsSurvivorsMorale");
+                if (existing != null)
+                    deathsSurvivorsMoraleText = existing.GetComponent<TextMeshProUGUI>();
+            }
+            if (deathsSurvivorsMoraleText == null)
+            {
+                var go = new GameObject("DeathsSurvivorsMorale", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(host, false);
+                deathsSurvivorsMoraleText = go.GetComponent<TextMeshProUGUI>();
+            }
+            StyleReadableTmp(deathsSurvivorsMoraleText, 16f, TextAlignmentOptions.Center, new Color(0.9f, 0.88f, 0.78f, 1f));
+            LayoutVictoryReadability();
+        }
+
+        Transform GetVictoryPanelHost()
+        {
+            if (resurrectionCanvas == null) return null;
+            return resurrectionCanvas.transform.Find("ResurrectionPanel") ?? resurrectionCanvas.transform;
+        }
+
+        TextMeshProUGUI EnsureRosterColumn(Transform host, string name, TextMeshProUGUI cached)
+        {
+            if (cached != null) return cached;
+            Transform existing = host.Find(name);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform));
+            if (existing == null) go.transform.SetParent(host, false);
+
+            Transform textTf = go.transform.Find("Body");
+            TextMeshProUGUI tmp;
+            if (textTf == null)
+            {
+                var body = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+                body.transform.SetParent(go.transform, false);
+                tmp = body.GetComponent<TextMeshProUGUI>();
+            }
+            else tmp = textTf.GetComponent<TextMeshProUGUI>();
+
             var rt = go.GetComponent<RectTransform>();
-            // Sit under the lore block, above Next Night / End Run.
-            rt.anchorMin = new Vector2(0.08f, 0.22f);
-            rt.anchorMax = new Vector2(0.92f, 0.48f);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
-            deathsSurvivorsMoraleText = go.GetComponent<TextMeshProUGUI>();
-            deathsSurvivorsMoraleText.alignment = TextAlignmentOptions.TopLeft;
-            deathsSurvivorsMoraleText.fontSize = 20f;
-            deathsSurvivorsMoraleText.color = new Color(0.9f, 0.88f, 0.78f, 1f);
-            deathsSurvivorsMoraleText.textWrappingMode = TextWrappingModes.Normal;
-            deathsSurvivorsMoraleText.richText = true;
+            var plate = go.GetComponent<Image>();
+            if (plate == null) plate = go.AddComponent<Image>();
+            plate.color = new Color(0.04f, 0.05f, 0.08f, 0.35f);
+            plate.raycastTarget = true;
+            if (go.GetComponent<RectMask2D>() == null)
+                go.AddComponent<RectMask2D>();
+            var bodyRt = tmp.rectTransform;
+            bodyRt.anchorMin = new Vector2(0f, 1f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.pivot = new Vector2(0.5f, 1f);
+            bodyRt.anchoredPosition = Vector2.zero;
+            bodyRt.sizeDelta = new Vector2(-28f, 0f);
+            var fitter = tmp.GetComponent<ContentSizeFitter>();
+            if (fitter == null) fitter = tmp.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = go.GetComponent<ScrollRect>();
+            if (scroll == null) scroll = go.AddComponent<ScrollRect>();
+            scroll.viewport = rt;
+            scroll.content = bodyRt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            StyleReadableTmp(tmp, 15f, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.90f, 0.80f, 1f));
+            return tmp;
+        }
 
-            // Give lore a bit more headroom so the panel does not collide.
+        void EnsureVictoryGoldLedger()
+        {
+            Transform host = GetVictoryPanelHost();
+            if (host == null) return;
+            if (victoryGoldLedgerText == null)
+            {
+                Transform existing = host.Find("VictoryGoldLedger");
+                if (existing != null)
+                    victoryGoldLedgerText = existing.GetComponent<TextMeshProUGUI>();
+            }
+            if (victoryGoldLedgerText == null)
+            {
+                var go = new GameObject("VictoryGoldLedger", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(host, false);
+                victoryGoldLedgerText = go.GetComponent<TextMeshProUGUI>();
+            }
+            StyleReadableTmp(victoryGoldLedgerText, 16f, TextAlignmentOptions.Center, new Color(0.95f, 0.86f, 0.55f, 1f));
+            victoryGoldLedgerText.text = lastVictoryGoldLedger ?? "";
+            victoryGoldLedgerText.gameObject.SetActive(!string.IsNullOrEmpty(lastVictoryGoldLedger));
+        }
+
+        static void StyleReadableTmp(TextMeshProUGUI tmp, float size, TextAlignmentOptions align, Color color)
+        {
+            if (tmp == null) return;
+            tmp.fontSize = size;
+            tmp.enableAutoSizing = false;
+            tmp.alignment = align;
+            tmp.color = color;
+            tmp.richText = true;
+            tmp.raycastTarget = false;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.lineSpacing = 10f;
+            tmp.paragraphSpacing = 6f;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+        }
+
+        static void PlaceBand(RectTransform rt, float x0, float x1, float y0, float y1)
+        {
+            if (rt == null) return;
+            rt.anchorMin = new Vector2(x0, y0);
+            rt.anchorMax = new Vector2(x1, y1);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            rt.localScale = Vector3.one;
+        }
+
+        /// <summary>
+        /// tip: victory-panel-spacing — spread headline, gold, deaths, survivors, and morale
+        /// into separate bands with smaller readable type.
+        /// </summary>
+        public void LayoutVictoryReadability()
+        {
+            EnsureResurrectionCanvas();
+            ResolveLoreNarrativeText();
+            Transform host = GetVictoryPanelHost();
+            if (host == null) return;
+
+            EnsureVictoryGoldLedger();
+
+            bool hasGold = !string.IsNullOrEmpty(lastVictoryGoldLedger);
+            float loreBottom = hasGold ? 0.80f : 0.72f;
             if (loreNarrativeText != null)
             {
-                var lrt = loreNarrativeText.rectTransform;
-                if (lrt != null && lrt.anchorMin.y < 0.48f)
-                {
-                    lrt.anchorMin = new Vector2(lrt.anchorMin.x, 0.50f);
-                    lrt.anchorMax = new Vector2(lrt.anchorMax.x, 0.90f);
-                }
+                PlaceBand(loreNarrativeText.rectTransform, 0.08f, 0.92f, loreBottom, 0.965f);
+                StyleReadableTmp(loreNarrativeText, 22f, TextAlignmentOptions.Center, new Color(0.95f, 0.88f, 0.65f, 1f));
             }
+            if (victoryGoldLedgerText != null)
+            {
+                PlaceBand(victoryGoldLedgerText.rectTransform, 0.10f, 0.90f, 0.655f, 0.792f);
+                victoryGoldLedgerText.gameObject.SetActive(hasGold);
+            }
+
+            float columnsTop = hasGold ? 0.645f : 0.705f;
+            if (deathsColumnText != null)
+                PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.04f, 0.48f, 0.365f, columnsTop);
+            if (survivorsColumnText != null)
+                PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.52f, 0.96f, 0.365f, columnsTop);
+            if (deathsSurvivorsMoraleText != null)
+                PlaceBand(deathsSurvivorsMoraleText.rectTransform, 0.08f, 0.92f, 0.318f, 0.358f);
+
+            if (runeStatusText != null)
+            {
+                PlaceBand(runeStatusText.rectTransform, 0.12f, 0.88f, 0.278f, 0.314f);
+                StyleReadableTmp(runeStatusText, 15f, TextAlignmentOptions.Center, new Color(0.8f, 0.85f, 0.9f, 1f));
+            }
+            if (kingsDraftLabel != null)
+                PlaceBand(kingsDraftLabel.rectTransform, 0.10f, 0.90f, 0.230f, 0.272f);
         }
 
         /// <summary>Last-resort: always leave a clickable Next Night on the victory canvas.</summary>
@@ -811,6 +967,7 @@ namespace ArthurianAutobattler
         private IEnumerator PlayResurrectionSequence(int earnedPoints, bool defeatedNimue, string customReason)
         {
             BeginVictoryShow();
+            lastVictoryGoldLedger = "";
             EnsureResurrectionCanvas();
             PromoteVictoryCanvas();
             HideLegacyBankPanel();
@@ -1001,11 +1158,17 @@ namespace ArthurianAutobattler
             {
                 runeStatusText.text =
                     "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
-                if (runeStatusText.fontSize < 18f) runeStatusText.fontSize = 18f;
+                runeStatusText.fontSize = 15f;
+                runeStatusText.textWrappingMode = TextWrappingModes.Normal;
                 runeStatusText.gameObject.SetActive(true);
             }
-            if (loreNarrativeText != null && loreNarrativeText.fontSize < 28f)
-                loreNarrativeText.fontSize = 28f;
+            if (loreNarrativeText != null)
+            {
+                loreNarrativeText.fontSize = 22f;
+                loreNarrativeText.textWrappingMode = TextWrappingModes.Normal;
+                loreNarrativeText.lineSpacing = 10f;
+            }
+            LayoutVictoryReadability();
         }
 
         private static string DescribeGossipEffect(int rank) => rank switch
@@ -1077,19 +1240,22 @@ namespace ArthurianAutobattler
                 var go = new GameObject("KingsDraftCard", typeof(RectTransform), typeof(TextMeshProUGUI));
                 go.transform.SetParent(host, false);
                 var rt = go.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(0.08f, 0.12f);
-                rt.anchorMax = new Vector2(0.92f, 0.22f);
+                rt.anchorMin = new Vector2(0.10f, 0.230f);
+                rt.anchorMax = new Vector2(0.90f, 0.272f);
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
                 kingsDraftLabel = go.GetComponent<TextMeshProUGUI>();
-                kingsDraftLabel.fontSize = 18f;
+                kingsDraftLabel.fontSize = 16f;
                 kingsDraftLabel.alignment = TextAlignmentOptions.Center;
                 kingsDraftLabel.richText = true;
+                kingsDraftLabel.textWrappingMode = TextWrappingModes.Normal;
+                kingsDraftLabel.lineSpacing = 6f;
             }
             kingsDraftOpenBtn = EnsureDraftButton(host, "KingsDraftOpen", "Open King's Draft Pack", 0.08f, OnOpenKingsDraft);
             kingsDraftSalvageBtn = EnsureDraftButton(host, "KingsDraftSalvage", "Salvage +60g", 0.38f, OnSalvageKingsDraft);
             kingsDraftSwapBtn = EnsureDraftButton(host, "KingsDraftSwap", "Swap last warband unit", 0.68f, OnSwapKingsDraft);
             RefreshKingsDraftCard();
+            LayoutVictoryReadability();
         }
 
         Button EnsureDraftButton(Transform host, string name, string label, float x, UnityEngine.Events.UnityAction click)
@@ -1098,8 +1264,8 @@ namespace ArthurianAutobattler
             GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             if (existing == null) go.transform.SetParent(host, false);
             var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(x, 0.04f);
-            rt.anchorMax = new Vector2(x + 0.24f, 0.11f);
+            rt.anchorMin = new Vector2(x, 0.180f);
+            rt.anchorMax = new Vector2(x + 0.24f, 0.224f);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             go.GetComponent<Image>().color = new Color(0.28f, 0.22f, 0.1f, 0.95f);
@@ -1118,8 +1284,9 @@ namespace ArthurianAutobattler
             }
             else tmp = tmpTf.GetComponent<TextMeshProUGUI>();
             tmp.text = label;
-            tmp.fontSize = 14f;
+            tmp.fontSize = 15f;
             tmp.alignment = TextAlignmentOptions.Center;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
             var btn = go.GetComponent<Button>();
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(click);

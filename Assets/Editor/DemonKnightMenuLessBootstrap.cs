@@ -1,3 +1,4 @@
+// tip: victory-panel-spacing — Menu-less recovery for spaced victory screens; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System / System.StringComparison CS0103; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Peasant Tab 7 Action 1 plays in battle; Tab 7 beats Tab 6; SoftPromote Persist untouched.
@@ -60,7 +61,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab7-battle-custom-frames";
+    public const string TipPackageId = "victory-panel-spacing";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -91,8 +92,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → tab7-battle-custom-frames feature 496d572. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "496d5720c929dbd31609b759e8b016ae1d48644b";
+    /// <summary>HardTip pin → victory-panel-spacing feature 7ce7371. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "7ce73711e8c866bb9aea3c181d105747d3f982c8";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -361,7 +362,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab7-battle-custom-frames)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (victory-panel-spacing)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);

@@ -1,3 +1,4 @@
+// tip: victory-panel-spacing — Escape lands spaced victory / deaths / survivors layout; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System / System.StringComparison CS0103; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Peasant Tab 7 Action 1 plays in battle; Tab 7 beats Tab 6; SoftPromote Persist untouched.
@@ -101,7 +102,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab7-battle-custom-frames";
+    public const string TipPackageId = "victory-panel-spacing";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -1366,7 +1367,9 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
-                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
+                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                || body.IndexOf("FormatDeathsColumn", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-panel-spacing", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
                 return false;
@@ -1468,6 +1471,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("HasInvestigateIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasFullReportIntel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                || body.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-panel-spacing", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing lambda CloseFloatingModals wraps / tip actors pin (reject bare method-group CS1503)";
@@ -1830,7 +1835,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tab7-battle-custom-frames)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (victory-panel-spacing)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

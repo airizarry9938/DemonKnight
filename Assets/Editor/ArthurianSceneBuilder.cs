@@ -432,11 +432,16 @@ public static class ArthurianSceneBuilder
         GameObject resCanvasObj = CreateCanvas("ResurrectionCanvas", 5000);
         resCanvasObj.SetActive(false);
         GameObject resPanel = CreatePanel(resCanvasObj.transform, "ResurrectionPanel",
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 520f),
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
             new Color(0.05f, 0.06f, 0.12f, 0.98f));
+        var resPanelRt = resPanel.GetComponent<RectTransform>();
+        resPanelRt.offsetMin = Vector2.zero;
+        resPanelRt.offsetMax = Vector2.zero;
         var lore = CreateTMP(resPanel.transform, "LoreText",
-            "The Grail Nightmare… Broken Vigil…", 20, TextAlignmentOptions.Center,
-            new Vector2(0f, 160f), new Vector2(820f, 120f));
+            "The Grail Nightmare… Broken Vigil…", 22, TextAlignmentOptions.Center,
+            new Vector2(0f, 280f), new Vector2(1100f, 160f));
+        lore.lineSpacing = 10f;
+        lore.textWrappingMode = TextWrappingModes.Normal;
 
         // Legacy bank panel removed — Next Night advances the night; End Run → Main Menu.
         // Runtime MerlinResurrectionManager also hides any leftover LegacyBankPanel in Downloads scenes.

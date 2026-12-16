@@ -1,5 +1,6 @@
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.
+// tip: victory-panel-spacing — church font floors skip the victory canvas so roster type stays readable; SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK attacks, FRONT defends; deployed count is not capped at 6; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — FlashThiefGlint is a PaperDollSeatView member; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — PlayThiefStealTell calls PaperDollSeatView.FlashThiefGlint; SoftPromote Persist untouched.
@@ -4934,11 +4935,10 @@ public class SomersetChurchUI : MonoBehaviour
                          ?? FindFirstObjectByType<MerlinResurrectionManager>();
             if (merlin != null)
             {
-                if (merlin.resurrectionCanvas != null)
-                    RaiseTmpFloorUnder(merlin.resurrectionCanvas.transform, 22f, 40f);
+                // tip: victory-panel-spacing — do not inflate victory / deaths / survivors type back into a cramped block.
                 if (merlin.legacyBankPanel != null)
                     RaiseTmpFloorUnder(merlin.legacyBankPanel.transform, 20f, 30f);
-                RaiseTmpFloor(merlin.loreNarrativeText, 28f);
+                merlin.LayoutVictoryReadability();
             }
 
             RaiseButtonLabelFloor(tier1Button, 20f);
