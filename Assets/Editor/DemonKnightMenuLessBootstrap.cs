@@ -85,8 +85,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → tab7-fps-time-grid feature PENDING. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "deaaa4c7889b4f544276d5aaf79dbbb7506f2bd6";
+    /// <summary>HardTip pin → tab7-fps-time-grid feature e4b0338. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "e4b0338e8c1882970ef95fa953ed9bdced2f068c";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
