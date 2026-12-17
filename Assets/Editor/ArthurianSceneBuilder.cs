@@ -1,3 +1,4 @@
+// tip: tab8-playlist — scene builder keeps Legends HUD label; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — church HUD Awards button; SoftPromote Persist untouched.
 #if UNITY_EDITOR
 // tip: victory-leaderboard — scene lore type matches the victory overlay; SoftPromote Persist untouched.

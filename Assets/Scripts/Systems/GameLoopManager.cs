@@ -1,3 +1,4 @@
+// tip: tab8-playlist — church pews share the Tab 8 playlist; TryBlockPausedTownAction retained; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — HUD awards count, stacked dice awards, TryBlockPausedTownAction retained; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: architect-cs0104-land — keyboard-selector Sync still requires fix-characterdatabase-cs0246 or tab6-battle-combat-legend; SoftPromote Persist untouched.

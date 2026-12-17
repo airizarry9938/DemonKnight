@@ -1,3 +1,4 @@
+// tip: tab8-playlist — persist companion for playlist tip; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — persist stacked dice awards and jackpot free hires; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: upgrade-hud — persist stacked dice awards and jackpot free hires; SoftPromote Persist untouched.

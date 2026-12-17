@@ -1,3 +1,4 @@
+// tip: tab8-playlist — Force Sync companion for Tab 8 playlist; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Force Sync companion; SoftPromote Persist untouched.
 // tip: upgrade-hud — Force Sync companion; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: tab8-playlist — dice SFX follow the Sound toggle; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — unused dice awards stack across waves; SoftPromote Persist untouched.
 // tip: upgrade-hud — unused dice awards stack across waves; SoftPromote Persist untouched.
 // tip: dice-three-strike-bets — 3 busts lock ante gambling per wave; bet steps 5/20/50g; SoftPromote Persist untouched.

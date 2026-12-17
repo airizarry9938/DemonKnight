@@ -1,3 +1,4 @@
+// tip: tab8-playlist — Sound and Music toggles on boot menu and Esc menu; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard picker + hidden Thieves tax at March; SoftPromote Persist untouched.
 using System.Collections;
@@ -51,6 +52,8 @@ namespace ArthurianAutobattler
         public Button restartButton;
         public Button quitButton;
         public Button closeMenuButton;
+        public Button soundToggleButton;
+        public Button musicToggleButton;
         public GameObject slotsPanel;
         // tip: difficulty-thieves — Easy / Normal / Hard picker before prologue.
         GameObject difficultyPanel;
@@ -78,6 +81,11 @@ namespace ArthurianAutobattler
         const string TipEnterChurchFullHosts = "arthurian-menu-recovery";
 
         private bool slotsAreLoadMode = true;
+
+        /// <summary>True while the boot/Esc menu or New Game parchment is showing.</summary>
+        public bool IsMenuOrParchmentVisible =>
+            (menuRoot != null && menuRoot.activeSelf)
+            || (parchmentRoot != null && parchmentRoot.activeSelf);
 
         public const string PrologueCrawl =
             "LAST KNIGHTS OF SOMERSET\n\n"
@@ -291,6 +299,10 @@ namespace ArthurianAutobattler
 
             EnsureDifficultyPanelBuilt();
             EnsureParchmentBuilt();
+            EnsureAudioTogglesBuilt();
+            SomersetAudioSettings.EnsureLoaded();
+            SomersetAudioSettings.ApplyListener();
+            MusicPlaylistPlayer.EnsureExists();
             // Older Downloads scenes may have menuRoot without Story button — add if missing.
             if (storyButton == null && menuRoot != null)
             {
@@ -383,6 +395,11 @@ namespace ArthurianAutobattler
             quitButton?.onClick.AddListener(OnQuit);
             closeMenuButton?.onClick.RemoveAllListeners();
             closeMenuButton?.onClick.AddListener(HideMenu);
+            soundToggleButton?.onClick.RemoveAllListeners();
+            soundToggleButton?.onClick.AddListener(OnToggleSound);
+            musicToggleButton?.onClick.RemoveAllListeners();
+            musicToggleButton?.onClick.AddListener(OnToggleMusic);
+            RefreshAudioToggleLabels();
 
             parchmentEnterButton?.onClick.RemoveAllListeners();
             parchmentEnterButton?.onClick.AddListener(() => FinishParchment(enterChurch: true));
@@ -446,6 +463,8 @@ namespace ArthurianAutobattler
             if (slotsPanel != null) slotsPanel.SetActive(false);
             transform.SetAsLastSibling();
             RefreshMainButtons();
+            RefreshAudioToggleLabels();
+            MusicPlaylistPlayer.EnsureExists();
             SetStatus(boot
                 ? "NEW GAME clears stale party. Esc = this menu (Quit / Restart / New / Load)."
                 : "Paused — Quit / Restart / New / Load / Save, or Return to Church.");
@@ -1050,6 +1069,56 @@ namespace ArthurianAutobattler
 #else
             Application.Quit();
 #endif
+        }
+
+        void EnsureAudioTogglesBuilt()
+        {
+            if (menuRoot == null) return;
+            if (soundToggleButton == null)
+            {
+                var existing = menuRoot.transform.Find("SoundToggle");
+                if (existing != null) soundToggleButton = existing.GetComponent<Button>();
+            }
+            if (musicToggleButton == null)
+            {
+                var existing = menuRoot.transform.Find("MusicToggle");
+                if (existing != null) musicToggleButton = existing.GetComponent<Button>();
+            }
+            if (soundToggleButton == null)
+                soundToggleButton = MakeButton(menuRoot.transform, "SoundToggle", "Sound: On",
+                    new Vector2(-170f, -380f), new Vector2(300f, 48f));
+            if (musicToggleButton == null)
+                musicToggleButton = MakeButton(menuRoot.transform, "MusicToggle", "Music: On",
+                    new Vector2(170f, -380f), new Vector2(300f, 48f));
+            RefreshAudioToggleLabels();
+        }
+
+        void OnToggleSound()
+        {
+            SomersetAudioSettings.ToggleSound();
+            RefreshAudioToggleLabels();
+            SetStatus(SomersetAudioSettings.SoundEnabled ? "Sound on." : "Sound off.");
+        }
+
+        void OnToggleMusic()
+        {
+            SomersetAudioSettings.ToggleMusic();
+            RefreshAudioToggleLabels();
+            SetStatus(SomersetAudioSettings.MusicEnabled ? "Music on." : "Music off.");
+        }
+
+        void RefreshAudioToggleLabels()
+        {
+            SomersetAudioSettings.EnsureLoaded();
+            SetButtonLabel(soundToggleButton, SomersetAudioSettings.SoundLabel());
+            SetButtonLabel(musicToggleButton, SomersetAudioSettings.MusicLabel());
+        }
+
+        static void SetButtonLabel(Button button, string label)
+        {
+            if (button == null) return;
+            var tmp = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (tmp != null) tmp.text = label ?? "";
         }
 
         private void SetStatus(string msg)

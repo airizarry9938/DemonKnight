@@ -1,3 +1,4 @@
+// tip: tab8-playlist — church pews play the Tab 8 playlist; Legends HUD label stays; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — HUD Awards count + toggle panel; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.

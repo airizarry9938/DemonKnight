@@ -1,3 +1,4 @@
+// tip: tab8-playlist — Tab 7 SFX respects the Sound toggle; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — battle plays Tab 7 only when the resolved slot has custom frames; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-land — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-cs0103 — CombatPresentationPlayer using System for StringComparison; SoftPromote Persist untouched.
@@ -256,6 +257,8 @@ namespace ArthurianAutobattler
         void FireSound(CombatTimelineKeyframe key)
         {
             if (key.audioClip == null) return;
+            SomersetAudioSettings.EnsureLoaded();
+            if (!SomersetAudioSettings.SoundEnabled) return;
             if (audioSource == null)
             {
                 audioSource = GetComponent<AudioSource>();
