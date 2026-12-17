@@ -2,6 +2,7 @@
 // tip: tab7-action1-battle — PlayAttackLunge resolves Action 1 aliases; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — PlayAttackLunge plays Tab 7 basic_attack_1 and warns on empty fallback; SoftPromote Persist untouched.
+// tip: rivalry-highlight — battle actor companion; SoftPromote Persist untouched.
 // tip: battle-attack-leap — attacker leaps toward the directed unit while the attack clip plays, then returns; SoftPromote Persist untouched.
 // tip: battle-dice-turns — PlayHealBeat / PlayMissBeat for sequential dice faces; SoftPromote Persist untouched.
 // tip: row-attack-defense — PlayDefendStance uses Tab 7 defend for FRONT-row guard; SoftPromote Persist untouched.

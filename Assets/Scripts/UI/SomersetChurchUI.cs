@@ -2,6 +2,7 @@
 // tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.
 // tip: victory-leaderboard — church font floors skip the victory canvas so leaderboard / roster type stays readable; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — church font floors skip the victory canvas so roster type stays readable; SoftPromote Persist untouched.
+// tip: rivalry-highlight — selecting a church or warband unit covers live rivals in purple; SoftPromote Persist untouched.
 // tip: battle-attack-leap — attackers leap toward the directed unit; SoftPromote Persist untouched.
 // tip: battle-dice-turns — every living unit rolls; FRONT/BACK only decide who enemies hit first; SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK attacks, FRONT defends; deployed count is not capped at 6; SoftPromote Persist untouched.
@@ -2412,6 +2413,7 @@ public class SomersetChurchUI : MonoBehaviour
             RefreshDossier();
             Town?.RememberChurchSelection(recruit);
             EnsurePanelStatusLine();
+            RefreshRivalryHighlights();
         }
 
         /// <summary>Push TownSplitUIController.playerGold into the HUD gold label.</summary>
@@ -2597,6 +2599,7 @@ public class SomersetChurchUI : MonoBehaviour
                         PewSeatHoverHighlight.Ensure(go, true,
                             onHoverInfo: () => ShowHoverPreview(captured),
                             onRightClick: () => CloseUnitSelectionMenu());
+                        go.GetComponent<PewSeatHoverHighlight>()?.BindRecruit(captured);
                     }
                     else
                         PewSeatHoverHighlight.Ensure(go, false, null, null);
@@ -2629,6 +2632,7 @@ public class SomersetChurchUI : MonoBehaviour
                 + $"StageLayout assign-guides={assignedCount}; "
                 + $"rows 0–{SomersetPewLayout.VisualSpriteRowCount - 1}.");
             RefreshHUD();
+            RefreshRivalryHighlights();
         }
 
         static StageLayoutProfile _churchProfileCache;
@@ -3141,6 +3145,7 @@ public class SomersetChurchUI : MonoBehaviour
             // Keep TownSplit selection in sync for hire/intel helpers — portrait is already on the card.
             Town?.RememberChurchSelection(recruit);
             EnsurePanelStatusLine();
+            RefreshRivalryHighlights();
             Debug.Log(
                 $"[DemonKnight] Unit menu OPEN for {recruit.characterName} (LMB, pew {recruit.pewSeatIndex}) "
                 + "— recruit card (tip fix-church-recruit-inspect).");
@@ -3152,6 +3157,7 @@ public class SomersetChurchUI : MonoBehaviour
             bool wasOpen = dossierModal != null && dossierModal.activeSelf;
             if (dossierModal != null) dossierModal.SetActive(false);
             ClearSeatMenuLocks();
+            ClearRivalryHighlights();
             // tip: keyboard-selector — keep seat focus rim after menu close so WASD can continue.
             if (keyboardFocusSeat >= 0)
             {
@@ -3476,6 +3482,17 @@ public class SomersetChurchUI : MonoBehaviour
                 var h = v.GetComponent<PewSeatHoverHighlight>();
                 h?.SetMenuLocked(false);
             }
+            ClearWarbandMenuLocks(warbandListContainer);
+            ClearWarbandMenuLocks(formationDiagramRoot);
+        }
+
+        static void ClearWarbandMenuLocks(Transform root)
+        {
+            if (root == null) return;
+            var highlights = root.GetComponentsInChildren<PewSeatHoverHighlight>(true);
+            if (highlights == null) return;
+            for (int i = 0; i < highlights.Length; i++)
+                highlights[i]?.SetMenuLocked(false);
         }
 
         void LockSeatHighlight(RecruitInstance recruit)
@@ -3490,6 +3507,111 @@ public class SomersetChurchUI : MonoBehaviour
                 if (h != null) h.SetMenuLocked(true);
                 break;
             }
+            LockWarbandHighlight(warbandListContainer, recruit);
+            LockWarbandHighlight(formationDiagramRoot, recruit);
+        }
+
+        static void LockWarbandHighlight(Transform root, RecruitInstance recruit)
+        {
+            if (root == null || recruit == null) return;
+            var highlights = root.GetComponentsInChildren<PewSeatHoverHighlight>(true);
+            if (highlights == null) return;
+            for (int i = 0; i < highlights.Length; i++)
+            {
+                var h = highlights[i];
+                if (h == null || h.BoundRecruit == null) continue;
+                if (h.BoundRecruit == recruit
+                    || (!string.IsNullOrEmpty(recruit.unitID) && h.BoundRecruit.unitID == recruit.unitID))
+                    h.SetMenuLocked(true);
+            }
+        }
+
+        /// <summary>
+        /// tip: rivalry-highlight — while a church or warband unit is selected, cover every
+        /// visible unit that currently has a live rivalry with it. Deselect clears the wash.
+        /// Uses <see cref="PartySynergyEvaluator.AreLiveRivals"/> (Mediate suspends the wave).
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public void RefreshRivalryHighlights()
+        {
+            RecruitInstance focus = IsUnitSelectionMenuOpen ? selected : null;
+            ApplyRivalryCoverToPews(focus);
+            ApplyRivalryCoverUnder(warbandListContainer, focus);
+            ApplyRivalryCoverUnder(formationDiagramRoot, focus);
+            ApplyRivalryCoverToTownButtons(focus);
+        }
+
+        /// <summary>tip: rivalry-highlight — deselect / close menus drops every purple rival cover.</summary>
+        public void ClearRivalryHighlights()
+        {
+            ApplyRivalryCoverToPews(null);
+            ApplyRivalryCoverUnder(warbandListContainer, null);
+            ApplyRivalryCoverUnder(formationDiagramRoot, null);
+            ApplyRivalryCoverToTownButtons(null);
+        }
+
+        void ApplyRivalryCoverToPews(RecruitInstance focus)
+        {
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var v = seats[i];
+                if (v == null) continue;
+                var h = v.GetComponent<PewSeatHoverHighlight>();
+                if (h == null) continue;
+                var rec = v.Bound != null ? v.Bound : h.BoundRecruit;
+                h.SetRivalryCover(focus != null && rec != null
+                                  && PartySynergyEvaluator.AreLiveRivals(focus, rec));
+            }
+        }
+
+        static void ApplyRivalryCoverUnder(Transform root, RecruitInstance focus)
+        {
+            if (root == null) return;
+            var highlights = root.GetComponentsInChildren<PewSeatHoverHighlight>(true);
+            if (highlights == null) return;
+            for (int i = 0; i < highlights.Length; i++)
+            {
+                var h = highlights[i];
+                if (h == null) continue;
+                var rec = h.BoundRecruit;
+                h.SetRivalryCover(focus != null && rec != null
+                                  && PartySynergyEvaluator.AreLiveRivals(focus, rec));
+            }
+        }
+
+        void ApplyRivalryCoverToTownButtons(RecruitInstance focus)
+        {
+            var town = Town;
+            if (town == null) return;
+            var highlights = town.GetComponentsInChildren<PewSeatHoverHighlight>(true);
+            if (highlights == null) return;
+            for (int i = 0; i < highlights.Length; i++)
+            {
+                var h = highlights[i];
+                if (h == null) continue;
+                var rec = h.BoundRecruit;
+                h.SetRivalryCover(focus != null && rec != null
+                                  && PartySynergyEvaluator.AreLiveRivals(focus, rec));
+            }
+        }
+
+        void WireWarbandUnitSelect(GameObject host, RecruitInstance member)
+        {
+            if (host == null || member == null) return;
+            var captured = member;
+            var highlight = PewSeatHoverHighlight.Ensure(
+                host, true,
+                onHoverInfo: () => ShowHoverPreview(captured),
+                onRightClick: () => CloseUnitSelectionMenu());
+            highlight?.BindRecruit(captured);
+            var img = host.GetComponent<Image>();
+            if (img != null) img.raycastTarget = true;
+            var btn = host.GetComponent<Button>();
+            if (btn == null) btn = host.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.interactable = true;
+            btn.onClick = new Button.ButtonClickedEvent();
+            btn.onClick.AddListener(() => ToggleUnitSelectionMenu(captured));
         }
 
         private void RefreshDossier()
@@ -3863,6 +3985,7 @@ public class SomersetChurchUI : MonoBehaviour
             Debug.Log($"[DemonKnight] Mediate {cost}g — rivalries suspended this wave.");
             RefreshDossier();
             RefreshHUD();
+            RefreshRivalryHighlights();
         }
 
         /// <summary>One click → one hire / one payment. Idempotent if already in party.</summary>
@@ -4234,6 +4357,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             PlaceFormationBoxes(formationDiagramRoot, back, 0.52f, new Color(0.18f, 0.28f, 0.40f));
             PlaceFormationBoxes(formationDiagramRoot, front, 0.12f, new Color(0.40f, 0.28f, 0.16f));
+            RefreshRivalryHighlights();
 
             if ((party == null || party.Count == 0))
             {
@@ -4244,7 +4368,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
         }
 
-        private static void PlaceFormationBoxes(
+        private void PlaceFormationBoxes(
             Transform parent,
             List<(int num, RecruitInstance r)> units,
             float anchorY,
@@ -4253,7 +4377,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (units == null || units.Count == 0)
             {
                 // Empty slot placeholder so the row is still visible.
-                MakeFormationUnitBox(parent, "—", "", boxColor * 0.55f, 0.42f, anchorY, dim: true);
+                MakeFormationUnitBox(parent, "—", "", boxColor * 0.55f, 0.42f, anchorY, dim: true, member: null);
                 return;
             }
 
@@ -4278,7 +4402,7 @@ public class SomersetChurchUI : MonoBehaviour
                     : meleeBack ? $"#{num}!" : $"#{num}";
                 string letter = revealedThief ? "T" : meleeBack ? "!" : typeLetter;
                 if (meleeBack) fill = new Color(0.85f, 0.55f, 0.12f);
-                MakeFormationUnitBox(parent, label, letter, fill, x, anchorY, dim: false);
+                MakeFormationUnitBox(parent, label, letter, fill, x, anchorY, dim: false, member: r);
             }
         }
 
@@ -4300,9 +4424,9 @@ public class SomersetChurchUI : MonoBehaviour
             return tmp;
         }
 
-        private static void MakeFormationUnitBox(
+        private void MakeFormationUnitBox(
             Transform parent, string numLabel, string typeLetter, Color color,
-            float anchorX, float anchorY, bool dim)
+            float anchorX, float anchorY, bool dim, RecruitInstance member)
         {
             // Outer gold rim
             var rim = new GameObject($"UnitBox_{numLabel}", typeof(RectTransform), typeof(Image));
@@ -4315,7 +4439,7 @@ public class SomersetChurchUI : MonoBehaviour
             rim.GetComponent<Image>().color = dim
                 ? new Color(0.35f, 0.35f, 0.35f, 0.55f)
                 : new Color(0.92f, 0.86f, 0.55f, 0.95f);
-            rim.GetComponent<Image>().raycastTarget = false;
+            rim.GetComponent<Image>().raycastTarget = member != null;
 
             var go = new GameObject("Fill", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(rim.transform, false);
@@ -4345,6 +4469,8 @@ public class SomersetChurchUI : MonoBehaviour
             tmp.color = dim ? new Color(0.55f, 0.55f, 0.55f) : Color.white;
             tmp.richText = true;
             tmp.raycastTarget = false;
+            if (member != null)
+                WireWarbandUnitSelect(rim, member);
         }
 
         private static void EnsureWarbandScrollViewport(Transform warbandRoot)
@@ -4448,6 +4574,7 @@ public class SomersetChurchUI : MonoBehaviour
                     + "Tank / Ranged moves their box on the battalion map above.");
                 Canvas.ForceUpdateCanvases();
                 LayoutRebuilder.ForceRebuildLayoutImmediate(warbandListContainer as RectTransform);
+                RefreshRivalryHighlights();
                 return;
             }
 
@@ -4485,17 +4612,20 @@ public class SomersetChurchUI : MonoBehaviour
                         ApplyWarbandPositionOutline(buttons[1], !frontSelected);
                     }
                     AddSellButtonToWarbandRow(row, m);
+                    WireWarbandUnitSelect(row, m);
                 }
                 else
                 {
                     row = BuildWarbandFallbackRow(warbandListContainer, body);
                     AddTrainButtonsToRow(row, m);
                     AddSellButtonToWarbandRow(row, m);
+                    WireWarbandUnitSelect(row, m);
                 }
             }
 
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(warbandListContainer as RectTransform);
+            RefreshRivalryHighlights();
         }
 
         void AddSellButtonToWarbandRow(GameObject row, RecruitInstance member)
@@ -4893,6 +5023,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (warbandModal != null) warbandModal.SetActive(false);
             if (dossierModal != null) dossierModal.SetActive(false);
             ClearSeatMenuLocks();
+            ClearRivalryHighlights();
 
             // Also force-hide LegendCodexUI panel if it diverged from codexModal ref.
             var codexUi = FindFirstObjectByType<LegendCodexUI>();

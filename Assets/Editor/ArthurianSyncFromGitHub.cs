@@ -1,3 +1,4 @@
+// tip: rivalry-highlight — Force Sync MustRestore church/warband purple rival covers; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Force Sync MustRestore attack leap UnitVisualActor + BattlefieldVisualizer; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Force Sync MustRestore AutoBattler sequential dice turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Force Sync MustRestore Merlin + GameLoop + Church victory leaderboard overlay; SoftPromote Persist untouched.
@@ -119,10 +120,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "4bdf0cbf70f6f90c40312f51b4a875cf9957cda0"; // pin → battle-attack-leap feature 4bdf0cb
+    public const string HardTipCommitSha = "4bdf0cbf70f6f90c40312f51b4a875cf9957cda0"; // pin → rivalry-highlight feature pending
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-attack-leap";
+    private const string ExpectedPackageId = "rivalry-highlight";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -141,6 +142,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "battle-attack-leap",
             "battle-dice-turns",
             "victory-leaderboard",
             "victory-panel-spacing",
@@ -1205,6 +1207,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
@@ -1325,6 +1328,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("RefreshRivalryHighlights", StringComparison.Ordinal) < 0
+                || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0)
@@ -1437,6 +1443,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (flashAt < 0 || animAt < 0 || flashAt > animAt)
             {
                 why = "PaperDoll FlashThiefGlint is outside PaperDollSeatView";
+                return false;
+            }
+            // tip: rivalry-highlight — purple rival cover API must land with the seat view.
+            if (body.IndexOf("SetRivalryCover", StringComparison.Ordinal) < 0
+                || body.IndexOf("BindRecruit", StringComparison.Ordinal) < 0
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0)
+            {
+                why = "PaperDoll missing SetRivalryCover / BindRecruit (rivalry-highlight)";
                 return false;
             }
             return true;
@@ -1579,6 +1593,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack", StringComparison.Ordinal) >= 0)
             {
                 why = "GameDataTypes missing tab7-battle-custom-frames or still has dangling recruit-card else if";
+                return false;
+            }
+            // tip: rivalry-highlight — AreLiveRivals must land with GameDataTypes (church Mediate pairs).
+            if (body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing AreLiveRivals / rivalry-highlight";
                 return false;
             }
             return true;
@@ -4814,6 +4835,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victory-leaderboard")
                    && body.Contains("battle-dice-turns")
                    && body.Contains("battle-attack-leap")
+                   && body.Contains("rivalry-highlight")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("CaptureWaveCasualties")
                    && body.Contains("DiceManager")
@@ -5091,6 +5113,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victory-leaderboard")
                    && body.Contains("battle-dice-turns")
                    && body.Contains("battle-attack-leap")
+                   && body.Contains("rivalry-highlight")
+                   && body.Contains("RefreshRivalryHighlights")
+                   && body.Contains("AreLiveRivals")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("FlashThiefGlint")
                    && (body.Contains("sync-pin-hardtip-actors")
@@ -5249,6 +5274,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("void FlashThiefGlint")
                    && body.Contains("ThiefGlintRoutine")
                    && body.IndexOf("void FlashThiefGlint", StringComparison.Ordinal) < body.IndexOf("class ModularSpriteAnimator", StringComparison.Ordinal)
+                   && body.Contains("SetRivalryCover")
+                   && body.Contains("BindRecruit")
+                   && body.Contains("rivalry-highlight")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
 

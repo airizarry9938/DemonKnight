@@ -8,6 +8,7 @@
 // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8 plane, no letterbox inset); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+// tip: rivalry-highlight — battle visualizer companion; SoftPromote Persist untouched.
 // tip: battle-attack-leap — attacker leaps toward the directed unit on every attack; SoftPromote Persist untouched.
 // tip: battle-dice-turns — heal and miss beats for sequential dice faces; SoftPromote Persist untouched.
 // tip: row-attack-defense — FRONT defend stance uses Tab 7 defend; SoftPromote Persist untouched.
