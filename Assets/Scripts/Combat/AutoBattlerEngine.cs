@@ -26,6 +26,7 @@ namespace ArthurianAutobattler
     // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
+    // tip: battle-dice-turns — every living unit rolls a hidden d6, including FRONT; FRONT/BACK only choose who enemies hit first; SoftPromote Persist untouched.
     // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.
     public class AutoBattlerEngine : MonoBehaviour
     {
@@ -37,9 +38,15 @@ namespace ArthurianAutobattler
         private bool endingBattle;
         /// <summary>Line-pierce column width. Acting and targeting are no longer capped at 6.</summary>
         public int frontlineSize = 6;
-        [Tooltip("Seconds of paced combat time between the player volley and the enemy volley.")]
+        [Tooltip("Seconds of paced combat time kept for old serialized scenes. Dice turns use the watched-beat cap instead.")]
         [Range(0.25f, 2.5f)]
         public float volleyInterval = 1.0f;
+        /// <summary>tip: battle-dice-turns — max unscaled seconds before the next unit may act. Tab 7 holds never stretch this.</summary>
+        public const float WatchedBeatCapSec = 0.22f;
+        /// <summary>Floor so a 48-unit warband still shows which unit acted.</summary>
+        public const float WatchedBeatFloorSec = 0.08f;
+        /// <summary>Large sides shrink the beat so one side stays near this many unscaled seconds.</summary>
+        public const float WatchedSideBudgetSec = 2.6f;
 
         [Header("Pacing")]
         [Tooltip("Combat time scale. 1 = full speed; lower = slower/more tense. Default 0.38.")]
@@ -224,8 +231,10 @@ namespace ArthurianAutobattler
             }
             ApplyFolkHeroAuras();
             TriggerBattleStartPassives();
-            _playerVolleyNext = true;
-            _volleyTimer = 0f;
+            _playerPhaseNext = true;
+            _phaseQueue = null;
+            _phaseIndex = 0;
+            _watchedBeatTimer = 0f;
             isBattling = true;
             BattlefieldVisualizer.Instance?.EnsureParallaxHost();
             // Phase 4 — boss wave micro-shake.
@@ -512,9 +521,39 @@ namespace ArthurianAutobattler
 
         int _combatTurnIndex;
         private float _postAttackPauseTimer;
-        /// <summary>tip: row-attack-defense — true = player BACK volley next; false = enemy volley next.</summary>
-        private bool _playerVolleyNext = true;
-        private float _volleyTimer;
+        /// <summary>tip: battle-dice-turns — true = player units act next, one at a time; false = enemies.</summary>
+        private bool _playerPhaseNext = true;
+        private List<CombatUnit> _phaseQueue;
+        private int _phaseIndex;
+        private float _watchedBeatTimer;
+
+        enum BattleDiceFace { Attack, Block, Miss, Heal, Betray }
+
+        static readonly BattleDiceFace[] NormalDiceTable =
+        {
+            BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss,
+            BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss
+        };
+        static readonly BattleDiceFace[] HealerDiceTable =
+        {
+            BattleDiceFace.Heal, BattleDiceFace.Heal, BattleDiceFace.Heal,
+            BattleDiceFace.Heal, BattleDiceFace.Heal, BattleDiceFace.Heal
+        };
+        static readonly BattleDiceFace[] CowardDiceTable =
+        {
+            BattleDiceFace.Attack, BattleDiceFace.Miss, BattleDiceFace.Miss,
+            BattleDiceFace.Attack, BattleDiceFace.Miss, BattleDiceFace.Block
+        };
+        static readonly BattleDiceFace[] TurncoatDiceTable =
+        {
+            BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss,
+            BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Betray
+        };
+        static readonly BattleDiceFace[] GoldenEggDiceTable =
+        {
+            BattleDiceFace.Attack, BattleDiceFace.Attack, BattleDiceFace.Block,
+            BattleDiceFace.Attack, BattleDiceFace.Attack, BattleDiceFace.Block
+        };
 
         private void Update()
         {
@@ -532,6 +571,17 @@ namespace ArthurianAutobattler
 
             float pace = Mathf.Clamp(combatPace, 0.15f, 1.25f);
             float dt = Time.deltaTime * pace;
+
+            // Watched beat is unscaled and capped. Never wait out a Tab 7 hold (up to 5s).
+            if (_watchedBeatTimer > 0f)
+            {
+                _watchedBeatTimer -= Time.deltaTime;
+                BattlefieldVisualizer.Instance?.SyncFrontlineVisuals(
+                    playerArmy.Where(u => u.IsAlive).ToList(),
+                    demonArmy.Where(u => u.IsAlive).ToList(),
+                    spriteLookup);
+                return;
+            }
 
             // Brief beat after an attack for readability / tension.
             if (_postAttackPauseTimer > 0f)
@@ -568,72 +618,155 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            _volleyTimer -= dt;
-            if (_volleyTimer > 0f) return;
-            _volleyTimer = Mathf.Max(0.25f, volleyInterval);
+            if (_phaseQueue == null)
+                BeginDicePhase();
 
-            bool struck;
-            if (_playerVolleyNext)
+            while (_phaseQueue != null && _phaseIndex < _phaseQueue.Count)
             {
-                // Player phase: FRONT defends (Tab 7 defend). Every living BACK unit attacks once.
-                struck = ResolvePlayerVolley(allHumans, allDemons);
-                _playerVolleyNext = false;
+                var actor = _phaseQueue[_phaseIndex++];
+                if (actor == null || !actor.IsAlive) continue;
+                if (actor.petrifiedTimer > 0f || actor.charmedTimer > 0f) continue;
+
+                bool struck;
+                if (_playerPhaseNext)
+                    struck = ResolvePlayerVolley(
+                        playerArmy.Where(u => u != null && u.IsAlive).ToList(),
+                        demonArmy.Where(u => u != null && u.IsAlive).ToList(),
+                        actor);
+                else
+                    struck = ResolveEnemyVolley(
+                        playerArmy.Where(u => u != null && u.IsAlive).ToList(),
+                        demonArmy.Where(u => u != null && u.IsAlive).ToList(),
+                        actor);
+
+                _watchedBeatTimer = WatchedBeatSeconds(_phaseQueue.Count);
+                if (struck && attackResolvePause > 0f)
+                    _postAttackPauseTimer = 0f;
+                return;
             }
-            else
+
+            if (!_playerPhaseNext)
             {
-                // Enemy phase: every living demon attacks. FRONT first; BACK only if FRONT is wiped.
-                struck = ResolveEnemyVolley(allHumans, allDemons);
-                _playerVolleyNext = true;
                 _combatTurnIndex++;
                 ApplyGreenKnightTurnRegen();
             }
-
-            if (struck && attackResolvePause > 0f)
-                _postAttackPauseTimer = attackResolvePause;
+            _playerPhaseNext = !_playerPhaseNext;
+            _phaseQueue = null;
+            _phaseIndex = 0;
         }
 
-        /// <summary>FRONT holds Tab 7 defend. BACK units each take one attack swing.</summary>
-        bool ResolvePlayerVolley(List<CombatUnit> allHumans, List<CombatUnit> allDemons)
+        void BeginDicePhase()
         {
-            bool struck = false;
-            foreach (var front in allHumans)
-            {
-                if (front == null || !front.IsAlive || !front.IsFrontRow) continue;
-                BattlefieldVisualizer.Instance?.TriggerDefendVisual(front);
-            }
-
-            var backAttackers = allHumans.Where(u => u != null && u.IsAlive && u.IsBackRow).ToList();
-            foreach (var attacker in backAttackers)
-            {
-                if (!attacker.IsAlive || attacker.petrifiedTimer > 0f || attacker.charmedTimer > 0f)
-                    continue;
-                if (allDemons.Count == 0) break;
-                attacker.battleElapsed += volleyInterval;
-                // tip: pause-dice-mediate-warband-priests — pass full warband so Priests heal all allies.
-                ExecuteUnitAction(attacker, allHumans, allDemons.Where(d => d != null && d.IsAlive).ToList());
-                attacker.ResetAttackCooldown();
-                struck = true;
-            }
-            return struck;
+            // Player units in army list order, then enemies in horde list order.
+            // FRONT and BACK both roll. Row only gates who enemies may hit.
+            _phaseQueue = _playerPhaseNext
+                ? playerArmy.Where(u => u != null && u.IsAlive).ToList()
+                : demonArmy.Where(u => u != null && u.IsAlive).ToList();
+            _phaseIndex = 0;
         }
 
-        /// <summary>Every living enemy attacks once against the current legal player row.</summary>
-        bool ResolveEnemyVolley(List<CombatUnit> allHumans, List<CombatUnit> allDemons)
+        static float WatchedBeatSeconds(int livingOnSide)
         {
-            bool struck = false;
+            int n = Mathf.Max(1, livingOnSide);
+            float beat = Mathf.Min(WatchedBeatCapSec, WatchedSideBudgetSec / n);
+            return Mathf.Max(WatchedBeatFloorSec, beat);
+        }
+
+        /// <summary>One living player unit rolls and acts. FRONT and BACK both swing.</summary>
+        bool ResolvePlayerVolley(List<CombatUnit> allHumans, List<CombatUnit> allDemons, CombatUnit actor)
+        {
+            if (actor == null || !actor.IsAlive || allDemons == null || allDemons.Count == 0)
+                return false;
+            actor.battleElapsed += WatchedBeatCapSec;
+            // tip: pause-dice-mediate-warband-priests — pass full warband so Priests heal all allies.
+            ResolveDiceTurn(actor, allHumans, allDemons);
+            actor.ResetAttackCooldown();
+            return true;
+        }
+
+        /// <summary>One living enemy rolls. Legal targets stay FRONT until that row is empty, then BACK.</summary>
+        bool ResolveEnemyVolley(List<CombatUnit> allHumans, List<CombatUnit> allDemons, CombatUnit actor)
+        {
+            if (actor == null || !actor.IsAlive) return false;
             var targets = GetFrontRowTargets(allHumans);
-            foreach (var attacker in allDemons)
+            if (targets.Count == 0) return false;
+            actor.battleElapsed += WatchedBeatCapSec;
+            ResolveDiceTurn(actor, allDemons, targets);
+            actor.ResetAttackCooldown();
+            return true;
+        }
+
+        BattleDiceFace[] DiceTableFor(CombatUnit unit)
+        {
+            if (unit == null) return NormalDiceTable;
+            if (!unit.isDemon && (unit.unitType == UnitType.Priest
+                                  || unit.unitType == UnitType.ArchPriestOfGlastonbury))
+                return HealerDiceTable;
+            if (!unit.isDemon && IsGoldenEggUnit(unit))
+                return GoldenEggDiceTable;
+            if (!unit.isDemon && unit.hiddenTraitId == HiddenPotentialSystem.TraitCoward)
+                return CowardDiceTable;
+            if (!unit.isDemon && unit.hiddenTraitId == HiddenPotentialSystem.TraitTurncoat)
+                return TurncoatDiceTable;
+            // Drunkard, Darkhorse, Mythic, and every other unit use Normal unless a table above matched.
+            return NormalDiceTable;
+        }
+
+        static bool IsGoldenEggUnit(CombatUnit unit)
+        {
+            if (unit == null) return false;
+            if (unit.secretArchetype == SecretArchetype.GoldenEgg) return true;
+            return unit.hiddenTraitId == HiddenPotentialSystem.TraitMartyrsWard
+                   || unit.hiddenTraitId == HiddenPotentialSystem.TraitGiantSlayer
+                   || unit.hiddenTraitId == HiddenPotentialSystem.TraitTitheBearer;
+        }
+
+        BattleDiceFace RollActionDie(CombatUnit unit)
+        {
+            var table = DiceTableFor(unit);
+            return table[Random.Range(0, table.Length)];
+        }
+
+        void ResolveDiceTurn(CombatUnit actor, List<CombatUnit> allies, List<CombatUnit> enemies)
+        {
+            BattleDiceFace face = RollActionDie(actor);
+            switch (face)
             {
-                if (attacker == null || !attacker.IsAlive || attacker.petrifiedTimer > 0f || attacker.charmedTimer > 0f)
-                    continue;
-                targets = GetFrontRowTargets(playerArmy.Where(u => u != null && u.IsAlive).ToList());
-                if (targets.Count == 0) break;
-                attacker.battleElapsed += volleyInterval;
-                ExecuteUnitAction(attacker, allDemons, targets);
-                attacker.ResetAttackCooldown();
-                struck = true;
+                case BattleDiceFace.Block:
+                    BattlefieldVisualizer.Instance?.TriggerDefendVisual(actor);
+                    BattlefieldVisualizer.Instance?.SpawnPopup(actor, "BLOCK!", new Color(0.6f, 0.8f, 1f));
+                    return;
+                case BattleDiceFace.Miss:
+                    BattlefieldVisualizer.Instance?.TriggerMissVisual(actor);
+                    BattlefieldVisualizer.Instance?.SpawnPopup(actor, "MISS!", new Color(0.7f, 0.7f, 0.7f));
+                    return;
+                case BattleDiceFace.Betray:
+                    ResolveTurncoatBetrayal(actor);
+                    return;
+                case BattleDiceFace.Heal:
+                    BattlefieldVisualizer.Instance?.TriggerHealVisual(actor);
+                    ExecuteUnitAction(actor, allies, enemies);
+                    return;
+                default:
+                    ExecuteUnitAction(actor, allies, enemies);
+                    return;
             }
-            return struck;
+        }
+
+        void ResolveTurncoatBetrayal(CombatUnit attacker)
+        {
+            var allyHit = playerArmy.Where(a => a != null && a.IsAlive && a != attacker).ToList();
+            if (allyHit.Count == 0)
+            {
+                var foes = demonArmy.Where(d => d != null && d.IsAlive).ToList();
+                var fallback = PickRandomTarget(foes);
+                if (fallback != null)
+                    DealDamage(attacker, fallback, attacker.attackDamage);
+                return;
+            }
+            var target = allyHit[Random.Range(0, allyHit.Count)];
+            BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "TURNCOAT!", new Color(1f, 0.3f, 0.3f));
+            DealDamage(attacker, target, attacker.attackDamage);
         }
 
         void ApplyFolkHeroAuras()
@@ -759,7 +892,7 @@ namespace ArthurianAutobattler
                 attacker.attackTimer -= dt;
                 if (attacker.attackTimer <= 0f)
                 {
-                    // tip: row-attack-defense — BACK row attacks; FRONT defends. NO REACH skip removed.
+                    // tip: battle-dice-turns — every living unit rolls, including FRONT. NO REACH skip removed.
                     ExecuteUnitAction(attacker, supportAllies, defenders);
                     attacker.ResetAttackCooldown();
                     anyStrike = true;
@@ -770,21 +903,7 @@ namespace ArthurianAutobattler
 
         private void ExecuteUnitAction(CombatUnit attacker, List<CombatUnit> allies, List<CombatUnit> enemies)
         {
-            // Liability Coward: 20% chance to flinch and skip the attack.
-            if (!attacker.isDemon && attacker.hiddenTraitId == HiddenPotentialSystem.TraitCoward
-                && Random.value < 0.20f)
-            {
-                // tip: fix-manual-facing-buttons — formation facing companion (Flip Good / Flip Evil); SoftPromote Persist untouched.
-                // tip: fix-separate-good-evil-facing — formation facing companion (independent good east / evil west); SoftPromote Persist untouched.
-                // tip: fix-tmp-menu-glyph — companion tip mark Menu Esc ASCII; SoftPromote Persist untouched.
-                // tip: restore-tryblock-paused-town-action — companion tip mark; SoftPromote Persist untouched.
-                // tip: battleground-architect-bg-slot — companion tip mark; SoftPromote Persist untouched.
-                // tip: fix-tryblock-paused-town-action — AtomicCritical companion; SoftPromote Persist untouched.
-                // tip: scout-sell-battle-pews — flinch reads as Dodged on the battle status display.
-                // tip marker scout-sell-battle-pews (Force Sync AtomicCritical host proof).
-                BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "DODGED!", new Color(0.7f, 0.7f, 0.7f));
-                return;
-            }
+            // Coward miss faces live on the Coward d6. The old 20% pre-swing skip is gone.
 
             int dmg = attacker.attackDamage;
             if (!attacker.isDemon && attacker.critChance > 0f && Random.value < attacker.critChance)
@@ -827,6 +946,7 @@ namespace ArthurianAutobattler
 
                     if (injuredList.Count > 0)
                     {
+                        BattlefieldVisualizer.Instance?.TriggerHealVisual(attacker);
                         foreach (var injured in injuredList)
                         {
                             int healAmt = Mathf.Max(1, dmg);
@@ -836,6 +956,7 @@ namespace ArthurianAutobattler
                     }
                     else
                     {
+                        // Nobody wounded: live half-ATK fallback, not a wasted heal.
                         var t = PickRandomTarget(enemies);
                         if (t != null) DealDamage(attacker, t, Mathf.Max(1, dmg / 2));
                     }
@@ -846,6 +967,7 @@ namespace ArthurianAutobattler
                     // Chalice of the Grail: Lady also heals 2 allies per tick; otherwise default attack.
                     if (SomersetRunes.HasRelic(RelicID.ChaliceOfTheGrail))
                     {
+                        BattlefieldVisualizer.Instance?.TriggerHealVisual(attacker);
                         foreach (var injured in allies
                                      .Where(a => a.IsAlive && !a.cannotBeHealed && a.currentHealth < a.maxHealth)
                                      .OrderBy(a => (float)a.currentHealth / a.maxHealth)
@@ -889,6 +1011,7 @@ namespace ArthurianAutobattler
                     if (galTarget == null) break;
                     int dealt = DealDamage(attacker, galTarget, dmg);
                     int heal = Mathf.Max(1, Mathf.RoundToInt(dealt * 0.25f));
+                    BattlefieldVisualizer.Instance?.TriggerHealVisual(attacker);
                     foreach (var ally in allies.Where(a => a != attacker && a.IsAlive))
                         ally.currentHealth = Mathf.Min(ally.maxHealth, ally.currentHealth + heal);
                     break;
@@ -1032,18 +1155,7 @@ namespace ArthurianAutobattler
             if (target != null && target.bulwarkKnight)
                 finalDamage = Mathf.Max(1, Mathf.RoundToInt(finalDamage * 0.75f));
 
-            // Liability Turncoat: 12% chance to strike a random living ally instead.
-            if (attacker != null && !attacker.isDemon
-                && attacker.hiddenTraitId == HiddenPotentialSystem.TraitTurncoat
-                && Random.value < 0.12f)
-            {
-                var allyHit = playerArmy.Where(a => a != null && a.IsAlive && a != attacker).ToList();
-                if (allyHit.Count > 0)
-                {
-                    target = allyHit[Random.Range(0, allyHit.Count)];
-                    BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "TURNCOAT!", new Color(1f, 0.3f, 0.3f));
-                }
-            }
+            // Turncoat betrayal is the Betray face on the Turncoat d6, not a hidden 12% retarget.
 
             // GiantSlayer: +50% vs bosses / elites.
             if (attacker != null && !attacker.isDemon

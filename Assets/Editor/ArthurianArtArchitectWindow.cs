@@ -1,3 +1,4 @@
+// tip: battle-dice-turns — Architect UiBuildId follows sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Architect UiBuildId follows the victory leaderboard tip; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — Architect UiBuildId follows the victory layout tip; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — Tab 7 battle plays Action 1 / Basic Attack 1 only when custom frames are saved; SoftPromote Persist untouched.
@@ -56,7 +57,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "victory-leaderboard";
+    public const string UiBuildId = "battle-dice-turns";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -6410,6 +6411,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             string.Equals(activeSlot.slotId, CombatPresentationSlots.Idle, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.slotId, CombatPresentationSlots.Heal, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.Taunt, StringComparison.OrdinalIgnoreCase);
         if (canonicalSlot)
             EditorGUILayout.LabelField("Slot Id", activeSlot.slotId);
@@ -6424,15 +6426,15 @@ public class ArthurianArtArchitectWindow : EditorWindow
             && !string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
         {
             EditorGUILayout.HelpBox(
-                "BACK-row attacks play Basic Attack 1 or Action 1 when that slot has custom frames. "
-                + "FRONT-row units play Defend and do not swing. Put the Peasant in BACK to see action 1. "
-                + "Idle / other custom slots preview here but do not replace the battle attack.",
+                "Attack faces play Basic Attack 1 or Action 1 when that slot has custom frames. "
+                + "Block faces play Defend. Heal faces play Heal when that slot has custom frames, otherwise a popup. "
+                + "FRONT and BACK both roll. Idle / other custom slots preview here but do not replace the battle attack.",
                 MessageType.Warning);
         }
         else if (battleAttackSlot)
         {
             EditorGUILayout.HelpBox(
-                "This slot can play on a BACK-row Peasant attack. Assign custom frames, Save, put the Peasant in BACK, then March. "
+                "This slot plays when a unit rolls Attack, including FRONT. Assign custom frames, Save, then March. "
                 + "Tab 7 frames win over Tab 6 Attack clips when this slot has custom frames. Keys without frames do not play in battle.",
                 MessageType.Info);
         }

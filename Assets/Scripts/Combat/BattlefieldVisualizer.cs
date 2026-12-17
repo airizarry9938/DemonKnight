@@ -8,6 +8,7 @@
 // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8 plane, no letterbox inset); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+// tip: battle-dice-turns — heal and miss beats for sequential dice faces; SoftPromote Persist untouched.
 // tip: row-attack-defense — FRONT defend stance uses Tab 7 defend; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using UnityEngine;
@@ -581,12 +582,28 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>FRONT-row defend stance: Tab 7 defend slot, no attack lunge.</summary>
+        /// <summary>Block / defend stance: Tab 7 defend slot, no attack lunge.</summary>
         public void TriggerDefendVisual(CombatUnit defender)
         {
             if (this == null || !isActiveAndEnabled || defender == null) return;
             if (activeActors.TryGetValue(defender.unitID, out var actor) && actor != null)
                 actor.PlayDefendStance();
+        }
+
+        /// <summary>Miss face beat. Combat does not wait on this flash.</summary>
+        public void TriggerMissVisual(CombatUnit actorUnit)
+        {
+            if (this == null || !isActiveAndEnabled || actorUnit == null) return;
+            if (activeActors.TryGetValue(actorUnit.unitID, out var actor) && actor != null)
+                actor.PlayMissBeat();
+        }
+
+        /// <summary>Heal face beat. Tab 7 heal slot if authored; popup still shows +N.</summary>
+        public void TriggerHealVisual(CombatUnit healer)
+        {
+            if (this == null || !isActiveAndEnabled || healer == null) return;
+            if (activeActors.TryGetValue(healer.unitID, out var actor) && actor != null)
+                actor.PlayHealBeat();
         }
 
         /// <summary>Phase 4 — ensure Churchyard arena has a parallax controller.</summary>
