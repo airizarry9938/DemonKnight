@@ -1,3 +1,4 @@
+// tip: tab8-playlist — MusicPlaylistProfile for Architect Tab 8; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — jackpot free hire flag stays on RecruitInstance; AreLiveRivals stays; SoftPromote Persist untouched.
 // tip: rivalry-highlight — AreLiveRivals uses the same church Mediate pairs; SoftPromote Persist untouched.
 // tip: upgrade-hud — jackpot free hire flag stays on RecruitInstance; SoftPromote Persist untouched.
@@ -6584,6 +6585,145 @@ namespace ArthurianAutobattler
             rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
+        }
+    }
+
+    // ===== Architect Tab 8 — Music playlist (MP3s for main menu + church pews) =====
+    // tip: tab8-playlist — SoftPromote Persist untouched.
+    /// <summary>
+    /// Shared playlist for the boot/escape menu and church pews.
+    /// Resources path: MusicPlaylistProfile. MP3s live under Resources/MusicPlaylist.
+    /// </summary>
+    [CreateAssetMenu(fileName = "MusicPlaylistProfile", menuName = "DemonKnight/Music Playlist Profile")]
+    public partial class MusicPlaylistProfile : ScriptableObject
+    {
+        public const string ResourcesPath = "MusicPlaylistProfile";
+        public const string TracksFolder = "MusicPlaylist";
+
+        public List<AudioClip> tracks = new List<AudioClip>();
+        public List<string> trackPaths = new List<string>();
+        [Range(0f, 1f)] public float volume = 0.55f;
+        public bool loopPlaylist = true;
+
+        [System.NonSerialized] public bool isRuntimeStandIn;
+
+        public void EnsureLists()
+        {
+            tracks ??= new List<AudioClip>();
+            trackPaths ??= new List<string>();
+        }
+
+        public int PlayableCount()
+        {
+            EnsureLists();
+            int n = 0;
+            for (int i = 0; i < tracks.Count; i++)
+                if (tracks[i] != null) n++;
+            return n;
+        }
+
+        public AudioClip GetPlayableTrack(int playableIndex)
+        {
+            EnsureLists();
+            int seen = 0;
+            for (int i = 0; i < tracks.Count; i++)
+            {
+                if (tracks[i] == null) continue;
+                if (seen == playableIndex) return tracks[i];
+                seen++;
+            }
+            return null;
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureLists();
+            int restored = 0;
+            int n = Mathf.Max(tracks.Count, trackPaths.Count);
+            while (tracks.Count < n) tracks.Add(null);
+            while (trackPaths.Count < n) trackPaths.Add("");
+            for (int i = 0; i < n; i++)
+            {
+                if (tracks[i] != null) continue;
+                string p = trackPaths[i];
+                if (string.IsNullOrEmpty(p)) continue;
+                AudioClip clip = LoadClipFromPath(p);
+                if (clip == null) continue;
+                tracks[i] = clip;
+                restored++;
+            }
+            return restored;
+        }
+
+        static AudioClip LoadClipFromPath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            string resources = path.Replace('\\', '/');
+            int res = resources.IndexOf("Resources/", System.StringComparison.OrdinalIgnoreCase);
+            if (res >= 0)
+            {
+                resources = resources.Substring(res + "Resources/".Length);
+                int dot = resources.LastIndexOf('.');
+                if (dot > 0) resources = resources.Substring(0, dot);
+                var loaded = Resources.Load<AudioClip>(resources);
+                if (loaded != null) return loaded;
+            }
+#if UNITY_EDITOR
+            try
+            {
+                var editorClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (editorClip != null) return editorClip;
+            }
+            catch { /* missing importer */ }
+#endif
+            return Resources.Load<AudioClip>(TracksFolder + "/" + System.IO.Path.GetFileNameWithoutExtension(path));
+        }
+
+        public static MusicPlaylistProfile Load()
+        {
+            MusicPlaylistProfile p = null;
+            try { p = Resources.Load<MusicPlaylistProfile>(ResourcesPath); }
+            catch { /* missing MonoScript */ }
+            if (p != null)
+            {
+                p.EnsureLists();
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#if UNITY_EDITOR
+            try
+            {
+                p = UnityEditor.AssetDatabase.LoadAssetAtPath<MusicPlaylistProfile>(
+                    "Assets/Resources/" + ResourcesPath + ".asset");
+            }
+            catch { /* broken m_Script */ }
+            if (p != null)
+            {
+                p.EnsureLists();
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#endif
+            p = CreateInstance<MusicPlaylistProfile>();
+            p.EnsureLists();
+            p.isRuntimeStandIn = true;
+            try
+            {
+                var clips = Resources.LoadAll<AudioClip>(TracksFolder);
+                if (clips != null)
+                {
+                    for (int i = 0; i < clips.Length; i++)
+                    {
+                        if (clips[i] == null) continue;
+                        p.tracks.Add(clips[i]);
+                        p.trackPaths.Add("Assets/Resources/" + TracksFolder + "/" + clips[i].name);
+                    }
+                }
+            }
+            catch { /* empty playlist */ }
+            return p;
         }
     }
 

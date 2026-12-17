@@ -1,3 +1,4 @@
+// tip: tab8-playlist — Escape lands Tab 8 playlist and 8-tab Architect; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Escape lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Escape lands purple rivalry covers; SoftPromote Persist untouched.
 // tip: upgrade-hud — Escape lands Awards HUD and stacked dice awards; SoftPromote Persist untouched.
@@ -108,7 +109,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "upgrade-hud-stack";
+    public const string TipPackageId = "tab8-playlist";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -184,6 +185,10 @@ public static class DemonKnightTipEscape
         // tip: somerset-gameplay-overhaul — Tab 7 thin partial + battle player MustRestore with GDT.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — HostRels restore Tab 8 playlist runtime.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: fix-church-blue-chardb — CharacterDatabase / Definition named MonoScripts (thin partials).
         "Assets/Scripts/Data/CharacterDatabase.cs",
@@ -277,6 +282,10 @@ public static class DemonKnightTipEscape
         // tip: somerset-gameplay-overhaul — land Tab 7 runtime with GDT so vfxDuration cannot desync.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — TipLadder HardWrite Tab 8 playlist runtime with GDT.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
@@ -519,7 +528,11 @@ public static class DemonKnightTipEscape
             && body.IndexOf("public void ToggleMenu", StringComparison.Ordinal) >= 0
             && body.IndexOf("public static void EnsureEventSystem", StringComparison.Ordinal) >= 0
             && body.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) >= 0
-            && body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) >= 0
+            && body.IndexOf("tab8-playlist", StringComparison.Ordinal) >= 0
+            && body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) >= 0
+            && body.IndexOf("Sound: On", StringComparison.Ordinal) >= 0
+            && body.IndexOf("Music: On", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
@@ -1379,6 +1392,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
             {
@@ -1491,6 +1505,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
@@ -1618,6 +1633,12 @@ public static class DemonKnightTipEscape
                 why = "GameDataTypes missing tab7-battle-custom-frames or still has dangling recruit-card else if";
                 return false;
             }
+            if (body.IndexOf("class MusicPlaylistProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing MusicPlaylistProfile / tab8-playlist";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase))
@@ -1647,17 +1668,20 @@ public static class DemonKnightTipEscape
                 why = "Architect missing SoftPromote Persist → Play";
                 return false;
             }
-            // tip: somerset-gameplay-overhaul — TipLadder must land 7-tab window + Tab 7 drawer together.
+            // tip: tab8-playlist — TipLadder must land 8-tab window + Tab 7 drawer + Tab 8 playlist together.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0
-                || body.IndexOf("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }", StringComparison.Ordinal) < 0
+                || body.IndexOf("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnityEngine.Object.FindObjectsByType", StringComparison.Ordinal) < 0
                 || body.IndexOf("DrawCombatTimelinePreview", StringComparison.Ordinal) < 0
                 || body.IndexOf("Animator FPS", StringComparison.Ordinal) < 0
                 || body.IndexOf("gridIntervalSec", StringComparison.Ordinal) < 0
-                || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0)
+                || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawMusicPlaylistTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("8 · Playlist", StringComparison.Ordinal) < 0
+                || body.IndexOf("Add MP3 Files", StringComparison.Ordinal) < 0)
             {
-                why = "Architect missing Tab 7 Combat Timeline drawer / preview / animator FPS / time grid";
+                why = "Architect missing Tab 7 Combat Timeline drawer or Tab 8 Playlist";
                 return false;
             }
             return true;
@@ -1856,7 +1880,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (upgrade-hud-stack)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab8-playlist)", false, 0)]
     
     public static void EscapeMenu()
     {

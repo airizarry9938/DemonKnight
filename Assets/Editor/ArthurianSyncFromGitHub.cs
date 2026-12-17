@@ -1,3 +1,4 @@
+// tip: tab8-playlist — Force Sync lands 8-tab Architect + Tab 8 playlist; Tab 7 Combat Timeline stays; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Force Sync lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Force Sync MustRestore church/warband purple rival covers; SoftPromote Persist untouched.
 // tip: upgrade-hud — Force Sync lands Awards HUD and stacked dice awards; SoftPromote Persist untouched.
@@ -125,7 +126,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "10ee9cc5aa87fde91e3e0ee64831876cd5f0fd0f"; // pin → upgrade-hud-stack feature 10ee9cc
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "upgrade-hud-stack";
+    private const string ExpectedPackageId = "tab8-playlist";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -145,6 +146,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "upgrade-hud-stack",
             "rivalry-highlight",
             "upgrade-hud",
             "battle-attack-leap",
@@ -381,6 +383,10 @@ public static class ArthurianSyncFromGitHub
         // tip: somerset-gameplay-overhaul — Tab 7 thin partial + battle player ForceOverwrite with GDT.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — Tab 8 playlist profile + runtime player + audio toggles.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: fix-church-blue-chardb — named Character* MonoScripts (thin partials; bodies in GDT).
         "Assets/Scripts/Data/CharacterDatabase.cs",
@@ -433,6 +439,10 @@ public static class ArthurianSyncFromGitHub
         // tip: somerset-gameplay-overhaul — Tab 7 type + battle player must land with GDT (CS1061 belt).
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — Tab 8 playlist profile + runtime player + audio toggles.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         // tip: enter-church-pool-stage — thin CharDB MonoScripts (not empty stubs) + pool/church hosts.
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -997,7 +1007,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         && (body.Length < 45000
                             || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
                             || body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) < 0
-                            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0))
+                            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
+                            || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0))
                         throw new Exception("stale/truncated MainMenuUI (len=" + body.Length + ")");
                     // tip: sync-pin-hardtip-actors — reject wrong-SHA actor CDN mid-download; try next URL.
                     if (pinActors && !TipLadderBodyAcceptable(rel, body, out string actorWhy))
@@ -1213,6 +1224,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
@@ -1339,6 +1351,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
@@ -1553,9 +1566,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) < 0
                 || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
                 || body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) < 0
-                || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0)
+                || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0
+                || body.IndexOf("Sound: On", StringComparison.Ordinal) < 0
+                || body.IndexOf("Music: On", StringComparison.Ordinal) < 0
+                || body.IndexOf("IsMenuOrParchmentVisible", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenuUI not FULL tip (EnsureEventSystem/HandleEscapeKey/ToggleMenu)";
+                why = "MainMenuUI not FULL tip (EnsureEventSystem/HandleEscapeKey/ToggleMenu / Sound+Music toggles)";
                 return false;
             }
             return true;
@@ -1611,6 +1629,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing AreLiveRivals / rivalry-highlight";
                 return false;
             }
+            // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
+            if (body.IndexOf("class MusicPlaylistProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
+                || body.IndexOf("PlayableCount", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing MusicPlaylistProfile / tab8-playlist";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase))
@@ -1640,6 +1666,39 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (body.IndexOf("partial class UnitCombatPresentationProfile", StringComparison.Ordinal) < 0)
             {
                 why = "UnitCombatPresentationProfile thin partial missing";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("MusicPlaylistProfile.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("partial class MusicPlaylistProfile", StringComparison.Ordinal) < 0)
+            {
+                why = "MusicPlaylistProfile thin partial missing";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
+                || body.IndexOf("TownRecruit", StringComparison.Ordinal) < 0
+                || body.IndexOf("ignoreListenerVolume", StringComparison.Ordinal) < 0)
+            {
+                why = "MusicPlaylistPlayer missing Tab 8 playlist runtime";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("class SomersetAudioSettings", StringComparison.Ordinal) < 0
+                || body.IndexOf("SomersetSoundOn", StringComparison.Ordinal) < 0
+                || body.IndexOf("SomersetMusicOn", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0)
+            {
+                why = "SomersetAudioSettings missing Sound/Music PlayerPrefs toggles";
                 return false;
             }
             return true;
@@ -1683,7 +1742,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             if (!IsTipArchitectBody(body)) { why = "Architect not tip-shaped"; return false; }
-            // tip: somerset-gameplay-overhaul — Force Sync must land the 7-tab window, not keep stale 6-tab.
+            // tip: tab8-playlist — Force Sync must land the 8-tab window. Tab 7 Combat Timeline stays.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0
                 || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0
@@ -1691,9 +1750,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("UnityEngine.Object.FindObjectsByType", StringComparison.Ordinal) < 0
                 || body.IndexOf("animatorFps", StringComparison.Ordinal) < 0
                 || body.IndexOf("gridIntervalSec", StringComparison.Ordinal) < 0
-                || body.IndexOf("Animator FPS", StringComparison.Ordinal) < 0)
+                || body.IndexOf("Animator FPS", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawMusicPlaylistTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("8 · Playlist", StringComparison.Ordinal) < 0
+                || body.IndexOf("Add MP3 Files", StringComparison.Ordinal) < 0)
             {
-                why = "Architect Tab 7 missing DrawCombatTimelineTab / preview / vfxDuration / UnityEngine.Object / animator FPS / time grid";
+                why = "Architect Tab 7/8 missing Combat Timeline drawer or Playlist MP3 tab";
                 return false;
             }
             return true;
@@ -2076,6 +2138,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: somerset-gameplay-overhaul — ScriptPaths must download Tab 7 profile + battle player.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — Tab 8 playlist profile + runtime player + audio toggles.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -2166,6 +2232,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: somerset-gameplay-overhaul — Tab 7 profile + battle player AtomicCritical with GDT.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — Tab 8 playlist profile + runtime player + audio toggles.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -2236,6 +2306,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: architect-tab7-combat-timeline — Tab 7 thin partial + battle player MustRestore.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — Tab 8 playlist profile + runtime player + audio toggles.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: fix-church-blue-chardb — CharacterDatabase named MonoScripts MustRestore after Force Delete.
         "Assets/Scripts/Data/CharacterDatabase.cs",
@@ -3190,6 +3264,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     // tip: somerset-gameplay-overhaul — never wipe Tab 7 battle player (CS1061 if GDT lands without it).
                     if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("UnitCombatPresentationProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: tab8-playlist — never wipe Tab 8 playlist runtime (CS0246 if MainMenu lands without it).
+                    if (rel.EndsWith("MusicPlaylistProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: thieves-tip-compile-pin — never wipe ThiefTax (MustRestore + HardTip pin).
                     if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -4845,6 +4923,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("rivalry-highlight")
                    && body.Contains("upgrade-hud")
                    && body.Contains("upgrade-hud-stack")
+                   && body.Contains("tab8-playlist")
                    && body.Contains("CountHeldFreeItemsAndUpgrades")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("CaptureWaveCasualties")
@@ -5127,6 +5206,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("AreLiveRivals")
                    && body.Contains("upgrade-hud")
                    && body.Contains("upgrade-hud-stack")
+                   && body.Contains("tab8-playlist")
                    && body.Contains("ToggleAwardsPanel")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("FlashThiefGlint")
@@ -5420,7 +5500,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ClearClickBlockersForParchment")
                    && body.Contains("MenuCanvasSortOrder")
                    && body.Contains("ClearClickBlockersForMenu")
-                   && body.Contains("fix-menu-eventsystem-raycast");
+                   && body.Contains("fix-menu-eventsystem-raycast")
+                   && body.Contains("tab8-playlist")
+                   && body.Contains("EnsureAudioTogglesBuilt")
+                   && body.Contains("Sound: On")
+                   && body.Contains("Music: On");
         }
 
         if (rel.EndsWith("PerkDraftManager.cs", StringComparison.OrdinalIgnoreCase))
@@ -5697,9 +5781,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (!body.Contains("class ArthurianArtArchitectWindow")) return false;
         if (!body.Contains("Art & Stage Architect")) return false;
         if (!body.Contains("SpriteCategory")) return false;
-        // tip: somerset-gameplay-overhaul — 7-tab Architect (Tab 7 Combat Timeline) is tip-shaped.
-        // Exact 6-tab enum `{ … BattleGoodEvil }` rejected tip 7-tab windows so Force Sync
-        // left the stale 6-tab Architect on disk even when other Tab 7 scripts landed.
+        // tip: tab8-playlist — keep Tab 7 Combat Timeline on the 8-tab window.
+        // Exact 7-tab enum `{ … CombatTimeline }` rejected tip 8-tab windows so Force Sync
+        // left the stale 7-tab Architect on disk and hid Tab 8.
         if (!body.Contains("CombatTimeline")
             || !body.Contains("DrawCombatTimelineTab")
             || !body.Contains("7 · Combat Timeline"))
@@ -5709,7 +5793,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: tab7-fps-time-grid — slot animator FPS + customizable time grid must land with Tab 7.
         if (!body.Contains("Animator FPS") || !body.Contains("gridIntervalSec") || !body.Contains("frameHoldSec"))
             return false;
-        if (!body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }"))
+        if (!body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }"))
+            return false;
+        // tip: tab8-playlist — 8-tab Architect (Tab 8 Playlist) is tip-shaped. Tab 7 Combat Timeline stays.
+        if (!body.Contains("MusicPlaylist")
+            || !body.Contains("DrawMusicPlaylistTab")
+            || !body.Contains("8 · Playlist"))
             return false;
         if (!body.Contains("Sheet Splicer")) return false;
         if (!body.Contains("Manual Box Crop")) return false;
@@ -5931,7 +6020,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             bool sprite = body.Contains("SpriteCategory")
                           && body.Contains("DrawCombatTimelineTab")
                           && body.Contains("7 · Combat Timeline")
-                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }");
+                          && body.Contains("8 · Playlist")
+                          && body.Contains("DrawMusicPlaylistTab")
+                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }");
             bool ui = body.Contains("UiBuildId");
             bool remnant = body.Contains("Paper-Doll Unit Generator")
                            || body.Contains("enum SheetCategory")
@@ -5983,6 +6074,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/LegendPewPortraitProfile.cs",
         "Assets/Scripts/Data/BattleGoodEvilSpritePoolProfile.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
+        // tip: tab8-playlist — MusicPlaylistProfile classic MonoScript (thin partial; body in GDT).
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         // tip: fix-church-blue-chardb — CharacterDatabase / Definition classic MonoScripts (thin partials).
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",

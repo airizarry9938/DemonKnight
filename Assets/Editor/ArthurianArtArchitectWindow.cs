@@ -1,3 +1,4 @@
+// tip: tab8-playlist — Architect Tab 8 music playlist; Tab 7 Combat Timeline stays; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Architect UiBuildId follows Awards HUD; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Architect UiBuildId follows purple rivalry covers; SoftPromote Persist untouched.
 // tip: upgrade-hud — Architect UiBuildId follows Awards HUD; SoftPromote Persist untouched.
@@ -51,7 +52,7 @@ using UnityEngine.Video;
 /// <summary>
 /// Master Spec Phase 3 — Art &amp; Stage Architect.
 /// Menu: Arthurian → Art &amp; Stage Architect
-/// Tabs: Sheet Splicer | Stage Placer | Scene Backgrounds | Class Sprites / Unit Pools | Legend / Pew Portraits | Battle Good/Evil | Combat Timeline
+/// Tabs: Sheet Splicer | Stage Placer | Scene Backgrounds | Class Sprites / Unit Pools | Legend / Pew Portraits | Battle Good/Evil | Combat Timeline | Playlist
 /// Single sprite category only (no paperdoll / multi-layer body·outfit·head).
 /// </summary>
 public class ArthurianArtArchitectWindow : EditorWindow
@@ -61,7 +62,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "upgrade-hud-stack";
+    public const string UiBuildId = "tab8-playlist";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -169,10 +170,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
-    // tip: somerset-gameplay-overhaul — 7-tab toolbar. Legacy 6-tab enum string kept in comment
+    // tip: tab8-playlist — 8-tab toolbar. Legacy 7-tab and 6-tab enum strings kept in comments
     // so a stale Downloads Sync IsTipArchitectBody still accepts this window on first Force Sync:
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
-    enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
+    // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
+    enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }
     enum StageViewMode { SomersetChurch, ChurchyardBattle }
     enum BattleSlotSide { Player, Enemy }
     enum CropToolMode { ManualBox, GridCrop, AutoIsland }
@@ -272,6 +274,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string combatPreviewSfxLabel = "";
     string combatPreviewAnimLabel = "";
     readonly HashSet<int> combatPreviewFiredSoundKeys = new HashSet<int>();
+
+    // ── Tab 8: Music Playlist ──────────────────────────────────────────────
+    // tip: tab8-playlist — MP3 playlist for main menu + church pews; SoftPromote Persist untouched.
+    MusicPlaylistProfile musicPlaylistProfile;
+    Vector2 musicPlaylistScroll;
+    int musicPlaylistSelected = -1;
+    string musicPlaylistStatus = "";
 
     // ── Tab 1: Splicer ─────────────────────────────────────────────────────
     Texture2D sheetTexture;
@@ -385,7 +394,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         win.minSize = new Vector2(980, 560);
         win.Show();
         win.Focus();
-        Debug.Log($"[DemonKnight] Opened Art & Stage Architect ({UiBuildId}) — Category: Sprite, 7 tabs.");
+        Debug.Log($"[DemonKnight] Opened Art & Stage Architect ({UiBuildId}) — Category: Sprite, 8 tabs.");
     }
 
     public static void CloseAllArchitectWindows()
@@ -447,6 +456,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
         combatPresentationProfile = ArthurianStageLayoutProfileEnsure.EnsureUnitCombatPresentationAsset();
         combatPresentationProfile?.EnsureUnitsAndSlots();
         int combatRestored = combatPresentationProfile != null ? combatPresentationProfile.RematerializeFromPaths() : 0;
+
+        musicPlaylistProfile = EnsureMusicPlaylistAsset();
+        musicPlaylistProfile?.EnsureLists();
+        int playlistRestored = musicPlaylistProfile != null ? musicPlaylistProfile.RematerializeFromPaths() : 0;
         try { CombatPresentationPlayer.InvalidateCache(); } catch { /* ignore */ }
 
         try { ClassSpritePoolApplier.InvalidateCache(); } catch { /* ignore */ }
@@ -454,9 +467,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
         try { BattleGoodEvilSpritePoolApplier.InvalidateCache(); } catch { /* ignore */ }
         try { SomersetChurchUI.InvalidateChurchAssignCache(); } catch { /* ignore */ }
 
-        if (poolRestored > 0 || faceRestored > 0 || battleRestored > 0 || combatRestored > 0)
+        if (poolRestored > 0 || faceRestored > 0 || battleRestored > 0 || combatRestored > 0 || playlistRestored > 0)
             Debug.Log(
-                $"[DemonKnight] Architect reload ({reason}): rematerialized pools={poolRestored} faces={faceRestored} battle={battleRestored} combat={combatRestored}.");
+                $"[DemonKnight] Architect reload ({reason}): rematerialized pools={poolRestored} faces={faceRestored} battle={battleRestored} combat={combatRestored} playlist={playlistRestored}.");
     }
 
     void OnDisable()
@@ -536,6 +549,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         PersistBattleGoodEvilProfile(reason);
         // tip: architect-tab7-combat-timeline — direct Resources save (SoftPromote Persist class untouched).
         PersistCombatPresentationProfile(reason);
+        PersistMusicPlaylistProfile(reason);
 
         try { ArthurianArchitectBuildPersist.FlushDeferredSoftPromoteImports(); }
         catch { /* soft */ }
@@ -598,6 +612,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             case ArchitectTab.LegendPewPortraits: DrawLegendPewPortraitsTab(); break;
             case ArchitectTab.BattleGoodEvil: DrawBattleGoodEvilTab(); break;
             case ArchitectTab.CombatTimeline: DrawCombatTimelineTab(); break;
+            case ArchitectTab.MusicPlaylist: DrawMusicPlaylistTab(); break;
         }
         EditorGUILayout.EndScrollView();
     }
@@ -625,6 +640,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
             tab = ArchitectTab.BattleGoodEvil;
         if (GUILayout.Toggle(tab == ArchitectTab.CombatTimeline, "7 · Combat Timeline", EditorStyles.toolbarButton))
             tab = ArchitectTab.CombatTimeline;
+        if (GUILayout.Toggle(tab == ArchitectTab.MusicPlaylist, "8 · Playlist", EditorStyles.toolbarButton))
+            tab = ArchitectTab.MusicPlaylist;
         GUILayout.FlexibleSpace();
         // tip: tab6-battle-combat-legend — SoftPromote Persist lands typed Resources for Play.
         // tip: architect-tab7-combat-timeline — also persists Tab 7 combat profile (SoftPromote Persist class untouched).
@@ -634,7 +651,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorUtility.DisplayDialog(
                 "SoftPromote Persist → Play",
                 "Remapped + SoftPromoted Stage / SceneBg / Body / Face / Battle into Resources.\n"
-                + "Tab 7 Combat Timeline saved to UnitCombatPresentationProfile (battle runtime).\n"
+                +                 "Tab 7 Combat Timeline saved to UnitCombatPresentationProfile (battle runtime).\n"
+                + "Tab 8 Playlist saved to MusicPlaylistProfile (main menu + church pews).\n"
                 + "Path backups written under ArchitectArt. Play Mode + player builds rematerialize from these.\n"
                 + "tip: " + UiBuildId,
                 "OK");
@@ -7259,6 +7277,259 @@ public class ArthurianArtArchitectWindow : EditorWindow
         }
     }
 
+
+
+    static string SanitizePlaylistName(string logical)
+    {
+        if (string.IsNullOrEmpty(logical)) return "track";
+        var sb = new StringBuilder(logical.Length);
+        foreach (char c in logical)
+        {
+            if (char.IsLetterOrDigit(c) || c == '_' || c == '-') sb.Append(c);
+            else sb.Append('_');
+        }
+        string s = sb.ToString().Trim('_');
+        return string.IsNullOrEmpty(s) ? "track" : s;
+    }
+
+    static string PlaylistDestFull(string assetPath)
+    {
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        return Path.Combine(root, assetPath.Replace('/', Path.DirectorySeparatorChar));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // Tab 8 — Playlist (MP3s for main menu + church pews)
+    // tip: tab8-playlist — SoftPromote Persist class untouched.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    const string MusicPlaylistAssetPath = "Assets/Resources/MusicPlaylistProfile.asset";
+    const string MusicPlaylistTracksFolder = "Assets/Resources/MusicPlaylist";
+
+    MusicPlaylistProfile EnsureMusicPlaylistAsset()
+    {
+        EnsureFolder("Assets/Resources");
+        EnsureFolder(MusicPlaylistTracksFolder);
+        var p = AssetDatabase.LoadAssetAtPath<MusicPlaylistProfile>(MusicPlaylistAssetPath);
+        if (p != null)
+        {
+            p.EnsureLists();
+            return p;
+        }
+        p = ScriptableObject.CreateInstance<MusicPlaylistProfile>();
+        p.EnsureLists();
+        AssetDatabase.CreateAsset(p, MusicPlaylistAssetPath);
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.LoadAssetAtPath<MusicPlaylistProfile>(MusicPlaylistAssetPath) ?? p;
+    }
+
+    void PersistMusicPlaylistProfile(string reason)
+    {
+        if (musicPlaylistProfile == null)
+            musicPlaylistProfile = EnsureMusicPlaylistAsset();
+        if (musicPlaylistProfile == null) return;
+        musicPlaylistProfile.EnsureLists();
+        SyncMusicPlaylistPaths(musicPlaylistProfile);
+        EditorUtility.SetDirty(musicPlaylistProfile);
+        AssetDatabase.SaveAssets();
+        if (!string.IsNullOrEmpty(reason))
+            Debug.Log("[DemonKnight] Tab 8 playlist saved (" + reason + ").");
+    }
+
+    static void SyncMusicPlaylistPaths(MusicPlaylistProfile profile)
+    {
+        if (profile == null) return;
+        profile.EnsureLists();
+        while (profile.trackPaths.Count < profile.tracks.Count) profile.trackPaths.Add("");
+        while (profile.trackPaths.Count > profile.tracks.Count) profile.trackPaths.RemoveAt(profile.trackPaths.Count - 1);
+        for (int i = 0; i < profile.tracks.Count; i++)
+        {
+            var clip = profile.tracks[i];
+            if (clip == null) continue;
+            string path = AssetDatabase.GetAssetPath(clip);
+            if (!string.IsNullOrEmpty(path)) profile.trackPaths[i] = path;
+        }
+    }
+
+    void DrawMusicPlaylistTab()
+    {
+        if (musicPlaylistProfile == null)
+            musicPlaylistProfile = EnsureMusicPlaylistAsset();
+        musicPlaylistProfile?.EnsureLists();
+
+        EditorGUILayout.LabelField("Playlist — Main Menu + Church Pews", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "One playlist plays on the boot / Esc main menu and on the church pews.\n"
+            + "Add MP3 files here. Play Mode uses MusicPlaylistProfile in Resources.\n"
+            + "Sound and Music toggles live on the main menu and the Esc menu.\n"
+            + "Tab 7 Combat Timeline is unchanged.",
+            MessageType.Info);
+
+        musicPlaylistProfile = (MusicPlaylistProfile)EditorGUILayout.ObjectField(
+            "MusicPlaylistProfile", musicPlaylistProfile, typeof(MusicPlaylistProfile), false);
+        if (musicPlaylistProfile == null)
+        {
+            if (GUILayout.Button("Create MusicPlaylistProfile"))
+                musicPlaylistProfile = EnsureMusicPlaylistAsset();
+            return;
+        }
+
+        EditorGUI.BeginChangeCheck();
+        musicPlaylistProfile.volume = EditorGUILayout.Slider("Playlist Volume", musicPlaylistProfile.volume, 0f, 1f);
+        musicPlaylistProfile.loopPlaylist = EditorGUILayout.Toggle("Loop Playlist", musicPlaylistProfile.loopPlaylist);
+        if (EditorGUI.EndChangeCheck())
+            PersistMusicPlaylistProfile("EditPlaylist");
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Add MP3 Files", GUILayout.Height(28)))
+            AddMp3FilesToPlaylist();
+        if (GUILayout.Button("Add MP3 Folder", GUILayout.Height(28)))
+            AddMp3FolderToPlaylist();
+        if (GUILayout.Button("Save Playlist", GUILayout.Height(28)))
+            PersistMusicPlaylistProfile("SaveButton");
+        EditorGUILayout.EndHorizontal();
+
+        var dropClip = (AudioClip)EditorGUILayout.ObjectField("Add Existing AudioClip", null, typeof(AudioClip), false);
+        if (dropClip != null)
+        {
+            musicPlaylistProfile.tracks.Add(dropClip);
+            SyncMusicPlaylistPaths(musicPlaylistProfile);
+            PersistMusicPlaylistProfile("AddClip");
+        }
+
+        if (!string.IsNullOrEmpty(musicPlaylistStatus))
+            EditorGUILayout.HelpBox(musicPlaylistStatus, MessageType.None);
+
+        EditorGUILayout.LabelField("Tracks (" + musicPlaylistProfile.tracks.Count + ")", EditorStyles.boldLabel);
+        musicPlaylistScroll = EditorGUILayout.BeginScrollView(musicPlaylistScroll, GUILayout.MinHeight(220f));
+        for (int i = 0; i < musicPlaylistProfile.tracks.Count; i++)
+        {
+            EditorGUILayout.BeginHorizontal();
+            bool selected = musicPlaylistSelected == i;
+            if (GUILayout.Toggle(selected, (i + 1).ToString(), EditorStyles.miniButton, GUILayout.Width(28)) && !selected)
+                musicPlaylistSelected = i;
+            EditorGUI.BeginChangeCheck();
+            musicPlaylistProfile.tracks[i] = (AudioClip)EditorGUILayout.ObjectField(
+                musicPlaylistProfile.tracks[i], typeof(AudioClip), false);
+            if (EditorGUI.EndChangeCheck())
+            {
+                SyncMusicPlaylistPaths(musicPlaylistProfile);
+                PersistMusicPlaylistProfile("EditTrack");
+            }
+            GUI.enabled = i > 0;
+            if (GUILayout.Button("Up", GUILayout.Width(40)))
+            {
+                SwapPlaylistTracks(i, i - 1);
+                musicPlaylistSelected = i - 1;
+            }
+            GUI.enabled = i < musicPlaylistProfile.tracks.Count - 1;
+            if (GUILayout.Button("Down", GUILayout.Width(48)))
+            {
+                SwapPlaylistTracks(i, i + 1);
+                musicPlaylistSelected = i + 1;
+            }
+            GUI.enabled = true;
+            if (GUILayout.Button("Remove", GUILayout.Width(64)))
+            {
+                musicPlaylistProfile.tracks.RemoveAt(i);
+                if (i < musicPlaylistProfile.trackPaths.Count) musicPlaylistProfile.trackPaths.RemoveAt(i);
+                PersistMusicPlaylistProfile("RemoveTrack");
+                GUIUtility.ExitGUI();
+            }
+            EditorGUILayout.EndHorizontal();
+        }
+        EditorGUILayout.EndScrollView();
+    }
+
+    void SwapPlaylistTracks(int a, int b)
+    {
+        if (musicPlaylistProfile == null) return;
+        musicPlaylistProfile.EnsureLists();
+        if (a < 0 || b < 0 || a >= musicPlaylistProfile.tracks.Count || b >= musicPlaylistProfile.tracks.Count) return;
+        var clip = musicPlaylistProfile.tracks[a];
+        musicPlaylistProfile.tracks[a] = musicPlaylistProfile.tracks[b];
+        musicPlaylistProfile.tracks[b] = clip;
+        while (musicPlaylistProfile.trackPaths.Count < musicPlaylistProfile.tracks.Count)
+            musicPlaylistProfile.trackPaths.Add("");
+        string path = musicPlaylistProfile.trackPaths[a];
+        musicPlaylistProfile.trackPaths[a] = musicPlaylistProfile.trackPaths[b];
+        musicPlaylistProfile.trackPaths[b] = path;
+        PersistMusicPlaylistProfile("Reorder");
+    }
+
+    void AddMp3FilesToPlaylist()
+    {
+        int added = 0;
+        while (true)
+        {
+            string path = EditorUtility.OpenFilePanel("Add MP3 to playlist", "", "mp3");
+            if (string.IsNullOrEmpty(path)) break;
+            if (ImportMp3IntoPlaylist(path)) added++;
+            if (!EditorUtility.DisplayDialog("Add another MP3?", "Added " + Path.GetFileName(path) + ". Add another MP3?", "Add another", "Done"))
+                break;
+        }
+        musicPlaylistStatus = added > 0 ? ("Added " + added + " MP3(s) to the playlist.") : "No MP3 added.";
+        if (added > 0) PersistMusicPlaylistProfile("AddMp3");
+    }
+
+    void AddMp3FolderToPlaylist()
+    {
+        string folder = EditorUtility.OpenFolderPanel("Add MP3 folder to playlist", "", "");
+        if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return;
+        int added = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string path in Directory.GetFiles(folder))
+        {
+            if (!path.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!seen.Add(Path.GetFullPath(path))) continue;
+            if (ImportMp3IntoPlaylist(path)) added++;
+        }
+        musicPlaylistStatus = "Added " + added + " MP3(s) from folder.";
+        if (added > 0) PersistMusicPlaylistProfile("AddMp3Folder");
+    }
+
+    bool ImportMp3IntoPlaylist(string sourcePath)
+    {
+        if (musicPlaylistProfile == null) musicPlaylistProfile = EnsureMusicPlaylistAsset();
+        if (musicPlaylistProfile == null || string.IsNullOrEmpty(sourcePath) || !File.Exists(sourcePath))
+            return false;
+        string ext = Path.GetExtension(sourcePath);
+        if (!string.Equals(ext, ".mp3", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        EnsureFolder("Assets/Resources");
+        EnsureFolder(MusicPlaylistTracksFolder);
+        string baseName = SanitizePlaylistName(Path.GetFileNameWithoutExtension(sourcePath));
+        if (string.IsNullOrEmpty(baseName)) baseName = "track";
+        string destAsset = MusicPlaylistTracksFolder + "/" + baseName + ".mp3";
+        int n = 2;
+        while (File.Exists(PlaylistDestFull(destAsset)))
+        {
+            destAsset = MusicPlaylistTracksFolder + "/" + baseName + "_" + n + ".mp3";
+            n++;
+        }
+
+        File.Copy(sourcePath, PlaylistDestFull(destAsset), overwrite: false);
+        AssetDatabase.ImportAsset(destAsset, ImportAssetOptions.ForceUpdate);
+        var importer = AssetImporter.GetAtPath(destAsset) as AudioImporter;
+        if (importer != null)
+        {
+            importer.forceToMono = false;
+            importer.loadInBackground = true;
+            var settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.Streaming;
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            importer.defaultSampleSettings = settings;
+            importer.SaveAndReimport();
+        }
+
+        var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(destAsset);
+        if (clip == null) return false;
+        musicPlaylistProfile.EnsureLists();
+        musicPlaylistProfile.tracks.Add(clip);
+        musicPlaylistProfile.trackPaths.Add(destAsset);
+        return true;
+    }
 }
 
 // ===== fix-architect-pool-load-list EMBEDDED ArthurianArchitectBuildPersist (Force Sync nuclear — do not remove) =====

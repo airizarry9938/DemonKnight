@@ -1,3 +1,4 @@
+// tip: tab8-playlist — Menu-less recovery for Tab 8 playlist; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Menu-less recovery for Awards HUD; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Menu-less recovery for purple rivalry covers; SoftPromote Persist untouched.
 // tip: upgrade-hud — Menu-less recovery for Awards HUD; SoftPromote Persist untouched.
@@ -67,7 +68,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "upgrade-hud-stack";
+    public const string TipPackageId = "tab8-playlist";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -151,6 +152,10 @@ public static class DemonKnightMenuLessBootstrap
         // tip: somerset-gameplay-overhaul — Tab 7 profile + battle player with GDT.
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        // tip: tab8-playlist — FullScripts must include Tab 8 playlist runtime.
+        "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+        "Assets/Scripts/Systems/SomersetAudioSettings.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/ArthurianArchitectBuildPersist.cs",
@@ -368,7 +373,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (upgrade-hud-stack)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab8-playlist)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {
@@ -875,7 +880,11 @@ public static class DemonKnightMenuLessBootstrap
             && body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) >= 0
             && body.IndexOf("showMenuSuppressUntilFrame", StringComparison.Ordinal) >= 0
             && body.IndexOf("parchmentClosing", StringComparison.Ordinal) >= 0
-            && body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) >= 0;
+            && body.IndexOf("ClearClickBlockersForParchment", StringComparison.Ordinal) >= 0
+            && body.IndexOf("tab8-playlist", StringComparison.Ordinal) >= 0
+            && body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) >= 0
+            && body.IndexOf("Sound: On", StringComparison.Ordinal) >= 0
+            && body.IndexOf("Music: On", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
