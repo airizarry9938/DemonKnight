@@ -1,3 +1,4 @@
+// tip: battle-attack-leap — Force Sync MustRestore attack leap UnitVisualActor + BattlefieldVisualizer; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Force Sync MustRestore AutoBattler sequential dice turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Force Sync MustRestore Merlin + GameLoop + Church victory leaderboard overlay; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — Force Sync MustRestore Merlin + GameLoop + Church victory layout; SoftPromote Persist untouched.
@@ -118,10 +119,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "37ca8228d3d9892a2f42b70ae05556add660b227"; // pin → battle-dice-turns feature 37ca822
+    public const string HardTipCommitSha = "4bdf0cbf70f6f90c40312f51b4a875cf9957cda0"; // pin → battle-attack-leap feature 4bdf0cb
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-dice-turns";
+    private const string ExpectedPackageId = "battle-attack-leap";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -140,6 +141,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "battle-dice-turns",
             "victory-leaderboard",
             "victory-panel-spacing",
             "tab7-battle-custom-frames",
@@ -437,6 +439,7 @@ public static class ArthurianSyncFromGitHub
         // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — TipLadder ForceOverwrite facing + star suppress.
         // MustRestore HardTip-pins these three when tip/main CDN returns wrong SHA.
         "Assets/Scripts/Combat/UnitVisualActor.cs",
+        // tip: battle-attack-leap — BattlefieldVisualizer MustRestore with UnitVisualActor (attack leap toward the directed unit).
         // tip: battle-dice-turns — BattlefieldVisualizer MustRestore with UnitVisualActor (heal / miss / defend beats).
         // tip: row-attack-defense — BattlefieldVisualizer MustRestore with UnitVisualActor (FRONT defend stance).
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
@@ -1201,6 +1204,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("FormatDeathsColumn", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
@@ -1320,6 +1324,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0)
@@ -1342,10 +1347,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TryPlaySlot", StringComparison.Ordinal) < 0
                 || body.IndexOf("basic_attack_1", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyFacingScale", StringComparison.Ordinal) < 0
+                || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || (body.IndexOf("TryBindCombatAnimsFromSprite", StringComparison.Ordinal) >= 0
                     && body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0))
             {
-                why = "UnitVisualActor missing SyncFacingFromProfile / FlipGoodFacing / FlipEvilFacing / isGoodSide";
+                why = "UnitVisualActor missing SyncFacingFromProfile / FlipGoodFacing / FlipEvilFacing / isGoodSide / attack leap";
                 return false;
             }
             return true;
@@ -1587,6 +1594,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("FindAttackSlot", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasCustomAnimFrames", StringComparison.Ordinal) < 0
                 || body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("LockBodySprite", StringComparison.Ordinal) < 0
                 || body.IndexOf("using System;", StringComparison.Ordinal) < 0
                 || body.IndexOf("System.StringComparison", StringComparison.Ordinal) < 0
@@ -4805,6 +4813,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FormatTopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
                    && body.Contains("battle-dice-turns")
+                   && body.Contains("battle-attack-leap")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("CaptureWaveCasualties")
                    && body.Contains("DiceManager")
@@ -5081,6 +5090,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("LayoutVictoryReadability")
                    && body.Contains("victory-leaderboard")
                    && body.Contains("battle-dice-turns")
+                   && body.Contains("battle-attack-leap")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("FlashThiefGlint")
                    && (body.Contains("sync-pin-hardtip-actors")
@@ -5114,6 +5124,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyLinePierceSplash")
                    && body.Contains("row-attack-defense")
                    && body.Contains("battle-dice-turns")
+                   && body.Contains("battle-attack-leap")
+                   && body.Contains("TriggerAttackLeap")
                    && body.Contains("WatchedBeatCapSec")
                    && body.Contains("ResolvePlayerVolley")
                    && body.Contains("ResolveEnemyVolley")
@@ -5282,6 +5294,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ConfigureBattleActor")
                    && body.Contains("TryPlaySlot")
                    && body.Contains("basic_attack_1")
+                   && body.Contains("AttackLeapOutSec")
+                   && body.Contains("battle-attack-leap")
                    && hasFacing
                    && !tryBindOnly
                    && (body.Contains("sync-pin-hardtip-actors")
@@ -5386,6 +5400,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("StageLayoutProfile")
                    && body.Contains("BattleGoodEvilSpritePoolApplier.ResolveBattleSprite")
                    && body.Contains("BattleCombatLegendHUD")
+                   && body.Contains("TriggerAttackLeap")
+                   && body.Contains("battle-attack-leap")
                    && (body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen")
@@ -5597,6 +5613,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                && body.IndexOf("FindAttackSlot", StringComparison.Ordinal) >= 0
                && body.IndexOf("HasCustomAnimFrames", StringComparison.Ordinal) >= 0
                && body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) >= 0
+               && body.IndexOf("battle-attack-leap", StringComparison.Ordinal) >= 0
                && body.IndexOf("LockBodySprite", StringComparison.Ordinal) >= 0;
     }
 

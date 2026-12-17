@@ -2,6 +2,7 @@
 // tip: tab7-action1-battle — PlayAttackLunge resolves Action 1 aliases; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — PlayAttackLunge plays Tab 7 basic_attack_1 and warns on empty fallback; SoftPromote Persist untouched.
+// tip: battle-attack-leap — attacker leaps toward the directed unit while the attack clip plays, then returns; SoftPromote Persist untouched.
 // tip: battle-dice-turns — PlayHealBeat / PlayMissBeat for sequential dice faces; SoftPromote Persist untouched.
 // tip: row-attack-defense — PlayDefendStance uses Tab 7 defend for FRONT-row guard; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
@@ -357,14 +358,28 @@ namespace ArthurianAutobattler
             hpLabel.text = $"{Mathf.Max(0, boundUnit.currentHealth)}/{Mathf.Max(1, boundUnit.maxHealth)}";
         }
 
+        /// <summary>
+        /// tip: battle-attack-leap — unscaled out+back. Combat never waits on this or on a Tab 7 hold.
+        /// 0.08s toward the target + 0.08s home = 0.16s, inside the 0.22s watched-beat cap.
+        /// </summary>
+        public const float AttackLeapOutSec = 0.08f;
+        public const float AttackLeapBackSec = 0.08f;
+        public const float AttackLeapTravel = 0.72f;
+        public const float AttackLeapHop = 0.28f;
+
+        Coroutine attackLeapRoutine;
+
         public void PlayAttackLunge(Vector3 targetPos)
         {
             if (!gameObject.activeInHierarchy) return;
+            // tip: battle-attack-leap — always leap toward the directed unit. Tab 7 / Tab 6 attack frames play during the leap.
+            BeginAttackLeap(targetPos);
             // tip: architect-tab7-combat-timeline — prefer Tab 7 authored basic_attack_1 timeline.
             UnitType type = boundUnit != null ? boundUnit.unitType : UnitType.Peasant;
             var presenter = CombatPresentationPlayer.EnsureOn(gameObject);
+            // Do not pass the leap target: this actor owns the short leap so Tab 7 holds cannot stretch it.
             if (presenter != null
-                && presenter.TryPlaySlot(type, CombatPresentationSlots.BasicAttack1, targetPos))
+                && presenter.TryPlaySlot(type, CombatPresentationSlots.BasicAttack1, null))
                 return;
 
             Debug.LogWarning(
@@ -373,12 +388,14 @@ namespace ArthurianAutobattler
 
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null)
-            {
                 anim.Play(ModularSpriteAnimator.AnimState.Attack);
-                return;
-            }
-            StopAllCoroutines();
-            StartCoroutine(LungeRoutine(targetPos));
+        }
+
+        void BeginAttackLeap(Vector3 targetPos)
+        {
+            if (attackLeapRoutine != null)
+                StopCoroutine(attackLeapRoutine);
+            attackLeapRoutine = StartCoroutine(AttackLeapRoutine(targetPos));
         }
 
         public void PlayHitFlash()
@@ -456,33 +473,41 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: architect-tab7-combat-timeline — procedural lunge when Tab 7 slot has SFX/VFX but no anim keys.
+        /// tip: architect-tab7-combat-timeline — procedural leap when a caller still asks for motion-only playback.
+        /// tip: battle-attack-leap — same short hop used on every attack.
         /// </summary>
         public IEnumerator PlayProceduralLungeOnly(Vector3 targetPos)
         {
-            yield return LungeRoutine(targetPos);
+            yield return AttackLeapRoutine(targetPos);
         }
 
-        private IEnumerator LungeRoutine(Vector3 targetPos)
+        IEnumerator AttackLeapRoutine(Vector3 targetPos)
         {
-            Vector3 strike = Vector3.Lerp(homePosition, targetPos, 0.45f);
+            Vector3 strike = Vector3.Lerp(homePosition, targetPos, AttackLeapTravel);
             float t = 0f;
-            while (t < 0.12f)
+            while (t < AttackLeapOutSec)
             {
-                transform.position = Vector3.Lerp(homePosition, strike, t / 0.12f);
-                t += Time.deltaTime;
+                float u = AttackLeapOutSec <= 0f ? 1f : Mathf.Clamp01(t / AttackLeapOutSec);
+                Vector3 p = Vector3.Lerp(homePosition, strike, u);
+                p.y += Mathf.Sin(u * Mathf.PI) * AttackLeapHop;
+                transform.position = p;
+                t += Time.unscaledDeltaTime;
                 yield return null;
             }
 
             t = 0f;
-            while (t < 0.12f)
+            while (t < AttackLeapBackSec)
             {
-                transform.position = Vector3.Lerp(strike, homePosition, t / 0.12f);
-                t += Time.deltaTime;
+                float u = AttackLeapBackSec <= 0f ? 1f : Mathf.Clamp01(t / AttackLeapBackSec);
+                Vector3 p = Vector3.Lerp(strike, homePosition, u);
+                p.y += Mathf.Sin((1f - u) * Mathf.PI) * AttackLeapHop * 0.45f;
+                transform.position = p;
+                t += Time.unscaledDeltaTime;
                 yield return null;
             }
 
             transform.position = homePosition;
+            attackLeapRoutine = null;
         }
 
         private IEnumerator FlashRedRoutine()

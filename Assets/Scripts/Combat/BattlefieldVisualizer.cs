@@ -8,6 +8,7 @@
 // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8 plane, no letterbox inset); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
+// tip: battle-attack-leap — attacker leaps toward the directed unit on every attack; SoftPromote Persist untouched.
 // tip: battle-dice-turns — heal and miss beats for sequential dice faces; SoftPromote Persist untouched.
 // tip: row-attack-defense — FRONT defend stance uses Tab 7 defend; SoftPromote Persist untouched.
 using System.Collections.Generic;
@@ -572,14 +573,31 @@ namespace ArthurianAutobattler
 
         public void TriggerAttackVisual(CombatUnit attacker, CombatUnit target)
         {
+            TriggerAttackLeap(attacker, target);
+            TriggerHitVisual(target);
+        }
+
+        /// <summary>
+        /// tip: battle-attack-leap — attacker sprite leaps toward the directed unit. Miss / block / heal do not call this.
+        /// Combat does not wait for the leap or for a Tab 7 hold.
+        /// </summary>
+        public void TriggerAttackLeap(CombatUnit attacker, CombatUnit target)
+        {
             if (this == null || !isActiveAndEnabled || attacker == null || target == null) return;
             if (activeActors.TryGetValue(attacker.unitID, out var atk)
                 && activeActors.TryGetValue(target.unitID, out var def)
                 && atk != null && def != null)
             {
                 atk.PlayAttackLunge(def.transform.position);
-                def.PlayHitFlash();
             }
+        }
+
+        /// <summary>Hit flash / Tab 7 defend on the unit that was struck.</summary>
+        public void TriggerHitVisual(CombatUnit target)
+        {
+            if (this == null || !isActiveAndEnabled || target == null) return;
+            if (activeActors.TryGetValue(target.unitID, out var def) && def != null)
+                def.PlayHitFlash();
         }
 
         /// <summary>Block / defend stance: Tab 7 defend slot, no attack lunge.</summary>

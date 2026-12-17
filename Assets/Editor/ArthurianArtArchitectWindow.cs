@@ -1,3 +1,4 @@
+// tip: battle-attack-leap — Architect UiBuildId follows attack leaps; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Architect UiBuildId follows sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Architect UiBuildId follows the victory leaderboard tip; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — Architect UiBuildId follows the victory layout tip; SoftPromote Persist untouched.
@@ -57,7 +58,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "battle-dice-turns";
+    public const string UiBuildId = "battle-attack-leap";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -6427,6 +6428,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             EditorGUILayout.HelpBox(
                 "Attack faces play Basic Attack 1 or Action 1 when that slot has custom frames. "
+                + "The attacker leaps toward the target while that clip plays, then returns to its slot. "
                 + "Block faces play Defend. Heal faces play Heal when that slot has custom frames, otherwise a popup. "
                 + "FRONT and BACK both roll. Idle / other custom slots preview here but do not replace the battle attack.",
                 MessageType.Warning);
@@ -6434,8 +6436,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
         else if (battleAttackSlot)
         {
             EditorGUILayout.HelpBox(
-                "This slot plays when a unit rolls Attack, including FRONT. Assign custom frames, Save, then March. "
-                + "Tab 7 frames win over Tab 6 Attack clips when this slot has custom frames. Keys without frames do not play in battle.",
+                "This slot plays when a unit rolls Attack, including FRONT. The sprite leaps toward the target during the clip. "
+                + "Assign custom frames, Save, then March. Tab 7 frames win over Tab 6 Attack clips when this slot has custom frames. "
+                + "Keys without frames do not play in battle. Combat does not wait out a hold of up to 5 seconds.",
                 MessageType.Info);
         }
         activeSlot.kind = (CombatPresentationSlotKind)EditorGUILayout.EnumPopup("Kind", activeSlot.kind);
