@@ -1,3 +1,4 @@
+// tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — SomersetAudioSettings and MusicPlaylistPlayer compile from GameDataTypes; SoftPromote Persist untouched.
 // tip: tab8-playlist — MusicPlaylistProfile for Architect Tab 8; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — jackpot free hire flag stays on RecruitInstance; AreLiveRivals stays; SoftPromote Persist untouched.
@@ -6815,7 +6816,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public static MusicPlaylistPlayer EnsureExists()
         {
             if (Instance != null) return Instance;
-            var existing = Object.FindFirstObjectByType<MusicPlaylistPlayer>();
+            var existing = UnityEngine.Object.FindFirstObjectByType<MusicPlaylistPlayer>();
             if (existing != null)
             {
                 Instance = existing;
@@ -6923,12 +6924,12 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
         bool ShouldPlayHere()
         {
-            var menu = MainMenuUI.Instance ?? Object.FindFirstObjectByType<MainMenuUI>();
+            var menu = MainMenuUI.Instance ?? UnityEngine.Object.FindFirstObjectByType<MainMenuUI>();
             if (menu != null && menu.IsMenuOrParchmentVisible)
                 return true;
 
             var loop = DemonKnightCompatApi.ResolveLoop();
-            if (loop == null) loop = Object.FindFirstObjectByType<GameLoopManager>();
+            if (loop == null) loop = UnityEngine.Object.FindFirstObjectByType<GameLoopManager>();
             if (loop != null && loop.currentPhase == GamePhase.TownRecruit)
                 return true;
 

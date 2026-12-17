@@ -1,3 +1,4 @@
+// tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Escape lands Tab 8 playlist and 8-tab Architect; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Escape lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
@@ -110,7 +111,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab8-playlist-land";
+    public const string TipPackageId = "tab8-playlist-object";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1645,9 +1646,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("partial class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
                 || body.IndexOf("SomersetSoundOn", StringComparison.Ordinal) < 0
                 || body.IndexOf("ignoreListenerVolume", StringComparison.Ordinal) < 0
-                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
+                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
+                || body.IndexOf(" Object.FindFirstObjectByType", StringComparison.Ordinal) >= 0)
             {
-                why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed";
+                why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
                 return false;
             }
             return true;
@@ -1891,7 +1894,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tab8-playlist-land)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab8-playlist-object)", false, 0)]
     
     public static void EscapeMenu()
     {

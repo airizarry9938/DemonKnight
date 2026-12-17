@@ -1,3 +1,4 @@
+// tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — thin partial. Full playlist player lives in GameDataTypes.cs.
 // Unity MonoScript filename matches the class. SoftPromote Persist untouched.
 namespace ArthurianAutobattler

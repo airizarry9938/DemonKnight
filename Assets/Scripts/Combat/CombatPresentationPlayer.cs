@@ -1,3 +1,4 @@
+// tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Tab 7 SFX respects the Sound toggle; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — battle plays Tab 7 only when the resolved slot has custom frames; SoftPromote Persist untouched.

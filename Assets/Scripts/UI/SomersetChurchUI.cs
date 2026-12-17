@@ -1,3 +1,4 @@
+// tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — church pews play the Tab 8 playlist; Legends HUD label stays; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — HUD Awards count + toggle panel; purple rivalry covers stay; SoftPromote Persist untouched.
