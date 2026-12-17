@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — town pews share the Tab 8 playlist; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: upgrade-hud-stack — town HUD refreshes the church Awards count; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.

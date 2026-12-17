@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Tab 7 SFX respects the Sound toggle; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — battle plays Tab 7 only when the resolved slot has custom frames; SoftPromote Persist untouched.
 // tip: tab7-stringcomparison-land — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.

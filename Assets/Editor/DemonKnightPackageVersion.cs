@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Tab 8 playlist on main menu and church pews; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — selecting a church or warband unit covers live rivals in purple; SoftPromote Persist untouched.
@@ -43,7 +44,7 @@ using UnityEngine;
 public static class DemonKnightPackageVersion
 {
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "tab8-playlist";
+    public const string Id = "tab8-playlist-land";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
@@ -137,8 +138,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → tab8-playlist feature ec987de. SoftPromote Persist untouched.
-    public const string HardTipSha = "ec987de032b7deb75feddf1b2ae0cc53aabb5ede";
+    /// HardTip pin → tab8-playlist-land feature f4df988. SoftPromote Persist untouched.
+    public const string HardTipSha = "f4df9880e985d255111228aaf6959b1b6d3daf91";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

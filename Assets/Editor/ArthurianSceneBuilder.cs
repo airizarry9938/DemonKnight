@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — scene builder keeps Legends HUD label; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — church HUD Awards button; SoftPromote Persist untouched.
 #if UNITY_EDITOR

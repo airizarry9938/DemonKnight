@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Escape lands Tab 8 playlist and 8-tab Architect; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Escape lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Escape lands purple rivalry covers; SoftPromote Persist untouched.
@@ -109,7 +110,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab8-playlist";
+    public const string TipPackageId = "tab8-playlist-land";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1639,6 +1640,16 @@ public static class DemonKnightTipEscape
                 why = "GameDataTypes missing MusicPlaylistProfile / tab8-playlist";
                 return false;
             }
+            // tip: tab8-playlist-land — callers compile from the GameDataTypes embed.
+            if (body.IndexOf("partial class SomersetAudioSettings", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
+                || body.IndexOf("SomersetSoundOn", StringComparison.Ordinal) < 0
+                || body.IndexOf("ignoreListenerVolume", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase))
@@ -1880,7 +1891,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (tab8-playlist)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (tab8-playlist-land)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2648,6 +2659,16 @@ public static class DemonKnightTipEscape
                 ok += 1;
             }
             catch (Exception ex) { log.AppendLine("FULL Scripts+Editor tree HardWrite: " + ex.Message); }
+            // tip: tab8-playlist-land — Escape restores playlist runtime if Force Sync skipped the new files.
+            try
+            {
+                var playlistErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestorePlaylistRuntimeScripts(root, tip, playlistErrors, null);
+                log.AppendLine("Playlist runtime restore errors=" + playlistErrors.Count);
+                if (playlistErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", playlistErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Playlist runtime restore: " + ex.Message); }
             // tip: fix-enter-church-full-hosts — PreferDelete extras (never restore stubs) THEN ForceOverwrite FULL FIRST.
             try
             {
