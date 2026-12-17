@@ -1,4 +1,6 @@
+// tip: upgrade-hud-stack — jackpot free hire flag stays on RecruitInstance; AreLiveRivals stays; SoftPromote Persist untouched.
 // tip: rivalry-highlight — AreLiveRivals uses the same church Mediate pairs; SoftPromote Persist untouched.
+// tip: upgrade-hud — jackpot free hire flag stays on RecruitInstance; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Tab 7 attack clip plays during the short leap; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Tab 7 heal slot for sequential healer beats; SoftPromote Persist untouched.
 // tip: victory-leaderboard — WaveCasualtyEntry.remainingHp for the victory top-units board; SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: upgrade-hud-stack — HUD awards count, stacked dice awards, TryBlockPausedTownAction retained; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: architect-cs0104-land — keyboard-selector Sync still requires fix-characterdatabase-cs0246 or tab6-battle-combat-legend; SoftPromote Persist untouched.
 // tip: fix-characterdatabase-cs0246 — kept so a stale keyboard-selector Sync accepts this GameLoop; SoftPromote Persist untouched.
@@ -8,6 +9,7 @@
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: rivalry-highlight — GameLoop companion; Mediate still suspends live rivalries this wave; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: upgrade-hud — HUD awards count, stacked dice awards, TryBlockPausedTownAction retained; SoftPromote Persist untouched.
 // tip: battle-attack-leap — GameLoop companion for attack leaps; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-dice-turns — GameLoop companion for sequential dice battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: victory-leaderboard — top-units board ranked by survival, stars, then HP/ATK/SPD; SoftPromote Persist untouched.
@@ -200,7 +202,7 @@ namespace ArthurianAutobattler
         /// <summary>tip: survive-wave-gold — +20g per living marcher at wave end (was Balance V2 +10).</summary>
         public const int SurvivorBountyGold = 20;
 
-        /// <summary>Phase 5 Dice Big Win — free Train purchases.</summary>
+        /// <summary>Phase 5 Dice Big Win — free Train purchases. Unused vouchers stack across waves.</summary>
         public int trainingVouchers;
 
         /// <summary>Phase 5 Shepherd's Vow — combat deaths this run (fusions do not count).</summary>
@@ -240,6 +242,7 @@ namespace ArthurianAutobattler
         /// </summary>
         public GameDifficulty runDifficulty = GameDifficulty.Normal;
 
+        /// <summary>20g+ dice hand makes Mediate free. Unused free Mediate stacks across waves until New Game.</summary>
         public bool diceWin20PlusThisNight;
         public bool parishSafeAtBattleStart;
         public float thiefStealFrozenUntilUnscaled;
@@ -266,7 +269,7 @@ namespace ArthurianAutobattler
 
         public int CurrentMediateCost(RecruitInstance unit)
         {
-            if (diceWin20PlusThisNight) return 0;
+            if (diceWin20PlusThisNight) return 0; // tip: upgrade-hud — free Mediate stacks until New Game
             int cut = unit != null ? Mathf.Max(0, unit.mediateCostReduction) : 0;
             if (cut <= 0 && recruitedParty != null)
             {
@@ -282,6 +285,36 @@ namespace ArthurianAutobattler
         public void NotifyDiceHandWon(int goldWon)
         {
             if (goldWon >= 20) diceWin20PlusThisNight = true;
+        }
+
+        /// <summary>Unclaimed Dice Jackpot free hires still sitting on the pews.</summary>
+        public int CountUnclaimedFreeHires()
+        {
+            int n = 0;
+            if (currentTownPool == null) return 0;
+            for (int i = 0; i < currentTownPool.Count; i++)
+            {
+                var r = currentTownPool[i];
+                if (r != null && r.hireCostForcedZero) n++;
+            }
+            return n;
+        }
+
+        /// <summary>HUD count: free jackpot hires plus unused Training Vouchers.</summary>
+        public int CountHeldFreeItemsAndUpgrades()
+        {
+            return Mathf.Max(0, trainingVouchers) + CountUnclaimedFreeHires();
+        }
+
+        /// <summary>Restore stacked dice awards after autosave Continue. Missing fields stay at current values.</summary>
+        public void RestoreDiceAwardsFromAutosave(WarbandAutosaveData data)
+        {
+            if (data == null || data.diceAwardsSchema < 1) return;
+            trainingVouchers = Mathf.Max(0, data.trainingVouchers);
+            diceWin20PlusThisNight = data.diceWin20Plus;
+            var dice = DiceManager.Ensure();
+            dice.freeRollsRemaining = Mathf.Max(0, data.freeRollsRemaining);
+            dice.freeRollGrantedNight = Mathf.Max(0, data.freeRollGrantedNight);
         }
 
         public void HoldTownClockForOverlay(bool intro, bool help)
@@ -510,6 +543,7 @@ namespace ArthurianAutobattler
             pendingMidRunWaveVictory = false;
             townSecondsSpentThisPhase = 0f;
             trainingVouchers = 0;
+            diceWin20PlusThisNight = false;
             soulsLostThisRun = 0;
             moraleDeathStacksThisRun = 0;
             lastWaveMoraleLossPercent = 0f;
@@ -518,7 +552,7 @@ namespace ArthurianAutobattler
             lastFlockUpkeepBreakdown = "";
             // tip: horde-timer-5min — every night starts at exactly 5:00.
             townTimeLimit = HordeArrivalSeconds;
-            DiceManager.Ensure().freeRollsRemaining = 0;
+            DiceManager.Ensure().ResetAwardsForNewGame();
             // Meta unlocks persist; only per-run counters reset.
             LegendUnlockManager.Ensure()?.ResetRunCounters();
             LegendUnlockManager.Ensure()?.LoadOrCreate();
@@ -690,6 +724,7 @@ namespace ArthurianAutobattler
             var data = WarbandAutosave.Load();
             if (data != null)
             {
+                RestoreDiceAwardsFromAutosave(data);
                 int savedWave = data.battleNumber > 0 ? data.battleNumber : waveKeep;
                 if (battleEngine != null)
                     battleEngine.currentBattleNumber = Mathf.Max(waveKeep, savedWave);
@@ -1139,6 +1174,7 @@ namespace ArthurianAutobattler
                 if (battleEngine != null && data.battleNumber > 0)
                     battleEngine.currentBattleNumber = Mathf.Max(1, data.battleNumber);
 
+                RestoreDiceAwardsFromAutosave(data);
                 recruitedParty = WarbandAutosave.ToRecruitList(data);
                 veterans = WarbandAutosave.ToVeteranList(data);
                 // tip: fix-night-wave-hud-progression — dead never restore into next night.
@@ -1299,7 +1335,7 @@ namespace ArthurianAutobattler
             ThiefTaxSystem.SeedHiddenThieves(
                 currentTownPool,
                 ThiefTaxSystem.ThiefCountFor(runDifficulty));
-            diceWin20PlusThisNight = false;
+            // tip: upgrade-hud — do not clear diceWin20PlusThisNight here; free Mediate stacks across waves.
             thiefStealAccum = 0f;
             thiefStealFrozenUntilUnscaled = 0f;
             parishSafeAtBattleStart = false;
@@ -2442,7 +2478,7 @@ namespace ArthurianAutobattler
 
             townUI?.UpdateHUD();
             church?.RefreshHUD();
-            // Master Spec Phase 5: 1 free stakes roll per StartTownRecruitPhase.
+            // tip: upgrade-hud — +1 free stakes roll each night; unused rolls stack.
             DiceManager.Ensure().GrantTownPhaseFreeRoll();
             townUI?.UpdateHUD();
             // Master Spec: redraw veteran ★ after Next Night / StartTownRecruitPhase.

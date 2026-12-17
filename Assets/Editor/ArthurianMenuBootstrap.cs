@@ -1,3 +1,5 @@
+// tip: upgrade-hud-stack — Force Sync companion; SoftPromote Persist untouched.
+// tip: upgrade-hud — Force Sync companion; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Force Sync companion; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Force Sync companion; SoftPromote Persist untouched.

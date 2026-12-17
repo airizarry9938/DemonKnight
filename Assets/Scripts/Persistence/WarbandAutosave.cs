@@ -1,4 +1,6 @@
+// tip: upgrade-hud-stack — persist stacked dice awards and jackpot free hires; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
+// tip: upgrade-hud — persist stacked dice awards and jackpot free hires; SoftPromote Persist untouched.
 // tip: difficulty-thieves — persist runDifficulty + isHiddenThief; SoftPromote Persist untouched.
 using System;
 using System.Collections.Generic;
@@ -64,6 +66,8 @@ namespace ArthurianAutobattler
         public int trainedATK;
         public int trainedSPD;
         public int lastTrainWaveNumber = -1;
+        /// <summary>tip: upgrade-hud — Dice Jackpot free hire survives wave reload.</summary>
+        public bool hireCostForcedZero;
         public string modularPoseId;
         public string modularOutfitId;
         public string modularHeadId;
@@ -96,6 +100,12 @@ namespace ArthurianAutobattler
         public int playerGold = 250;
         /// <summary>tip: difficulty-thieves — Easy=0 / Normal=1 / Hard=2 for the run.</summary>
         public int runDifficulty = (int)GameDifficulty.Normal;
+        /// <summary>tip: upgrade-hud — 1 when dice award fields were written. Old saves stay 0.</summary>
+        public int diceAwardsSchema;
+        public int trainingVouchers;
+        public int freeRollsRemaining;
+        public int freeRollGrantedNight;
+        public bool diceWin20Plus;
         /// <summary>Currently hired warband (usually empty after wave — survivors live in veterans/pews).</summary>
         public List<WarbandMemberSave> survivors = new List<WarbandMemberSave>();
         /// <summary>Full unhired pew pool (persists until hired or dead). Also holds sold/returned troops.</summary>
@@ -127,6 +137,11 @@ namespace ArthurianAutobattler
                 battleNumber = loop.battleEngine != null ? Mathf.Max(1, loop.battleEngine.currentBattleNumber) : 1,
                 playerGold = Mathf.Max(0, playerGold),
                 runDifficulty = (int)loop.runDifficulty,
+                diceAwardsSchema = 1,
+                trainingVouchers = Mathf.Max(0, loop.trainingVouchers),
+                freeRollsRemaining = Mathf.Max(0, DiceManager.Ensure().freeRollsRemaining),
+                freeRollGrantedNight = Mathf.Max(0, DiceManager.Ensure().freeRollGrantedNight),
+                diceWin20Plus = loop.diceWin20PlusThisNight,
                 survivors = new List<WarbandMemberSave>(),
                 veterans = new List<WarbandMemberSave>(),
                 fusionParts = new List<WarbandFusionPartSave>()
@@ -301,6 +316,8 @@ namespace ArthurianAutobattler
             dest.trainedATK = Mathf.Max(dest.trainedATK, src.trainedATK);
             dest.trainedSPD = Mathf.Max(dest.trainedSPD, src.trainedSPD);
             dest.lastTrainWaveNumber = Mathf.Max(dest.lastTrainWaveNumber, src.lastTrainWaveNumber);
+            dest.hireCostForcedZero = dest.hireCostForcedZero || src.hireCostForcedZero;
+            if (dest.hireCostForcedZero) dest.baseHireCost = 0;
             if (!string.IsNullOrEmpty(src.modularPoseId)) dest.modularPoseId = src.modularPoseId;
             if (!string.IsNullOrEmpty(src.modularOutfitId)) dest.modularOutfitId = src.modularOutfitId;
             if (!string.IsNullOrEmpty(src.modularHeadId)) dest.modularHeadId = src.modularHeadId;
@@ -444,6 +461,7 @@ namespace ArthurianAutobattler
                 trainedATK = r.trainedATK,
                 trainedSPD = r.trainedSPD,
                 lastTrainWaveNumber = r.lastTrainWaveNumber,
+                hireCostForcedZero = r.hireCostForcedZero,
                 modularPoseId = r.modularPoseId ?? "",
                 modularOutfitId = r.modularOutfitId ?? "",
                 modularHeadId = r.modularHeadId ?? "",
@@ -530,6 +548,7 @@ namespace ArthurianAutobattler
                 trainedATK = s.trainedATK,
                 trainedSPD = s.trainedSPD,
                 lastTrainWaveNumber = s.lastTrainWaveNumber,
+                hireCostForcedZero = s.hireCostForcedZero,
                 modularPoseId = s.modularPoseId,
                 modularOutfitId = s.modularOutfitId,
                 modularHeadId = s.modularHeadId,

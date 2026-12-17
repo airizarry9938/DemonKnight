@@ -1,3 +1,4 @@
+// tip: upgrade-hud-stack — church HUD Awards button; SoftPromote Persist untouched.
 #if UNITY_EDITOR
 // tip: victory-leaderboard — scene lore type matches the victory overlay; SoftPromote Persist untouched.
 using System.Collections.Generic;
@@ -204,6 +205,10 @@ public static class ArthurianSceneBuilder
             Vector2.zero, new Vector2(150f, 40f));
         AddHudLayoutElement(townUI.goldText.gameObject, 150f, 56f);
 
+        var awardsHudBtn = CreateButton(hud.transform, "AwardsButton", "Awards 0",
+            Vector2.zero, new Vector2(120f, 56f), new Color(0.28f, 0.24f, 0.12f));
+        AddHudLayoutElement(awardsHudBtn.gameObject, 120f, 56f);
+
         var diceHudBtn = CreateButton(hud.transform, "DiceButton", "Dice",
             Vector2.zero, new Vector2(120f, 56f), new Color(0.35f, 0.22f, 0.12f));
         AddHudLayoutElement(diceHudBtn.gameObject, 120f, 56f);
@@ -372,15 +377,16 @@ public static class ArthurianSceneBuilder
         codex.toggleCodexButton = CreateButton(hud.transform, "CodexToggle", "Legends",
             Vector2.zero, new Vector2(120f, 56f), new Color(0.20f, 0.25f, 0.40f));
         AddHudLayoutElement(codex.toggleCodexButton.gameObject, 120f, 56f);
-        // Sibling order: Menu | Night | Timer | Gold | Dice | Legends | Warband | March
+        // Sibling order: Menu | Night | Timer | Gold | Awards | Dice | Legends | Warband | March
         menuHudBtn.transform.SetSiblingIndex(0);
         nightHud.transform.SetSiblingIndex(1);
         townUI.timerText.transform.SetSiblingIndex(2);
         townUI.goldText.transform.SetSiblingIndex(3);
-        diceHudBtn.transform.SetSiblingIndex(4);
-        codex.toggleCodexButton.transform.SetSiblingIndex(5);
-        warbandBtn.transform.SetSiblingIndex(6);
-        townUI.goToWarButton.transform.SetSiblingIndex(7);
+        awardsHudBtn.transform.SetSiblingIndex(4);
+        diceHudBtn.transform.SetSiblingIndex(5);
+        codex.toggleCodexButton.transform.SetSiblingIndex(6);
+        warbandBtn.transform.SetSiblingIndex(7);
+        townUI.goToWarButton.transform.SetSiblingIndex(8);
         SeedDefaultRecipes(codex);
 
         // Warband formation modal (opened from the evenly-spaced Warband HUD button)

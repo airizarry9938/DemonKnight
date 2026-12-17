@@ -1,8 +1,10 @@
+// tip: upgrade-hud-stack — HUD Awards count + toggle panel; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.
 // tip: victory-leaderboard — church font floors skip the victory canvas so leaderboard / roster type stays readable; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — church font floors skip the victory canvas so roster type stays readable; SoftPromote Persist untouched.
 // tip: rivalry-highlight — selecting a church or warband unit covers live rivals in purple; SoftPromote Persist untouched.
+// tip: upgrade-hud — HUD Awards count + toggle panel for free hires and Training Vouchers; SoftPromote Persist untouched.
 // tip: battle-attack-leap — attackers leap toward the directed unit; SoftPromote Persist untouched.
 // tip: battle-dice-turns — every living unit rolls; FRONT/BACK only decide who enemies hit first; SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK attacks, FRONT defends; deployed count is not capped at 6; SoftPromote Persist untouched.
@@ -78,6 +80,7 @@ public class SomersetChurchUI : MonoBehaviour
         public Button goToWarButton;
         public Button tavernDiceButton;
         public Button codexButton;
+        public Button awardsButton;
         public Button warbandButton;
         public Button buyRoundButton;
         public Button menuButton;
@@ -143,6 +146,9 @@ public class SomersetChurchUI : MonoBehaviour
         private bool diceModalUserOpen;
         private bool codexModalUserOpen;
         private bool warbandModalUserOpen;
+        private bool awardsPanelUserOpen;
+        private GameObject awardsPanel;
+        private TextMeshProUGUI awardsPanelBody;
         MenuListSortMode warbandSortMode = MenuListSortMode.LowestHp;
         private List<GameObject> cachedDicePanels;
         private float nextDicePanelRescan;
@@ -212,6 +218,7 @@ public class SomersetChurchUI : MonoBehaviour
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
             RewireLegendsToggleButton();
+            RewireAwardsToggleButton();
             RewireMarchButton();
             RewireDossierActionButtons();
             PerkDraftManager.SuppressAllPerkUi();
@@ -224,6 +231,7 @@ public class SomersetChurchUI : MonoBehaviour
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
             RewireLegendsToggleButton();
+            RewireAwardsToggleButton();
             RewireMarchButton();
             RewireDossierActionButtons();
             if (!diceModalUserOpen)
@@ -1510,6 +1518,7 @@ public class SomersetChurchUI : MonoBehaviour
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
             RewireLegendsToggleButton();
+            RewireAwardsToggleButton();
             RewireMarchButton();
             EnsureMenuHudButton(hud);
 
@@ -1555,6 +1564,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
             ApplyHudButtonLabel(codexButton, "Legends");
+            RefreshAwardsHudLabel();
             ApplyHudButtonLabel(goToWarButton, "MARCH TO WAR");
             ApplyHudButtonLabel(menuButton, "Menu Esc");
 
@@ -1605,6 +1615,8 @@ public class SomersetChurchUI : MonoBehaviour
                 slots.Add((timerText.rectTransform, 200f));
             if (goldText != null)
                 slots.Add((goldText.rectTransform, 150f));
+            if (awardsButton != null)
+                slots.Add((awardsButton.transform as RectTransform, 120f));
             if (tavernDiceButton != null)
                 slots.Add((tavernDiceButton.transform as RectTransform, 120f));
             if (codex != null)
@@ -1679,6 +1691,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureDiceHudButtonVisible();
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
             ApplyHudButtonLabel(codexButton, "Legends");
+            RefreshAwardsHudLabel();
             Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (fix-hud-bar-button-layout).");
         }
 
@@ -1696,6 +1709,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (nightText != null) slots.Add(nightText.rectTransform);
             if (timerText != null) slots.Add(timerText.rectTransform);
             if (goldText != null) slots.Add(goldText.rectTransform);
+            if (awardsButton != null) slots.Add(awardsButton.transform as RectTransform);
             if (tavernDiceButton != null) slots.Add(tavernDiceButton.transform as RectTransform);
             if (codex != null) slots.Add(codex.transform as RectTransform);
             if (warbandRt != null) slots.Add(warbandRt);
@@ -1755,6 +1769,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureDiceHudButtonVisible();
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
             ApplyHudButtonLabel(codexButton, "Legends");
+            RefreshAwardsHudLabel();
         }
 
         private static void StretchHudBar(RectTransform hudRt)
@@ -2106,12 +2121,152 @@ public class SomersetChurchUI : MonoBehaviour
             if (diceModalUserOpen) return true;
             if (codexModalUserOpen) return true;
             if (warbandModalUserOpen) return true;
+            if (awardsPanelUserOpen) return true;
             if (diceModal != null && diceModal.activeSelf) return true;
             if (codexModal != null && codexModal.activeSelf) return true;
             if (warbandModal != null && warbandModal.activeSelf) return true;
             var codexUi = FindFirstObjectByType<LegendCodexUI>();
             if (codexUi != null && codexUi.codexPanel != null && codexUi.codexPanel.activeSelf) return true;
             return false;
+        }
+
+        /// <summary>tip: upgrade-hud — Awards HUD / hotkey U toggles the free-hire and voucher panel.</summary>
+        public void RewireAwardsToggleButton()
+        {
+            Transform hud = FindHudBar();
+            EnsureAwardsHudButton(hud);
+            if (awardsButton == null) return;
+            awardsButton.onClick = new Button.ButtonClickedEvent();
+            awardsButton.onClick.AddListener(ToggleAwardsPanel);
+            RefreshAwardsHudLabel();
+            awardsButton.gameObject.SetActive(true);
+            awardsButton.interactable = true;
+        }
+
+        public void ToggleAwardsPanel()
+        {
+            EnsureAwardsPanel();
+            if (awardsPanelUserOpen && awardsPanel != null && awardsPanel.activeInHierarchy)
+            {
+                CloseFloatingModals();
+                Debug.Log("[DemonKnight] ToggleAwardsPanel → CLOSE");
+                return;
+            }
+
+            CloseFloatingModals(restoreStars: false);
+            EnsureAwardsPanel();
+            if (awardsPanel == null) return;
+            awardsPanelUserOpen = true;
+            awardsPanel.SetActive(true);
+            awardsPanel.transform.SetAsLastSibling();
+            RefreshAwardsPanelBody();
+            VictoryStarBadge.SetSuppressedForTownModals(true);
+            Debug.Log("[DemonKnight] ToggleAwardsPanel → OPEN");
+        }
+
+        void EnsureAwardsHudButton(Transform hud)
+        {
+            if (hud == null) hud = EnsureHudBar();
+            if (awardsButton == null && hud != null)
+            {
+                Transform t = hud.Find("AwardsButton");
+                if (t != null) awardsButton = t.GetComponent<Button>();
+            }
+            if (awardsButton == null && hud != null)
+                awardsButton = CreateHudButton(hud, "AwardsButton", "Awards 0",
+                    new Color(0.28f, 0.24f, 0.12f));
+        }
+
+        void RefreshAwardsHudLabel()
+        {
+            EnsureAwardsHudButton(FindHudBar());
+            if (awardsButton == null) return;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            int count = loop != null ? loop.CountHeldFreeItemsAndUpgrades() : 0;
+            ApplyHudButtonLabel(awardsButton, $"Awards {count}");
+        }
+
+        void EnsureAwardsPanel()
+        {
+            if (awardsPanel != null && awardsPanelBody != null) return;
+            Transform parent = transform;
+            var existing = parent.Find("Panel_Awards");
+            if (existing != null)
+            {
+                awardsPanel = existing.gameObject;
+                var body = existing.Find("Body");
+                if (body != null) awardsPanelBody = body.GetComponent<TextMeshProUGUI>();
+                if (awardsPanelBody != null) return;
+            }
+
+            awardsPanel = new GameObject("Panel_Awards", typeof(RectTransform), typeof(Image));
+            awardsPanel.transform.SetParent(parent, false);
+            var rt = awardsPanel.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -96f);
+            rt.sizeDelta = new Vector2(460f, 280f);
+            var img = awardsPanel.GetComponent<Image>();
+            img.color = new Color(0.08f, 0.07f, 0.05f, 0.96f);
+            img.raycastTarget = true;
+
+            var bodyGo = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+            bodyGo.transform.SetParent(awardsPanel.transform, false);
+            var brt = bodyGo.GetComponent<RectTransform>();
+            brt.anchorMin = Vector2.zero;
+            brt.anchorMax = Vector2.one;
+            brt.offsetMin = new Vector2(16f, 48f);
+            brt.offsetMax = new Vector2(-16f, -16f);
+            awardsPanelBody = bodyGo.GetComponent<TextMeshProUGUI>();
+            awardsPanelBody.fontSize = 20f;
+            awardsPanelBody.alignment = TextAlignmentOptions.TopLeft;
+            awardsPanelBody.color = new Color(0.95f, 0.9f, 0.78f);
+            awardsPanelBody.textWrappingMode = TextWrappingModes.Normal;
+            awardsPanelBody.raycastTarget = false;
+            if (goldText != null && goldText.font != null) awardsPanelBody.font = goldText.font;
+
+            EnsureModalChromeButton(
+                awardsPanel.transform,
+                "AwardsClose",
+                "X",
+                new Vector2(196f, 118f),
+                new Vector2(36f, 32f),
+                new Color(0.45f, 0.12f, 0.12f),
+                () => CloseFloatingModals());
+
+            awardsPanel.SetActive(false);
+        }
+
+        void RefreshAwardsPanelBody()
+        {
+            EnsureAwardsPanel();
+            if (awardsPanelBody == null) return;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            var dice = DiceManager.Ensure();
+            int vouchers = loop != null ? Mathf.Max(0, loop.trainingVouchers) : 0;
+            int freeHires = loop != null ? loop.CountUnclaimedFreeHires() : 0;
+            int held = vouchers + freeHires;
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<b>Awards ").Append(held).Append("</b>\n");
+            sb.Append("Free items and unit upgrades you still hold.\n\n");
+            sb.Append("Training Vouchers: ").Append(vouchers).Append('\n');
+            sb.Append("Free Train ATK / HP / SPD. Church Train stays paid when none are held.\n\n");
+            sb.Append("Free hires: ").Append(freeHires).Append('\n');
+            if (loop != null && loop.currentTownPool != null)
+            {
+                for (int i = 0; i < loop.currentTownPool.Count; i++)
+                {
+                    var r = loop.currentTownPool[i];
+                    if (r == null || !r.hireCostForcedZero) continue;
+                    sb.Append("  · ").Append(r.characterName).Append('\n');
+                }
+            }
+            sb.Append("\nFree stakes rolls: ").Append(Mathf.Max(0, dice.freeRollsRemaining)).Append('\n');
+            bool freeMediate = loop != null && loop.diceWin20PlusThisNight;
+            sb.Append("Free Mediate: ").Append(freeMediate ? "yes" : "no").Append('\n');
+            sb.Append("\nUnused awards stack across waves. U, click Awards, Esc, or X closes.");
+            awardsPanelBody.text = sb.ToString();
         }
 
         /// <summary>Legends HUD / hotkey C — toggle open/close like Dice & Warband.</summary>
@@ -2216,6 +2371,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.T)) ToggleDiceModal();
             if (Input.GetKeyDown(KeyCode.C)) ToggleCodexModal();
             if (Input.GetKeyDown(KeyCode.R)) ToggleWarbandModal();
+            if (Input.GetKeyDown(KeyCode.U)) ToggleAwardsPanel();
             if (Input.GetKeyDown(KeyCode.B)) BuyTavernRound();
             // tip: keyboard-selector — WASD / arrows move pew/unit selector (mouse unchanged).
             HandleSelectorHotkeys();
@@ -2230,7 +2386,7 @@ public class SomersetChurchUI : MonoBehaviour
             var mainMenu = FindFirstObjectByType<MainMenuUI>();
             if (mainMenu != null && mainMenu.IsMenuOpen) return;
             // Block while Dice / Legends / Warband steal focus — unit dossier stays keyboard-navigable.
-            if (diceModalUserOpen || codexModalUserOpen || warbandModalUserOpen) return;
+            if (diceModalUserOpen || codexModalUserOpen || warbandModalUserOpen || awardsPanelUserOpen) return;
 
             int dx = 0;
             int dy = 0;
@@ -3979,7 +4135,7 @@ public class SomersetChurchUI : MonoBehaviour
             GameLoopManager.Instance.rivalriesSuspendedThisWave = true;
             WriteStatusFeedback(
                 cost <= 0
-                    ? "<color=#7CFF9A>Mediated free</color> — a 20g+ Dice hand this night cleared the cost."
+                    ? "<color=#7CFF9A>Mediated free</color> — a 20g+ Dice hand cleared the cost."
                     : $"<color=#7CFF9A>Mediated ({cost}g).</color> Rivalries canceled for this wave — "
                       + "formerly incompatible souls may recruit together until March ends.");
             Debug.Log($"[DemonKnight] Mediate {cost}g — rivalries suspended this wave.");
@@ -5006,6 +5162,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (diceModalUserOpen && diceModal != null && diceModal.activeInHierarchy) return true;
             if (codexModalUserOpen && codexModal != null && codexModal.activeInHierarchy) return true;
             if (warbandModalUserOpen && warbandModal != null && warbandModal.activeInHierarchy) return true;
+            if (awardsPanelUserOpen && awardsPanel != null && awardsPanel.activeInHierarchy) return true;
             if (dossierModal != null && dossierModal.activeInHierarchy) return true;
             return false;
         }
@@ -5016,6 +5173,8 @@ public class SomersetChurchUI : MonoBehaviour
             diceModalUserOpen = false;
             codexModalUserOpen = false;
             warbandModalUserOpen = false;
+            awardsPanelUserOpen = false;
+            if (awardsPanel != null) awardsPanel.SetActive(false);
             ForceNamedTavernDicePanelsInactive();
             HideAllDicePanelsHard();
             if (diceModal != null) diceModal.SetActive(false);
@@ -5183,6 +5342,8 @@ public class SomersetChurchUI : MonoBehaviour
                 }
             }
             if (goldText != null && town != null) goldText.text = $"Royal Gold: {town.playerGold}g";
+            RefreshAwardsHudLabel();
+            if (awardsPanelUserOpen) RefreshAwardsPanelBody();
             RefreshParishStatusPills(loop);
             TickParishOverlays(loop);
             UpdateWarbandHudLabel();

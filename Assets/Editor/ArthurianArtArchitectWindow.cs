@@ -1,4 +1,6 @@
+// tip: upgrade-hud-stack — Architect UiBuildId follows Awards HUD; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Architect UiBuildId follows purple rivalry covers; SoftPromote Persist untouched.
+// tip: upgrade-hud — Architect UiBuildId follows Awards HUD; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Architect UiBuildId follows attack leaps; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Architect UiBuildId follows sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Architect UiBuildId follows the victory leaderboard tip; SoftPromote Persist untouched.
@@ -59,7 +61,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "rivalry-highlight";
+    public const string UiBuildId = "upgrade-hud-stack";
+    
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -90,7 +93,6 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: enter-church-pool-stage — TipLadder TownRNG+church+thin CharDB; SoftPromote Persist untouched.
     // tip: fixmissing-runquiet-api — TipLadder FixMissing+Ensure RunQuiet pair (CS0117); SoftPromote Persist untouched.
     // tip: hard-gdt-partial-land — offline HardWrite GDT Character* to partial + TipLadder refuse non-partial; SoftPromote Persist untouched.
-
 
     // tip: fix-church-stagelayout-remap — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
 // tip: fix-menu-eventsystem-raycast — host HardWrite ONLY from Force Sync / Tip Escape / Diagnose (never OnLoad).
@@ -127,7 +129,6 @@ public class ArthurianArtArchitectWindow : EditorWindow
         }
         return false;
     }
-
 
     const string DefaultLibraryPath = "Assets/Art/Modular/ModularSpriteLibrary.asset";
     const string DefaultSliceFolder = "Assets/Art/Modular/ArchitectSliced";
@@ -7259,7 +7260,6 @@ public class ArthurianArtArchitectWindow : EditorWindow
     }
 
 }
-
 
 // ===== fix-architect-pool-load-list EMBEDDED ArthurianArchitectBuildPersist (Force Sync nuclear — do not remove) =====
 // Standalone ArthurianArchitectBuildPersist.cs is a stub only. Type lives HERE so MustRestore

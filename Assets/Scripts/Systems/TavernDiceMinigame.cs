@@ -1,3 +1,5 @@
+// tip: upgrade-hud-stack — unused dice awards stack across waves; SoftPromote Persist untouched.
+// tip: upgrade-hud — unused dice awards stack across waves; SoftPromote Persist untouched.
 // tip: dice-three-strike-bets — 3 busts lock ante gambling per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
 using UnityEngine;
 using UnityEngine.Events;
@@ -150,10 +152,11 @@ namespace ArthurianAutobattler
 
     // ===== DA-59 EMBEDDED DiceManager (Force Sync nuclear — do not remove) =====
     /// <summary>
-    /// Master Spec Phase 5 — free stakes roll once per StartTownRecruitPhase.
-    /// Small Win 1.5× gold · Big Win +2 Training Voucher · Jackpot free hire.
+    /// Master Spec Phase 5 — one free stakes roll granted each StartTownRecruitPhase.
+    /// Unused free rolls stack across waves. Small Win 1.5× gold · Big Win +2 Training Voucher · Jackpot free hire.
     /// Cursed Dice relic: wager +1 staged grudge for guaranteed Jackpot.
     /// tip: dice-three-strike-bets — ante bust strikes lock gambling per wave; reset next night.
+    /// tip: upgrade-hud — leftover free rolls, vouchers, jackpot hires, and 20g+ Mediate stay until spent.
     /// </summary>
     public class DiceManager : MonoBehaviour
     {
@@ -164,8 +167,11 @@ namespace ArthurianAutobattler
         /// <summary>Three strikes you're out — ante gambling locks after this many busts per wave.</summary>
         public const int MaxAnteBustsPerWave = 3;
 
-        [Tooltip("Free stakes rolls remaining this town phase.")]
+        [Tooltip("Free stakes rolls held. Unused rolls stack across waves.")]
         public int freeRollsRemaining;
+
+        /// <summary>Night that already received its +1 free stakes grant. 0 = never.</summary>
+        public int freeRollGrantedNight;
 
         [Tooltip("When true and Cursed Dice relic owned, next free roll wagers +1 staged grudge for Jackpot.")]
         public bool wagerCursedDiceForJackpot;
@@ -195,14 +201,39 @@ namespace ArthurianAutobattler
             else if (Instance != this) Destroy(gameObject);
         }
 
-        /// <summary>Call from StartTownRecruitPhase — grants exactly 1 free roll; resets ante strikes.</summary>
+        /// <summary>
+        /// Call from StartTownRecruitPhase. Grants +1 free stakes roll once per night.
+        /// Unused rolls stay and stack. Ante strikes still reset each town phase.
+        /// </summary>
         public void GrantTownPhaseFreeRoll()
         {
-            freeRollsRemaining = 1;
             wagerCursedDiceForJackpot = false;
             ResetWaveAnteStrikes();
-            lastResultMessage = "Free stakes roll ready.";
-            Debug.Log("[DemonKnight] DiceManager: +1 free stakes roll this town phase; ante strikes reset.");
+            int night = 1;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            if (loop != null) night = Mathf.Max(1, loop.currentNight);
+            if (freeRollGrantedNight == night)
+            {
+                lastResultMessage = freeRollsRemaining > 0
+                    ? $"Free stakes rolls held: {freeRollsRemaining}."
+                    : lastResultMessage;
+                return;
+            }
+
+            freeRollGrantedNight = night;
+            freeRollsRemaining = Mathf.Max(0, freeRollsRemaining) + 1;
+            lastResultMessage = $"Free stakes roll ready ({freeRollsRemaining} held). Unused rolls stack across waves.";
+            Debug.Log($"[DemonKnight] DiceManager: +1 free stakes roll (held {freeRollsRemaining}); ante strikes reset. tip upgrade-hud");
+        }
+
+        /// <summary>New Game wipe. Next GrantTownPhaseFreeRoll starts the stack at 1.</summary>
+        public void ResetAwardsForNewGame()
+        {
+            freeRollsRemaining = 0;
+            freeRollGrantedNight = 0;
+            wagerCursedDiceForJackpot = false;
+            ResetWaveAnteStrikes();
+            lastResultMessage = "";
         }
 
         /// <summary>Reset three-strike bust counter for the new wave/night.</summary>
@@ -240,7 +271,7 @@ namespace ArthurianAutobattler
             message = "";
             if (freeRollsRemaining <= 0)
             {
-                message = "No free stakes roll left this night.";
+                message = "No free stakes roll left.";
                 lastResultMessage = message;
                 return false;
             }
@@ -340,7 +371,7 @@ namespace ArthurianAutobattler
                 ? $" <color=#FFE066>({pick.secretArchetype})</color>"
                 : "";
             message =
-                $"<color=#FFD700>Jackpot!</color> {pick.characterName}'s hire is <b>FREE</b> this night.{rareTag}";
+                $"<color=#FFD700>Jackpot!</color> {pick.characterName}'s hire is <b>FREE</b> until hired.{rareTag}";
             SyncHud();
         }
 

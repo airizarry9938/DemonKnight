@@ -1,3 +1,4 @@
+// tip: upgrade-hud-stack — town HUD refreshes the church Awards count; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — Force Sync companion; SoftPromote Persist untouched.
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
@@ -10,6 +11,7 @@
 // tip: sync-accept-tip-actors — companion tip bump; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: rivalry-highlight — town recruit buttons bind PewSeatHoverHighlight for purple rival covers; SoftPromote Persist untouched.
 // tip: battle-bg-fullscreen — battle BG cover fullscreen; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: upgrade-hud — town HUD refreshes the church Awards count; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
 using System.Collections.Generic;
@@ -1229,7 +1231,9 @@ namespace ArthurianAutobattler
                 }
             }
 
-            DemonKnightCompatApi.UpdateWarbandHudLabel(FindFirstObjectByType<SomersetChurchUI>());
+            var churchHud = FindFirstObjectByType<SomersetChurchUI>();
+            DemonKnightCompatApi.UpdateWarbandHudLabel(churchHud);
+            churchHud?.RefreshHUD();
             FindFirstObjectByType<LegendCodexUI>()?.RefreshCodexList();
         }
     }

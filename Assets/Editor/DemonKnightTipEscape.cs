@@ -1,4 +1,6 @@
+// tip: upgrade-hud-stack — Escape lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Escape lands purple rivalry covers; SoftPromote Persist untouched.
+// tip: upgrade-hud — Escape lands Awards HUD and stacked dice awards; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Escape lands battle attack leaps; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Escape lands sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Escape lands victory leaderboard overlay; SoftPromote Persist untouched.
@@ -106,7 +108,8 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "rivalry-highlight";
+    public const string TipPackageId = "upgrade-hud-stack";
+    
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -218,7 +221,6 @@ public static class DemonKnightTipEscape
         "Assets/Editor/DemonKnightAutoRepairGate.cs",
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
     };
-
 
     /// <summary>
     /// tip: force-church-enter-hardwrite — TipLadder hosts HardWritten by TipEscape itself (tip/main ONLY).
@@ -387,7 +389,6 @@ public static class DemonKnightTipEscape
         }
         return ok;
     }
-
 
     /// <summary>
     /// tip: fix-tipescape-sync-pair — ALWAYS HardWrite Sync THEN TipEscape together (CS0117 MenuLessSyntaxOk).
@@ -787,7 +788,6 @@ public static class DemonKnightTipEscape
         }
         return n;
     }
-
 
     /// <summary>
     /// tip: fix-enter-church-full-hosts — HardTip FIRST then main then tip; reject until EnsureExists markers land.
@@ -1231,7 +1231,6 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("TipLadder tip/main/HardTip download failed " + rel);
     }
 
-
     /// <summary>
     /// tip: fix-tipescape-sync-pair — TipEscape-local MenuLess syntax gate (no Sync compile dep / CS0117).
     /// Mirrors Sync MenuLessBootstrapSyntaxOk (local — no Sync compile dep). SoftPromote Persist untouched.
@@ -1378,6 +1377,9 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
@@ -1487,6 +1489,9 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("RefreshRivalryHighlights", StringComparison.Ordinal) < 0
                 || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
@@ -1726,7 +1731,6 @@ public static class DemonKnightTipEscape
         return true;
     }
 
-
     /// <summary>
     /// tip: tipladder-church-lambda-pin — HardTip-pin GameLoop+UVA+VSB+Church ONLY.
     /// No TipLadder Force Sync / EscapeNow. SoftPromote Persist never edit.
@@ -1852,7 +1856,8 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (rivalry-highlight)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (upgrade-hud-stack)", false, 0)]
+    
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.
@@ -2462,7 +2467,6 @@ public static class DemonKnightTipEscape
         return n;
     }
 
-
     /// <summary>
     /// tip: force-fusion-legend-gdt-embed — offline stub write (no CDN). Types in GameDataTypes.
     /// SoftPromote-safe. Call before/after Escape downloads so dependents never CS0103/CS0101.
@@ -2574,7 +2578,6 @@ public static class DemonKnightTipEscape
     {
         return ArthurianSyncFromGitHub.NukeNamedProfileFiles(root, log);
     }
-
 
     public static string EscapeNow(bool force)
     {
@@ -3200,8 +3203,6 @@ public static class DemonKnightTipEscape
                || t.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
-
-
 
 }
 #endif
