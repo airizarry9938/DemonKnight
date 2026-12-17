@@ -1,3 +1,4 @@
+// tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
@@ -2580,6 +2581,8 @@ namespace ArthurianAutobattler
                 var viz = BattlefieldVisualizer.Instance
                           ?? FindFirstObjectByType<BattlefieldVisualizer>();
                 viz?.ResolveArenaBindings();
+                // tip: battle-zoom-out — zoom out so FRONT/BACK rows and the churchyard BG fit.
+                viz?.FitBattleCamera();
             }
             catch { /* soft */ }
             try { BattleCombatLegendHUD.Ensure()?.ShowForBattle(); }

@@ -1,3 +1,4 @@
+// tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — PlayAttackLunge needs Tab 7 custom frames on Basic Attack 1 or Action 1; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — PlayAttackLunge resolves Action 1 aliases; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.

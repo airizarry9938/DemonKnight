@@ -9,6 +9,7 @@
 // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: force-write-tip-actors-menu — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
 // tip: rivalry-highlight — battle visualizer companion; SoftPromote Persist untouched.
+// tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: battle-attack-leap — attacker leaps toward the directed unit on every attack; SoftPromote Persist untouched.
 // tip: battle-dice-turns — heal and miss beats for sequential dice faces; SoftPromote Persist untouched.
 // tip: row-attack-defense — FRONT defend stance uses Tab 7 defend; SoftPromote Persist untouched.
@@ -66,6 +67,16 @@ namespace ArthurianAutobattler
             /// </summary>
             public const float BattleVideoPlaneWidth = 14f;
             public const float BattleVideoPlaneHeight = 8f;
+            /// <summary>
+            /// tip: battle-zoom-out — never keep the old size-5 crop. Runtime fit may go larger
+            /// so FRONT/BACK rows, unit sprites, HP chrome, and the churchyard BG stay on screen.
+            /// </summary>
+            public const float BattleCameraMinOrthoSize = 6.25f;
+            const float BattleUnitHalfWidth = 1.20f;
+            const float BattleUnitAbove = 1.95f;
+            const float BattleUnitBelow = 1.20f;
+            const float BattleEdgePad = 0.60f;
+            const float BattleLeapHopPad = 0.40f;
         private static BattlefieldVisualizer _instance;
 
         /// <summary>
@@ -131,6 +142,13 @@ namespace ArthurianAutobattler
         private VideoPlayer videoPlayer;
         private MeshRenderer videoQuadRenderer;
         private Transform arenaRoot;
+        bool battleCameraHeld;
+        bool townCameraCaptured;
+        float townOrthoSize = 5f;
+        Vector3 townCameraPos = new Vector3(0f, 0f, -10f);
+        bool townCameraOrtho = true;
+        float lastFitAspect = -1f;
+        int lastFitActorCount = -1;
 
         private void Awake()
         {
@@ -156,6 +174,7 @@ namespace ArthurianAutobattler
             // Arena is toggled off between town/battle — clear actors so we don't keep stale refs.
             ClearAllActors();
             StopBattleVideo();
+            RestoreTownCamera();
         }
 
         private void OnEnable()
@@ -163,6 +182,12 @@ namespace ArthurianAutobattler
             ResolveArenaBindings();
             ApplyBackgroundArt();
             ApplyVideoBackground();
+            TickBattleCamera();
+        }
+
+        private void LateUpdate()
+        {
+            TickBattleCamera();
         }
 
         /// <summary>Find BattlefieldArena children and apply background sprite/tint + video.</summary>
@@ -196,6 +221,8 @@ namespace ArthurianAutobattler
             resolvedEnemySlots = enemySlots;
             ApplyBackgroundArt();
             ApplyVideoBackground();
+            if (IsBattleArenaActive())
+                FitBattleCamera();
         }
 
         private static Transform[] CollectSlots(Transform parent)
@@ -532,6 +559,9 @@ namespace ArthurianAutobattler
                 actor.Initialize(d, art, CalculateSlotPosition(false, slot), isGoodSide: false, scale);
                 activeActors[d.unitID] = actor;
             }
+
+            // tip: battle-zoom-out — refit after tokens spawn so large Tab 6 sprites stay uncropped.
+            FitBattleCamera();
         }
 
         /// <summary>
@@ -648,6 +678,165 @@ namespace ArthurianAutobattler
                 FloatingCombatText popup = Instantiate(combatTextPrefab, actor.transform.position, Quaternion.identity);
                 popup.Setup(text, color);
             }
+        }
+
+        bool IsBattleArenaActive()
+        {
+            var loop = GameLoopManager.Instance;
+            if (loop != null && loop.battlefieldArenaObj != null)
+                return loop.battlefieldArenaObj.activeInHierarchy;
+            return arenaRoot != null && arenaRoot.gameObject.activeInHierarchy;
+        }
+
+        void TickBattleCamera()
+        {
+            if (IsBattleArenaActive())
+            {
+                Camera cam = Camera.main;
+                float aspect = cam != null ? cam.aspect : 0f;
+                if (!battleCameraHeld
+                    || lastFitActorCount != activeActors.Count
+                    || Mathf.Abs(aspect - lastFitAspect) > 0.01f)
+                {
+                    FitBattleCamera();
+                }
+            }
+            else if (battleCameraHeld)
+            {
+                RestoreTownCamera();
+            }
+        }
+
+        /// <summary>
+        /// tip: battle-zoom-out — zoom the rainy churchyard camera out so every living
+        /// player and enemy token, both FRONT and BACK rows, and the full background
+        /// stay on screen. Attack leap distance is unchanged.
+        /// </summary>
+        public void FitBattleCamera()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+
+            CaptureTownCamera(cam);
+
+            cam.orthographic = true;
+            Bounds world = ComputeBattleWorldBounds();
+            float aspect = Mathf.Max(0.01f, cam.aspect);
+            float halfW = world.extents.x + BattleEdgePad;
+            float halfH = world.extents.y + BattleEdgePad + BattleLeapHopPad;
+            float sizeFromH = halfH;
+            float sizeFromW = halfW / aspect;
+            float fitted = Mathf.Max(sizeFromH, sizeFromW);
+            // Always zoom out from the classic 5 crop; never zoom in during battle.
+            float size = Mathf.Max(fitted, BattleCameraMinOrthoSize);
+            if (battleCameraHeld)
+                size = Mathf.Max(size, cam.orthographicSize);
+
+            Vector3 pos = cam.transform.position;
+            pos.x = world.center.x;
+            pos.y = world.center.y;
+            if (Mathf.Abs(pos.z) < 0.01f) pos.z = -10f;
+            cam.transform.position = pos;
+            cam.orthographicSize = size;
+            battleCameraHeld = true;
+            lastFitAspect = aspect;
+            lastFitActorCount = activeActors.Count;
+
+            // Cover-scale still + video to the new camera so the churchyard BG fills the view.
+            FitStillBackgroundToVideoPlane();
+        }
+
+        void CaptureTownCamera(Camera cam)
+        {
+            if (townCameraCaptured || cam == null) return;
+            townOrthoSize = cam.orthographicSize;
+            townCameraPos = cam.transform.position;
+            townCameraOrtho = cam.orthographic;
+            townCameraCaptured = true;
+        }
+
+        void RestoreTownCamera()
+        {
+            if (!battleCameraHeld && !townCameraCaptured) return;
+            Camera cam = Camera.main;
+            if (cam != null && townCameraCaptured)
+            {
+                cam.orthographic = townCameraOrtho;
+                cam.orthographicSize = townOrthoSize;
+                cam.transform.position = townCameraPos;
+            }
+            battleCameraHeld = false;
+            lastFitAspect = -1f;
+            lastFitActorCount = -1;
+        }
+
+        Bounds ComputeBattleWorldBounds()
+        {
+            bool any = false;
+            Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
+
+            void EncapsulatePoint(Vector3 p, float halfW, float above, float below)
+            {
+                var b = new Bounds(p, Vector3.zero);
+                b.Encapsulate(p + new Vector3(-halfW, -below, 0f));
+                b.Encapsulate(p + new Vector3(halfW, above, 0f));
+                if (!any)
+                {
+                    bounds = b;
+                    any = true;
+                }
+                else bounds.Encapsulate(b);
+            }
+
+            // Full formation: 48 good LEFT + 20 evil RIGHT, FRONT and BACK rows.
+            for (int i = 0; i < StageLayoutProfile.PlayerBattleCount; i++)
+            {
+                Vector3 p = CalculateSlotPosition(true, i);
+                EncapsulatePoint(p, BattleUnitHalfWidth, BattleUnitAbove, BattleUnitBelow);
+            }
+            for (int i = 0; i < StageLayoutProfile.EnemyBattleCount; i++)
+            {
+                Vector3 p = CalculateSlotPosition(false, i);
+                EncapsulatePoint(p, BattleUnitHalfWidth, BattleUnitAbove, BattleUnitBelow);
+            }
+
+            foreach (var kvp in activeActors)
+            {
+                UnitVisualActor actor = kvp.Value;
+                if (actor == null) continue;
+                var renderers = actor.GetComponentsInChildren<SpriteRenderer>(true);
+                bool drew = false;
+                for (int r = 0; r < renderers.Length; r++)
+                {
+                    SpriteRenderer sr = renderers[r];
+                    if (sr == null || !sr.enabled) continue;
+                    if (!drew)
+                    {
+                        if (!any)
+                        {
+                            bounds = sr.bounds;
+                            any = true;
+                        }
+                        else bounds.Encapsulate(sr.bounds);
+                        drew = true;
+                    }
+                    else bounds.Encapsulate(sr.bounds);
+                }
+                Vector3 hp = actor.transform.position + new Vector3(0f, BattleUnitAbove, 0f);
+                if (!any)
+                {
+                    bounds = new Bounds(hp, Vector3.zero);
+                    any = true;
+                }
+                else bounds.Encapsulate(hp);
+            }
+
+            if (!any)
+            {
+                bounds = new Bounds(Vector3.zero, new Vector3(BattleVideoPlaneWidth, BattleVideoPlaneHeight, 0.1f));
+            }
+
+            return bounds;
         }
 
         private Vector3 CalculateSlotPosition(bool isPlayer, int index)
