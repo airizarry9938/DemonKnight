@@ -1,3 +1,4 @@
+// tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
@@ -892,8 +893,8 @@ namespace ArthurianAutobattler
                 {
                     if (playerWon)
                     {
-                        int stars = entry.veteranRank + 1; // award lands around the same beat
-                        entry.rewardNote = $"Survived — +1★ (now ★{Mathf.Max(1, stars)}) · trained kept";
+                        int stars = Mathf.Max(entry.veteranRank + 1, 1); // award lands around the same beat
+                        entry.rewardNote = $"Survived — +1★ (now ★×{stars}) · trained kept";
                     }
                     else
                         entry.rewardNote = "Survived the fall — trained stats kept";
@@ -1431,6 +1432,7 @@ namespace ArthurianAutobattler
                 HiddenPotentialSystem.ApplyWaveSurvivorGrowth(
                     r, out int bHp, out int bAtk, out int aHp, out int aAtk);
                 HiddenPotentialSystem.TryAscendSurvivor(r);
+                // tip: veteran-stars — one ★ per survived wave, uncapped; keep higher grants.
                 r.RefreshStarRankFromWaves();
                 float pct = bHp > 0 ? 100f * (aHp - bHp) / bHp : 0f;
                 sb.AppendLine(

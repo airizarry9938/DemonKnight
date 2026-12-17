@@ -1,3 +1,4 @@
+// tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
@@ -127,10 +128,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "094450cd26a0298783848a5a8056cc9e4a081b0f"; // pin → battle-zoom-out feature 094450c
+    public const string HardTipCommitSha = "4b97a47816c81f620050cff55781435d52cdbc43"; // pin → veteran-stars feature 4b97a47
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-zoom-out";
+    private const string ExpectedPackageId = "veteran-stars";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1235,6 +1236,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
                 || body.IndexOf("FitBattleCamera", StringComparison.Ordinal) < 0
+                || body.IndexOf("veteran-stars", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
@@ -1364,6 +1366,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("thief-hud-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
+                || body.IndexOf("veteran-stars", StringComparison.Ordinal) < 0
                 || body.IndexOf("PlaceParishHudStrip", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
@@ -1645,6 +1648,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
             if (body.IndexOf("class MusicPlaylistProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
+                || body.IndexOf("veteran-stars", StringComparison.Ordinal) < 0
                 || body.IndexOf("PlayableCount", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing MusicPlaylistProfile / tab8-playlist";
