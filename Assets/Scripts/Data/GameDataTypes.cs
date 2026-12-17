@@ -1,3 +1,4 @@
+// tip: battle-attack-leap — Tab 7 attack clip plays during the short leap; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Tab 7 heal slot for sequential healer beats; SoftPromote Persist untouched.
 // tip: victory-leaderboard — WaveCasualtyEntry.remainingHp for the victory top-units board; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — FindAttackSlot prefers Action 1 / basic_attack_1 slots that have custom frames; SoftPromote Persist untouched.

@@ -5,6 +5,7 @@
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — Force Sync companion; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — play Peasant basic_attack_1 custom frames through hold duration; SoftPromote Persist untouched.
+// tip: battle-attack-leap — UnitVisualActor owns the short attack leap; this player does not add a second lunge; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS + per-frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 using System;
@@ -123,18 +124,8 @@ namespace ArthurianAutobattler
             }
             keys.Sort((a, b) => a.timeSec.CompareTo(b.timeSec));
 
-            // Optional procedural lunge when attacking toward a target and no anim keys drive motion.
-            bool hasAnim = false;
-            for (int i = 0; i < keys.Count; i++)
-            {
-                if (keys[i].track == CombatTimelineTrack.Animation) { hasAnim = true; break; }
-            }
-            if (lungeTarget.HasValue && !hasAnim)
-            {
-                var actor = GetComponent<UnitVisualActor>();
-                if (actor != null)
-                    StartCoroutine(actor.PlayProceduralLungeOnly(lungeTarget.Value));
-            }
+            // tip: battle-attack-leap — UnitVisualActor.PlayAttackLunge already leaps. Do not start a second lunge here.
+            // lungeTarget stays on the API so older callers still compile.
 
             float t = 0f;
             int next = 0;

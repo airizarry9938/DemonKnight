@@ -1,3 +1,4 @@
+// tip: battle-attack-leap — Escape lands battle attack leaps; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Escape lands sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Escape lands victory leaderboard overlay; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — Escape lands spaced victory / deaths / survivors layout; SoftPromote Persist untouched.
@@ -104,7 +105,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "battle-dice-turns";
+    public const string TipPackageId = "battle-attack-leap";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -1200,9 +1201,10 @@ public static class DemonKnightTipEscape
                         && (body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
                             || body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0
                             || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
-                            || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0))
+                            || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0
+                            || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0))
                     {
-                        last = new Exception("stale UnitVisualActor missing facing APIs via " + url);
+                        last = new Exception("stale UnitVisualActor missing facing APIs / attack leap via " + url);
                         continue;
                     }
                     if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)
@@ -1373,6 +1375,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("FormatDeathsColumn", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
@@ -1478,6 +1481,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
@@ -1493,9 +1497,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
                 || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryPlaySlot", StringComparison.Ordinal) < 0
-                || body.IndexOf("basic_attack_1", StringComparison.Ordinal) < 0)
+                || body.IndexOf("basic_attack_1", StringComparison.Ordinal) < 0
+                || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0)
             {
-                why = "UnitVisualActor missing facing APIs / Tab 7 basic_attack_1 hook";
+                why = "UnitVisualActor missing facing APIs / Tab 7 basic_attack_1 hook / attack leap";
                 return false;
             }
             return true;
@@ -1841,7 +1847,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battle-dice-turns)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (battle-attack-leap)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

@@ -26,6 +26,7 @@ namespace ArthurianAutobattler
     // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
+    // tip: battle-attack-leap — every attack leaps the sprite toward the directed unit; SoftPromote Persist untouched.
     // tip: battle-dice-turns — every living unit rolls a hidden d6, including FRONT; FRONT/BACK only choose who enemies hit first; SoftPromote Persist untouched.
     // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.
     public class AutoBattlerEngine : MonoBehaviour
@@ -1146,6 +1147,8 @@ namespace ArthurianAutobattler
         {
             if (attacker != null && attacker.isDemon)
                 target = TryGuardIntercept(target);
+            // tip: battle-attack-leap — the attacker leapt because this is a real swing (including ★ block).
+            BattlefieldVisualizer.Instance?.TriggerAttackLeap(attacker, target);
             int finalDamage = rawDamage;
             if (target != null && !target.isDemon && target.blockChance > 0f && Random.value < target.blockChance)
             {
@@ -1217,7 +1220,7 @@ namespace ArthurianAutobattler
             }
 
             target.currentHealth -= finalDamage;
-            BattlefieldVisualizer.Instance?.TriggerAttackVisual(attacker, target);
+            BattlefieldVisualizer.Instance?.TriggerHitVisual(target);
             if (finalDamage > 0)
                 BattlefieldVisualizer.Instance?.SpawnPopup(target, $"-{finalDamage}", Color.red);
             if (target.bulwarkKnight && attacker != null && attacker.IsAlive && attacker.isDemon && finalDamage > 0)
