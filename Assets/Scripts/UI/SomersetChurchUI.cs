@@ -1,3 +1,4 @@
+// tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — church pews play the Tab 8 playlist; Legends HUD label stays; SoftPromote Persist untouched.
@@ -1579,10 +1580,14 @@ public class SomersetChurchUI : MonoBehaviour
                 var fitter = hud.GetComponent<ContentSizeFitter>();
                 if (fitter != null) UnityEngine.Object.Destroy(fitter);
                 ApplyLegacyEqualHudSlots(hud, codex);
+                PlaceParishHudStrip();
+                EnsureMarchButtonClickable();
                 return;
             }
 
             ApplyHorizontalHudBarLayout(hud, codex);
+            PlaceParishHudStrip();
+            EnsureMarchButtonClickable();
         }
 
         /// <summary>
@@ -1695,6 +1700,8 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
             ApplyHudButtonLabel(codexButton, "Legends");
             RefreshAwardsHudLabel();
+            PlaceParishHudStrip();
+            EnsureMarchButtonClickable();
             Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (fix-hud-bar-button-layout).");
         }
 
@@ -1773,6 +1780,8 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
             ApplyHudButtonLabel(codexButton, "Legends");
             RefreshAwardsHudLabel();
+            PlaceParishHudStrip();
+            EnsureMarchButtonClickable();
         }
 
         private static void StretchHudBar(RectTransform hudRt)
@@ -2040,6 +2049,20 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyHudButtonLabel(goToWarButton, "MARCH TO WAR");
             goToWarButton.gameObject.SetActive(true);
             goToWarButton.interactable = true;
+            EnsureMarchButtonClickable();
+        }
+
+        /// <summary>tip: thief-hud-march — March stays hittable after parish pills leave HUD_Bar.</summary>
+        void EnsureMarchButtonClickable()
+        {
+            if (goToWarButton == null) return;
+            goToWarButton.gameObject.SetActive(true);
+            goToWarButton.interactable = true;
+            var img = goToWarButton.GetComponent<Image>();
+            if (img != null) img.raycastTarget = true;
+            var tmp = goToWarButton.GetComponentInChildren<TextMeshProUGUI>();
+            if (tmp != null) tmp.raycastTarget = false;
+            goToWarButton.transform.SetAsLastSibling();
         }
 
         /// <summary>Brief dossier/HUD feedback when March is blocked (empty party).</summary>
@@ -5405,27 +5428,35 @@ public class SomersetChurchUI : MonoBehaviour
                     if (t != null && t.name == "HUD_Bar") { hud = t; break; }
                 }
             }
-            if (hud == null) return;
+            Transform strip = EnsureParishHudStrip();
+            Transform host = strip != null ? strip : hud;
+            if (host == null) return;
 
-            var existing = hud.Find("SoulsLostBadge");
+            var existing = host.Find("SoulsLostBadge");
+            if (existing == null && hud != null) existing = hud.Find("SoulsLostBadge");
+            if (existing == null)
+            {
+                var canvas = FindTownCanvasTransform();
+                if (canvas != null) existing = canvas.Find("SoulsLostBadge");
+            }
             if (existing != null)
             {
                 soulsLostHudText = existing.GetComponent<TextMeshProUGUI>();
-                if (soulsLostHudText != null) return;
+                if (soulsLostHudText != null)
+                {
+                    PlaceParishHudStrip();
+                    return;
+                }
             }
 
             var go = new GameObject("SoulsLostBadge", typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(hud, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.62f, 0.15f);
-            rt.anchorMax = new Vector2(0.92f, 0.85f);
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
+            go.transform.SetParent(host, false);
             soulsLostHudText = go.GetComponent<TextMeshProUGUI>();
-            soulsLostHudText.fontSize = 18f;
+            soulsLostHudText.fontSize = 16f;
             soulsLostHudText.alignment = TextAlignmentOptions.Center;
             soulsLostHudText.raycastTarget = false;
             soulsLostHudText.text = "Souls Lost: 0";
+            PlaceParishHudStrip();
         }
 
         void ApplySponsorsEdgeOnHire(RecruitInstance recruit)
@@ -5489,50 +5520,155 @@ public class SomersetChurchUI : MonoBehaviour
 
         void EnsureParishStatusPills()
         {
-            if (parishSecurityPill != null && frontlineCounterPill != null) return;
-            Transform hud = transform.Find("HUD_Bar");
-            if (hud == null)
-            {
-                foreach (var t in GetComponentsInChildren<Transform>(true))
-                    if (t != null && t.name == "HUD_Bar") { hud = t; break; }
-            }
-            if (hud == null) hud = transform;
+            Transform strip = EnsureParishHudStrip();
+            Transform host = strip != null ? strip : (FindHudBar() ?? transform);
             if (parishSecurityPill == null)
-                parishSecurityPill = MakeHudPill(hud, "ParishSecurityPill", new Vector2(0.02f, -0.55f), new Vector2(0.42f, -0.05f));
+                parishSecurityPill = MakeHudPill(host, "ParishSecurityPill");
             if (frontlineCounterPill == null)
-                frontlineCounterPill = MakeHudPill(hud, "FrontlineCounterPill", new Vector2(0.44f, -0.55f), new Vector2(0.78f, -0.05f));
-            EnsureHelpButton(hud);
+                frontlineCounterPill = MakeHudPill(host, "FrontlineCounterPill");
+            EnsureHelpButton(host);
+            PlaceParishHudStrip();
         }
 
-        TextMeshProUGUI MakeHudPill(Transform hud, string name, Vector2 aMin, Vector2 aMax)
+        TextMeshProUGUI MakeHudPill(Transform host, string name)
         {
-            var existing = hud.Find(name);
-            if (existing != null) return existing.GetComponent<TextMeshProUGUI>();
+            var existing = FindNamedHudReadout(name);
+            if (existing != null)
+            {
+                var found = existing.GetComponent<TextMeshProUGUI>();
+                if (found != null)
+                {
+                    found.raycastTarget = false;
+                    return found;
+                }
+            }
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(hud, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = aMin;
-            rt.anchorMax = aMax;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
+            go.transform.SetParent(host, false);
             var tmp = go.GetComponent<TextMeshProUGUI>();
-            tmp.fontSize = 14f;
+            tmp.fontSize = 15f;
             tmp.alignment = TextAlignmentOptions.MidlineLeft;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.raycastTarget = true;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.raycastTarget = false;
             return tmp;
         }
 
-        void EnsureHelpButton(Transform hud)
+        Transform FindNamedHudReadout(string name)
         {
-            if (hud.Find("ParishHelpBtn") != null) return;
-            var go = new GameObject("ParishHelpBtn", typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(hud, false);
+            Transform strip = EnsureParishHudStrip();
+            if (strip != null)
+            {
+                var onStrip = strip.Find(name);
+                if (onStrip != null) return onStrip;
+            }
+            Transform hud = FindHudBar();
+            if (hud != null)
+            {
+                var onHud = hud.Find(name);
+                if (onHud != null) return onHud;
+            }
+            var canvas = FindTownCanvasTransform();
+            if (canvas != null)
+            {
+                var onCanvas = canvas.Find(name);
+                if (onCanvas != null) return onCanvas;
+            }
+            return transform.Find(name);
+        }
+
+        /// <summary>
+        /// tip: thief-hud-march — thief / parish readout lives on a strip under HUD_Bar,
+        /// never on the March to War hit box.
+        /// </summary>
+        Transform EnsureParishHudStrip()
+        {
+            Transform canvas = FindTownCanvasTransform();
+            Transform hud = FindHudBar();
+            if (canvas == null && hud != null) canvas = hud.parent;
+            if (canvas == null) canvas = transform;
+            if (canvas == null) return null;
+
+            var existing = canvas.Find("ParishHudStrip");
+            GameObject go;
+            if (existing != null) go = existing.gameObject;
+            else
+            {
+                go = new GameObject("ParishHudStrip", typeof(RectTransform));
+                go.transform.SetParent(canvas, false);
+            }
+
             var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.93f, 0.15f);
-            rt.anchorMax = new Vector2(0.99f, 0.85f);
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(8f, -132f);
+            rt.offsetMax = new Vector2(-8f, -94f);
+            rt.SetAsLastSibling();
+            if (hud != null) hud.SetAsLastSibling();
+            return go.transform;
+        }
+
+        void PlaceParishHudStrip()
+        {
+            Transform strip = EnsureParishHudStrip();
+            if (strip == null) return;
+
+            ReparentHudReadout(parishSecurityPill != null ? parishSecurityPill.transform : FindNamedHudReadout("ParishSecurityPill"), strip);
+            ReparentHudReadout(frontlineCounterPill != null ? frontlineCounterPill.transform : FindNamedHudReadout("FrontlineCounterPill"), strip);
+            ReparentHudReadout(soulsLostHudText != null ? soulsLostHudText.transform : FindNamedHudReadout("SoulsLostBadge"), strip);
+            var help = FindNamedHudReadout("ParishHelpBtn");
+            ReparentHudReadout(help, strip);
+
+            PlaceStripChild(strip.Find("ParishSecurityPill") as RectTransform, 0.00f, 0.36f);
+            PlaceStripChild(strip.Find("FrontlineCounterPill") as RectTransform, 0.36f, 0.70f);
+            PlaceStripChild(strip.Find("SoulsLostBadge") as RectTransform, 0.70f, 0.90f);
+            PlaceStripChild(strip.Find("ParishHelpBtn") as RectTransform, 0.92f, 0.99f);
+
+            if (parishSecurityPill != null)
+            {
+                parishSecurityPill.raycastTarget = false;
+                parishSecurityPill.fontSize = 15f;
+                parishSecurityPill.textWrappingMode = TextWrappingModes.Normal;
+            }
+            if (frontlineCounterPill != null)
+            {
+                frontlineCounterPill.raycastTarget = false;
+                frontlineCounterPill.fontSize = 15f;
+                frontlineCounterPill.textWrappingMode = TextWrappingModes.Normal;
+            }
+            if (soulsLostHudText != null) soulsLostHudText.raycastTarget = false;
+        }
+
+        static void ReparentHudReadout(Transform readout, Transform strip)
+        {
+            if (readout == null || strip == null) return;
+            if (readout.parent != strip)
+                readout.SetParent(strip, false);
+            var le = readout.GetComponent<LayoutElement>();
+            if (le == null) le = readout.gameObject.AddComponent<LayoutElement>();
+            le.ignoreLayout = true;
+        }
+
+        static void PlaceStripChild(RectTransform rt, float xMin, float xMax)
+        {
+            if (rt == null) return;
+            rt.anchorMin = new Vector2(xMin, 0f);
+            rt.anchorMax = new Vector2(xMax, 1f);
+            rt.offsetMin = new Vector2(4f, 2f);
+            rt.offsetMax = new Vector2(-4f, -2f);
+            rt.localScale = Vector3.one;
+        }
+
+        void EnsureHelpButton(Transform host)
+        {
+            var existing = FindNamedHudReadout("ParishHelpBtn");
+            if (existing != null)
+            {
+                ReparentHudReadout(existing, host);
+                return;
+            }
+            var go = new GameObject("ParishHelpBtn", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(host, false);
             go.GetComponent<Image>().color = new Color(0.2f, 0.18f, 0.12f, 0.95f);
             var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
             labelGo.transform.SetParent(go.transform, false);
@@ -5546,6 +5682,7 @@ public class SomersetChurchUI : MonoBehaviour
             ltmp.alignment = TextAlignmentOptions.Center;
             ltmp.fontSize = 22f;
             ltmp.color = new Color(1f, 0.9f, 0.55f);
+            ltmp.raycastTarget = false;
             go.GetComponent<Button>().onClick.AddListener(() => ToggleParishHelp());
         }
 

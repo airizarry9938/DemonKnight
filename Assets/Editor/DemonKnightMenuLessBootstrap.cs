@@ -1,3 +1,4 @@
+// tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Menu-less recovery for Tab 8 playlist; SoftPromote Persist untouched.
@@ -70,7 +71,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab8-playlist-object";
+    public const string TipPackageId = "thief-hud-march";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -102,8 +103,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → tab8-playlist-object feature 4c1fe22. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "4c1fe22ea025ba33992e8583406922e4fe09f141";
+    /// <summary>HardTip pin → thief-hud-march feature 6030df1. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "6030df144503307d9141e1031cd6fda4ebf6dfce";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -375,7 +376,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab8-playlist-object)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (thief-hud-march)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {

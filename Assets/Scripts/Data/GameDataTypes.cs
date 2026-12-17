@@ -1,3 +1,4 @@
+// tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — SomersetAudioSettings and MusicPlaylistPlayer compile from GameDataTypes; SoftPromote Persist untouched.
 // tip: tab8-playlist — MusicPlaylistProfile for Architect Tab 8; SoftPromote Persist untouched.

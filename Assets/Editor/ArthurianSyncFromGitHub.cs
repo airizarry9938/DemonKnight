@@ -1,3 +1,4 @@
+// tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Force Sync lands 8-tab Architect + Tab 8 playlist; Tab 7 Combat Timeline stays; SoftPromote Persist untouched.
@@ -125,10 +126,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "4c1fe22ea025ba33992e8583406922e4fe09f141"; // pin → tab8-playlist-object feature 4c1fe22
+    public const string HardTipCommitSha = "6030df144503307d9141e1031cd6fda4ebf6dfce"; // pin → thief-hud-march feature 6030df1
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "tab8-playlist-object";
+    private const string ExpectedPackageId = "thief-hud-march";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -148,6 +149,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "tab8-playlist-object",
             "tab8-playlist-land",
             "tab8-playlist",
             "upgrade-hud-stack",
@@ -1356,6 +1358,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
                 || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
+                || body.IndexOf("thief-hud-march", StringComparison.Ordinal) < 0
+                || body.IndexOf("PlaceParishHudStrip", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
