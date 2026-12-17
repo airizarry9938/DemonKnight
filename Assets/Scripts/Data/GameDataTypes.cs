@@ -1,3 +1,4 @@
+// tip: victory-leaderboard — WaveCasualtyEntry.remainingHp for the victory top-units board; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — FindAttackSlot prefers Action 1 / basic_attack_1 slots that have custom frames; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 / action_1 resolves as the battle attack slot; Tab 7 wins over Tab 6; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — ResolvePlayDurationSec covers custom frame holds in battle; SoftPromote Persist untouched.
@@ -80,6 +81,8 @@ namespace ArthurianAutobattler
         public string characterName;
         public UnitType unitType;
         public int effectiveHp;
+        /// <summary>tip: victory-leaderboard — HP left when the wave ended (0 if fallen).</summary>
+        public int remainingHp;
         public int effectiveAtk;
         public float effectiveSpd;
         public int trainedHP;

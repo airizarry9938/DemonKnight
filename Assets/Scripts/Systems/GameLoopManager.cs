@@ -7,6 +7,7 @@
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
+// tip: victory-leaderboard — top-units board ranked by survival, stars, then HP/ATK/SPD; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — spaced Deaths / Survivors / Morale columns; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
@@ -819,6 +820,7 @@ namespace ArthurianAutobattler
                     characterName = u.unitName,
                     unitType = u.unitType,
                     effectiveHp = u.maxHealth,
+                    remainingHp = died ? 0 : Mathf.Max(0, u.currentHealth),
                     effectiveAtk = u.attackDamage,
                     effectiveSpd = u.attacksPerSecond,
                     died = died
@@ -929,12 +931,83 @@ namespace ArthurianAutobattler
                     ? $"trained  HP+{s.trainedHP}   ATK+{s.trainedATK}   SPD+{s.trainedSPD}"
                     : "trained stats kept";
                 sb.AppendLine($"✓  <b>{s.characterName}</b>  ({s.unitType})");
-                sb.AppendLine($"     HP {s.effectiveHp}    ATK {s.effectiveAtk}    SPD {s.effectiveSpd:F1}/s");
+                sb.AppendLine($"     HP {s.remainingHp}/{s.effectiveHp}    ATK {s.effectiveAtk}    SPD {s.effectiveSpd:F1}/s");
                 sb.AppendLine($"     {train}");
                 sb.AppendLine($"     {s.rewardNote}");
                 sb.AppendLine();
             }
             return sb.ToString().TrimEnd();
+        }
+
+        /// <summary>
+        /// tip: victory-leaderboard — rank this wave's marched units.
+        /// Survivors first, then ★, then remaining HP, ATK, SPD. Combat damage is not tracked.
+        /// </summary>
+        public string FormatTopUnitsLeaderboard(int take = 5)
+        {
+            var ranked = new List<WaveCasualtyEntry>();
+            void AddAll(List<WaveCasualtyEntry> src)
+            {
+                if (src == null) return;
+                for (int i = 0; i < src.Count; i++)
+                {
+                    var e = src[i];
+                    if (e == null) continue;
+                    var copy = e;
+                    RecruitInstance canonical = FindCanonicalRecruit(e.unitID);
+                    if (canonical != null)
+                    {
+                        copy.veteranRank = canonical.EffectiveVeteranRank;
+                        if (string.IsNullOrEmpty(copy.characterName))
+                            copy.characterName = canonical.characterName;
+                    }
+                    ranked.Add(copy);
+                }
+            }
+            AddAll(lastWaveSurvivors);
+            AddAll(lastWaveDeaths);
+            ranked.Sort(CompareLeaderboard);
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("<color=#FFD700><b>TOP UNITS</b></color>");
+            sb.AppendLine("<size=14>Survivors first, then ★, then HP left, ATK, SPD.</size>");
+            sb.AppendLine();
+            if (ranked.Count == 0)
+            {
+                sb.AppendLine("<i>No march roster recorded.</i>");
+                return sb.ToString().TrimEnd();
+            }
+            int n = Mathf.Min(Mathf.Max(1, take), ranked.Count);
+            for (int i = 0; i < n; i++)
+            {
+                var u = ranked[i];
+                string fate = u.died ? "<color=#FF8888>Fallen</color>" : "<color=#7CFF9A>Survived</color>";
+                int hpLeft = u.died ? 0 : (u.remainingHp > 0 ? u.remainingHp : u.effectiveHp);
+                sb.AppendLine($"{i + 1}.  <b>{u.characterName}</b>  ({u.unitType})  ★{u.veteranRank}");
+                sb.AppendLine($"     {fate}    HP {hpLeft}/{u.effectiveHp}    ATK {u.effectiveAtk}    SPD {u.effectiveSpd:F1}/s");
+                sb.AppendLine();
+            }
+            if (ranked.Count > n)
+                sb.AppendLine($"<i>Showing top {n} of {ranked.Count}.</i>");
+            return sb.ToString().TrimEnd();
+        }
+
+        static int CompareLeaderboard(WaveCasualtyEntry a, WaveCasualtyEntry b)
+        {
+            if (a == null && b == null) return 0;
+            if (a == null) return 1;
+            if (b == null) return -1;
+            int surv = (a.died ? 1 : 0).CompareTo(b.died ? 1 : 0);
+            if (surv != 0) return surv;
+            int stars = b.veteranRank.CompareTo(a.veteranRank);
+            if (stars != 0) return stars;
+            int hpA = a.died ? 0 : (a.remainingHp > 0 ? a.remainingHp : a.effectiveHp);
+            int hpB = b.died ? 0 : (b.remainingHp > 0 ? b.remainingHp : b.effectiveHp);
+            int hp = hpB.CompareTo(hpA);
+            if (hp != 0) return hp;
+            int atk = b.effectiveAtk.CompareTo(a.effectiveAtk);
+            if (atk != 0) return atk;
+            return b.effectiveSpd.CompareTo(a.effectiveSpd);
         }
 
         /// <summary>tip: victory-panel-spacing — morale footer under the two roster columns.</summary>
