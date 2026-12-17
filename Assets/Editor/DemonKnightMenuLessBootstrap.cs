@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Menu-less recovery for Tab 8 playlist; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Menu-less recovery for Awards HUD; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Menu-less recovery for purple rivalry covers; SoftPromote Persist untouched.
@@ -68,7 +69,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "tab8-playlist";
+    public const string TipPackageId = "tab8-playlist-land";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -373,7 +374,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab8-playlist)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (tab8-playlist-land)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {

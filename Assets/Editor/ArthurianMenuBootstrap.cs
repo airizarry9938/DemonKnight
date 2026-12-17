@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Force Sync companion for Tab 8 playlist; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Force Sync companion; SoftPromote Persist untouched.
 // tip: upgrade-hud — Force Sync companion; SoftPromote Persist untouched.
@@ -236,6 +237,21 @@ public static class ArthurianMenuBootstrap
     {
         // tip: force-escape-strip-autorepair — no DemonKnightAutoRepairGate type; local compile guards only.
         // tip: force-compile-thrash-kill — Diagnose remains the manual repair entry (TipEscape / report).
+
+        // tip: tab8-playlist-land — restore playlist runtime even when the tip id already matches.
+        // Stale Force Sync can land MainMenuUI without SomersetAudioSettings / MusicPlaylistPlayer.
+        try
+        {
+            string root = Directory.GetParent(Application.dataPath)!.FullName;
+            var playlistErrors = new System.Collections.Generic.List<string>();
+            ArthurianSyncFromGitHub.HardRestorePlaylistRuntimeScripts(root, "main", playlistErrors, null);
+            if (playlistErrors.Count > 0)
+                Debug.LogWarning("[DemonKnight] Diagnose playlist restore: " + string.Join(" | ", playlistErrors));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Diagnose playlist restore skip: " + ex.Message);
+        }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.
         try

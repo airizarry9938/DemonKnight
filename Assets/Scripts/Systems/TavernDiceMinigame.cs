@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — dice SFX follow the Sound toggle; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — unused dice awards stack across waves; SoftPromote Persist untouched.
 // tip: upgrade-hud — unused dice awards stack across waves; SoftPromote Persist untouched.

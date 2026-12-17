@@ -1,3 +1,4 @@
+// tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Force Sync lands 8-tab Architect + Tab 8 playlist; Tab 7 Combat Timeline stays; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Force Sync lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Force Sync MustRestore church/warband purple rival covers; SoftPromote Persist untouched.
@@ -126,7 +127,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "ec987de032b7deb75feddf1b2ae0cc53aabb5ede"; // pin → tab8-playlist feature ec987de
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "tab8-playlist";
+    private const string ExpectedPackageId = "tab8-playlist-land";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -146,6 +147,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "tab8-playlist",
             "upgrade-hud-stack",
             "rivalry-highlight",
             "upgrade-hud",
@@ -1637,6 +1639,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing MusicPlaylistProfile / tab8-playlist";
                 return false;
             }
+            // tip: tab8-playlist-land — stale Sync must still compile callers from the GDT embed.
+            if (body.IndexOf("partial class SomersetAudioSettings", StringComparison.Ordinal) < 0
+                || body.IndexOf("SomersetSoundOn", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
+                || body.IndexOf("ignoreListenerVolume", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase))
@@ -1681,24 +1693,22 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
-                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
-                || body.IndexOf("TownRecruit", StringComparison.Ordinal) < 0
-                || body.IndexOf("ignoreListenerVolume", StringComparison.Ordinal) < 0)
+            // tip: tab8-playlist-land — thin partial; full player lives in GameDataTypes.
+            if (body.IndexOf("partial class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
             {
-                why = "MusicPlaylistPlayer missing Tab 8 playlist runtime";
+                why = "MusicPlaylistPlayer thin partial missing";
                 return false;
             }
             return true;
         }
         if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("class SomersetAudioSettings", StringComparison.Ordinal) < 0
-                || body.IndexOf("SomersetSoundOn", StringComparison.Ordinal) < 0
-                || body.IndexOf("SomersetMusicOn", StringComparison.Ordinal) < 0
-                || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0)
+            // tip: tab8-playlist-land — thin partial; full toggles live in GameDataTypes.
+            if (body.IndexOf("partial class SomersetAudioSettings", StringComparison.Ordinal) < 0
+                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetAudioSettings missing Sound/Music PlayerPrefs toggles";
+                why = "SomersetAudioSettings thin partial missing";
                 return false;
             }
             return true;
@@ -3365,6 +3375,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: tab7-battle-custom-frames — rewrite CombatPresentationPlayer from main AFTER
             // the pinned SHA pass. Force Delete never wipes this file, so a stale SHA leaves CS0103.
             ForceLandCombatPresentationPlayer(projectRoot, errors, okFiles);
+            // tip: tab8-playlist-land — rewrite playlist runtime after the pinned pass.
+            // Stale compiled Sync never listed these new files, so MainMenuUI landed without them.
+            HardRestorePlaylistRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
@@ -4106,6 +4119,61 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             errors.Add($"{rel} (seatview hard-restore): {ex.Message}");
             Debug.LogError($"[DemonKnight] HardRestore PaperDollSeatView FAILED: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// tip: tab8-playlist-land — always write GameDataTypes playlist embed plus the thin
+    /// SomersetAudioSettings / MusicPlaylistPlayer / MusicPlaylistProfile scripts.
+    /// Independent of a stale compiled ScriptPaths list. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestorePlaylistRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+            "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
+            "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+            "Assets/Scripts/UI/MainMenuUI.cs",
+            "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("partial class SomersetAudioSettings", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SomersetSoundOn", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ignoreListenerVolume", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing playlist runtime embed");
+                if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("partial class SomersetAudioSettings", StringComparison.Ordinal) < 0)
+                    throw new Exception("SomersetAudioSettings thin partial missing");
+                if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("partial class MusicPlaylistPlayer", StringComparison.Ordinal) < 0)
+                    throw new Exception("MusicPlaylistPlayer thin partial missing");
+                if (rel.EndsWith("MusicPlaylistProfile.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("partial class MusicPlaylistProfile", StringComparison.Ordinal) < 0)
+                    throw new Exception("MusicPlaylistProfile thin partial missing");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore playlist runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (playlist runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore playlist runtime FAILED " + rel + ": " + ex.Message);
+            }
         }
     }
 
