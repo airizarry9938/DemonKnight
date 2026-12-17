@@ -1,4 +1,6 @@
+// tip: upgrade-hud-stack — Force Sync lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
 // tip: rivalry-highlight — Force Sync MustRestore church/warband purple rival covers; SoftPromote Persist untouched.
+// tip: upgrade-hud — Force Sync lands Awards HUD and stacked dice awards; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Force Sync MustRestore attack leap UnitVisualActor + BattlefieldVisualizer; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Force Sync MustRestore AutoBattler sequential dice turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Force Sync MustRestore Merlin + GameLoop + Church victory leaderboard overlay; SoftPromote Persist untouched.
@@ -123,7 +125,8 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "5b24e6a661ae835c96a439e377d62eccf2b9721f"; // pin → rivalry-highlight feature 5b24e6a
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "rivalry-highlight";
+    private const string ExpectedPackageId = "upgrade-hud-stack";
+    
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -142,6 +145,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "rivalry-highlight",
+            "upgrade-hud",
             "battle-attack-leap",
             "battle-dice-turns",
             "victory-leaderboard",
@@ -480,8 +485,6 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/ArthurianSyncFromGitHub.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
-
-
 
     /// <summary>
     /// tip: force-escape-strip-autorepair — the 4 Editor hosts that still carried PRE-#90
@@ -1208,6 +1211,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
@@ -1331,6 +1337,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("RefreshRivalryHighlights", StringComparison.Ordinal) < 0
                 || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud", StringComparison.Ordinal) < 0
+                || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
+                || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0)
@@ -1691,7 +1700,6 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
         return true;
     }
-
 
     public static int ForceOverwriteArthurianSyncHostFromMain(List<string> errors = null, bool fromExplicitMenu = false)
     {
@@ -4713,7 +4721,6 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
     }
 
-
     /// <summary>
     /// tip: fix-architect-pool-load-list — skip rewrite when on-disk bytes already match (no mtime churn).
     /// Returns true only when bytes changed.
@@ -4836,6 +4843,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("battle-dice-turns")
                    && body.Contains("battle-attack-leap")
                    && body.Contains("rivalry-highlight")
+                   && body.Contains("upgrade-hud")
+                   && body.Contains("upgrade-hud-stack")
+                   && body.Contains("CountHeldFreeItemsAndUpgrades")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("CaptureWaveCasualties")
                    && body.Contains("DiceManager")
@@ -4863,7 +4873,6 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("GoldPerTaxableUnitFor")
                    && (body.Contains("tab7-battle-custom-frames") || body.Contains("tab7-stringcomparison-cs0103") || body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves"));
         }
-
 
         if (rel.EndsWith("DemonKnightCompatApi.cs", StringComparison.OrdinalIgnoreCase))
         {
@@ -5116,6 +5125,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("rivalry-highlight")
                    && body.Contains("RefreshRivalryHighlights")
                    && body.Contains("AreLiveRivals")
+                   && body.Contains("upgrade-hud")
+                   && body.Contains("upgrade-hud-stack")
+                   && body.Contains("ToggleAwardsPanel")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("FlashThiefGlint")
                    && (body.Contains("sync-pin-hardtip-actors")
@@ -5292,7 +5304,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             return body.Contains("class TavernDiceMinigame")
                    && body.Contains("DA-59 EMBEDDED DiceManager")
-                   && body.Contains("GrantTownPhaseFreeRoll");
+                   && body.Contains("GrantTownPhaseFreeRoll")
+                   && body.Contains("upgrade-hud")
+                   && body.Contains("upgrade-hud-stack")
+                   && body.Contains("freeRollGrantedNight");
         }
 
         if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase))
