@@ -1,3 +1,4 @@
+// tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
@@ -342,8 +343,12 @@ namespace ArthurianAutobattler
         /// </summary>
         public int victoryStars;
 
-        /// <summary>Max(veteranRank, victoryStars) — single source for ★ UI + hire discount.</summary>
-        public int EffectiveVeteranRank => Mathf.Max(0, Mathf.Max(veteranRank, victoryStars));
+        /// <summary>
+        /// tip: veteran-stars — each survived wave is one ★, uncapped. Also keeps a higher
+        /// King's Draft / flawless / legend grant. Single source for ★ UI + hire discount.
+        /// </summary>
+        public int EffectiveVeteranRank =>
+            Mathf.Max(0, Mathf.Max(Mathf.Max(veteranRank, victoryStars), wavesSurvived));
 
         /// <summary>
         /// Train Ranged equips a crossbow — Knights (and other non-Warrior melee) may
@@ -362,11 +367,11 @@ namespace ArthurianAutobattler
             victoryStars = e;
         }
 
-        /// <summary>WaveVictory award — increments both rank fields together.</summary>
+        /// <summary>WaveVictory award — increments both rank fields together. No cap at 3.</summary>
         public void AddVeteranRank(int delta = 1)
         {
             SyncVeteranRankFields();
-            veteranRank = Mathf.Clamp(Mathf.Max(0, veteranRank) + Mathf.Max(0, delta), 0, 3);
+            veteranRank = Mathf.Max(0, veteranRank) + Mathf.Max(0, delta);
             victoryStars = veteranRank;
         }
 
@@ -385,25 +390,17 @@ namespace ArthurianAutobattler
 
         public int StarMilestoneNeed(int starRank)
         {
-            bool fast = hasSponsorsEdge;
-            if (starRank <= 1) return 1;
-            if (starRank == 2) return fast ? 2 : 3;
-            return fast ? 3 : 5;
+            // tip: veteran-stars — one ★ per survived wave. Sponsor no longer skips ahead.
+            return Mathf.Max(1, starRank);
         }
 
         public void RefreshStarRankFromWaves()
         {
-            int want = 0;
-            if (wavesSurvived >= StarMilestoneNeed(1)) want = 1;
-            if (wavesSurvived >= StarMilestoneNeed(2)) want = 2;
-            if (wavesSurvived >= StarMilestoneNeed(3)) want = 3;
-            if (want > EffectiveVeteranRank)
-            {
-                veteranRank = want;
-                victoryStars = want;
-            }
-            else
-                SyncVeteranRankFields();
+            // tip: veteran-stars — ★ equals waves survived, uncapped. Never drop a higher grant.
+            int want = Mathf.Max(Mathf.Max(0, veteranRank), Mathf.Max(0, victoryStars));
+            want = Mathf.Max(want, Mathf.Max(0, wavesSurvived));
+            veteranRank = want;
+            victoryStars = want;
         }
 
         /// <summary>Copy modular ids + tints from appearance (spawn / rebind).</summary>

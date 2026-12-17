@@ -1,3 +1,4 @@
+// tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
 // tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
@@ -5770,7 +5771,7 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 1 => "<b>Intel & Sponsor's Edge</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g.\nInvestigate 20g: Traits, Rivalries (−20g Mediate), Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× growth, gold badge.",
                 2 => "<b>Legends vs. Draft Heroes</b>\nChurch Legends show Need: from Night 1. Hire locks in the last 30s. They leave after 1 wave; a surviving Legend grants +1★ to 2 same-row troops.\nKing's Draft heroes persist until killed. Full roster: Swap or Salvage +60g.",
-                3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\n★ at 1/3/5 waves (1/2/3 with Sponsor). ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3 +40% + class capstone.",
+                3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\nEach survived wave adds one ★, uncapped. A 1-wave unit shows ★×1. ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3+ +40% + class capstone.",
                 _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
             };
         }

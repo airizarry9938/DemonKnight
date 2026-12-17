@@ -1,3 +1,4 @@
+// tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: tipladder-church-lambda-pin — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.
@@ -15,9 +16,9 @@ namespace ArthurianAutobattler
 {
     /// <summary>
     /// Visible ★ badge on pew / paper-doll seats for wave-victory experience
-    /// (stacks; −5g hire each). Drawn gold star + count so TMP fonts without a
-    /// ★ glyph still show experience. Anchored inside the seat so pew overlap /
-    /// masks cannot clip it off the top edge.
+    /// (stacks; −5g hire each; one ★ per survived wave, uncapped). Drawn gold star
+    /// + count so TMP fonts without a ★ glyph still show experience. Anchored
+    /// inside the seat so pew overlap / masks cannot clip it off the top edge.
     /// tip: fix-stars-bleed-panels — never nest overrideSorting Canvas (sort 40/520
     /// bled through dice / Legends / warband / unit-info). Suppress while town
     /// modals are open. SoftPromote Persist untouched.
@@ -88,9 +89,10 @@ namespace ArthurianAutobattler
             if (label != null)
             {
                 // ASCII digits always render; ★ when the TMP font has the glyph.
-                label.text = stars <= 1 ? "★" : $"★×{stars}";
+                // tip: veteran-stars — always print the count so 1-wave and 4+ veterans read clearly.
+                label.text = $"★×{stars}";
                 label.color = new Color(1f, 0.95f, 0.45f, 1f);
-                label.fontSize = 14f;
+                label.fontSize = stars >= 10 ? 12f : 14f;
                 label.fontStyle = FontStyles.Bold;
                 label.outlineWidth = 0.25f;
                 label.outlineColor = new Color(0.12f, 0.06f, 0f, 1f);
@@ -99,8 +101,18 @@ namespace ArthurianAutobattler
                 label.gameObject.SetActive(true);
             }
 
+            FitBadgeWidth(root, stars);
             root.SetActive(true);
             root.transform.SetAsLastSibling();
+        }
+
+        static void FitBadgeWidth(GameObject root, int stars)
+        {
+            if (root == null) return;
+            var rt = root.GetComponent<RectTransform>();
+            if (rt == null) return;
+            int digits = stars >= 100 ? 3 : stars >= 10 ? 2 : 1;
+            rt.sizeDelta = new Vector2(40f + digits * 16f, 22f);
         }
 
         public static void Clear(Transform seatRoot)
@@ -133,7 +145,7 @@ namespace ArthurianAutobattler
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(1f, 1f);
                 rt.anchoredPosition = new Vector2(-2f, -2f);
-                rt.sizeDelta = new Vector2(48f, 22f);
+                rt.sizeDelta = new Vector2(56f, 22f);
 
                 // Dark pill so the gold star reads on busy paper-doll art.
                 var bgGo = new GameObject("StarBg", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -190,7 +202,7 @@ namespace ArthurianAutobattler
                 migrate.anchorMax = new Vector2(1f, 1f);
                 migrate.pivot = new Vector2(1f, 1f);
                 migrate.anchoredPosition = new Vector2(-2f, -2f);
-                migrate.sizeDelta = new Vector2(48f, 22f);
+                migrate.sizeDelta = new Vector2(56f, 22f);
             }
 
             StripStaleCanvas(go);
