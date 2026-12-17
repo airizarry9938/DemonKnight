@@ -1,3 +1,4 @@
+// tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — persist companion for playlist tip; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — persist stacked dice awards and jackpot free hires; SoftPromote Persist untouched.

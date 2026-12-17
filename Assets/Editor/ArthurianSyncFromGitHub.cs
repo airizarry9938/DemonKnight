@@ -1,3 +1,4 @@
+// tip: tab8-playlist-object — qualify UnityEngine.Object in GameDataTypes playlist runtime (CS0104); SoftPromote Persist untouched.
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — Force Sync lands 8-tab Architect + Tab 8 playlist; Tab 7 Combat Timeline stays; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — Force Sync lands Awards HUD and stacked dice awards; purple rivalry covers stay; SoftPromote Persist untouched.
@@ -124,10 +125,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "f4df9880e985d255111228aaf6959b1b6d3daf91"; // pin → tab8-playlist-land feature f4df988
+    public const string HardTipCommitSha = "4c1fe22ea025ba33992e8583406922e4fe09f141"; // pin → tab8-playlist-object feature 4c1fe22
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "tab8-playlist-land";
+    private const string ExpectedPackageId = "tab8-playlist-object";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -147,6 +148,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "tab8-playlist-land",
             "tab8-playlist",
             "upgrade-hud-stack",
             "rivalry-highlight",
@@ -1644,9 +1646,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("SomersetSoundOn", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class MusicPlaylistPlayer", StringComparison.Ordinal) < 0
                 || body.IndexOf("ignoreListenerVolume", StringComparison.Ordinal) < 0
-                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
+                || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
+                || body.IndexOf(" Object.FindFirstObjectByType", StringComparison.Ordinal) >= 0)
             {
-                why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed";
+                why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
                 return false;
             }
             return true;
