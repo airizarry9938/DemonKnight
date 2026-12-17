@@ -1,3 +1,4 @@
+// tip: battle-dice-turns — sequential hidden d6 battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — victory overlay explainers, full roster scroll, top-units board; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — spaced victory / deaths / survivors screens; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
@@ -37,7 +38,7 @@ using UnityEngine;
 public static class DemonKnightPackageVersion
 {
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "victory-leaderboard";
+    public const string Id = "battle-dice-turns";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
     // tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched.
@@ -49,7 +50,7 @@ public static class DemonKnightPackageVersion
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
-    public const string GitHint = "victory-leaderboard";
+    public const string GitHint = "battle-dice-turns";
         // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
         // tip: timer-auto-march-countdown — Horde timer 0 → 10s auto-march (no Hold); SoftPromote Persist untouched.
@@ -129,8 +130,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → victory-leaderboard feature bb21bbd. SoftPromote Persist untouched.
-    public const string HardTipSha = "bb21bbdeb8e46266414403a3c46349c8492e9a50";
+    /// HardTip pin → battle-dice-turns feature 37ca822. SoftPromote Persist untouched.
+    public const string HardTipSha = "37ca8228d3d9892a2f42b70ae05556add660b227";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
@@ -264,6 +265,9 @@ public static class DemonKnightPackageVersion
         if (string.IsNullOrEmpty(body)) return true;
         string[] stale =
         {
+            "victory-leaderboard",
+            "victory-panel-spacing",
+            "tab7-battle-custom-frames",
             "tab7-stringcomparison-land",
             "tab7-stringcomparison-cs0103",
             "tab7-action1-battle",

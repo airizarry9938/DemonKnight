@@ -2,6 +2,7 @@
 // tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.
 // tip: victory-leaderboard — church font floors skip the victory canvas so leaderboard / roster type stays readable; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — church font floors skip the victory canvas so roster type stays readable; SoftPromote Persist untouched.
+// tip: battle-dice-turns — every living unit rolls; FRONT/BACK only decide who enemies hit first; SoftPromote Persist untouched.
 // tip: row-attack-defense — BACK attacks, FRONT defends; deployed count is not capped at 6; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — FlashThiefGlint is a PaperDollSeatView member; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — PlayThiefStealTell calls PaperDollSeatView.FlashThiefGlint; SoftPromote Persist untouched.
@@ -4201,7 +4202,7 @@ public class SomersetChurchUI : MonoBehaviour
             foreach (Transform c in formationDiagramRoot)
                 Destroy(c.gameObject);
 
-            string captionText = "BATTALION — BACK attacks · FRONT defends · melee BACK still intercepts 25%";
+            string captionText = "BATTALION — every unit rolls · enemies hit FRONT first, then BACK · melee BACK still intercepts 25%";
             var caption = MakeFormationLabel(formationDiagramRoot, "Caption",
                 captionText,
                 new Vector2(0.5f, 0.92f), 14f,

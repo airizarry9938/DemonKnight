@@ -1,3 +1,4 @@
+// tip: battle-dice-turns — Force Sync MustRestore AutoBattler sequential dice turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Force Sync MustRestore Merlin + GameLoop + Church victory leaderboard overlay; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — Force Sync MustRestore Merlin + GameLoop + Church victory layout; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
@@ -117,10 +118,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "bb21bbdeb8e46266414403a3c46349c8492e9a50"; // pin → victory-leaderboard feature bb21bbd
+    public const string HardTipCommitSha = "37ca8228d3d9892a2f42b70ae05556add660b227"; // pin → battle-dice-turns feature 37ca822
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "victory-leaderboard";
+    private const string ExpectedPackageId = "battle-dice-turns";
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
     // tip: sync-accept-tip-actors — Sync ACCEPT tip UnitVisualActor facing + VictoryStarBadge SetSuppressed; SoftPromote Persist untouched.
@@ -139,6 +140,10 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "victory-leaderboard",
+            "victory-panel-spacing",
+            "tab7-battle-custom-frames",
+            "tab7-stringcomparison-land",
             "tab7-stringcomparison-cs0103",
             "tab7-action1-battle",
             "fix-gamedatatypes-else",
@@ -432,6 +437,7 @@ public static class ArthurianSyncFromGitHub
         // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — TipLadder ForceOverwrite facing + star suppress.
         // MustRestore HardTip-pins these three when tip/main CDN returns wrong SHA.
         "Assets/Scripts/Combat/UnitVisualActor.cs",
+        // tip: battle-dice-turns — BattlefieldVisualizer MustRestore with UnitVisualActor (heal / miss / defend beats).
         // tip: row-attack-defense — BattlefieldVisualizer MustRestore with UnitVisualActor (FRONT defend stance).
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
@@ -1194,6 +1200,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatDeathsColumn", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryEndRunIfCannotPurchaseAnySoldiers", StringComparison.Ordinal) < 0
@@ -1311,6 +1319,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0)
@@ -4795,6 +4804,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FormatMoraleFooter")
                    && body.Contains("FormatTopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
+                   && body.Contains("battle-dice-turns")
+                   && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("CaptureWaveCasualties")
                    && body.Contains("DiceManager")
                    && body.Contains("DA-59 EMBEDDED StageParallaxController")
@@ -5069,6 +5080,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("LayoutVictoryReadability")
                    && body.Contains("victory-leaderboard")
+                   && body.Contains("battle-dice-turns")
+                   && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("FlashThiefGlint")
                    && (body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
@@ -5100,8 +5113,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && (body.Contains("BuildVictoryLedger") || body.Contains("FlockEconomy"))
                    && body.Contains("ApplyLinePierceSplash")
                    && body.Contains("row-attack-defense")
+                   && body.Contains("battle-dice-turns")
+                   && body.Contains("WatchedBeatCapSec")
                    && body.Contains("ResolvePlayerVolley")
                    && body.Contains("ResolveEnemyVolley")
+                   && body.Contains("GetFrontRowTargets")
                    // tip: sync-pin-hardtip-actors — AtomicCritical AutoBattler companion.
                    && (body.Contains("tab7-battle-custom-frames") || body.Contains("tab7-stringcomparison-cs0103") || body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("investigate-potential-band") || body.Contains("survive-wave-gold")
                        || body.Contains("sync-pin-hardtip-actors")

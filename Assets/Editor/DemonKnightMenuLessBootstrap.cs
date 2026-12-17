@@ -1,3 +1,4 @@
+// tip: battle-dice-turns — Menu-less recovery for sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Menu-less recovery for victory leaderboard overlay; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — Menu-less recovery for spaced victory screens; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — Force Sync must land CombatPresentationPlayer using System / System.StringComparison; SoftPromote Persist untouched.
@@ -62,7 +63,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "victory-leaderboard";
+    public const string TipPackageId = "battle-dice-turns";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -93,8 +94,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → victory-leaderboard feature bb21bbd. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "bb21bbdeb8e46266414403a3c46349c8492e9a50";
+    /// <summary>HardTip pin → battle-dice-turns feature 37ca822. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "37ca8228d3d9892a2f42b70ae05556add660b227";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -363,7 +364,7 @@ public static class DemonKnightMenuLessBootstrap
     }
 
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (victory-leaderboard)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (battle-dice-turns)", false, 1)]
     public static void MenuRecoveryMenu()
     {
         SessionState.EraseBool(SessionGate);

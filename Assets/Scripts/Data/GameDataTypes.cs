@@ -1,3 +1,4 @@
+// tip: battle-dice-turns — Tab 7 heal slot for sequential healer beats; SoftPromote Persist untouched.
 // tip: victory-leaderboard — WaveCasualtyEntry.remainingHp for the victory top-units board; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — FindAttackSlot prefers Action 1 / basic_attack_1 slots that have custom frames; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 / action_1 resolves as the battle attack slot; Tab 7 wins over Tab 6; SoftPromote Persist untouched.
@@ -1467,6 +1468,7 @@ namespace ArthurianAutobattler
         public const string Idle = "idle";
         public const string BasicAttack1 = "basic_attack_1";
         public const string Defend = "defend";
+        public const string Heal = "heal";
         public const string Taunt = "taunt";
         /// <summary>Tab 7 + Action default id. Battle attack also accepts this alias.</summary>
         public const string Action1 = "action_1";
@@ -1740,6 +1742,7 @@ namespace ArthurianAutobattler
             EnsureSlot(CombatPresentationSlots.Idle, "Idle", CombatPresentationSlotKind.Stance, 1f);
             EnsureSlot(CombatPresentationSlots.BasicAttack1, "Basic Attack 1", CombatPresentationSlotKind.Action, 1f);
             EnsureSlot(CombatPresentationSlots.Defend, "Defend", CombatPresentationSlotKind.Action, 0.6f);
+            EnsureSlot(CombatPresentationSlots.Heal, "Heal", CombatPresentationSlotKind.Action, 0.6f);
             EnsureSlot(CombatPresentationSlots.Taunt, "Taunt", CombatPresentationSlotKind.Taunt, 1.2f);
         }
 

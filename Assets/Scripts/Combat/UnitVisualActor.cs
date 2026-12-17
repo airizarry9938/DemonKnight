@@ -2,6 +2,7 @@
 // tip: tab7-action1-battle — PlayAttackLunge resolves Action 1 aliases; Tab 7 beats Tab 6; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — PlayAttackLunge plays Tab 7 basic_attack_1 and warns on empty fallback; SoftPromote Persist untouched.
+// tip: battle-dice-turns — PlayHealBeat / PlayMissBeat for sequential dice faces; SoftPromote Persist untouched.
 // tip: row-attack-defense — PlayDefendStance uses Tab 7 defend for FRONT-row guard; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — PlayAttackLunge/HitFlash consume Tab 7 timelines; SoftPromote Persist untouched.
@@ -383,6 +384,55 @@ namespace ArthurianAutobattler
         public void PlayHitFlash()
         {
             PlayDefendStance();
+        }
+
+        /// <summary>Miss face: brief flash. Dice turns do not wait on this clip.</summary>
+        public void PlayMissBeat()
+        {
+            if (!gameObject.activeInHierarchy) return;
+            StartCoroutine(FlashMissRoutine());
+        }
+
+        /// <summary>Heal face: Tab 7 heal slot when authored, else a short green flash. Popup also shows +N.</summary>
+        public void PlayHealBeat()
+        {
+            if (!gameObject.activeInHierarchy) return;
+            UnitType type = boundUnit != null ? boundUnit.unitType : UnitType.Peasant;
+            var presenter = CombatPresentationPlayer.EnsureOn(gameObject);
+            if (presenter != null
+                && presenter.TryPlaySlot(type, CombatPresentationSlots.Heal, null))
+                return;
+            StartCoroutine(FlashHealRoutine());
+        }
+
+        IEnumerator FlashMissRoutine()
+        {
+            var targets = new[] { spriteRenderer, blockRenderer };
+            foreach (var sr in targets)
+            {
+                if (sr != null) sr.color = new Color(0.75f, 0.75f, 0.78f);
+            }
+            yield return new WaitForSeconds(0.1f);
+            foreach (var sr in targets)
+            {
+                if (sr == null) continue;
+                sr.color = sr == blockRenderer && boundUnit != null ? ColorForUnit(boundUnit) : Color.white;
+            }
+        }
+
+        IEnumerator FlashHealRoutine()
+        {
+            var targets = new[] { spriteRenderer, blockRenderer };
+            foreach (var sr in targets)
+            {
+                if (sr != null) sr.color = new Color(0.45f, 0.95f, 0.5f);
+            }
+            yield return new WaitForSeconds(0.12f);
+            foreach (var sr in targets)
+            {
+                if (sr == null) continue;
+                sr.color = sr == blockRenderer && boundUnit != null ? ColorForUnit(boundUnit) : Color.white;
+            }
         }
 
         /// <summary>FRONT defend / hit reaction. Tab 7 defend slot, else Tab 6 Hit clip.</summary>
