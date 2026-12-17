@@ -5,6 +5,7 @@
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — Force Sync companion; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — play Peasant basic_attack_1 custom frames through hold duration; SoftPromote Persist untouched.
+// tip: rivalry-highlight — CombatPresentationPlayer companion; SoftPromote Persist untouched.
 // tip: battle-attack-leap — UnitVisualActor owns the short attack leap; this player does not add a second lunge; SoftPromote Persist untouched.
 // tip: tab7-fps-time-grid — slot animator FPS + per-frame hold seconds; SoftPromote Persist untouched.
 // tip: tab7-vfxduration-cs1061 — CombatTimelineKeyframe.vfxDuration; SoftPromote Persist untouched.

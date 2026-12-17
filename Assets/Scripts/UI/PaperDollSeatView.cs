@@ -1,3 +1,4 @@
+// tip: rivalry-highlight — SetRivalryCover paints a purple partly transparent wash on live rivals; SoftPromote Persist untouched.
 // tip: seatview-sync-land — Force Sync must keep FlashThiefGlint inside PaperDollSeatView; SoftPromote Persist untouched.
 // tip: seatview-compile-scope — FlashThiefGlint lives inside PaperDollSeatView, before ModularSpriteAnimator; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — EnsureModularLayers + FlashThiefGlint stay on the seat view; SoftPromote Persist untouched.
@@ -149,6 +150,7 @@ namespace ArthurianAutobattler
                 recruit != null,
                 onHoverInfo: onHover,
                 onRightClick: onRightClick);
+            GetComponent<PewSeatHoverHighlight>()?.BindRecruit(recruit);
             VictoryStarBadge.Apply(transform, recruit);
 
             var anim = ModularSpriteAnimator.EnsureOn(gameObject);
@@ -309,7 +311,8 @@ namespace ArthurianAutobattler
                 if (n == VictoryStarBadge.ChildName
                     || n == "StarIcon"
                     || n == "StarBg"
-                    || n == "PewHoverRim")
+                    || n == "PewHoverRim"
+                    || n == "RivalryCover")
                     return true;
                 t = t.parent;
             }
@@ -353,21 +356,27 @@ namespace ArthurianAutobattler
     public partial class PewSeatHoverHighlight : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         const string RimName = "PewHoverRim";
+        const string RivalryCoverName = "RivalryCover";
         const int OutlineTexSize = 32;
         const int OutlineThickness = 3;
         static readonly Vector3 HoverScale = new Vector3(1.06f, 1.06f, 1f);
         static readonly Color RimIdle = new Color(1f, 0.92f, 0.40f, 0f);
         static readonly Color RimHover = new Color(1f, 0.92f, 0.35f, 1f);
         static readonly Color RimSelected = new Color(1f, 0.82f, 0.20f, 1f);
+        // tip: rivalry-highlight — purple wash, partly transparent so the unit art stays readable.
+        static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.46f);
 
         static Sprite s_outlineSprite;
 
         Image rim;
+        Image rivalryCover;
         Vector3 baseScale = Vector3.one;
         bool hovering;
         bool menuLocked;
         bool keyboardFocused;
         bool occupied = true;
+        bool rivalryCovered;
+        RecruitInstance boundRecruit;
         Action onHoverInfo;
         Action onRightClick;
 
@@ -397,9 +406,33 @@ namespace ArthurianAutobattler
                 hovering = false;
                 menuLocked = false;
                 keyboardFocused = false;
+                rivalryCovered = false;
+                boundRecruit = null;
                 transform.localScale = baseScale;
+                ApplyRivalryCover();
             }
         }
+
+        /// <summary>tip: rivalry-highlight — church/warband views remember who this chrome belongs to.</summary>
+        public void BindRecruit(RecruitInstance recruit)
+        {
+            boundRecruit = recruit;
+        }
+
+        public RecruitInstance BoundRecruit => boundRecruit;
+
+        /// <summary>
+        /// tip: rivalry-highlight — purple partly transparent cover while this unit is a live rival
+        /// of the selected church or warband unit. Hover and selection chrome stay independent.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public void SetRivalryCover(bool covered)
+        {
+            rivalryCovered = covered && occupied;
+            ApplyRivalryCover();
+        }
+
+        public bool IsRivalryCovered => rivalryCovered;
 
         /// <summary>Keep pew/avatar highlight while the RMB unit stats menu is open.</summary>
         public void SetMenuLocked(bool locked)
@@ -542,6 +575,45 @@ namespace ArthurianAutobattler
                 else rim.color = menuLocked ? RimSelected : RimHover;
             }
             transform.localScale = lit ? HoverScale : baseScale;
+            ApplyRivalryCover();
+        }
+
+        void EnsureRivalryCover()
+        {
+            if (rivalryCover == null)
+            {
+                var existing = transform.Find(RivalryCoverName);
+                if (existing != null)
+                    rivalryCover = existing.GetComponent<Image>();
+            }
+            if (rivalryCover == null)
+            {
+                var go = new GameObject(RivalryCoverName, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(transform, false);
+                var rt = go.GetComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                rivalryCover = go.GetComponent<Image>();
+            }
+            rivalryCover.sprite = null;
+            rivalryCover.raycastTarget = false;
+            rivalryCover.color = RivalryCoverColor;
+            // Cover the unit art; gold hover/select rim stays in front when both are on.
+            rivalryCover.transform.SetAsLastSibling();
+            var rimTf = transform.Find(RimName);
+            if (rimTf != null) rimTf.SetAsLastSibling();
+        }
+
+        void ApplyRivalryCover()
+        {
+            EnsureRivalryCover();
+            if (rivalryCover == null) return;
+            bool show = occupied && rivalryCovered;
+            rivalryCover.enabled = show;
+            rivalryCover.color = RivalryCoverColor;
+            rivalryCover.gameObject.SetActive(show);
         }
     }
 

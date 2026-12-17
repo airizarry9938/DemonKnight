@@ -1,3 +1,4 @@
+// tip: rivalry-highlight — Architect UiBuildId follows purple rivalry covers; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Architect UiBuildId follows attack leaps; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Architect UiBuildId follows sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Architect UiBuildId follows the victory leaderboard tip; SoftPromote Persist untouched.
@@ -58,7 +59,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "battle-attack-leap";
+    public const string UiBuildId = "rivalry-highlight";
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.

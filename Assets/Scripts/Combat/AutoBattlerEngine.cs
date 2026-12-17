@@ -26,6 +26,7 @@ namespace ArthurianAutobattler
     // tip: pause-dice-mediate-warband-priests — Priests heal full warband; SoftPromote Persist untouched.
     // tip: force-fusion-legend-gdt-embed — SoftPromote-safe companion ForceOverwrite GDT embed tip.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
+    // tip: rivalry-highlight — AutoBattler companion; SoftPromote Persist untouched.
     // tip: battle-attack-leap — every attack leaps the sprite toward the directed unit; SoftPromote Persist untouched.
     // tip: battle-dice-turns — every living unit rolls a hidden d6, including FRONT; FRONT/BACK only choose who enemies hit first; SoftPromote Persist untouched.
     // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: rivalry-highlight — AreLiveRivals uses the same church Mediate pairs; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Tab 7 attack clip plays during the short leap; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Tab 7 heal slot for sequential healer beats; SoftPromote Persist untouched.
 // tip: victory-leaderboard — WaveCasualtyEntry.remainingHp for the victory top-units board; SoftPromote Persist untouched.
@@ -1151,6 +1152,24 @@ namespace ArthurianAutobattler
             (a == x && b == y) || (a == y && b == x);
 
         /// <summary>
+        /// tip: rivalry-highlight — pairwise live rivalry using the same church rules as Mediate:
+        /// fixed pairs Noble↔Outlaw, Noble↔Coward, Loyalist↔Drunkard, Outlaw↔Crusader,
+        /// plus hatedTrait. Mediate (<see cref="RivalriesSuspendedThisWave"/>) clears every pair.
+        /// SoftPromote Persist untouched.
+        /// </summary>
+        public static bool AreLiveRivals(RecruitInstance a, RecruitInstance b)
+        {
+            if (a == null || b == null) return false;
+            if (ReferenceEquals(a, b)) return false;
+            if (!string.IsNullOrEmpty(a.unitID) && a.unitID == b.unitID) return false;
+            if (RivalriesSuspendedThisWave) return false;
+            if (AreTraitRivals(a, b)) return true;
+            if (a.hatedTrait != TraitTag.None && b.primaryTrait == a.hatedTrait) return true;
+            if (b.hatedTrait != TraitTag.None && a.primaryTrait == b.hatedTrait) return true;
+            return false;
+        }
+
+        /// <summary>
         /// tip: pause-dice-mediate-warband-priests — true when <paramref name="unit"/> has a
         /// fixed trait-pair or hated-trait rivalry with someone already in the warband.
         /// Used to show Mediate only when a rivalry exists for that unit.
@@ -1162,12 +1181,8 @@ namespace ArthurianAutobattler
             if (RivalriesSuspendedThisWave) return false;
             foreach (var member in party)
             {
-                if (member == null || ReferenceEquals(member, unit)) continue;
-                if (AreTraitRivals(unit, member)) return true;
-                if (unit.hatedTrait != TraitTag.None && member.primaryTrait == unit.hatedTrait)
-                    return true;
-                if (member.hatedTrait != TraitTag.None && unit.primaryTrait == member.hatedTrait)
-                    return true;
+                if (member == null) continue;
+                if (AreLiveRivals(unit, member)) return true;
             }
             return false;
         }

@@ -1,3 +1,4 @@
+// tip: rivalry-highlight — Escape lands purple rivalry covers; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Escape lands battle attack leaps; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Escape lands sequential dice battle turns; SoftPromote Persist untouched.
 // tip: victory-leaderboard — Escape lands victory leaderboard overlay; SoftPromote Persist untouched.
@@ -105,7 +106,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "battle-attack-leap";
+    public const string TipPackageId = "rivalry-highlight";
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore HardTip-pin UVA/VSB/Church; SoftPromote Persist untouched.
@@ -1376,6 +1377,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
@@ -1482,6 +1484,9 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("RefreshRivalryHighlights", StringComparison.Ordinal) < 0
+                || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
@@ -1847,7 +1852,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battle-attack-leap)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (rivalry-highlight)", false, 0)]
     public static void EscapeMenu()
     {
         // Manual Escape clears session gates so a stuck Downloads project can recover.

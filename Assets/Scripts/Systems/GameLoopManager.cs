@@ -7,6 +7,7 @@
 // tip: keyboard-selector — WASD/arrows pew/unit selector; SoftPromote Persist untouched.
 // tip: warband-intel-thief — warband gates match church + Full Report THIEF; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
+// tip: rivalry-highlight — GameLoop companion; Mediate still suspends live rivalries this wave; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-attack-leap — GameLoop companion for attack leaps; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-dice-turns — GameLoop companion for sequential dice battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: victory-leaderboard — top-units board ranked by survival, stars, then HP/ATK/SPD; SoftPromote Persist untouched.
