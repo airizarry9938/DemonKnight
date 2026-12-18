@@ -645,11 +645,11 @@ namespace ArthurianAutobattler
 
         public void MediateSelectedRecruit()
         {
+            // tip: negotiate-bribe — Mediate retired; route to church Negotiate for warband rivals.
             if (GameLoopManager.Instance != null
-                && GameLoopManager.Instance.TryBlockPausedTownAction("Mediate"))
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Negotiate"))
                 return;
 
-            // Prefer church Mediate (100g, wave-scoped rivalry cancel).
             var church = FindFirstObjectByType<SomersetChurchUI>()
                          ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
             if (church != null)
@@ -658,26 +658,6 @@ namespace ArthurianAutobattler
                 UpdateHUD();
                 return;
             }
-
-            int cost = GameLoopManager.Instance.CurrentMediateCost(selectedRecruit);
-            if (GameLoopManager.Instance == null) return;
-            if (cost > 0 && playerGold < cost) return;
-            if (GameLoopManager.Instance.rivalriesSuspendedThisWave)
-            {
-                if (characterDialogueText != null)
-                    characterDialogueText.text = "<color=#7CFF9A>Rivalries already mediated for this wave.</color>";
-                return;
-            }
-
-            if (cost > 0) playerGold -= cost;
-            GameLoopManager.Instance.rivalriesSuspendedThisWave = true;
-            UpdateHUD();
-            if (characterDialogueText != null)
-            {
-                characterDialogueText.text =
-                    $"<color=green>Mediated ({cost}g).</color> Rivalries canceled for this wave.";
-            }
-            FindFirstObjectByType<SomersetChurchUI>()?.RefreshRivalryHighlights();
         }
 
         public void BuyTavernRound()
@@ -785,35 +765,30 @@ namespace ArthurianAutobattler
                 trainSpeedButton.interactable = canTrainPay;
                 SetButtonLabel(trainSpeedButton, trainLbl("SPD"));
             }
-            // tip: pause-dice-mediate-warband-priests — hide Mediate unless this unit has a rivalry.
+            // tip: negotiate-bribe — Negotiate on hired warband rivals that still need a bribe.
             if (mediateRivalryButton != null)
             {
-                bool mediated = GameLoopManager.Instance != null
-                                && GameLoopManager.Instance.rivalriesSuspendedThisWave;
-                var party = GameLoopManager.Instance != null
-                    ? GameLoopManager.Instance.recruitedParty
-                    : null;
-                bool rivalry = !mediated
-                               && PartySynergyEvaluator.HasActiveRivalryForUnit(selectedRecruit, party);
-                mediateRivalryButton.gameObject.SetActive(rivalry || mediated);
-                if (rivalry || mediated)
+                var loop = GameLoopManager.Instance;
+                var party = loop != null ? loop.recruitedParty : null;
+                bool hired = selectedRecruit != null && party != null
+                             && (party.Contains(selectedRecruit)
+                                 || (!string.IsNullOrEmpty(selectedRecruit.unitID)
+                                     && party.Exists(m => m != null && m.unitID == selectedRecruit.unitID)));
+                bool needsBribe = hired
+                                  && selectedRecruit != null
+                                  && !selectedRecruit.isBribedThisWave
+                                  && PartySynergyEvaluator.HasActiveRivalryForUnit(selectedRecruit, party);
+                mediateRivalryButton.gameObject.SetActive(needsBribe);
+                if (needsBribe)
                 {
-                    mediateRivalryButton.interactable = mediated
-                        || (GameLoopManager.Instance != null
-                            && GameLoopManager.Instance.CurrentMediateCost(selectedRecruit) <= 0)
-                        || playerGold >= (GameLoopManager.Instance != null
-                            ? GameLoopManager.Instance.CurrentMediateCost(selectedRecruit)
-                            : GameLoopManager.MediateCostGold);
+                    int fee = loop != null
+                        ? loop.CurrentBribeFee(selectedRecruit)
+                        : RivalryEvaluator.EffectiveBribeFee(selectedRecruit);
+                    bool hasFree = loop != null && loop.freeBribeCharges > 0;
+                    mediateRivalryButton.interactable = hasFree || playerGold >= fee;
                     var medLbl = mediateRivalryButton.GetComponentInChildren<TextMeshProUGUI>();
                     if (medLbl != null)
-                    {
-                        int mc = GameLoopManager.Instance != null
-                            ? GameLoopManager.Instance.CurrentMediateCost(selectedRecruit)
-                            : GameLoopManager.MediateCostGold;
-                        medLbl.text = mediated
-                            ? "Mediated ✓"
-                            : (mc <= 0 ? "Mediate (FREE)" : $"Mediate ({mc}g)");
-                    }
+                        medLbl.text = hasFree ? "Negotiate (FREE)" : $"Negotiate (+{fee}g)";
                 }
             }
         }

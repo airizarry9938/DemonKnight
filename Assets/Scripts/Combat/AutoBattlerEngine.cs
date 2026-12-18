@@ -30,6 +30,7 @@ namespace ArthurianAutobattler
     // tip: battle-attack-leap — every attack leaps the sprite toward the directed unit; SoftPromote Persist untouched.
     // tip: battle-dice-turns — every living unit rolls a hidden d6, including FRONT; FRONT/BACK only choose who enemies hit first; SoftPromote Persist untouched.
     // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.
+    // tip: negotiate-bribe — per-unit rivalry/friend combat tags at battle start; SoftPromote Persist untouched.
     public class AutoBattlerEngine : MonoBehaviour
     {
         public DemonHordeGenerator hordeGenerator;
@@ -238,6 +239,8 @@ namespace ArthurianAutobattler
             _phaseIndex = 0;
             _watchedBeatTimer = 0f;
             isBattling = true;
+            // tip: negotiate-bribe — defer tags until visualizer has spawned actors.
+            _pendingNegotiateLinkRoster = combatRoster;
             BattlefieldVisualizer.Instance?.EnsureParallaxHost();
             // Phase 4 — boss wave micro-shake.
             if (spawnedBoss)
@@ -250,6 +253,33 @@ namespace ArthurianAutobattler
                 BattleBossDialogUI.ShowForBoss(dialogBoss);
             else
                 BattleBossDialogUI.Hide();
+        }
+
+        List<RecruitInstance> _pendingNegotiateLinkRoster;
+
+        /// <summary>
+        /// tip: negotiate-bribe — floating −ATK RIVALRY (purple) / +ATK FRIEND (gold) at battle start.
+        /// </summary>
+        void TryFlushNegotiateLinkTags()
+        {
+            if (_pendingNegotiateLinkRoster == null) return;
+            var viz = BattlefieldVisualizer.Instance;
+            if (viz == null) return;
+            Color rivalCol = new Color(0.70f, 0.28f, 0.85f, 1f);
+            Color friendCol = new Color(0.90f, 0.72f, 0.18f, 1f);
+            var roster = _pendingNegotiateLinkRoster;
+            _pendingNegotiateLinkRoster = null;
+            for (int i = 0; i < roster.Count && i < playerArmy.Count; i++)
+            {
+                var copy = roster[i];
+                var cu = playerArmy[i];
+                if (copy == null || cu == null) continue;
+                var links = RivalryEvaluator.EvaluateUnitLinks(copy, roster);
+                if (links.penaltyATK > 0)
+                    viz.SpawnPopup(cu, $"-{links.penaltyATK} ATK RIVALRY", rivalCol);
+                else if (links.bonusATK > 0)
+                    viz.SpawnPopup(cu, $"+{links.bonusATK} ATK FRIEND", friendCol);
+            }
         }
 
         private void ApplyUsurpationStarterLegends(List<RecruitInstance> roster)
@@ -568,7 +598,17 @@ namespace ArthurianAutobattler
                     playerArmy.Where(u => u.IsAlive).ToList(),
                     demonArmy.Where(u => u.IsAlive).ToList(),
                     spriteLookup);
+                TryFlushNegotiateLinkTags();
                 return;
+            }
+
+            if (_pendingNegotiateLinkRoster != null)
+            {
+                BattlefieldVisualizer.Instance?.SyncFrontlineVisuals(
+                    playerArmy.Where(u => u.IsAlive).ToList(),
+                    demonArmy.Where(u => u.IsAlive).ToList(),
+                    spriteLookup);
+                TryFlushNegotiateLinkTags();
             }
 
             float pace = Mathf.Clamp(combatPace, 0.15f, 1.25f);

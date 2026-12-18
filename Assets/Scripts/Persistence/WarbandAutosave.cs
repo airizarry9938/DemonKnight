@@ -60,6 +60,9 @@ namespace ArthurianAutobattler
         public bool sponsorsEdgeOffered;
         public bool hasSponsorsEdge;
         public int mediateCostReduction;
+        /// <summary>tip: negotiate-bribe — per-unit bribe this wave.</summary>
+        public bool isBribedThisWave;
+        public int waveHireMarkupPaid;
         public bool isDraftHero;
         public bool persistsUntilKilled;
         public string hiddenTraitId;
@@ -112,6 +115,8 @@ namespace ArthurianAutobattler
         public int freeRollsRemaining;
         public int freeRollGrantedNight;
         public bool diceWin20Plus;
+        /// <summary>tip: negotiate-bribe — Free Bribe charges (consumed on use). Migrates from diceWin20Plus.</summary>
+        public int freeBribeCharges;
         /// <summary>Currently hired warband (usually empty after wave — survivors live in veterans/pews).</summary>
         public List<WarbandMemberSave> survivors = new List<WarbandMemberSave>();
         /// <summary>Full unhired pew pool (persists until hired or dead). Also holds sold/returned troops.</summary>
@@ -147,7 +152,8 @@ namespace ArthurianAutobattler
                 trainingVouchers = Mathf.Max(0, loop.trainingVouchers),
                 freeRollsRemaining = Mathf.Max(0, DiceManager.Ensure().freeRollsRemaining),
                 freeRollGrantedNight = Mathf.Max(0, DiceManager.Ensure().freeRollGrantedNight),
-                diceWin20Plus = loop.diceWin20PlusThisNight,
+                freeBribeCharges = Mathf.Max(0, loop.freeBribeCharges),
+                diceWin20Plus = loop.freeBribeCharges > 0,
                 survivors = new List<WarbandMemberSave>(),
                 veterans = new List<WarbandMemberSave>(),
                 fusionParts = new List<WarbandFusionPartSave>()
@@ -308,6 +314,8 @@ namespace ArthurianAutobattler
             dest.sponsorsEdgeOffered = dest.sponsorsEdgeOffered || src.sponsorsEdgeOffered;
             dest.hasSponsorsEdge = dest.hasSponsorsEdge || src.hasSponsorsEdge;
             dest.mediateCostReduction = Mathf.Max(dest.mediateCostReduction, src.mediateCostReduction);
+            dest.isBribedThisWave = dest.isBribedThisWave || src.isBribedThisWave;
+            dest.waveHireMarkupPaid = Mathf.Max(dest.waveHireMarkupPaid, src.waveHireMarkupPaid);
             dest.isDraftHero = dest.isDraftHero || src.isDraftHero;
             dest.persistsUntilKilled = dest.persistsUntilKilled || src.persistsUntilKilled;
             if (!string.IsNullOrEmpty(src.hiddenTraitId)) dest.hiddenTraitId = src.hiddenTraitId;
@@ -455,6 +463,8 @@ namespace ArthurianAutobattler
                 sponsorsEdgeOffered = r.sponsorsEdgeOffered,
                 hasSponsorsEdge = r.hasSponsorsEdge,
                 mediateCostReduction = r.mediateCostReduction,
+                isBribedThisWave = r.isBribedThisWave,
+                waveHireMarkupPaid = r.waveHireMarkupPaid,
                 isDraftHero = r.isDraftHero,
                 persistsUntilKilled = r.persistsUntilKilled,
                 hiddenTraitId = r.hiddenTraitId ?? "",
@@ -542,6 +552,8 @@ namespace ArthurianAutobattler
                 sponsorsEdgeOffered = s.sponsorsEdgeOffered,
                 hasSponsorsEdge = s.hasSponsorsEdge,
                 mediateCostReduction = s.mediateCostReduction,
+                isBribedThisWave = s.isBribedThisWave,
+                waveHireMarkupPaid = s.waveHireMarkupPaid,
                 isDraftHero = s.isDraftHero,
                 persistsUntilKilled = s.persistsUntilKilled,
                 hiddenTraitId = s.hiddenTraitId,

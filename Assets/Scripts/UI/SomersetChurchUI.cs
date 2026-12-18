@@ -1,3 +1,4 @@
+// tip: negotiate-bribe — Hire→Negotiate overlay; per-unit rivalry/friend washes; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
@@ -652,7 +653,7 @@ public class SomersetChurchUI : MonoBehaviour
                 new Vector2(pad + third + gap, 100f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
             EnsureDossierButtonChild(root, "TrainSPD", "SPD 50g",
                 new Vector2(pad + (third + gap) * 2f, 100f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
-            EnsureDossierButtonChild(root, "Mediate", "Mediate",
+            EnsureDossierButtonChild(root, "Mediate", "Negotiate",
                 new Vector2(pad, 48f), new Vector2(inner * 0.62f, 40f), new Color(0.30f, 0.20f, 0.35f));
             // tip: scout-sell-battle-pews — Dismiss → Sell (hire/2 refund).
             EnsureDossierButtonChild(root, "DismissBtn", "Sell",
@@ -2291,8 +2292,8 @@ public class SomersetChurchUI : MonoBehaviour
                 }
             }
             sb.Append("\nFree stakes rolls: ").Append(Mathf.Max(0, dice.freeRollsRemaining)).Append('\n');
-            bool freeMediate = loop != null && loop.diceWin20PlusThisNight;
-            sb.Append("Free Mediate: ").Append(freeMediate ? "yes" : "no").Append('\n');
+            int freeBribes = loop != null ? Mathf.Max(0, loop.freeBribeCharges) : 0;
+            sb.Append("Free Bribe charges: ").Append(freeBribes).Append('\n');
             sb.Append("\nUnused awards stack across waves. U, click Awards, Esc, or X closes.");
             awardsPanelBody.text = sb.ToString();
         }
@@ -3711,30 +3712,40 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// tip: rivalry-highlight — while a church or warband unit is selected, cover every
-        /// visible unit that currently has a live rivalry with it. Deselect clears the wash.
-        /// Uses <see cref="PartySynergyEvaluator.AreLiveRivals"/> (Mediate suspends the wave).
+        /// tip: rivalry-highlight / tip: negotiate-bribe — while a church or warband unit is
+        /// selected, purple-wash live rivals and gold-wash dear friends. Deselect clears washes.
         /// SoftPromote Persist untouched.
         /// </summary>
         public void RefreshRivalryHighlights()
         {
             RecruitInstance focus = IsUnitSelectionMenuOpen ? selected : null;
-            ApplyRivalryCoverToPews(focus);
-            ApplyRivalryCoverUnder(warbandListContainer, focus);
-            ApplyRivalryCoverUnder(formationDiagramRoot, focus);
-            ApplyRivalryCoverToTownButtons(focus);
+            ApplyLinkCoversToPews(focus);
+            ApplyLinkCoversUnder(warbandListContainer, focus);
+            ApplyLinkCoversUnder(formationDiagramRoot, focus);
+            ApplyLinkCoversToTownButtons(focus);
         }
 
-        /// <summary>tip: rivalry-highlight — deselect / close menus drops every purple rival cover.</summary>
+        /// <summary>tip: rivalry-highlight — deselect / close menus drops every rival/friend cover.</summary>
         public void ClearRivalryHighlights()
         {
-            ApplyRivalryCoverToPews(null);
-            ApplyRivalryCoverUnder(warbandListContainer, null);
-            ApplyRivalryCoverUnder(formationDiagramRoot, null);
-            ApplyRivalryCoverToTownButtons(null);
+            ApplyLinkCoversToPews(null);
+            ApplyLinkCoversUnder(warbandListContainer, null);
+            ApplyLinkCoversUnder(formationDiagramRoot, null);
+            ApplyLinkCoversToTownButtons(null);
         }
 
-        void ApplyRivalryCoverToPews(RecruitInstance focus)
+        static void ApplyLinkCover(PewSeatHoverHighlight h, RecruitInstance focus, RecruitInstance rec)
+        {
+            if (h == null) return;
+            bool rival = focus != null && rec != null && RivalryEvaluator.AreLiveRivals(focus, rec);
+            bool friend = focus != null && rec != null
+                          && (RivalryEvaluator.AreDearFriends(focus, rec)
+                              || RivalryEvaluator.AreDearFriends(rec, focus));
+            h.SetRivalryCover(rival);
+            h.SetFriendCover(!rival && friend);
+        }
+
+        void ApplyLinkCoversToPews(RecruitInstance focus)
         {
             for (int i = 0; i < seats.Count; i++)
             {
@@ -3743,12 +3754,11 @@ public class SomersetChurchUI : MonoBehaviour
                 var h = v.GetComponent<PewSeatHoverHighlight>();
                 if (h == null) continue;
                 var rec = v.Bound != null ? v.Bound : h.BoundRecruit;
-                h.SetRivalryCover(focus != null && rec != null
-                                  && PartySynergyEvaluator.AreLiveRivals(focus, rec));
+                ApplyLinkCover(h, focus, rec);
             }
         }
 
-        static void ApplyRivalryCoverUnder(Transform root, RecruitInstance focus)
+        static void ApplyLinkCoversUnder(Transform root, RecruitInstance focus)
         {
             if (root == null) return;
             var highlights = root.GetComponentsInChildren<PewSeatHoverHighlight>(true);
@@ -3757,13 +3767,11 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 var h = highlights[i];
                 if (h == null) continue;
-                var rec = h.BoundRecruit;
-                h.SetRivalryCover(focus != null && rec != null
-                                  && PartySynergyEvaluator.AreLiveRivals(focus, rec));
+                ApplyLinkCover(h, focus, h.BoundRecruit);
             }
         }
 
-        void ApplyRivalryCoverToTownButtons(RecruitInstance focus)
+        void ApplyLinkCoversToTownButtons(RecruitInstance focus)
         {
             var town = Town;
             if (town == null) return;
@@ -3773,9 +3781,7 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 var h = highlights[i];
                 if (h == null) continue;
-                var rec = h.BoundRecruit;
-                h.SetRivalryCover(focus != null && rec != null
-                                  && PartySynergyEvaluator.AreLiveRivals(focus, rec));
+                ApplyLinkCover(h, focus, h.BoundRecruit);
             }
         }
 
@@ -3831,7 +3837,7 @@ public class SomersetChurchUI : MonoBehaviour
                 ApplyHudButtonLabel(tier2Button,
                     selected.intelTierUnlocked >= 2
                         ? "Investigate done"
-                        : $"Investigate {RecruitInstance.IntelTier2Cost}g\nTraits, Rivalries −20g Mediate, Potential Tier");
+                        : $"Investigate {RecruitInstance.IntelTier2Cost}g\nTraits, Rivalries, Bribe −50%, Potential Tier");
             }
             if (tier3Button != null)
             {
@@ -3897,29 +3903,28 @@ public class SomersetChurchUI : MonoBehaviour
                     ApplyHudButtonLabel(sellBtn, inParty ? $"Sell {refund}g" : "Sell");
                 }
             }
-            // tip: pause-dice-mediate-warband-priests — Mediate only when this unit has a rivalry.
-            int mediateCost = GameLoopManager.Instance != null
-                ? GameLoopManager.Instance.CurrentMediateCost(selected)
-                : GameLoopManager.MediateCostGold;
-            if (mediateButton != null)
-            {
-                bool mediated = GameLoopManager.Instance != null
-                                && GameLoopManager.Instance.rivalriesSuspendedThisWave;
-                var party = GameLoopManager.Instance != null
-                    ? GameLoopManager.Instance.recruitedParty
-                    : null;
-                bool rivalry = !mediated
-                               && PartySynergyEvaluator.HasActiveRivalryForUnit(selected, party);
-                mediateButton.gameObject.SetActive(rivalry || mediated);
-                if (rivalry || mediated)
-                {
-                    mediateButton.interactable = mediated
-                        || mediateCost <= 0
-                        || (Town != null && Town.playerGold >= mediateCost);
-                    ApplyHudButtonLabel(mediateButton,
-                        mediated ? "Mediated ✓" : (mediateCost <= 0 ? "Mediate (FREE)" : $"Mediate ({mediateCost}g)"));
-                }
-            }
+            // tip: negotiate-bribe — hide global Mediate. Show Negotiate on hired warband rivals
+            // that still need a bribe this wave (BribeFee / free charge only).
+            RefreshNegotiateDossierButton();
+        }
+
+        void RefreshNegotiateDossierButton()
+        {
+            if (mediateButton == null) return;
+            var loop = GameLoopManager.Instance;
+            var party = loop != null ? loop.recruitedParty : null;
+            bool hired = IsSelectedHired();
+            bool needsBribe = hired
+                              && selected != null
+                              && !selected.isBribedThisWave
+                              && PartySynergyEvaluator.HasActiveRivalryForUnit(selected, party);
+            mediateButton.gameObject.SetActive(needsBribe);
+            if (!needsBribe) return;
+            int fee = loop != null ? loop.CurrentBribeFee(selected) : RivalryEvaluator.EffectiveBribeFee(selected);
+            bool hasFree = loop != null && loop.freeBribeCharges > 0;
+            mediateButton.interactable = hasFree || (Town != null && Town.playerGold >= fee);
+            ApplyHudButtonLabel(mediateButton,
+                hasFree ? "Negotiate (FREE)" : $"Negotiate (+{fee}g)");
         }
 
         /// <summary>
@@ -4142,34 +4147,31 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// 100g — cancel rivalries for this wave so Noble/Outlaw (etc.) can recruit together.
-        /// Expires on wave end (per-wave). Does not invent permanent trait rewrites.
+        /// tip: negotiate-bribe — Mediate retired. Button now opens Negotiate for hired warband rivals.
         /// </summary>
         public void Mediate()
         {
-            if (Town == null || GameLoopManager.Instance == null) return;
-            if (GameLoopManager.Instance.TryBlockPausedTownAction("Mediate")) return;
-            int cost = GameLoopManager.Instance.CurrentMediateCost(selected);
-            if (cost > 0 && Town.playerGold < cost) return;
+            OpenNegotiateForSelectedVeteran();
+        }
 
-            if (GameLoopManager.Instance.rivalriesSuspendedThisWave)
+        /// <summary>tip: negotiate-bribe — Negotiate bribe on an already-hired warband rival.</summary>
+        public void OpenNegotiateForSelectedVeteran()
+        {
+            if (Town == null || GameLoopManager.Instance == null) return;
+            if (GameLoopManager.Instance.TryBlockPausedTownAction("Negotiate")) return;
+            if (selected == null || !IsSelectedHired()) return;
+            if (selected.isBribedThisWave)
             {
-                WriteStatusFeedback("<color=#7CFF9A>Rivalries already mediated for this wave.</color>");
-                RefreshDossier();
+                WriteStatusFeedback("<color=#D4A017>Truce already paid for this wave.</color>");
                 return;
             }
-
-            if (cost > 0) Town.playerGold -= cost;
-            GameLoopManager.Instance.rivalriesSuspendedThisWave = true;
-            WriteStatusFeedback(
-                cost <= 0
-                    ? "<color=#7CFF9A>Mediated free</color> — a 20g+ Dice hand cleared the cost."
-                    : $"<color=#7CFF9A>Mediated ({cost}g).</color> Rivalries canceled for this wave — "
-                      + "formerly incompatible souls may recruit together until March ends.");
-            Debug.Log($"[DemonKnight] Mediate {cost}g — rivalries suspended this wave.");
-            RefreshDossier();
-            RefreshHUD();
-            RefreshRivalryHighlights();
+            var party = GameLoopManager.Instance.recruitedParty;
+            if (!PartySynergyEvaluator.HasActiveRivalryForUnit(selected, party))
+            {
+                WriteStatusFeedback("<color=#7CFF9A>No live rivalry with the warband.</color>");
+                return;
+            }
+            ShowNegotiateOverlay(hireMode: false);
         }
 
         /// <summary>One click → one hire / one payment. Idempotent if already in party.</summary>
@@ -4211,13 +4213,258 @@ public class SomersetChurchUI : MonoBehaviour
                 WriteStatusFeedback("<color=#FFAA66>Legend hire locked</color> — last 30 seconds of the recruit clock.");
                 return;
             }
-            int cost = selected.GetFinalHireCost(grudge, discount);
-            if (Town.playerGold < cost) return;
             if (!PartySynergyEvaluator.CanJoinParty(selected, party, out string reason))
             {
                 WriteStatusFeedback($"<color=red>{reason}</color>");
                 return;
             }
+
+            // tip: negotiate-bribe — rivalry with warband → Negotiate overlay (no hire refusal lockout).
+            if (PartySynergyEvaluator.HasActiveRivalryForUnit(selected, party))
+            {
+                ShowNegotiateOverlay(hireMode: true);
+                return;
+            }
+
+            int cost = selected.GetFinalHireCost(grudge, discount);
+            if (Town.playerGold < cost) return;
+            CompleteHireSelected(bribed: false, markupPaid: 0, hireCostOverride: cost);
+        }
+
+        enum NegotiateChoice { ForceHire, PayBribe, FreeBribe }
+
+        GameObject negotiateOverlay;
+        bool negotiateHireMode;
+
+        /// <summary>
+        /// tip: negotiate-bribe — compact 1–2 click overlay on the dossier. Esc/RMB cancel = no spend.
+        /// </summary>
+        void ShowNegotiateOverlay(bool hireMode)
+        {
+            if (selected == null || Town == null || GameLoopManager.Instance == null) return;
+            negotiateHireMode = hireMode;
+            EnsureNegotiateOverlay();
+            if (negotiateOverlay == null) return;
+
+            int grudge = GrudgeSaveManager.Instance != null
+                ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selected.unitID) : 0;
+            int discount = MerlinResurrectionManager.Instance != null
+                ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
+            int baseCost = hireMode ? selected.GetFinalHireCost(grudge, discount) : 0;
+            int bribeFee = GameLoopManager.Instance.CurrentBribeFee(selected);
+            int freeCharges = GameLoopManager.Instance.freeBribeCharges;
+
+            var title = negotiateOverlay.transform.Find("Title")?.GetComponent<TextMeshProUGUI>();
+            if (title != null)
+                title.text = hireMode
+                    ? $"Negotiate — {selected.characterName}"
+                    : $"Negotiate truce — {selected.characterName}";
+
+            var forceBtn = negotiateOverlay.transform.Find("ForceHire")?.GetComponent<Button>();
+            var bribeBtn = negotiateOverlay.transform.Find("PayBribe")?.GetComponent<Button>();
+            var freeBtn = negotiateOverlay.transform.Find("FreeBribe")?.GetComponent<Button>();
+
+            if (forceBtn != null)
+            {
+                forceBtn.gameObject.SetActive(hireMode);
+                if (hireMode)
+                {
+                    forceBtn.interactable = Town.playerGold >= baseCost;
+                    ApplyHudButtonLabel(forceBtn,
+                        $"Force Hire ({baseCost}g)\nMarch alongside them anyway.");
+                    forceBtn.onClick = new Button.ButtonClickedEvent();
+                    forceBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.ForceHire));
+                }
+            }
+            if (bribeBtn != null)
+            {
+                int total = baseCost + bribeFee;
+                bribeBtn.interactable = Town.playerGold >= total;
+                ApplyHudButtonLabel(bribeBtn,
+                    hireMode
+                        ? $"Pay Bribe ({total}g)\nBase {baseCost}g + {bribeFee}g truce"
+                        : $"Pay Bribe (+{bribeFee}g)\nKeep the peace tonight.");
+                bribeBtn.onClick = new Button.ButtonClickedEvent();
+                bribeBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.PayBribe));
+            }
+            if (freeBtn != null)
+            {
+                bool showFree = freeCharges > 0;
+                freeBtn.gameObject.SetActive(showFree);
+                if (showFree)
+                {
+                    freeBtn.interactable = !hireMode || Town.playerGold >= baseCost;
+                    ApplyHudButtonLabel(freeBtn,
+                        hireMode
+                            ? $"Free Bribe ({baseCost}g)\nSpend Tavern Silver (1 Charge)"
+                            : "Free Bribe (0g markup)\nSpend Tavern Silver (1 Charge)");
+                    freeBtn.onClick = new Button.ButtonClickedEvent();
+                    freeBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.FreeBribe));
+                }
+            }
+
+            negotiateOverlay.SetActive(true);
+            WriteStatusFeedback(
+                "<color=#D4A017>Negotiate</color> — Esc or RMB cancels (no gold spent).");
+        }
+
+        void EnsureNegotiateOverlay()
+        {
+            if (negotiateOverlay != null) return;
+            Transform parent = dossierModal != null ? dossierModal.transform : transform;
+            if (parent == null) return;
+            var existing = parent.Find("Panel_Negotiate");
+            if (existing != null)
+            {
+                negotiateOverlay = existing.gameObject;
+                return;
+            }
+
+            negotiateOverlay = new GameObject("Panel_Negotiate", typeof(RectTransform), typeof(Image));
+            negotiateOverlay.transform.SetParent(parent, false);
+            var rt = negotiateOverlay.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.08f, 0.18f);
+            rt.anchorMax = new Vector2(0.92f, 0.82f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var bg = negotiateOverlay.GetComponent<Image>();
+            bg.color = new Color(0.10f, 0.08f, 0.06f, 0.94f);
+            bg.raycastTarget = true;
+
+            var titleGo = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
+            titleGo.transform.SetParent(negotiateOverlay.transform, false);
+            var titleRt = titleGo.GetComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0.05f, 0.82f);
+            titleRt.anchorMax = new Vector2(0.95f, 0.96f);
+            titleRt.offsetMin = Vector2.zero;
+            titleRt.offsetMax = Vector2.zero;
+            var titleTmp = titleGo.GetComponent<TextMeshProUGUI>();
+            titleTmp.fontSize = 22f;
+            titleTmp.alignment = TextAlignmentOptions.Center;
+            titleTmp.color = new Color(0.95f, 0.85f, 0.55f, 1f);
+            titleTmp.text = "Negotiate";
+
+            CreateNegotiateChoiceButton(negotiateOverlay.transform, "ForceHire", 0.58f, 0.78f);
+            CreateNegotiateChoiceButton(negotiateOverlay.transform, "PayBribe", 0.34f, 0.54f);
+            CreateNegotiateChoiceButton(negotiateOverlay.transform, "FreeBribe", 0.10f, 0.30f);
+
+            var cancel = CreateNegotiateChoiceButton(negotiateOverlay.transform, "Cancel", 0.02f, 0.08f);
+            ApplyHudButtonLabel(cancel, "Cancel (Esc / RMB)");
+            cancel.onClick = new Button.ButtonClickedEvent();
+            cancel.onClick.AddListener(CancelNegotiate);
+            negotiateOverlay.SetActive(false);
+        }
+
+        Button CreateNegotiateChoiceButton(Transform parent, string name, float yMin, float yMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.08f, yMin);
+            rt.anchorMax = new Vector2(0.92f, yMax);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.22f, 0.18f, 0.14f, 1f);
+            var btn = go.GetComponent<Button>();
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+            var lrt = labelGo.GetComponent<RectTransform>();
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = new Vector2(8f, 4f);
+            lrt.offsetMax = new Vector2(-8f, -4f);
+            var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+            tmp.fontSize = 16f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            return btn;
+        }
+
+        void ResolveNegotiate(NegotiateChoice choice)
+        {
+            if (selected == null || Town == null || GameLoopManager.Instance == null)
+            {
+                CancelNegotiate();
+                return;
+            }
+            if (GameLoopManager.Instance.TryBlockPausedTownAction("Negotiate")) return;
+
+            int grudge = GrudgeSaveManager.Instance != null
+                ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selected.unitID) : 0;
+            int discount = MerlinResurrectionManager.Instance != null
+                ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
+            int baseCost = negotiateHireMode ? selected.GetFinalHireCost(grudge, discount) : 0;
+            int bribeFee = GameLoopManager.Instance.CurrentBribeFee(selected);
+
+            switch (choice)
+            {
+                case NegotiateChoice.ForceHire:
+                    if (!negotiateHireMode) { CancelNegotiate(); return; }
+                    if (Town.playerGold < baseCost) return;
+                    HideNegotiateOverlay();
+                    CompleteHireSelected(bribed: false, markupPaid: 0, hireCostOverride: baseCost);
+                    return;
+                case NegotiateChoice.PayBribe:
+                {
+                    int total = baseCost + bribeFee;
+                    if (Town.playerGold < total) return;
+                    HideNegotiateOverlay();
+                    if (negotiateHireMode)
+                        CompleteHireSelected(bribed: true, markupPaid: bribeFee, hireCostOverride: total);
+                    else
+                        CompleteVeteranBribe(payFee: true, fee: bribeFee);
+                    return;
+                }
+                case NegotiateChoice.FreeBribe:
+                {
+                    if (GameLoopManager.Instance.freeBribeCharges <= 0) return;
+                    if (negotiateHireMode && Town.playerGold < baseCost) return;
+                    if (!GameLoopManager.Instance.TryConsumeFreeBribeCharge()) return;
+                    HideNegotiateOverlay();
+                    if (negotiateHireMode)
+                        CompleteHireSelected(bribed: true, markupPaid: 0, hireCostOverride: baseCost);
+                    else
+                        CompleteVeteranBribe(payFee: false, fee: 0);
+                    return;
+                }
+            }
+        }
+
+        void CompleteVeteranBribe(bool payFee, int fee)
+        {
+            if (selected == null || Town == null) return;
+            if (payFee && fee > 0)
+            {
+                Town.playerGold -= fee;
+                selected.waveHireMarkupPaid += fee;
+            }
+            selected.isBribedThisWave = true;
+            WriteStatusFeedback(
+                payFee
+                    ? $"<color=#D4A017>Truce paid (+{fee}g).</color> Rival penalty suppressed this wave."
+                    : "<color=#D4A017>Free Bribe.</color> Rival penalty suppressed this wave.");
+            DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
+            RefreshDossier();
+            RefreshHUD();
+            RefreshRivalryHighlights();
+        }
+
+        void CompleteHireSelected(bool bribed, int markupPaid, int hireCostOverride)
+        {
+            if (hireInProgress) return;
+            if (Town == null || GameLoopManager.Instance == null || selected == null) return;
+            var party = GameLoopManager.Instance.recruitedParty;
+            if (party == null)
+            {
+                party = new List<RecruitInstance>();
+                GameLoopManager.Instance.recruitedParty = party;
+            }
+            if (party.Contains(selected)
+                || (!string.IsNullOrEmpty(selected.unitID)
+                    && party.Exists(m => m != null && m.unitID == selected.unitID)))
+                return;
 
             hireInProgress = true;
             try
@@ -4226,16 +4473,16 @@ public class SomersetChurchUI : MonoBehaviour
                     selected.assignedRole = selected.unitType == UnitType.Peasant
                         ? CombatRole.BacklineRanged : CombatRole.FrontlineTank;
 
+                int cost = Mathf.Max(0, hireCostOverride);
                 Town.playerGold -= cost;
-                // tip: scout-sell-battle-pews — hire does NOT free-unlock intel; track paid gold for Sell.
                 selected.lastHirePaidGold = cost;
+                selected.isBribedThisWave = bribed;
+                selected.waveHireMarkupPaid = Mathf.Max(0, markupPaid);
                 ApplySponsorsEdgeOnHire(selected);
-                // Phase 4 — reveal pop + gold burst on the pew seat before it leaves.
                 PlayHireRevealOnSeat(selected);
                 party.Add(selected);
                 GameLoopManager.Instance.currentTownPool?.Remove(selected);
                 Town.NotifyHiredFromChurch(selected);
-                // tip: horde-timer-5min — hiring troops may meet hero requirements this wave.
                 CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);
@@ -4244,13 +4491,29 @@ public class SomersetChurchUI : MonoBehaviour
                 UpdateWarbandHudLabel();
                 if (warbandModal != null && warbandModal.activeSelf)
                     RefreshWarbandPanel();
-                Debug.Log($"[DemonKnight] Hired {selected.characterName} for {cost}g (party={party.Count}).");
+                Debug.Log(
+                    $"[DemonKnight] Hired {selected.characterName} for {cost}g "
+                    + $"(bribed={bribed}, markup={markupPaid}, party={party.Count}) tip negotiate-bribe.");
             }
             finally
             {
                 hireInProgress = false;
             }
         }
+
+        public void CancelNegotiate()
+        {
+            HideNegotiateOverlay();
+            WriteStatusFeedback("<color=#C8B89A>Negotiate canceled.</color> No gold spent.");
+        }
+
+        void HideNegotiateOverlay()
+        {
+            if (negotiateOverlay != null) negotiateOverlay.SetActive(false);
+        }
+
+        public bool IsNegotiateOpen =>
+            negotiateOverlay != null && negotiateOverlay.activeInHierarchy;
 
         void PlayHireRevealOnSeat(RecruitInstance recruit)
         {
@@ -5202,6 +5465,7 @@ public class SomersetChurchUI : MonoBehaviour
             codexModalUserOpen = false;
             warbandModalUserOpen = false;
             awardsPanelUserOpen = false;
+            HideNegotiateOverlay();
             if (awardsPanel != null) awardsPanel.SetActive(false);
             ForceNamedTavernDicePanelsInactive();
             HideAllDicePanelsHard();
@@ -5900,6 +6164,14 @@ public class SomersetChurchUI : MonoBehaviour
 
         private void Update()
         {
+            // tip: negotiate-bribe — Esc / RMB cancel Negotiate without spending gold.
+            if (IsNegotiateOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+                    CancelNegotiate();
+                return;
+            }
+
             // RMB anywhere closes unit stats/recruit menu (not only when clicking a pew).
             if (IsUnitSelectionMenuOpen && Input.GetMouseButtonDown(1))
                 CloseUnitSelectionMenu();
