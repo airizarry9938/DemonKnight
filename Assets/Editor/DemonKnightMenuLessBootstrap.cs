@@ -1,3 +1,4 @@
+// tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — per-unit Negotiate bribe replaces global Mediate; SoftPromote Persist untouched.
@@ -76,7 +77,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "victory-hearts";
+    public const string TipPackageId = "battle-alt-turns";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -108,8 +109,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → victory-hearts (updated after commit). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "4b97a47816c81f620050cff55781435d52cdbc43";
+    /// <summary>HardTip pin → battle-alt-turns feature (pin next commit). SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "6c07dc6962d8a214900fa5b0850844fbcd14d9b3";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -381,7 +382,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (victory-hearts)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (battle-alt-turns)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {

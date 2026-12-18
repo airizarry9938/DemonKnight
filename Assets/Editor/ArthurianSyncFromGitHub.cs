@@ -1,3 +1,4 @@
+// tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — per-unit Negotiate bribe replaces global Mediate; SoftPromote Persist untouched.
@@ -131,10 +132,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "07409cfe13b9cdbd0d82af9cc0df5cc91945a5b5"; // pin → victory-hearts feature 07409cf
+    public const string HardTipCommitSha = "6c07dc6962d8a214900fa5b0850844fbcd14d9b3"; // pin → battle-alt-turns feature (pin next commit)
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "victory-hearts";
+    private const string ExpectedPackageId = "battle-alt-turns";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -154,6 +155,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "victory-hearts",
             "negotiate-stakes",
             "negotiate-bribe",
             "veteran-stars",
@@ -1246,6 +1248,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
                 || body.IndexOf("FitBattleCamera", StringComparison.Ordinal) < 0
                 || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
@@ -1377,6 +1380,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("thief-hud-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
                 || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
@@ -1663,9 +1667,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
                 || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("isFavorite", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0)
+                || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing RivalryEvaluator / victory-hearts favorites";
+                why = "GameDataTypes missing RivalryEvaluator / victory-hearts / battle-alt-turns";
                 return false;
             }
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
@@ -5033,6 +5038,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victory-leaderboard")
                    && body.Contains("victory-hearts")
                    && body.Contains("battle-dice-turns")
+                   && body.Contains("battle-alt-turns")
                    && body.Contains("battle-attack-leap")
                    && body.Contains("rivalry-highlight")
                    && body.Contains("upgrade-hud")
@@ -5315,6 +5321,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victory-leaderboard")
                    && body.Contains("victory-hearts")
                    && body.Contains("battle-dice-turns")
+                   && body.Contains("battle-alt-turns")
                    && body.Contains("battle-attack-leap")
                    && body.Contains("rivalry-highlight")
                    && body.Contains("RefreshRivalryHighlights")
@@ -5356,6 +5363,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyLinePierceSplash")
                    && body.Contains("row-attack-defense")
                    && body.Contains("battle-dice-turns")
+                   && body.Contains("battle-alt-turns")
                    && body.Contains("battle-attack-leap")
                    && body.Contains("TriggerAttackLeap")
                    && body.Contains("WatchedBeatCapSec")
