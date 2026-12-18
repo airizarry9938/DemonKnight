@@ -1,3 +1,4 @@
+// tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
@@ -77,7 +78,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "battle-alt-turns";
+    public const string TipPackageId = "favorite-heart-land";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -109,8 +110,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → battle-alt-turns feature fbe59de. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "fbe59de56535fa152734a93cc715f9deb2abc93b";
+    /// <summary>HardTip pin → favorite-heart-land feature edc9e04. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "edc9e0492efd9064c637a5856cc12f7801473f36";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -165,6 +166,8 @@ public static class DemonKnightMenuLessBootstrap
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        // tip: favorite-heart-land — FullScripts must include FavoriteHeartBadge thin partial.
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/ArthurianArchitectBuildPersist.cs",
@@ -215,6 +218,8 @@ public static class DemonKnightMenuLessBootstrap
         "Assets/Scripts/UI/TownsfolkVisualApplier.cs",
         "Assets/Scripts/UI/TownsfolkPortraitView.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
+        // tip: favorite-heart-land — FullScripts thin FavoriteHeartBadge with VictoryStarBadge.
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Editor/ArthurianAlignCrowdPews.cs",
         "Assets/Editor/ArthurianFixMisplacedScripts.cs",
@@ -382,7 +387,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (battle-alt-turns)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (favorite-heart-land)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {

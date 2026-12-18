@@ -5,6 +5,7 @@
 // tip: seatview-flashthief-cs0103 — EnsureModularLayers + FlashThiefGlint stay on the seat view; SoftPromote Persist untouched.
 // tip: keyboard-selector — SetKeyboardFocused for WASD/arrow pew focus; SoftPromote Persist untouched.
 // tip: warband-intel-thief — hire reveal VFX only (no free Scout unlock); SoftPromote Persist untouched.
+// tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: tipladder-church-lambda-pin — Church UnityAction wrap CloseFloatingModals (CS1503); SoftPromote Persist untouched.

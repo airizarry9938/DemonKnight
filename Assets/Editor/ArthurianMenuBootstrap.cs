@@ -1,3 +1,4 @@
+// tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
@@ -259,6 +260,21 @@ public static class ArthurianMenuBootstrap
         catch (Exception ex)
         {
             Debug.LogWarning("[DemonKnight] Diagnose playlist restore skip: " + ex.Message);
+        }
+
+        // tip: favorite-heart-land — restore FavoriteHeartBadge even when the tip id already matches.
+        // Stale Force Sync can land church/seat/victory callers without FavoriteHeartBadge.cs (CS0103).
+        try
+        {
+            string root = Directory.GetParent(Application.dataPath)!.FullName;
+            var heartErrors = new System.Collections.Generic.List<string>();
+            ArthurianSyncFromGitHub.HardRestoreFavoriteHeartRuntimeScripts(root, "main", heartErrors, null);
+            if (heartErrors.Count > 0)
+                Debug.LogWarning("[DemonKnight] Diagnose favorite-heart restore: " + string.Join(" | ", heartErrors));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Diagnose favorite-heart restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.

@@ -1,3 +1,4 @@
+// tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
@@ -118,7 +119,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "battle-alt-turns";
+    public const string TipPackageId = "favorite-heart-land";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -198,6 +199,8 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        // tip: favorite-heart-land — HostRels restore FavoriteHeartBadge thin partial.
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: fix-church-blue-chardb — CharacterDatabase / Definition named MonoScripts (thin partials).
         "Assets/Scripts/Data/CharacterDatabase.cs",
@@ -295,6 +298,8 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        // tip: favorite-heart-land — TipLadder HardWrite FavoriteHeartBadge with GDT.
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/PaperDollSeatView.cs",
         "Assets/Editor/ArthurianMenuBootstrap.cs",
@@ -1660,6 +1665,14 @@ public static class DemonKnightTipEscape
                 why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
                 return false;
             }
+            // tip: favorite-heart-land — callers compile from the GameDataTypes embed.
+            if (body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
+                || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing FavoriteHeartBadge embed / favorite-heart-land";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase))
@@ -1901,7 +1914,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battle-alt-turns)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (favorite-heart-land)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2679,6 +2692,16 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", playlistErrors));
             }
             catch (Exception ex) { log.AppendLine("Playlist runtime restore: " + ex.Message); }
+            // tip: favorite-heart-land — Escape restores FavoriteHeartBadge if Force Sync skipped the new file.
+            try
+            {
+                var heartErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreFavoriteHeartRuntimeScripts(root, tip, heartErrors, null);
+                log.AppendLine("Favorite-heart runtime restore errors=" + heartErrors.Count);
+                if (heartErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", heartErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Favorite-heart runtime restore: " + ex.Message); }
             // tip: fix-enter-church-full-hosts — PreferDelete extras (never restore stubs) THEN ForceOverwrite FULL FIRST.
             try
             {

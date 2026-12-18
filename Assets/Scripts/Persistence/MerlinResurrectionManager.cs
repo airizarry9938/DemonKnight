@@ -8,6 +8,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
     // tip: victory-hearts — TOP UNITS | all-units horizontal split + favorite ♥ toggles; SoftPromote Persist untouched.
     // tip: victory-leaderboard — victory overlay: King's Draft card explainers, full roster scroll, top-units board.
     // tip: victory-panel-spacing — victory / deaths / survivors screens use smaller type, split columns, extra gap.
