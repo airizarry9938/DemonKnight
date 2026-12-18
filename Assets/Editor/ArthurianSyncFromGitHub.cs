@@ -1,3 +1,4 @@
+// tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
@@ -135,7 +136,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "fbe59de56535fa152734a93cc715f9deb2abc93b"; // pin → battle-alt-turns feature fbe59de
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-alt-turns";
+    private const string ExpectedPackageId = "favorite-heart-land";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -155,6 +156,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "battle-alt-turns",
             "victory-hearts",
             "negotiate-stakes",
             "negotiate-bribe",
@@ -1249,6 +1251,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("FitBattleCamera", StringComparison.Ordinal) < 0
                 || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
@@ -1668,9 +1671,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("isFavorite", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0
-                || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0)
+                || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
+                || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing RivalryEvaluator / victory-hearts / battle-alt-turns";
+                why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / favorite-heart-land";
                 return false;
             }
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
@@ -1754,6 +1760,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetAudioSettings thin partial missing";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("FavoriteHeartBadge.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: favorite-heart-land — thin partial; full badge lives in GameDataTypes.
+            if (body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0)
+            {
+                why = "FavoriteHeartBadge thin partial missing";
                 return false;
             }
             return true;
@@ -3326,6 +3343,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("MusicPlaylistProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: favorite-heart-land — never wipe FavoriteHeartBadge (CS0103 if callers land without it).
+                    if (rel.EndsWith("FavoriteHeartBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: thieves-tip-compile-pin — never wipe ThiefTax (MustRestore + HardTip pin).
                     if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -3426,6 +3445,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: tab8-playlist-land — rewrite playlist runtime after the pinned pass.
             // Stale compiled Sync never listed these new files, so MainMenuUI landed without them.
             HardRestorePlaylistRuntimeScripts(projectRoot, sha, errors, okFiles);
+            // tip: favorite-heart-land — rewrite FavoriteHeartBadge after the pinned pass.
+            // Stale compiled Sync may skip the brand-new file while callers already reference it (CS0103).
+            HardRestoreFavoriteHeartRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
@@ -4221,6 +4243,57 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (playlist runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore playlist runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: favorite-heart-land — always write GameDataTypes FavoriteHeartBadge embed plus the thin
+    /// FavoriteHeartBadge.cs script. Independent of a stale compiled ScriptPaths list that skipped
+    /// the brand-new file (CS0103 on TownSplit / PaperDoll / Merlin / Church). SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreFavoriteHeartRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/UI/FavoriteHeartBadge.cs",
+            "Assets/Scripts/UI/TownSplitUIController.cs",
+            "Assets/Scripts/UI/PaperDollSeatView.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
+                        || text.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
+                        || text.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
+                        || text.IndexOf(" Object.FindFirstObjectByType", StringComparison.Ordinal) >= 0))
+                    throw new Exception("GameDataTypes missing FavoriteHeartBadge embed or unqualified Object");
+                if (rel.EndsWith("FavoriteHeartBadge.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
+                        || text.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0))
+                    throw new Exception("FavoriteHeartBadge thin partial missing");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore favorite-heart runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (favorite-heart runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore favorite-heart runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
