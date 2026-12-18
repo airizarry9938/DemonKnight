@@ -148,7 +148,7 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → hearts-inline-lists feature (pin after feature SHA). SoftPromote Persist untouched.
+    /// HardTip pin → hearts-inline-lists feature c20f219. SoftPromote Persist untouched.
     public const string HardTipSha = "edc9e0492efd9064c637a5856cc12f7801473f36";
 
     const string Repo = "airizarry9938/DemonKnight";

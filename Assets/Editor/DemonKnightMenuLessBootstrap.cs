@@ -111,7 +111,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → hearts-inline-lists feature (pin after feature SHA). SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → hearts-inline-lists feature c20f219. SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "edc9e0492efd9064c637a5856cc12f7801473f36";
 
     /// <summary>
