@@ -1,3 +1,4 @@
+// tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — Hire→Negotiate overlay; per-unit rivalry/friend washes; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
@@ -607,6 +608,10 @@ public class SomersetChurchUI : MonoBehaviour
             Debug.Log("[DemonKnight] Built runtime Panel_Dossier recruit card (tip fix-church-recruit-inspect).");
         }
 
+        // tip: negotiate-stakes — taller dossier so rivalry lines + Hire/Train/Intel/Negotiate fit.
+        const float DossierPanelW = 520f;
+        const float DossierPanelH = 720f;
+
         GameObject BuildRuntimeDossierPanel(Transform parent)
         {
             var go = new GameObject("Panel_Dossier", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
@@ -617,7 +622,7 @@ public class SomersetChurchUI : MonoBehaviour
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0f, 0f);
-            rt.sizeDelta = new Vector2(520f, 560f);
+            rt.sizeDelta = new Vector2(DossierPanelW, DossierPanelH);
             rt.anchoredPosition = new Vector2(200f, 40f);
             EnsureDossierCardChildren(go.transform);
             go.SetActive(false);
@@ -630,40 +635,40 @@ public class SomersetChurchUI : MonoBehaviour
             if (root == null) return;
             const float pad = 16f;
             const float gap = 12f;
-            float inner = 520f - pad * 2f;
+            float inner = DossierPanelW - pad * 2f;
             float third = (inner - gap * 2f) / 3f;
 
-            EnsureDossierImageChild(root, "SelectedAvatar", new Vector2(pad, 420f),
+            EnsureDossierImageChild(root, "SelectedAvatar", new Vector2(pad, 580f),
                 new Vector2(TownsfolkPortraitView.DossierPortraitSize, TownsfolkPortraitView.DossierPortraitSize),
                 new Color(0.3f, 0.3f, 0.3f, 1f));
             EnsureDossierTmpChild(root, "DossierStats",
                 "Click a pew citizen for hire / train / intel.", 15f, TextAlignmentOptions.TopLeft,
-                new Vector2(128f, 280f), new Vector2(376f, 240f));
+                new Vector2(128f, 320f), new Vector2(376f, 360f));
             EnsureDossierButtonChild(root, "ScoutBtn", "Scout 10g",
-                new Vector2(pad, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+                new Vector2(pad, 260f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
             EnsureDossierButtonChild(root, "InvestigateBtn", "Investigate 20g",
-                new Vector2(pad + third + gap, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+                new Vector2(pad + third + gap, 260f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
             EnsureDossierButtonChild(root, "FullReportBtn", "Full Report 30g",
-                new Vector2(pad + (third + gap) * 2f, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+                new Vector2(pad + (third + gap) * 2f, 260f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
             EnsureDossierButtonChild(root, "HireBtn", "Recruit",
-                new Vector2(pad, 160f), new Vector2(inner, 44f), new Color(0.18f, 0.40f, 0.22f));
+                new Vector2(pad, 196f), new Vector2(inner, 44f), new Color(0.18f, 0.40f, 0.22f));
             EnsureDossierButtonChild(root, "TrainATK", "ATK 50g",
-                new Vector2(pad, 100f), new Vector2(third, 44f), new Color(0.20f, 0.30f, 0.35f));
+                new Vector2(pad, 132f), new Vector2(third, 44f), new Color(0.20f, 0.30f, 0.35f));
             EnsureDossierButtonChild(root, "TrainHP", "HP 50g",
-                new Vector2(pad + third + gap, 100f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
+                new Vector2(pad + third + gap, 132f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
             EnsureDossierButtonChild(root, "TrainSPD", "SPD 50g",
-                new Vector2(pad + (third + gap) * 2f, 100f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
+                new Vector2(pad + (third + gap) * 2f, 132f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
             EnsureDossierButtonChild(root, "Mediate", "Negotiate",
-                new Vector2(pad, 48f), new Vector2(inner * 0.62f, 40f), new Color(0.30f, 0.20f, 0.35f));
+                new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f), new Color(0.30f, 0.20f, 0.35f));
             // tip: scout-sell-battle-pews — Dismiss → Sell (hire/2 refund).
             EnsureDossierButtonChild(root, "DismissBtn", "Sell",
-                new Vector2(pad + inner * 0.62f + gap, 48f), new Vector2(inner * 0.38f - gap, 40f),
+                new Vector2(pad + inner * 0.62f + gap, 68f), new Vector2(inner * 0.38f - gap, 42f),
                 new Color(0.40f, 0.18f, 0.16f));
             EnsureDossierButtonChild(root, "DossierCloseX", "X",
-                new Vector2(520f - 44f - 8f, 560f - 44f - 8f), new Vector2(44f, 44f),
+                new Vector2(DossierPanelW - 44f - 8f, DossierPanelH - 44f - 8f), new Vector2(44f, 44f),
                 new Color(0.45f, 0.12f, 0.12f));
             EnsureDossierTmpChild(root, "StatusLine", "", 15f, TextAlignmentOptions.Left,
-                new Vector2(pad, 8f), new Vector2(inner, 28f));
+                new Vector2(pad, 10f), new Vector2(inner, 28f));
         }
 
         static void EnsureDossierImageChild(
@@ -3429,7 +3434,7 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
                 rt.pivot = new Vector2(0f, 0f);
-                rt.anchoredPosition = new Vector2(16f, 8f);
+                rt.anchoredPosition = new Vector2(16f, 10f);
                 rt.sizeDelta = new Vector2(488f, 28f);
             }
             var tmp = status.GetComponent<TextMeshProUGUI>();
@@ -3460,46 +3465,46 @@ public class SomersetChurchUI : MonoBehaviour
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0f, 0f);
-            // Larger hover/select unit menu.
-            rt.sizeDelta = new Vector2(520f, 560f);
+            // tip: negotiate-stakes — stretch vertically so rivalry stakes + action buttons stay readable.
+            rt.sizeDelta = new Vector2(DossierPanelW, DossierPanelH);
 
             const float pad = 16f;
             const float gap = 12f;
-            float inner = 520f - pad * 2f;
+            float inner = DossierPanelW - pad * 2f;
             float third = (inner - gap * 2f) / 3f;
 
-            PlaceChild(dossierModal.transform, "SelectedAvatar", new Vector2(pad, 420f),
+            PlaceChild(dossierModal.transform, "SelectedAvatar", new Vector2(pad, 580f),
                 new Vector2(TownsfolkPortraitView.DossierPortraitSize, TownsfolkPortraitView.DossierPortraitSize));
-            PlaceChild(dossierModal.transform, "DossierStats", new Vector2(128f, 280f), new Vector2(376f, 240f));
+            PlaceChild(dossierModal.transform, "DossierStats", new Vector2(128f, 320f), new Vector2(376f, 360f));
 
             PlaceChild(dossierModal.transform, "ScoutBtn",
-                new Vector2(pad, 220f), new Vector2(third, 40f));
+                new Vector2(pad, 260f), new Vector2(third, 40f));
             PlaceChild(dossierModal.transform, "InvestigateBtn",
-                new Vector2(pad + third + gap, 220f), new Vector2(third, 40f));
+                new Vector2(pad + third + gap, 260f), new Vector2(third, 40f));
             PlaceChild(dossierModal.transform, "FullReportBtn",
-                new Vector2(pad + (third + gap) * 2f, 220f), new Vector2(third, 40f));
+                new Vector2(pad + (third + gap) * 2f, 260f), new Vector2(third, 40f));
 
-            PlaceChild(dossierModal.transform, "HireBtn", new Vector2(pad, 160f), new Vector2(inner, 44f));
+            PlaceChild(dossierModal.transform, "HireBtn", new Vector2(pad, 196f), new Vector2(inner, 44f));
 
             // Evenly spaced Attack / HP / Speed train row (legacy TrainTank/Ranged remapped).
             PlaceChild(dossierModal.transform, "TrainATK",
-                new Vector2(pad, 100f), new Vector2(third, 44f));
+                new Vector2(pad, 132f), new Vector2(third, 44f));
             PlaceChild(dossierModal.transform, "TrainHP",
-                new Vector2(pad + third + gap, 100f), new Vector2(third, 44f));
+                new Vector2(pad + third + gap, 132f), new Vector2(third, 44f));
             PlaceChild(dossierModal.transform, "TrainSPD",
-                new Vector2(pad + (third + gap) * 2f, 100f), new Vector2(third, 44f));
+                new Vector2(pad + (third + gap) * 2f, 132f), new Vector2(third, 44f));
             // Hide legacy tank/ranged names if still present under old names.
             HideChild(dossierModal.transform, "TrainTank");
             HideChild(dossierModal.transform, "TrainRanged");
 
             // tip: fix-church-recruit-inspect — Mediate + Dismiss share the bottom action row.
             PlaceChild(dossierModal.transform, "Mediate",
-                new Vector2(pad, 48f), new Vector2(inner * 0.62f, 40f));
+                new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f));
             PlaceChild(dossierModal.transform, "DismissBtn",
-                new Vector2(pad + inner * 0.62f + gap, 48f), new Vector2(inner * 0.38f - gap, 40f));
+                new Vector2(pad + inner * 0.62f + gap, 68f), new Vector2(inner * 0.38f - gap, 42f));
             PlaceChild(dossierModal.transform, "DossierCloseX",
-                new Vector2(520f - 44f - 8f, 560f - 44f - 8f), new Vector2(44f, 44f));
-            PlaceChild(dossierModal.transform, "StatusLine", new Vector2(pad, 8f), new Vector2(inner, 28f));
+                new Vector2(DossierPanelW - 44f - 8f, DossierPanelH - 44f - 8f), new Vector2(44f, 44f));
+            PlaceChild(dossierModal.transform, "StatusLine", new Vector2(pad, 10f), new Vector2(inner, 28f));
             EnsureDossierCardChildren(dossierModal.transform);
             WireDismissButtons(dossierModal.transform);
         }
@@ -4254,11 +4259,22 @@ public class SomersetChurchUI : MonoBehaviour
             int bribeFee = GameLoopManager.Instance.CurrentBribeFee(selected);
             int freeCharges = GameLoopManager.Instance.freeBribeCharges;
 
+            var party = GameLoopManager.Instance.recruitedParty;
+            var stakesEval = RivalryEvaluator.EvaluateUnitLinks(selected, party);
+            RivalryEvaluator.GetTierCombatMods(selected.unitType, out int rivalAtkPer, out _, out _);
+            int per = rivalAtkPer;
+            if (stakesEval.arthurHalvedPenalties) per = Mathf.CeilToInt(per * 0.5f);
+            int totalRivalAtk = per * stakesEval.rivalCount;
+
             var title = negotiateOverlay.transform.Find("Title")?.GetComponent<TextMeshProUGUI>();
             if (title != null)
                 title.text = hireMode
                     ? $"Negotiate — {selected.characterName}"
                     : $"Negotiate truce — {selected.characterName}";
+
+            var stakesTmp = negotiateOverlay.transform.Find("Stakes")?.GetComponent<TextMeshProUGUI>();
+            if (stakesTmp != null)
+                stakesTmp.text = RivalryEvaluator.FormatNegotiateStakesSummary(selected, party);
 
             var forceBtn = negotiateOverlay.transform.Find("ForceHire")?.GetComponent<Button>();
             var bribeBtn = negotiateOverlay.transform.Find("PayBribe")?.GetComponent<Button>();
@@ -4270,8 +4286,10 @@ public class SomersetChurchUI : MonoBehaviour
                 if (hireMode)
                 {
                     forceBtn.interactable = Town.playerGold >= baseCost;
-                    ApplyHudButtonLabel(forceBtn,
-                        $"Force Hire ({baseCost}g)\nMarch alongside them anyway.");
+                    string forceStakes = totalRivalAtk > 0
+                        ? $"Force Hire ({baseCost}g)\nKeep −{totalRivalAtk} ATK rivalry this wave"
+                        : $"Force Hire ({baseCost}g)\nMarch alongside them anyway.";
+                    ApplyHudButtonLabel(forceBtn, forceStakes);
                     forceBtn.onClick = new Button.ButtonClickedEvent();
                     forceBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.ForceHire));
                 }
@@ -4280,10 +4298,14 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 int total = baseCost + bribeFee;
                 bribeBtn.interactable = Town.playerGold >= total;
-                ApplyHudButtonLabel(bribeBtn,
-                    hireMode
+                string bribeStakes = totalRivalAtk > 0
+                    ? (hireMode
+                        ? $"Pay Bribe ({total}g)\nSuppress −{totalRivalAtk} ATK this wave (+{bribeFee}g)"
+                        : $"Pay Bribe (+{bribeFee}g)\nSuppress −{totalRivalAtk} ATK this wave")
+                    : (hireMode
                         ? $"Pay Bribe ({total}g)\nBase {baseCost}g + {bribeFee}g truce"
                         : $"Pay Bribe (+{bribeFee}g)\nKeep the peace tonight.");
+                ApplyHudButtonLabel(bribeBtn, bribeStakes);
                 bribeBtn.onClick = new Button.ButtonClickedEvent();
                 bribeBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.PayBribe));
             }
@@ -4294,10 +4316,14 @@ public class SomersetChurchUI : MonoBehaviour
                 if (showFree)
                 {
                     freeBtn.interactable = !hireMode || Town.playerGold >= baseCost;
-                    ApplyHudButtonLabel(freeBtn,
-                        hireMode
+                    string freeLabel = totalRivalAtk > 0
+                        ? (hireMode
+                            ? $"Free Bribe ({baseCost}g)\nSuppress −{totalRivalAtk} ATK · 1 charge"
+                            : $"Free Bribe (0g markup)\nSuppress −{totalRivalAtk} ATK · 1 charge")
+                        : (hireMode
                             ? $"Free Bribe ({baseCost}g)\nSpend Tavern Silver (1 Charge)"
                             : "Free Bribe (0g markup)\nSpend Tavern Silver (1 Charge)");
+                    ApplyHudButtonLabel(freeBtn, freeLabel);
                     freeBtn.onClick = new Button.ButtonClickedEvent();
                     freeBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.FreeBribe));
                 }
@@ -4310,49 +4336,120 @@ public class SomersetChurchUI : MonoBehaviour
 
         void EnsureNegotiateOverlay()
         {
-            if (negotiateOverlay != null) return;
             Transform parent = dossierModal != null ? dossierModal.transform : transform;
             if (parent == null) return;
-            var existing = parent.Find("Panel_Negotiate");
-            if (existing != null)
+
+            if (negotiateOverlay == null)
             {
-                negotiateOverlay = existing.gameObject;
-                return;
+                var existing = parent.Find("Panel_Negotiate");
+                if (existing != null)
+                    negotiateOverlay = existing.gameObject;
             }
 
-            negotiateOverlay = new GameObject("Panel_Negotiate", typeof(RectTransform), typeof(Image));
-            negotiateOverlay.transform.SetParent(parent, false);
-            var rt = negotiateOverlay.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.08f, 0.18f);
-            rt.anchorMax = new Vector2(0.92f, 0.82f);
+            if (negotiateOverlay == null)
+            {
+                negotiateOverlay = new GameObject("Panel_Negotiate", typeof(RectTransform), typeof(Image));
+                negotiateOverlay.transform.SetParent(parent, false);
+                var rt = negotiateOverlay.GetComponent<RectTransform>();
+                // tip: negotiate-stakes — fill most of the taller dossier so stakes + choices fit.
+                rt.anchorMin = new Vector2(0.04f, 0.08f);
+                rt.anchorMax = new Vector2(0.96f, 0.92f);
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                var bg = negotiateOverlay.GetComponent<Image>();
+                bg.color = new Color(0.10f, 0.08f, 0.06f, 0.94f);
+                bg.raycastTarget = true;
+
+                var titleGo = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
+                titleGo.transform.SetParent(negotiateOverlay.transform, false);
+                var titleRt = titleGo.GetComponent<RectTransform>();
+                titleRt.anchorMin = new Vector2(0.05f, 0.88f);
+                titleRt.anchorMax = new Vector2(0.95f, 0.97f);
+                titleRt.offsetMin = Vector2.zero;
+                titleRt.offsetMax = Vector2.zero;
+                var titleTmp = titleGo.GetComponent<TextMeshProUGUI>();
+                titleTmp.fontSize = 22f;
+                titleTmp.alignment = TextAlignmentOptions.Center;
+                titleTmp.color = new Color(0.95f, 0.85f, 0.55f, 1f);
+                titleTmp.text = "Negotiate";
+
+                CreateNegotiateChoiceButton(negotiateOverlay.transform, "ForceHire", 0.46f, 0.58f);
+                CreateNegotiateChoiceButton(negotiateOverlay.transform, "PayBribe", 0.30f, 0.42f);
+                CreateNegotiateChoiceButton(negotiateOverlay.transform, "FreeBribe", 0.14f, 0.26f);
+
+                var cancel = CreateNegotiateChoiceButton(negotiateOverlay.transform, "Cancel", 0.02f, 0.10f);
+                ApplyHudButtonLabel(cancel, "Cancel (Esc / RMB)");
+                cancel.onClick = new Button.ButtonClickedEvent();
+                cancel.onClick.AddListener(CancelNegotiate);
+                negotiateOverlay.SetActive(false);
+            }
+
+            EnsureNegotiateStakesChild(negotiateOverlay.transform);
+            // Re-anchor title/buttons if this overlay was created by an older tip body.
+            var titleTf = negotiateOverlay.transform.Find("Title") as RectTransform;
+            if (titleTf != null)
+            {
+                titleTf.anchorMin = new Vector2(0.05f, 0.88f);
+                titleTf.anchorMax = new Vector2(0.95f, 0.97f);
+                titleTf.offsetMin = Vector2.zero;
+                titleTf.offsetMax = Vector2.zero;
+            }
+            PlaceNegotiateChoice(negotiateOverlay.transform, "ForceHire", 0.46f, 0.58f);
+            PlaceNegotiateChoice(negotiateOverlay.transform, "PayBribe", 0.30f, 0.42f);
+            PlaceNegotiateChoice(negotiateOverlay.transform, "FreeBribe", 0.14f, 0.26f);
+            PlaceNegotiateChoice(negotiateOverlay.transform, "Cancel", 0.02f, 0.10f);
+            var overlayRt = negotiateOverlay.GetComponent<RectTransform>();
+            if (overlayRt != null)
+            {
+                overlayRt.anchorMin = new Vector2(0.04f, 0.08f);
+                overlayRt.anchorMax = new Vector2(0.96f, 0.92f);
+                overlayRt.offsetMin = Vector2.zero;
+                overlayRt.offsetMax = Vector2.zero;
+            }
+        }
+
+        static void EnsureNegotiateStakesChild(Transform root)
+        {
+            if (root == null) return;
+            var t = root.Find("Stakes");
+            if (t == null)
+            {
+                var go = new GameObject("Stakes", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(root, false);
+                t = go.transform;
+            }
+            var rt = t as RectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(0.06f, 0.62f);
+                rt.anchorMax = new Vector2(0.94f, 0.86f);
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+            }
+            var tmp = t.GetComponent<TextMeshProUGUI>();
+            if (tmp != null)
+            {
+                tmp.fontSize = 15f;
+                tmp.alignment = TextAlignmentOptions.TopLeft;
+                tmp.color = new Color(0.92f, 0.88f, 0.72f, 1f);
+                tmp.textWrappingMode = TextWrappingModes.Normal;
+                tmp.raycastTarget = false;
+                if (string.IsNullOrEmpty(tmp.text))
+                    tmp.text = "Rivalry stakes…";
+            }
+        }
+
+        static void PlaceNegotiateChoice(Transform parent, string name, float yMin, float yMax)
+        {
+            if (parent == null) return;
+            var t = parent.Find(name);
+            if (t == null) return;
+            var rt = t as RectTransform;
+            if (rt == null) return;
+            rt.anchorMin = new Vector2(0.08f, yMin);
+            rt.anchorMax = new Vector2(0.92f, yMax);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
-            var bg = negotiateOverlay.GetComponent<Image>();
-            bg.color = new Color(0.10f, 0.08f, 0.06f, 0.94f);
-            bg.raycastTarget = true;
-
-            var titleGo = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
-            titleGo.transform.SetParent(negotiateOverlay.transform, false);
-            var titleRt = titleGo.GetComponent<RectTransform>();
-            titleRt.anchorMin = new Vector2(0.05f, 0.82f);
-            titleRt.anchorMax = new Vector2(0.95f, 0.96f);
-            titleRt.offsetMin = Vector2.zero;
-            titleRt.offsetMax = Vector2.zero;
-            var titleTmp = titleGo.GetComponent<TextMeshProUGUI>();
-            titleTmp.fontSize = 22f;
-            titleTmp.alignment = TextAlignmentOptions.Center;
-            titleTmp.color = new Color(0.95f, 0.85f, 0.55f, 1f);
-            titleTmp.text = "Negotiate";
-
-            CreateNegotiateChoiceButton(negotiateOverlay.transform, "ForceHire", 0.58f, 0.78f);
-            CreateNegotiateChoiceButton(negotiateOverlay.transform, "PayBribe", 0.34f, 0.54f);
-            CreateNegotiateChoiceButton(negotiateOverlay.transform, "FreeBribe", 0.10f, 0.30f);
-
-            var cancel = CreateNegotiateChoiceButton(negotiateOverlay.transform, "Cancel", 0.02f, 0.08f);
-            ApplyHudButtonLabel(cancel, "Cancel (Esc / RMB)");
-            cancel.onClick = new Button.ButtonClickedEvent();
-            cancel.onClick.AddListener(CancelNegotiate);
-            negotiateOverlay.SetActive(false);
         }
 
         Button CreateNegotiateChoiceButton(Transform parent, string name, float yMin, float yMax)
