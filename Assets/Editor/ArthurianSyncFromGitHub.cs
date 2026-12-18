@@ -1,3 +1,4 @@
+// tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
@@ -136,7 +137,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "edc9e0492efd9064c637a5856cc12f7801473f36"; // pin → favorite-heart-land feature edc9e04
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "favorite-heart-land";
+    private const string ExpectedPackageId = "hearts-inline-lists";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -156,6 +157,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "favorite-heart-land",
             "battle-alt-turns",
             "victory-hearts",
             "negotiate-stakes",
@@ -1252,6 +1254,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
+                || body.IndexOf("FormatDeathsColumnHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
@@ -1384,6 +1388,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
                 || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
+                || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
@@ -1673,10 +1678,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / favorite-heart-land";
+                why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / hearts-inline-lists";
                 return false;
             }
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
@@ -1768,7 +1774,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             // tip: favorite-heart-land — thin partial; full badge lives in GameDataTypes.
             if (body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
-                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0)
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0)
             {
                 why = "FavoriteHeartBadge thin partial missing";
                 return false;
@@ -4278,12 +4285,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && (text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                         || text.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
                         || text.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                        || text.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                         || text.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || text.IndexOf(" Object.FindFirstObjectByType", StringComparison.Ordinal) >= 0))
                     throw new Exception("GameDataTypes missing FavoriteHeartBadge embed or unqualified Object");
                 if (rel.EndsWith("FavoriteHeartBadge.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
-                        || text.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                        || text.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0))
                     throw new Exception("FavoriteHeartBadge thin partial missing");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
@@ -5105,7 +5114,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("GetMoraleStatMultiplier")
                    && body.Contains("FormatDeathsSurvivorsMoralePanel")
                    && body.Contains("FormatDeathsColumn")
+                   && body.Contains("FormatDeathsColumnHeader")
                    && body.Contains("FormatSurvivorsColumn")
+                   && body.Contains("FormatSurvivorsColumnHeader")
+                   && body.Contains("FormatTopUnitsLeaderboardHeader")
+                   && body.Contains("hearts-inline-lists")
                    && body.Contains("FormatMoraleFooter")
                    && body.Contains("FormatTopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
@@ -5509,6 +5522,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("TopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
                    && body.Contains("victory-hearts")
+                   && body.Contains("hearts-inline-lists")
+                   && body.Contains("UnitRosterList")
+                   && body.Contains("RebuildUnitRosterList")
+                   && body.Contains("FavoriteHeartStrip") // destroy leftover strip from old Sync scenes
+                   && !body.Contains("void RebuildFavoriteStrip(")
                    && !body.Contains("nextRunButtonWired")
                    && !body.Contains("endRunButtonWired")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] Wave victory screen ready")

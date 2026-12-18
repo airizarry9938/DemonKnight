@@ -1,3 +1,4 @@
+// tip: hearts-inline-lists — victory ♥ in name rows (header-only Format*ColumnHeader); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -987,11 +988,30 @@ namespace ArthurianAutobattler
             return null;
         }
 
+        /// <summary>tip: hearts-inline-lists — Deaths column header only (names live in UnitRosterList).</summary>
+        public string FormatDeathsColumnHeader()
+        {
+            return $"<color=#FF8888><b>Deaths ({lastWaveDeaths.Count})</b></color>";
+        }
+
+        /// <summary>tip: hearts-inline-lists — Survivors column header only (names live in UnitRosterList).</summary>
+        public string FormatSurvivorsColumnHeader()
+        {
+            return $"<color=#7CFF9A><b>Survivors ({lastWaveSurvivors.Count})</b></color>";
+        }
+
+        /// <summary>tip: hearts-inline-lists — TOP UNITS header + ranking hint (names live in UnitRosterList).</summary>
+        public string FormatTopUnitsLeaderboardHeader()
+        {
+            return "<color=#FFD700><b>TOP UNITS</b></color>\n"
+                   + "<size=14>Survivors first, then ★, then HP left, ATK, SPD.</size>";
+        }
+
         /// <summary>tip: victory-panel-spacing — left column: deaths with morale notes.</summary>
         public string FormatDeathsColumn()
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"<color=#FF8888><b>Deaths ({lastWaveDeaths.Count})</b></color>");
+            sb.AppendLine(FormatDeathsColumnHeader());
             sb.AppendLine();
             if (lastWaveDeaths.Count == 0 && lastWaveSurvivors.Count == 0)
             {
@@ -1019,7 +1039,7 @@ namespace ArthurianAutobattler
         public string FormatSurvivorsColumn()
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"<color=#7CFF9A><b>Survivors ({lastWaveSurvivors.Count})</b></color>");
+            sb.AppendLine(FormatSurvivorsColumnHeader());
             sb.AppendLine();
             if (lastWaveDeaths.Count == 0 && lastWaveSurvivors.Count == 0)
             {
@@ -1051,6 +1071,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// tip: victory-leaderboard — rank this wave's marched units.
         /// Survivors first, then ★, then remaining HP, ATK, SPD. Combat damage is not tracked.
+        /// tip: hearts-inline-lists — kept for runeStatus fallback; victory UI uses header + UnitRosterList.
         /// </summary>
         public string FormatTopUnitsLeaderboard(int take = 5)
         {
@@ -1078,8 +1099,7 @@ namespace ArthurianAutobattler
             ranked.Sort(CompareLeaderboard);
 
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("<color=#FFD700><b>TOP UNITS</b></color>");
-            sb.AppendLine("<size=14>Survivors first, then ★, then HP left, ATK, SPD.</size>");
+            sb.AppendLine(FormatTopUnitsLeaderboardHeader());
             sb.AppendLine();
             if (ranked.Count == 0)
             {
