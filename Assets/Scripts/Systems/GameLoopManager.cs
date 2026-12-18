@@ -160,8 +160,8 @@ namespace ArthurianAutobattler
         public bool? lastWaveWon;
 
         /// <summary>
-        /// Mediate (40g) suspends Noble/Outlaw + hatedTrait rivalries until this wave ends.
-        /// Cleared on <see cref="EnsureDisbandedAfterWave"/> / new night — per-wave, not permanent.
+        /// tip: negotiate-bribe — retired global Mediate wave suspend. Kept for save/compile compat;
+        /// always treated as false. Use per-unit <see cref="RecruitInstance.isBribedThisWave"/>.
         /// </summary>
         public bool rivalriesSuspendedThisWave;
 
@@ -171,7 +171,7 @@ namespace ArthurianAutobattler
         /// </summary>
         public bool tavernRoundHireDiscountActive;
 
-        /// <summary>Gold cost to Mediate (wave-scoped rivalry cancel). Overhaul: 40g.</summary>
+        /// <summary>Legacy Mediate constant (retired). Negotiate uses tier BribeFee instead.</summary>
         public const int MediateCostGold = 40;
         public const int EarlyStartBonusGold = 15;
         public const float EarlyStartRemainSeconds = 60f;
@@ -248,8 +248,26 @@ namespace ArthurianAutobattler
         /// </summary>
         public GameDifficulty runDifficulty = GameDifficulty.Normal;
 
-        /// <summary>20g+ dice hand makes Mediate free. Unused free Mediate stacks across waves until New Game.</summary>
-        public bool diceWin20PlusThisNight;
+        /// <summary>
+        /// tip: negotiate-bribe — Free Bribe charges from 20g+ Dice hands. Each qualifying hand
+        /// grants +1 charge. Consumed (−1) on Negotiate free bribe. Persists across waves until spent or New Game.
+        /// </summary>
+        public int freeBribeCharges;
+
+        /// <summary>Legacy alias — true when <see cref="freeBribeCharges"/> &gt; 0.</summary>
+        public bool diceWin20PlusThisNight
+        {
+            get => freeBribeCharges > 0;
+            set
+            {
+                if (value)
+                {
+                    if (freeBribeCharges <= 0) freeBribeCharges = 1;
+                }
+                else freeBribeCharges = 0;
+            }
+        }
+
         public bool parishSafeAtBattleStart;
         public float thiefStealFrozenUntilUnscaled;
         public float thiefStealAccum;
@@ -273,9 +291,10 @@ namespace ArthurianAutobattler
             return CurrentMediateCost(null);
         }
 
+        /// <summary>Legacy Mediate cost API — unused after tip: negotiate-bribe (BribeFee replaces it).</summary>
         public int CurrentMediateCost(RecruitInstance unit)
         {
-            if (diceWin20PlusThisNight) return 0; // tip: upgrade-hud — free Mediate stacks until New Game
+            if (freeBribeCharges > 0) return 0;
             int cut = unit != null ? Mathf.Max(0, unit.mediateCostReduction) : 0;
             if (cut <= 0 && recruitedParty != null)
             {
@@ -288,9 +307,39 @@ namespace ArthurianAutobattler
             return Mathf.Max(0, MediateCostGold - cut);
         }
 
+        /// <summary>tip: negotiate-bribe — Negotiate bribe markup for this unit (Investigate → −50% to nearest 5g).</summary>
+        public int CurrentBribeFee(RecruitInstance unit) => RivalryEvaluator.EffectiveBribeFee(unit);
+
+        public bool TryConsumeFreeBribeCharge()
+        {
+            if (freeBribeCharges <= 0) return false;
+            freeBribeCharges--;
+            return true;
+        }
+
         public void NotifyDiceHandWon(int goldWon)
         {
-            if (goldWon >= 20) diceWin20PlusThisNight = true;
+            // tip: negotiate-bribe — each 20g+ Dice hand awards +1 Free Bribe charge (consumed on use).
+            if (goldWon >= 20) freeBribeCharges++;
+        }
+
+        /// <summary>tip: negotiate-bribe — reset per-unit bribe flags on Next Night survivors.</summary>
+        public void ResetWaveNegotiateFlags()
+        {
+            rivalriesSuspendedThisWave = false;
+            void ClearList(List<RecruitInstance> list)
+            {
+                if (list == null) return;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var r = list[i];
+                    if (r == null) continue;
+                    r.isBribedThisWave = false;
+                    r.waveHireMarkupPaid = 0;
+                }
+            }
+            ClearList(recruitedParty);
+            ClearList(currentTownPool);
         }
 
         /// <summary>Unclaimed Dice Jackpot free hires still sitting on the pews.</summary>
@@ -317,7 +366,13 @@ namespace ArthurianAutobattler
         {
             if (data == null || data.diceAwardsSchema < 1) return;
             trainingVouchers = Mathf.Max(0, data.trainingVouchers);
-            diceWin20PlusThisNight = data.diceWin20Plus;
+            // tip: negotiate-bribe — prefer freeBribeCharges; migrate legacy diceWin20Plus bool → 1 charge.
+            if (data.freeBribeCharges > 0)
+                freeBribeCharges = Mathf.Max(0, data.freeBribeCharges);
+            else if (data.diceWin20Plus)
+                freeBribeCharges = Mathf.Max(freeBribeCharges, 1);
+            else
+                freeBribeCharges = Mathf.Max(0, freeBribeCharges);
             var dice = DiceManager.Ensure();
             dice.freeRollsRemaining = Mathf.Max(0, data.freeRollsRemaining);
             dice.freeRollGrantedNight = Mathf.Max(0, data.freeRollGrantedNight);
@@ -549,7 +604,7 @@ namespace ArthurianAutobattler
             pendingMidRunWaveVictory = false;
             townSecondsSpentThisPhase = 0f;
             trainingVouchers = 0;
-            diceWin20PlusThisNight = false;
+            freeBribeCharges = 0;
             soulsLostThisRun = 0;
             moraleDeathStacksThisRun = 0;
             lastWaveMoraleLossPercent = 0f;
@@ -1233,8 +1288,9 @@ namespace ArthurianAutobattler
             townSecondsSpentThisPhase = 0f;
             SomersetRunes.SetGrudgeDeltaMultiplier(1f);
             SomersetRunes.ClearPact();
-            rivalriesSuspendedThisWave = false;
             tavernRoundHireDiscountActive = false;
+            // tip: negotiate-bribe — clear per-unit bribe flags each Next Night (charges persist).
+            ResetWaveNegotiateFlags();
 
             if (rngGenerator == null) rngGenerator = FindFirstObjectByType<TownRNGGenerator>();
             if (rngGenerator == null)
@@ -1341,7 +1397,7 @@ namespace ArthurianAutobattler
             ThiefTaxSystem.SeedHiddenThieves(
                 currentTownPool,
                 ThiefTaxSystem.ThiefCountFor(runDifficulty));
-            // tip: upgrade-hud — do not clear diceWin20PlusThisNight here; free Mediate stacks across waves.
+            // tip: negotiate-bribe — freeBribeCharges persist across waves until spent or New Game.
             thiefStealAccum = 0f;
             thiefStealFrozenUntilUnscaled = 0f;
             parishSafeAtBattleStart = false;

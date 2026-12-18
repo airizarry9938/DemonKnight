@@ -1,3 +1,4 @@
+// tip: negotiate-bribe — RivalryEvaluator + per-unit bribe fields; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
@@ -241,8 +242,17 @@ namespace ArthurianAutobattler
         /// <summary>Hired after Full Report — refund, +15% HP/ATK, 1.5× growth, faster stars.</summary>
         public bool hasSponsorsEdge;
 
-        /// <summary>Investigate revealed a rivalry — Mediate −20g for this unit.</summary>
+        /// <summary>Legacy Investigate rivalry cut (old Mediate). Negotiate uses Investigate → BribeFee −50%.</summary>
         public int mediateCostReduction;
+
+        /// <summary>
+        /// tip: negotiate-bribe — true after Negotiate bribe / free bribe this wave.
+        /// Suppresses this unit's individual rivalry ATK penalty until Next Night.
+        /// </summary>
+        public bool isBribedThisWave;
+
+        /// <summary>tip: negotiate-bribe — extra gold paid via Negotiate bribe markup this wave (resets Next Night).</summary>
+        public int waveHireMarkupPaid;
 
         /// <summary>King's Draft hero — persists until killed (unlike wave-only Church Legends).</summary>
         public bool isDraftHero;
@@ -753,6 +763,8 @@ namespace ArthurianAutobattler
                 sponsorsEdgeOffered = src.sponsorsEdgeOffered,
                 hasSponsorsEdge = src.hasSponsorsEdge,
                 mediateCostReduction = src.mediateCostReduction,
+                isBribedThisWave = src.isBribedThisWave,
+                waveHireMarkupPaid = src.waveHireMarkupPaid,
                 isDraftHero = src.isDraftHero,
                 persistsUntilKilled = src.persistsUntilKilled,
                 hiddenTraitId = src.hiddenTraitId,
@@ -905,6 +917,9 @@ namespace ArthurianAutobattler
             // Battle-only perk / rune effects — only after Scout so HP/ATK deltas do not leak.
             if (HasScoutIntel)
                 info += FormatBattleBonusLines();
+
+            // tip: negotiate-bribe — per-unit Rival / Truce / Friend preview vs current warband.
+            info += RivalryEvaluator.FormatDossierLinkLines(this);
 
             if (HasFullReportIntel)
             {
@@ -1094,9 +1109,11 @@ namespace ArthurianAutobattler
 
     public static class PartySynergyEvaluator
     {
-        /// <summary>True after Mediate (100g) until the current wave ends.</summary>
-        public static bool RivalriesSuspendedThisWave =>
-            GameLoopManager.Instance != null && GameLoopManager.Instance.rivalriesSuspendedThisWave;
+        /// <summary>
+        /// tip: negotiate-bribe — retired global Mediate suspend. Kept for compile-safe call sites;
+        /// always false. Per-unit bribes use <see cref="RecruitInstance.isBribedThisWave"/>.
+        /// </summary>
+        public static bool RivalriesSuspendedThisWave => false;
 
         public static bool CanJoinParty(RecruitInstance candidate, List<RecruitInstance> currentParty, out string refusalReason)
         {
@@ -1112,29 +1129,17 @@ namespace ArthurianAutobattler
                 }
             }
 
-            // Mediate cancels recruitment rivalries for this wave (fixed pairs + hatedTrait).
-            if (!RivalriesSuspendedThisWave && currentParty != null)
-            {
-                foreach (var member in currentParty)
-                {
-                    if (member == null) continue;
-                    if (AreTraitRivals(candidate, member))
-                    {
-                        refusalReason =
-                            $"{candidate.characterName} refuses to serve alongside {member.characterName}! (Mediate for {GameLoopManager.MediateCostGold}g to cancel rivalries this wave.)";
-                        return false;
-                    }
-                }
-            }
-
+            // tip: negotiate-bribe — fixed-pair hire refusal removed. Rivalries become battle ATK
+            // penalties unless the unit is bribed via Negotiate (Force Hire / Pay Bribe / Free Bribe).
+            _ = currentParty;
             refusalReason = string.Empty;
             return true;
         }
 
         /// <summary>
-        /// Fixed trait rivalries (bidirectional) unless Mediate suspended rivalries this wave:
+        /// Fixed trait rivalries (bidirectional):
         /// Noble↔Outlaw, Noble↔Coward, Loyalist↔Drunkard, Outlaw↔Crusader.
-        /// tip: trait-rivalry-renames — Crusader (ex-Zealot) + expanded Mediate pairs; SoftPromote Persist untouched.
+        /// tip: trait-rivalry-renames — Crusader (ex-Zealot); tip: negotiate-bribe — no global suspend.
         /// </summary>
         public static bool AreTraitRivals(RecruitInstance a, RecruitInstance b)
         {
@@ -1156,33 +1161,18 @@ namespace ArthurianAutobattler
             (a == x && b == y) || (a == y && b == x);
 
         /// <summary>
-        /// tip: rivalry-highlight — pairwise live rivalry using the same church rules as Mediate:
-        /// fixed pairs Noble↔Outlaw, Noble↔Coward, Loyalist↔Drunkard, Outlaw↔Crusader,
-        /// plus hatedTrait. Mediate (<see cref="RivalriesSuspendedThisWave"/>) clears every pair.
-        /// SoftPromote Persist untouched.
+        /// tip: rivalry-highlight / tip: negotiate-bribe — live rivalry for purple wash + Negotiate.
+        /// Fixed pairs + hatedTrait. No global wave suspend.
         /// </summary>
-        public static bool AreLiveRivals(RecruitInstance a, RecruitInstance b)
-        {
-            if (a == null || b == null) return false;
-            if (ReferenceEquals(a, b)) return false;
-            if (!string.IsNullOrEmpty(a.unitID) && a.unitID == b.unitID) return false;
-            if (RivalriesSuspendedThisWave) return false;
-            if (AreTraitRivals(a, b)) return true;
-            if (a.hatedTrait != TraitTag.None && b.primaryTrait == a.hatedTrait) return true;
-            if (b.hatedTrait != TraitTag.None && a.primaryTrait == b.hatedTrait) return true;
-            return false;
-        }
+        public static bool AreLiveRivals(RecruitInstance a, RecruitInstance b) =>
+            RivalryEvaluator.AreLiveRivals(a, b);
 
         /// <summary>
-        /// tip: pause-dice-mediate-warband-priests — true when <paramref name="unit"/> has a
-        /// fixed trait-pair or hated-trait rivalry with someone already in the warband.
-        /// Used to show Mediate only when a rivalry exists for that unit.
-        /// tip: trait-rivalry-renames — includes Noble↔Coward, Loyalist↔Drunkard, Outlaw↔Crusader.
+        /// tip: negotiate-bribe — true when <paramref name="unit"/> has a live rivalry with the warband.
         /// </summary>
         public static bool HasActiveRivalryForUnit(RecruitInstance unit, List<RecruitInstance> party)
         {
             if (unit == null || party == null || party.Count == 0) return false;
-            if (RivalriesSuspendedThisWave) return false;
             foreach (var member in party)
             {
                 if (member == null) continue;
@@ -1193,12 +1183,11 @@ namespace ArthurianAutobattler
 
         public static void ApplyBattleModifiers(List<RecruitInstance> party)
         {
-            bool arthurPresent = false;
             bool guineverePresent = false;
             int peasantCount = 0;
             foreach (var member in party)
             {
-                if (member.unitType == UnitType.KingArthur) arthurPresent = true;
+                if (member == null) continue;
                 if (member.unitType == UnitType.Guinevere) guineverePresent = true;
                 if (member.unitType == UnitType.Peasant) peasantCount++;
             }
@@ -1209,10 +1198,10 @@ namespace ArthurianAutobattler
                 peasantApsBonus = 0.15f * (peasantCount / 5) * crownRank;
 
             bool jealousy = SomersetRunes.IsSinActive(SinRuneID.Jealousy);
-            bool rivalriesOff = RivalriesSuspendedThisWave;
 
             foreach (var unit in party)
             {
+                if (unit == null) continue;
                 if (peasantApsBonus > 0f && unit.unitType == UnitType.Peasant)
                     unit.attackSpeed = Mathf.Min(2.0f, unit.attackSpeed + peasantApsBonus);
 
@@ -1227,25 +1216,202 @@ namespace ArthurianAutobattler
                     unit.attackDamage = Mathf.Max(1, Mathf.RoundToInt(unit.attackDamage * 1.15f));
                 }
 
-                foreach (var ally in party)
-                {
-                    if (unit == ally) continue;
-                    // Hated-trait rivalry ATK penalty — skipped when Mediate suspended this wave.
-                    if (!rivalriesOff
-                        && !arthurPresent
-                        && unit.hatedTrait != TraitTag.None
-                        && ally.primaryTrait == unit.hatedTrait)
-                    {
-                        unit.attackDamage = Mathf.Max(1, unit.attackDamage - 2);
-                    }
+                // tip: negotiate-bribe — per-unit rivalry / friend combat mods (never global team buff).
+                var links = RivalryEvaluator.EvaluateUnitLinks(unit, party);
+                unit.maxHealth = Mathf.Max(1, unit.maxHealth + links.bonusHP);
+                unit.attackDamage = Mathf.Max(1, unit.attackDamage + links.bonusATK - links.penaltyATK);
+            }
+        }
+    }
 
-                    if (unit.lovedTrait != TraitTag.None && ally.primaryTrait == unit.lovedTrait)
+    /// <summary>
+    /// tip: negotiate-bribe — single source of truth for individual rivalry / dear-friend links.
+    /// Used by Church dossier preview and AutoBattlerEngine clone combat stats.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static class RivalryEvaluator
+    {
+        public struct UnitLinkEval
+        {
+            public int rivalCount;
+            public int friendCount;
+            public int penaltyATK;
+            public int bonusATK;
+            public int bonusHP;
+            public bool arthurHalvedPenalties;
+            public bool rivalrySuppressedByBribe;
+            public List<RecruitInstance> rivals;
+            public List<RecruitInstance> friends;
+        }
+
+        public static bool AreLiveRivals(RecruitInstance a, RecruitInstance b)
+        {
+            if (a == null || b == null) return false;
+            if (ReferenceEquals(a, b)) return false;
+            if (!string.IsNullOrEmpty(a.unitID) && a.unitID == b.unitID) return false;
+            if (PartySynergyEvaluator.AreTraitRivals(a, b)) return true;
+            if (a.hatedTrait != TraitTag.None && b.primaryTrait == a.hatedTrait) return true;
+            if (b.hatedTrait != TraitTag.None && a.primaryTrait == b.hatedTrait) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Dear Friend: target.lovedTrait matches other.primaryTrait, or they share lovedTrait.
+        /// </summary>
+        public static bool AreDearFriends(RecruitInstance target, RecruitInstance other)
+        {
+            if (target == null || other == null) return false;
+            if (ReferenceEquals(target, other)) return false;
+            if (!string.IsNullOrEmpty(target.unitID) && target.unitID == other.unitID) return false;
+            if (target.lovedTrait == TraitTag.None) return false;
+            if (other.primaryTrait == target.lovedTrait) return true;
+            if (other.lovedTrait != TraitTag.None && other.lovedTrait == target.lovedTrait) return true;
+            return false;
+        }
+
+        public static void GetTierCombatMods(UnitType type, out int rivalAtkPer, out int friendHpPer, out int friendAtkPer)
+        {
+            switch (type)
+            {
+                case UnitType.Peasant:
+                    rivalAtkPer = 6;
+                    friendHpPer = 4;
+                    friendAtkPer = 2;
+                    return;
+                case UnitType.Warrior:
+                    rivalAtkPer = 12;
+                    friendHpPer = 8;
+                    friendAtkPer = 3;
+                    return;
+                case UnitType.Knight:
+                    rivalAtkPer = 20;
+                    friendHpPer = 12;
+                    friendAtkPer = 5;
+                    return;
+                default:
+                    // Legends / heroes use Knight-tier individual mods.
+                    rivalAtkPer = 20;
+                    friendHpPer = 12;
+                    friendAtkPer = 5;
+                    return;
+            }
+        }
+
+        public static int BaseBribeFee(UnitType type)
+        {
+            switch (type)
+            {
+                case UnitType.Peasant: return 15;
+                case UnitType.Warrior: return 25;
+                case UnitType.Knight: return 40;
+                default: return 40;
+            }
+        }
+
+        /// <summary>
+        /// Investigate already bought → BribeFee −50%, rounded to nearest 5g
+        /// (15→10, 25→15, 40→20).
+        /// </summary>
+        public static int EffectiveBribeFee(RecruitInstance unit)
+        {
+            int fee = BaseBribeFee(unit != null ? unit.unitType : UnitType.Peasant);
+            if (unit != null && unit.HasInvestigateIntel)
+                fee = Mathf.CeilToInt(fee * 0.5f / 5f) * 5;
+            return Mathf.Max(0, fee);
+        }
+
+        public static UnitLinkEval EvaluateUnitLinks(RecruitInstance target, List<RecruitInstance> activeWarband)
+        {
+            var eval = new UnitLinkEval
+            {
+                rivals = new List<RecruitInstance>(),
+                friends = new List<RecruitInstance>()
+            };
+            if (target == null || activeWarband == null) return eval;
+
+            bool arthurPresent = false;
+            for (int i = 0; i < activeWarband.Count; i++)
+            {
+                var m = activeWarband[i];
+                if (m != null && m.unitType == UnitType.KingArthur) arthurPresent = true;
+            }
+
+            for (int i = 0; i < activeWarband.Count; i++)
+            {
+                var other = activeWarband[i];
+                if (other == null) continue;
+                if (ReferenceEquals(other, target)) continue;
+                if (!string.IsNullOrEmpty(target.unitID) && other.unitID == target.unitID) continue;
+
+                if (AreLiveRivals(target, other))
+                    eval.rivals.Add(other);
+                if (AreDearFriends(target, other))
+                    eval.friends.Add(other);
+            }
+
+            eval.rivalCount = eval.rivals.Count;
+            eval.friendCount = eval.friends.Count;
+            eval.rivalrySuppressedByBribe = target.isBribedThisWave;
+            eval.arthurHalvedPenalties = arthurPresent;
+
+            GetTierCombatMods(target.unitType, out int rivalAtkPer, out int friendHpPer, out int friendAtkPer);
+            eval.bonusHP = friendHpPer * eval.friendCount;
+            eval.bonusATK = friendAtkPer * eval.friendCount;
+
+            if (!target.isBribedThisWave && eval.rivalCount > 0)
+            {
+                int raw = rivalAtkPer * eval.rivalCount;
+                if (arthurPresent) raw = Mathf.CeilToInt(raw * 0.5f);
+                eval.penaltyATK = raw;
+            }
+
+            return eval;
+        }
+
+        public static string FormatDossierLinkLines(RecruitInstance target)
+        {
+            if (target == null) return string.Empty;
+            var party = GameLoopManager.Instance != null
+                ? GameLoopManager.Instance.recruitedParty
+                : null;
+            if (party == null || party.Count == 0) return string.Empty;
+
+            var eval = EvaluateUnitLinks(target, party);
+            if (eval.rivalCount == 0 && eval.friendCount == 0) return string.Empty;
+
+            GetTierCombatMods(target.unitType, out int rivalAtkPer, out int friendHpPer, out int friendAtkPer);
+            var sb = new System.Text.StringBuilder();
+
+            if (eval.rivalCount > 0)
+            {
+                if (target.isBribedThisWave)
+                {
+                    sb.AppendLine(
+                        "<color=#D4A017>Truce Paid: Rival penalty suppressed this wave</color>");
+                }
+                else
+                {
+                    for (int i = 0; i < eval.rivals.Count; i++)
                     {
-                        unit.attackDamage += 3;
-                        unit.maxHealth += 10;
+                        var r = eval.rivals[i];
+                        if (r == null) continue;
+                        int per = rivalAtkPer;
+                        if (eval.arthurHalvedPenalties) per = Mathf.CeilToInt(per * 0.5f);
+                        sb.AppendLine(
+                            $"<color=#B24AD4>Rival: {r.characterName} (−{per} ATK in battle)</color>");
                     }
                 }
             }
+
+            for (int i = 0; i < eval.friends.Count; i++)
+            {
+                var f = eval.friends[i];
+                if (f == null) continue;
+                sb.AppendLine(
+                    $"<color=#E6B422>Friend: {f.characterName} (+{friendHpPer} HP, +{friendAtkPer} ATK in battle)</color>");
+            }
+
+            return sb.ToString();
         }
     }
 
@@ -5641,6 +5807,9 @@ namespace ArthurianAutobattler
                 isScouted = src.isScouted,
                 isHiddenThief = src.isHiddenThief,
                 lastHirePaidGold = src.lastHirePaidGold,
+                mediateCostReduction = src.mediateCostReduction,
+                isBribedThisWave = src.isBribedThisWave,
+                waveHireMarkupPaid = src.waveHireMarkupPaid,
                 hiddenTraitId = src.hiddenTraitId,
                 secretArchetype = src.secretArchetype,
                 potentialMultiplier = src.potentialMultiplier,

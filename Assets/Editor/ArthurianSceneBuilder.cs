@@ -1,3 +1,4 @@
+// tip: negotiate-bribe — per-unit Negotiate bribe replaces global Mediate; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
@@ -316,7 +317,7 @@ public static class ArthurianSceneBuilder
             new Vector2(pad + third + gap, 100f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
         townUI.trainSpeedButton = CreateButton(dossier.transform, "TrainSPD", "SPD 50g",
             new Vector2(pad + (third + gap) * 2f, 100f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
-        townUI.mediateRivalryButton = CreateButton(dossier.transform, "Mediate", "Mediate",
+        townUI.mediateRivalryButton = CreateButton(dossier.transform, "Negotiate", "Negotiate",
             new Vector2(pad, 48f), new Vector2(inner, 40f), new Color(0.30f, 0.20f, 0.35f));
 
         // Legend Codex modal — near full-screen so all 10 recipes + Fuse buttons fit.

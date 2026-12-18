@@ -366,17 +366,22 @@ namespace ArthurianAutobattler
         static readonly Color RimSelected = new Color(1f, 0.82f, 0.20f, 1f);
         // tip: rivalry-highlight — purple wash, partly transparent so the unit art stays readable.
         static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.46f);
+        // tip: negotiate-bribe — warm gold wash for Dear Friend links.
+        static readonly Color FriendCoverColor = new Color(0.85f, 0.62f, 0.12f, 0.42f);
+        const string FriendCoverName = "FriendCover";
 
         static Sprite s_outlineSprite;
 
         Image rim;
         Image rivalryCover;
+        Image friendCover;
         Vector3 baseScale = Vector3.one;
         bool hovering;
         bool menuLocked;
         bool keyboardFocused;
         bool occupied = true;
         bool rivalryCovered;
+        bool friendCovered;
         RecruitInstance boundRecruit;
         Action onHoverInfo;
         Action onRightClick;
@@ -408,9 +413,11 @@ namespace ArthurianAutobattler
                 menuLocked = false;
                 keyboardFocused = false;
                 rivalryCovered = false;
+                friendCovered = false;
                 boundRecruit = null;
                 transform.localScale = baseScale;
                 ApplyRivalryCover();
+                ApplyFriendCover();
             }
         }
 
@@ -430,10 +437,24 @@ namespace ArthurianAutobattler
         public void SetRivalryCover(bool covered)
         {
             rivalryCovered = covered && occupied;
+            if (rivalryCovered) friendCovered = false;
             ApplyRivalryCover();
+            ApplyFriendCover();
         }
 
         public bool IsRivalryCovered => rivalryCovered;
+
+        /// <summary>
+        /// tip: negotiate-bribe — warm gold partly transparent cover for Dear Friend links.
+        /// Rival purple wins if both would apply.
+        /// </summary>
+        public void SetFriendCover(bool covered)
+        {
+            friendCovered = covered && occupied && !rivalryCovered;
+            ApplyFriendCover();
+        }
+
+        public bool IsFriendCovered => friendCovered;
 
         /// <summary>Keep pew/avatar highlight while the RMB unit stats menu is open.</summary>
         public void SetMenuLocked(bool locked)
@@ -615,6 +636,44 @@ namespace ArthurianAutobattler
             rivalryCover.enabled = show;
             rivalryCover.color = RivalryCoverColor;
             rivalryCover.gameObject.SetActive(show);
+        }
+
+        void EnsureFriendCover()
+        {
+            if (friendCover == null)
+            {
+                var existing = transform.Find(FriendCoverName);
+                if (existing != null)
+                    friendCover = existing.GetComponent<Image>();
+            }
+            if (friendCover == null)
+            {
+                var go = new GameObject(FriendCoverName, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(transform, false);
+                var rt = go.GetComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                friendCover = go.GetComponent<Image>();
+            }
+            friendCover.sprite = null;
+            friendCover.raycastTarget = false;
+            friendCover.color = FriendCoverColor;
+            friendCover.transform.SetAsLastSibling();
+            if (rivalryCover != null) rivalryCover.transform.SetAsLastSibling();
+            var rimTf = transform.Find(RimName);
+            if (rimTf != null) rimTf.SetAsLastSibling();
+        }
+
+        void ApplyFriendCover()
+        {
+            EnsureFriendCover();
+            if (friendCover == null) return;
+            bool show = occupied && friendCovered && !rivalryCovered;
+            friendCover.enabled = show;
+            friendCover.color = FriendCoverColor;
+            friendCover.gameObject.SetActive(show);
         }
     }
 

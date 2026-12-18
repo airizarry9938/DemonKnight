@@ -1,3 +1,4 @@
+// tip: negotiate-bribe — per-unit Negotiate bribe replaces global Mediate; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
@@ -128,10 +129,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "4b97a47816c81f620050cff55781435d52cdbc43"; // pin → veteran-stars feature 4b97a47
+    public const string HardTipCommitSha = "9a74f4d5bf83b7fca0760922d8174a9b85184a48"; // pin → negotiate-bribe feature 9a74f4d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "veteran-stars";
+    private const string ExpectedPackageId = "negotiate-bribe";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -151,6 +152,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "veteran-stars",
+            "battle-zoom-out",
             "thief-hud-march",
             "tab8-playlist-object",
             "tab8-playlist-land",
@@ -1236,7 +1239,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
                 || body.IndexOf("FitBattleCamera", StringComparison.Ordinal) < 0
-                || body.IndexOf("veteran-stars", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
@@ -1366,14 +1369,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("thief-hud-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
-                || body.IndexOf("veteran-stars", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0
+                || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
+                || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
                 || body.IndexOf("PlaceParishHudStrip", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing lambda CloseFloatingModals wraps / tip actors pin (reject bare method-group CS1503)";
+                why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503)";
                 return false;
             }
             return true;
@@ -1639,16 +1644,21 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             // tip: rivalry-highlight — AreLiveRivals must land with GameDataTypes (church Mediate pairs).
+            // tip: negotiate-bribe — RivalryEvaluator is the single source of truth for per-unit links.
             if (body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
-                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0)
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("class RivalryEvaluator", StringComparison.Ordinal) < 0
+                || body.IndexOf("EvaluateUnitLinks", StringComparison.Ordinal) < 0
+                || body.IndexOf("isBribedThisWave", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing AreLiveRivals / rivalry-highlight";
+                why = "GameDataTypes missing RivalryEvaluator / negotiate-bribe";
                 return false;
             }
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
             if (body.IndexOf("class MusicPlaylistProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
-                || body.IndexOf("veteran-stars", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0
                 || body.IndexOf("PlayableCount", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing MusicPlaylistProfile / tab8-playlist";
