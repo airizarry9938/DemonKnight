@@ -1,3 +1,4 @@
+// tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — per-unit Negotiate bribe replaces global Mediate; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
@@ -129,10 +130,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "9a74f4d5bf83b7fca0760922d8174a9b85184a48"; // pin → negotiate-bribe feature 9a74f4d
+    public const string HardTipCommitSha = "9a74f4d5bf83b7fca0760922d8174a9b85184a48"; // pin → negotiate-stakes (feature SHA after commit)
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "negotiate-bribe";
+    private const string ExpectedPackageId = "negotiate-stakes";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1239,7 +1240,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
                 || body.IndexOf("FitBattleCamera", StringComparison.Ordinal) < 0
-                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
@@ -1369,9 +1370,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("thief-hud-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
-                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
+                || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
+                || body.IndexOf("DossierPanelH", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureNegotiateStakesChild", StringComparison.Ordinal) < 0
                 || body.IndexOf("PlaceParishHudStrip", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
@@ -1644,21 +1648,22 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             // tip: rivalry-highlight — AreLiveRivals must land with GameDataTypes (church Mediate pairs).
-            // tip: negotiate-bribe — RivalryEvaluator is the single source of truth for per-unit links.
+            // tip: negotiate-bribe / negotiate-stakes — RivalryEvaluator is the single source of truth for per-unit links.
             if (body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("class RivalryEvaluator", StringComparison.Ordinal) < 0
                 || body.IndexOf("EvaluateUnitLinks", StringComparison.Ordinal) < 0
                 || body.IndexOf("isBribedThisWave", StringComparison.Ordinal) < 0
-                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0)
+                || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing RivalryEvaluator / negotiate-bribe";
+                why = "GameDataTypes missing RivalryEvaluator / negotiate-stakes";
                 return false;
             }
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
             if (body.IndexOf("class MusicPlaylistProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
-                || body.IndexOf("negotiate-bribe", StringComparison.Ordinal) < 0
+                || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
                 || body.IndexOf("PlayableCount", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing MusicPlaylistProfile / tab8-playlist";

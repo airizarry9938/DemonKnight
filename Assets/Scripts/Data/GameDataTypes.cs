@@ -1,3 +1,4 @@
+// tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — RivalryEvaluator + per-unit bribe fields; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
@@ -1384,10 +1385,14 @@ namespace ArthurianAutobattler
 
             if (eval.rivalCount > 0)
             {
+                int per = rivalAtkPer;
+                if (eval.arthurHalvedPenalties) per = Mathf.CeilToInt(per * 0.5f);
+                int totalPenalty = per * eval.rivalCount;
+
                 if (target.isBribedThisWave)
                 {
                     sb.AppendLine(
-                        "<color=#D4A017>Truce Paid: Rival penalty suppressed this wave</color>");
+                        $"<color=#D4A017>Truce Paid: −{totalPenalty} ATK rivalry suppressed this wave</color>");
                 }
                 else
                 {
@@ -1395,8 +1400,6 @@ namespace ArthurianAutobattler
                     {
                         var r = eval.rivals[i];
                         if (r == null) continue;
-                        int per = rivalAtkPer;
-                        if (eval.arthurHalvedPenalties) per = Mathf.CeilToInt(per * 0.5f);
                         sb.AppendLine(
                             $"<color=#B24AD4>Rival: {r.characterName} (−{per} ATK in battle)</color>");
                     }
@@ -1412,6 +1415,61 @@ namespace ArthurianAutobattler
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// tip: negotiate-stakes — plain stakes copy for the Negotiate overlay before Force Hire / Bribe.
+        /// Uses the same RivalryEvaluator numbers as battle.
+        /// </summary>
+        public static string FormatNegotiateStakesSummary(RecruitInstance target, List<RecruitInstance> activeWarband)
+        {
+            if (target == null) return "No unit selected.";
+            var eval = EvaluateUnitLinks(target, activeWarband);
+            GetTierCombatMods(target.unitType, out int rivalAtkPer, out int friendHpPer, out int friendAtkPer);
+
+            int per = rivalAtkPer;
+            if (eval.arthurHalvedPenalties) per = Mathf.CeilToInt(per * 0.5f);
+            int totalRivalAtk = per * eval.rivalCount;
+
+            var sb = new System.Text.StringBuilder();
+            if (eval.rivalCount <= 0)
+            {
+                sb.AppendLine("<color=#C8C0B0>No live rivalry with the warband.</color>");
+            }
+            else
+            {
+                sb.Append("<color=#B24AD4>Rivals:</color> ");
+                for (int i = 0; i < eval.rivals.Count; i++)
+                {
+                    var r = eval.rivals[i];
+                    if (r == null) continue;
+                    if (i > 0) sb.Append(", ");
+                    sb.Append(r.characterName).Append(" (−").Append(per).Append(" ATK)");
+                }
+                sb.AppendLine();
+                sb.AppendLine(
+                    $"<color=#B24AD4>Force Hire:</color> −{totalRivalAtk} ATK this wave"
+                    + (eval.arthurHalvedPenalties ? " (Arthur halves)" : ""));
+                sb.AppendLine(
+                    $"<color=#D4A017>Bribe:</color> suppresses −{totalRivalAtk} ATK this wave (this unit only)");
+            }
+
+            if (eval.friendCount > 0)
+            {
+                sb.Append("<color=#E6B422>Friends:</color> ");
+                for (int i = 0; i < eval.friends.Count; i++)
+                {
+                    var f = eval.friends[i];
+                    if (f == null) continue;
+                    if (i > 0) sb.Append(", ");
+                    sb.Append(f.characterName)
+                        .Append(" (+").Append(friendHpPer).Append(" HP, +")
+                        .Append(friendAtkPer).Append(" ATK)");
+                }
+                sb.AppendLine();
+            }
+
+            return sb.ToString().TrimEnd();
         }
     }
 

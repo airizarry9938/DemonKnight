@@ -1,3 +1,4 @@
+// tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — per-unit Negotiate bribe replaces global Mediate; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
@@ -264,9 +265,10 @@ public static class ArthurianSceneBuilder
         crowdPanel.SetActive(false);
 
         // Larger unit stats panel (floats upper-right of selected pew at runtime).
+        // tip: negotiate-stakes — 520×720 so rivalry stakes + Hire/Train/Intel/Negotiate fit.
         // No ChurchBottomDialogue — Andrew removed the bottom NPC quote bar.
         GameObject dossier = CreatePanel(townCanvasObj.transform, "Panel_Dossier",
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(200f, 40f), new Vector2(520f, 560f),
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(200f, 40f), new Vector2(520f, 720f),
             new Color(0.10f, 0.09f, 0.08f, 0.96f));
         dossier.SetActive(false);
 
@@ -275,7 +277,7 @@ public static class ArthurianSceneBuilder
         var avatarRt = avatarObj.GetComponent<RectTransform>();
         avatarRt.anchorMin = avatarRt.anchorMax = new Vector2(0f, 0f);
         avatarRt.pivot = new Vector2(0f, 0f);
-        avatarRt.anchoredPosition = new Vector2(16f, 420f);
+        avatarRt.anchoredPosition = new Vector2(16f, 580f);
         avatarRt.sizeDelta = new Vector2(100f, 100f);
         townUI.selectedAvatarImage = avatarObj.GetComponent<Image>();
         townUI.selectedAvatarImage.color = new Color(0.3f, 0.3f, 0.3f, 1f);
@@ -284,14 +286,14 @@ public static class ArthurianSceneBuilder
         // Status feedback on the panel (not a bottom-of-screen quote bar).
         townUI.characterDialogueText = CreateTMP(dossier.transform, "StatusLine",
             "", 15, TextAlignmentOptions.Left,
-            new Vector2(16f, 8f), new Vector2(488f, 28f));
+            new Vector2(16f, 10f), new Vector2(488f, 28f));
         var statusRt = townUI.characterDialogueText.rectTransform;
         statusRt.anchorMin = statusRt.anchorMax = new Vector2(0f, 0f);
         statusRt.pivot = new Vector2(0f, 0f);
 
         townUI.dossierStatsText = CreateTMP(dossier.transform, "DossierStats",
             "Click a pew citizen for hire / train / intel.", 15, TextAlignmentOptions.TopLeft,
-            new Vector2(128f, 280f), new Vector2(376f, 240f));
+            new Vector2(128f, 320f), new Vector2(376f, 360f));
         var statsRt = townUI.dossierStatsText.rectTransform;
         statsRt.anchorMin = statsRt.anchorMax = new Vector2(0f, 0f);
         statsRt.pivot = new Vector2(0f, 0f);
@@ -302,23 +304,23 @@ public static class ArthurianSceneBuilder
         float third = (inner - gap * 2f) / 3f;
 
         townUI.tier1RevealButton = CreateButton(dossier.transform, "ScoutBtn", "Scout 10g",
-            new Vector2(pad, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+            new Vector2(pad, 260f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
         townUI.tier2RevealButton = CreateButton(dossier.transform, "InvestigateBtn", "Investigate 20g",
-            new Vector2(pad + third + gap, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+            new Vector2(pad + third + gap, 260f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
         townUI.tier3RevealButton = CreateButton(dossier.transform, "FullReportBtn", "Full Report 30g",
-            new Vector2(pad + (third + gap) * 2f, 220f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
+            new Vector2(pad + (third + gap) * 2f, 260f), new Vector2(third, 40f), new Color(0.25f, 0.28f, 0.35f));
         townUI.hireRecruitButton = CreateButton(dossier.transform, "HireBtn", "Recruit",
-            new Vector2(pad, 160f), new Vector2(inner, 44f), new Color(0.18f, 0.40f, 0.22f));
+            new Vector2(pad, 196f), new Vector2(inner, 44f), new Color(0.18f, 0.40f, 0.22f));
         townUI.hireButtonText = townUI.hireRecruitButton.GetComponentInChildren<TextMeshProUGUI>();
 
         townUI.trainRangedButton = CreateButton(dossier.transform, "TrainATK", "ATK 50g",
-            new Vector2(pad, 100f), new Vector2(third, 44f), new Color(0.20f, 0.30f, 0.35f));
+            new Vector2(pad, 132f), new Vector2(third, 44f), new Color(0.20f, 0.30f, 0.35f));
         townUI.trainTankButton = CreateButton(dossier.transform, "TrainHP", "HP 50g",
-            new Vector2(pad + third + gap, 100f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
+            new Vector2(pad + third + gap, 132f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
         townUI.trainSpeedButton = CreateButton(dossier.transform, "TrainSPD", "SPD 50g",
-            new Vector2(pad + (third + gap) * 2f, 100f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
+            new Vector2(pad + (third + gap) * 2f, 132f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
         townUI.mediateRivalryButton = CreateButton(dossier.transform, "Negotiate", "Negotiate",
-            new Vector2(pad, 48f), new Vector2(inner, 40f), new Color(0.30f, 0.20f, 0.35f));
+            new Vector2(pad, 68f), new Vector2(inner, 42f), new Color(0.30f, 0.20f, 0.35f));
 
         // Legend Codex modal — near full-screen so all 10 recipes + Fuse buttons fit.
         GameObject codexPanel = CreatePanel(townCanvasObj.transform, "CodexPanel",
