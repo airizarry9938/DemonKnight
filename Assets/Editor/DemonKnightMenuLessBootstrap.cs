@@ -109,8 +109,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → battle-alt-turns feature (pin next commit). SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "6c07dc6962d8a214900fa5b0850844fbcd14d9b3";
+    /// <summary>HardTip pin → battle-alt-turns feature fbe59de. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "fbe59de56535fa152734a93cc715f9deb2abc93b";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
