@@ -106,7 +106,7 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → veteran-stars feature 4b97a47. SoftPromote Persist untouched.</summary>
+    /// <summary>HardTip pin → negotiate-bribe feature 9a74f4d. SoftPromote Persist untouched.</summary>
     public const string HardTipSha = "4b97a47816c81f620050cff55781435d52cdbc43";
 
     /// <summary>
