@@ -8,6 +8,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: hearts-inline-lists — victory ♥ lives in each name row (one list); SoftPromote Persist untouched.
     // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
     // tip: victory-hearts — TOP UNITS | all-units horizontal split + favorite ♥ toggles; SoftPromote Persist untouched.
     // tip: victory-leaderboard — victory overlay: King's Draft card explainers, full roster scroll, top-units board.
@@ -553,12 +554,13 @@ namespace ArthurianAutobattler
             EnsureDeathsSurvivorsMoralePanel();
             LayoutVictoryReadability();
             var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            // tip: hearts-inline-lists — Body TMP is header-only; unit names live in UnitRosterList rows.
             string deaths = loop != null
-                ? loop.FormatDeathsColumn()
-                : "<color=#FF8888><b>Deaths</b></color>\n<i>No roster.</i>";
+                ? loop.FormatDeathsColumnHeader()
+                : "<color=#FF8888><b>Deaths</b></color>";
             string survivors = loop != null
-                ? loop.FormatSurvivorsColumn()
-                : "<color=#7CFF9A><b>Survivors</b></color>\n<i>No roster.</i>";
+                ? loop.FormatSurvivorsColumnHeader()
+                : "<color=#7CFF9A><b>Survivors</b></color>";
             string morale = loop != null
                 ? loop.FormatMoraleFooter()
                 : "<b>DEATHS / SURVIVORS / MORALE</b>";
@@ -568,25 +570,25 @@ namespace ArthurianAutobattler
             {
                 deathsColumnText.text = deaths;
                 deathsColumnText.gameObject.SetActive(true);
-                FitRosterColumn(deathsColumnText);
             }
             if (survivorsColumnText != null)
             {
                 survivorsColumnText.text = survivors;
                 survivorsColumnText.gameObject.SetActive(true);
-                FitRosterColumn(survivorsColumnText);
             }
             EnsureTopUnitsLeaderboard();
             if (topUnitsLeaderboardText != null)
             {
                 topUnitsLeaderboardText.text = loop != null
-                    ? loop.FormatTopUnitsLeaderboard()
-                    : "<color=#FFD700><b>TOP UNITS</b></color>\n<i>No roster.</i>";
+                    ? loop.FormatTopUnitsLeaderboardHeader()
+                    : "<color=#FFD700><b>TOP UNITS</b></color>";
                 topUnitsLeaderboardText.gameObject.SetActive(true);
-                FitRosterColumn(topUnitsLeaderboardText);
             }
-            // tip: victory-hearts — interactive ♥ rows beside the readable TMP columns.
+            // tip: hearts-inline-lists — one interactive ♥+name list per column (no second strip).
             RebuildVictoryFavoriteRows(loop);
+            FitRosterColumn(deathsColumnText);
+            FitRosterColumn(survivorsColumnText);
+            FitRosterColumn(topUnitsLeaderboardText);
             if (deathsSurvivorsMoraleText != null)
             {
                 deathsSurvivorsMoraleText.text = morale;
@@ -633,7 +635,11 @@ namespace ArthurianAutobattler
 
         TextMeshProUGUI EnsureRosterColumn(Transform host, string name, TextMeshProUGUI cached)
         {
-            if (cached != null) return cached;
+            if (cached != null)
+            {
+                EnsureInlineRosterChrome(cached.rectTransform.parent as RectTransform, cached);
+                return cached;
+            }
             Transform existing = host.Find(name);
             GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform));
             if (existing == null) go.transform.SetParent(host, false);
@@ -655,29 +661,131 @@ namespace ArthurianAutobattler
             if (plate == null) plate = go.AddComponent<Image>();
             plate.color = new Color(0.04f, 0.05f, 0.08f, 0.35f);
             plate.raycastTarget = true;
-            if (go.GetComponent<RectMask2D>() == null)
-                go.AddComponent<RectMask2D>();
-            var bodyRt = tmp.rectTransform;
+            // tip: hearts-inline-lists — mask lives on RosterViewport so the header Body stays sticky.
+            var hostMask = go.GetComponent<RectMask2D>();
+            if (hostMask != null)
+                Destroy(hostMask);
+            StyleReadableTmp(tmp, 16f, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.90f, 0.80f, 1f));
+            tmp.margin = new Vector4(10f, 6f, 10f, 4f);
+            EnsureInlineRosterChrome(rt, tmp);
+            return tmp;
+        }
+
+        /// <summary>
+        /// tip: hearts-inline-lists — sticky header Body + scrollable UnitRosterList.
+        /// Destroys leftover FavoriteHeartStrip so old Sync'd scenes never show two lists.
+        /// </summary>
+        void EnsureInlineRosterChrome(RectTransform column, TextMeshProUGUI headerBody)
+        {
+            if (column == null || headerBody == null) return;
+
+            Transform legacyStrip = column.Find("FavoriteHeartStrip");
+            if (legacyStrip != null)
+                DestroyImmediate(legacyStrip.gameObject);
+
+            var bodyRt = headerBody.rectTransform;
+            bodyRt.SetParent(column, false);
             bodyRt.anchorMin = new Vector2(0f, 1f);
             bodyRt.anchorMax = new Vector2(1f, 1f);
             bodyRt.pivot = new Vector2(0.5f, 1f);
-            bodyRt.anchoredPosition = new Vector2(0f, -8f);
-            bodyRt.sizeDelta = new Vector2(-32f, 0f);
-            var fitter = tmp.GetComponent<ContentSizeFitter>();
-            if (fitter == null) fitter = tmp.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var scroll = go.GetComponent<ScrollRect>();
-            if (scroll == null) scroll = go.AddComponent<ScrollRect>();
-            scroll.viewport = rt;
-            scroll.content = bodyRt;
+            bodyRt.anchoredPosition = new Vector2(0f, -4f);
+            bodyRt.sizeDelta = new Vector2(-12f, 0f);
+            var bodyFitter = headerBody.GetComponent<ContentSizeFitter>();
+            if (bodyFitter == null) bodyFitter = headerBody.gameObject.AddComponent<ContentSizeFitter>();
+            bodyFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            bodyFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            headerBody.raycastTarget = false;
+
+            Transform viewportTf = column.Find("RosterViewport");
+            GameObject viewportGo;
+            if (viewportTf == null)
+            {
+                viewportGo = new GameObject("RosterViewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
+                viewportGo.transform.SetParent(column, false);
+            }
+            else viewportGo = viewportTf.gameObject;
+
+            var viewportRt = viewportGo.GetComponent<RectTransform>();
+            var viewportImg = viewportGo.GetComponent<Image>();
+            if (viewportImg == null) viewportImg = viewportGo.AddComponent<Image>();
+            viewportImg.color = new Color(0f, 0f, 0f, 0.01f);
+            viewportImg.raycastTarget = true;
+            if (viewportGo.GetComponent<RectMask2D>() == null)
+                viewportGo.AddComponent<RectMask2D>();
+
+            Transform listTf = column.Find("UnitRosterList");
+            if (listTf == null)
+                listTf = viewportGo.transform.Find("UnitRosterList");
+            GameObject listGo;
+            if (listTf == null)
+            {
+                listGo = new GameObject(
+                    "UnitRosterList",
+                    typeof(RectTransform),
+                    typeof(VerticalLayoutGroup),
+                    typeof(ContentSizeFitter));
+                listGo.transform.SetParent(viewportGo.transform, false);
+            }
+            else
+            {
+                listGo = listTf.gameObject;
+                if (listGo.transform.parent != viewportGo.transform)
+                    listGo.transform.SetParent(viewportGo.transform, false);
+            }
+
+            var listRt = listGo.GetComponent<RectTransform>();
+            listRt.anchorMin = new Vector2(0f, 1f);
+            listRt.anchorMax = new Vector2(1f, 1f);
+            listRt.pivot = new Vector2(0.5f, 1f);
+            listRt.anchoredPosition = Vector2.zero;
+            listRt.sizeDelta = new Vector2(0f, 0f);
+
+            var vlg = listGo.GetComponent<VerticalLayoutGroup>();
+            vlg.childAlignment = TextAnchor.UpperLeft;
+            vlg.childControlHeight = true;
+            vlg.childControlWidth = true;
+            vlg.childForceExpandHeight = false;
+            vlg.childForceExpandWidth = true;
+            vlg.spacing = 4f;
+            vlg.padding = new RectOffset(6, 6, 2, 6);
+
+            var listFitter = listGo.GetComponent<ContentSizeFitter>();
+            listFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            listFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = column.GetComponent<ScrollRect>();
+            if (scroll == null) scroll = column.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewportRt;
+            scroll.content = listRt;
             scroll.horizontal = false;
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 28f;
-            StyleReadableTmp(tmp, 16f, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.90f, 0.80f, 1f));
-            tmp.margin = new Vector4(10f, 8f, 10f, 8f);
-            return tmp;
+
+            LayoutInlineRosterChrome(column, headerBody);
+        }
+
+        static void LayoutInlineRosterChrome(RectTransform column, TextMeshProUGUI headerBody)
+        {
+            if (column == null || headerBody == null) return;
+            Canvas.ForceUpdateCanvases();
+            headerBody.ForceMeshUpdate();
+            float headerH = Mathf.Max(26f, headerBody.preferredHeight + 10f);
+            var bodyRt = headerBody.rectTransform;
+            bodyRt.anchorMin = new Vector2(0f, 1f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.pivot = new Vector2(0.5f, 1f);
+            bodyRt.anchoredPosition = new Vector2(0f, -4f);
+            bodyRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(40f, column.rect.width - 12f));
+            bodyRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, headerH);
+
+            Transform viewportTf = column.Find("RosterViewport");
+            if (viewportTf == null) return;
+            var viewportRt = viewportTf as RectTransform;
+            viewportRt.anchorMin = Vector2.zero;
+            viewportRt.anchorMax = Vector2.one;
+            viewportRt.offsetMin = new Vector2(4f, 4f);
+            viewportRt.offsetMax = new Vector2(-4f, -(headerH + 6f));
         }
 
         void EnsureTopUnitsLeaderboard()
@@ -690,15 +798,18 @@ namespace ArthurianAutobattler
         static void FitRosterColumn(TextMeshProUGUI tmp)
         {
             if (tmp == null) return;
-            var body = tmp.rectTransform;
-            var host = body.parent as RectTransform;
+            var host = tmp.rectTransform.parent as RectTransform;
             if (host == null) return;
+            LayoutInlineRosterChrome(host, tmp);
             Canvas.ForceUpdateCanvases();
-            tmp.ForceMeshUpdate();
-            float width = Mathf.Max(80f, host.rect.width - 28f);
-            body.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-            float height = Mathf.Max(host.rect.height, tmp.preferredHeight + 24f);
-            body.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            Transform listTf = host.Find("RosterViewport/UnitRosterList") ?? host.Find("UnitRosterList");
+            var listRt = listTf as RectTransform;
+            if (listRt != null)
+            {
+                float width = Mathf.Max(80f, host.rect.width - 16f);
+                listRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(listRt);
+            }
             var scroll = host.GetComponent<ScrollRect>();
             if (scroll != null)
             {
@@ -819,14 +930,14 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: victory-hearts — ♥ toggle strip under each roster column header.
-        /// Instant toggle; pew hearts refresh via FavoriteHeartBadge.
+        /// tip: hearts-inline-lists — single interactive ♥+name roster per column.
+        /// Instant toggle; pew hearts refresh via FavoriteHeartBadge (no full panel rebuild).
         /// </summary>
         void RebuildVictoryFavoriteRows(GameLoopManager loop)
         {
-            RebuildFavoriteStrip(topUnitsLeaderboardText, BuildTopUnitsFavoriteRows(loop));
-            RebuildFavoriteStrip(deathsColumnText, BuildCasualtyFavoriteRows(loop, deaths: true));
-            RebuildFavoriteStrip(survivorsColumnText, BuildCasualtyFavoriteRows(loop, deaths: false));
+            RebuildUnitRosterList(topUnitsLeaderboardText, BuildTopUnitsFavoriteRows(loop));
+            RebuildUnitRosterList(deathsColumnText, BuildCasualtyFavoriteRows(loop, deaths: true));
+            RebuildUnitRosterList(survivorsColumnText, BuildCasualtyFavoriteRows(loop, deaths: false));
         }
 
         System.Collections.Generic.List<(RecruitInstance recruit, string label)> BuildTopUnitsFavoriteRows(
@@ -842,7 +953,15 @@ namespace ArthurianAutobattler
                 {
                     var e = src[i];
                     if (e == null) continue;
-                    ranked.Add(e);
+                    var copy = e;
+                    RecruitInstance canonical = loop.FindCanonicalRecruit(e.unitID);
+                    if (canonical != null)
+                    {
+                        copy.veteranRank = canonical.EffectiveVeteranRank;
+                        if (string.IsNullOrEmpty(copy.characterName))
+                            copy.characterName = canonical.characterName;
+                    }
+                    ranked.Add(copy);
                 }
             }
             AddAll(loop.lastWaveSurvivors);
@@ -864,15 +983,28 @@ namespace ArthurianAutobattler
                 if (atk != 0) return atk;
                 return b.effectiveSpd.CompareTo(a.effectiveSpd);
             });
+            if (ranked.Count == 0)
+            {
+                rows.Add((null, "<i>No march roster recorded.</i>"));
+                return rows;
+            }
             int n = Mathf.Min(5, ranked.Count);
             for (int i = 0; i < n; i++)
             {
                 var e = ranked[i];
                 if (e == null) continue;
                 var r = loop.FindCanonicalRecruit(e.unitID);
-                string fate = e.died ? "Fallen" : "Survived";
-                rows.Add((r, $"{i + 1}. {e.characterName} · {fate}"));
+                string fate = e.died
+                    ? "<color=#FF8888>Fallen</color>"
+                    : "<color=#7CFF9A>Survived</color>";
+                int hpLeft = e.died ? 0 : (e.remainingHp > 0 ? e.remainingHp : e.effectiveHp);
+                string label =
+                    $"{i + 1}.  <b>{e.characterName}</b>  ({e.unitType})  ★{e.veteranRank}\n"
+                    + $"     {fate}    HP {hpLeft}/{e.effectiveHp}    ATK {e.effectiveAtk}    SPD {e.effectiveSpd:F1}/s";
+                rows.Add((r, label));
             }
+            if (ranked.Count > n)
+                rows.Add((null, $"<i>Showing top {n} of {ranked.Count}.</i>"));
             return rows;
         }
 
@@ -882,19 +1014,50 @@ namespace ArthurianAutobattler
             var rows = new System.Collections.Generic.List<(RecruitInstance, string)>(16);
             if (loop == null) return rows;
             var src = deaths ? loop.lastWaveDeaths : loop.lastWaveSurvivors;
-            if (src == null) return rows;
+            var other = deaths ? loop.lastWaveSurvivors : loop.lastWaveDeaths;
+            if ((src == null || src.Count == 0) && (other == null || other.Count == 0))
+            {
+                rows.Add((null, "<i>No march roster recorded.</i>"));
+                return rows;
+            }
+            if (src == null || src.Count == 0)
+            {
+                rows.Add((null, "— none —"));
+                return rows;
+            }
             for (int i = 0; i < src.Count; i++)
             {
                 var e = src[i];
                 if (e == null) continue;
                 var r = loop.FindCanonicalRecruit(e.unitID);
-                string mark = deaths ? "✕" : "✓";
-                rows.Add((r, $"{mark} {e.characterName} ({e.unitType})"));
+                if (deaths)
+                {
+                    string label =
+                        $"✕  <b>{e.characterName}</b>  ({e.unitType})\n"
+                        + $"     {e.rewardNote}";
+                    rows.Add((r, label));
+                }
+                else
+                {
+                    string train = (e.trainedHP + e.trainedATK + e.trainedSPD) > 0
+                        ? $"trained  HP+{e.trainedHP}   ATK+{e.trainedATK}   SPD+{e.trainedSPD}"
+                        : "trained stats kept";
+                    string label =
+                        $"✓  <b>{e.characterName}</b>  ({e.unitType})\n"
+                        + $"     HP {e.remainingHp}/{e.effectiveHp}    ATK {e.effectiveAtk}    SPD {e.effectiveSpd:F1}/s\n"
+                        + $"     {train}\n"
+                        + $"     {e.rewardNote}";
+                    rows.Add((r, label));
+                }
             }
             return rows;
         }
 
-        void RebuildFavoriteStrip(
+        /// <summary>
+        /// tip: hearts-inline-lists — primary interactive roster under the column header.
+        /// Replaces FavoriteHeartStrip; never dump the same names into Body TMP.
+        /// </summary>
+        void RebuildUnitRosterList(
             TextMeshProUGUI columnBody,
             System.Collections.Generic.List<(RecruitInstance recruit, string label)> rows)
         {
@@ -902,92 +1065,95 @@ namespace ArthurianAutobattler
             var host = columnBody.transform.parent as RectTransform;
             if (host == null) return;
 
-            Transform stripTf = host.Find("FavoriteHeartStrip");
-            GameObject stripGo;
-            if (stripTf == null)
-            {
-                stripGo = new GameObject("FavoriteHeartStrip", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-                stripGo.transform.SetParent(host, false);
-            }
-            else stripGo = stripTf.gameObject;
+            EnsureInlineRosterChrome(host, columnBody);
 
-            var stripRt = stripGo.GetComponent<RectTransform>();
-            stripRt.anchorMin = new Vector2(0f, 0f);
-            stripRt.anchorMax = new Vector2(1f, 0f);
-            stripRt.pivot = new Vector2(0.5f, 0f);
-            stripRt.anchoredPosition = new Vector2(0f, 4f);
-            stripRt.sizeDelta = new Vector2(-8f, 0f);
+            Transform legacyStrip = host.Find("FavoriteHeartStrip");
+            if (legacyStrip != null)
+                DestroyImmediate(legacyStrip.gameObject);
 
-            var vlg = stripGo.GetComponent<VerticalLayoutGroup>();
-            vlg.childAlignment = TextAnchor.LowerLeft;
-            vlg.childControlHeight = true;
-            vlg.childControlWidth = true;
-            vlg.childForceExpandHeight = false;
-            vlg.childForceExpandWidth = true;
-            vlg.spacing = 2f;
-            vlg.padding = new RectOffset(4, 4, 2, 2);
+            Transform listTf = host.Find("RosterViewport/UnitRosterList") ?? host.Find("UnitRosterList");
+            if (listTf == null) return;
+            GameObject listGo = listTf.gameObject;
 
-            var fitter = stripGo.GetComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            for (int i = stripGo.transform.childCount - 1; i >= 0; i--)
-                Destroy(stripGo.transform.GetChild(i).gameObject);
+            for (int i = listGo.transform.childCount - 1; i >= 0; i--)
+                DestroyImmediate(listGo.transform.GetChild(i).gameObject);
 
             if (rows == null || rows.Count == 0)
             {
-                stripGo.SetActive(false);
+                listGo.SetActive(false);
+                columnBody.margin = new Vector4(10f, 6f, 10f, 4f);
                 return;
             }
 
-            stripGo.SetActive(true);
+            listGo.SetActive(true);
             for (int i = 0; i < rows.Count; i++)
             {
                 var entry = rows[i];
-                if (entry.recruit == null) continue;
-                var row = new GameObject("FavRow", typeof(RectTransform), typeof(LayoutElement), typeof(Image));
-                row.transform.SetParent(stripGo.transform, false);
-                row.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.07f, 0.55f);
+                bool interactive = entry.recruit != null;
+                var row = new GameObject(
+                    interactive ? "RosterRow" : "RosterNote",
+                    typeof(RectTransform),
+                    typeof(LayoutElement),
+                    typeof(Image));
+                row.transform.SetParent(listGo.transform, false);
+                row.GetComponent<Image>().color = interactive
+                    ? new Color(0.06f, 0.05f, 0.07f, 0.55f)
+                    : new Color(0f, 0f, 0f, 0f);
                 var le = row.GetComponent<LayoutElement>();
-                le.minHeight = 26f;
-                le.preferredHeight = 26f;
+                le.minHeight = interactive ? 36f : 22f;
+                le.preferredHeight = -1f;
+                le.flexibleWidth = 1f;
 
-                FavoriteHeartBadge.BindToggle(row.transform, entry.recruit, () =>
+                float labelLeft = 6f;
+                if (interactive)
                 {
-                    // Re-paint ♥ glyphs in TMP columns + refresh strips (instant, no anim).
-                    RefreshDeathsSurvivorsMoralePanel();
-                });
-                var heart = row.transform.Find(FavoriteHeartBadge.ToggleChildName) as RectTransform;
-                if (heart != null)
-                {
-                    heart.anchorMin = new Vector2(0f, 0.5f);
-                    heart.anchorMax = new Vector2(0f, 0.5f);
-                    heart.pivot = new Vector2(0f, 0.5f);
-                    heart.anchoredPosition = new Vector2(2f, 0f);
-                    heart.sizeDelta = new Vector2(22f, 22f);
+                    // Instant toggle only — FavoriteHeartBadge already refreshes pew hearts.
+                    // Avoid RefreshDeathsSurvivorsMoralePanel here (full rebuild flicker).
+                    FavoriteHeartBadge.BindToggle(row.transform, entry.recruit, null);
+                    var heart = row.transform.Find(FavoriteHeartBadge.ToggleChildName) as RectTransform;
+                    if (heart != null)
+                    {
+                        heart.anchorMin = new Vector2(0f, 1f);
+                        heart.anchorMax = new Vector2(0f, 1f);
+                        heart.pivot = new Vector2(0f, 1f);
+                        heart.anchoredPosition = new Vector2(4f, -4f);
+                        heart.sizeDelta = new Vector2(24f, 24f);
+                    }
+                    labelLeft = 32f;
                 }
 
-                var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(ContentSizeFitter));
                 labelGo.transform.SetParent(row.transform, false);
                 var lrt = labelGo.GetComponent<RectTransform>();
-                lrt.anchorMin = Vector2.zero;
-                lrt.anchorMax = Vector2.one;
-                lrt.offsetMin = new Vector2(28f, 0f);
+                lrt.anchorMin = new Vector2(0f, 1f);
+                lrt.anchorMax = new Vector2(1f, 1f);
+                lrt.pivot = new Vector2(0.5f, 1f);
+                lrt.anchoredPosition = Vector2.zero;
+                lrt.offsetMin = new Vector2(labelLeft, 0f);
                 lrt.offsetMax = new Vector2(-4f, 0f);
+                var labelFitter = labelGo.GetComponent<ContentSizeFitter>();
+                labelFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                labelFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
                 var tmp = labelGo.GetComponent<TextMeshProUGUI>();
-                tmp.text = entry.label;
+                tmp.text = entry.label ?? "";
                 tmp.fontSize = 13f;
                 tmp.color = new Color(0.92f, 0.88f, 0.78f, 1f);
-                tmp.alignment = TextAlignmentOptions.MidlineLeft;
-                tmp.textWrappingMode = TextWrappingModes.NoWrap;
-                tmp.overflowMode = TextOverflowModes.Ellipsis;
+                tmp.alignment = TextAlignmentOptions.TopLeft;
+                tmp.textWrappingMode = TextWrappingModes.Normal;
+                tmp.overflowMode = TextOverflowModes.Overflow;
                 tmp.raycastTarget = false;
-                tmp.richText = false;
+                tmp.richText = true;
+                tmp.lineSpacing = 2f;
+
+                Canvas.ForceUpdateCanvases();
+                tmp.ForceMeshUpdate();
+                float rowH = Mathf.Max(le.minHeight, tmp.preferredHeight + 8f);
+                le.preferredHeight = rowH;
+                lrt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(18f, tmp.preferredHeight));
             }
 
-            // Leave room at the bottom of the scroll body so hearts are not clipped.
-            if (columnBody != null)
-                columnBody.margin = new Vector4(10f, 8f, 10f, 8f + Mathf.Min(140f, rows.Count * 28f));
+            columnBody.margin = new Vector4(10f, 6f, 10f, 4f);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(listGo.GetComponent<RectTransform>());
         }
 
         /// <summary>Last-resort: always leave a clickable Next Night on the victory canvas.</summary>

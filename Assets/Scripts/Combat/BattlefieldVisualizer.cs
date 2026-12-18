@@ -1,3 +1,4 @@
+// tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.

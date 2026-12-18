@@ -1,3 +1,4 @@
+// tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: rivalry-highlight — SetRivalryCover paints a purple partly transparent wash on live rivals; SoftPromote Persist untouched.
 // tip: seatview-sync-land — Force Sync must keep FlashThiefGlint inside PaperDollSeatView; SoftPromote Persist untouched.

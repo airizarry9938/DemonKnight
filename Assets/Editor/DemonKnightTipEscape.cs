@@ -1,3 +1,4 @@
+// tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
 // tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
@@ -119,7 +120,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "favorite-heart-land";
+    public const string TipPackageId = "hearts-inline-lists";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1400,7 +1401,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatDeathsColumn", StringComparison.Ordinal) < 0
+                || body.IndexOf("FormatDeathsColumnHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
@@ -1512,6 +1517,9 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
@@ -1668,9 +1676,10 @@ public static class DemonKnightTipEscape
             // tip: favorite-heart-land — callers compile from the GameDataTypes embed.
             if (body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
-                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0)
+                || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing FavoriteHeartBadge embed / favorite-heart-land";
+                why = "GameDataTypes missing FavoriteHeartBadge embed / hearts-inline-lists";
                 return false;
             }
             return true;
@@ -1914,7 +1923,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (favorite-heart-land)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (hearts-inline-lists)", false, 0)]
     
     public static void EscapeMenu()
     {
