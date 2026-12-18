@@ -144,8 +144,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → negotiate-stakes (set after feature commit). SoftPromote Persist untouched.
-    public const string HardTipSha = "4b97a47816c81f620050cff55781435d52cdbc43";
+    /// HardTip pin → negotiate-stakes feature 6c07dc6. SoftPromote Persist untouched.
+    public const string HardTipSha = "6c07dc6962d8a214900fa5b0850844fbcd14d9b3";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
