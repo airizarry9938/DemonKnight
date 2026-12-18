@@ -153,6 +153,7 @@ namespace ArthurianAutobattler
                 onRightClick: onRightClick);
             GetComponent<PewSeatHoverHighlight>()?.BindRecruit(recruit);
             VictoryStarBadge.Apply(transform, recruit);
+            FavoriteHeartBadge.Apply(transform, recruit);
 
             var anim = ModularSpriteAnimator.EnsureOn(gameObject);
             if (useLibraryArt)
@@ -237,6 +238,7 @@ namespace ArthurianAutobattler
             if (moodLayer != null) moodLayer.enabled = false;
             if (seatLabel != null) seatLabel.text = "";
             VictoryStarBadge.Clear(transform);
+            FavoriteHeartBadge.Clear(transform);
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null) anim.enabled = false;
             if (seatButton != null)
@@ -312,6 +314,8 @@ namespace ArthurianAutobattler
                 if (n == VictoryStarBadge.ChildName
                     || n == "StarIcon"
                     || n == "StarBg"
+                    || n == FavoriteHeartBadge.ChildName
+                    || n == "HeartIcon"
                     || n == "PewHoverRim"
                     || n == "RivalryCover")
                     return true;

@@ -11,7 +11,8 @@
 // tip: upgrade-hud — jackpot free hire flag stays on RecruitInstance; SoftPromote Persist untouched.
 // tip: battle-attack-leap — Tab 7 attack clip plays during the short leap; SoftPromote Persist untouched.
 // tip: battle-dice-turns — Tab 7 heal slot for sequential healer beats; SoftPromote Persist untouched.
-// tip: victory-leaderboard — WaveCasualtyEntry.remainingHp for the victory top-units board; SoftPromote Persist untouched.
+    // tip: victory-hearts — RecruitInstance.isFavorite heart favorites; SoftPromote Persist untouched.
+    // tip: victory-leaderboard — WaveCasualtyEntry.remainingHp for the victory top-units board; SoftPromote Persist untouched.
 // tip: tab7-battle-custom-frames — FindAttackSlot prefers Action 1 / basic_attack_1 slots that have custom frames; SoftPromote Persist untouched.
 // tip: tab7-action1-battle — Action 1 / action_1 resolves as the battle attack slot; Tab 7 wins over Tab 6; SoftPromote Persist untouched.
 // tip: tab7-play-basic-attack — ResolvePlayDurationSec covers custom frame holds in battle; SoftPromote Persist untouched.
@@ -254,6 +255,12 @@ namespace ArthurianAutobattler
 
         /// <summary>tip: negotiate-bribe — extra gold paid via Negotiate bribe markup this wave (resets Next Night).</summary>
         public int waveHireMarkupPaid;
+
+        /// <summary>
+        /// tip: victory-hearts — player-marked favorite. JsonUtility-safe flat bool.
+        /// Survives waves with the unit; cleared when the unit is gone or on New Game wipe.
+        /// </summary>
+        public bool isFavorite;
 
         /// <summary>King's Draft hero — persists until killed (unlike wave-only Church Legends).</summary>
         public bool isDraftHero;
@@ -766,6 +773,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = src.mediateCostReduction,
                 isBribedThisWave = src.isBribedThisWave,
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
+                isFavorite = src.isFavorite,
                 isDraftHero = src.isDraftHero,
                 persistsUntilKilled = src.persistsUntilKilled,
                 hiddenTraitId = src.hiddenTraitId,
@@ -5868,6 +5876,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = src.mediateCostReduction,
                 isBribedThisWave = src.isBribedThisWave,
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
+                isFavorite = src.isFavorite,
                 hiddenTraitId = src.hiddenTraitId,
                 secretArchetype = src.secretArchetype,
                 potentialMultiplier = src.potentialMultiplier,

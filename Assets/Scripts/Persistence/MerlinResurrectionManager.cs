@@ -8,6 +8,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: victory-hearts — TOP UNITS | all-units horizontal split + favorite ♥ toggles; SoftPromote Persist untouched.
     // tip: victory-leaderboard — victory overlay: King's Draft card explainers, full roster scroll, top-units board.
     // tip: victory-panel-spacing — victory / deaths / survivors screens use smaller type, split columns, extra gap.
     // tip: fix-error-pause-lognoise — demote Play Mode milestone logs (Console Error Pause was freezing Editor).
@@ -583,6 +584,8 @@ namespace ArthurianAutobattler
                 topUnitsLeaderboardText.gameObject.SetActive(true);
                 FitRosterColumn(topUnitsLeaderboardText);
             }
+            // tip: victory-hearts — interactive ♥ rows beside the readable TMP columns.
+            RebuildVictoryFavoriteRows(loop);
             if (deathsSurvivorsMoraleText != null)
             {
                 deathsSurvivorsMoraleText.text = morale;
@@ -750,8 +753,9 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: victory-leaderboard — separate bands: headline, gold, leaderboard,
-        /// deaths, survivors, morale, then three explained King's Draft cards.
+        /// tip: victory-hearts — headline + gold on top; TOP UNITS left and
+        /// Deaths|Survivors (all-units) right on one horizontal band; morale under.
+        /// tip: victory-leaderboard — King's Draft cards stay below with room.
         /// </summary>
         public void LayoutVictoryReadability()
         {
@@ -765,39 +769,40 @@ namespace ArthurianAutobattler
 
             bool hasGold = !string.IsNullOrEmpty(lastVictoryGoldLedger);
             bool showDraft = victoryDraftVisible;
-            float loreBottom = showDraft ? 0.905f : 0.835f;
+            float loreBottom = showDraft ? 0.915f : 0.855f;
             if (loreNarrativeText != null)
             {
-                PlaceBand(loreNarrativeText.rectTransform, 0.06f, 0.94f, loreBottom, 0.985f);
+                PlaceBand(loreNarrativeText.rectTransform, 0.06f, 0.94f, loreBottom, 0.988f);
                 StyleReadableTmp(loreNarrativeText, 24f, TextAlignmentOptions.Center, new Color(0.95f, 0.88f, 0.65f, 1f));
             }
 
-            float midTop = showDraft ? 0.895f : 0.825f;
-            float midBottom = showDraft ? 0.745f : 0.675f;
+            // Gold ledger: full-width thin band under the headline (not stacked on TOP UNITS).
+            float goldTop = showDraft ? 0.905f : 0.845f;
+            float goldBottom = showDraft ? 0.835f : 0.775f;
             if (victoryGoldLedgerText != null)
             {
                 if (hasGold)
-                    PlaceBand(victoryGoldLedgerText.rectTransform, 0.04f, 0.48f, midBottom, midTop);
+                    PlaceBand(victoryGoldLedgerText.rectTransform, 0.04f, 0.96f, goldBottom, goldTop);
                 victoryGoldLedgerText.gameObject.SetActive(hasGold);
-                StyleReadableTmp(victoryGoldLedgerText, 17f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
-            }
-            if (topUnitsLeaderboardText != null)
-            {
-                float x0 = hasGold ? 0.52f : 0.18f;
-                float x1 = hasGold ? 0.96f : 0.82f;
-                PlaceBand(topUnitsLeaderboardText.transform.parent as RectTransform, x0, x1, midBottom, midTop);
-                topUnitsLeaderboardText.gameObject.SetActive(true);
+                StyleReadableTmp(victoryGoldLedgerText, 16f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
             }
 
-            float columnsTop = midBottom - 0.012f;
-            float columnsBottom = showDraft ? 0.500f : 0.220f;
+            // Main units band: TOP UNITS (left) | Deaths + Survivors (right) — side by side.
+            float unitsTop = (hasGold ? goldBottom : goldTop) - 0.010f;
+            float unitsBottom = showDraft ? 0.500f : 0.220f;
+            if (topUnitsLeaderboardText != null)
+            {
+                PlaceBand(topUnitsLeaderboardText.transform.parent as RectTransform, 0.04f, 0.36f, unitsBottom, unitsTop);
+                topUnitsLeaderboardText.gameObject.SetActive(true);
+            }
             if (deathsColumnText != null)
-                PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.04f, 0.49f, columnsBottom, columnsTop);
+                PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.38f, 0.66f, unitsBottom, unitsTop);
             if (survivorsColumnText != null)
-                PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.51f, 0.96f, columnsBottom, columnsTop);
+                PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.68f, 0.96f, unitsBottom, unitsTop);
+
             if (deathsSurvivorsMoraleText != null)
             {
-                float moraleTop = columnsBottom - 0.006f;
+                float moraleTop = unitsBottom - 0.006f;
                 float moraleBottom = showDraft ? 0.458f : 0.176f;
                 PlaceBand(deathsSurvivorsMoraleText.rectTransform, 0.06f, 0.94f, moraleBottom, moraleTop);
                 StyleReadableTmp(deathsSurvivorsMoraleText, 16f, TextAlignmentOptions.Center, new Color(0.9f, 0.88f, 0.78f, 1f));
@@ -810,6 +815,178 @@ namespace ArthurianAutobattler
             FitRosterColumn(deathsColumnText);
             FitRosterColumn(survivorsColumnText);
             FitRosterColumn(topUnitsLeaderboardText);
+        }
+
+        /// <summary>
+        /// tip: victory-hearts — ♥ toggle strip under each roster column header.
+        /// Instant toggle; pew hearts refresh via FavoriteHeartBadge.
+        /// </summary>
+        void RebuildVictoryFavoriteRows(GameLoopManager loop)
+        {
+            RebuildFavoriteStrip(topUnitsLeaderboardText, BuildTopUnitsFavoriteRows(loop));
+            RebuildFavoriteStrip(deathsColumnText, BuildCasualtyFavoriteRows(loop, deaths: true));
+            RebuildFavoriteStrip(survivorsColumnText, BuildCasualtyFavoriteRows(loop, deaths: false));
+        }
+
+        System.Collections.Generic.List<(RecruitInstance recruit, string label)> BuildTopUnitsFavoriteRows(
+            GameLoopManager loop)
+        {
+            var rows = new System.Collections.Generic.List<(RecruitInstance, string)>(8);
+            if (loop == null) return rows;
+            var ranked = new System.Collections.Generic.List<WaveCasualtyEntry>();
+            void AddAll(System.Collections.Generic.List<WaveCasualtyEntry> src)
+            {
+                if (src == null) return;
+                for (int i = 0; i < src.Count; i++)
+                {
+                    var e = src[i];
+                    if (e == null) continue;
+                    ranked.Add(e);
+                }
+            }
+            AddAll(loop.lastWaveSurvivors);
+            AddAll(loop.lastWaveDeaths);
+            ranked.Sort((a, b) =>
+            {
+                if (a == null && b == null) return 0;
+                if (a == null) return 1;
+                if (b == null) return -1;
+                int surv = (a.died ? 1 : 0).CompareTo(b.died ? 1 : 0);
+                if (surv != 0) return surv;
+                int stars = b.veteranRank.CompareTo(a.veteranRank);
+                if (stars != 0) return stars;
+                int hpA = a.died ? 0 : (a.remainingHp > 0 ? a.remainingHp : a.effectiveHp);
+                int hpB = b.died ? 0 : (b.remainingHp > 0 ? b.remainingHp : b.effectiveHp);
+                int hp = hpB.CompareTo(hpA);
+                if (hp != 0) return hp;
+                int atk = b.effectiveAtk.CompareTo(a.effectiveAtk);
+                if (atk != 0) return atk;
+                return b.effectiveSpd.CompareTo(a.effectiveSpd);
+            });
+            int n = Mathf.Min(5, ranked.Count);
+            for (int i = 0; i < n; i++)
+            {
+                var e = ranked[i];
+                if (e == null) continue;
+                var r = loop.FindCanonicalRecruit(e.unitID);
+                string fate = e.died ? "Fallen" : "Survived";
+                rows.Add((r, $"{i + 1}. {e.characterName} · {fate}"));
+            }
+            return rows;
+        }
+
+        System.Collections.Generic.List<(RecruitInstance recruit, string label)> BuildCasualtyFavoriteRows(
+            GameLoopManager loop, bool deaths)
+        {
+            var rows = new System.Collections.Generic.List<(RecruitInstance, string)>(16);
+            if (loop == null) return rows;
+            var src = deaths ? loop.lastWaveDeaths : loop.lastWaveSurvivors;
+            if (src == null) return rows;
+            for (int i = 0; i < src.Count; i++)
+            {
+                var e = src[i];
+                if (e == null) continue;
+                var r = loop.FindCanonicalRecruit(e.unitID);
+                string mark = deaths ? "✕" : "✓";
+                rows.Add((r, $"{mark} {e.characterName} ({e.unitType})"));
+            }
+            return rows;
+        }
+
+        void RebuildFavoriteStrip(
+            TextMeshProUGUI columnBody,
+            System.Collections.Generic.List<(RecruitInstance recruit, string label)> rows)
+        {
+            if (columnBody == null) return;
+            var host = columnBody.transform.parent as RectTransform;
+            if (host == null) return;
+
+            Transform stripTf = host.Find("FavoriteHeartStrip");
+            GameObject stripGo;
+            if (stripTf == null)
+            {
+                stripGo = new GameObject("FavoriteHeartStrip", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+                stripGo.transform.SetParent(host, false);
+            }
+            else stripGo = stripTf.gameObject;
+
+            var stripRt = stripGo.GetComponent<RectTransform>();
+            stripRt.anchorMin = new Vector2(0f, 0f);
+            stripRt.anchorMax = new Vector2(1f, 0f);
+            stripRt.pivot = new Vector2(0.5f, 0f);
+            stripRt.anchoredPosition = new Vector2(0f, 4f);
+            stripRt.sizeDelta = new Vector2(-8f, 0f);
+
+            var vlg = stripGo.GetComponent<VerticalLayoutGroup>();
+            vlg.childAlignment = TextAnchor.LowerLeft;
+            vlg.childControlHeight = true;
+            vlg.childControlWidth = true;
+            vlg.childForceExpandHeight = false;
+            vlg.childForceExpandWidth = true;
+            vlg.spacing = 2f;
+            vlg.padding = new RectOffset(4, 4, 2, 2);
+
+            var fitter = stripGo.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            for (int i = stripGo.transform.childCount - 1; i >= 0; i--)
+                Destroy(stripGo.transform.GetChild(i).gameObject);
+
+            if (rows == null || rows.Count == 0)
+            {
+                stripGo.SetActive(false);
+                return;
+            }
+
+            stripGo.SetActive(true);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var entry = rows[i];
+                if (entry.recruit == null) continue;
+                var row = new GameObject("FavRow", typeof(RectTransform), typeof(LayoutElement), typeof(Image));
+                row.transform.SetParent(stripGo.transform, false);
+                row.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.07f, 0.55f);
+                var le = row.GetComponent<LayoutElement>();
+                le.minHeight = 26f;
+                le.preferredHeight = 26f;
+
+                FavoriteHeartBadge.BindToggle(row.transform, entry.recruit, () =>
+                {
+                    // Re-paint ♥ glyphs in TMP columns + refresh strips (instant, no anim).
+                    RefreshDeathsSurvivorsMoralePanel();
+                });
+                var heart = row.transform.Find(FavoriteHeartBadge.ToggleChildName) as RectTransform;
+                if (heart != null)
+                {
+                    heart.anchorMin = new Vector2(0f, 0.5f);
+                    heart.anchorMax = new Vector2(0f, 0.5f);
+                    heart.pivot = new Vector2(0f, 0.5f);
+                    heart.anchoredPosition = new Vector2(2f, 0f);
+                    heart.sizeDelta = new Vector2(22f, 22f);
+                }
+
+                var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                labelGo.transform.SetParent(row.transform, false);
+                var lrt = labelGo.GetComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero;
+                lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = new Vector2(28f, 0f);
+                lrt.offsetMax = new Vector2(-4f, 0f);
+                var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+                tmp.text = entry.label;
+                tmp.fontSize = 13f;
+                tmp.color = new Color(0.92f, 0.88f, 0.78f, 1f);
+                tmp.alignment = TextAlignmentOptions.MidlineLeft;
+                tmp.textWrappingMode = TextWrappingModes.NoWrap;
+                tmp.overflowMode = TextOverflowModes.Ellipsis;
+                tmp.raycastTarget = false;
+                tmp.richText = false;
+            }
+
+            // Leave room at the bottom of the scroll body so hearts are not clipped.
+            if (columnBody != null)
+                columnBody.margin = new Vector4(10f, 8f, 10f, 8f + Mathf.Min(140f, rows.Count * 28f));
         }
 
         /// <summary>Last-resort: always leave a clickable Next Night on the victory canvas.</summary>

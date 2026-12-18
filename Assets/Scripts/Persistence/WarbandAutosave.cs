@@ -63,6 +63,8 @@ namespace ArthurianAutobattler
         /// <summary>tip: negotiate-bribe — per-unit bribe this wave.</summary>
         public bool isBribedThisWave;
         public int waveHireMarkupPaid;
+        /// <summary>tip: victory-hearts — player favorite heart.</summary>
+        public bool isFavorite;
         public bool isDraftHero;
         public bool persistsUntilKilled;
         public string hiddenTraitId;
@@ -316,6 +318,7 @@ namespace ArthurianAutobattler
             dest.mediateCostReduction = Mathf.Max(dest.mediateCostReduction, src.mediateCostReduction);
             dest.isBribedThisWave = dest.isBribedThisWave || src.isBribedThisWave;
             dest.waveHireMarkupPaid = Mathf.Max(dest.waveHireMarkupPaid, src.waveHireMarkupPaid);
+            dest.isFavorite = dest.isFavorite || src.isFavorite;
             dest.isDraftHero = dest.isDraftHero || src.isDraftHero;
             dest.persistsUntilKilled = dest.persistsUntilKilled || src.persistsUntilKilled;
             if (!string.IsNullOrEmpty(src.hiddenTraitId)) dest.hiddenTraitId = src.hiddenTraitId;
@@ -465,6 +468,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = r.mediateCostReduction,
                 isBribedThisWave = r.isBribedThisWave,
                 waveHireMarkupPaid = r.waveHireMarkupPaid,
+                isFavorite = r.isFavorite,
                 isDraftHero = r.isDraftHero,
                 persistsUntilKilled = r.persistsUntilKilled,
                 hiddenTraitId = r.hiddenTraitId ?? "",
@@ -554,6 +558,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = s.mediateCostReduction,
                 isBribedThisWave = s.isBribedThisWave,
                 waveHireMarkupPaid = s.waveHireMarkupPaid,
+                isFavorite = s.isFavorite,
                 isDraftHero = s.isDraftHero,
                 persistsUntilKilled = s.persistsUntilKilled,
                 hiddenTraitId = s.hiddenTraitId,

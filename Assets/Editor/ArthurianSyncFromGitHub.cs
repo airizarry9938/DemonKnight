@@ -1,3 +1,4 @@
+// tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — per-unit Negotiate bribe replaces global Mediate; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
@@ -130,10 +131,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "6c07dc6962d8a214900fa5b0850844fbcd14d9b3"; // pin → negotiate-stakes feature 6c07dc6
+    public const string HardTipCommitSha = "07409cfe13b9cdbd0d82af9cc0df5cc91945a5b5"; // pin → victory-hearts feature 07409cf
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "negotiate-stakes";
+    private const string ExpectedPackageId = "victory-hearts";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -153,6 +154,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "negotiate-stakes",
+            "negotiate-bribe",
             "veteran-stars",
             "battle-zoom-out",
             "thief-hud-march",
@@ -474,6 +477,7 @@ public static class ArthurianSyncFromGitHub
         // tip: row-attack-defense — BattlefieldVisualizer MustRestore with UnitVisualActor (FRONT defend stance).
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: somerset-gameplay-overhaul — MustRestore every touched gameplay file.
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
@@ -1232,6 +1236,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatDeathsColumn", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
@@ -1360,6 +1365,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-leaderboard", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
@@ -1655,9 +1661,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EvaluateUnitLinks", StringComparison.Ordinal) < 0
                 || body.IndexOf("isBribedThisWave", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
-                || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0)
+                || body.IndexOf("negotiate-stakes", StringComparison.Ordinal) < 0
+                || body.IndexOf("isFavorite", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-hearts", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing RivalryEvaluator / negotiate-stakes";
+                why = "GameDataTypes missing RivalryEvaluator / victory-hearts favorites";
                 return false;
             }
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
@@ -2242,6 +2250,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownsfolkPortraitView.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Editor/ArthurianAlignCrowdPews.cs",
         "Assets/Editor/ArthurianFixMisplacedScripts.cs",
@@ -2292,6 +2301,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/UI/PewSeatHoverHighlight.cs",
         "Assets/Scripts/Systems/StageParallaxController.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         // tip: seatview-flashthief-cs0103 — AtomicCritical Church + PaperDoll + Townsfolk together (CS1061 / CS0103).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
@@ -2391,6 +2401,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: sync-pin-hardtip-actors / sync-accept-tip-actors — Force Delete must restore facing + star suppress.
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
+        "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         // tip: fix-architect-layout-editor-gone — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         // tip: fix-characterdatabase-cs0246 — Force Delete + ValidateCritical tip-marker reject wiped DB → TownRNG CS0246.
@@ -5020,6 +5031,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FormatMoraleFooter")
                    && body.Contains("FormatTopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
+                   && body.Contains("victory-hearts")
                    && body.Contains("battle-dice-turns")
                    && body.Contains("battle-attack-leap")
                    && body.Contains("rivalry-highlight")
@@ -5301,6 +5313,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("LayoutVictoryReadability")
                    && body.Contains("victory-leaderboard")
+                   && body.Contains("victory-hearts")
                    && body.Contains("battle-dice-turns")
                    && body.Contains("battle-attack-leap")
                    && body.Contains("rivalry-highlight")
@@ -5414,6 +5427,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("VictoryGoldLedger")
                    && body.Contains("TopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
+                   && body.Contains("victory-hearts")
                    && !body.Contains("nextRunButtonWired")
                    && !body.Contains("endRunButtonWired")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] Wave victory screen ready")
@@ -5452,6 +5466,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("SetMenuLocked")
                    && body.Contains("menuLocked")
                    && body.Contains("VictoryStarBadge.Apply")
+                   && body.Contains("FavoriteHeartBadge.Apply")
                    && body.Contains("IsProtectedSeatChrome")
                    && body.Contains("ModularSpriteAnimator")
                    && body.Contains("DA-59 EMBEDDED ModularSpriteAnimator")

@@ -375,6 +375,7 @@ namespace ArthurianAutobattler
             }
 
             VictoryStarBadge.Apply(btnObj.transform, recruit);
+            FavoriteHeartBadge.Apply(btnObj.transform, recruit);
 
             Button btn = btnObj.GetComponent<Button>();
             if (btn != null)

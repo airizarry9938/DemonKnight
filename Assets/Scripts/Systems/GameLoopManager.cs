@@ -19,6 +19,7 @@
 // tip: upgrade-hud — HUD awards count, stacked dice awards, TryBlockPausedTownAction retained; SoftPromote Persist untouched.
 // tip: battle-attack-leap — GameLoop companion for attack leaps; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-dice-turns — GameLoop companion for sequential dice battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: victory-hearts — favorite hearts persist on RecruitInstance; SoftPromote Persist untouched.
 // tip: victory-leaderboard — top-units board ranked by survival, stars, then HP/ATK/SPD; SoftPromote Persist untouched.
 // tip: victory-panel-spacing — spaced Deaths / Survivors / Morale columns; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
@@ -959,7 +960,8 @@ namespace ArthurianAutobattler
             }
         }
 
-        RecruitInstance FindCanonicalRecruit(string unitId)
+        /// <summary>tip: victory-hearts — resolve a marched unit back to the live pew / party instance.</summary>
+        public RecruitInstance FindCanonicalRecruit(string unitId)
         {
             if (string.IsNullOrEmpty(unitId)) return null;
             if (recruitedParty != null)
@@ -1001,7 +1003,9 @@ namespace ArthurianAutobattler
             foreach (var d in lastWaveDeaths)
             {
                 if (d == null) continue;
-                sb.AppendLine($"✕  <b>{d.characterName}</b>  ({d.unitType})");
+                var canon = FindCanonicalRecruit(d.unitID);
+                string heart = canon != null && canon.isFavorite ? "<color=#EB3852>♥</color> " : "";
+                sb.AppendLine($"✕  {heart}<b>{d.characterName}</b>  ({d.unitType})");
                 sb.AppendLine($"     {d.rewardNote}");
                 sb.AppendLine();
             }
@@ -1027,10 +1031,12 @@ namespace ArthurianAutobattler
             foreach (var s in lastWaveSurvivors)
             {
                 if (s == null) continue;
+                var canon = FindCanonicalRecruit(s.unitID);
+                string heart = canon != null && canon.isFavorite ? "<color=#EB3852>♥</color> " : "";
                 string train = (s.trainedHP + s.trainedATK + s.trainedSPD) > 0
                     ? $"trained  HP+{s.trainedHP}   ATK+{s.trainedATK}   SPD+{s.trainedSPD}"
                     : "trained stats kept";
-                sb.AppendLine($"✓  <b>{s.characterName}</b>  ({s.unitType})");
+                sb.AppendLine($"✓  {heart}<b>{s.characterName}</b>  ({s.unitType})");
                 sb.AppendLine($"     HP {s.remainingHp}/{s.effectiveHp}    ATK {s.effectiveAtk}    SPD {s.effectiveSpd:F1}/s");
                 sb.AppendLine($"     {train}");
                 sb.AppendLine($"     {s.rewardNote}");
@@ -1081,9 +1087,11 @@ namespace ArthurianAutobattler
             for (int i = 0; i < n; i++)
             {
                 var u = ranked[i];
+                var canon = FindCanonicalRecruit(u.unitID);
+                string heart = canon != null && canon.isFavorite ? "<color=#EB3852>♥</color> " : "";
                 string fate = u.died ? "<color=#FF8888>Fallen</color>" : "<color=#7CFF9A>Survived</color>";
                 int hpLeft = u.died ? 0 : (u.remainingHp > 0 ? u.remainingHp : u.effectiveHp);
-                sb.AppendLine($"{i + 1}.  <b>{u.characterName}</b>  ({u.unitType})  ★{u.veteranRank}");
+                sb.AppendLine($"{i + 1}.  {heart}<b>{u.characterName}</b>  ({u.unitType})  ★{u.veteranRank}");
                 sb.AppendLine($"     {fate}    HP {hpLeft}/{u.effectiveHp}    ATK {u.effectiveAtk}    SPD {u.effectiveSpd:F1}/s");
                 sb.AppendLine();
             }

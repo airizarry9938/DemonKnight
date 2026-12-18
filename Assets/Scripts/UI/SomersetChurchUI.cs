@@ -1,3 +1,4 @@
+// tip: victory-hearts — heart favorites on dossier / warband / pews; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — Hire→Negotiate overlay; per-unit rivalry/friend washes; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
@@ -2770,6 +2771,7 @@ public class SomersetChurchUI : MonoBehaviour
                         poolSprite = null;
                     EnsureSeatImageAssignedOnly(go, poolSprite ?? authored?.previewOrOverrideSprite, recruit);
                     VictoryStarBadge.Apply(go.transform, recruit);
+                    FavoriteHeartBadge.Apply(go.transform, recruit);
                     Button btn = go.GetComponent<Button>();
                     if (btn != null)
                     {
@@ -3453,6 +3455,28 @@ public class SomersetChurchUI : MonoBehaviour
             if (gossip != null) gossip.gameObject.SetActive(false);
         }
 
+        /// <summary>tip: victory-hearts — ♥ toggle on the dossier next to the portrait.</summary>
+        void EnsureDossierFavoriteHeart()
+        {
+            if (dossierModal == null || selected == null) return;
+            var btn = FavoriteHeartBadge.BindToggle(dossierModal.transform, selected, () =>
+            {
+                RefreshDossier();
+                RefreshWarbandPanel();
+            });
+            if (btn == null) return;
+            var rt = btn.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(0f, 1f);
+                rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = new Vector2(12f, -12f);
+                rt.sizeDelta = new Vector2(32f, 32f);
+            }
+            btn.transform.SetAsLastSibling();
+        }
+
         /// <summary>Larger stats panel — intel / hire / ATK·HP·SPD train evenly spaced.</summary>
         void CompactUnitStatsPanel()
         {
@@ -3821,6 +3845,7 @@ public class SomersetChurchUI : MonoBehaviour
                 ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
 
             ApplyDossierPortrait(selected);
+            EnsureDossierFavoriteHeart();
 
             if (dossierStats != null)
                 dossierStats.text = selected.GetDisplayDescription(grudge, discount);
@@ -5156,6 +5181,7 @@ public class SomersetChurchUI : MonoBehaviour
                         ApplyWarbandPositionOutline(buttons[1], !frontSelected);
                     }
                     AddSellButtonToWarbandRow(row, m);
+                    FavoriteHeartBadge.BindToggle(row.transform, m, RefreshWarbandPanel);
                     WireWarbandUnitSelect(row, m);
                 }
                 else
@@ -5163,6 +5189,7 @@ public class SomersetChurchUI : MonoBehaviour
                     row = BuildWarbandFallbackRow(warbandListContainer, body);
                     AddTrainButtonsToRow(row, m);
                     AddSellButtonToWarbandRow(row, m);
+                    FavoriteHeartBadge.BindToggle(row.transform, m, RefreshWarbandPanel);
                     WireWarbandUnitSelect(row, m);
                 }
             }
