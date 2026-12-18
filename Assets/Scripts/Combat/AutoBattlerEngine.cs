@@ -29,6 +29,7 @@ namespace ArthurianAutobattler
     // tip: rivalry-highlight — AutoBattler companion; SoftPromote Persist untouched.
     // tip: battle-attack-leap — every attack leaps the sprite toward the directed unit; SoftPromote Persist untouched.
     // tip: battle-dice-turns — every living unit rolls a hidden d6, including FRONT; FRONT/BACK only choose who enemies hit first; SoftPromote Persist untouched.
+    // tip: battle-alt-turns — living good and evil alternate one unit at a time (not all-good then all-evil); SoftPromote Persist untouched.
     // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.
     // tip: negotiate-bribe — per-unit rivalry/friend combat tags at battle start; SoftPromote Persist untouched.
     public class AutoBattlerEngine : MonoBehaviour
@@ -234,7 +235,6 @@ namespace ArthurianAutobattler
             }
             ApplyFolkHeroAuras();
             TriggerBattleStartPassives();
-            _playerPhaseNext = true;
             _phaseQueue = null;
             _phaseIndex = 0;
             _watchedBeatTimer = 0f;
@@ -553,8 +553,7 @@ namespace ArthurianAutobattler
 
         int _combatTurnIndex;
         private float _postAttackPauseTimer;
-        /// <summary>tip: battle-dice-turns — true = player units act next, one at a time; false = enemies.</summary>
-        private bool _playerPhaseNext = true;
+        /// <summary>tip: battle-alt-turns — interleaved good/evil living units for the current round.</summary>
         private List<CombatUnit> _phaseQueue;
         private int _phaseIndex;
         private float _watchedBeatTimer;
@@ -670,40 +669,49 @@ namespace ArthurianAutobattler
                 if (actor.petrifiedTimer > 0f || actor.charmedTimer > 0f) continue;
 
                 bool struck;
-                if (_playerPhaseNext)
-                    struck = ResolvePlayerVolley(
-                        playerArmy.Where(u => u != null && u.IsAlive).ToList(),
-                        demonArmy.Where(u => u != null && u.IsAlive).ToList(),
-                        actor);
-                else
+                // tip: battle-alt-turns — resolve by actor side, not by whole-side phases.
+                if (actor.isDemon)
                     struck = ResolveEnemyVolley(
                         playerArmy.Where(u => u != null && u.IsAlive).ToList(),
                         demonArmy.Where(u => u != null && u.IsAlive).ToList(),
                         actor);
+                else
+                    struck = ResolvePlayerVolley(
+                        playerArmy.Where(u => u != null && u.IsAlive).ToList(),
+                        demonArmy.Where(u => u != null && u.IsAlive).ToList(),
+                        actor);
 
-                _watchedBeatTimer = WatchedBeatSeconds(_phaseQueue.Count);
+                // Pace from living count on the actor's side so large warbands stay readable.
+                int sideLiving = actor.isDemon
+                    ? demonArmy.Count(u => u != null && u.IsAlive)
+                    : playerArmy.Count(u => u != null && u.IsAlive);
+                _watchedBeatTimer = WatchedBeatSeconds(sideLiving);
                 if (struck && attackResolvePause > 0f)
                     _postAttackPauseTimer = 0f;
                 return;
             }
 
-            if (!_playerPhaseNext)
-            {
-                _combatTurnIndex++;
-                ApplyGreenKnightTurnRegen();
-            }
-            _playerPhaseNext = !_playerPhaseNext;
+            // Full interleaved round finished — advance combat turn + Green Knight regen.
+            _combatTurnIndex++;
+            ApplyGreenKnightTurnRegen();
             _phaseQueue = null;
             _phaseIndex = 0;
         }
 
         void BeginDicePhase()
         {
-            // Player units in army list order, then enemies in horde list order.
-            // FRONT and BACK both roll. Row only gates who enemies may hit.
-            _phaseQueue = _playerPhaseNext
-                ? playerArmy.Where(u => u != null && u.IsAlive).ToList()
-                : demonArmy.Where(u => u != null && u.IsAlive).ToList();
+            // tip: battle-alt-turns — round-robin living units with side alternating:
+            // good, evil, good, evil… When one side runs out, remaining living units of
+            // the other side finish the round. FRONT/BACK still only gate who enemies hit.
+            var goods = playerArmy.Where(u => u != null && u.IsAlive).ToList();
+            var evils = demonArmy.Where(u => u != null && u.IsAlive).ToList();
+            _phaseQueue = new List<CombatUnit>(goods.Count + evils.Count);
+            int gi = 0, ei = 0;
+            while (gi < goods.Count || ei < evils.Count)
+            {
+                if (gi < goods.Count) _phaseQueue.Add(goods[gi++]);
+                if (ei < evils.Count) _phaseQueue.Add(evils[ei++]);
+            }
             _phaseIndex = 0;
         }
 

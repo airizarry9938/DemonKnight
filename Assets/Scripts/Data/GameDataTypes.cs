@@ -1,3 +1,5 @@
+// tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
+// tip: victory-hearts — victory layout split + favorite hearts; SoftPromote Persist untouched.
 // tip: negotiate-stakes — taller dossier + Negotiate rivalry stakes copy; SoftPromote Persist untouched.
 // tip: negotiate-bribe — RivalryEvaluator + per-unit bribe fields; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
