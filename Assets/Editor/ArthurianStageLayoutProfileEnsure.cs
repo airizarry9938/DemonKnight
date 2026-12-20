@@ -1,3 +1,4 @@
+// tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
@@ -117,7 +118,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline Ensure; SoftPromote Persist untouched.
-    const string TipPackageId = "draft-cap-rewards";
+    const string TipPackageId = "draft-cap-land";
     
     // tip: intel-unlock-stat-gates — TipLadder Ensure companion intel unlock stat gates; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.

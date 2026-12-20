@@ -1,3 +1,4 @@
+// tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
@@ -75,6 +76,7 @@ namespace ArthurianAutobattler
             bool useLibraryArt)
         {
             Bound = recruit;
+            boundRecruit = recruit;
             var layers = EnsureModularLayers();
             HideNonModularImages(layers);
 
@@ -143,9 +145,9 @@ namespace ArthurianAutobattler
             }
             else if (seatLabel != null)
             {
-                if (Bound != null && DraftCapRewards.IsRecruitLocked(Bound))
+                if (boundRecruit != null && DraftCapRewards.IsRecruitLocked(boundRecruit))
                     seatLabel.color = new Color(0.55f, 0.55f, 0.58f);
-                else if (Bound != null && DraftCapRewards.IsBountySeat(Bound))
+                else if (boundRecruit != null && DraftCapRewards.IsBountySeat(boundRecruit))
                     seatLabel.color = new Color(1f, 0.84f, 0.22f);
                 else
                     seatLabel.color = new Color(0.95f, 0.9f, 0.8f);
@@ -240,6 +242,7 @@ namespace ArthurianAutobattler
         public void BindEmpty()
         {
             Bound = null;
+            boundRecruit = null;
             var layers = EnsureModularLayers();
             if (layers.body != null)
             {
@@ -614,9 +617,9 @@ namespace ArthurianAutobattler
                 rim.enabled = occupied;
                 if (!lit) rim.color = RimIdle;
                 else rim.color = menuLocked ? RimSelected : RimHover;
-                if (Bound != null && DraftCapRewards.IsBountySeat(Bound))
+                if (boundRecruit != null && DraftCapRewards.IsBountySeat(boundRecruit))
                     rim.color = new Color(1f, 0.82f, 0.18f, 0.95f);
-                else if (Bound != null && DraftCapRewards.IsRecruitLocked(Bound) && !lit)
+                else if (boundRecruit != null && DraftCapRewards.IsRecruitLocked(boundRecruit) && !lit)
                     rim.color = new Color(0.35f, 0.35f, 0.38f, 0.55f);
             }
             transform.localScale = lit ? HoverScale : baseScale;

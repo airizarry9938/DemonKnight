@@ -1,3 +1,4 @@
+// tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
@@ -180,8 +181,12 @@ public static class ArthurianMenuBootstrap
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                         || body.IndexOf("runDifficulty", StringComparison.Ordinal) < 0
-                        || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0))
-                    throw new Exception("missing TryBlockPausedTownAction / runDifficulty / ThiefTaxSystem");
+                        || body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
+                        || body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0))
+                    throw new Exception("missing TryBlockPausedTownAction / draft-cap GameLoop fields");
                 if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class ThiefTaxSystem", StringComparison.Ordinal) < 0
                         || body.IndexOf("ApplyMarchTax", StringComparison.Ordinal) < 0))
