@@ -7,7 +7,11 @@ param(
 
 $ErrorActionPreference = "Stop"
 $TipId = "draft-cap-land"
-$RepoRaw = "https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/"
+$Repo = "airizarry9938/DemonKnight"
+$RepoRaw = "https://raw.githubusercontent.com/" + $Repo + "/main/"
+$RepoJsDelivr = "https://cdn.jsdelivr.net/gh/" + $Repo + "@main/"
+$RepoApi = "https://api.github.com/repos/" + $Repo + "/contents/"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
 $PersistRel = "Assets/Editor/ArthurianArchitectBuildPersist.cs"
 $PersistSha = "13f81496b45f692c86eabd2b555ba4dcf893477d90d54e1d0cdf417d87433724"
@@ -113,20 +117,51 @@ function Get-Sha256([string]$Path) {
     return (Get-FileHash -Algorithm SHA256 -Path $Path).Hash.ToLowerInvariant()
 }
 
-function Download-Text([string]$Rel) {
-    $url = $RepoRaw + $Rel + "?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+function Test-HttpFailureBody([string]$Text) {
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $true }
+    $trim = $Text.TrimStart()
+    if ($trim.StartsWith("<!DOCTYPE", [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    if ($trim.StartsWith("<html", [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    # Editor sources contain the literal "404: Not Found" in their own detectors.
+    # A real GitHub raw 404 body is only a few dozen bytes.
+    if ($Text.Length -lt 512 -and $trim.IndexOf("404: Not Found", [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $true }
+    return $false
+}
+
+function Download-One([string]$Url, [hashtable]$Headers) {
     $tmp = [System.IO.Path]::GetTempFileName()
     try {
-        Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "DemonKnight-SafeMode-Recover" }
+        Invoke-WebRequest -Uri $Url -OutFile $tmp -UseBasicParsing -Headers $Headers
         $bytes = [System.IO.File]::ReadAllBytes($tmp)
         if ($bytes.Length -lt 20) { throw "empty download" }
         $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-        if ($text.StartsWith("<!DOCTYPE") -or $text.Contains("404: Not Found")) { throw "GitHub returned 404/HTML" }
+        if (Test-HttpFailureBody $text) { throw "download was HTML or a short 404 body ($($bytes.Length) bytes)" }
         return $text
     }
     finally {
         if (Test-Path $tmp) { Remove-Item $tmp -Force }
     }
+}
+
+function Download-Text([string]$Rel) {
+    $bust = "t=" + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+    $ua = @{ "User-Agent" = "DemonKnight-SafeMode-Recover" }
+    $apiHeaders = @{
+        "User-Agent" = "DemonKnight-SafeMode-Recover"
+        "Accept" = "application/vnd.github.raw"
+    }
+    $attempts = @(
+        @{ Url = ($RepoRaw + $Rel + "?" + $bust); Headers = $ua },
+        @{ Url = ($RepoRaw + $Rel); Headers = $ua },
+        @{ Url = ($RepoJsDelivr + $Rel); Headers = $ua },
+        @{ Url = ($RepoApi + $Rel + "?ref=main"); Headers = $apiHeaders }
+    )
+    $last = $null
+    foreach ($attempt in $attempts) {
+        try { return Download-One $attempt.Url $attempt.Headers }
+        catch { $last = $_ }
+    }
+    throw $last
 }
 
 function Assert-Body([string]$Rel, [string]$Body) {
