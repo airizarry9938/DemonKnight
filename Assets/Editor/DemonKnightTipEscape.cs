@@ -1,3 +1,4 @@
+// tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
@@ -124,7 +125,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "draft-cap-seat";
+    public const string TipPackageId = "draft-cap-hire";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -857,6 +858,7 @@ public static class DemonKnightTipEscape
             {
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
             };
@@ -869,6 +871,8 @@ public static class DemonKnightTipEscape
                     wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-EnsureForce/" + TipPackageId);
                     wc.Headers.Add("Cache-Control", "no-cache, no-store");
                     wc.Headers.Add("Pragma", "no-cache");
+                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
+                        wc.Headers.Add("Accept", "application/vnd.github.raw");
                     string body = wc.DownloadString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
@@ -1070,6 +1074,7 @@ public static class DemonKnightTipEscape
             {
                 RawBase + hard + "/" + rel + "?" + bust,
                 RawBase + hard + "/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + hard,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel + "?" + bust,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel,
             };
@@ -1082,6 +1087,8 @@ public static class DemonKnightTipEscape
                     wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-HardTipPin/" + TipPackageId);
                     wc.Headers.Add("Cache-Control", "no-cache, no-store");
                     wc.Headers.Add("Pragma", "no-cache");
+                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
+                        wc.Headers.Add("Accept", "application/vnd.github.raw");
                     string body = wc.DownloadString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
@@ -1153,6 +1160,7 @@ public static class DemonKnightTipEscape
             {
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
             };
@@ -1166,6 +1174,8 @@ public static class DemonKnightTipEscape
                     wc.Headers.Add("Cache-Control", "no-cache, no-store");
                     // tip: force-pair-method-def-live — bust GitHub raw CDN with no-cache pragma.
                     wc.Headers.Add("Pragma", "no-cache");
+                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
+                        wc.Headers.Add("Accept", "application/vnd.github.raw");
                     string body = wc.DownloadString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
@@ -1418,6 +1428,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
                 || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
                 || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
@@ -1918,6 +1929,7 @@ public static class DemonKnightTipEscape
             {
                 RawBase + hard + "/" + rel + "?" + bust,
                 RawBase + hard + "/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + hard,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel + "?" + bust,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel,
             };
@@ -1930,6 +1942,8 @@ public static class DemonKnightTipEscape
                     wc.Headers.Add("User-Agent", "DemonKnight-ForceWriteTipActors/" + TipPackageId);
                     wc.Headers.Add("Cache-Control", "no-cache, no-store");
                     wc.Headers.Add("Pragma", "no-cache");
+                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
+                        wc.Headers.Add("Accept", "application/vnd.github.raw");
                     string body = wc.DownloadString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
@@ -1944,7 +1958,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-seat)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-hire)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3097,8 +3111,10 @@ public static class DemonKnightTipEscape
                     string seat = (seatAt >= 0 && hoverAt > seatAt) ? body.Substring(seatAt, hoverAt - seatAt) : "";
                     if (seat.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
                         || seat.IndexOf("public RecruitInstance Bound { get; private set; }", StringComparison.Ordinal) < 0
-                        || seat.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0)
-                        throw new Exception("PaperDollSeatView uses boundRecruit without declaring the field (" + TipPackageId + ")");
+                        || seat.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0
+                        || seat.IndexOf("IsSeatLocked", StringComparison.Ordinal) >= 0
+                        || seat.IndexOf("\"LOCKED\"", StringComparison.Ordinal) >= 0)
+                        throw new Exception("PaperDollSeatView missing boundRecruit or still locks seats by draft cap (" + TipPackageId + ")");
                 }
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
@@ -3287,6 +3303,7 @@ public static class DemonKnightTipEscape
             {
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
                 "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
             };
             foreach (string url in urls)
@@ -3297,6 +3314,8 @@ public static class DemonKnightTipEscape
                     wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
                     wc.Headers.Add("User-Agent", "DemonKnight-TipEscape/" + TipPackageId);
                     wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
+                        wc.Headers.Add("Accept", "application/vnd.github.raw");
                     string body = wc.DownloadString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
