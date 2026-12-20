@@ -1,3 +1,4 @@
+// tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
@@ -122,7 +123,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "draft-cap-rewards";
+    public const string TipPackageId = "draft-cap-land";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -662,6 +663,10 @@ public static class DemonKnightTipEscape
             // tip: thieves-tip-compile-pin — reject GameLoop without runDifficulty / ThiefTaxSystem (CS1061).
             && body.IndexOf("runDifficulty", StringComparison.Ordinal) >= 0
             && body.IndexOf("ThiefTaxSystem", StringComparison.Ordinal) >= 0
+            && body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) >= 0
+            && body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) >= 0
+            && body.IndexOf("victoryRewardPicked", StringComparison.Ordinal) >= 0
+            && body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) >= 0
             && ((body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) >= 0
                 || body.IndexOf("tab7-stringcomparison-cs0103", StringComparison.Ordinal) >= 0)
                 || body.IndexOf("tab7-action1-battle", StringComparison.Ordinal) >= 0
@@ -1410,6 +1415,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
+                || body.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
+                || body.IndexOf("bountyTargetSeatIndex", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
@@ -1932,7 +1942,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-rewards)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-land)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2015,6 +2025,13 @@ public static class DemonKnightTipEscape
             string mmBody = File.ReadAllText(mmPath);
             string glBody = File.ReadAllText(glPath);
             if (!MainMenuFullHostOk(mmBody) || !GameLoopFullHostOk(glBody)) return true;
+            // tip: draft-cap-land — callers CS1061 if GameLoop stayed on the previous tip.
+            if (glBody.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                || glBody.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
+                || glBody.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
+                || glBody.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
+                || glBody.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
+                return true;
             // tip: fix-enter-church-full-hosts — extras under Assets ⇒ CS0101 MainMenuUI already defined.
             try
             {

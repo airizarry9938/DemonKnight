@@ -1,3 +1,4 @@
+// tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — thin partial. Full DraftCapRewards lives in GameDataTypes.cs.
 // A stale Force Sync that does not list this new file still compiles callers from the GameDataTypes embed.
 // SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
@@ -139,7 +140,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "cddfbb3819639c0d0ead05146e0f7839af3b2f20"; // pin → draft-cap-rewards feature cddfbb3
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "draft-cap-rewards";
+    private const string ExpectedPackageId = "draft-cap-land";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1262,6 +1263,24 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                || body.IndexOf("maxTotalDraftPool", StringComparison.Ordinal) < 0
+                || body.IndexOf("bonusFrontlineSlots", StringComparison.Ordinal) < 0
+                || body.IndexOf("freeDiceRollsRemaining", StringComparison.Ordinal) < 0
+                || body.IndexOf("nextWaveRecruitDiscountActive", StringComparison.Ordinal) < 0
+                || body.IndexOf("nextWavePeaceTreatyActive", StringComparison.Ordinal) < 0
+                || body.IndexOf("peaceTreatyLive", StringComparison.Ordinal) < 0
+                || body.IndexOf("nextWaveBonusTownSeconds", StringComparison.Ordinal) < 0
+                || body.IndexOf("nextWaveHarderHordeActive", StringComparison.Ordinal) < 0
+                || body.IndexOf("bountyTargetSeatIndex", StringComparison.Ordinal) < 0
+                || body.IndexOf("bountyTargetUnitId", StringComparison.Ordinal) < 0
+                || body.IndexOf("nextWaveFrontlineShieldActive", StringComparison.Ordinal) < 0
+                || body.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
+                || body.IndexOf("offeredVictoryReward0", StringComparison.Ordinal) < 0
+                || body.IndexOf("offeredVictoryReward1", StringComparison.Ordinal) < 0
+                || body.IndexOf("offeredVictoryReward2", StringComparison.Ordinal) < 0
+                || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatDeathsColumnHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
@@ -1399,6 +1418,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
@@ -1526,6 +1547,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0)
             {
                 why = "PaperDoll missing SetRivalryCover / BindRecruit (rivalry-highlight)";
+                return false;
+            }
+            // tip: draft-cap-land — lock/bounty rim must use boundRecruit; Bound-only partials CS0103.
+            if (body.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
+                || body.IndexOf("public RecruitInstance Bound { get; private set; }", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0)
+            {
+                why = "PaperDoll missing boundRecruit draft-cap lock (CS0103 Bound belt)";
                 return false;
             }
             return true;
@@ -2028,8 +2058,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
                 {
                     if (body.IndexOf("DkDeleteDuplicatePhase25Standalones", StringComparison.Ordinal) < 0
-                        || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
-                        throw new Exception("GameLoop missing permanently-empty DA-59 OnLoad (" + source + ")");
+                        || body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
+                        || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
+                        || body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0)
+                        throw new Exception("GameLoop missing DA-59 OnLoad or draft-cap fields (" + source + ")");
                     // Reject live delete call sites (comments saying NEVER File.Delete are OK).
                     int methodIdx = body.IndexOf("static void DkDeleteDuplicatePhase25Standalones", StringComparison.Ordinal);
                     int nextMethod = body.IndexOf("public const float HordeArrivalSeconds", StringComparison.Ordinal);
@@ -4138,6 +4172,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "PaperDoll FlashThiefGlint is not inside PaperDollSeatView";
                 return false;
             }
+            if (body.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
+                || body.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0)
+            {
+                why = "PaperDoll missing boundRecruit draft-cap lock";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase))
@@ -4360,7 +4401,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             "Assets/Scripts/Systems/GameLoopManager.cs",
             "Assets/Scripts/UI/SomersetChurchUI.cs",
             "Assets/Scripts/UI/TownSplitUIController.cs",
+            "Assets/Scripts/UI/PaperDollSeatView.cs",
             "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+            "Assets/Scripts/Persistence/WarbandAutosave.cs",
             "Assets/Scripts/Systems/TavernDiceMinigame.cs",
         };
         if (string.IsNullOrEmpty(sha)) sha = "main";
@@ -4380,8 +4423,30 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0))
                     throw new Exception("DraftCapRewards thin partial missing");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
-                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction");
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
+                        || text.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
+                        || text.IndexOf("bountyTargetSeatIndex", StringComparison.Ordinal) < 0
+                        || text.IndexOf("peaceTreatyLive", StringComparison.Ordinal) < 0
+                        || text.IndexOf("offeredVictoryReward0", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing draft-cap fields or TryBlockPausedTownAction");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0)
+                    throw new Exception("SomersetChurchUI missing EffectiveFrontlineSize");
+                if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
+                        || text.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0))
+                    throw new Exception("Merlin missing victoryRewardPicked / FormatVictoryGoldLedgerHeader");
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("public RecruitInstance Bound { get; private set; }", StringComparison.Ordinal) < 0
+                        || text.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0))
+                    throw new Exception("PaperDoll missing boundRecruit draft-cap lock");
+                if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0)
+                    throw new Exception("WarbandAutosave missing unlockedDraftCap");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
                 if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
@@ -5210,6 +5275,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("hearts-inline-lists")
                    && body.Contains("victory-four-panels")
                    && body.Contains("draft-cap-rewards")
+                   && body.Contains("draft-cap-land")
+                   && body.Contains("unlockedDraftCap")
+                   && body.Contains("EffectiveFrontlineSize")
+                   && body.Contains("victoryRewardPicked")
+                   && body.Contains("bountyTargetSeatIndex")
                    && body.Contains("FormatMoraleFooter")
                    && body.Contains("FormatTopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
@@ -5509,6 +5579,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ToggleAwardsPanel")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("FlashThiefGlint")
+                   && body.Contains("EffectiveFrontlineSize")
+                   && body.Contains("draft-cap-land")
                    && (body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen"));
@@ -5616,6 +5688,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("hearts-inline-lists")
                    && body.Contains("victory-four-panels")
                    && body.Contains("draft-cap-rewards")
+                   && body.Contains("draft-cap-land")
+                   && body.Contains("victoryRewardPicked")
+                   && body.Contains("FormatVictoryGoldLedgerHeader")
                    && body.Contains("UnitRosterList")
                    && body.Contains("RebuildUnitRosterList")
                    && body.Contains("LedgerViewport")
@@ -5681,6 +5756,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("SetRivalryCover")
                    && body.Contains("BindRecruit")
                    && body.Contains("rivalry-highlight")
+                   && body.Contains("RecruitInstance boundRecruit")
+                   && body.Contains("DraftCapRewards.IsRecruitLocked(boundRecruit)")
+                   && body.Contains("draft-cap-land")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
 
