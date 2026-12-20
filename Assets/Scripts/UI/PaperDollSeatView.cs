@@ -1,3 +1,4 @@
+// tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
@@ -43,6 +44,8 @@ namespace ArthurianAutobattler
         public Button seatButton;
         public TextMeshProUGUI seatLabel;
         public RecruitInstance Bound { get; private set; }
+        // tip: draft-cap-seat — lock chrome reads this field on PaperDollSeatView. PewSeatHoverHighlight.boundRecruit is a different class.
+        RecruitInstance boundRecruit;
 
         static bool _loggedFirstBind;
 

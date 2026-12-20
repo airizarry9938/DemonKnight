@@ -1,3 +1,4 @@
+// tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
@@ -137,10 +138,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "19e628b7e92f305d3a1d10462f1fcd1e4f65475b"; // pin → draft-cap-land feature 19e628b
+    public const string HardTipCommitSha = "eaab789e6924ef4bcc3487a0c7f3bbc8d3d5c660"; // pin → draft-cap-seat feature eaab789
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "draft-cap-land";
+    private const string ExpectedPackageId = "draft-cap-seat";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1264,6 +1265,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
                 || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
                 || body.IndexOf("maxTotalDraftPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("bonusFrontlineSlots", StringComparison.Ordinal) < 0
@@ -1419,6 +1421,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
                 || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
@@ -1549,13 +1552,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "PaperDoll missing SetRivalryCover / BindRecruit (rivalry-highlight)";
                 return false;
             }
-            // tip: draft-cap-land — lock/bounty rim must use boundRecruit; Bound-only partials CS0103.
-            if (body.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
-                || body.IndexOf("public RecruitInstance Bound { get; private set; }", StringComparison.Ordinal) < 0
-                || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
-                || body.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0)
+            // tip: draft-cap-seat — PaperDollSeatView must declare boundRecruit. A file-wide search matches PewSeatHoverHighlight and still CS0103.
+            if (!PaperDollSeatClassDeclaresBoundRecruit(body, out why))
+                return false;
+            if (body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll missing boundRecruit draft-cap lock (CS0103 Bound belt)";
+                why = "PaperDoll missing draft-cap-seat tip marker";
                 return false;
             }
             return true;
@@ -4153,6 +4156,47 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
     }
 
+    /// <summary>
+    /// tip: draft-cap-seat — PaperDollSeatView lock chrome reads its own boundRecruit field.
+    /// PewSeatHoverHighlight and ModularSpriteAnimator also declare boundRecruit, so a file-wide
+    /// search accepts a seat class that still CS0103. Bound stays on the seat view.
+    /// </summary>
+    static bool PaperDollSeatClassDeclaresBoundRecruit(string body, out string why)
+    {
+        why = null;
+        if (string.IsNullOrEmpty(body))
+        {
+            why = "PaperDoll body empty";
+            return false;
+        }
+        int seatAt = body.IndexOf("class PaperDollSeatView", StringComparison.Ordinal);
+        int hoverAt = body.IndexOf("class PewSeatHoverHighlight", StringComparison.Ordinal);
+        if (seatAt < 0 || hoverAt < 0 || hoverAt <= seatAt)
+        {
+            why = "PaperDollSeatView class slice missing";
+            return false;
+        }
+        string seat = body.Substring(seatAt, hoverAt - seatAt);
+        if (seat.IndexOf("public RecruitInstance Bound { get; private set; }", StringComparison.Ordinal) < 0)
+        {
+            why = "PaperDollSeatView missing Bound";
+            return false;
+        }
+        if (seat.IndexOf("boundRecruit", StringComparison.Ordinal) >= 0
+            && seat.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0)
+        {
+            why = "PaperDollSeatView references boundRecruit without declaring the field (CS0103)";
+            return false;
+        }
+        if (seat.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
+            || seat.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0)
+        {
+            why = "PaperDollSeatView missing boundRecruit draft-cap lock";
+            return false;
+        }
+        return true;
+    }
+
     static bool SeatCompileBodyAcceptable(string rel, string body, out string why)
     {
         why = null;
@@ -4172,11 +4216,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "PaperDoll FlashThiefGlint is not inside PaperDollSeatView";
                 return false;
             }
-            if (body.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
-                || body.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0
-                || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0)
+            if (!PaperDollSeatClassDeclaresBoundRecruit(body, out why))
+                return false;
+            if (body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll missing boundRecruit draft-cap lock";
+                why = "PaperDoll missing draft-cap-seat tip marker";
                 return false;
             }
             return true;
@@ -4251,6 +4296,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ThiefGlintRoutine", StringComparison.Ordinal) < 0
                 || text.IndexOf("void FlashThiefGlint", StringComparison.Ordinal) > text.IndexOf("class ModularSpriteAnimator", StringComparison.Ordinal))
                 throw new Exception("PaperDoll missing EnsureModularLayers / FlashThiefGlint on PaperDollSeatView (" + source + ")");
+            if (!PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy))
+                throw new Exception(seatWhy + " (" + source + ")");
             WriteReplacing(dest, text, deleteFirst: true);
             if (!okFiles.Contains(rel)) okFiles.Add(rel);
             Debug.Log($"[DemonKnight] HardRestore PaperDollSeatView via {source} @ {sha}");
@@ -4440,10 +4487,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0))
                     throw new Exception("Merlin missing victoryRewardPicked / FormatVictoryGoldLedgerHeader");
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
-                    && (text.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
-                        || text.IndexOf("public RecruitInstance Bound { get; private set; }", StringComparison.Ordinal) < 0
-                        || text.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0))
-                    throw new Exception("PaperDoll missing boundRecruit draft-cap lock");
+                    && !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy))
+                    throw new Exception(seatWhy);
                 if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0)
                     throw new Exception("WarbandAutosave missing unlockedDraftCap");
@@ -5276,6 +5321,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victory-four-panels")
                    && body.Contains("draft-cap-rewards")
                    && body.Contains("draft-cap-land")
+                   && body.Contains("draft-cap-seat")
                    && body.Contains("unlockedDraftCap")
                    && body.Contains("EffectiveFrontlineSize")
                    && body.Contains("victoryRewardPicked")
@@ -5581,6 +5627,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FlashThiefGlint")
                    && body.Contains("EffectiveFrontlineSize")
                    && body.Contains("draft-cap-land")
+                   && body.Contains("draft-cap-seat")
                    && (body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen"));
@@ -5689,6 +5736,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victory-four-panels")
                    && body.Contains("draft-cap-rewards")
                    && body.Contains("draft-cap-land")
+                   && body.Contains("draft-cap-seat")
                    && body.Contains("victoryRewardPicked")
                    && body.Contains("FormatVictoryGoldLedgerHeader")
                    && body.Contains("UnitRosterList")
@@ -5756,9 +5804,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("SetRivalryCover")
                    && body.Contains("BindRecruit")
                    && body.Contains("rivalry-highlight")
-                   && body.Contains("RecruitInstance boundRecruit")
-                   && body.Contains("DraftCapRewards.IsRecruitLocked(boundRecruit)")
+                   && PaperDollSeatClassDeclaresBoundRecruit(body, out _)
                    && body.Contains("draft-cap-land")
+                   && body.Contains("draft-cap-seat")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
 
