@@ -8,6 +8,7 @@ using TMPro;
 
 namespace ArthurianAutobattler
 {
+    // tip: victory-four-panels — gold ledger is its own scroll panel in the 4-panel unit row; SoftPromote Persist untouched.
     // tip: hearts-inline-lists — victory ♥ lives in each name row (one list); SoftPromote Persist untouched.
     // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
     // tip: victory-hearts — TOP UNITS | all-units horizontal split + favorite ♥ toggles; SoftPromote Persist untouched.
@@ -51,7 +52,9 @@ namespace ArthurianAutobattler
         private TextMeshProUGUI deathsColumnText;
         /// <summary>tip: victory-panel-spacing — right survivors column.</summary>
         private TextMeshProUGUI survivorsColumnText;
-        /// <summary>tip: victory-panel-spacing — gold ledger sits under the headline, not inside it.</summary>
+        /// <summary>tip: victory-four-panels — gold ledger sticky header.</summary>
+        private TextMeshProUGUI victoryGoldLedgerHeaderText;
+        /// <summary>tip: victory-four-panels — gold ledger scroll body (payout copy).</summary>
         private TextMeshProUGUI victoryGoldLedgerText;
         private string lastVictoryGoldLedger;
         /// <summary>tip: victory-leaderboard — top units from this wave's marched roster.</summary>
@@ -586,9 +589,11 @@ namespace ArthurianAutobattler
             }
             // tip: hearts-inline-lists — one interactive ♥+name list per column (no second strip).
             RebuildVictoryFavoriteRows(loop);
+            EnsureVictoryGoldLedger();
             FitRosterColumn(deathsColumnText);
             FitRosterColumn(survivorsColumnText);
             FitRosterColumn(topUnitsLeaderboardText);
+            FitGoldLedgerPanel();
             if (deathsSurvivorsMoraleText != null)
             {
                 deathsSurvivorsMoraleText.text = morale;
@@ -610,6 +615,7 @@ namespace ArthurianAutobattler
             deathsColumnText = EnsureRosterColumn(host, "DeathsColumn", deathsColumnText);
             survivorsColumnText = EnsureRosterColumn(host, "SurvivorsColumn", survivorsColumnText);
             EnsureTopUnitsLeaderboard();
+            EnsureVictoryGoldLedger();
 
             if (deathsSurvivorsMoraleText == null)
             {
@@ -818,25 +824,198 @@ namespace ArthurianAutobattler
             }
         }
 
+        /// <summary>
+        /// tip: victory-four-panels — gold ledger is the same panel type as TOP UNITS / Deaths / Survivors:
+        /// sticky header + scrollable body. Migrates the old full-width TMP band.
+        /// </summary>
         void EnsureVictoryGoldLedger()
         {
             Transform host = GetVictoryPanelHost();
             if (host == null) return;
-            if (victoryGoldLedgerText == null)
+
+            Transform existing = host.Find("VictoryGoldLedger");
+            GameObject go;
+            if (existing == null)
             {
-                Transform existing = host.Find("VictoryGoldLedger");
-                if (existing != null)
-                    victoryGoldLedgerText = existing.GetComponent<TextMeshProUGUI>();
-            }
-            if (victoryGoldLedgerText == null)
-            {
-                var go = new GameObject("VictoryGoldLedger", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go = new GameObject("VictoryGoldLedger", typeof(RectTransform), typeof(Image));
                 go.transform.SetParent(host, false);
-                victoryGoldLedgerText = go.GetComponent<TextMeshProUGUI>();
             }
-            StyleReadableTmp(victoryGoldLedgerText, 16f, TextAlignmentOptions.Center, new Color(0.95f, 0.86f, 0.55f, 1f));
-            victoryGoldLedgerText.text = lastVictoryGoldLedger ?? "";
-            victoryGoldLedgerText.gameObject.SetActive(!string.IsNullOrEmpty(lastVictoryGoldLedger));
+            else go = existing.gameObject;
+
+            var plate = go.GetComponent<Image>();
+            if (plate == null) plate = go.AddComponent<Image>();
+            plate.color = new Color(0.04f, 0.05f, 0.08f, 0.35f);
+            plate.raycastTarget = true;
+
+            var legacyRootTmp = go.GetComponent<TextMeshProUGUI>();
+            if (legacyRootTmp != null)
+                DestroyImmediate(legacyRootTmp);
+
+            Transform headerTf = go.transform.Find("Body");
+            if (headerTf == null)
+            {
+                var body = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+                body.transform.SetParent(go.transform, false);
+                victoryGoldLedgerHeaderText = body.GetComponent<TextMeshProUGUI>();
+            }
+            else victoryGoldLedgerHeaderText = headerTf.GetComponent<TextMeshProUGUI>();
+
+            var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            if (victoryGoldLedgerHeaderText != null)
+            {
+                victoryGoldLedgerHeaderText.text = loop != null
+                    ? loop.FormatVictoryGoldLedgerHeader()
+                    : "<color=#FFD700><b>VICTORY GOLD LEDGER</b></color>";
+                StyleReadableTmp(victoryGoldLedgerHeaderText, 16f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
+                victoryGoldLedgerHeaderText.margin = new Vector4(10f, 6f, 10f, 4f);
+                victoryGoldLedgerHeaderText.raycastTarget = false;
+            }
+
+            Transform viewportTf = go.transform.Find("LedgerViewport");
+            GameObject viewportGo;
+            if (viewportTf == null)
+            {
+                viewportGo = new GameObject("LedgerViewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
+                viewportGo.transform.SetParent(go.transform, false);
+            }
+            else viewportGo = viewportTf.gameObject;
+            var viewportImg = viewportGo.GetComponent<Image>();
+            if (viewportImg == null) viewportImg = viewportGo.AddComponent<Image>();
+            viewportImg.color = new Color(0f, 0f, 0f, 0.01f);
+            viewportImg.raycastTarget = true;
+            if (viewportGo.GetComponent<RectMask2D>() == null)
+                viewportGo.AddComponent<RectMask2D>();
+
+            Transform bodyTf = viewportGo.transform.Find("LedgerBody");
+            if (bodyTf == null)
+                bodyTf = go.transform.Find("LedgerBody");
+            if (bodyTf == null)
+            {
+                var ledgerGo = new GameObject("LedgerBody", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(ContentSizeFitter));
+                ledgerGo.transform.SetParent(viewportGo.transform, false);
+                victoryGoldLedgerText = ledgerGo.GetComponent<TextMeshProUGUI>();
+            }
+            else
+            {
+                if (bodyTf.parent != viewportGo.transform)
+                    bodyTf.SetParent(viewportGo.transform, false);
+                victoryGoldLedgerText = bodyTf.GetComponent<TextMeshProUGUI>();
+            }
+
+            if (victoryGoldLedgerText != null)
+            {
+                StyleReadableTmp(victoryGoldLedgerText, 16f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
+                victoryGoldLedgerText.lineSpacing = 4f;
+                victoryGoldLedgerText.paragraphSpacing = 4f;
+                victoryGoldLedgerText.margin = new Vector4(8f, 4f, 8f, 8f);
+                victoryGoldLedgerText.text = LedgerBodyCopy(lastVictoryGoldLedger);
+                var fitter = victoryGoldLedgerText.GetComponent<ContentSizeFitter>();
+                if (fitter == null) fitter = victoryGoldLedgerText.gameObject.AddComponent<ContentSizeFitter>();
+                fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            }
+
+            EnsureGoldLedgerChrome(go.GetComponent<RectTransform>(), victoryGoldLedgerHeaderText, victoryGoldLedgerText);
+            bool hasGold = !string.IsNullOrEmpty(lastVictoryGoldLedger);
+            go.SetActive(hasGold);
+        }
+
+        static string LedgerBodyCopy(string ledger)
+        {
+            if (string.IsNullOrEmpty(ledger)) return "";
+            string trimmed = ledger.Trim();
+            int nl = trimmed.IndexOf('\n');
+            string first = nl >= 0 ? trimmed.Substring(0, nl) : trimmed;
+            if (first.IndexOf("VICTORY GOLD LEDGER", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return nl < 0 ? "" : trimmed.Substring(nl + 1).TrimStart();
+            return ledger;
+        }
+
+        void EnsureGoldLedgerChrome(RectTransform column, TextMeshProUGUI headerBody, TextMeshProUGUI ledgerBody)
+        {
+            if (column == null || headerBody == null) return;
+
+            var bodyRt = headerBody.rectTransform;
+            bodyRt.SetParent(column, false);
+            bodyRt.anchorMin = new Vector2(0f, 1f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.pivot = new Vector2(0.5f, 1f);
+            bodyRt.anchoredPosition = new Vector2(0f, -4f);
+            bodyRt.sizeDelta = new Vector2(-12f, 0f);
+            var bodyFitter = headerBody.GetComponent<ContentSizeFitter>();
+            if (bodyFitter == null) bodyFitter = headerBody.gameObject.AddComponent<ContentSizeFitter>();
+            bodyFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            bodyFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            headerBody.raycastTarget = false;
+
+            Transform viewportTf = column.Find("LedgerViewport");
+            if (viewportTf != null && ledgerBody != null)
+            {
+                var ledgerRt = ledgerBody.rectTransform;
+                ledgerRt.SetParent(viewportTf, false);
+                ledgerRt.anchorMin = new Vector2(0f, 1f);
+                ledgerRt.anchorMax = new Vector2(1f, 1f);
+                ledgerRt.pivot = new Vector2(0.5f, 1f);
+                ledgerRt.anchoredPosition = Vector2.zero;
+                ledgerRt.sizeDelta = new Vector2(0f, 0f);
+            }
+
+            var scroll = column.GetComponent<ScrollRect>();
+            if (scroll == null) scroll = column.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewportTf as RectTransform;
+            scroll.content = ledgerBody != null ? ledgerBody.rectTransform : null;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 28f;
+
+            LayoutGoldLedgerChrome(column, headerBody, ledgerBody);
+        }
+
+        static void LayoutGoldLedgerChrome(RectTransform column, TextMeshProUGUI headerBody, TextMeshProUGUI ledgerBody)
+        {
+            if (column == null || headerBody == null) return;
+            Canvas.ForceUpdateCanvases();
+            headerBody.ForceMeshUpdate();
+            float headerH = Mathf.Max(26f, headerBody.preferredHeight + 10f);
+            var bodyRt = headerBody.rectTransform;
+            bodyRt.anchorMin = new Vector2(0f, 1f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.pivot = new Vector2(0.5f, 1f);
+            bodyRt.anchoredPosition = new Vector2(0f, -4f);
+            bodyRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(40f, column.rect.width - 12f));
+            bodyRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, headerH);
+
+            Transform viewportTf = column.Find("LedgerViewport");
+            if (viewportTf == null) return;
+            var viewportRt = viewportTf as RectTransform;
+            viewportRt.anchorMin = Vector2.zero;
+            viewportRt.anchorMax = Vector2.one;
+            viewportRt.offsetMin = new Vector2(4f, 4f);
+            viewportRt.offsetMax = new Vector2(-4f, -(headerH + 6f));
+
+            if (ledgerBody == null) return;
+            ledgerBody.ForceMeshUpdate();
+            float width = Mathf.Max(40f, viewportRt.rect.width - 8f);
+            var ledgerRt = ledgerBody.rectTransform;
+            ledgerRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            float height = Mathf.Max(viewportRt.rect.height, ledgerBody.preferredHeight + 16f);
+            ledgerRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        }
+
+        void FitGoldLedgerPanel()
+        {
+            if (victoryGoldLedgerHeaderText == null) return;
+            var host = victoryGoldLedgerHeaderText.rectTransform.parent as RectTransform;
+            if (host == null) return;
+            LayoutGoldLedgerChrome(host, victoryGoldLedgerHeaderText, victoryGoldLedgerText);
+            Canvas.ForceUpdateCanvases();
+            var scroll = host.GetComponent<ScrollRect>();
+            if (scroll != null)
+            {
+                scroll.vertical = true;
+                scroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         static void StyleReadableTmp(TextMeshProUGUI tmp, float size, TextAlignmentOptions align, Color color)
@@ -865,8 +1044,8 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: victory-hearts — headline + gold on top; TOP UNITS left and
-        /// Deaths|Survivors (all-units) right on one horizontal band; morale under.
+        /// tip: victory-four-panels — headline on top; one row of 4 panels:
+        /// Gold ledger | TOP UNITS | Deaths | Survivors. Each panel scrolls.
         /// tip: victory-leaderboard — King's Draft cards stay below with room.
         /// </summary>
         public void LayoutVictoryReadability()
@@ -888,29 +1067,43 @@ namespace ArthurianAutobattler
                 StyleReadableTmp(loreNarrativeText, 24f, TextAlignmentOptions.Center, new Color(0.95f, 0.88f, 0.65f, 1f));
             }
 
-            // Gold ledger: full-width thin band under the headline (not stacked on TOP UNITS).
-            float goldTop = showDraft ? 0.905f : 0.845f;
-            float goldBottom = showDraft ? 0.835f : 0.775f;
-            if (victoryGoldLedgerText != null)
+            // tip: victory-four-panels — unit band is one row; gold is a peer panel, not a band over TOP UNITS.
+            float unitsTop = loreBottom - 0.008f;
+            float unitsBottom = showDraft ? 0.500f : 0.220f;
+            RectTransform goldPanel = victoryGoldLedgerHeaderText != null
+                ? victoryGoldLedgerHeaderText.rectTransform.parent as RectTransform
+                : (host.Find("VictoryGoldLedger") as RectTransform);
+            if (goldPanel != null)
             {
                 if (hasGold)
-                    PlaceBand(victoryGoldLedgerText.rectTransform, 0.04f, 0.96f, goldBottom, goldTop);
-                victoryGoldLedgerText.gameObject.SetActive(hasGold);
-                StyleReadableTmp(victoryGoldLedgerText, 16f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
+                    PlaceBand(goldPanel, 0.02f, 0.255f, unitsBottom, unitsTop);
+                goldPanel.gameObject.SetActive(hasGold);
             }
 
-            // Main units band: TOP UNITS (left) | Deaths + Survivors (right) — side by side.
-            float unitsTop = (hasGold ? goldBottom : goldTop) - 0.010f;
-            float unitsBottom = showDraft ? 0.500f : 0.220f;
-            if (topUnitsLeaderboardText != null)
+            if (hasGold)
             {
-                PlaceBand(topUnitsLeaderboardText.transform.parent as RectTransform, 0.04f, 0.36f, unitsBottom, unitsTop);
-                topUnitsLeaderboardText.gameObject.SetActive(true);
+                if (topUnitsLeaderboardText != null)
+                {
+                    PlaceBand(topUnitsLeaderboardText.transform.parent as RectTransform, 0.265f, 0.495f, unitsBottom, unitsTop);
+                    topUnitsLeaderboardText.gameObject.SetActive(true);
+                }
+                if (deathsColumnText != null)
+                    PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.505f, 0.735f, unitsBottom, unitsTop);
+                if (survivorsColumnText != null)
+                    PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.745f, 0.98f, unitsBottom, unitsTop);
             }
-            if (deathsColumnText != null)
-                PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.38f, 0.66f, unitsBottom, unitsTop);
-            if (survivorsColumnText != null)
-                PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.68f, 0.96f, unitsBottom, unitsTop);
+            else
+            {
+                if (topUnitsLeaderboardText != null)
+                {
+                    PlaceBand(topUnitsLeaderboardText.transform.parent as RectTransform, 0.02f, 0.335f, unitsBottom, unitsTop);
+                    topUnitsLeaderboardText.gameObject.SetActive(true);
+                }
+                if (deathsColumnText != null)
+                    PlaceBand(deathsColumnText.transform.parent as RectTransform, 0.345f, 0.66f, unitsBottom, unitsTop);
+                if (survivorsColumnText != null)
+                    PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.67f, 0.98f, unitsBottom, unitsTop);
+            }
 
             if (deathsSurvivorsMoraleText != null)
             {
@@ -927,6 +1120,7 @@ namespace ArthurianAutobattler
             FitRosterColumn(deathsColumnText);
             FitRosterColumn(survivorsColumnText);
             FitRosterColumn(topUnitsLeaderboardText);
+            FitGoldLedgerPanel();
         }
 
         /// <summary>

@@ -1,3 +1,4 @@
+// tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched.
@@ -79,7 +80,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "hearts-inline-lists";
+    public const string TipPackageId = "victory-four-panels";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -111,8 +112,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → hearts-inline-lists feature c20f219. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "edc9e0492efd9064c637a5856cc12f7801473f36";
+    /// <summary>HardTip pin → victory-four-panels feature cf9d05b. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "cf9d05b550103d10fa6ca4805c56d9c4e3bb6552";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -388,7 +389,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (hearts-inline-lists)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (victory-four-panels)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {
