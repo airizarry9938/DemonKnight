@@ -1,3 +1,4 @@
+// tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
@@ -491,12 +492,6 @@ namespace ArthurianAutobattler
                 && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
                 return;
             if (selectedRecruit == null || selectedRecruit.intelTierUnlocked >= tier) return;
-            if (DraftCapRewards.IsRecruitLocked(selectedRecruit))
-            {
-                if (characterDialogueText != null)
-                    characterDialogueText.text = $"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>";
-                return;
-            }
 
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (playerGold < cost)
@@ -532,12 +527,6 @@ namespace ArthurianAutobattler
             }
 
             if (selectedRecruit == null || GameLoopManager.Instance == null) return;
-            if (DraftCapRewards.IsRecruitLocked(selectedRecruit))
-            {
-                if (characterDialogueText != null)
-                    characterDialogueText.text = $"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>";
-                return;
-            }
             if (DraftCapRewards.IsWarbandFull())
             {
                 if (characterDialogueText != null)

@@ -1,3 +1,4 @@
+// tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
@@ -138,10 +139,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "eaab789e6924ef4bcc3487a0c7f3bbc8d3d5c660"; // pin → draft-cap-seat feature eaab789
+    public const string HardTipCommitSha = "0d4b8648a2034c00110f17ed958230ae89cdef27"; // pin → draft-cap-hire feature 0d4b864
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "draft-cap-seat";
+    private const string ExpectedPackageId = "draft-cap-hire";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -161,6 +162,9 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "draft-cap-seat",
+            "draft-cap-land",
+            "draft-cap-rewards",
             "victory-four-panels",
             "hearts-inline-lists",
             "favorite-heart-land",
@@ -1009,6 +1013,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 labelList.Add("raw@" + sha + "+bust");
                 urlList.Add(RawBase + sha + "/" + rel);
                 labelList.Add("raw@" + sha);
+                urlList.Add("https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha);
+                labelList.Add("api@" + sha);
                 urlList.Add(JsDelivrBase + sha + "/" + rel + "?" + bust);
                 labelList.Add("jsdelivr@" + sha + "+bust");
             }
@@ -1076,6 +1082,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
                 JsDelivrBase + sha + "/" + rel + "?" + bust,
                 JsDelivrBase + sha + "/" + rel,
             };
@@ -1083,6 +1090,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 "hardtip-raw@" + sha + "+bust",
                 "hardtip-raw@" + sha,
+                "hardtip-api@" + sha,
                 "hardtip-jsdelivr@" + sha + "+bust",
                 "hardtip-jsdelivr@" + sha,
             };
@@ -1266,6 +1274,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
                 || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
                 || body.IndexOf("maxTotalDraftPool", StringComparison.Ordinal) < 0
                 || body.IndexOf("bonusFrontlineSlots", StringComparison.Ordinal) < 0
@@ -1422,6 +1431,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
                 || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
@@ -1556,9 +1566,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (!PaperDollSeatClassDeclaresBoundRecruit(body, out why))
                 return false;
             if (body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
-                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0)
+                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll missing draft-cap-seat tip marker";
+                why = "PaperDoll missing draft-cap-hire tip marker";
                 return false;
             }
             return true;
@@ -1724,6 +1735,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
+                || body.IndexOf("IsWarbandFull", StringComparison.Ordinal) < 0
+                || body.IndexOf("pewSeatIndex >= Cap", StringComparison.Ordinal) >= 0
                 || body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0)
@@ -2928,6 +2942,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 labelList.Add("raw@" + sha + "+bust");
                 urlList.Add(RawBase + sha + "/" + rel);
                 labelList.Add("raw@" + sha);
+                urlList.Add("https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha);
+                labelList.Add("api@" + sha);
                 urlList.Add(JsDelivrBase + sha + "/" + rel + "?" + bust);
                 labelList.Add("jsdelivr@" + sha + "+bust");
             }
@@ -3796,12 +3812,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N")
                           + "&a=" + attempt;
             // Prefer tip SHA + raw@main BEFORE FallbackCommitSha (old pin re-stuck sync-keep-editor-menus).
+            // tip: draft-cap-hire — if raw is stale, GitHub contents API is next so Force Sync can land hire-only PaperDoll.
             string[] urls =
             {
                 RawBase + sha + "/" + rel + "?" + bust,
                 RawBase + sha + "/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
                 RawBase + "main/" + rel + "?" + bust,
                 RawBase + "main/" + rel,
+                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=main",
                 JsDelivrBase + sha + "/" + rel + "?" + bust,
                 JsDelivrBase + sha + "/" + rel,
                 JsDelivrBase + "main/" + rel + "?" + bust,
@@ -3812,8 +3831,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 "raw@" + sha + "+bust",
                 "raw@" + sha,
+                "api@" + sha,
                 "raw@main+bust",
                 "raw@main",
+                "api@main",
                 "jsdelivr@" + sha + "+bust",
                 "jsdelivr@" + sha,
                 "jsdelivr@main+bust",
@@ -4157,9 +4178,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: draft-cap-seat — PaperDollSeatView lock chrome reads its own boundRecruit field.
-    /// PewSeatHoverHighlight and ModularSpriteAnimator also declare boundRecruit, so a file-wide
-    /// search accepts a seat class that still CS0103. Bound stays on the seat view.
+    /// tip: draft-cap-hire — PaperDollSeatView still declares boundRecruit. Bound stays.
+    /// Reject a seat body that locks pews by draft cap. Hover, scout, and investigate stay open.
     /// </summary>
     static bool PaperDollSeatClassDeclaresBoundRecruit(string body, out string why)
     {
@@ -4188,10 +4208,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             why = "PaperDollSeatView references boundRecruit without declaring the field (CS0103)";
             return false;
         }
-        if (seat.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
-            || seat.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0)
+        if (seat.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0)
         {
-            why = "PaperDollSeatView missing boundRecruit draft-cap lock";
+            why = "PaperDollSeatView missing boundRecruit field";
+            return false;
+        }
+        if (seat.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0
+            || seat.IndexOf("IsSeatLocked", StringComparison.Ordinal) >= 0
+            || seat.IndexOf("\"LOCKED\"", StringComparison.Ordinal) >= 0)
+        {
+            why = "PaperDollSeatView still locks seats by draft cap";
             return false;
         }
         return true;
@@ -4219,9 +4245,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (!PaperDollSeatClassDeclaresBoundRecruit(body, out why))
                 return false;
             if (body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
-                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0)
+                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll missing draft-cap-seat tip marker";
+                why = "PaperDoll missing draft-cap-hire tip marker";
                 return false;
             }
             return true;
@@ -4255,7 +4282,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (string.IsNullOrEmpty(sha) || sha.Length < 7) return false;
         try
         {
-            string seat = DownloadString(RawBase + sha + "/Assets/Scripts/UI/PaperDollSeatView.cs");
+            string seat;
+            try
+            {
+                seat = DownloadString("https://api.github.com/repos/" + Repo + "/contents/Assets/Scripts/UI/PaperDollSeatView.cs?ref=" + sha);
+            }
+            catch
+            {
+                seat = DownloadString(RawBase + sha + "/Assets/Scripts/UI/PaperDollSeatView.cs");
+            }
             if (!SeatCompileBodyAcceptable("Assets/Scripts/UI/PaperDollSeatView.cs", seat, out _))
                 return false;
             string potential = DownloadString(RawBase + sha + "/Assets/Scripts/Systems/HiddenPotentialSystem.cs");
@@ -4463,8 +4498,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
+                        || text.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
+                        || text.IndexOf("IsWarbandFull", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pewSeatIndex >= Cap", StringComparison.Ordinal) >= 0
                         || text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing DraftCapRewards embed");
+                    throw new Exception("GameDataTypes missing DraftCapRewards embed or still locks seats");
                 if (rel.EndsWith("DraftCapRewards.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0))
@@ -4480,8 +4518,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("offeredVictoryReward0", StringComparison.Ordinal) < 0))
                     throw new Exception("GameLoopManager missing draft-cap fields or TryBlockPausedTownAction");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0)
-                    throw new Exception("SomersetChurchUI missing EffectiveFrontlineSize");
+                    && (text.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("IsWarbandFull", StringComparison.Ordinal) < 0
+                        || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0))
+                    throw new Exception("SomersetChurchUI missing hire-cap gate or still locks seats");
                 if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
                         || text.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0))
@@ -5261,8 +5301,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         wc.Headers.Add("User-Agent", "DemonKnight-Unity-Sync/" + ExpectedPackageId);
         wc.Headers.Add("Cache-Control", "no-cache, no-store");
         wc.Headers.Add("Pragma", "no-cache");
-        // GitHub API needs Accept
-        if (url.Contains("api.github.com"))
+        // GitHub API needs Accept. Contents downloads must be raw; commit JSON stays v3+json.
+        if (url.Contains("api.github.com") && url.Contains("/contents/"))
+            wc.Headers.Add("Accept", "application/vnd.github.raw");
+        else if (url.Contains("api.github.com"))
             wc.Headers.Add("Accept", "application/vnd.github.v3+json");
         return wc.DownloadString(url);
     }
@@ -5322,6 +5364,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("draft-cap-rewards")
                    && body.Contains("draft-cap-land")
                    && body.Contains("draft-cap-seat")
+                   && body.Contains("draft-cap-hire")
                    && body.Contains("unlockedDraftCap")
                    && body.Contains("EffectiveFrontlineSize")
                    && body.Contains("victoryRewardPicked")
@@ -5626,8 +5669,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("FlashThiefGlint")
                    && body.Contains("EffectiveFrontlineSize")
+                   && body.Contains("IsWarbandFull")
+                   && !body.Contains("IsRecruitLocked")
                    && body.Contains("draft-cap-land")
                    && body.Contains("draft-cap-seat")
+                   && body.Contains("draft-cap-hire")
                    && (body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen"));
@@ -5737,6 +5783,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("draft-cap-rewards")
                    && body.Contains("draft-cap-land")
                    && body.Contains("draft-cap-seat")
+                   && body.Contains("draft-cap-hire")
                    && body.Contains("victoryRewardPicked")
                    && body.Contains("FormatVictoryGoldLedgerHeader")
                    && body.Contains("UnitRosterList")
@@ -5807,6 +5854,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && PaperDollSeatClassDeclaresBoundRecruit(body, out _)
                    && body.Contains("draft-cap-land")
                    && body.Contains("draft-cap-seat")
+                   && body.Contains("draft-cap-hire")
                    && !Regex.IsMatch(body, @"(?<!UnityEngine\.)Random\.(Range|insideUnitCircle)");
         }
 
@@ -5871,7 +5919,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             return body.Contains("DemonKnightCompatApi")
                    && body.Contains("PewSeatHoverHighlight")
                    && body.Contains("DiceManager")
-                   && body.Contains("Free Stakes Roll");
+                   && body.Contains("Free Stakes Roll")
+                   && body.Contains("IsWarbandFull")
+                   && !body.Contains("IsRecruitLocked");
         }
 
         if (rel.EndsWith("LegendCodexUI.cs", StringComparison.OrdinalIgnoreCase))

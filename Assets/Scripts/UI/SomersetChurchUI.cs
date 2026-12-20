@@ -1,3 +1,4 @@
+// tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
@@ -3305,13 +3306,6 @@ public class SomersetChurchUI : MonoBehaviour
         public void ToggleUnitSelectionMenu(RecruitInstance recruit)
         {
             if (recruit == null) return;
-            if (DraftCapRewards.IsRecruitLocked(recruit)
-                && (GameLoopManager.Instance == null
-                    || GameLoopManager.Instance.recruitedParty == null
-                    || !GameLoopManager.Instance.recruitedParty.Exists(m => m != null && m.unitID == recruit.unitID)))
-            {
-                WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>");
-            }
             AutoWireDossierFromTownUI();
             HideBottomDialogueStrip();
             CompactUnitStatsPanel();
@@ -3867,15 +3861,9 @@ public class SomersetChurchUI : MonoBehaviour
             int cost = selected.GetFinalHireCost(grudge, discount);
             ApplyRecruitButtonLabel(cost);
 
-            bool lockedSeat = DraftCapRewards.IsRecruitLocked(selected)
-                              && (GameLoopManager.Instance?.recruitedParty == null
-                                  || !GameLoopManager.Instance.recruitedParty.Exists(m => m != null && m.unitID == selected.unitID));
-            if (lockedSeat && dossierStats != null)
-                dossierStats.text = $"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>\n" + (dossierStats.text ?? "");
-
             if (tier1Button != null)
             {
-                tier1Button.interactable = !lockedSeat && selected.intelTierUnlocked < 1;
+                tier1Button.interactable = selected.intelTierUnlocked < 1;
                 ApplyHudButtonLabel(tier1Button,
                     selected.intelTierUnlocked >= 1
                         ? "Scout done"
@@ -3883,7 +3871,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (tier2Button != null)
             {
-                tier2Button.interactable = !lockedSeat && selected.intelTierUnlocked < 2;
+                tier2Button.interactable = selected.intelTierUnlocked < 2;
                 ApplyHudButtonLabel(tier2Button,
                     selected.intelTierUnlocked >= 2
                         ? "Investigate done"
@@ -3891,7 +3879,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (tier3Button != null)
             {
-                tier3Button.interactable = !lockedSeat && selected.intelTierUnlocked < 3;
+                tier3Button.interactable = selected.intelTierUnlocked < 3;
                 ApplyHudButtonLabel(tier3Button,
                     selected.intelTierUnlocked >= 3
                         ? "Full Report done"
@@ -4093,11 +4081,6 @@ public class SomersetChurchUI : MonoBehaviour
                 && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
                 return;
             if (selected == null || Town == null) return;
-            if (DraftCapRewards.IsRecruitLocked(selected))
-            {
-                WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>");
-                return;
-            }
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (Town.playerGold < cost || selected.intelTierUnlocked >= tier) return;
             Town.playerGold -= cost;
@@ -4242,11 +4225,6 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (selected == null) return;
 
-            if (DraftCapRewards.IsRecruitLocked(selected))
-            {
-                WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>");
-                return;
-            }
             if (DraftCapRewards.IsWarbandFull())
             {
                 WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.FullWarbandMessage()}</color>");

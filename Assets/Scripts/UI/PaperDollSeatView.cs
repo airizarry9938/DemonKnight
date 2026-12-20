@@ -1,3 +1,4 @@
+// tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
@@ -44,7 +45,7 @@ namespace ArthurianAutobattler
         public Button seatButton;
         public TextMeshProUGUI seatLabel;
         public RecruitInstance Bound { get; private set; }
-        // tip: draft-cap-seat — lock chrome reads this field on PaperDollSeatView. PewSeatHoverHighlight.boundRecruit is a different class.
+        // tip: draft-cap-hire — boundRecruit stays declared on PaperDollSeatView. PewSeatHoverHighlight.boundRecruit is a different class. Seats are never locked by draft cap.
         RecruitInstance boundRecruit;
 
         static bool _loggedFirstBind;
@@ -135,9 +136,7 @@ namespace ArthurianAutobattler
                 else seatLabel.text = "";
                 if (recruit != null && recruit.hasSponsorsEdge)
                     seatLabel.text = string.IsNullOrEmpty(seatLabel.text) ? "★ EDGE" : seatLabel.text + " ★";
-                if (recruit != null && DraftCapRewards.IsRecruitLocked(recruit))
-                    seatLabel.text = "LOCKED";
-                else if (recruit != null && DraftCapRewards.IsBountySeat(recruit))
+                if (recruit != null && DraftCapRewards.IsBountySeat(recruit))
                     seatLabel.text = string.IsNullOrEmpty(seatLabel.text) ? "+100g" : seatLabel.text + " +100g";
             }
 
@@ -148,9 +147,7 @@ namespace ArthurianAutobattler
             }
             else if (seatLabel != null)
             {
-                if (boundRecruit != null && DraftCapRewards.IsRecruitLocked(boundRecruit))
-                    seatLabel.color = new Color(0.55f, 0.55f, 0.58f);
-                else if (boundRecruit != null && DraftCapRewards.IsBountySeat(boundRecruit))
+                if (boundRecruit != null && DraftCapRewards.IsBountySeat(boundRecruit))
                     seatLabel.color = new Color(1f, 0.84f, 0.22f);
                 else
                     seatLabel.color = new Color(0.95f, 0.9f, 0.8f);
@@ -622,8 +619,6 @@ namespace ArthurianAutobattler
                 else rim.color = menuLocked ? RimSelected : RimHover;
                 if (boundRecruit != null && DraftCapRewards.IsBountySeat(boundRecruit))
                     rim.color = new Color(1f, 0.82f, 0.18f, 0.95f);
-                else if (boundRecruit != null && DraftCapRewards.IsRecruitLocked(boundRecruit) && !lit)
-                    rim.color = new Color(0.35f, 0.35f, 0.38f, 0.55f);
             }
             transform.localScale = lit ? HoverScale : baseScale;
             ApplyRivalryCover();

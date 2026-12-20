@@ -1,3 +1,4 @@
+// tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
@@ -7541,6 +7542,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public const int CursedWeaponAtk = 35;
         public const int FreeStatBoostAmount = 20;
         public const int BaseFrontlineSize = 6;
+        // tip: draft-cap-hire — cap is hired warband count. Seats stay accessible; LockedSeatCopy stays for leftover callers.
         public const string LockedSeatCopy = "Locked — Unlock via Victory Rewards";
 
         static readonly Color HudWhite = Color.white;
@@ -7577,10 +7579,10 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             }
         }
 
-        public static bool IsSeatLocked(int pewSeatIndex) => pewSeatIndex >= Cap;
+        // tip: draft-cap-hire — never lock a pew by draft cap. Hover, scout, and investigate stay open on every seat.
+        public static bool IsSeatLocked(int pewSeatIndex) => false;
 
-        public static bool IsRecruitLocked(RecruitInstance recruit) =>
-            recruit != null && IsSeatLocked(recruit.pewSeatIndex);
+        public static bool IsRecruitLocked(RecruitInstance recruit) => false;
 
         public static bool IsWarbandFull() => WarbandCount >= Cap;
 
@@ -7716,13 +7718,13 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             switch (id)
             {
                 case VictoryWaveRewardId.UnlockRecruits:
-                    return "Raise the warband cap by 6 (max 48). Locked pews unlock.";
+                    return "Raise the warband hire cap by 6 (max 48). Every pew stays accessible.";
                 case VictoryWaveRewardId.FrontlineSlots:
                     return "Permanent +5 FRONT slots this run. Stacks if picked again.";
                 case VictoryWaveRewardId.GiftsFreeRolls:
                     return "Five free jackpot spins. Dice spends these before gold.";
                 case VictoryWaveRewardId.FreeIntel:
-                    return "Scout 3 random unlocked, unscouted pew units.";
+                    return "Scout 3 random unscouted pew units.";
                 case VictoryWaveRewardId.RecruitDiscount:
                     return "Next town: −15g hire, floor 5g. Stacks with ★ and Tavern.";
                 case VictoryWaveRewardId.PeaceTreaty:
@@ -7736,7 +7738,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 case VictoryWaveRewardId.DoubleGoldHarderWave:
                     return "+120g now. Next wave horde budget +25%.";
                 case VictoryWaveRewardId.SurviveAndEarn:
-                    return "Mark one unlocked pew soul. Hire them; if they live the next wave, +100g.";
+                    return "Mark one pew soul. Hire them; if they live the next wave, +100g.";
                 case VictoryWaveRewardId.FrontlineShield:
                     return "Next battle: player FRONT gains +20 temp HP, then the shield ends.";
                 default: return "";
@@ -7779,7 +7781,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                     break;
                 case VictoryWaveRewardId.FreeIntel:
                     int scouted = ScoutRandomUnlocked(loop, FreeIntelCount);
-                    message = $"Free Intel — scouted {scouted} unlocked pew unit(s).";
+                    message = $"Free Intel — scouted {scouted} pew unit(s).";
                     break;
                 case VictoryWaveRewardId.RecruitDiscount:
                     loop.nextWaveRecruitDiscountActive = true;
@@ -7973,7 +7975,6 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             {
                 var r = town[i];
                 if (r == null) continue;
-                if (IsRecruitLocked(r)) continue;
                 return true;
             }
             return false;
@@ -8046,7 +8047,6 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             {
                 var r = town[i];
                 if (r == null || r.isScouted) continue;
-                if (IsRecruitLocked(r)) continue;
                 pool.Add(r);
             }
             Shuffle(pool);
@@ -8069,7 +8069,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 for (int i = 0; i < town.Count; i++)
                 {
                     var r = town[i];
-                    if (r == null || IsRecruitLocked(r)) continue;
+                    if (r == null) continue;
                     pool.Add(r);
                 }
             }
@@ -8077,7 +8077,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             {
                 loop.bountyTargetSeatIndex = -1;
                 loop.bountyTargetUnitId = "";
-                return "Survive & Earn — no unlocked unrecruited soul to mark.";
+                return "Survive & Earn — no unrecruited soul to mark.";
             }
             var pick = pool[UnityEngine.Random.Range(0, pool.Count)];
             loop.bountyTargetSeatIndex = pick.pewSeatIndex;

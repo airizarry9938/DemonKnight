@@ -1,4 +1,4 @@
-# Recover DemonKnight tip draft-cap-seat with Unity closed or in Safe Mode.
+# Recover DemonKnight tip draft-cap-hire with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
@@ -7,9 +7,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 3"
-$TipId = "draft-cap-seat"
-$FallbackRef = "cursor/draft-cap-seat-1938"
+Write-Host "Recover-DraftCapLand script 4"
+$TipId = "draft-cap-hire"
+$FallbackRef = "cursor/draft-cap-hire-807d"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -143,7 +143,16 @@ function Download-One([string]$Url, [hashtable]$Headers) {
     }
 }
 
-function Download-Text([string]$Rel, [string]$FromRef) {
+function Download-Api([string]$Rel, [string]$FromRef) {
+    $apiHeaders = @{
+        "User-Agent" = "DemonKnight-SafeMode-Recover"
+        "Accept" = "application/vnd.github.raw"
+    }
+    $api = "https://api.github.com/repos/" + $Repo + "/contents/" + $Rel + "?ref=" + $FromRef
+    return Download-One $api $apiHeaders
+}
+
+function Download-Text([string]$Rel, [string]$FromRef, [switch]$PreferApi) {
     $bust = "t=" + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
     $ua = @{ "User-Agent" = "DemonKnight-SafeMode-Recover" }
     $apiHeaders = @{
@@ -153,12 +162,15 @@ function Download-Text([string]$Rel, [string]$FromRef) {
     $raw = "https://raw.githubusercontent.com/" + $Repo + "/" + $FromRef + "/"
     $cdn = "https://cdn.jsdelivr.net/gh/" + $Repo + "@" + $FromRef + "/"
     $api = "https://api.github.com/repos/" + $Repo + "/contents/"
-    $attempts = @(
+    $apiAttempt = @{ Url = ($api + $Rel + "?ref=" + $FromRef); Headers = $apiHeaders }
+    $rawAttempts = @(
         @{ Url = ($raw + $Rel + "?" + $bust); Headers = $ua },
         @{ Url = ($raw + $Rel); Headers = $ua },
-        @{ Url = ($cdn + $Rel); Headers = $ua },
-        @{ Url = ($api + $Rel + "?ref=" + $FromRef); Headers = $apiHeaders }
+        @{ Url = ($cdn + $Rel); Headers = $ua }
     )
+    # Raw main can lag. If it is stale, GitHub contents API goes first.
+    if ($PreferApi) { $attempts = @($apiAttempt) + $rawAttempts }
+    else { $attempts = $rawAttempts + @($apiAttempt) }
     $last = $null
     foreach ($attempt in $attempts) {
         try { return Download-One $attempt.Url $attempt.Headers }
@@ -182,16 +194,24 @@ function Assert-Body([string]$Rel, [string]$Body) {
             "nextWaveBonusTownSeconds","nextWaveHarderHordeActive","bountyTargetSeatIndex",
             "bountyTargetUnitId","nextWaveFrontlineShieldActive","victoryRewardPicked",
             "offeredVictoryReward0","EffectiveFrontlineSize","FormatVictoryGoldLedgerHeader",
-            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat")) {
+            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire")) {
             if ($Body.IndexOf($need) -lt 0) { throw "GameLoopManager.cs missing $need" }
         }
         if ($Body.Length -lt 50000) { throw "GameLoopManager.cs too short" }
     }
-    if ($Rel.EndsWith("GameDataTypes.cs") -and $Body.IndexOf("partial class DraftCapRewards") -lt 0) {
-        throw "GameDataTypes.cs missing DraftCapRewards embed"
+    if ($Rel.EndsWith("GameDataTypes.cs")) {
+        if ($Body.IndexOf("partial class DraftCapRewards") -lt 0) {
+            throw "GameDataTypes.cs missing DraftCapRewards embed"
+        }
+        if ($Body.IndexOf("draft-cap-hire") -lt 0 -or $Body.IndexOf("IsWarbandFull") -lt 0) {
+            throw "GameDataTypes.cs missing hire-only draft cap"
+        }
+        if ($Body.IndexOf("pewSeatIndex >= Cap") -ge 0) {
+            throw "GameDataTypes.cs still locks seats by draft cap"
+        }
     }
-    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "draft-cap-seat"') -lt 0) {
-        throw "PackageVersion is not draft-cap-seat"
+    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "draft-cap-hire"') -lt 0) {
+        throw "PackageVersion is not draft-cap-hire"
     }
     if ($Rel.EndsWith("PaperDollSeatView.cs")) {
         if ($Body.Length -lt 40000) { throw "PaperDollSeatView.cs too short for a complete HardRestore" }
@@ -203,13 +223,21 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($seat.IndexOf("boundRecruit") -ge 0 -and $seat.IndexOf("RecruitInstance boundRecruit") -lt 0) {
             throw "PaperDollSeatView.cs references boundRecruit without declaring the field"
         }
-        if ($seat.IndexOf("RecruitInstance boundRecruit") -lt 0 -or $seat.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)") -lt 0) {
-            throw "PaperDollSeatView.cs missing boundRecruit lock"
+        if ($seat.IndexOf("RecruitInstance boundRecruit") -lt 0) {
+            throw "PaperDollSeatView.cs missing boundRecruit field"
         }
-        if ($Body.IndexOf("draft-cap-seat") -lt 0) { throw "PaperDollSeatView.cs missing draft-cap-seat" }
+        if ($seat.IndexOf("IsRecruitLocked") -ge 0 -or $seat.IndexOf("IsSeatLocked") -ge 0 -or $seat.IndexOf('"LOCKED"') -ge 0) {
+            throw "PaperDollSeatView.cs still locks seats by draft cap"
+        }
+        if ($Body.IndexOf("draft-cap-hire") -lt 0) { throw "PaperDollSeatView.cs missing draft-cap-hire" }
     }
-    if ($Rel.EndsWith("SomersetChurchUI.cs") -and $Body.IndexOf("EffectiveFrontlineSize") -lt 0) {
-        throw "SomersetChurchUI.cs missing EffectiveFrontlineSize"
+    if ($Rel.EndsWith("SomersetChurchUI.cs")) {
+        if ($Body.IndexOf("EffectiveFrontlineSize") -lt 0) {
+            throw "SomersetChurchUI.cs missing EffectiveFrontlineSize"
+        }
+        if ($Body.IndexOf("IsWarbandFull") -lt 0 -or $Body.IndexOf("IsRecruitLocked") -ge 0) {
+            throw "SomersetChurchUI.cs still locks seats or lost the hire cap"
+        }
     }
     if ($Rel.EndsWith("MerlinResurrectionManager.cs") -and $Body.IndexOf("victoryRewardPicked") -lt 0) {
         throw "MerlinResurrectionManager.cs missing victoryRewardPicked"
@@ -241,10 +269,17 @@ foreach ($rel in $Paths) {
         if (-not $body) { throw $last }
         try { Assert-Body $rel $body }
         catch {
-            if ($Ref -eq $FallbackRef) { throw }
-            Write-Host "RETRY $rel from $FallbackRef because $Ref failed: $($_.Exception.Message)"
-            $body = Download-Text $rel $FallbackRef
-            Assert-Body $rel $body
+            Write-Host "RETRY $rel via GitHub contents API because $Ref raw was stale: $($_.Exception.Message)"
+            try {
+                $body = Download-Api $rel $Ref
+                Assert-Body $rel $body
+            }
+            catch {
+                if ($Ref -eq $FallbackRef) { throw }
+                Write-Host "RETRY $rel from $FallbackRef because $Ref failed: $($_.Exception.Message)"
+                $body = Download-Text $rel $FallbackRef -PreferApi
+                Assert-Body $rel $body
+            }
         }
         $dest = Join-Path $root ($rel -replace "/", [IO.Path]::DirectorySeparatorChar)
         $dir = Split-Path $dest -Parent
@@ -291,6 +326,6 @@ if ($fail.Count -gt 0) {
     exit 1
 }
 Write-Host "GameLoopManager.cs has unlockedDraftCap and the other draft-cap members."
-Write-Host "PaperDollSeatView.cs declares boundRecruit and still has Bound."
-Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read draft-cap-seat."
+Write-Host "PaperDollSeatView.cs declares boundRecruit, still has Bound, and does not lock seats by draft cap."
+Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read draft-cap-hire."
 exit 0
