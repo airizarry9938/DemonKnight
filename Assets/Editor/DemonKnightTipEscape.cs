@@ -1,3 +1,4 @@
+// tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
@@ -123,7 +124,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "draft-cap-land";
+    public const string TipPackageId = "draft-cap-seat";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1416,6 +1417,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
                 || body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
                 || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
@@ -1942,7 +1944,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-land)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-seat)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3088,6 +3090,16 @@ public static class DemonKnightTipEscape
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
                     throw new Exception("PaperDoll TipEscape OnLoad not silenced (" + TipPackageId + ")");
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    int seatAt = body.IndexOf("class PaperDollSeatView", StringComparison.Ordinal);
+                    int hoverAt = body.IndexOf("class PewSeatHoverHighlight", StringComparison.Ordinal);
+                    string seat = (seatAt >= 0 && hoverAt > seatAt) ? body.Substring(seatAt, hoverAt - seatAt) : "";
+                    if (seat.IndexOf("RecruitInstance boundRecruit", StringComparison.Ordinal) < 0
+                        || seat.IndexOf("public RecruitInstance Bound { get; private set; }", StringComparison.Ordinal) < 0
+                        || seat.IndexOf("DraftCapRewards.IsRecruitLocked(boundRecruit)", StringComparison.Ordinal) < 0)
+                        throw new Exception("PaperDollSeatView uses boundRecruit without declaring the field (" + TipPackageId + ")");
+                }
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0
                         || body.IndexOf("EnsureChurchStageRoots", StringComparison.Ordinal) < 0
