@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — FormatVictoryGoldLedgerHeader for the gold scroll panel; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hearts-inline-lists — victory ♥ in name rows (header-only Format*ColumnHeader); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -150,6 +151,28 @@ namespace ArthurianAutobattler
         public List<RecruitInstance> recruitedParty = new List<RecruitInstance>();
         public List<RecruitInstance> currentTownPool = new List<RecruitInstance>();
         public GamePhase currentPhase;
+
+        /// <summary>tip: draft-cap-rewards — run draft cap (starts 10, max 48). Reset on New Game.</summary>
+        public int unlockedDraftCap = DraftCapRewards.StartingDraftCap;
+        public int maxTotalDraftPool = DraftCapRewards.MaxDraftPool;
+        public int bonusFrontlineSlots;
+        public int freeDiceRollsRemaining;
+        public bool nextWaveRecruitDiscountActive;
+        public bool nextWavePeaceTreatyActive;
+        /// <summary>Live Peace Treaty window covering the town phase and the following wave.</summary>
+        public bool peaceTreatyLive;
+        public int nextWaveBonusTownSeconds;
+        public bool nextWaveHarderHordeActive;
+        public int bountyTargetSeatIndex = -1;
+        public string bountyTargetUnitId = "";
+        public bool nextWaveFrontlineShieldActive;
+        public bool victoryRewardPicked;
+        public int offeredVictoryReward0 = -1;
+        public int offeredVictoryReward1 = -1;
+        public int offeredVictoryReward2 = -1;
+
+        public const int BaseFrontlineSize = DraftCapRewards.BaseFrontlineSize;
+        public int EffectiveFrontlineSize => BaseFrontlineSize + Mathf.Max(0, bonusFrontlineSlots);
 
         [Header("Timeline")]
         [Tooltip("Which night of the endless Merlin timeline the player is on.")]
@@ -383,6 +406,23 @@ namespace ArthurianAutobattler
             var dice = DiceManager.Ensure();
             dice.freeRollsRemaining = Mathf.Max(0, data.freeRollsRemaining);
             dice.freeRollGrantedNight = Mathf.Max(0, data.freeRollGrantedNight);
+            dice.giftJackpotSpinsRemaining = Mathf.Max(0, data.giftJackpotSpinsRemaining);
+            if (data.draftCapSchema >= 1)
+            {
+                unlockedDraftCap = Mathf.Clamp(data.unlockedDraftCap, DraftCapRewards.StartingDraftCap, DraftCapRewards.MaxDraftPool);
+                maxTotalDraftPool = DraftCapRewards.MaxDraftPool;
+                bonusFrontlineSlots = Mathf.Max(0, data.bonusFrontlineSlots);
+                freeDiceRollsRemaining = Mathf.Max(0, data.freeDiceRollsRemaining);
+                nextWaveRecruitDiscountActive = data.nextWaveRecruitDiscountActive;
+                nextWavePeaceTreatyActive = data.nextWavePeaceTreatyActive;
+                peaceTreatyLive = data.peaceTreatyLive;
+                nextWaveBonusTownSeconds = Mathf.Max(0, data.nextWaveBonusTownSeconds);
+                nextWaveHarderHordeActive = data.nextWaveHarderHordeActive;
+                bountyTargetSeatIndex = data.bountyTargetSeatIndex;
+                bountyTargetUnitId = data.bountyTargetUnitId ?? "";
+                nextWaveFrontlineShieldActive = data.nextWaveFrontlineShieldActive;
+            }
+            DraftCapRewards.SyncGiftCounter(this);
         }
 
         public void HoldTownClockForOverlay(bool intro, bool help)
@@ -605,6 +645,7 @@ namespace ArthurianAutobattler
 
             rivalriesSuspendedThisWave = false;
             tavernRoundHireDiscountActive = false;
+            DraftCapRewards.ResetRunFields(this);
             disableTownTimer = false;
             lastWaveWon = null;
             mustDisbandPartyAfterCurrentWave = false;
@@ -1699,6 +1740,7 @@ namespace ArthurianAutobattler
             // Rivalries / Mediate / Tavern Round hire discount are per-wave — expire when the wave ends.
             rivalriesSuspendedThisWave = false;
             tavernRoundHireDiscountActive = false;
+            peaceTreatyLive = false;
 
             mustDisbandPartyAfterCurrentWave = false;
             Debug.Log(
@@ -2315,8 +2357,11 @@ namespace ArthurianAutobattler
             currentPhase = GamePhase.TownRecruit;
             Debug.Log("[DemonKnight] StartTownPhase → TownRecruit tip fix-church-missing-scripts");
             // tip: horde-timer-5min — clamp playable town/horde countdown to exactly 5:00 every night.
-            townTimeLimit = HordeArrivalSeconds;
-            currentTimer = HordeArrivalSeconds;
+            // tip: draft-cap-rewards — Extra Draft Time +60s applies once at this town start, then 0.
+            float townSeconds = DraftCapRewards.ConsumeTownTimerBonus(this, HordeArrivalSeconds);
+            townTimeLimit = townSeconds;
+            currentTimer = townSeconds;
+            DraftCapRewards.OnTownPhaseStart(this);
             isTimerRunning = !disableTownTimer;
             townSecondsSpentThisPhase = 0f;
             // tip: pause-dice-mediate-warband-priests — allow a fresh expiry each town night.
@@ -2610,6 +2655,7 @@ namespace ArthurianAutobattler
 
             // tip: scout-sell-battle-pews — war message + Begin Battle button before auto-combat.
             church?.CloseAllModals();
+            DraftCapRewards.OnMarchStart(this);
             WarMarchConfirmUI.Ensure().Present(
                 BuildWarMarchMessage(),
                 BeginConfirmedBattle);
@@ -2720,7 +2766,7 @@ namespace ArthurianAutobattler
 
         public string BuildVictoryLedger(int survivors, int survivorStars, bool flawless, bool parishSafe, int deployed)
         {
-            int underSlots = Mathf.Max(0, 6 - Mathf.Max(0, deployed));
+            int underSlots = Mathf.Max(0, EffectiveFrontlineSize - Mathf.Max(0, deployed));
             int under = underSlots * UnderdogBonusPerSlotGold;
             int survGold = survivors * SurvivorBountyGold + survivorStars * SurvivorStarBonusGold;
             var sb = new System.Text.StringBuilder();
@@ -2739,7 +2785,7 @@ namespace ArthurianAutobattler
             if (under > 0)
                 sb.AppendLine($"Underdog: +{under}g    ({underSlots} empty slot{(underSlots == 1 ? "" : "s")})");
             else
-                sb.AppendLine("<color=#888888>Underdog: +0g    (deployed a full 6)</color>");
+                sb.AppendLine($"<color=#888888>Underdog: +0g    (deployed a full {EffectiveFrontlineSize})</color>");
             if (lastEarlyStartBonusGold > 0)
                 sb.AppendLine($"Early Start: +{lastEarlyStartBonusGold}g");
             lastVictoryLedgerText = sb.ToString();
@@ -2748,7 +2794,7 @@ namespace ArthurianAutobattler
 
         public int ComputeVictoryGoldTotal(int survivors, int survivorStars, bool flawless, bool parishSafe, int deployed)
         {
-            int underSlots = Mathf.Max(0, 6 - Mathf.Max(0, deployed));
+            int underSlots = Mathf.Max(0, EffectiveFrontlineSize - Mathf.Max(0, deployed));
             int gold = WaveVictoryGold
                        + survivors * SurvivorBountyGold
                        + survivorStars * SurvivorStarBonusGold
@@ -2830,7 +2876,8 @@ namespace ArthurianAutobattler
             if (recruitedParty == null) recruitedParty = new List<RecruitInstance>();
             int deployed = CountDeployedMarchers();
             // tip: row-attack-defense — draft hero marches whenever a battle slot remains (48), not only under 6.
-            if (deployed < StageLayoutProfile.PlayerBattleCount)
+            // tip: draft-cap-rewards — hard warband cap still applies.
+            if (deployed < StageLayoutProfile.PlayerBattleCount && !DraftCapRewards.IsWarbandFull())
                 recruitedParty.Add(pendingKingsDraft);
             else
                 currentTownPool.Add(pendingKingsDraft);

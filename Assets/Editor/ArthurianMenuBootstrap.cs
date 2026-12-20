@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
@@ -277,6 +278,19 @@ public static class ArthurianMenuBootstrap
         catch (Exception ex)
         {
             Debug.LogWarning("[DemonKnight] Diagnose favorite-heart restore skip: " + ex.Message);
+        }
+
+        try
+        {
+            string root = Directory.GetParent(Application.dataPath)!.FullName;
+            var capErrors = new System.Collections.Generic.List<string>();
+            ArthurianSyncFromGitHub.HardRestoreDraftCapRewardsRuntimeScripts(root, "main", capErrors, null);
+            if (capErrors.Count > 0)
+                Debug.LogWarning("[DemonKnight] Diagnose draft-cap restore: " + string.Join(" | ", capErrors));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Diagnose draft-cap restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.

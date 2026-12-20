@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 using System;
 using System.Collections;
 using UnityEngine;
@@ -488,9 +489,11 @@ namespace ArthurianAutobattler
             lastPromotionSummary = promo;
             string msg =
                 $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{mythic}\n"
-                + "Choose one King's Draft card, then press <b>Next Night</b>. Survivors return to the pews with ★.";
+                + "Pick one <b>Victory Reward</b> and a King's Draft card, then press <b>Next Night</b>. Survivors return to the pews with ★.";
             victoryDraftVisible = true;
             EnsureKingsDraftButtons();
+            EnsureVictoryRewardCards();
+            RefreshVictoryRewardCards();
             LayoutVictoryReadability();
             // Buttons once — coroutine must not re-wire (that logged Wire* twice per EndBattle).
             HideLegacyBankPanel();
@@ -1117,6 +1120,7 @@ namespace ArthurianAutobattler
                 runeStatusText.gameObject.SetActive(false);
 
             LayoutKingsDraftCards(showDraft);
+            LayoutVictoryRewardCards(showDraft);
             FitRosterColumn(deathsColumnText);
             FitRosterColumn(survivorsColumnText);
             FitRosterColumn(topUnitsLeaderboardText);
@@ -1838,6 +1842,10 @@ namespace ArthurianAutobattler
         RectTransform kingsDraftOpenCard;
         RectTransform kingsDraftSalvageCard;
         RectTransform kingsDraftSwapCard;
+        RectTransform[] victoryRewardCards;
+        TextMeshProUGUI[] victoryRewardHelps;
+        Button[] victoryRewardButtons;
+        TextMeshProUGUI victoryRewardStatus;
 
         void EnsureKingsDraftButtons()
         {
@@ -1933,12 +1941,12 @@ namespace ArthurianAutobattler
         {
             if (kingsDraftLabel != null)
             {
-                PlaceBand(kingsDraftLabel.rectTransform, 0.06f, 0.94f, 0.418f, 0.454f);
+                PlaceBand(kingsDraftLabel.rectTransform, 0.06f, 0.94f, 0.268f, 0.300f);
                 kingsDraftLabel.gameObject.SetActive(show);
             }
-            PlaceBand(kingsDraftOpenCard, 0.04f, 0.34f, 0.185f, 0.412f);
-            PlaceBand(kingsDraftSalvageCard, 0.36f, 0.64f, 0.185f, 0.412f);
-            PlaceBand(kingsDraftSwapCard, 0.66f, 0.96f, 0.185f, 0.412f);
+            PlaceBand(kingsDraftOpenCard, 0.04f, 0.34f, 0.118f, 0.264f);
+            PlaceBand(kingsDraftSalvageCard, 0.36f, 0.64f, 0.118f, 0.264f);
+            PlaceBand(kingsDraftSwapCard, 0.66f, 0.96f, 0.118f, 0.264f);
             if (kingsDraftOpenCard != null) kingsDraftOpenCard.gameObject.SetActive(show);
             if (kingsDraftSalvageCard != null) kingsDraftSalvageCard.gameObject.SetActive(show);
             if (kingsDraftSwapCard != null) kingsDraftSwapCard.gameObject.SetActive(show);
@@ -1951,6 +1959,103 @@ namespace ArthurianAutobattler
         {
             victoryDraftVisible = false;
             LayoutKingsDraftCards(false);
+            HideVictoryRewardCards();
+        }
+
+        void EnsureVictoryRewardCards()
+        {
+            EnsureResurrectionCanvas();
+            Transform host = GetVictoryPanelHost();
+            if (host == null) return;
+            if (victoryRewardCards == null || victoryRewardCards.Length != 3)
+            {
+                victoryRewardCards = new RectTransform[3];
+                victoryRewardHelps = new TextMeshProUGUI[3];
+                victoryRewardButtons = new Button[3];
+            }
+            if (victoryRewardStatus == null)
+            {
+                Transform existing = host.Find("VictoryRewardStatus");
+                GameObject go = existing != null ? existing.gameObject
+                    : new GameObject("VictoryRewardStatus", typeof(RectTransform), typeof(TextMeshProUGUI));
+                if (existing == null) go.transform.SetParent(host, false);
+                victoryRewardStatus = go.GetComponent<TextMeshProUGUI>();
+                StyleReadableTmp(victoryRewardStatus, 16f, TextAlignmentOptions.Center, new Color(1f, 0.86f, 0.4f, 1f));
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                int captured = i;
+                victoryRewardCards[i] = EnsureDraftCard(host, "VictoryRewardCard_" + i, out victoryRewardHelps[i]);
+                victoryRewardButtons[i] = EnsureDraftButton(
+                    victoryRewardCards[i], "VictoryRewardPick_" + i, "Take Reward",
+                    () => OnPickVictoryReward(captured));
+            }
+        }
+
+        void RefreshVictoryRewardCards()
+        {
+            EnsureVictoryRewardCards();
+            var loop = GameLoopManager.Instance;
+            bool picked = loop != null && loop.victoryRewardPicked;
+            if (victoryRewardStatus != null)
+            {
+                victoryRewardStatus.text = picked
+                    ? "Victory Reward taken. King's Draft still below."
+                    : "VICTORY REWARD — pick one card";
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                var id = DraftCapRewards.OfferedAt(loop, i);
+                if (victoryRewardHelps != null && victoryRewardHelps[i] != null)
+                    victoryRewardHelps[i].text = $"<b>{DraftCapRewards.TitleFor(id)}</b>\n{DraftCapRewards.HelpFor(id)}";
+                if (victoryRewardButtons != null && victoryRewardButtons[i] != null)
+                    victoryRewardButtons[i].interactable = !picked;
+            }
+        }
+
+        void OnPickVictoryReward(int index)
+        {
+            var loop = GameLoopManager.Instance;
+            if (DraftCapRewards.TryPick(loop, index, out string msg) && victoryRewardStatus != null)
+                victoryRewardStatus.text = msg;
+            RefreshVictoryRewardCards();
+            loop?.ResolveChurchUI()?.UpdateWarbandHudLabel();
+        }
+
+        void LayoutVictoryRewardCards(bool show)
+        {
+            if (!show)
+            {
+                HideVictoryRewardCards();
+                return;
+            }
+            EnsureVictoryRewardCards();
+            if (victoryRewardStatus != null)
+            {
+                PlaceBand(victoryRewardStatus.rectTransform, 0.06f, 0.94f, 0.418f, 0.454f);
+                victoryRewardStatus.gameObject.SetActive(true);
+            }
+            if (victoryRewardCards == null) return;
+            PlaceBand(victoryRewardCards[0], 0.04f, 0.34f, 0.308f, 0.414f);
+            PlaceBand(victoryRewardCards[1], 0.36f, 0.64f, 0.308f, 0.414f);
+            PlaceBand(victoryRewardCards[2], 0.66f, 0.96f, 0.308f, 0.414f);
+            for (int i = 0; i < 3; i++)
+            {
+                if (victoryRewardCards[i] != null) victoryRewardCards[i].gameObject.SetActive(true);
+                if (victoryRewardButtons[i] != null) victoryRewardButtons[i].gameObject.SetActive(true);
+            }
+        }
+
+        void HideVictoryRewardCards()
+        {
+            if (victoryRewardStatus != null) victoryRewardStatus.gameObject.SetActive(false);
+            if (victoryRewardCards == null) return;
+            for (int i = 0; i < victoryRewardCards.Length; i++)
+            {
+                if (victoryRewardCards[i] != null) victoryRewardCards[i].gameObject.SetActive(false);
+                if (victoryRewardButtons != null && victoryRewardButtons[i] != null)
+                    victoryRewardButtons[i].gameObject.SetActive(false);
+            }
         }
 
         void RefreshKingsDraftCard()

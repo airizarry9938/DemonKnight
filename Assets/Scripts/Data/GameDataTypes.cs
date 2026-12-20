@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes so stale Force Sync still builds; SoftPromote Persist untouched.
@@ -523,6 +524,8 @@ namespace ArthurianAutobattler
                 floorApplied = HireFloorFor(unitType)
             };
 
+            grudgePenalty = DraftCapRewards.HireGrudgeOrZero(grudgePenalty);
+            b.rawGrudge = grudgePenalty;
             b.bloodOathRank = SomersetRunes.GetRank(BankRuneID.BloodOath);
             b.bloodOathApplied = b.bloodOathRank > 0
                 && (primaryTrait == TraitTag.Outlaw || primaryTrait == TraitTag.Coward)
@@ -549,6 +552,9 @@ namespace ArthurianAutobattler
 
             if (GameLoopManager.Instance != null && GameLoopManager.Instance.tavernRoundHireDiscountActive)
                 b.tavernCut = GameLoopManager.TavernRoundHireDiscount;
+            int rewardCut = 0;
+            if (GameLoopManager.Instance != null && GameLoopManager.Instance.nextWaveRecruitDiscountActive)
+                rewardCut = DraftCapRewards.RecruitDiscountGold;
 
             if (hireCostForcedZero)
             {
@@ -560,7 +566,7 @@ namespace ArthurianAutobattler
 
             int cost = Mathf.Max(1,
                 b.baseHire + b.effectiveGrudge - b.writDiscount - b.crownCut
-                + b.jealousyTax - b.starDiscount - b.tavernCut);
+                + b.jealousyTax - b.starDiscount - b.tavernCut - rewardCut);
             if (b.loyalistHalf) cost = Mathf.Max(1, cost / 2);
             b.preFloorCost = cost;
             // tip: somerset-gameplay-overhaul — star/tavern discounts floor at 5g.
@@ -1263,6 +1269,8 @@ namespace ArthurianAutobattler
             if (a == null || b == null) return false;
             if (ReferenceEquals(a, b)) return false;
             if (!string.IsNullOrEmpty(a.unitID) && a.unitID == b.unitID) return false;
+            // tip: draft-cap-rewards — Peace Treaty sleeps rivalries for one town+wave.
+            if (DraftCapRewards.PeaceTreatyLive) return false;
             if (PartySynergyEvaluator.AreTraitRivals(a, b)) return true;
             if (a.hatedTrait != TraitTag.None && b.primaryTrait == a.hatedTrait) return true;
             if (b.hatedTrait != TraitTag.None && a.primaryTrait == b.hatedTrait) return true;
@@ -7489,6 +7497,615 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             s_heartSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
             s_heartSprite.name = "DK_FavoriteHeart";
             return s_heartSprite;
+        }
+    }
+
+    /// <summary>Post-wave victory reward cards (perk draft stayed offline).</summary>
+    public enum VictoryWaveRewardId
+    {
+        UnlockRecruits = 0,
+        FrontlineSlots = 1,
+        GiftsFreeRolls = 2,
+        FreeIntel = 3,
+        RecruitDiscount = 4,
+        PeaceTreaty = 5,
+        ExtraDraftTime = 6,
+        FreeStatBoost = 7,
+        CursedWeapon = 8,
+        DoubleGoldHarderWave = 9,
+        SurviveAndEarn = 10,
+        FrontlineShield = 11
+    }
+
+    // ===== draft-cap-rewards — DraftCapRewards runtime lives in GameDataTypes =====
+    // tip: draft-cap-rewards — stale Force Sync already downloads GameDataTypes + church/dice/victory callers.
+    // Those hosts call DraftCapRewards. A compiled victory-four-panels Sync may skip the brand-new
+    // DraftCapRewards.cs ScriptPaths entry, so the type must compile from this MustRestore host.
+    // Standalone DraftCapRewards.cs stays a thin partial. SoftPromote Persist untouched.
+    public static partial class DraftCapRewards
+    {
+        public const int StartingDraftCap = 10;
+        public const int MaxDraftPool = 48;
+        public const int MilestoneCapGain = 4;
+        public const int UnlockRecruitsGain = 6;
+        public const int FrontlineSlotGain = 5;
+        public const int GiftFreeRolls = 5;
+        public const int FreeIntelCount = 3;
+        public const int RecruitDiscountGold = 15;
+        public const int ExtraDraftSeconds = 60;
+        public const int SurviveEarnGold = 100;
+        public const int DoubleGoldNow = 120;
+        public const int FrontlineShieldHp = 20;
+        public const int CursedWeaponAtk = 35;
+        public const int FreeStatBoostAmount = 20;
+        public const int BaseFrontlineSize = 6;
+        public const string LockedSeatCopy = "Locked — Unlock via Victory Rewards";
+
+        static readonly Color HudWhite = Color.white;
+        static readonly Color HudAmber = new Color(1f, 0.78f, 0.22f, 1f);
+
+        public static GameLoopManager Loop =>
+            GameLoopManager.Instance ?? GameLoopManager.Resolve();
+
+        public static int Cap
+        {
+            get
+            {
+                var loop = Loop;
+                int cap = loop != null ? loop.unlockedDraftCap : StartingDraftCap;
+                return Mathf.Clamp(cap, StartingDraftCap, MaxDraftPool);
+            }
+        }
+
+        public static int WarbandCount
+        {
+            get
+            {
+                var loop = Loop;
+                return loop?.recruitedParty != null ? loop.recruitedParty.Count : 0;
+            }
+        }
+
+        public static bool PeaceTreatyLive
+        {
+            get
+            {
+                var loop = Loop;
+                return loop != null && (loop.peaceTreatyLive || loop.nextWavePeaceTreatyActive);
+            }
+        }
+
+        public static bool IsSeatLocked(int pewSeatIndex) => pewSeatIndex >= Cap;
+
+        public static bool IsRecruitLocked(RecruitInstance recruit) =>
+            recruit != null && IsSeatLocked(recruit.pewSeatIndex);
+
+        public static bool IsWarbandFull() => WarbandCount >= Cap;
+
+        public static string FullWarbandMessage() =>
+            $"Warband full ({WarbandCount}/{Cap}) — unlock more slots after waves!";
+
+        public static string HudLabel() => $"Units: {WarbandCount}/{Cap}";
+
+        public static Color HudColor() => WarbandCount >= Cap ? HudAmber : HudWhite;
+
+        public static int EffectiveFrontlineSize
+        {
+            get
+            {
+                var loop = Loop;
+                int bonus = loop != null ? Mathf.Max(0, loop.bonusFrontlineSlots) : 0;
+                return BaseFrontlineSize + bonus;
+            }
+        }
+
+        public static int CountFrontline(List<RecruitInstance> party)
+        {
+            int n = 0;
+            if (party == null) return 0;
+            for (int i = 0; i < party.Count; i++)
+            {
+                var r = party[i];
+                if (r == null) continue;
+                if (r.assignedRole != CombatRole.BacklineRanged) n++;
+            }
+            return n;
+        }
+
+        public static bool CanAssignFrontline(RecruitInstance unit, List<RecruitInstance> party)
+        {
+            if (unit == null) return false;
+            if (unit.assignedRole != CombatRole.BacklineRanged) return true;
+            return CountFrontline(party) < EffectiveFrontlineSize;
+        }
+
+        public static void ClampHireRole(RecruitInstance unit, List<RecruitInstance> party)
+        {
+            if (unit == null) return;
+            if (unit.assignedRole == CombatRole.Unassigned)
+            {
+                unit.assignedRole = unit.unitType == UnitType.Peasant
+                    ? CombatRole.BacklineRanged
+                    : CombatRole.FrontlineTank;
+            }
+            if (unit.assignedRole != CombatRole.BacklineRanged
+                && CountFrontline(party) >= EffectiveFrontlineSize)
+                unit.assignedRole = CombatRole.BacklineRanged;
+        }
+
+        public static int HireGrudgeOrZero(int grudgePenalty) =>
+            PeaceTreatyLive ? 0 : grudgePenalty;
+
+        public static void ResetRunFields(GameLoopManager loop)
+        {
+            if (loop == null) return;
+            loop.unlockedDraftCap = StartingDraftCap;
+            loop.maxTotalDraftPool = MaxDraftPool;
+            loop.bonusFrontlineSlots = 0;
+            loop.freeDiceRollsRemaining = 0;
+            loop.nextWaveRecruitDiscountActive = false;
+            loop.nextWavePeaceTreatyActive = false;
+            loop.peaceTreatyLive = false;
+            loop.nextWaveBonusTownSeconds = 0;
+            loop.nextWaveHarderHordeActive = false;
+            loop.bountyTargetSeatIndex = -1;
+            loop.bountyTargetUnitId = "";
+            loop.nextWaveFrontlineShieldActive = false;
+            loop.victoryRewardPicked = false;
+            loop.offeredVictoryReward0 = -1;
+            loop.offeredVictoryReward1 = -1;
+            loop.offeredVictoryReward2 = -1;
+            var dice = DiceManager.Ensure();
+            if (dice != null) dice.giftJackpotSpinsRemaining = 0;
+        }
+
+        public static void ApplyMilestoneCap(GameLoopManager loop, int clearedWave)
+        {
+            if (loop == null) return;
+            if (clearedWave != 2 && clearedWave != 4 && clearedWave != 6 && clearedWave != 8) return;
+            loop.unlockedDraftCap = Mathf.Min(MaxDraftPool, loop.unlockedDraftCap + MilestoneCapGain);
+            RefreshTownHud();
+            Debug.Log($"[DemonKnight] Draft cap +{MilestoneCapGain} after wave {clearedWave} → {loop.unlockedDraftCap}.");
+        }
+
+        public static void OfferThree(GameLoopManager loop)
+        {
+            if (loop == null) return;
+            loop.victoryRewardPicked = false;
+            var pool = BuildOfferPool(loop);
+            Shuffle(pool);
+            loop.offeredVictoryReward0 = pool.Count > 0 ? (int)pool[0] : (int)VictoryWaveRewardId.GiftsFreeRolls;
+            loop.offeredVictoryReward1 = pool.Count > 1 ? (int)pool[1] : (int)VictoryWaveRewardId.FreeIntel;
+            loop.offeredVictoryReward2 = pool.Count > 2 ? (int)pool[2] : (int)VictoryWaveRewardId.RecruitDiscount;
+        }
+
+        public static VictoryWaveRewardId OfferedAt(GameLoopManager loop, int index)
+        {
+            if (loop == null) return VictoryWaveRewardId.GiftsFreeRolls;
+            int raw = index == 0 ? loop.offeredVictoryReward0
+                : index == 1 ? loop.offeredVictoryReward1
+                : loop.offeredVictoryReward2;
+            if (raw < 0 || raw > 11) return VictoryWaveRewardId.GiftsFreeRolls;
+            return (VictoryWaveRewardId)raw;
+        }
+
+        public static string TitleFor(VictoryWaveRewardId id)
+        {
+            switch (id)
+            {
+                case VictoryWaveRewardId.UnlockRecruits: return "Unlock +6 Recruits";
+                case VictoryWaveRewardId.FrontlineSlots: return "+5 Frontline Slots";
+                case VictoryWaveRewardId.GiftsFreeRolls: return "Gifts (5 Free Rolls)";
+                case VictoryWaveRewardId.FreeIntel: return "Free Intel (3 Units)";
+                case VictoryWaveRewardId.RecruitDiscount: return "Recruit Discount (−15g)";
+                case VictoryWaveRewardId.PeaceTreaty: return "Peace Treaty";
+                case VictoryWaveRewardId.ExtraDraftTime: return "Extra Draft Time (+60s)";
+                case VictoryWaveRewardId.FreeStatBoost: return "Free Stat Boost";
+                case VictoryWaveRewardId.CursedWeapon: return "Cursed Weapon";
+                case VictoryWaveRewardId.DoubleGoldHarderWave: return "Double Gold / Harder Wave";
+                case VictoryWaveRewardId.SurviveAndEarn: return "Survive & Earn (+100g)";
+                case VictoryWaveRewardId.FrontlineShield: return "Frontline Shield";
+                default: return id.ToString();
+            }
+        }
+
+        public static string HelpFor(VictoryWaveRewardId id)
+        {
+            switch (id)
+            {
+                case VictoryWaveRewardId.UnlockRecruits:
+                    return "Raise the warband cap by 6 (max 48). Locked pews unlock.";
+                case VictoryWaveRewardId.FrontlineSlots:
+                    return "Permanent +5 FRONT slots this run. Stacks if picked again.";
+                case VictoryWaveRewardId.GiftsFreeRolls:
+                    return "Five free jackpot spins. Dice spends these before gold.";
+                case VictoryWaveRewardId.FreeIntel:
+                    return "Scout 3 random unlocked, unscouted pew units.";
+                case VictoryWaveRewardId.RecruitDiscount:
+                    return "Next town: −15g hire, floor 5g. Stacks with ★ and Tavern.";
+                case VictoryWaveRewardId.PeaceTreaty:
+                    return "Next town and wave: rivalries and grudge hire penalties sleep.";
+                case VictoryWaveRewardId.ExtraDraftTime:
+                    return "Next town timer starts +60s, then the bonus resets.";
+                case VictoryWaveRewardId.FreeStatBoost:
+                    return "Two random survivors: +20 permanent ATK or +20 permanent HP.";
+                case VictoryWaveRewardId.CursedWeapon:
+                    return "One random survivor: +35 permanent ATK. No lifesteal.";
+                case VictoryWaveRewardId.DoubleGoldHarderWave:
+                    return "+120g now. Next wave horde budget +25%.";
+                case VictoryWaveRewardId.SurviveAndEarn:
+                    return "Mark one unlocked pew soul. Hire them; if they live the next wave, +100g.";
+                case VictoryWaveRewardId.FrontlineShield:
+                    return "Next battle: player FRONT gains +20 temp HP, then the shield ends.";
+                default: return "";
+            }
+        }
+
+        public static bool TryPick(GameLoopManager loop, int index, out string message)
+        {
+            message = "";
+            if (loop == null) { message = "No run."; return false; }
+            if (loop.victoryRewardPicked)
+            {
+                message = "Reward already chosen.";
+                return false;
+            }
+            var id = OfferedAt(loop, index);
+            ApplyReward(loop, id, out message);
+            loop.victoryRewardPicked = true;
+            RefreshTownHud();
+            return true;
+        }
+
+        public static void ApplyReward(GameLoopManager loop, VictoryWaveRewardId id, out string message)
+        {
+            message = TitleFor(id);
+            if (loop == null) return;
+            switch (id)
+            {
+                case VictoryWaveRewardId.UnlockRecruits:
+                    loop.unlockedDraftCap = Mathf.Min(MaxDraftPool, loop.unlockedDraftCap + UnlockRecruitsGain);
+                    message = $"Unlock +6 Recruits — cap {loop.unlockedDraftCap}/{MaxDraftPool}.";
+                    break;
+                case VictoryWaveRewardId.FrontlineSlots:
+                    loop.bonusFrontlineSlots += FrontlineSlotGain;
+                    message = $"+5 Frontline Slots — FRONT cap {EffectiveFrontlineSize} this run.";
+                    break;
+                case VictoryWaveRewardId.GiftsFreeRolls:
+                    GrantGiftJackpotSpins(loop, GiftFreeRolls);
+                    message = $"Gifts — {loop.freeDiceRollsRemaining} free jackpot spin(s) held.";
+                    break;
+                case VictoryWaveRewardId.FreeIntel:
+                    int scouted = ScoutRandomUnlocked(loop, FreeIntelCount);
+                    message = $"Free Intel — scouted {scouted} unlocked pew unit(s).";
+                    break;
+                case VictoryWaveRewardId.RecruitDiscount:
+                    loop.nextWaveRecruitDiscountActive = true;
+                    message = "Recruit Discount — next town hire −15g (min 5g).";
+                    break;
+                case VictoryWaveRewardId.PeaceTreaty:
+                    loop.nextWavePeaceTreatyActive = true;
+                    message = "Peace Treaty — rivalries and grudges sleep next town and wave.";
+                    break;
+                case VictoryWaveRewardId.ExtraDraftTime:
+                    loop.nextWaveBonusTownSeconds += ExtraDraftSeconds;
+                    message = "Extra Draft Time — next town timer +60s.";
+                    break;
+                case VictoryWaveRewardId.FreeStatBoost:
+                    message = ApplyFreeStatBoost(loop);
+                    break;
+                case VictoryWaveRewardId.CursedWeapon:
+                    message = ApplyCursedWeapon(loop);
+                    break;
+                case VictoryWaveRewardId.DoubleGoldHarderWave:
+                    AddGold(DoubleGoldNow);
+                    loop.nextWaveHarderHordeActive = true;
+                    message = "Double Gold / Harder Wave — +120g now; next horde +25%.";
+                    break;
+                case VictoryWaveRewardId.SurviveAndEarn:
+                    message = MarkSurviveEarnTarget(loop);
+                    break;
+                case VictoryWaveRewardId.FrontlineShield:
+                    loop.nextWaveFrontlineShieldActive = true;
+                    message = "Frontline Shield — next battle FRONT +20 HP.";
+                    break;
+            }
+            Debug.Log("[DemonKnight] Victory reward: " + message);
+        }
+
+        public static void GrantGiftJackpotSpins(GameLoopManager loop, int n)
+        {
+            if (loop == null || n <= 0) return;
+            var dice = DiceManager.Ensure();
+            dice.giftJackpotSpinsRemaining = Mathf.Max(0, dice.giftJackpotSpinsRemaining) + n;
+            dice.freeRollsRemaining = Mathf.Max(0, dice.freeRollsRemaining) + n;
+            loop.freeDiceRollsRemaining = dice.giftJackpotSpinsRemaining;
+        }
+
+        public static void SyncGiftCounter(GameLoopManager loop)
+        {
+            if (loop == null) return;
+            var dice = DiceManager.Instance ?? DiceManager.Ensure();
+            loop.freeDiceRollsRemaining = dice != null ? Mathf.Max(0, dice.giftJackpotSpinsRemaining) : 0;
+        }
+
+        public static void OnTownPhaseStart(GameLoopManager loop)
+        {
+            if (loop == null) return;
+            if (loop.nextWavePeaceTreatyActive)
+                loop.peaceTreatyLive = true;
+            SyncGiftCounter(loop);
+            RefreshTownHud();
+        }
+
+        public static float ConsumeTownTimerBonus(GameLoopManager loop, float baseSeconds)
+        {
+            if (loop == null) return baseSeconds;
+            int extra = Mathf.Max(0, loop.nextWaveBonusTownSeconds);
+            loop.nextWaveBonusTownSeconds = 0;
+            return baseSeconds + extra;
+        }
+
+        public static void OnMarchStart(GameLoopManager loop)
+        {
+            if (loop == null) return;
+            loop.nextWaveRecruitDiscountActive = false;
+        }
+
+        public static void ApplyBattleStartMods(GameLoopManager loop, AutoBattlerEngine engine, List<RecruitInstance> combatRoster)
+        {
+            if (engine != null)
+                engine.frontlineSize = EffectiveFrontlineSize;
+            if (loop == null) return;
+            if (loop.nextWaveFrontlineShieldActive && combatRoster != null)
+            {
+                for (int i = 0; i < combatRoster.Count; i++)
+                {
+                    var r = combatRoster[i];
+                    if (r == null) continue;
+                    if (r.assignedRole == CombatRole.BacklineRanged) continue;
+                    r.maxHealth = Mathf.Max(1, r.maxHealth + FrontlineShieldHp);
+                }
+                loop.nextWaveFrontlineShieldActive = false;
+                Debug.Log("[DemonKnight] Frontline Shield applied (+20 HP FRONT).");
+            }
+        }
+
+        public static int ScaleHordeBudget(GameLoopManager loop, int budget)
+        {
+            if (loop == null || !loop.nextWaveHarderHordeActive) return budget;
+            int scaled = Mathf.Max(budget, Mathf.RoundToInt(budget * 1.25f));
+            Debug.Log($"[DemonKnight] Harder Wave horde budget {budget} → {scaled}.");
+            return scaled;
+        }
+
+        public static void OnWaveEnded(GameLoopManager loop, bool playerWon, HashSet<string> survivingIds)
+        {
+            if (loop == null) return;
+            if (loop.peaceTreatyLive || loop.nextWavePeaceTreatyActive)
+            {
+                loop.peaceTreatyLive = false;
+                loop.nextWavePeaceTreatyActive = false;
+            }
+            loop.nextWaveHarderHordeActive = false;
+            if (playerWon)
+                TryPayoutSurviveEarn(loop, survivingIds);
+            RefreshTownHud();
+        }
+
+        public static void TryPayoutSurviveEarn(GameLoopManager loop, HashSet<string> survivingIds)
+        {
+            if (loop == null || string.IsNullOrEmpty(loop.bountyTargetUnitId)) return;
+            bool hiredAlive = survivingIds != null && survivingIds.Contains(loop.bountyTargetUnitId);
+            if (!hiredAlive && loop.recruitedParty != null)
+            {
+                for (int i = 0; i < loop.recruitedParty.Count; i++)
+                {
+                    var r = loop.recruitedParty[i];
+                    if (r != null && r.unitID == loop.bountyTargetUnitId)
+                    {
+                        hiredAlive = survivingIds == null || survivingIds.Contains(r.unitID);
+                        break;
+                    }
+                }
+            }
+            if (hiredAlive)
+            {
+                AddGold(SurviveEarnGold);
+                Debug.Log($"[DemonKnight] Survive & Earn +{SurviveEarnGold}g for {loop.bountyTargetUnitId}.");
+            }
+            loop.bountyTargetSeatIndex = -1;
+            loop.bountyTargetUnitId = "";
+        }
+
+        public static bool IsBountySeat(RecruitInstance recruit)
+        {
+            var loop = Loop;
+            if (loop == null || recruit == null || string.IsNullOrEmpty(loop.bountyTargetUnitId))
+                return false;
+            return recruit.unitID == loop.bountyTargetUnitId
+                   || recruit.pewSeatIndex == loop.bountyTargetSeatIndex;
+        }
+
+        public static void RefreshTownHud()
+        {
+            var loop = Loop;
+            loop?.ResolveChurchUI()?.UpdateWarbandHudLabel();
+            loop?.townUI?.UpdateHUD();
+        }
+
+        static List<VictoryWaveRewardId> BuildOfferPool(GameLoopManager loop)
+        {
+            var pool = new List<VictoryWaveRewardId>
+            {
+                VictoryWaveRewardId.UnlockRecruits,
+                VictoryWaveRewardId.FrontlineSlots,
+                VictoryWaveRewardId.GiftsFreeRolls,
+                VictoryWaveRewardId.FreeIntel,
+                VictoryWaveRewardId.RecruitDiscount,
+                VictoryWaveRewardId.PeaceTreaty,
+                VictoryWaveRewardId.ExtraDraftTime,
+                VictoryWaveRewardId.FreeStatBoost,
+                VictoryWaveRewardId.CursedWeapon,
+                VictoryWaveRewardId.DoubleGoldHarderWave,
+                VictoryWaveRewardId.SurviveAndEarn,
+                VictoryWaveRewardId.FrontlineShield
+            };
+            if (loop.unlockedDraftCap >= MaxDraftPool)
+                pool.Remove(VictoryWaveRewardId.UnlockRecruits);
+            if (!HasSurviveEarnCandidate(loop))
+                pool.Remove(VictoryWaveRewardId.SurviveAndEarn);
+            if (CountLivingSurvivors(loop) <= 0)
+            {
+                pool.Remove(VictoryWaveRewardId.FreeStatBoost);
+                pool.Remove(VictoryWaveRewardId.CursedWeapon);
+            }
+            return pool;
+        }
+
+        static bool HasSurviveEarnCandidate(GameLoopManager loop)
+        {
+            var town = loop?.currentTownPool;
+            if (town == null) return false;
+            for (int i = 0; i < town.Count; i++)
+            {
+                var r = town[i];
+                if (r == null) continue;
+                if (IsRecruitLocked(r)) continue;
+                return true;
+            }
+            return false;
+        }
+
+        static int CountLivingSurvivors(GameLoopManager loop)
+        {
+            int n = 0;
+            if (loop?.lastWaveSurvivors == null) return 0;
+            for (int i = 0; i < loop.lastWaveSurvivors.Count; i++)
+                if (loop.lastWaveSurvivors[i] != null) n++;
+            return n;
+        }
+
+        static RecruitInstance FindSurvivorCanonical(GameLoopManager loop, WaveCasualtyEntry entry)
+        {
+            if (loop == null || entry == null) return null;
+            return loop.FindCanonicalRecruit(entry.unitID);
+        }
+
+        static string ApplyFreeStatBoost(GameLoopManager loop)
+        {
+            var picks = PickRandomSurvivors(loop, 2);
+            if (picks.Count == 0) return "Free Stat Boost — no survivors.";
+            var sb = new System.Text.StringBuilder("Free Stat Boost — ");
+            for (int i = 0; i < picks.Count; i++)
+            {
+                var r = picks[i];
+                bool atk = UnityEngine.Random.value < 0.5f;
+                if (atk) r.attackDamage = Mathf.Max(1, r.attackDamage + FreeStatBoostAmount);
+                else r.maxHealth = Mathf.Max(1, r.maxHealth + FreeStatBoostAmount);
+                if (i > 0) sb.Append("; ");
+                sb.Append(r.characterName).Append(atk ? " +20 ATK" : " +20 HP");
+            }
+            sb.Append('.');
+            return sb.ToString();
+        }
+
+        static string ApplyCursedWeapon(GameLoopManager loop)
+        {
+            var picks = PickRandomSurvivors(loop, 1);
+            if (picks.Count == 0) return "Cursed Weapon — no survivors.";
+            var r = picks[0];
+            r.attackDamage = Mathf.Max(1, r.attackDamage + CursedWeaponAtk);
+            return $"Cursed Weapon — {r.characterName} +{CursedWeaponAtk} ATK.";
+        }
+
+        static List<RecruitInstance> PickRandomSurvivors(GameLoopManager loop, int want)
+        {
+            var list = new List<RecruitInstance>();
+            if (loop?.lastWaveSurvivors == null) return list;
+            var pool = new List<RecruitInstance>();
+            for (int i = 0; i < loop.lastWaveSurvivors.Count; i++)
+            {
+                var canon = FindSurvivorCanonical(loop, loop.lastWaveSurvivors[i]);
+                if (canon != null && !pool.Contains(canon)) pool.Add(canon);
+            }
+            Shuffle(pool);
+            for (int i = 0; i < pool.Count && list.Count < want; i++)
+                list.Add(pool[i]);
+            return list;
+        }
+
+        static int ScoutRandomUnlocked(GameLoopManager loop, int want)
+        {
+            var town = loop?.currentTownPool;
+            if (town == null) return 0;
+            var pool = new List<RecruitInstance>();
+            for (int i = 0; i < town.Count; i++)
+            {
+                var r = town[i];
+                if (r == null || r.isScouted) continue;
+                if (IsRecruitLocked(r)) continue;
+                pool.Add(r);
+            }
+            Shuffle(pool);
+            int n = 0;
+            for (int i = 0; i < pool.Count && n < want; i++)
+            {
+                pool[i].isScouted = true;
+                pool[i].intelTierUnlocked = Mathf.Max(pool[i].intelTierUnlocked, 1);
+                n++;
+            }
+            return n;
+        }
+
+        static string MarkSurviveEarnTarget(GameLoopManager loop)
+        {
+            var town = loop?.currentTownPool;
+            var pool = new List<RecruitInstance>();
+            if (town != null)
+            {
+                for (int i = 0; i < town.Count; i++)
+                {
+                    var r = town[i];
+                    if (r == null || IsRecruitLocked(r)) continue;
+                    pool.Add(r);
+                }
+            }
+            if (pool.Count == 0)
+            {
+                loop.bountyTargetSeatIndex = -1;
+                loop.bountyTargetUnitId = "";
+                return "Survive & Earn — no unlocked unrecruited soul to mark.";
+            }
+            var pick = pool[UnityEngine.Random.Range(0, pool.Count)];
+            loop.bountyTargetSeatIndex = pick.pewSeatIndex;
+            loop.bountyTargetUnitId = pick.unitID ?? "";
+            return $"Survive & Earn — {pick.characterName} marked (gold seat). Hire and keep them alive for +100g.";
+        }
+
+        static void AddGold(int amount)
+        {
+            var loop = Loop;
+            var town = loop?.townUI ?? UnityEngine.Object.FindFirstObjectByType<TownSplitUIController>();
+            if (town != null)
+            {
+                town.playerGold += amount;
+                town.UpdateHUD();
+            }
+            loop?.ResolveChurchUI()?.SyncGoldFromTownUI();
+            loop?.ResolveChurchUI()?.RefreshHUD();
+        }
+
+        static void Shuffle<T>(List<T> list)
+        {
+            if (list == null) return;
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                T tmp = list[i];
+                list[i] = list[j];
+                list[j] = tmp;
+            }
         }
     }
 

@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
@@ -129,6 +130,10 @@ namespace ArthurianAutobattler
                 else seatLabel.text = "";
                 if (recruit != null && recruit.hasSponsorsEdge)
                     seatLabel.text = string.IsNullOrEmpty(seatLabel.text) ? "★ EDGE" : seatLabel.text + " ★";
+                if (recruit != null && DraftCapRewards.IsRecruitLocked(recruit))
+                    seatLabel.text = "LOCKED";
+                else if (recruit != null && DraftCapRewards.IsBountySeat(recruit))
+                    seatLabel.text = string.IsNullOrEmpty(seatLabel.text) ? "+100g" : seatLabel.text + " +100g";
             }
 
             if (recruit != null && recruit.IsMeleeStuckInBackRow && seatLabel != null)
@@ -137,7 +142,14 @@ namespace ArthurianAutobattler
                 if (string.IsNullOrEmpty(seatLabel.text)) seatLabel.text = "!";
             }
             else if (seatLabel != null)
-                seatLabel.color = new Color(0.95f, 0.9f, 0.8f);
+            {
+                if (Bound != null && DraftCapRewards.IsRecruitLocked(Bound))
+                    seatLabel.color = new Color(0.55f, 0.55f, 0.58f);
+                else if (Bound != null && DraftCapRewards.IsBountySeat(Bound))
+                    seatLabel.color = new Color(1f, 0.84f, 0.22f);
+                else
+                    seatLabel.color = new Color(0.95f, 0.9f, 0.8f);
+            }
 
             if (seatButton == null) seatButton = GetComponent<Button>() ?? gameObject.AddComponent<Button>();
             seatButton.interactable = true;
@@ -602,6 +614,10 @@ namespace ArthurianAutobattler
                 rim.enabled = occupied;
                 if (!lit) rim.color = RimIdle;
                 else rim.color = menuLocked ? RimSelected : RimHover;
+                if (Bound != null && DraftCapRewards.IsBountySeat(Bound))
+                    rim.color = new Color(1f, 0.82f, 0.18f, 0.95f);
+                else if (Bound != null && DraftCapRewards.IsRecruitLocked(Bound) && !lit)
+                    rim.color = new Color(0.35f, 0.35f, 0.38f, 0.55f);
             }
             transform.localScale = lit ? HoverScale : baseScale;
             ApplyRivalryCover();

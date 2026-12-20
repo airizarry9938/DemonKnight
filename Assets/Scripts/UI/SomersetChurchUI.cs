@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -3302,6 +3303,13 @@ public class SomersetChurchUI : MonoBehaviour
         public void ToggleUnitSelectionMenu(RecruitInstance recruit)
         {
             if (recruit == null) return;
+            if (DraftCapRewards.IsRecruitLocked(recruit)
+                && (GameLoopManager.Instance == null
+                    || GameLoopManager.Instance.recruitedParty == null
+                    || !GameLoopManager.Instance.recruitedParty.Exists(m => m != null && m.unitID == recruit.unitID)))
+            {
+                WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>");
+            }
             AutoWireDossierFromTownUI();
             HideBottomDialogueStrip();
             CompactUnitStatsPanel();
@@ -3857,9 +3865,15 @@ public class SomersetChurchUI : MonoBehaviour
             int cost = selected.GetFinalHireCost(grudge, discount);
             ApplyRecruitButtonLabel(cost);
 
+            bool lockedSeat = DraftCapRewards.IsRecruitLocked(selected)
+                              && (GameLoopManager.Instance?.recruitedParty == null
+                                  || !GameLoopManager.Instance.recruitedParty.Exists(m => m != null && m.unitID == selected.unitID));
+            if (lockedSeat && dossierStats != null)
+                dossierStats.text = $"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>\n" + (dossierStats.text ?? "");
+
             if (tier1Button != null)
             {
-                tier1Button.interactable = selected.intelTierUnlocked < 1;
+                tier1Button.interactable = !lockedSeat && selected.intelTierUnlocked < 1;
                 ApplyHudButtonLabel(tier1Button,
                     selected.intelTierUnlocked >= 1
                         ? "Scout done"
@@ -3867,7 +3881,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (tier2Button != null)
             {
-                tier2Button.interactable = selected.intelTierUnlocked < 2;
+                tier2Button.interactable = !lockedSeat && selected.intelTierUnlocked < 2;
                 ApplyHudButtonLabel(tier2Button,
                     selected.intelTierUnlocked >= 2
                         ? "Investigate done"
@@ -3875,7 +3889,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (tier3Button != null)
             {
-                tier3Button.interactable = selected.intelTierUnlocked < 3;
+                tier3Button.interactable = !lockedSeat && selected.intelTierUnlocked < 3;
                 ApplyHudButtonLabel(tier3Button,
                     selected.intelTierUnlocked >= 3
                         ? "Full Report done"
@@ -4077,6 +4091,11 @@ public class SomersetChurchUI : MonoBehaviour
                 && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
                 return;
             if (selected == null || Town == null) return;
+            if (DraftCapRewards.IsRecruitLocked(selected))
+            {
+                WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>");
+                return;
+            }
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (Town.playerGold < cost || selected.intelTierUnlocked >= tier) return;
             Town.playerGold -= cost;
@@ -4220,6 +4239,17 @@ public class SomersetChurchUI : MonoBehaviour
                 selected = Town.PeekSelectedRecruit();
             }
             if (selected == null) return;
+
+            if (DraftCapRewards.IsRecruitLocked(selected))
+            {
+                WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>");
+                return;
+            }
+            if (DraftCapRewards.IsWarbandFull())
+            {
+                WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.FullWarbandMessage()}</color>");
+                return;
+            }
 
             var party = GameLoopManager.Instance.recruitedParty;
             if (party == null)
@@ -4595,9 +4625,12 @@ public class SomersetChurchUI : MonoBehaviour
             hireInProgress = true;
             try
             {
-                if (selected.assignedRole == CombatRole.Unassigned)
-                    selected.assignedRole = selected.unitType == UnitType.Peasant
-                        ? CombatRole.BacklineRanged : CombatRole.FrontlineTank;
+                if (DraftCapRewards.IsWarbandFull())
+                {
+                    WriteStatusFeedback($"<color=#FFAA66>{DraftCapRewards.FullWarbandMessage()}</color>");
+                    return;
+                }
+                DraftCapRewards.ClampHireRole(selected, party);
 
                 int cost = Mathf.Max(0, hireCostOverride);
                 Town.playerGold -= cost;
@@ -4841,6 +4874,32 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             if (!warbandModalUserOpen) warbandModal.SetActive(false);
+            RefreshWarbandRosterHeader();
+        }
+
+        void RefreshWarbandRosterHeader()
+        {
+            if (warbandModal == null) return;
+            Transform headerTf = warbandModal.transform.Find("WarbandCapHeader");
+            TextMeshProUGUI header;
+            if (headerTf == null)
+            {
+                var go = new GameObject("WarbandCapHeader", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(warbandModal.transform, false);
+                header = go.GetComponent<TextMeshProUGUI>();
+                var rt = header.rectTransform;
+                rt.anchorMin = new Vector2(0.04f, 0.92f);
+                rt.anchorMax = new Vector2(0.70f, 0.99f);
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                header.fontSize = 22f;
+                header.alignment = TextAlignmentOptions.MidlineLeft;
+                header.raycastTarget = false;
+            }
+            else header = headerTf.GetComponent<TextMeshProUGUI>();
+            if (header == null) return;
+            header.text = DraftCapRewards.HudLabel();
+            header.color = DraftCapRewards.HudColor();
         }
 
         /// <summary>
@@ -5137,6 +5196,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureWarbandScrollViewport(warbandModal != null ? warbandModal.transform : warbandListContainer.parent);
 
             var party = GameLoopManager.Instance.recruitedParty;
+            RefreshWarbandRosterHeader();
             RefreshFormationDiagram(party);
             var display = MenuListSortBar.SortedParty(party, warbandSortMode);
 
@@ -5177,7 +5237,16 @@ public class SomersetChurchUI : MonoBehaviour
                         buttons[0].onClick.RemoveAllListeners();
                         buttons[1].onClick.RemoveAllListeners();
                         // Formation seats only — no Train Ranged kit / canAttackFromBack.
-                        buttons[0].onClick.AddListener(() => { captured.SetFormationRole(CombatRole.FrontlineTank); RefreshWarbandPanel(); });
+                        buttons[0].onClick.AddListener(() =>
+                        {
+                            if (!DraftCapRewards.CanAssignFrontline(captured, GameLoopManager.Instance?.recruitedParty))
+                            {
+                                WriteStatusFeedback($"<color=#FFAA66>FRONT full ({DraftCapRewards.CountFrontline(GameLoopManager.Instance?.recruitedParty)}/{DraftCapRewards.EffectiveFrontlineSize})</color>");
+                                return;
+                            }
+                            captured.SetFormationRole(CombatRole.FrontlineTank);
+                            RefreshWarbandPanel();
+                        });
                         buttons[1].onClick.AddListener(() => { captured.SetFormationRole(CombatRole.BacklineRanged); RefreshWarbandPanel(); });
                         // tip: pause-dice-mediate-warband-priests — outline selected FRONT/BACK position.
                         bool frontSelected = m.assignedRole != CombatRole.BacklineRanged;
@@ -5446,6 +5515,12 @@ public class SomersetChurchUI : MonoBehaviour
                 btn.onClick.AddListener(() =>
                 {
                     // Warband FRONT/BACK = formation seats only (Warriors may sit BACK with NO REACH).
+                    if (role == CombatRole.FrontlineTank
+                        && !DraftCapRewards.CanAssignFrontline(captured, GameLoopManager.Instance?.recruitedParty))
+                    {
+                        WriteStatusFeedback($"<color=#FFAA66>FRONT full ({DraftCapRewards.CountFrontline(GameLoopManager.Instance?.recruitedParty)}/{DraftCapRewards.EffectiveFrontlineSize})</color>");
+                        return;
+                    }
                     captured.SetFormationRole(role);
                     RefreshWarbandPanel();
                 });
@@ -5725,17 +5800,23 @@ public class SomersetChurchUI : MonoBehaviour
             ResolveWarbandHudButton();
             if (warbandCountText == null && warbandButton != null)
                 warbandCountText = warbandButton.GetComponentInChildren<TextMeshProUGUI>();
-            int count = GameLoopManager.Instance != null
-                ? GameLoopManager.Instance.recruitedParty.Count
-                : 0;
-            string label = $"Warband ({count})";
+            string label = DraftCapRewards.HudLabel();
+            Color hudColor = DraftCapRewards.HudColor();
             if (warbandCountText != null)
+            {
                 warbandCountText.text = label;
+                warbandCountText.color = hudColor;
+            }
             else if (warbandButton != null)
             {
                 var tmp = warbandButton.GetComponentInChildren<TextMeshProUGUI>();
-                if (tmp != null) tmp.text = label;
+                if (tmp != null)
+                {
+                    tmp.text = label;
+                    tmp.color = hudColor;
+                }
             }
+            RefreshWarbandRosterHeader();
         }
 
         TextMeshProUGUI soulsLostHudText;
@@ -5905,9 +5986,10 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (frontlineCounterPill != null)
             {
-                int empty = Mathf.Max(0, 6 - deployed);
+                int frontCap = loop.EffectiveFrontlineSize;
+                int empty = Mathf.Max(0, frontCap - deployed);
                 frontlineCounterPill.text = empty > 0
-                    ? $"Deployed: {deployed}   Underdog Bonus: +15g/empty slot (under 6)"
+                    ? $"Deployed: {deployed}   Underdog Bonus: +15g/empty slot (under {frontCap})"
                     : $"Deployed: {deployed}";
             }
         }
