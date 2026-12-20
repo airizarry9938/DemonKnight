@@ -6,6 +6,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+Write-Host "Recover-DraftCapLand script 2"
 $TipId = "draft-cap-land"
 $Repo = "airizarry9938/DemonKnight"
 $RepoRaw = "https://raw.githubusercontent.com/" + $Repo + "/main/"
