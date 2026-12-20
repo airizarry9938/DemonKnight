@@ -1,3 +1,4 @@
+// tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — thin partial. Full FavoriteHeartBadge lives in GameDataTypes.cs.
 // A stale Force Sync that does not list this new file still compiles callers from the GameDataTypes embed.

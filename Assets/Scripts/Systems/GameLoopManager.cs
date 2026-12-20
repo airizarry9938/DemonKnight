@@ -1,3 +1,4 @@
+// tip: victory-four-panels — FormatVictoryGoldLedgerHeader for the gold scroll panel; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hearts-inline-lists — victory ♥ in name rows (header-only Format*ColumnHeader); SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: battle-alt-turns — living good and evil alternate one unit at a time; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -1005,6 +1006,12 @@ namespace ArthurianAutobattler
         {
             return "<color=#FFD700><b>TOP UNITS</b></color>\n"
                    + "<size=14>Survivors first, then ★, then HP left, ATK, SPD.</size>";
+        }
+
+        /// <summary>tip: victory-four-panels — gold ledger panel header (payout lines live in the scroll body).</summary>
+        public string FormatVictoryGoldLedgerHeader()
+        {
+            return "<color=#FFD700><b>VICTORY GOLD LEDGER</b></color>";
         }
 
         /// <summary>tip: victory-panel-spacing — left column: deaths with morale notes.</summary>
