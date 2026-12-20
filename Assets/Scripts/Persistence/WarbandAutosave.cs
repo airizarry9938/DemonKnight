@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
@@ -119,6 +120,20 @@ namespace ArthurianAutobattler
         public bool diceWin20Plus;
         /// <summary>tip: negotiate-bribe — Free Bribe charges (consumed on use). Migrates from diceWin20Plus.</summary>
         public int freeBribeCharges;
+        /// <summary>tip: draft-cap-rewards — 1 when draft-cap / reward fields were written.</summary>
+        public int draftCapSchema;
+        public int unlockedDraftCap = 10;
+        public int bonusFrontlineSlots;
+        public int freeDiceRollsRemaining;
+        public int giftJackpotSpinsRemaining;
+        public bool nextWaveRecruitDiscountActive;
+        public bool nextWavePeaceTreatyActive;
+        public bool peaceTreatyLive;
+        public int nextWaveBonusTownSeconds;
+        public bool nextWaveHarderHordeActive;
+        public int bountyTargetSeatIndex = -1;
+        public string bountyTargetUnitId = "";
+        public bool nextWaveFrontlineShieldActive;
         /// <summary>Currently hired warband (usually empty after wave — survivors live in veterans/pews).</summary>
         public List<WarbandMemberSave> survivors = new List<WarbandMemberSave>();
         /// <summary>Full unhired pew pool (persists until hired or dead). Also holds sold/returned troops.</summary>
@@ -156,6 +171,19 @@ namespace ArthurianAutobattler
                 freeRollGrantedNight = Mathf.Max(0, DiceManager.Ensure().freeRollGrantedNight),
                 freeBribeCharges = Mathf.Max(0, loop.freeBribeCharges),
                 diceWin20Plus = loop.freeBribeCharges > 0,
+                draftCapSchema = 1,
+                unlockedDraftCap = Mathf.Clamp(loop.unlockedDraftCap, 10, 48),
+                bonusFrontlineSlots = Mathf.Max(0, loop.bonusFrontlineSlots),
+                freeDiceRollsRemaining = Mathf.Max(0, loop.freeDiceRollsRemaining),
+                giftJackpotSpinsRemaining = Mathf.Max(0, DiceManager.Ensure().giftJackpotSpinsRemaining),
+                nextWaveRecruitDiscountActive = loop.nextWaveRecruitDiscountActive,
+                nextWavePeaceTreatyActive = loop.nextWavePeaceTreatyActive,
+                peaceTreatyLive = loop.peaceTreatyLive,
+                nextWaveBonusTownSeconds = Mathf.Max(0, loop.nextWaveBonusTownSeconds),
+                nextWaveHarderHordeActive = loop.nextWaveHarderHordeActive,
+                bountyTargetSeatIndex = loop.bountyTargetSeatIndex,
+                bountyTargetUnitId = loop.bountyTargetUnitId ?? "",
+                nextWaveFrontlineShieldActive = loop.nextWaveFrontlineShieldActive,
                 survivors = new List<WarbandMemberSave>(),
                 veterans = new List<WarbandMemberSave>(),
                 fusionParts = new List<WarbandFusionPartSave>()

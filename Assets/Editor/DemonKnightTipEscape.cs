@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
@@ -121,7 +122,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "victory-four-panels";
+    public const string TipPackageId = "draft-cap-rewards";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1408,6 +1409,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
@@ -1524,6 +1526,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-dice-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
@@ -1682,7 +1685,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0)
+                || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing FavoriteHeartBadge embed / victory-four-panels";
                 return false;
@@ -1928,7 +1932,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (victory-four-panels)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-rewards)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2716,6 +2720,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", heartErrors));
             }
             catch (Exception ex) { log.AppendLine("Favorite-heart runtime restore: " + ex.Message); }
+            try
+            {
+                var capErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreDraftCapRewardsRuntimeScripts(root, tip, capErrors, null);
+                log.AppendLine("Draft-cap runtime restore errors=" + capErrors.Count);
+                if (capErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", capErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Draft-cap runtime restore: " + ex.Message); }
             // tip: fix-enter-church-full-hosts — PreferDelete extras (never restore stubs) THEN ForceOverwrite FULL FIRST.
             try
             {

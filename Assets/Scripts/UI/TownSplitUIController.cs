@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
@@ -488,6 +489,12 @@ namespace ArthurianAutobattler
                 && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
                 return;
             if (selectedRecruit == null || selectedRecruit.intelTierUnlocked >= tier) return;
+            if (DraftCapRewards.IsRecruitLocked(selectedRecruit))
+            {
+                if (characterDialogueText != null)
+                    characterDialogueText.text = $"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>";
+                return;
+            }
 
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (playerGold < cost)
@@ -523,6 +530,18 @@ namespace ArthurianAutobattler
             }
 
             if (selectedRecruit == null || GameLoopManager.Instance == null) return;
+            if (DraftCapRewards.IsRecruitLocked(selectedRecruit))
+            {
+                if (characterDialogueText != null)
+                    characterDialogueText.text = $"<color=#FFAA66>{DraftCapRewards.LockedSeatCopy}</color>";
+                return;
+            }
+            if (DraftCapRewards.IsWarbandFull())
+            {
+                if (characterDialogueText != null)
+                    characterDialogueText.text = $"<color=#FFAA66>{DraftCapRewards.FullWarbandMessage()}</color>";
+                return;
+            }
 
             var party = GameLoopManager.Instance.recruitedParty;
             if (party == null)
@@ -560,12 +579,7 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            if (selectedRecruit.assignedRole == CombatRole.Unassigned)
-            {
-                selectedRecruit.assignedRole = selectedRecruit.unitType == UnitType.Peasant
-                    ? CombatRole.BacklineRanged
-                    : CombatRole.FrontlineTank;
-            }
+            DraftCapRewards.ClampHireRole(selectedRecruit, party);
 
             playerGold -= finalCost;
             // tip: scout-sell-battle-pews — hire does not free-unlock intel; track paid gold for Sell.
@@ -1044,6 +1058,18 @@ namespace ArthurianAutobattler
                            ?? gameObject.AddComponent<TavernDiceMinigame>();
             }
 
+            var dmRoll = DiceManager.Ensure();
+            if (!diceGame.isPlaying && dmRoll.freeRollsRemaining > 0)
+            {
+                if (dmRoll.TryFreeRoll(cursedWager: false, out string freeMsg))
+                    UpdateDiceUI(freeMsg);
+                else
+                    UpdateDiceUI(dmRoll.lastResultMessage);
+                UpdateHUD();
+                RefreshDiceButtonLabels();
+                return;
+            }
+
             if (!diceGame.isPlaying)
             {
                 // tip: dice-three-strike-bets — lock ante start after 3 busts this wave.
@@ -1119,7 +1145,9 @@ namespace ArthurianAutobattler
                     ? "LOCKED (3 strikes)"
                     : $"Strikes {dm.anteBustsThisWave}/{DiceManager.MaxAnteBustsPerWave}";
                 if (dm.freeRollsRemaining > 0 && !antePlaying)
-                    currentPotText.text = $"Free roll: {dm.freeRollsRemaining} · {strikes}";
+                    currentPotText.text = dm.giftJackpotSpinsRemaining > 0
+                        ? $"Free Jackpot Spin: {dm.giftJackpotSpinsRemaining} · {strikes}"
+                        : $"Free roll: {dm.freeRollsRemaining} · {strikes}";
                 else
                     currentPotText.text =
                         $"Pot: {(diceGame != null ? diceGame.currentPot : 0)}g · Ante {diceGame?.entryFee ?? 5}g · {strikes}";
@@ -1130,7 +1158,9 @@ namespace ArthurianAutobattler
                 if (dm.freeRollsRemaining > 0 && !antePlaying)
                 {
                     startDiceButton.interactable = true;
-                    SetButtonLabel(startDiceButton, "Free Stakes Roll");
+                    SetButtonLabel(startDiceButton, dm.giftJackpotSpinsRemaining > 0
+                        ? $"Free Jackpot Spin ({dm.giftJackpotSpinsRemaining})"
+                        : "Free Stakes Roll");
                 }
                 else
                 {
@@ -1146,9 +1176,16 @@ namespace ArthurianAutobattler
             // tip: pause-dice-mediate-warband-priests — Roll stays clickable to start gambling.
             if (rollDiceButton != null)
             {
+                bool giftSpin = dm.giftJackpotSpinsRemaining > 0 && !antePlaying;
+                bool anyFree = dm.freeRollsRemaining > 0 && !antePlaying;
                 rollDiceButton.interactable = antePlaying
+                    || giftSpin || anyFree
                     || (!anteLocked && diceGame != null && playerGold >= diceGame.entryFee);
-                if (anteLocked && !antePlaying)
+                if (giftSpin)
+                    SetButtonLabel(rollDiceButton, $"Free Jackpot Spin ({dm.giftJackpotSpinsRemaining})");
+                else if (anyFree)
+                    SetButtonLabel(rollDiceButton, "Free Stakes Roll");
+                else if (anteLocked && !antePlaying)
                     SetButtonLabel(rollDiceButton, "Locked");
                 else if (!antePlaying)
                     SetButtonLabel(rollDiceButton, "Roll (start)");
@@ -1199,7 +1236,10 @@ namespace ArthurianAutobattler
                 ? GameLoopManager.Instance.recruitedParty.Count
                 : 0;
             if (partyCountText != null)
-                partyCountText.text = $"Warband ({count})";
+            {
+                partyCountText.text = DraftCapRewards.HudLabel();
+                partyCountText.color = DraftCapRewards.HudColor();
+            }
             RefreshDiceButtonLabels();
             if (tavernRoundButton != null)
             {

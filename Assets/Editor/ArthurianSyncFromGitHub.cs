@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: favorite-heart-land — FavoriteHeartBadge compiles from GameDataTypes + HardRestore; SoftPromote Persist untouched.
@@ -135,10 +136,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "cf9d05b550103d10fa6ca4805c56d9c4e3bb6552"; // pin → victory-four-panels feature cf9d05b
+    public const string HardTipCommitSha = "cddfbb3819639c0d0ead05146e0f7839af3b2f20"; // pin → draft-cap-rewards feature cddfbb3
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "victory-four-panels";
+    private const string ExpectedPackageId = "draft-cap-rewards";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -158,6 +159,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "victory-four-panels",
             "hearts-inline-lists",
             "favorite-heart-land",
             "battle-alt-turns",
@@ -486,6 +488,7 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/FavoriteHeartBadge.cs",
+        "Assets/Scripts/Data/DraftCapRewards.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: somerset-gameplay-overhaul — MustRestore every touched gameplay file.
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
@@ -1258,6 +1261,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatDeathsColumnHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
@@ -1394,6 +1398,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("battle-alt-turns", StringComparison.Ordinal) < 0
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatNegotiateStakesSummary", StringComparison.Ordinal) < 0
@@ -1685,7 +1690,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
@@ -1776,13 +1783,24 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             return true;
         }
+        if (rel.EndsWith("DraftCapRewards.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0)
+            {
+                why = "DraftCapRewards thin partial missing";
+                return false;
+            }
+            return true;
+        }
         if (rel.EndsWith("FavoriteHeartBadge.cs", StringComparison.OrdinalIgnoreCase))
         {
             // tip: favorite-heart-land — thin partial; full badge lives in GameDataTypes.
             if (body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0)
+                || body.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0)
             {
                 why = "FavoriteHeartBadge thin partial missing";
                 return false;
@@ -2287,6 +2305,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/UI/TownsfolkPortraitView.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/FavoriteHeartBadge.cs",
+        "Assets/Scripts/Data/DraftCapRewards.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Editor/ArthurianAlignCrowdPews.cs",
         "Assets/Editor/ArthurianFixMisplacedScripts.cs",
@@ -2338,6 +2357,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/StageParallaxController.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/FavoriteHeartBadge.cs",
+        "Assets/Scripts/Data/DraftCapRewards.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         // tip: seatview-flashthief-cs0103 — AtomicCritical Church + PaperDoll + Townsfolk together (CS1061 / CS0103).
         "Assets/Scripts/UI/SomersetChurchUI.cs",
@@ -2438,6 +2458,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
         "Assets/Scripts/UI/FavoriteHeartBadge.cs",
+        "Assets/Scripts/Data/DraftCapRewards.cs",
         // tip: fix-architect-layout-editor-gone — Force Delete + ValidateCritical tip-marker reject wiped BV → CS0103.
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         // tip: fix-characterdatabase-cs0246 — Force Delete + ValidateCritical tip-marker reject wiped DB → TownRNG CS0246.
@@ -3359,6 +3380,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: favorite-heart-land — never wipe FavoriteHeartBadge (CS0103 if callers land without it).
                     if (rel.EndsWith("FavoriteHeartBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("DraftCapRewards.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: thieves-tip-compile-pin — never wipe ThiefTax (MustRestore + HardTip pin).
                     if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -3462,6 +3484,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: favorite-heart-land — rewrite FavoriteHeartBadge after the pinned pass.
             // Stale compiled Sync may skip the brand-new file while callers already reference it (CS0103).
             HardRestoreFavoriteHeartRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreDraftCapRewardsRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
@@ -4276,6 +4299,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             "Assets/Scripts/Data/GameDataTypes.cs",
             "Assets/Scripts/UI/FavoriteHeartBadge.cs",
+        "Assets/Scripts/Data/DraftCapRewards.cs",
             "Assets/Scripts/UI/TownSplitUIController.cs",
             "Assets/Scripts/UI/PaperDollSeatView.cs",
             "Assets/Scripts/UI/SomersetChurchUI.cs",
@@ -4294,6 +4318,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                         || text.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                        || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || text.IndexOf(" Object.FindFirstObjectByType", StringComparison.Ordinal) >= 0))
                     throw new Exception("GameDataTypes missing FavoriteHeartBadge embed or unqualified Object");
@@ -4301,7 +4326,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && (text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                         || text.IndexOf("favorite-heart-land", StringComparison.Ordinal) < 0
                         || text.IndexOf("hearts-inline-lists", StringComparison.Ordinal) < 0
-                        || text.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("victory-four-panels", StringComparison.Ordinal) < 0
+                        || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0))
                     throw new Exception("FavoriteHeartBadge thin partial missing");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
@@ -4312,6 +4338,59 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (favorite-heart runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore favorite-heart runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: draft-cap-rewards — always write GameDataTypes DraftCapRewards embed plus the thin
+    /// DraftCapRewards.cs script. Independent of a stale compiled ScriptPaths list that skipped
+    /// the brand-new file. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreDraftCapRewardsRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/Data/DraftCapRewards.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/UI/TownSplitUIController.cs",
+            "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+            "Assets/Scripts/Systems/TavernDiceMinigame.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
+                        || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing DraftCapRewards embed");
+                if (rel.EndsWith("DraftCapRewards.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
+                        || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0))
+                    throw new Exception("DraftCapRewards thin partial missing");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore draft-cap runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (draft-cap runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore draft-cap runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
@@ -5130,6 +5209,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FormatVictoryGoldLedgerHeader")
                    && body.Contains("hearts-inline-lists")
                    && body.Contains("victory-four-panels")
+                   && body.Contains("draft-cap-rewards")
                    && body.Contains("FormatMoraleFooter")
                    && body.Contains("FormatTopUnitsLeaderboard")
                    && body.Contains("victory-leaderboard")
@@ -5535,6 +5615,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victory-hearts")
                    && body.Contains("hearts-inline-lists")
                    && body.Contains("victory-four-panels")
+                   && body.Contains("draft-cap-rewards")
                    && body.Contains("UnitRosterList")
                    && body.Contains("RebuildUnitRosterList")
                    && body.Contains("LedgerViewport")

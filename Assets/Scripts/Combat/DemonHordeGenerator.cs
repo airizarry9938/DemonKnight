@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,6 +15,9 @@ namespace ArthurianAutobattler
         {
             List<CombatUnit> horde = new List<CombatUnit>();
             int budget = baseHordePowerBudget + ((battleNumber - 1) * powerIncreasePerBattle);
+            var loopHorde = GameLoopManager.Instance;
+            budget = DraftCapRewards.ScaleHordeBudget(loopHorde, budget);
+            if (loopHorde != null) loopHorde.nextWaveHarderHordeActive = false;
             float mult = 1f + ((battleNumber - 1) * statScalePerBattle);
             int idx = 0;
 

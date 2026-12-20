@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: victory-four-panels — gold ledger is a fourth scroll panel beside TOP UNITS / Deaths / Survivors; SoftPromote Persist untouched.
 // tip: hearts-inline-lists — victory ♥ in each name row (one UnitRosterList); SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
@@ -112,6 +113,8 @@ namespace ArthurianAutobattler
             }
 
             SomersetRunes.ApplyMorganasMirrorClone(combatRoster);
+            var loopFront = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            DraftCapRewards.ApplyBattleStartMods(loopFront, this, combatRoster);
             PartySynergyEvaluator.ApplyBattleModifiers(combatRoster);
             PerkDraftManager.Instance?.ApplyCombatPerksToParty(combatRoster);
             ApplyLegendRivalries(combatRoster);
@@ -1467,6 +1470,13 @@ namespace ArthurianAutobattler
             }
             if (loop != null) loop.lastFlockUpkeepBreakdown = flockBreakdown;
 
+            var survivingForBounty = new HashSet<string>();
+            foreach (var u in playerArmy)
+            {
+                if (u != null && !u.isDemon && u.IsAlive && !string.IsNullOrEmpty(u.unitID))
+                    survivingForBounty.Add(u.unitID);
+            }
+
             // Hire-price memory: Balance V2 death penalty is +0 (call kept for compatibility).
             // Always collect deadIds (morale + panel) even if GrudgeSaveManager is missing.
             var deadIds = new HashSet<string>();
@@ -1580,6 +1590,8 @@ namespace ArthurianAutobattler
 
             // Idempotent resolve again so win/loss → town cannot skip hero purge.
             ForceWaveDisband(loop, deadIds, playerWon);
+            loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
+            DraftCapRewards.OnWaveEnded(loop, playerWon, survivingForBounty);
 
             if (playerWon && currentBattleNumber >= finalBossWave)
             {
@@ -1650,6 +1662,11 @@ namespace ArthurianAutobattler
                 var merlin = MerlinResurrectionManager.Instance
                              ?? FindFirstObjectByType<MerlinResurrectionManager>();
                 if (loop != null) loop.RollKingsDraft();
+                if (loop != null)
+                {
+                    DraftCapRewards.ApplyMilestoneCap(loop, clearedWave);
+                    DraftCapRewards.OfferThree(loop);
+                }
                 if (merlin != null)
                     merlin.TriggerWaveVictoryScreen(clearedWave, goldEarned, flockBreakdown);
                 else

@@ -1,3 +1,4 @@
+// tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
@@ -176,6 +177,12 @@ namespace ArthurianAutobattler
         [Tooltip("Free stakes rolls held. Unused rolls stack across waves.")]
         public int freeRollsRemaining;
 
+        /// <summary>
+        /// tip: draft-cap-rewards — Gift jackpot spins share freeRollsRemaining for the no-gold gate.
+        /// These spins use the jackpot table. Nightly free stakes stay Small/Big/Jackpot.
+        /// </summary>
+        public int giftJackpotSpinsRemaining;
+
         /// <summary>Night that already received its +1 free stakes grant. 0 = never.</summary>
         public int freeRollGrantedNight;
 
@@ -236,6 +243,7 @@ namespace ArthurianAutobattler
         public void ResetAwardsForNewGame()
         {
             freeRollsRemaining = 0;
+            giftJackpotSpinsRemaining = 0;
             freeRollGrantedNight = 0;
             wagerCursedDiceForJackpot = false;
             ResetWaveAnteStrikes();
@@ -283,13 +291,26 @@ namespace ArthurianAutobattler
             }
 
             freeRollsRemaining--;
-            bool forceJackpot = cursedWager && HasCursedDiceRelic;
-            if (forceJackpot)
+            bool giftJackpot = giftJackpotSpinsRemaining > 0;
+            if (giftJackpot)
+            {
+                giftJackpotSpinsRemaining--;
+                DraftCapRewards.SyncGiftCounter(GameLoopManager.Instance);
+            }
+            if (cursedWager && HasCursedDiceRelic)
             {
                 StageCursedWagerGrudge();
                 ApplyJackpot(out message);
                 message = "<color=#FF66AA>Cursed wager (+1 grudge)!</color> " + message;
                 lastResultMessage = message;
+                return true;
+            }
+            if (giftJackpot)
+            {
+                ApplyJackpot(out message);
+                message = "<color=#FFD700>Free Jackpot Spin!</color> " + message;
+                lastResultMessage = message;
+                LegendUnlockManager.Ensure()?.NotifyDiceWin();
                 return true;
             }
 
@@ -355,6 +376,7 @@ namespace ArthurianAutobattler
             foreach (var r in pool)
             {
                 if (r == null) continue;
+                if (DraftCapRewards.IsRecruitLocked(r)) continue;
                 candidates.Add(r);
                 if (r.secretArchetype == SecretArchetype.GoldenEgg
                     || r.secretArchetype == SecretArchetype.MythicVessel)
