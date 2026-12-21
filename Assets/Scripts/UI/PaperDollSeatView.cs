@@ -1,3 +1,4 @@
+// tip: hud-purse-legends — pews stay put while Royal Gold and Legends return to the HUD; SoftPromote Persist untouched.
 // tip: hud-horizontal — pews stay put while the church HUD stretches; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — purple/orange marks follow body sprite alpha, not the pew rectangle; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — purple rivalry and orange friend marks are sprite outlines, not filled boxes; SoftPromote Persist untouched.

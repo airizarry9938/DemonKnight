@@ -1,3 +1,4 @@
+// tip: hud-purse-legends — Force Sync HardRestores Royal Gold + Legends HUD + GameLoop TryBlockPausedTownAction; SoftPromote Persist untouched.
 // tip: hud-horizontal — Force Sync HardRestores stretched church HUD + GameLoop TryBlockPausedTownAction; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine; sprite outlines; one Force Write menu; SoftPromote Persist untouched.
@@ -144,10 +145,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "83261651b6a9a9f769c1e7952455705e9f199d9b"; // pin → hud-horizontal feature 8326165
+    public const string HardTipCommitSha = "31538844f1de83b0cb87acc3f973de8920490de6"; // pin → hud-purse-legends feature 3153884
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "hud-horizontal";
+    private const string ExpectedPackageId = "hud-purse-legends";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1315,6 +1316,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                || body.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
@@ -1451,6 +1453,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                || body.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
                 || body.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
@@ -1773,6 +1778,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                || body.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
@@ -4155,6 +4161,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ApplyHorizontalHudBarLayout", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
                 || text.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                || text.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
+                || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
                 || text.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || text.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
@@ -4620,6 +4628,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                        || text.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
                         || text.IndexOf("FaceIsInstalled", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) < 0
@@ -4632,9 +4641,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                        || text.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                         || text.IndexOf("RefreshPewVeteranBadges", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / hud-horizontal");
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / hud-purse-legends");
                 if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("EnsureExists", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureBattleHosts", StringComparison.Ordinal) < 0
@@ -4652,11 +4662,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                        || text.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
+                        || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
                         || text.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
                         || text.IndexOf("HudTimerWidth", StringComparison.Ordinal) < 0
                         || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0))
-                    throw new Exception("SomersetChurchUI missing hud-horizontal markers");
+                    throw new Exception("SomersetChurchUI missing hud-purse-legends markers");
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("CanReorderSeatSiblings", StringComparison.Ordinal) < 0
                         || text.IndexOf("RememberSeatIndex", StringComparison.Ordinal) < 0
@@ -5547,6 +5560,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("church-select-dock")
                    && body.Contains("march-sprite-highlight")
                    && body.Contains("hud-horizontal")
+                   && body.Contains("hud-purse-legends")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("EnsureBattleEngineReady")
                    && body.Contains("RefreshPewVeteranBadges")
@@ -5864,6 +5878,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("march-sprite-highlight")
                    && body.Contains("sprite-hug-highlight")
                    && body.Contains("hud-horizontal")
+                   && body.Contains("hud-purse-legends")
+                   && body.Contains("EnsureHudGoldLabel")
                    && body.Contains("ApplyReadableHudText")
                    && body.Contains("SelectChurchUnit")
                    && body.Contains("DeselectChurchUnit")
