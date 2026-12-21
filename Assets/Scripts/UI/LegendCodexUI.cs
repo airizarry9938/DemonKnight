@@ -1,3 +1,4 @@
+// tip: legends-panel — HUD Legends opens and closes this panel; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.
 // tip: fix-battle-facing-apply — Architect Flip Good/Evil facing applies in battle; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -77,8 +78,19 @@ namespace ArthurianAutobattler
 
         private void Start()
         {
-            if (codexPanel != null) codexPanel.SetActive(false);
+            var church = FindFirstObjectByType<SomersetChurchUI>()
+                         ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
+            if (church != null)
+            {
+                if (codexPanel != null) church.codexModal = codexPanel;
+                church.EnsureRuntimeLegendCodexPanel();
+                church.RewireLegendsToggleButton();
+                if (codexPanel != null && !church.IsCodexModalUserOpen)
+                    codexPanel.SetActive(false);
+                return;
+            }
 
+            if (codexPanel != null) codexPanel.SetActive(false);
             toggleCodexButton?.onClick.RemoveAllListeners();
             toggleCodexButton?.onClick.AddListener(OpenViaChurchOrToggle);
         }
