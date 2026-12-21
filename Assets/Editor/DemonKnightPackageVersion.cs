@@ -157,8 +157,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → march-sprite-highlight feature 9eb2b3d. SoftPromote Persist untouched.
-    public const string HardTipSha = "9eb2b3d3d03566f32da32c572a2b9172c4a805d6";
+    /// HardTip pin → sprite-hug-highlight feature aaf5757. SoftPromote Persist untouched.
+    public const string HardTipSha = "aaf57571d92e1489388827c09602c2d2cd862c0d";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
