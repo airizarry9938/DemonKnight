@@ -1,3 +1,4 @@
+// tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine; sprite outlines; one Force Write menu; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
@@ -128,7 +129,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "march-sprite-highlight";
+    public const string TipPackageId = "sprite-hug-highlight";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1567,6 +1568,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
@@ -1969,7 +1971,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (march-sprite-highlight)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (sprite-hug-highlight)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3136,6 +3138,10 @@ public static class DemonKnightTipEscape
                         || seat.IndexOf("IsSeatLocked", StringComparison.Ordinal) >= 0
                         || seat.IndexOf("\"LOCKED\"", StringComparison.Ordinal) >= 0)
                         throw new Exception("PaperDollSeatView missing boundRecruit or still locks seats by draft cap (" + TipPackageId + ")");
+                    if (body.IndexOf("GetAlphaOutlineSprite", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0
+                        || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0)
+                        throw new Exception("PaperDollSeatView missing sprite-hug outline (" + TipPackageId + ")");
                 }
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0

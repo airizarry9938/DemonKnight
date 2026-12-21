@@ -1,3 +1,4 @@
+// tip: sprite-hug-highlight — purple/orange marks follow body sprite alpha, not the pew rectangle; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — purple rivalry and orange friend marks are sprite outlines, not filled boxes; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects; seat index survives dock reflow; SoftPromote Persist untouched.
 // tip: church-hud-dock — skip PewSeatHoverHighlight sibling changes while the seat is disabling; SoftPromote Persist untouched.
@@ -210,6 +211,7 @@ namespace ArthurianAutobattler
             // Keep existing face overlay if any — ApplyFaceOverlay sets Head separately.
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null) anim.LockBodySprite(true);
+            GetComponent<PewSeatHoverHighlight>()?.RefreshLinkHighlight();
         }
 
         /// <summary>
@@ -231,6 +233,7 @@ namespace ArthurianAutobattler
             layers.head.enabled = face != null;
             if (Bound != null)
                 Bound.headSprite = face;
+            GetComponent<PewSeatHoverHighlight>()?.RefreshLinkHighlight();
         }
 
         /// <summary>Solid / empty seat — no library copy.</summary>
@@ -345,7 +348,9 @@ namespace ArthurianAutobattler
                     || n == FavoriteHeartBadge.ChildName
                     || n == "HeartIcon"
                     || n == "PewHoverRim"
-                    || n == "RivalryCover")
+                    || n == "RivalryCover"
+                    || n == "FriendCover"
+                    || n == "SpriteLinkOutline")
                     return true;
                 t = t.parent;
             }
@@ -396,17 +401,22 @@ namespace ArthurianAutobattler
         static readonly Color RimIdle = new Color(1f, 0.92f, 0.40f, 0f);
         static readonly Color RimHover = new Color(1f, 0.92f, 0.35f, 1f);
         static readonly Color RimSelected = new Color(1f, 0.82f, 0.20f, 1f);
-        // tip: rivalry-highlight / march-sprite-highlight — purple rim around the sprite (no filled box).
+        // tip: sprite-hug-highlight — purple alpha outline that follows the body sprite.
         static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.95f);
-        // tip: negotiate-bribe / march-sprite-highlight — orange/gold rim for Dear Friend links.
+        // tip: sprite-hug-highlight — orange alpha outline that follows the body sprite.
         static readonly Color FriendCoverColor = new Color(0.95f, 0.55f, 0.12f, 0.95f);
         const string FriendCoverName = "FriendCover";
+        const string SpriteLinkOutlineName = "SpriteLinkOutline";
+        const int AlphaOutlineRadius = 2;
+        const float AlphaOpaque = 0.12f;
 
         static Sprite s_outlineSprite;
+        static readonly Dictionary<string, Sprite> s_alphaOutlines = new Dictionary<string, Sprite>();
 
         Image rim;
         Image rivalryCover;
         Image friendCover;
+        int lastLinkSourceHash;
         Vector3 baseScale = Vector3.one;
         bool hovering;
         bool menuLocked;
@@ -457,13 +467,14 @@ namespace ArthurianAutobattler
         public void BindRecruit(RecruitInstance recruit)
         {
             boundRecruit = recruit;
+            RefreshLinkHighlight();
         }
 
         public RecruitInstance BoundRecruit => boundRecruit;
 
         /// <summary>
-        /// tip: rivalry-highlight / march-sprite-highlight — purple outline around the sprite while
-        /// this unit is a live rival of the selected church or warband unit. No filled box over the art.
+        /// tip: sprite-hug-highlight — purple alpha outline that hugs the body sprite while
+        /// this unit is a live rival of the selected church or warband unit. No pew-rectangle box.
         /// SoftPromote Persist untouched.
         /// </summary>
         public void SetRivalryCover(bool covered)
@@ -477,8 +488,8 @@ namespace ArthurianAutobattler
         public bool IsRivalryCovered => rivalryCovered;
 
         /// <summary>
-        /// tip: negotiate-bribe / march-sprite-highlight — orange outline around the sprite for Dear Friend links.
-        /// Rival purple wins if both would apply. No filled box over the art.
+        /// tip: negotiate-bribe / sprite-hug-highlight — orange alpha outline that hugs the body sprite.
+        /// Rival purple wins if both would apply. No pew-rectangle box.
         /// </summary>
         public void SetFriendCover(bool covered)
         {
@@ -487,6 +498,14 @@ namespace ArthurianAutobattler
         }
 
         public bool IsFriendCovered => friendCovered;
+
+        /// <summary>Rebuild rivalry/friend art after the body or face sprite changes.</summary>
+        public void RefreshLinkHighlight()
+        {
+            lastLinkSourceHash = 0;
+            ApplyRivalryCover();
+            ApplyFriendCover();
+        }
 
         /// <summary>Keep pew/avatar highlight while the LMB unit stats menu is open.</summary>
         public void SetMenuLocked(bool locked)
@@ -650,91 +669,372 @@ namespace ArthurianAutobattler
             ApplyFriendCover();
         }
 
-        static void StyleSpriteRim(Image img, Color color)
+        void HideLegacySeatBoxes()
         {
-            if (img == null) return;
-            ApplyOutlineStyle(img);
-            img.raycastTarget = false;
-            img.color = color;
+            HideNamedCover(RivalryCoverName, ref rivalryCover);
+            HideNamedCover(FriendCoverName, ref friendCover);
         }
 
-        static void PlaceSpriteRim(RectTransform rt)
+        void HideNamedCover(string childName, ref Image cover)
         {
-            if (rt == null) return;
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(-6f, -6f);
-            rt.offsetMax = new Vector2(6f, 6f);
-        }
-
-        void EnsureRivalryCover()
-        {
-            if (rivalryCover == null)
+            if (cover == null)
             {
-                var existing = transform.Find(RivalryCoverName);
-                if (existing != null)
-                    rivalryCover = existing.GetComponent<Image>();
+                var existing = transform.Find(childName);
+                if (existing != null) cover = existing.GetComponent<Image>();
             }
-            if (rivalryCover == null)
-            {
-                var go = new GameObject(RivalryCoverName, typeof(RectTransform), typeof(Image));
-                go.transform.SetParent(transform, false);
-                rivalryCover = go.GetComponent<Image>();
-            }
-            PlaceSpriteRim(rivalryCover.rectTransform);
-            StyleSpriteRim(rivalryCover, RivalryCoverColor);
-            // Outline sits around the sprite; gold hover/select rim stays in front when both are on.
-            if (CanReorderSeatSiblings())
-            {
-                rivalryCover.transform.SetAsLastSibling();
-                var rimTf = transform.Find(RimName);
-                if (rimTf != null) rimTf.SetAsLastSibling();
-            }
+            if (cover == null) return;
+            cover.enabled = false;
+            cover.gameObject.SetActive(false);
         }
 
         void ApplyRivalryCover()
         {
-            EnsureRivalryCover();
-            if (rivalryCover == null) return;
-            bool show = occupied && rivalryCovered;
-            rivalryCover.enabled = show;
-            rivalryCover.color = RivalryCoverColor;
-            rivalryCover.gameObject.SetActive(show);
+            HideLegacySeatBoxes();
+            ApplySpriteHugHighlight();
         }
 
-        void EnsureFriendCover()
+        void ApplyFriendCover()
         {
-            if (friendCover == null)
+            HideLegacySeatBoxes();
+            ApplySpriteHugHighlight();
+        }
+
+        void LateUpdate()
+        {
+            if (!occupied || (!rivalryCovered && !friendCovered)) return;
+            int hash = ComputeLinkSourceHash();
+            if (hash != lastLinkSourceHash)
+                ApplySpriteHugHighlight();
+        }
+
+        /// <summary>
+        /// tip: sprite-hug-highlight — paint purple/orange from body (and visible layer) alpha.
+        /// Missing sprite falls back to a tight outline of the drawn body rect.
+        /// </summary>
+        void ApplySpriteHugHighlight()
+        {
+            HideLegacySeatBoxes();
+            bool showRival = occupied && rivalryCovered;
+            bool showFriend = occupied && friendCovered && !rivalryCovered;
+            Color color = showRival ? RivalryCoverColor : FriendCoverColor;
+            var sources = CollectVisibleBodyImages();
+            var used = new HashSet<Image>();
+
+            if (showRival || showFriend)
             {
-                var existing = transform.Find(FriendCoverName);
-                if (existing != null)
-                    friendCover = existing.GetComponent<Image>();
+                for (int i = 0; i < sources.Count; i++)
+                {
+                    Image src = sources[i];
+                    if (src == null) continue;
+                    Image outline = EnsureSpriteLinkOutline(src);
+                    if (outline == null) continue;
+                    used.Add(outline);
+                    PaintSpriteHug(src, outline, color);
+                }
             }
-            if (friendCover == null)
-            {
-                var go = new GameObject(FriendCoverName, typeof(RectTransform), typeof(Image));
-                go.transform.SetParent(transform, false);
-                friendCover = go.GetComponent<Image>();
-            }
-            PlaceSpriteRim(friendCover.rectTransform);
-            StyleSpriteRim(friendCover, FriendCoverColor);
+
+            HideUnusedSpriteLinkOutlines(used);
+            lastLinkSourceHash = ComputeLinkSourceHash();
             if (CanReorderSeatSiblings())
             {
-                friendCover.transform.SetAsLastSibling();
-                if (rivalryCover != null) rivalryCover.transform.SetAsLastSibling();
                 var rimTf = transform.Find(RimName);
                 if (rimTf != null) rimTf.SetAsLastSibling();
             }
         }
 
-        void ApplyFriendCover()
+        List<Image> CollectVisibleBodyImages()
         {
-            EnsureFriendCover();
-            if (friendCover == null) return;
-            bool show = occupied && friendCovered && !rivalryCovered;
-            friendCover.enabled = show;
-            friendCover.color = FriendCoverColor;
-            friendCover.gameObject.SetActive(show);
+            var list = new List<Image>(4);
+            var seat = GetComponent<PaperDollSeatView>();
+            if (seat != null)
+            {
+                AddVisibleBodyImage(list, seat.bodyLayer);
+                AddVisibleBodyImage(list, seat.outfitLayer);
+                AddVisibleBodyImage(list, seat.headLayer);
+                AddVisibleBodyImage(list, seat.propLayer);
+                AddVisibleBodyImage(list, seat.moodLayer);
+                // Missing sprite still hugs the body layer rect, never the pew root.
+                if (list.Count == 0 && seat.bodyLayer != null && !IsLinkChromeImage(seat.bodyLayer))
+                    list.Add(seat.bodyLayer);
+                return list;
+            }
+
+            AddVisibleBodyImage(list, GetComponent<Image>());
+            var children = GetComponentsInChildren<Image>(true);
+            if (children != null)
+            {
+                for (int i = 0; i < children.Length; i++)
+                    AddVisibleBodyImage(list, children[i]);
+            }
+            if (list.Count == 0)
+            {
+                var host = GetComponent<Image>();
+                if (host != null && !IsLinkChromeImage(host))
+                    list.Add(host);
+            }
+            return list;
+        }
+
+        static void AddVisibleBodyImage(List<Image> list, Image img)
+        {
+            if (img == null || !img.enabled || img.sprite == null) return;
+            if (IsLinkChromeImage(img)) return;
+            if (list.Contains(img)) return;
+            list.Add(img);
+        }
+
+        static bool IsLinkChromeImage(Image img)
+        {
+            if (img == null) return true;
+            Transform t = img.transform;
+            while (t != null)
+            {
+                string n = t.name;
+                if (n == RimName || n == RivalryCoverName || n == FriendCoverName
+                    || n == SpriteLinkOutlineName
+                    || n == VictoryStarBadge.ChildName || n == "StarIcon" || n == "StarBg"
+                    || n == FavoriteHeartBadge.ChildName || n == "HeartIcon")
+                    return true;
+                t = t.parent;
+            }
+            return false;
+        }
+
+        Image EnsureSpriteLinkOutline(Image src)
+        {
+            if (src == null) return null;
+            Transform existing = src.transform.Find(SpriteLinkOutlineName);
+            Image outline = existing != null ? existing.GetComponent<Image>() : null;
+            if (outline == null)
+            {
+                var go = new GameObject(SpriteLinkOutlineName, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(src.transform, false);
+                outline = go.GetComponent<Image>();
+            }
+            outline.raycastTarget = false;
+            outline.transform.SetAsLastSibling();
+            return outline;
+        }
+
+        void PaintSpriteHug(Image src, Image outline, Color color)
+        {
+            Sprite alpha = src.sprite != null ? GetAlphaOutlineSprite(src.sprite, color) : null;
+            var rt = outline.rectTransform;
+            Rect drawn = DrawnSpriteRect(src);
+            Rect local = src.rectTransform.rect;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = drawn.center - local.center;
+            if (alpha != null)
+            {
+                float sw = Mathf.Max(1f, src.sprite.rect.width);
+                float sh = Mathf.Max(1f, src.sprite.rect.height);
+                float padX = drawn.width * AlphaOutlineRadius / sw;
+                float padY = drawn.height * AlphaOutlineRadius / sh;
+                rt.sizeDelta = new Vector2(drawn.width + padX * 2f, drawn.height + padY * 2f);
+                outline.sprite = alpha;
+                outline.type = Image.Type.Simple;
+                outline.preserveAspect = false;
+                outline.fillCenter = true;
+                outline.color = Color.white;
+            }
+            else
+            {
+                rt.sizeDelta = new Vector2(drawn.width + 4f, drawn.height + 4f);
+                ApplyOutlineStyle(outline);
+                outline.preserveAspect = false;
+                outline.color = color;
+            }
+            outline.enabled = true;
+            outline.gameObject.SetActive(true);
+        }
+
+        static Rect DrawnSpriteRect(Image img)
+        {
+            Rect r = img.rectTransform.rect;
+            if (img.sprite == null || !img.preserveAspect) return r;
+            float sw = img.sprite.rect.width;
+            float sh = img.sprite.rect.height;
+            if (sw < 1f || sh < 1f || r.width < 1f || r.height < 1f) return r;
+            float spriteAspect = sw / sh;
+            float rectAspect = r.width / r.height;
+            if (rectAspect > spriteAspect)
+            {
+                float w = r.height * spriteAspect;
+                return new Rect(r.x + (r.width - w) * 0.5f, r.y, w, r.height);
+            }
+            float h = r.width / spriteAspect;
+            return new Rect(r.x, r.y + (r.height - h) * 0.5f, r.width, h);
+        }
+
+        void HideUnusedSpriteLinkOutlines(HashSet<Image> used)
+        {
+            var images = GetComponentsInChildren<Image>(true);
+            if (images == null) return;
+            for (int i = 0; i < images.Length; i++)
+            {
+                var img = images[i];
+                if (img == null || img.transform.name != SpriteLinkOutlineName) continue;
+                if (used != null && used.Contains(img)) continue;
+                img.enabled = false;
+                img.gameObject.SetActive(false);
+            }
+        }
+
+        int ComputeLinkSourceHash()
+        {
+            unchecked
+            {
+                int hash = 17;
+                hash = hash * 31 + (rivalryCovered ? 1 : 0);
+                hash = hash * 31 + (friendCovered ? 1 : 0);
+                var sources = CollectVisibleBodyImages();
+                for (int i = 0; i < sources.Count; i++)
+                {
+                    var src = sources[i];
+                    hash = hash * 31 + (src.sprite != null ? src.sprite.GetInstanceID() : 0);
+                    Rect r = src.rectTransform.rect;
+                    hash = hash * 31 + r.width.GetHashCode();
+                    hash = hash * 31 + r.height.GetHashCode();
+                }
+                return hash;
+            }
+        }
+
+        static Sprite GetAlphaOutlineSprite(Sprite src, Color color)
+        {
+            if (src == null || src.texture == null) return null;
+            string key = src.GetInstanceID() + "|" + ColorUtility.ToHtmlStringRGBA(color);
+            if (s_alphaOutlines.TryGetValue(key, out Sprite cached) && cached != null)
+                return cached;
+
+            Texture2D region = null;
+            try
+            {
+                region = CopySpriteRegion(src);
+                if (region == null) return null;
+                int w = region.width;
+                int h = region.height;
+                int radius = AlphaOutlineRadius;
+                int pw = w + radius * 2;
+                int ph = h + radius * 2;
+                Color[] px = region.GetPixels();
+                var padded = new Color[pw * ph];
+                for (int y = 0; y < h; y++)
+                {
+                    for (int x = 0; x < w; x++)
+                        padded[(y + radius) * pw + (x + radius)] = px[y * w + x];
+                }
+
+                var outlined = new Color[padded.Length];
+                for (int y = 0; y < ph; y++)
+                {
+                    for (int x = 0; x < pw; x++)
+                    {
+                        int i = y * pw + x;
+                        if (padded[i].a > AlphaOpaque)
+                        {
+                            outlined[i] = Color.clear;
+                            continue;
+                        }
+                        bool near = false;
+                        for (int dy = -radius; dy <= radius && !near; dy++)
+                        {
+                            int ny = y + dy;
+                            if (ny < 0 || ny >= ph) continue;
+                            for (int dx = -radius; dx <= radius; dx++)
+                            {
+                                if (dx == 0 && dy == 0) continue;
+                                int nx = x + dx;
+                                if (nx < 0 || nx >= pw) continue;
+                                if (padded[ny * pw + nx].a > AlphaOpaque)
+                                {
+                                    near = true;
+                                    break;
+                                }
+                            }
+                        }
+                        outlined[i] = near ? color : Color.clear;
+                    }
+                }
+
+                var tex = new Texture2D(pw, ph, TextureFormat.RGBA32, false)
+                {
+                    name = "SpriteLinkOutlineTex",
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp,
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+                tex.SetPixels(outlined);
+                tex.Apply(false, false);
+                float rw = src.rect.width > 0.01f ? src.rect.width : w;
+                float rh = src.rect.height > 0.01f ? src.rect.height : h;
+                float padX = radius * (rw / Mathf.Max(1, w));
+                float padY = radius * (rh / Mathf.Max(1, h));
+                Vector2 pivot = new Vector2(
+                    (src.pivot.x + padX) / (rw + padX * 2f),
+                    (src.pivot.y + padY) / (rh + padY * 2f));
+                var sprite = Sprite.Create(
+                    tex,
+                    new Rect(0f, 0f, pw, ph),
+                    pivot,
+                    src.pixelsPerUnit > 0.01f ? src.pixelsPerUnit : 100f,
+                    0,
+                    SpriteMeshType.FullRect);
+                sprite.name = "SpriteLinkOutline";
+                s_alphaOutlines[key] = sprite;
+                return sprite;
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                DestroyTemp(region);
+            }
+        }
+
+        static void DestroyTemp(UnityEngine.Object obj)
+        {
+            if (obj == null) return;
+            if (Application.isPlaying) Destroy(obj);
+            else DestroyImmediate(obj);
+        }
+
+        static Texture2D CopySpriteRegion(Sprite src)
+        {
+            Texture tex = src.texture;
+            if (tex == null) return null;
+            Rect tr = src.textureRect;
+            int tw = Mathf.Max(1, tex.width);
+            int th = Mathf.Max(1, tex.height);
+            int w = Mathf.Clamp(Mathf.RoundToInt(tr.width), 1, tw);
+            int h = Mathf.Clamp(Mathf.RoundToInt(tr.height), 1, th);
+            int x = Mathf.Clamp(Mathf.RoundToInt(tr.x), 0, tw - 1);
+            int y = Mathf.Clamp(Mathf.RoundToInt(tr.y), 0, th - 1);
+            if (x + w > tw) w = tw - x;
+            if (y + h > th) h = th - y;
+
+            RenderTexture rt = RenderTexture.GetTemporary(tw, th, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(tex, rt);
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var full = new Texture2D(tw, th, TextureFormat.RGBA32, false);
+            full.ReadPixels(new Rect(0f, 0f, tw, th), 0, 0);
+            full.Apply(false, false);
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt);
+
+            Color[] regionPx = full.GetPixels(x, y, w, h);
+            DestroyTemp(full);
+            var cropped = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            cropped.SetPixels(regionPx);
+            cropped.Apply(false, false);
+            return cropped;
         }
     }
 

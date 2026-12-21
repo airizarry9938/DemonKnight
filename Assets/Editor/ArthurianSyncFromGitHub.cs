@@ -1,3 +1,4 @@
+// tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine; sprite outlines; one Force Write menu; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
@@ -145,7 +146,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "9eb2b3d3d03566f32da32c572a2b9172c4a805d6"; // pin → march-sprite-highlight feature 9eb2b3d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "march-sprite-highlight";
+    private const string ExpectedPackageId = "sprite-hug-highlight";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -165,6 +166,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "march-sprite-highlight",
             "church-select-dock",
             "church-hud-dock",
             "draft-cap-hire",
@@ -1443,6 +1445,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
@@ -1574,9 +1577,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("BindRecruit", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
-                || body.IndexOf("PlaceSpriteRim", StringComparison.Ordinal) < 0)
+                || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetAlphaOutlineSprite", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll missing SetRivalryCover / BindRecruit / PlaceSpriteRim (march-sprite-highlight)";
+                why = "PaperDoll missing SetRivalryCover / BindRecruit / GetAlphaOutlineSprite (sprite-hug-highlight)";
                 return false;
             }
             // tip: draft-cap-seat — PaperDollSeatView must declare boundRecruit. A file-wide search matches PewSeatHoverHighlight and still CS0103.
@@ -1760,6 +1765,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
@@ -4603,6 +4609,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                        || text.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("FaceIsInstalled", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) < 0
@@ -4632,15 +4639,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("RelayoutChurchSeatsAfterDock", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                        || text.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0))
-                    throw new Exception("SomersetChurchUI missing march-sprite-highlight markers");
+                    throw new Exception("SomersetChurchUI missing sprite-hug-highlight markers");
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("CanReorderSeatSiblings", StringComparison.Ordinal) < 0
                         || text.IndexOf("RememberSeatIndex", StringComparison.Ordinal) < 0
-                        || text.IndexOf("PlaceSpriteRim", StringComparison.Ordinal) < 0
-                        || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                        || text.IndexOf("GetAlphaOutlineSprite", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0
+                        || text.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                         || !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy)))
-                    throw new Exception("PaperDoll missing sibling-skip, boundRecruit, or sprite rim");
+                    throw new Exception("PaperDoll missing sibling-skip, boundRecruit, or sprite-hug outline");
                 if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("EnsureUnitInfoDockBuilt", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
@@ -5836,6 +5845,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("church-hud-dock")
                    && body.Contains("church-select-dock")
                    && body.Contains("march-sprite-highlight")
+                   && body.Contains("sprite-hug-highlight")
                    && body.Contains("SelectChurchUnit")
                    && body.Contains("DeselectChurchUnit")
                    && body.Contains("RelayoutChurchSeatsAfterDock")
@@ -6020,6 +6030,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("SetRivalryCover")
                    && body.Contains("BindRecruit")
                    && body.Contains("rivalry-highlight")
+                   && body.Contains("GetAlphaOutlineSprite")
+                   && body.Contains("sprite-hug-highlight")
                    && PaperDollSeatClassDeclaresBoundRecruit(body, out _)
                    && body.Contains("draft-cap-land")
                    && body.Contains("draft-cap-seat")

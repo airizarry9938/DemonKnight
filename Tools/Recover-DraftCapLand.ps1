@@ -1,4 +1,4 @@
-# Recover DemonKnight tip march-sprite-highlight with Unity closed or in Safe Mode.
+# Recover DemonKnight tip sprite-hug-highlight with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
@@ -7,9 +7,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 7"
-$TipId = "march-sprite-highlight"
-$FallbackRef = "cursor/march-sprite-highlight-5732"
+Write-Host "Recover-DraftCapLand script 8"
+$TipId = "sprite-hug-highlight"
+$FallbackRef = "cursor/sprite-hug-highlight-5732"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -194,7 +194,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
             "nextWaveBonusTownSeconds","nextWaveHarderHordeActive","bountyTargetSeatIndex",
             "bountyTargetUnitId","nextWaveFrontlineShieldActive","victoryRewardPicked",
             "offeredVictoryReward0","EffectiveFrontlineSize","FormatVictoryGoldLedgerHeader",
-            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","EnsureBattleEngineReady")) {
+            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","sprite-hug-highlight","EnsureBattleEngineReady")) {
             if ($Body.IndexOf($need) -lt 0) { throw "GameLoopManager.cs missing $need" }
         }
         if ($Body.Length -lt 50000) { throw "GameLoopManager.cs too short" }
@@ -206,11 +206,11 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("draft-cap-hire") -lt 0 -or $Body.IndexOf("IsWarbandFull") -lt 0) {
             throw "GameDataTypes.cs missing hire-only draft cap"
         }
-        if ($Body.IndexOf("church-hud-dock") -lt 0 -or $Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("class UnitInfoDock") -lt 0 -or $Body.IndexOf("class ChurchStarGlyphs") -lt 0 -or $Body.IndexOf("FaceIsInstalled") -lt 0) {
-            throw "GameDataTypes.cs missing march-sprite-highlight embed"
+        if ($Body.IndexOf("church-hud-dock") -lt 0 -or $Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("class UnitInfoDock") -lt 0 -or $Body.IndexOf("class ChurchStarGlyphs") -lt 0 -or $Body.IndexOf("FaceIsInstalled") -lt 0) {
+            throw "GameDataTypes.cs missing sprite-hug-highlight embed"
+        }
         if ($Body.IndexOf("const string Bottom") -ge 0) {
             throw "GameDataTypes.cs still has Bottom dock"
-        }
         }
         if ($Body.IndexOf("IsRecruitLocked") -ge 0 -and $Body.IndexOf("IsRecruitLocked(RecruitInstance recruit) => false") -lt 0) {
             throw "GameDataTypes.cs IsRecruitLocked is not false"
@@ -219,8 +219,8 @@ function Assert-Body([string]$Rel, [string]$Body) {
             throw "GameDataTypes.cs still locks seats by draft cap"
         }
     }
-    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "march-sprite-highlight"') -lt 0) {
-        throw "PackageVersion is not march-sprite-highlight"
+    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "sprite-hug-highlight"') -lt 0) {
+        throw "PackageVersion is not sprite-hug-highlight"
     }
     if ($Rel.EndsWith("PaperDollSeatView.cs")) {
         if ($Body.Length -lt 40000) { throw "PaperDollSeatView.cs too short for a complete HardRestore" }
@@ -241,7 +241,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("draft-cap-hire") -lt 0) { throw "PaperDollSeatView.cs missing draft-cap-hire" }
         if ($Body.IndexOf("CanReorderSeatSiblings") -lt 0) { throw "PaperDollSeatView.cs missing CanReorderSeatSiblings" }
         if ($Body.IndexOf("RememberSeatIndex") -lt 0) { throw "PaperDollSeatView.cs missing RememberSeatIndex" }
-        if ($Body.IndexOf("PlaceSpriteRim") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0) { throw "PaperDollSeatView.cs missing sprite rim" }
+        if ($Body.IndexOf("GetAlphaOutlineSprite") -lt 0 -or $Body.IndexOf("ApplySpriteHugHighlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0) { throw "PaperDollSeatView.cs missing sprite-hug outline" }
     }
     if ($Rel.EndsWith("SomersetChurchUI.cs")) {
         if ($Body.IndexOf("EffectiveFrontlineSize") -lt 0) {
@@ -250,7 +250,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("IsWarbandFull") -lt 0 -or $Body.IndexOf("IsRecruitLocked") -ge 0) {
             throw "SomersetChurchUI.cs still locks seats or lost the hire cap"
         }
-        if ($Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("SelectChurchUnit") -lt 0 -or $Body.IndexOf("DeselectChurchUnit") -lt 0 -or $Body.IndexOf("RelayoutChurchSeatsAfterDock") -lt 0 -or $Body.IndexOf("EnsureRuntimeTavernDicePanel") -lt 0 -or $Body.IndexOf("ApplyUnitInfoDockLayout") -lt 0 -or $Body.IndexOf("Horde Arrives") -lt 0) {
+        if ($Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("SelectChurchUnit") -lt 0 -or $Body.IndexOf("DeselectChurchUnit") -lt 0 -or $Body.IndexOf("RelayoutChurchSeatsAfterDock") -lt 0 -or $Body.IndexOf("EnsureRuntimeTavernDicePanel") -lt 0 -or $Body.IndexOf("ApplyUnitInfoDockLayout") -lt 0 -or $Body.IndexOf("Horde Arrives") -lt 0) {
             throw "SomersetChurchUI.cs missing march-sprite-highlight HUD / select / dock markers"
         }
     }
@@ -357,5 +357,5 @@ if ($fail.Count -gt 0) {
 }
 Write-Host "GameLoopManager.cs has unlockedDraftCap and the other draft-cap members."
 Write-Host "PaperDollSeatView.cs declares boundRecruit, still has Bound, and does not lock seats by draft cap."
-Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read march-sprite-highlight."
+Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read sprite-hug-highlight."
 exit 0

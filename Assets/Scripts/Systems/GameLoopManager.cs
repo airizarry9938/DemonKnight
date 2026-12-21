@@ -1,3 +1,4 @@
+// tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine when the scene is missing it; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-select-dock — star redraw keeps existing pews; LMB select / RMB deselect; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; unit info dock; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
