@@ -1,3 +1,4 @@
+// tip: church-select-dock — LMB selects, RMB deselects; SoftPromote Persist untouched.
 // tip: church-hud-dock — runtime dice panel bind; hover unit info; RMB selection; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -481,7 +482,12 @@ namespace ArthurianAutobattler
                     GameObject capturedObj = btnObj;
                     var church = FindFirstObjectByType<SomersetChurchUI>()
                                  ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
-                    // Hover shows unit info; RMB toggles selection; LMB does not lock hover.
+                    // Hover shows unit info; LMB selects; RMB deselects.
+                    btn.onClick.AddListener(() =>
+                    {
+                        if (church != null) church.SelectChurchUnit(captured);
+                        else SelectRecruit(captured, capturedObj);
+                    });
                     PewSeatHoverHighlight.Ensure(
                         btnObj, true,
                         onHoverInfo: () =>
@@ -491,7 +497,7 @@ namespace ArthurianAutobattler
                         },
                         onRightClick: () =>
                         {
-                            if (church != null) church.ToggleUnitSelectionMenu(captured);
+                            if (church != null) church.DeselectChurchUnit();
                         });
                     btnObj.GetComponent<PewSeatHoverHighlight>()?.BindRecruit(captured);
                 }

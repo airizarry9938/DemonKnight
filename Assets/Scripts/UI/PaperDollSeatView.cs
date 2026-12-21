@@ -1,3 +1,4 @@
+// tip: church-select-dock — LMB selects, RMB deselects; seat index survives dock reflow; SoftPromote Persist untouched.
 // tip: church-hud-dock — skip PewSeatHoverHighlight sibling changes while the seat is disabling; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -48,8 +49,15 @@ namespace ArthurianAutobattler
         public RecruitInstance Bound { get; private set; }
         // tip: draft-cap-hire — boundRecruit stays declared on PaperDollSeatView. PewSeatHoverHighlight.boundRecruit is a different class. Seats are never locked by draft cap.
         RecruitInstance boundRecruit;
+        /// <summary>tip: church-select-dock — pew index kept so dock reflow never rebuilds seats.</summary>
+        public int SeatIndex { get; private set; } = -1;
 
         static bool _loggedFirstBind;
+
+        public void RememberSeatIndex(int seatIndex)
+        {
+            SeatIndex = seatIndex;
+        }
 
         /// <summary>Legacy: left-click = select. Prefer the hover/RMB overload.</summary>
         public void Bind(RecruitInstance recruit, System.Action<RecruitInstance> onClick) =>
@@ -60,7 +68,7 @@ namespace ArthurianAutobattler
                 onRightClick: () => onClick?.Invoke(recruit));
 
         /// <summary>
-        /// Hover → bottom dialogue only (no lock). RMB → selection menu. LMB optional.
+        /// Hover → unit info (no lock). LMB → select. RMB → deselect.
         /// </summary>
         public void Bind(
             RecruitInstance recruit,
@@ -479,7 +487,7 @@ namespace ArthurianAutobattler
 
         public bool IsFriendCovered => friendCovered;
 
-        /// <summary>Keep pew/avatar highlight while the RMB unit stats menu is open.</summary>
+        /// <summary>Keep pew/avatar highlight while the LMB unit stats menu is open.</summary>
         public void SetMenuLocked(bool locked)
         {
             menuLocked = locked && occupied;
@@ -602,7 +610,7 @@ namespace ArthurianAutobattler
         public void OnPointerExit(PointerEventData eventData)
         {
             hovering = false;
-            // Menu lock keeps rim/scale while stats panel is open (RMB toggle).
+            // Menu lock keeps rim/scale while stats panel is open (LMB select).
             ApplyVisual();
         }
 

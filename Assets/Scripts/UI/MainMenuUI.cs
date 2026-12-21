@@ -1,3 +1,4 @@
+// tip: church-select-dock — Esc menu docks unit info Left / Right only; pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — Esc menu docks unit info Left / Right / Bottom; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
@@ -1132,20 +1133,15 @@ namespace ArthurianAutobattler
                 var existing = menuRoot.transform.Find("DockRight");
                 if (existing != null) dockRightButton = existing.GetComponent<Button>();
             }
-            if (dockBottomButton == null)
-            {
-                var existing = menuRoot.transform.Find("DockBottom");
-                if (existing != null) dockBottomButton = existing.GetComponent<Button>();
-            }
+            var leftoverBottom = menuRoot.transform.Find("DockBottom");
+            if (leftoverBottom != null) leftoverBottom.gameObject.SetActive(false);
+            dockBottomButton = null;
             if (dockLeftButton == null)
                 dockLeftButton = MakeButton(menuRoot.transform, "DockLeft", "Unit Info: Left",
-                    new Vector2(-220f, -445f), new Vector2(200f, 44f));
+                    new Vector2(-120f, -445f), new Vector2(220f, 44f));
             if (dockRightButton == null)
                 dockRightButton = MakeButton(menuRoot.transform, "DockRight", "Unit Info: Right",
-                    new Vector2(0f, -445f), new Vector2(200f, 44f));
-            if (dockBottomButton == null)
-                dockBottomButton = MakeButton(menuRoot.transform, "DockBottom", "Unit Info: Bottom",
-                    new Vector2(220f, -445f), new Vector2(200f, 44f));
+                    new Vector2(120f, -445f), new Vector2(220f, 44f));
             RefreshUnitInfoDockLabels();
         }
 
@@ -1156,8 +1152,6 @@ namespace ArthurianAutobattler
             dockLeftButton?.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Left));
             dockRightButton?.onClick.RemoveAllListeners();
             dockRightButton?.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Right));
-            dockBottomButton?.onClick.RemoveAllListeners();
-            dockBottomButton?.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Bottom));
         }
 
         void ApplyUnitInfoDock(string dock)
@@ -1177,8 +1171,6 @@ namespace ArthurianAutobattler
                 ? "Unit Info: Left ✓" : "Unit Info: Left");
             SetButtonLabel(dockRightButton, UnitInfoDock.Current == UnitInfoDock.Right
                 ? "Unit Info: Right ✓" : "Unit Info: Right");
-            SetButtonLabel(dockBottomButton, UnitInfoDock.Current == UnitInfoDock.Bottom
-                ? "Unit Info: Bottom ✓" : "Unit Info: Bottom");
         }
 
         void RefreshAudioToggleLabels()

@@ -1,3 +1,4 @@
+// tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -85,7 +86,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "church-hud-dock";
+    public const string TipPackageId = "church-select-dock";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -117,8 +118,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → church-hud-dock feature c48f48f. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "c48f48f48c338faa49c1419b5155f60b4bdace69";
+    /// <summary>HardTip pin → church-select-dock feature 6eefb9c. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "6eefb9ca9f0c842a926c77fe46aafdd33a9601bb";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -262,7 +263,7 @@ public static class DemonKnightMenuLessBootstrap
         "Assets/Scripts/UI/VictoryStarBadge.cs",
     };
 
-    // Duplicate MenuItem path removed (tip church-hud-dock). TipEscape owns the one registration.
+    // Duplicate MenuItem path removed (tip church-select-dock). TipEscape owns the one registration.
     public static void ForceWriteTipActorsOnlyMenu()
     {
         string report = ForceWriteTipActorsOnlyFromHardTip();
@@ -394,7 +395,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (church-hud-dock)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (church-select-dock)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {
