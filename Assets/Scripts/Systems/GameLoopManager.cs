@@ -1,3 +1,4 @@
+// tip: hud-horizontal — church HUD bar stays readable; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine when the scene is missing it; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-select-dock — star redraw keeps existing pews; LMB select / RMB deselect; SoftPromote Persist untouched. TryBlockPausedTownAction retained.

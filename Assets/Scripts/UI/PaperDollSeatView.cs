@@ -1,3 +1,4 @@
+// tip: hud-horizontal — pews stay put while the church HUD stretches; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — purple/orange marks follow body sprite alpha, not the pew rectangle; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — purple rivalry and orange friend marks are sprite outlines, not filled boxes; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects; seat index survives dock reflow; SoftPromote Persist untouched.
