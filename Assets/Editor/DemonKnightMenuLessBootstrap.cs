@@ -122,8 +122,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → hud-horizontal feature 8326165. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "83261651b6a9a9f769c1e7952455705e9f199d9b";
+    /// <summary>HardTip pin → hud-purse-legends feature 3153884. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "31538844f1de83b0cb87acc3f973de8920490de6";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
