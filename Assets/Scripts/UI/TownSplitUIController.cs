@@ -1,3 +1,4 @@
+// tip: church-hud-dock — runtime dice panel bind; hover unit info; RMB selection; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -208,13 +209,96 @@ namespace ArthurianAutobattler
             HideGo(cashOutButton);
         }
 
+        bool runtimeDiceWired;
+
+        /// <summary>Bind runtime Panel_TavernDice children and wire Start/Roll/Cash/Bet once.</summary>
+        public void BindRuntimeDicePanel(Transform panel)
+        {
+            if (panel == null) return;
+            if (diceResultText == null)
+            {
+                var t = panel.Find("DiceResult");
+                if (t != null) diceResultText = t.GetComponent<TextMeshProUGUI>();
+            }
+            if (currentPotText == null)
+            {
+                var t = panel.Find("CurrentPot");
+                if (t != null) currentPotText = t.GetComponent<TextMeshProUGUI>();
+            }
+            if (startDiceButton == null)
+            {
+                var t = panel.Find("StartDice");
+                if (t != null) startDiceButton = t.GetComponent<Button>();
+            }
+            if (rollDiceButton == null)
+            {
+                var t = panel.Find("RollDice");
+                if (t != null) rollDiceButton = t.GetComponent<Button>();
+            }
+            if (cashOutButton == null)
+            {
+                var t = panel.Find("CashOut");
+                if (t != null) cashOutButton = t.GetComponent<Button>();
+            }
+            if (betDownButton == null)
+            {
+                var t = panel.Find("BetDown");
+                if (t != null) betDownButton = t.GetComponent<Button>();
+            }
+            if (betUpButton == null)
+            {
+                var t = panel.Find("BetUp");
+                if (t != null) betUpButton = t.GetComponent<Button>();
+            }
+            if (diceGame == null)
+            {
+                diceGame = FindFirstObjectByType<TavernDiceMinigame>()
+                           ?? gameObject.AddComponent<TavernDiceMinigame>();
+            }
+            EnsureDiceBetButtons();
+            if (runtimeDiceWired)
+            {
+                RefreshDiceButtonLabels();
+                return;
+            }
+            runtimeDiceWired = true;
+            if (startDiceButton != null)
+            {
+                startDiceButton.onClick = new Button.ButtonClickedEvent();
+                startDiceButton.onClick.AddListener(OnStartDiceClicked);
+            }
+            if (rollDiceButton != null)
+            {
+                rollDiceButton.onClick = new Button.ButtonClickedEvent();
+                rollDiceButton.onClick.AddListener(OnRollDiceClicked);
+            }
+            if (cashOutButton != null)
+            {
+                cashOutButton.onClick = new Button.ButtonClickedEvent();
+                cashOutButton.onClick.AddListener(OnCashOutOrCursedWagerClicked);
+            }
+            if (betDownButton != null)
+            {
+                betDownButton.onClick = new Button.ButtonClickedEvent();
+                betDownButton.onClick.AddListener(() => AdjustDiceBet(-1));
+            }
+            if (betUpButton != null)
+            {
+                betUpButton.onClick = new Button.ButtonClickedEvent();
+                betUpButton.onClick.AddListener(() => AdjustDiceBet(+1));
+            }
+            RefreshDiceButtonLabels();
+        }
+
         private void Update()
         {
+            var church = FindFirstObjectByType<SomersetChurchUI>();
+            if (church != null) return;
             if (GameLoopManager.Instance != null && GameLoopManager.Instance.isTimerRunning)
             {
                 float t = GameLoopManager.Instance.GetRemainingTime();
                 if (timerText != null)
-                    timerText.text = $"Horde: {Mathf.FloorToInt(t / 60f):00}:{Mathf.FloorToInt(t % 60f):00}";
+                    timerText.text = $"Horde Arrives: {Mathf.FloorToInt(t / 60f):00}:{Mathf.FloorToInt(t % 60f):00}";
             }
         }
 
@@ -397,12 +481,7 @@ namespace ArthurianAutobattler
                     GameObject capturedObj = btnObj;
                     var church = FindFirstObjectByType<SomersetChurchUI>()
                                  ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
-                    // LMB toggles unit stats; RMB closes/deselects; hover = bottom quotes only.
-                    btn.onClick.AddListener(() =>
-                    {
-                        if (church != null) church.ToggleUnitSelectionMenu(captured);
-                        else SelectRecruit(captured, capturedObj);
-                    });
+                    // Hover shows unit info; RMB toggles selection; LMB does not lock hover.
                     PewSeatHoverHighlight.Ensure(
                         btnObj, true,
                         onHoverInfo: () =>
@@ -412,7 +491,7 @@ namespace ArthurianAutobattler
                         },
                         onRightClick: () =>
                         {
-                            if (church != null) church.CloseUnitSelectionMenu();
+                            if (church != null) church.ToggleUnitSelectionMenu(captured);
                         });
                     btnObj.GetComponent<PewSeatHoverHighlight>()?.BindRecruit(captured);
                 }
@@ -874,12 +953,34 @@ namespace ArthurianAutobattler
                 tavernRoundButton?.onClick.AddListener(BuyTavernRound);
             }
 
-            startDiceButton?.onClick.AddListener(OnStartDiceClicked);
-            rollDiceButton?.onClick.AddListener(OnRollDiceClicked);
-            cashOutButton?.onClick.AddListener(OnCashOutOrCursedWagerClicked);
+            if (startDiceButton != null)
+            {
+                startDiceButton.onClick = new Button.ButtonClickedEvent();
+                startDiceButton.onClick.AddListener(OnStartDiceClicked);
+            }
+            if (rollDiceButton != null)
+            {
+                rollDiceButton.onClick = new Button.ButtonClickedEvent();
+                rollDiceButton.onClick.AddListener(OnRollDiceClicked);
+            }
+            if (cashOutButton != null)
+            {
+                cashOutButton.onClick = new Button.ButtonClickedEvent();
+                cashOutButton.onClick.AddListener(OnCashOutOrCursedWagerClicked);
+            }
             EnsureDiceBetButtons();
-            betDownButton?.onClick.AddListener(() => AdjustDiceBet(-1));
-            betUpButton?.onClick.AddListener(() => AdjustDiceBet(+1));
+            if (betDownButton != null)
+            {
+                betDownButton.onClick = new Button.ButtonClickedEvent();
+                betDownButton.onClick.AddListener(() => AdjustDiceBet(-1));
+            }
+            if (betUpButton != null)
+            {
+                betUpButton.onClick = new Button.ButtonClickedEvent();
+                betUpButton.onClick.AddListener(() => AdjustDiceBet(+1));
+            }
+            if (startDiceButton != null || rollDiceButton != null)
+                runtimeDiceWired = true;
 
             if (diceGame != null)
             {

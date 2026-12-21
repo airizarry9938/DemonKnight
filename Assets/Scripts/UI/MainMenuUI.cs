@@ -1,3 +1,4 @@
+// tip: church-hud-dock — Esc menu docks unit info Left / Right / Bottom; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
 // tip: thief-hud-march — parish thief readout sits under the HUD so March to War stays clickable; SoftPromote Persist untouched.
@@ -59,6 +60,9 @@ namespace ArthurianAutobattler
         public Button closeMenuButton;
         public Button soundToggleButton;
         public Button musicToggleButton;
+        public Button dockLeftButton;
+        public Button dockRightButton;
+        public Button dockBottomButton;
         public GameObject slotsPanel;
         // tip: difficulty-thieves — Easy / Normal / Hard picker before prologue.
         GameObject difficultyPanel;
@@ -305,7 +309,9 @@ namespace ArthurianAutobattler
             EnsureDifficultyPanelBuilt();
             EnsureParchmentBuilt();
             EnsureAudioTogglesBuilt();
+            EnsureUnitInfoDockBuilt();
             SomersetAudioSettings.EnsureLoaded();
+            UnitInfoDock.Load();
             SomersetAudioSettings.ApplyListener();
             MusicPlaylistPlayer.EnsureExists();
             // Older Downloads scenes may have menuRoot without Story button — add if missing.
@@ -405,6 +411,7 @@ namespace ArthurianAutobattler
             musicToggleButton?.onClick.RemoveAllListeners();
             musicToggleButton?.onClick.AddListener(OnToggleMusic);
             RefreshAudioToggleLabels();
+            WireUnitInfoDockButtons();
 
             parchmentEnterButton?.onClick.RemoveAllListeners();
             parchmentEnterButton?.onClick.AddListener(() => FinishParchment(enterChurch: true));
@@ -1110,6 +1117,68 @@ namespace ArthurianAutobattler
             SomersetAudioSettings.ToggleMusic();
             RefreshAudioToggleLabels();
             SetStatus(SomersetAudioSettings.MusicEnabled ? "Music on." : "Music off.");
+        }
+
+        void EnsureUnitInfoDockBuilt()
+        {
+            if (menuRoot == null) return;
+            if (dockLeftButton == null)
+            {
+                var existing = menuRoot.transform.Find("DockLeft");
+                if (existing != null) dockLeftButton = existing.GetComponent<Button>();
+            }
+            if (dockRightButton == null)
+            {
+                var existing = menuRoot.transform.Find("DockRight");
+                if (existing != null) dockRightButton = existing.GetComponent<Button>();
+            }
+            if (dockBottomButton == null)
+            {
+                var existing = menuRoot.transform.Find("DockBottom");
+                if (existing != null) dockBottomButton = existing.GetComponent<Button>();
+            }
+            if (dockLeftButton == null)
+                dockLeftButton = MakeButton(menuRoot.transform, "DockLeft", "Unit Info: Left",
+                    new Vector2(-220f, -445f), new Vector2(200f, 44f));
+            if (dockRightButton == null)
+                dockRightButton = MakeButton(menuRoot.transform, "DockRight", "Unit Info: Right",
+                    new Vector2(0f, -445f), new Vector2(200f, 44f));
+            if (dockBottomButton == null)
+                dockBottomButton = MakeButton(menuRoot.transform, "DockBottom", "Unit Info: Bottom",
+                    new Vector2(220f, -445f), new Vector2(200f, 44f));
+            RefreshUnitInfoDockLabels();
+        }
+
+        void WireUnitInfoDockButtons()
+        {
+            EnsureUnitInfoDockBuilt();
+            dockLeftButton?.onClick.RemoveAllListeners();
+            dockLeftButton?.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Left));
+            dockRightButton?.onClick.RemoveAllListeners();
+            dockRightButton?.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Right));
+            dockBottomButton?.onClick.RemoveAllListeners();
+            dockBottomButton?.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Bottom));
+        }
+
+        void ApplyUnitInfoDock(string dock)
+        {
+            UnitInfoDock.Set(dock);
+            RefreshUnitInfoDockLabels();
+            var church = FindFirstObjectByType<SomersetChurchUI>()
+                         ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
+            church?.ApplyUnitInfoDockLayout();
+            SetStatus("Unit info docked " + UnitInfoDock.Current + ".");
+        }
+
+        void RefreshUnitInfoDockLabels()
+        {
+            UnitInfoDock.Load();
+            SetButtonLabel(dockLeftButton, UnitInfoDock.Current == UnitInfoDock.Left
+                ? "Unit Info: Left ✓" : "Unit Info: Left");
+            SetButtonLabel(dockRightButton, UnitInfoDock.Current == UnitInfoDock.Right
+                ? "Unit Info: Right ✓" : "Unit Info: Right");
+            SetButtonLabel(dockBottomButton, UnitInfoDock.Current == UnitInfoDock.Bottom
+                ? "Unit Info: Bottom ✓" : "Unit Info: Bottom");
         }
 
         void RefreshAudioToggleLabels()

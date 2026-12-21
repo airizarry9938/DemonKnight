@@ -1,3 +1,4 @@
+// tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -122,7 +123,7 @@ public static class ArthurianMenuBootstrap
         "Assets/Scripts/UI/VictoryStarBadge.cs",
     };
 
-    [MenuItem("Arthurian/!!! Force Write Tip Actors Only", false, 0)]
+    // Duplicate MenuItem path removed (tip church-hud-dock). TipEscape owns the one registration.
     public static void ForceWriteTipActorsOnlyMenu()
     {
         // Prefer TipEscape host when compiled; else self-contained HardTip write.
@@ -298,6 +299,19 @@ public static class ArthurianMenuBootstrap
         catch (Exception ex)
         {
             Debug.LogWarning("[DemonKnight] Diagnose draft-cap restore skip: " + ex.Message);
+        }
+
+        try
+        {
+            string root = Directory.GetParent(Application.dataPath)!.FullName;
+            var dockErrors = new System.Collections.Generic.List<string>();
+            ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, "main", dockErrors, null);
+            if (dockErrors.Count > 0)
+                Debug.LogWarning("[DemonKnight] Diagnose church-hud-dock restore: " + string.Join(" | ", dockErrors));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Diagnose church-hud-dock restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.
