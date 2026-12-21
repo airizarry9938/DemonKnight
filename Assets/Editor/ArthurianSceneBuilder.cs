@@ -1,3 +1,4 @@
+// tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.

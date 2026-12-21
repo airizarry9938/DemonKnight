@@ -1,3 +1,4 @@
+// tip: church-select-dock — LMB selects, RMB deselects, Esc dock Left/Right only, pews stay on dock; SoftPromote Persist untouched.
 // tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; awards taller; unit info dock Left/Right/Bottom; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -167,10 +168,12 @@ public class SomersetChurchUI : MonoBehaviour
         private bool awardsPanelUserOpen;
         private GameObject awardsPanel;
         private TextMeshProUGUI awardsPanelBody;
-        /// <summary>tip: church-hud-dock — RMB selection menu vs hover info. LMB does not lock hover.</summary>
+        /// <summary>tip: church-select-dock — LMB selects the unit. RMB deselects. Hover shows info without locking.</summary>
         bool unitSelectionMenuOpen;
         int unitMenuToggleFrame = -1;
         bool applyingDockLayout;
+        string lastAppliedDockLayout;
+        bool pewsNeedDockRelayout = true;
         MenuListSortMode warbandSortMode = MenuListSortMode.LowestHp;
         private List<GameObject> cachedDicePanels;
         private float nextDicePanelRescan;
@@ -2605,7 +2608,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             if (IsUnitSelectionMenuOpen)
             {
-                // Move the open unit card — do not toggle-close (mouse LMB still toggles).
+                // Move the open unit card — LMB selects, it does not toggle-close.
                 OpenUnitSelectionOn(recruit);
             }
             else
@@ -2646,6 +2649,9 @@ public class SomersetChurchUI : MonoBehaviour
             RewireDossierActionButtons();
 
             selected = recruit;
+            unitSelectionMenuOpen = true;
+            unitMenuToggleFrame = Time.frameCount;
+            keyboardFocusSeat = Mathf.Clamp(recruit.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1);
             if (dossierModal == null)
             {
                 Debug.LogWarning(
@@ -2658,15 +2664,16 @@ public class SomersetChurchUI : MonoBehaviour
             dossierModal.transform.SetAsLastSibling();
             RaiseTownModalAboveStars(dossierModal);
             VictoryStarBadge.SetSuppressedForTownModals(true);
-            unitSelectionMenuOpen = true;
             SetDossierActionButtonsVisible(true);
             ApplyUnitInfoDockLayout();
             LockSeatHighlight(recruit);
+            ClearKeyboardFocusHighlights();
             SetKeyboardFocusHighlight(recruit);
             RefreshDossier();
             Town?.RememberChurchSelection(recruit);
             EnsurePanelStatusLine();
             RefreshRivalryHighlights();
+            ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
         }
 
         /// <summary>Push TownSplitUIController.playerGold into the HUD gold label.</summary>
@@ -2808,10 +2815,11 @@ public class SomersetChurchUI : MonoBehaviour
                     {
                         view.Bind(
                             recruit,
-                            onLeftClick: null, // LMB does not lock hover. stale marker: onLeftClick: () => ToggleUnitSelectionMenu
+                            onLeftClick: () => SelectChurchUnit(recruit), // LMB selects. stale marker: onLeftClick: () => ToggleUnitSelectionMenu
                             onHover: () => ShowHoverPreview(recruit),
-                            onRightClick: () => ToggleUnitSelectionMenu(recruit),
+                            onRightClick: () => DeselectChurchUnit(),
                             useLibraryArt: false);
+                        view.RememberSeatIndex(seatIndex);
                         if (visual != null) view.ApplyAssignedBodySprite(visual);
                         else view.ClearBodyToSolid();
                         Sprite face = LegendPewPortraitApplier.ResolvePewFaceOverlay(recruit);
@@ -2823,6 +2831,7 @@ public class SomersetChurchUI : MonoBehaviour
                         view.ApplyAssignedBodySprite(assigned);
                     }
                     else view.BindEmpty();
+                    view.RememberSeatIndex(seatIndex);
                     seats.Add(view);
                 }
                 else if (showSprite)
@@ -2841,14 +2850,18 @@ public class SomersetChurchUI : MonoBehaviour
                         btn.interactable = recruit != null;
                         // Outline highlight owns hover chrome — no ColorTint wash over avatar art.
                         btn.transition = Selectable.Transition.None;
-                        // LMB does not lock hover or open the selection menu.
+                        if (recruit != null)
+                        {
+                            RecruitInstance leftClick = recruit;
+                            btn.onClick.AddListener(() => SelectChurchUnit(leftClick));
+                        }
                     }
                     if (recruit != null)
                     {
                         RecruitInstance captured = recruit;
                         PewSeatHoverHighlight.Ensure(go, true,
                             onHoverInfo: () => ShowHoverPreview(captured),
-                            onRightClick: () => ToggleUnitSelectionMenu(captured));
+                            onRightClick: () => DeselectChurchUnit());
                         go.GetComponent<PewSeatHoverHighlight>()?.BindRecruit(captured);
                     }
                     else
@@ -2883,6 +2896,8 @@ public class SomersetChurchUI : MonoBehaviour
                 + $"rows 0–{SomersetPewLayout.VisualSpriteRowCount - 1}.");
             RefreshHUD();
             RefreshRivalryHighlights();
+            pewsNeedDockRelayout = true;
+            RestoreChurchSelectionAfterPewLayout();
         }
 
         static StageLayoutProfile _churchProfileCache;
@@ -3340,7 +3355,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>
         /// Hover preview — docked unit info. Does NOT open the selection menu
         /// and does NOT lock hire selection — player can keep hovering freely.
-        /// No bottom NPC quote bar. LMB does not lock hover.
+        /// No bottom NPC quote bar. LMB selects; RMB deselects.
         /// </summary>
         public void ShowHoverPreview(RecruitInstance recruit)
         {
@@ -3387,61 +3402,20 @@ public class SomersetChurchUI : MonoBehaviour
             return false;
         }
 
+        /// <summary>LMB selects the unit and opens the hire / train / intel card.</summary>
+        public void SelectChurchUnit(RecruitInstance recruit) => OpenUnitSelectionOn(recruit);
+
+        /// <summary>RMB deselects the unit and closes the stats card.</summary>
+        public void DeselectChurchUnit() => CloseUnitSelectionMenu();
+
         /// <summary>
-        /// RMB toggles the unit selection menu (hire / train / intel / dismiss).
+        /// Select the unit card (hire / train / intel / dismiss). LMB uses SelectChurchUnit.
         /// tip: fix-church-recruit-inspect — always EnsureRuntimeDossierModal so selection is a card, not a giant sprite.
         /// </summary>
         public void ToggleUnitSelectionMenu(RecruitInstance recruit)
         {
             if (recruit == null) return;
-            AutoWireDossierFromTownUI();
-            HideBottomDialogueStrip();
-            CompactUnitStatsPanel();
-            RewireDossierActionButtons();
-
-            bool alreadyOpenOnThis = unitSelectionMenuOpen
-                                     && dossierModal != null
-                                     && dossierModal.activeSelf
-                                     && selected == recruit;
-            if (alreadyOpenOnThis)
-            {
-                CloseUnitSelectionMenu();
-                Debug.Log($"[DemonKnight] Unit menu CLOSED for {recruit.characterName} (RMB toggle).");
-                return;
-            }
-
-            selected = recruit;
-            unitSelectionMenuOpen = true;
-            unitMenuToggleFrame = Time.frameCount;
-            // tip: keyboard-selector — mouse select syncs WASD focus seat (mouse path unchanged).
-            keyboardFocusSeat = Mathf.Clamp(recruit.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1);
-            if (dossierModal == null)
-            {
-                Debug.LogWarning(
-                    "[DemonKnight] ToggleUnitSelectionMenu: Panel_Dossier still null after Ensure — "
-                    + "cannot show recruit card (tip fix-church-recruit-inspect).");
-                return;
-            }
-
-            dossierModal.SetActive(true);
-            dossierModal.transform.SetAsLastSibling();
-            // tip: fix-stars-bleed-panels — unit-info above pew ★; suppress star overlays while open.
-            RaiseTownModalAboveStars(dossierModal);
-            VictoryStarBadge.SetSuppressedForTownModals(true);
-            SetDossierActionButtonsVisible(true);
-            ApplyUnitInfoDockLayout();
-            LockSeatHighlight(recruit);
-            ClearKeyboardFocusHighlights();
-            SetKeyboardFocusHighlight(recruit);
-            RefreshDossier();
-            // Keep TownSplit selection in sync for hire/intel helpers — portrait is already on the card.
-            Town?.RememberChurchSelection(recruit);
-            EnsurePanelStatusLine();
-            RefreshRivalryHighlights();
-            ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
-            Debug.Log(
-                $"[DemonKnight] Unit menu OPEN for {recruit.characterName} (RMB, pew {recruit.pewSeatIndex}) "
-                + "— recruit card (tip fix-church-recruit-inspect).");
+            SelectChurchUnit(recruit);
         }
 
         /// <summary>RMB: deselect and close the unit stats menu; clear pew highlight lock.</summary>
@@ -3465,7 +3439,7 @@ public class SomersetChurchUI : MonoBehaviour
                 if (!AnyFloatingTownModalOpen())
                 {
                     VictoryStarBadge.SetSuppressedForTownModals(false);
-                    GameLoopManager.Resolve()?.RedrawVeteranStarIcons();
+                    RefreshPewVeteranBadges();
                 }
                 Debug.Log("[DemonKnight] Unit menu CLOSED (RMB deselect).");
             }
@@ -3474,8 +3448,8 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>True when the floating unit stats / recruit panel is open.</summary>
         bool IsUnitSelectionMenuOpen => unitSelectionMenuOpen && dossierModal != null && dossierModal.activeSelf;
 
-        /// <summary>Legacy click path — church LMB does not lock hover; RMB uses ToggleUnitSelectionMenu.</summary>
-        private void OnSeatClicked(RecruitInstance recruit) => ShowHoverPreview(recruit);
+        /// <summary>Legacy click path — LMB selects the unit.</summary>
+        private void OnSeatClicked(RecruitInstance recruit) => SelectChurchUnit(recruit);
 
         void WriteStatusFeedback(string richText)
         {
@@ -3935,8 +3909,8 @@ public class SomersetChurchUI : MonoBehaviour
             btn.transition = Selectable.Transition.None;
             btn.interactable = true;
             btn.onClick = new Button.ButtonClickedEvent();
-            // Warband LMB still opens the selection menu; church pews use hover + RMB.
-            btn.onClick.AddListener(() => ToggleUnitSelectionMenu(captured));
+            // LMB selects; RMB deselects. Church pews use the same rule.
+            btn.onClick.AddListener(() => SelectChurchUnit(captured));
         }
 
         private void RefreshDossier()
@@ -5770,7 +5744,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (restoreStars)
             {
                 VictoryStarBadge.SetSuppressedForTownModals(false);
-                GameLoopManager.Resolve()?.RedrawVeteranStarIcons();
+                RefreshPewVeteranBadges();
             }
         }
 
@@ -6068,15 +6042,20 @@ public class SomersetChurchUI : MonoBehaviour
 
         /// <summary>
         /// Squeeze ChurchBackground so the docked unit info panel does not cover pews
-        /// or orange/purple seat indicators. Default dock is Left.
+        /// or orange/purple seat indicators. Default dock is Left. Reflow only — never rebuild pews.
         /// </summary>
         public void ApplyUnitInfoDockLayout()
         {
             if (applyingDockLayout) return;
             applyingDockLayout = true;
+            RecruitInstance keepSelected = selected;
+            bool keepMenu = unitSelectionMenuOpen;
+            int keepFocus = keyboardFocusSeat;
             try
             {
                 UnitInfoDock.Load();
+                bool needSeatRelayout = pewsNeedDockRelayout
+                    || !string.Equals(lastAppliedDockLayout, UnitInfoDock.Current, System.StringComparison.Ordinal);
                 RectTransform bg = null;
                 if (churchBackgroundImage != null) bg = churchBackgroundImage.rectTransform;
                 if (bg == null)
@@ -6104,9 +6083,8 @@ public class SomersetChurchUI : MonoBehaviour
                     Vector2 min = Vector2.zero;
                     Vector2 max = new Vector2(0f, -hudClear);
                     string dock = UnitInfoDock.Current;
-                    if (dock == UnitInfoDock.Left) min.x = panelW + pad * 2f;
-                    else if (dock == UnitInfoDock.Right) max.x = -(panelW + pad * 2f);
-                    else min.y = panelH + pad;
+                    if (dock == UnitInfoDock.Right) max.x = -(panelW + pad * 2f);
+                    else min.x = panelW + pad * 2f;
                     bg.offsetMin = min;
                     bg.offsetMax = max;
                 }
@@ -6123,11 +6101,24 @@ public class SomersetChurchUI : MonoBehaviour
 
                 if (dossierModal != null)
                     PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), panelW, panelH, pad, hudClear);
+
+                if (needSeatRelayout)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    RelayoutChurchSeatsAfterDock();
+                    lastAppliedDockLayout = UnitInfoDock.Current;
+                    pewsNeedDockRelayout = false;
+                }
             }
             finally
             {
                 applyingDockLayout = false;
             }
+
+            selected = keepSelected;
+            unitSelectionMenuOpen = keepMenu;
+            keyboardFocusSeat = keepFocus;
+            RestoreChurchSelectionAfterPewLayout();
         }
 
         void PlaceDockedDossier(RectTransform panelRt, float panelW, float panelH, float pad, float hudClear)
@@ -6145,14 +6136,6 @@ public class SomersetChurchUI : MonoBehaviour
                 panelRt.anchoredPosition = new Vector2(-pad, -hudClear * 0.25f);
                 panelRt.sizeDelta = new Vector2(panelW, panelH);
             }
-            else if (dock == UnitInfoDock.Bottom)
-            {
-                panelRt.anchorMin = new Vector2(0.5f, 0f);
-                panelRt.anchorMax = new Vector2(0.5f, 0f);
-                panelRt.pivot = new Vector2(0.5f, 0f);
-                panelRt.anchoredPosition = new Vector2(0f, pad);
-                panelRt.sizeDelta = new Vector2(Mathf.Max(panelW, 720f), panelH);
-            }
             else
             {
                 panelRt.anchorMin = panelRt.anchorMax = new Vector2(0f, 0.5f);
@@ -6162,6 +6145,10 @@ public class SomersetChurchUI : MonoBehaviour
             }
         }
 
+        /// <summary>
+        /// tip: church-select-dock — move existing seats onto the squeezed church.
+        /// Does not destroy seats, reroll units, or clear selection.
+        /// </summary>
         void RelayoutChurchSeatsAfterDock()
         {
             if (pewLayout == null) pewLayout = GetComponent<SomersetPewLayout>()
@@ -6170,18 +6157,102 @@ public class SomersetChurchUI : MonoBehaviour
             pewLayout.EnsureValid();
             StageLayoutProfile layoutPrefs = null;
             try { layoutPrefs = StageLayoutProfile.Load(); } catch { /* soft-fail */ }
+            layoutPrefs?.EnsureChurchLayoutPrefs();
+            Vector2 hitbox = layoutPrefs != null
+                ? layoutPrefs.ResolveChurchHitboxSize()
+                : SomersetPewLayout.DefaultHitboxSize;
             float seatGap = layoutPrefs != null ? layoutPrefs.ResolveChurchSeatGap() : 0.008f;
             float spreadMul = layoutPrefs != null ? layoutPrefs.ResolveChurchSeatSpreadMul() : 1f;
-            for (int i = 0; i < seats.Count; i++)
+            if (baseSeatSize.x > 96f || baseSeatSize.y > 120f
+                || baseSeatSize.x < 20f || baseSeatSize.y < 24f)
+                baseSeatSize = hitbox;
+            else
+                baseSeatSize = hitbox;
+
+            for (int i = 0; i < pewSeatLayer.childCount; i++)
             {
-                var view = seats[i];
-                if (view == null) continue;
-                var rt = view.transform as RectTransform;
+                var child = pewSeatLayer.GetChild(i);
+                if (child == null) continue;
+                var rt = child as RectTransform;
                 if (rt == null) continue;
-                int seatIndex = view.Bound != null ? view.Bound.pewSeatIndex : i;
-                Vector2 norm = pewLayout.GetNormalizedSeatPosition(seatIndex, spreadMul, seatGap);
-                float rowScale = pewLayout.GetSeatScale(seatIndex);
-                pewLayout.ApplyNormalizedSeatTransform(rt, norm, baseSeatSize, rowScale, 0f);
+                int seatIndex = ResolveSeatIndex(child);
+                if (seatIndex < 0) continue;
+                float jitterX = 0f;
+                var view = child.GetComponent<PaperDollSeatView>();
+                if (view != null && view.Bound?.appearance != null)
+                    jitterX = view.Bound.appearance.PewJitterX;
+                SlotTransformConfig authored = GetAuthoredChurchSlot(seatIndex);
+                if (authored != null
+                    && authored.position.x >= 0f && authored.position.x <= 1f
+                    && authored.position.y >= 0f && authored.position.y <= 1f)
+                {
+                    float mul = authored.scale.x > 0.01f ? authored.scale.x : 1f;
+                    float rowScale = pewLayout.GetSeatScale(seatIndex);
+                    pewLayout.ApplyNormalizedSeatTransform(
+                        rt, authored.position, baseSeatSize, rowScale * mul, jitterX);
+                }
+                else
+                {
+                    Vector2 norm = pewLayout.GetNormalizedSeatPosition(seatIndex, spreadMul, seatGap);
+                    float rowScale = pewLayout.GetSeatScale(seatIndex);
+                    pewLayout.ApplyNormalizedSeatTransform(
+                        rt, norm, baseSeatSize, rowScale, jitterX);
+                }
+            }
+        }
+
+        static int ResolveSeatIndex(Transform seat)
+        {
+            if (seat == null) return -1;
+            var view = seat.GetComponent<PaperDollSeatView>();
+            if (view != null && view.SeatIndex >= 0) return view.SeatIndex;
+            if (view != null && view.Bound != null)
+                return Mathf.Clamp(view.Bound.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1);
+            string n = seat.name ?? "";
+            if (n.StartsWith("Seat_", System.StringComparison.Ordinal) && n.Length >= 7)
+            {
+                if (int.TryParse(n.Substring(5, 2), out int parsed))
+                    return Mathf.Clamp(parsed, 0, SomersetPewLayout.TotalSeats - 1);
+            }
+            return -1;
+        }
+
+        /// <summary>Keep LMB selection / WASD focus after a dock reflow or pew populate.</summary>
+        void RestoreChurchSelectionAfterPewLayout()
+        {
+            if (unitSelectionMenuOpen && selected != null)
+            {
+                LockSeatHighlight(selected);
+                ClearKeyboardFocusHighlights();
+                SetKeyboardFocusHighlight(selected);
+                RefreshRivalryHighlights();
+                return;
+            }
+            if (keyboardFocusSeat >= 0)
+            {
+                var focused = FindRecruitAtSeat(keyboardFocusSeat);
+                ClearKeyboardFocusHighlights();
+                if (focused != null) SetKeyboardFocusHighlight(focused);
+            }
+        }
+
+        /// <summary>Redraw ★ / ♥ on live pews without destroying seats or units.</summary>
+        public void RefreshPewVeteranBadges()
+        {
+            if (pewSeatLayer == null) return;
+            for (int i = 0; i < pewSeatLayer.childCount; i++)
+            {
+                var child = pewSeatLayer.GetChild(i);
+                if (child == null) continue;
+                var view = child.GetComponent<PaperDollSeatView>();
+                RecruitInstance recruit = view != null ? view.Bound : null;
+                if (recruit == null)
+                {
+                    var highlight = child.GetComponent<PewSeatHoverHighlight>();
+                    if (highlight != null) recruit = highlight.BoundRecruit;
+                }
+                VictoryStarBadge.Apply(child, recruit);
+                FavoriteHeartBadge.Apply(child, recruit);
             }
         }
 
@@ -6754,10 +6825,9 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             HideHoverUnitInfoIfIdle();
-            // RMB anywhere closes unit stats/recruit menu, except the same frame a pew RMB toggled it.
-            if (IsUnitSelectionMenuOpen && Input.GetMouseButtonDown(1)
-                && Time.frameCount != unitMenuToggleFrame)
-                CloseUnitSelectionMenu();
+            // RMB anywhere deselects the unit and closes the stats card.
+            if (IsUnitSelectionMenuOpen && Input.GetMouseButtonDown(1))
+                DeselectChurchUnit();
 
             var loop = GameLoopManager.Instance;
             if (loop == null) return;

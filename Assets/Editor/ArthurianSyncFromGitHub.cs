@@ -1,3 +1,4 @@
+// tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -143,7 +144,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "c48f48f48c338faa49c1419b5155f60b4bdace69"; // pin → church-hud-dock feature c48f48f
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "church-hud-dock";
+    private const string ExpectedPackageId = "church-select-dock";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1434,6 +1435,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
+                || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyUnitInfoDockLayout", StringComparison.Ordinal) < 0
                 || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
@@ -1744,7 +1748,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("pewSeatIndex >= Cap", StringComparison.Ordinal) >= 0
                 || body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
-                || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0)
+                || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
                 return false;
@@ -4551,7 +4557,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: church-hud-dock — HardRestore every file this tip changes, including GameLoop.
+    /// tip: church-select-dock — HardRestore every file this tip changes, including GameLoop.
     /// Stale Force Sync skips new filenames; dock/star types compile from GameDataTypes.
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -4582,31 +4588,44 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && (text.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0
                         || text.IndexOf("class ChurchStarGlyphs", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
-                        || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing church-hud-dock embed");
+                        || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) < 0
+                        || text.IndexOf("const string Bottom", StringComparison.Ordinal) >= 0))
+                    throw new Exception("GameDataTypes missing church-select-dock embed");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                         || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
-                        || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / church-hud-dock");
+                        || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("RefreshPewVeteranBadges", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / church-select-dock");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
                         || text.IndexOf("ApplyUnitInfoDockLayout", StringComparison.Ordinal) < 0
                         || text.IndexOf("Horde Arrives", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsWarbandFull", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("RelayoutChurchSeatsAfterDock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0))
-                    throw new Exception("SomersetChurchUI missing church HUD dock markers");
+                    throw new Exception("SomersetChurchUI missing church-select-dock markers");
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("CanReorderSeatSiblings", StringComparison.Ordinal) < 0
+                        || text.IndexOf("RememberSeatIndex", StringComparison.Ordinal) < 0
                         || !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy)))
                     throw new Exception("PaperDoll missing sibling-skip or boundRecruit");
                 if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("EnsureUnitInfoDockBuilt", StringComparison.Ordinal) < 0)
-                    throw new Exception("MainMenuUI missing unit info dock buttons");
+                    && (text.IndexOf("EnsureUnitInfoDockBuilt", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnitInfoDock.Bottom", StringComparison.Ordinal) >= 0))
+                    throw new Exception("MainMenuUI missing Left/Right unit info dock");
                 if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("BindRuntimeDicePanel", StringComparison.Ordinal) < 0)
-                    throw new Exception("TownSplit missing BindRuntimeDicePanel");
+                    && (text.IndexOf("BindRuntimeDicePanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0))
+                    throw new Exception("TownSplit missing BindRuntimeDicePanel / LMB select");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
                 if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
@@ -5440,6 +5459,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("draft-cap-land")
                    && body.Contains("draft-cap-seat")
                    && body.Contains("draft-cap-hire")
+                   && body.Contains("church-select-dock")
+                   && body.Contains("RefreshPewVeteranBadges")
                    && body.Contains("unlockedDraftCap")
                    && body.Contains("EffectiveFrontlineSize")
                    && body.Contains("victoryRewardPicked")
@@ -5750,6 +5771,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("draft-cap-seat")
                    && body.Contains("draft-cap-hire")
                    && body.Contains("church-hud-dock")
+                   && body.Contains("church-select-dock")
+                   && body.Contains("SelectChurchUnit")
+                   && body.Contains("DeselectChurchUnit")
+                   && body.Contains("RelayoutChurchSeatsAfterDock")
                    && body.Contains("EnsureRuntimeTavernDicePanel")
                    && body.Contains("ApplyUnitInfoDockLayout")
                    && (body.Contains("sync-pin-hardtip-actors")

@@ -1,3 +1,4 @@
+// tip: church-select-dock — star redraw keeps existing pews; LMB select / RMB deselect; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; unit info dock; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -1644,13 +1645,11 @@ namespace ArthurianAutobattler
         {
             var church = ResolveChurchUI();
             if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
-            if (currentTownPool != null)
-            {
-                if (church != null && church.pewSeatLayer != null)
-                    church.PopulatePews(currentTownPool);
-                else
-                    townUI?.PopulateTownGrid(currentTownPool);
-            }
+            // tip: church-select-dock — redraw ★ / ♥ on the live seats. Do not rebuild pews.
+            if (church != null && church.pewSeatLayer != null)
+                church.RefreshPewVeteranBadges();
+            else if (currentTownPool != null)
+                townUI?.PopulateTownGrid(currentTownPool);
             church?.RefreshHUD();
             DemonKnightCompatApi.UpdateWarbandHudLabel(church);
             DemonKnightCompatApi.RefreshWarbandPanel(church);

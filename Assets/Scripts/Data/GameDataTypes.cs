@@ -1,3 +1,4 @@
+// tip: church-select-dock — LMB selects, RMB deselects, Esc dock Left/Right only, pews stay on dock; SoftPromote Persist untouched.
 // tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; awards taller; unit info dock Left/Right/Bottom; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -8112,17 +8113,16 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         }
     }
 
-    // ===== church-hud-dock — unit info dock + ★ font fallback live in GameDataTypes =====
+    // ===== church-select-dock / church-hud-dock — unit info dock + ★ font fallback live in GameDataTypes =====
     // Stale Force Sync may skip a brand-new filename. Callers compile from this MustRestore host.
     // SoftPromote Persist untouched. IsRecruitLocked stays false. Hire cap stays warband count.
 
-    /// <summary>Esc-menu dock for the church unit info panel. Default Left. PlayerPrefs.</summary>
+    /// <summary>Esc-menu dock for the church unit info panel. Default Left. PlayerPrefs. Left/Right only.</summary>
     public static class UnitInfoDock
     {
         public const string PrefsKey = "DemonKnight.UnitInfoDock";
         public const string Left = "Left";
         public const string Right = "Right";
-        public const string Bottom = "Bottom";
 
         public static string Current { get; private set; } = Left;
 
@@ -8142,7 +8142,6 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public static string Normalize(string dock)
         {
             if (string.Equals(dock, Right, System.StringComparison.OrdinalIgnoreCase)) return Right;
-            if (string.Equals(dock, Bottom, System.StringComparison.OrdinalIgnoreCase)) return Bottom;
             return Left;
         }
 
