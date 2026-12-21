@@ -1,3 +1,4 @@
+// tip: hud-horizontal — top church HUD stretches so labels and buttons stay readable; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite alpha; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — rivalry/friend marks are sprite outlines; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Esc dock Left/Right only, pews stay on dock; SoftPromote Persist untouched.
@@ -1576,7 +1577,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (nightText == null)
                 nightText = CreateHudLabel(hud, "NightText", "Night 1 · Wave 1 (Horde)",
-                    Vector2.zero, new Vector2(200f, 40f), 18);
+                    Vector2.zero, new Vector2(HudNightWidth, 40f), 18);
 
             EnsureHudTimerLabel();
             if (timerText == null)
@@ -1647,38 +1648,38 @@ public class SomersetChurchUI : MonoBehaviour
 
             var hlg = hud.GetComponent<HorizontalLayoutGroup>();
             if (hlg == null) hlg = hud.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(12, 12, 10, 10);
-            hlg.spacing = 10f;
+            hlg.padding = new RectOffset(10, 10, 8, 8);
+            hlg.spacing = 8f;
             hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandWidth = true;
             hlg.childForceExpandHeight = false;
             hlg.childScaleWidth = false;
             hlg.childScaleHeight = false;
 
             RectTransform warbandRt = ResolveWarbandInfo(hud);
-            var slots = new List<(RectTransform rt, float width)>(9);
+            var slots = new List<(RectTransform rt, float width, float minWidth, float flex)>(9);
             if (menuButton != null)
-                slots.Add((menuButton.transform as RectTransform, 110f));
+                slots.Add((menuButton.transform as RectTransform, HudMenuWidth, 108f, 0.25f));
             if (nightText != null)
-                slots.Add((nightText.rectTransform, 200f));
+                slots.Add((nightText.rectTransform, HudNightWidth, 300f, 1.15f));
             if (timerText != null)
-                slots.Add((timerText.rectTransform, 200f));
+                slots.Add((timerText.rectTransform, HudTimerWidth, 380f, 1.45f));
             if (goldText != null)
-                slots.Add((goldText.rectTransform, 150f));
+                slots.Add((goldText.rectTransform, HudGoldWidth, 160f, 0.45f));
             if (awardsButton != null)
-                slots.Add((awardsButton.transform as RectTransform, 120f));
+                slots.Add((awardsButton.transform as RectTransform, HudAwardsWidth, 112f, 0.25f));
             if (tavernDiceButton != null)
-                slots.Add((tavernDiceButton.transform as RectTransform, 120f));
+                slots.Add((tavernDiceButton.transform as RectTransform, HudDiceWidth, 96f, 0.2f));
             if (codex != null)
-                slots.Add((codex.transform as RectTransform, 120f));
+                slots.Add((codex.transform as RectTransform, HudLegendsWidth, 112f, 0.25f));
             if (warbandRt != null)
-                slots.Add((warbandRt, 160f));
+                slots.Add((warbandRt, HudUnitsWidth, 148f, 0.35f));
             if (goToWarButton != null)
-                slots.Add((goToWarButton.transform as RectTransform, 170f));
+                slots.Add((goToWarButton.transform as RectTransform, HudMarchWidth, 168f, 0.3f));
 
-            const float height = 56f;
+            const float height = 60f;
             for (int i = 0; i < slots.Count; i++)
             {
                 var rt = slots[i].rt;
@@ -1695,24 +1696,14 @@ public class SomersetChurchUI : MonoBehaviour
                 var le = rt.GetComponent<LayoutElement>();
                 if (le == null) le = rt.gameObject.AddComponent<LayoutElement>();
                 le.ignoreLayout = false;
-                le.minWidth = 48f;
+                le.minWidth = slots[i].minWidth;
                 le.preferredWidth = slots[i].width;
-                le.flexibleWidth = 0f;
-                le.minHeight = 40f;
+                le.flexibleWidth = slots[i].flex;
+                le.minHeight = 44f;
                 le.preferredHeight = height;
                 le.flexibleHeight = 0f;
 
-                var tmp = rt.GetComponent<TextMeshProUGUI>()
-                          ?? rt.GetComponentInChildren<TextMeshProUGUI>();
-                if (tmp != null)
-                {
-                    tmp.alignment = TextAlignmentOptions.Center;
-                    tmp.enableAutoSizing = true;
-                    tmp.fontSizeMin = 14f;
-                    tmp.fontSizeMax = 24f;
-                    tmp.textWrappingMode = TextWrappingModes.NoWrap;
-                    tmp.overflowMode = TextOverflowModes.Ellipsis;
-                }
+                ApplyReadableHudText(rt);
             }
 
             for (int i = 0; i < hud.childCount; i++)
@@ -1746,7 +1737,7 @@ public class SomersetChurchUI : MonoBehaviour
             RefreshAwardsHudLabel();
             PlaceParishHudStrip();
             EnsureMarchButtonClickable();
-            Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (fix-hud-bar-button-layout).");
+            Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (hud-horizontal).");
         }
 
         /// <summary>Legacy: stretch bar + equal-width Night|Timer|Gold|Dice|Legends|Warband|March|Esc.</summary>
@@ -1801,15 +1792,7 @@ public class SomersetChurchUI : MonoBehaviour
 
                 var tmp = rt.GetComponent<TextMeshProUGUI>()
                           ?? rt.GetComponentInChildren<TextMeshProUGUI>();
-                if (tmp != null)
-                {
-                    tmp.alignment = TextAlignmentOptions.Center;
-                    tmp.enableAutoSizing = true;
-                    tmp.fontSizeMin = 16f;
-                    tmp.fontSizeMax = 26f;
-                    tmp.textWrappingMode = TextWrappingModes.NoWrap;
-                    tmp.overflowMode = TextOverflowModes.Ellipsis;
-                }
+                ApplyReadableHudText(rt);
             }
 
             for (int i = 0; i < hud.childCount; i++)
@@ -1835,10 +1818,43 @@ public class SomersetChurchUI : MonoBehaviour
             hudRt.anchorMax = new Vector2(1f, 1f);
             hudRt.pivot = new Vector2(0.5f, 1f);
             hudRt.anchoredPosition = Vector2.zero;
-            hudRt.sizeDelta = new Vector2(0f, 84f);
-            hudRt.offsetMin = new Vector2(8f, -90f);
-            hudRt.offsetMax = new Vector2(-8f, -6f);
-            hudRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 84f);
+            hudRt.sizeDelta = new Vector2(0f, 88f);
+            hudRt.offsetMin = new Vector2(4f, -94f);
+            hudRt.offsetMax = new Vector2(-4f, -4f);
+            hudRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 88f);
+        }
+
+        const float HudMenuWidth = 120f;
+        const float HudNightWidth = 340f;
+        const float HudTimerWidth = 450f;
+        const float HudGoldWidth = 180f;
+        const float HudAwardsWidth = 128f;
+        const float HudDiceWidth = 108f;
+        const float HudLegendsWidth = 128f;
+        const float HudUnitsWidth = 160f;
+        const float HudMarchWidth = 196f;
+
+        /// <summary>tip: hud-horizontal — keep HUD TMP one line and readable; never ellipsis-crush.</summary>
+        static void ApplyReadableHudText(RectTransform rt)
+        {
+            if (rt == null) return;
+            var tmp = rt.GetComponent<TextMeshProUGUI>()
+                      ?? rt.GetComponentInChildren<TextMeshProUGUI>();
+            if (tmp == null) return;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 16f;
+            tmp.fontSizeMax = 24f;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            var labelRt = tmp.rectTransform;
+            if (labelRt != rt)
+            {
+                labelRt.anchorMin = Vector2.zero;
+                labelRt.anchorMax = Vector2.one;
+                labelRt.offsetMin = new Vector2(8f, 4f);
+                labelRt.offsetMax = new Vector2(-8f, -4f);
+            }
         }
 
         /// <summary>
@@ -1874,10 +1890,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             nightText.text = GameLoopManager.FormatNightWaveLabel(shownNight, wave);
-            // Slightly smaller so "Night N · Wave N (Boss)" fits the HUD slot.
-            if (nightText.fontSize > 18f) nightText.fontSize = 18f;
-            nightText.textWrappingMode = TextWrappingModes.NoWrap;
-            nightText.overflowMode = TextOverflowModes.Overflow;
+            ApplyReadableHudText(nightText.rectTransform);
 
             // Soft call — compiles even when WaveBossHudView.cs is one Sync behind.
             DemonKnightCompatApi.RefreshWaveBossHud(nightText, wave);
@@ -2026,15 +2039,16 @@ public class SomersetChurchUI : MonoBehaviour
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             go.transform.SetParent(hud, false);
             var rt = go.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(120f, 56f);
+            rt.sizeDelta = new Vector2(HudDiceWidth, 60f);
             var img = go.GetComponent<Image>();
             img.color = color;
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
             var le = go.GetComponent<LayoutElement>();
-            le.preferredWidth = 120f;
-            le.preferredHeight = 56f;
-            le.flexibleWidth = 0f;
+            le.preferredWidth = HudDiceWidth;
+            le.minWidth = 96f;
+            le.preferredHeight = 60f;
+            le.flexibleWidth = 0.2f;
             le.flexibleHeight = 0f;
 
             var textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -2042,13 +2056,15 @@ public class SomersetChurchUI : MonoBehaviour
             var trt = textGo.GetComponent<RectTransform>();
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
-            trt.offsetMin = Vector2.zero;
-            trt.offsetMax = Vector2.zero;
+            trt.offsetMin = new Vector2(8f, 4f);
+            trt.offsetMax = new Vector2(-8f, -4f);
             var tmp = textGo.GetComponent<TextMeshProUGUI>();
             tmp.text = label;
             tmp.fontSize = 22f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Color.white;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Overflow;
             if (timerText != null && timerText.font != null) tmp.font = timerText.font;
             else if (goldText != null && goldText.font != null) tmp.font = goldText.font;
             return btn;
@@ -2156,11 +2172,12 @@ public class SomersetChurchUI : MonoBehaviour
             var le = rt.GetComponent<LayoutElement>();
             if (le == null) le = rt.gameObject.AddComponent<LayoutElement>();
             le.ignoreLayout = forceEqualHudSlots;
-            le.preferredWidth = 110f;
-            le.preferredHeight = 56f;
-            le.flexibleWidth = 0f;
-            if (rt.sizeDelta.x < 90f || rt.sizeDelta.y < 40f)
-                rt.sizeDelta = new Vector2(110f, 56f);
+            le.preferredWidth = HudMenuWidth;
+            le.minWidth = 108f;
+            le.preferredHeight = 60f;
+            le.flexibleWidth = 0.25f;
+            if (rt.sizeDelta.x < 108f || rt.sizeDelta.y < 44f)
+                rt.sizeDelta = new Vector2(HudMenuWidth, 60f);
         }
 
         public void ToggleMainMenuFromHud()
@@ -5898,7 +5915,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (timerText == null && hud != null)
             {
                 timerText = CreateHudLabel(hud, "TimerText", "Horde Arrives: 05:00",
-                    Vector2.zero, new Vector2(240f, 40f), 16);
+                    Vector2.zero, new Vector2(HudTimerWidth, 40f), 18);
                 Debug.Log("[DemonKnight] Created missing HUD TimerText (Horde Arrives countdown).");
             }
             if (timerText != null)

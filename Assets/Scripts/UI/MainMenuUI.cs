@@ -1,3 +1,4 @@
+// tip: hud-horizontal — church HUD bar stays readable; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — dock labels use ASCII; LiberationSans has no U+2713; SoftPromote Persist untouched.
 // tip: church-select-dock — Esc menu docks unit info Left / Right only; pews stay put; SoftPromote Persist untouched.

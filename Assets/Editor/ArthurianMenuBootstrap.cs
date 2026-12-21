@@ -1,3 +1,4 @@
+// tip: hud-horizontal — church HUD bar stretched so labels and buttons stay readable; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine; sprite outlines; one Force Write menu; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
@@ -311,11 +312,11 @@ public static class ArthurianMenuBootstrap
             ArthurianSyncFromGitHub.DeleteDuplicateForceWriteTipActorsHost(root);
             ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, "main", dockErrors, null);
             if (dockErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose sprite-hug-highlight restore: " + string.Join(" | ", dockErrors));
+                Debug.LogWarning("[DemonKnight] Diagnose hud-horizontal restore: " + string.Join(" | ", dockErrors));
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[DemonKnight] Diagnose sprite-hug-highlight restore skip: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] Diagnose hud-horizontal restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.

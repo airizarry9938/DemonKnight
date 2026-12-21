@@ -1,3 +1,4 @@
+// tip: hud-horizontal — church HUD labels and buttons stay readable across the bar; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — ChurchStarGlyphs loads a real OS fallback; dock labels skip U+2713; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Esc dock Left/Right only, pews stay on dock; SoftPromote Persist untouched.
