@@ -1,3 +1,4 @@
+// tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — LMB selects, RMB deselects; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects; SoftPromote Persist untouched.
 // tip: church-hud-dock — runtime dice panel bind; hover unit info; RMB selection; SoftPromote Persist untouched.
