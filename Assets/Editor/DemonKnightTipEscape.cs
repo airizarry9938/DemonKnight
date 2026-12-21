@@ -1,3 +1,4 @@
+// tip: hud-purse-legends — church HUD shows Royal Gold and the Legends button; SoftPromote Persist untouched.
 // tip: hud-horizontal — church HUD bar stretched so labels and buttons stay readable; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine; sprite outlines; one Force Write menu; SoftPromote Persist untouched.
@@ -130,7 +131,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "hud-horizontal";
+    public const string TipPackageId = "hud-purse-legends";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1571,6 +1572,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
+                || body.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
                 || body.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
@@ -1974,7 +1977,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (hud-horizontal)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (hud-purse-legends)", false, 0)]
     
     public static void EscapeMenu()
     {

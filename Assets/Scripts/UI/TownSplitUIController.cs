@@ -1,3 +1,4 @@
+// tip: hud-purse-legends — Royal Gold purse stays wired on the church HUD; SoftPromote Persist untouched.
 // tip: hud-horizontal — gold and Units n/cap stay on the stretched church HUD; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — LMB selects, RMB deselects; SoftPromote Persist untouched.

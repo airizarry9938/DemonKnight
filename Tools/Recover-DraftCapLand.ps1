@@ -1,4 +1,4 @@
-# Recover DemonKnight tip hud-horizontal with Unity closed or in Safe Mode.
+# Recover DemonKnight tip hud-purse-legends with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
@@ -7,9 +7,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 9"
-$TipId = "hud-horizontal"
-$FallbackRef = "cursor/hud-horizontal-b27f"
+Write-Host "Recover-DraftCapLand script 10"
+$TipId = "hud-purse-legends"
+$FallbackRef = "cursor/hud-purse-legends-79c8"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -194,7 +194,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
             "nextWaveBonusTownSeconds","nextWaveHarderHordeActive","bountyTargetSeatIndex",
             "bountyTargetUnitId","nextWaveFrontlineShieldActive","victoryRewardPicked",
             "offeredVictoryReward0","EffectiveFrontlineSize","FormatVictoryGoldLedgerHeader",
-            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","sprite-hug-highlight","hud-horizontal","EnsureBattleEngineReady")) {
+            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","sprite-hug-highlight","hud-horizontal","hud-purse-legends","EnsureBattleEngineReady")) {
             if ($Body.IndexOf($need) -lt 0) { throw "GameLoopManager.cs missing $need" }
         }
         if ($Body.Length -lt 50000) { throw "GameLoopManager.cs too short" }
@@ -206,8 +206,8 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("draft-cap-hire") -lt 0 -or $Body.IndexOf("IsWarbandFull") -lt 0) {
             throw "GameDataTypes.cs missing hire-only draft cap"
         }
-        if ($Body.IndexOf("church-hud-dock") -lt 0 -or $Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("hud-horizontal") -lt 0 -or $Body.IndexOf("class UnitInfoDock") -lt 0 -or $Body.IndexOf("class ChurchStarGlyphs") -lt 0 -or $Body.IndexOf("FaceIsInstalled") -lt 0) {
-            throw "GameDataTypes.cs missing hud-horizontal embed"
+        if ($Body.IndexOf("church-hud-dock") -lt 0 -or $Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("hud-horizontal") -lt 0 -or $Body.IndexOf("hud-purse-legends") -lt 0 -or $Body.IndexOf("class UnitInfoDock") -lt 0 -or $Body.IndexOf("class ChurchStarGlyphs") -lt 0 -or $Body.IndexOf("FaceIsInstalled") -lt 0) {
+            throw "GameDataTypes.cs missing hud-purse-legends embed"
         }
         if ($Body.IndexOf("const string Bottom") -ge 0) {
             throw "GameDataTypes.cs still has Bottom dock"
@@ -219,8 +219,8 @@ function Assert-Body([string]$Rel, [string]$Body) {
             throw "GameDataTypes.cs still locks seats by draft cap"
         }
     }
-    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "hud-horizontal"') -lt 0) {
-        throw "PackageVersion is not hud-horizontal"
+    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "hud-purse-legends"') -lt 0) {
+        throw "PackageVersion is not hud-purse-legends"
     }
     if ($Rel.EndsWith("PaperDollSeatView.cs")) {
         if ($Body.Length -lt 40000) { throw "PaperDollSeatView.cs too short for a complete HardRestore" }
@@ -250,8 +250,8 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("IsWarbandFull") -lt 0 -or $Body.IndexOf("IsRecruitLocked") -ge 0) {
             throw "SomersetChurchUI.cs still locks seats or lost the hire cap"
         }
-        if ($Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("hud-horizontal") -lt 0 -or $Body.IndexOf("ApplyReadableHudText") -lt 0 -or $Body.IndexOf("SelectChurchUnit") -lt 0 -or $Body.IndexOf("DeselectChurchUnit") -lt 0 -or $Body.IndexOf("RelayoutChurchSeatsAfterDock") -lt 0 -or $Body.IndexOf("EnsureRuntimeTavernDicePanel") -lt 0 -or $Body.IndexOf("ApplyUnitInfoDockLayout") -lt 0 -or $Body.IndexOf("Horde Arrives") -lt 0 -or $Body.IndexOf('"Legends"') -lt 0) {
-            throw "SomersetChurchUI.cs missing hud-horizontal HUD / select / dock markers"
+        if ($Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("hud-horizontal") -lt 0 -or $Body.IndexOf("hud-purse-legends") -lt 0 -or $Body.IndexOf("EnsureHudGoldLabel") -lt 0 -or $Body.IndexOf("EnsureLegendsHudButton") -lt 0 -or $Body.IndexOf("ApplyReadableHudText") -lt 0 -or $Body.IndexOf("SelectChurchUnit") -lt 0 -or $Body.IndexOf("DeselectChurchUnit") -lt 0 -or $Body.IndexOf("RelayoutChurchSeatsAfterDock") -lt 0 -or $Body.IndexOf("EnsureRuntimeTavernDicePanel") -lt 0 -or $Body.IndexOf("ApplyUnitInfoDockLayout") -lt 0 -or $Body.IndexOf("Horde Arrives") -lt 0 -or $Body.IndexOf('"Legends"') -lt 0) {
+            throw "SomersetChurchUI.cs missing hud-purse-legends HUD / select / dock markers"
         }
     }
     if ($Rel.EndsWith("MainMenuUI.cs") -and ($Body.IndexOf("EnsureUnitInfoDockBuilt") -lt 0 -or $Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("Unit Info: Left  [on]") -lt 0 -or $Body.IndexOf("UnitInfoDock.Bottom") -ge 0)) {
@@ -357,5 +357,5 @@ if ($fail.Count -gt 0) {
 }
 Write-Host "GameLoopManager.cs has unlockedDraftCap and the other draft-cap members."
 Write-Host "PaperDollSeatView.cs declares boundRecruit, still has Bound, and does not lock seats by draft cap."
-Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read hud-horizontal."
+Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read hud-purse-legends."
 exit 0

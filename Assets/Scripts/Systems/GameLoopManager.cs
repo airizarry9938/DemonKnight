@@ -1,3 +1,4 @@
+// tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hud-horizontal — church HUD bar stays readable; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — March creates AutoBattlerEngine when the scene is missing it; SoftPromote Persist untouched. TryBlockPausedTownAction retained.

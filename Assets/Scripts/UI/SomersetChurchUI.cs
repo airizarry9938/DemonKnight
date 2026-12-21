@@ -1,3 +1,4 @@
+// tip: hud-purse-legends — Royal Gold purse and Legends HUD button stay on the stretched church bar; SoftPromote Persist untouched.
 // tip: hud-horizontal — top church HUD stretches so labels and buttons stay readable; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite alpha; SoftPromote Persist untouched.
 // tip: march-sprite-highlight — rivalry/friend marks are sprite outlines; SoftPromote Persist untouched.
@@ -207,6 +208,8 @@ public class SomersetChurchUI : MonoBehaviour
 
             AutoWireDossierFromTownUI();
             EnsureHudTimerLabel();
+            EnsureHudGoldLabel();
+            EnsureLegendsHudButton();
             EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             EnsureCodexModalLarge();
@@ -244,6 +247,8 @@ public class SomersetChurchUI : MonoBehaviour
             yield return null;
             Canvas.ForceUpdateCanvases();
             EnsureHudTimerLabel();
+            EnsureHudGoldLabel();
+            EnsureLegendsHudButton();
             EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             EnsureCodexModalLarge();
@@ -1585,11 +1590,8 @@ public class SomersetChurchUI : MonoBehaviour
                 var t = hud.Find("TimerText");
                 if (t != null) timerText = t.GetComponent<TextMeshProUGUI>();
             }
-            if (goldText == null)
-            {
-                var g = hud.Find("GoldText");
-                if (g != null) goldText = g.GetComponent<TextMeshProUGUI>();
-            }
+            EnsureHudGoldLabel();
+            EnsureLegendsHudButton();
 
             Button codex = ResolveCodexButton(hud);
             if (codexButton == null) codexButton = codex;
@@ -1626,12 +1628,14 @@ public class SomersetChurchUI : MonoBehaviour
                 if (fitter != null) UnityEngine.Object.Destroy(fitter);
                 ApplyLegacyEqualHudSlots(hud, codex);
                 PlaceParishHudStrip();
+                RaiseHudAboveUnitInfoDock();
                 EnsureMarchButtonClickable();
                 return;
             }
 
             ApplyHorizontalHudBarLayout(hud, codex);
             PlaceParishHudStrip();
+            RaiseHudAboveUnitInfoDock();
             EnsureMarchButtonClickable();
         }
 
@@ -1658,26 +1662,32 @@ public class SomersetChurchUI : MonoBehaviour
             hlg.childScaleWidth = false;
             hlg.childScaleHeight = false;
 
+            EnsureHudGoldLabel();
+            EnsureLegendsHudButton();
+            if (codex == null) codex = codexButton;
+
             RectTransform warbandRt = ResolveWarbandInfo(hud);
             var slots = new List<(RectTransform rt, float width, float minWidth, float flex)>(9);
             if (menuButton != null)
-                slots.Add((menuButton.transform as RectTransform, HudMenuWidth, 108f, 0.25f));
+                slots.Add((HudSlotRoot(menuButton.transform, hud), HudMenuWidth, 108f, 0.25f));
             if (nightText != null)
-                slots.Add((nightText.rectTransform, HudNightWidth, 300f, 1.15f));
+                slots.Add((HudSlotRoot(nightText.transform, hud), HudNightWidth, 300f, 1.15f));
             if (timerText != null)
-                slots.Add((timerText.rectTransform, HudTimerWidth, 380f, 1.45f));
+                slots.Add((HudSlotRoot(timerText.transform, hud), HudTimerWidth, 380f, 1.45f));
             if (goldText != null)
-                slots.Add((goldText.rectTransform, HudGoldWidth, 160f, 0.45f));
+                slots.Add((HudSlotRoot(goldText.transform, hud), HudGoldWidth, 160f, 0.45f));
             if (awardsButton != null)
-                slots.Add((awardsButton.transform as RectTransform, HudAwardsWidth, 112f, 0.25f));
+                slots.Add((HudSlotRoot(awardsButton.transform, hud), HudAwardsWidth, 112f, 0.25f));
             if (tavernDiceButton != null)
-                slots.Add((tavernDiceButton.transform as RectTransform, HudDiceWidth, 96f, 0.2f));
+                slots.Add((HudSlotRoot(tavernDiceButton.transform, hud), HudDiceWidth, 96f, 0.2f));
             if (codex != null)
-                slots.Add((codex.transform as RectTransform, HudLegendsWidth, 112f, 0.25f));
+                slots.Add((HudSlotRoot(codex.transform, hud), HudLegendsWidth, 112f, 0.25f));
             if (warbandRt != null)
-                slots.Add((warbandRt, HudUnitsWidth, 148f, 0.35f));
+                slots.Add((HudSlotRoot(warbandRt, hud), HudUnitsWidth, 148f, 0.35f));
             if (goToWarButton != null)
-                slots.Add((goToWarButton.transform as RectTransform, HudMarchWidth, 168f, 0.3f));
+                slots.Add((HudSlotRoot(goToWarButton.transform, hud), HudMarchWidth, 168f, 0.3f));
+
+            FitHudSlotMinsToBar(hud as RectTransform, slots);
 
             const float height = 60f;
             for (int i = 0; i < slots.Count; i++)
@@ -1686,6 +1696,7 @@ public class SomersetChurchUI : MonoBehaviour
                 if (rt == null) continue;
                 if (rt.parent != hud)
                     rt.SetParent(hud, false);
+                rt.gameObject.SetActive(true);
                 rt.SetSiblingIndex(i);
                 rt.localScale = Vector3.one;
                 rt.anchorMin = new Vector2(0f, 0.5f);
@@ -1717,6 +1728,14 @@ public class SomersetChurchUI : MonoBehaviour
                 }
                 if (known) continue;
                 if (child.name == "DiceButton" || child.name == "TavernDiceButton") continue;
+                if (IsPurseOrLegendsHudChild(child))
+                {
+                    child.gameObject.SetActive(true);
+                    var keep = child.GetComponent<LayoutElement>();
+                    if (keep == null) keep = child.gameObject.AddComponent<LayoutElement>();
+                    keep.ignoreLayout = false;
+                    continue;
+                }
                 if (child.name == "PartyText") child.gameObject.SetActive(false);
                 else
                 {
@@ -1731,13 +1750,19 @@ public class SomersetChurchUI : MonoBehaviour
             if (hudRt != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(hudRt);
 
+            RestoreHudPieceOnBar(goldText != null ? HudSlotRoot(goldText.transform, hud) : null, HudGoldWidth, height);
+            RestoreHudPieceOnBar(codex != null ? HudSlotRoot(codex.transform, hud) : null, HudLegendsWidth, height);
+            if (hudRt != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(hudRt);
+
             EnsureDiceHudButtonVisible();
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
             ApplyHudButtonLabel(codexButton, "Legends");
             RefreshAwardsHudLabel();
             PlaceParishHudStrip();
+            RaiseHudAboveUnitInfoDock();
             EnsureMarchButtonClickable();
-            Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (hud-horizontal).");
+            Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (hud-purse-legends).");
         }
 
         /// <summary>Legacy: stretch bar + equal-width Night|Timer|Gold|Dice|Legends|Warband|March|Esc.</summary>
@@ -1750,15 +1775,15 @@ public class SomersetChurchUI : MonoBehaviour
 
             var slots = new List<RectTransform>(9);
             // Menu first = far left in legacy equal-slot strip.
-            if (menuButton != null) slots.Add(menuButton.transform as RectTransform);
-            if (nightText != null) slots.Add(nightText.rectTransform);
-            if (timerText != null) slots.Add(timerText.rectTransform);
-            if (goldText != null) slots.Add(goldText.rectTransform);
-            if (awardsButton != null) slots.Add(awardsButton.transform as RectTransform);
-            if (tavernDiceButton != null) slots.Add(tavernDiceButton.transform as RectTransform);
-            if (codex != null) slots.Add(codex.transform as RectTransform);
-            if (warbandRt != null) slots.Add(warbandRt);
-            if (march != null) slots.Add(march.transform as RectTransform);
+            if (menuButton != null) slots.Add(HudSlotRoot(menuButton.transform, hud));
+            if (nightText != null) slots.Add(HudSlotRoot(nightText.transform, hud));
+            if (timerText != null) slots.Add(HudSlotRoot(timerText.transform, hud));
+            if (goldText != null) slots.Add(HudSlotRoot(goldText.transform, hud));
+            if (awardsButton != null) slots.Add(HudSlotRoot(awardsButton.transform, hud));
+            if (tavernDiceButton != null) slots.Add(HudSlotRoot(tavernDiceButton.transform, hud));
+            if (codex != null) slots.Add(HudSlotRoot(codex.transform, hud));
+            if (warbandRt != null) slots.Add(HudSlotRoot(warbandRt, hud));
+            if (march != null) slots.Add(HudSlotRoot(march.transform, hud));
 
             Canvas.ForceUpdateCanvases();
             var hudRt = hud as RectTransform;
@@ -1971,10 +1996,10 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (codexButton == null && hud != null)
             {
-                Transform t = hud.Find("CodexToggle") ?? hud.Find("CodexButton") ?? hud.Find("LegendsButton");
-                if (t != null) codexButton = t.GetComponent<Button>();
+                Transform t = FindHudNamed(hud, "CodexToggle", "CodexButton", "LegendsButton", "Btn_Legends", "Btn_Codex");
+                if (t != null) codexButton = t.GetComponent<Button>() ?? t.GetComponentInChildren<Button>(true);
             }
-            // Visible label is Legends (object name may stay CodexToggle).
+            // Visible label is Legends (object name may stay CodexToggle). Never show Codex.
             ApplyHudButtonLabel(codexButton, "Legends");
             return codexButton;
         }
@@ -2685,6 +2710,7 @@ public class SomersetChurchUI : MonoBehaviour
             VictoryStarBadge.SetSuppressedForTownModals(true);
             SetDossierActionButtonsVisible(true);
             ApplyUnitInfoDockLayout();
+            RaiseHudAboveUnitInfoDock();
             LockSeatHighlight(recruit);
             ClearKeyboardFocusHighlights();
             SetKeyboardFocusHighlight(recruit);
@@ -3389,6 +3415,7 @@ public class SomersetChurchUI : MonoBehaviour
             CompactUnitStatsPanel();
             SetDossierActionButtonsVisible(false);
             ApplyUnitInfoDockLayout();
+            RaiseHudAboveUnitInfoDock();
             RefreshDossier();
             ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
         }
@@ -5928,6 +5955,261 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
+        /// tip: hud-purse-legends — Royal Gold must exist on HUD_Bar. hud-horizontal only
+        /// found a direct child named GoldText and never created the purse when missing.
+        /// </summary>
+        void EnsureHudGoldLabel()
+        {
+            Transform hud = EnsureHudBar();
+            if (goldText == null)
+            {
+                var town = Town;
+                if (town != null) goldText = town.goldText;
+            }
+            if (goldText == null && hud != null)
+            {
+                Transform named = FindHudNamed(hud, "GoldText", "PurseText", "RoyalGold", "Gold");
+                if (named != null)
+                    goldText = named.GetComponent<TextMeshProUGUI>()
+                               ?? named.GetComponentInChildren<TextMeshProUGUI>(true);
+            }
+            if (goldText == null)
+            {
+                var canvas = FindTownCanvasTransform();
+                Transform canvasHud = canvas != null ? canvas.Find("HUD_Bar") : null;
+                if (canvasHud != null)
+                {
+                    Transform named = FindHudNamed(canvasHud, "GoldText", "PurseText", "RoyalGold");
+                    if (named != null)
+                        goldText = named.GetComponent<TextMeshProUGUI>()
+                                   ?? named.GetComponentInChildren<TextMeshProUGUI>(true);
+                }
+            }
+            if (goldText == null && hud != null)
+            {
+                goldText = CreateHudLabel(hud, "GoldText", "Royal Gold: 240g",
+                    Vector2.zero, new Vector2(HudGoldWidth, 40f), 18);
+                Debug.Log("[DemonKnight] Created missing HUD GoldText (Royal Gold purse).");
+            }
+            if (goldText == null) return;
+
+            if (hud != null)
+            {
+                RectTransform host = HudSlotRoot(goldText.transform, hud);
+                if (host != null)
+                {
+                    host.gameObject.SetActive(true);
+                    var le = host.GetComponent<LayoutElement>();
+                    if (le == null) le = host.gameObject.AddComponent<LayoutElement>();
+                    le.ignoreLayout = false;
+                    le.minWidth = 160f;
+                    le.preferredWidth = HudGoldWidth;
+                    le.minHeight = 44f;
+                    le.preferredHeight = 60f;
+                }
+                EnsureHudGoldChip(hud);
+            }
+
+            goldText.gameObject.SetActive(true);
+            goldText.enabled = true;
+            goldText.color = new Color(1f, 0.86f, 0.35f, 1f);
+            goldText.textWrappingMode = TextWrappingModes.NoWrap;
+            goldText.overflowMode = TextOverflowModes.Overflow;
+            var townUi = Town;
+            if (townUi != null)
+            {
+                townUi.goldText = goldText;
+                goldText.text = $"Royal Gold: {townUi.playerGold}g";
+            }
+            else if (string.IsNullOrEmpty(goldText.text) || goldText.text.IndexOf("Royal Gold", StringComparison.Ordinal) < 0)
+            {
+                goldText.text = "Royal Gold: 240g";
+            }
+        }
+
+        void EnsureHudGoldChip(Transform hud)
+        {
+            if (goldText == null || hud == null) return;
+            if (goldText.transform.parent != hud) return;
+            if (goldText.GetComponent<Button>() != null) return;
+
+            Transform chip = hud.Find("GoldChip");
+            if (chip == null)
+            {
+                var go = new GameObject("GoldChip", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                go.transform.SetParent(hud, false);
+                var img = go.GetComponent<Image>();
+                img.color = new Color(0.20f, 0.15f, 0.08f, 0.96f);
+                img.raycastTarget = false;
+                chip = go.transform;
+            }
+            chip.gameObject.SetActive(true);
+            goldText.transform.SetParent(chip, false);
+            var trt = goldText.rectTransform;
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(8f, 4f);
+            trt.offsetMax = new Vector2(-8f, -4f);
+            trt.localScale = Vector3.one;
+        }
+
+        /// <summary>
+        /// tip: hud-purse-legends — Legends HUD button is created when the Downloads scene
+        /// never serialized CodexToggle. Visible label stays Legends, never Codex.
+        /// </summary>
+        void EnsureLegendsHudButton()
+        {
+            Transform hud = EnsureHudBar();
+            ResolveCodexButton(hud);
+            if (codexButton == null && hud != null)
+            {
+                foreach (var btn in hud.GetComponentsInChildren<Button>(true))
+                {
+                    if (btn == null) continue;
+                    string n = btn.gameObject.name;
+                    var label = btn.GetComponentInChildren<TextMeshProUGUI>(true);
+                    string text = label != null ? label.text : "";
+                    if (n.IndexOf("Codex", StringComparison.OrdinalIgnoreCase) >= 0
+                        || n.IndexOf("Legend", StringComparison.OrdinalIgnoreCase) >= 0
+                        || text.IndexOf("Legend", StringComparison.OrdinalIgnoreCase) >= 0
+                        || text.Equals("Codex", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (n.IndexOf("Close", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                        codexButton = btn;
+                        break;
+                    }
+                }
+            }
+            if (codexButton == null && hud != null)
+            {
+                codexButton = CreateHudButton(hud, "CodexToggle", "Legends",
+                    new Color(0.20f, 0.25f, 0.40f));
+                Debug.Log("[DemonKnight] Created missing HUD Legends button.");
+            }
+            if (codexButton == null) return;
+
+            if (hud != null)
+            {
+                RectTransform host = HudSlotRoot(codexButton.transform, hud);
+                if (host != null)
+                {
+                    host.gameObject.SetActive(true);
+                    var le = host.GetComponent<LayoutElement>();
+                    if (le == null) le = host.gameObject.AddComponent<LayoutElement>();
+                    le.ignoreLayout = false;
+                    le.minWidth = 112f;
+                    le.preferredWidth = HudLegendsWidth;
+                    le.minHeight = 44f;
+                    le.preferredHeight = 60f;
+                }
+            }
+
+            codexButton.gameObject.SetActive(true);
+            codexButton.interactable = true;
+            ApplyHudButtonLabel(codexButton, "Legends");
+            var img = codexButton.GetComponent<Image>();
+            if (img != null) img.raycastTarget = true;
+            var codexUi = FindFirstObjectByType<LegendCodexUI>();
+            if (codexUi != null) codexUi.toggleCodexButton = codexButton;
+        }
+
+        static Transform FindHudNamed(Transform root, params string[] names)
+        {
+            if (root == null || names == null) return null;
+            for (int i = 0; i < names.Length; i++)
+            {
+                var direct = root.Find(names[i]);
+                if (direct != null) return direct;
+            }
+            var all = root.GetComponentsInChildren<Transform>(true);
+            for (int n = 0; n < names.Length; n++)
+            {
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i] != null && all[i].name == names[n]) return all[i];
+                }
+            }
+            return null;
+        }
+
+        static RectTransform HudSlotRoot(Transform leaf, Transform hud)
+        {
+            if (leaf == null) return null;
+            if (hud == null) return leaf as RectTransform;
+            Transform t = leaf;
+            while (t.parent != null && t.parent != hud)
+                t = t.parent;
+            if (t.parent != hud)
+            {
+                leaf.SetParent(hud, false);
+                t = leaf;
+            }
+            return t as RectTransform;
+        }
+
+        static bool IsPurseOrLegendsHudChild(Transform child)
+        {
+            if (child == null) return false;
+            string n = child.name;
+            return n == "GoldText" || n == "GoldChip" || n == "PurseText" || n == "RoyalGold"
+                   || n == "CodexToggle" || n == "CodexButton" || n == "LegendsButton"
+                   || n == "Btn_Legends" || n == "Btn_Codex";
+        }
+
+        static void FitHudSlotMinsToBar(RectTransform hudRt, List<(RectTransform rt, float width, float minWidth, float flex)> slots)
+        {
+            if (hudRt == null || slots == null || slots.Count == 0) return;
+            float barW = hudRt.rect.width;
+            if (barW < 32f) return;
+            float pad = 20f;
+            float gaps = 8f * Mathf.Max(0, slots.Count - 1);
+            float minSum = 0f;
+            for (int i = 0; i < slots.Count; i++) minSum += slots[i].minWidth;
+            float need = pad + gaps + minSum;
+            if (need <= barW) return;
+
+            float scale = Mathf.Max(0.55f, (barW - pad - gaps) / Mathf.Max(1f, minSum));
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var slot = slots[i];
+                bool keepReadable = slot.rt != null && IsPurseOrLegendsHudChild(slot.rt);
+                float floor = keepReadable ? 120f : 72f;
+                slot.minWidth = Mathf.Max(floor, slot.minWidth * scale);
+                slot.width = Mathf.Max(slot.minWidth, slot.width * scale);
+                slots[i] = slot;
+            }
+        }
+
+        static void RestoreHudPieceOnBar(RectTransform rt, float width, float height)
+        {
+            if (rt == null) return;
+            rt.gameObject.SetActive(true);
+            rt.localScale = Vector3.one;
+            var le = rt.GetComponent<LayoutElement>();
+            if (le == null) le = rt.gameObject.AddComponent<LayoutElement>();
+            le.ignoreLayout = false;
+            if (le.minWidth < 96f) le.minWidth = 96f;
+            if (rt.rect.width < 48f || rt.rect.height < 24f)
+                rt.sizeDelta = new Vector2(Mathf.Max(width, 120f), height);
+        }
+
+        /// <summary>Keep HUD_Bar above the unit-info dock so Royal Gold and Legends stay visible.</summary>
+        void RaiseHudAboveUnitInfoDock()
+        {
+            Transform hud = FindHudBar();
+            if (hud == null) return;
+            hud.SetAsLastSibling();
+            var canvas = hud.GetComponent<Canvas>();
+            if (canvas == null) canvas = hud.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            const int hudSort = 250; // > dossier modal 200; < MainMenu
+            if (canvas.sortingOrder < hudSort)
+                canvas.sortingOrder = hudSort;
+            if (hud.GetComponent<GraphicRaycaster>() == null)
+                hud.gameObject.AddComponent<GraphicRaycaster>();
+        }
+
+        /// <summary>
         /// Downloads scenes often have no Panel_TavernDice. Build the tavern dice popup
         /// and wire TownSplit so the HUD Dice toggle can open and close it.
         /// Dice rules stay: 3 strikes busted per wave, bets 5/20/50g, unused awards stack.
@@ -6120,6 +6402,7 @@ public class SomersetChurchUI : MonoBehaviour
 
                 if (dossierModal != null)
                     PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), panelW, panelH, pad, hudClear);
+                RaiseHudAboveUnitInfoDock();
 
                 if (needSeatRelayout)
                 {
@@ -6147,19 +6430,28 @@ public class SomersetChurchUI : MonoBehaviour
             if (canvas != null && panelRt.parent != canvas)
                 panelRt.SetParent(canvas, true);
 
+            var parentRt = panelRt.parent as RectTransform;
+            float canvasH = parentRt != null ? parentRt.rect.height : 0f;
+            if (canvasH > 64f)
+            {
+                float maxH = Mathf.Max(240f, canvasH - hudClear - pad * 2f);
+                if (panelH > maxH) panelH = maxH;
+            }
+
             string dock = UnitInfoDock.Current;
+            float y = -hudClear * 0.5f;
             if (dock == UnitInfoDock.Right)
             {
                 panelRt.anchorMin = panelRt.anchorMax = new Vector2(1f, 0.5f);
                 panelRt.pivot = new Vector2(1f, 0.5f);
-                panelRt.anchoredPosition = new Vector2(-pad, -hudClear * 0.25f);
+                panelRt.anchoredPosition = new Vector2(-pad, y);
                 panelRt.sizeDelta = new Vector2(panelW, panelH);
             }
             else
             {
                 panelRt.anchorMin = panelRt.anchorMax = new Vector2(0f, 0.5f);
                 panelRt.pivot = new Vector2(0f, 0.5f);
-                panelRt.anchoredPosition = new Vector2(pad, -hudClear * 0.25f);
+                panelRt.anchoredPosition = new Vector2(pad, y);
                 panelRt.sizeDelta = new Vector2(panelW, panelH);
             }
         }
@@ -6298,7 +6590,12 @@ public class SomersetChurchUI : MonoBehaviour
                     SetNight(night);
                 }
             }
-            if (goldText != null && town != null) goldText.text = $"Royal Gold: {town.playerGold}g";
+            if (goldText == null) EnsureHudGoldLabel();
+            if (goldText != null && town != null)
+            {
+                goldText.gameObject.SetActive(true);
+                goldText.text = $"Royal Gold: {town.playerGold}g";
+            }
             RefreshAwardsHudLabel();
             if (awardsPanelUserOpen) RefreshAwardsPanelBody();
             RefreshParishStatusPills(loop);
