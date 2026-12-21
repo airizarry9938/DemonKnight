@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — rivalry/friend marks are sprite outlines; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Esc dock Left/Right only, pews stay on dock; SoftPromote Persist untouched.
 // tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; awards taller; unit info dock Left/Right/Bottom; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -3820,8 +3821,8 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// tip: rivalry-highlight / tip: negotiate-bribe — while a church or warband unit is
-        /// selected, purple-wash live rivals and gold-wash dear friends. Deselect clears washes.
+        /// tip: rivalry-highlight / tip: negotiate-bribe / tip: march-sprite-highlight — while a church or warband unit is
+        /// selected, purple-outline live rivals and orange-outline dear friends. Deselect clears rims.
         /// SoftPromote Persist untouched.
         /// </summary>
         public void RefreshRivalryHighlights()

@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — dock labels use ASCII; LiberationSans has no U+2713; SoftPromote Persist untouched.
 // tip: church-select-dock — Esc menu docks unit info Left / Right only; pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — Esc menu docks unit info Left / Right / Bottom; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
@@ -1168,9 +1169,9 @@ namespace ArthurianAutobattler
         {
             UnitInfoDock.Load();
             SetButtonLabel(dockLeftButton, UnitInfoDock.Current == UnitInfoDock.Left
-                ? "Unit Info: Left ✓" : "Unit Info: Left");
+                ? "Unit Info: Left  [on]" : "Unit Info: Left");
             SetButtonLabel(dockRightButton, UnitInfoDock.Current == UnitInfoDock.Right
-                ? "Unit Info: Right ✓" : "Unit Info: Right");
+                ? "Unit Info: Right  [on]" : "Unit Info: Right");
         }
 
         void RefreshAudioToggleLabels()

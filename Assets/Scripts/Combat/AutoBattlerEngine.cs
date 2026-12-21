@@ -38,6 +38,7 @@ namespace ArthurianAutobattler
     // tip: battle-alt-turns — living good and evil alternate one unit at a time (not all-good then all-evil); SoftPromote Persist untouched.
     // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.
     // tip: negotiate-bribe — per-unit rivalry/friend combat tags at battle start; SoftPromote Persist untouched.
+    // tip: march-sprite-highlight — EnsureExists creates the engine when Downloads scenes never built one; SoftPromote Persist untouched.
     public class AutoBattlerEngine : MonoBehaviour
     {
         public DemonHordeGenerator hordeGenerator;
@@ -58,6 +59,48 @@ namespace ArthurianAutobattler
         /// <summary>Large sides shrink the beat so one side stays near this many unscaled seconds.</summary>
         public const float WatchedSideBudgetSec = 2.6f;
 
+        /// <summary>
+        /// tip: march-sprite-highlight — find the scene engine, or create one with horde + visualizer
+        /// so March is never blocked just because the Downloads scene skipped Arthurian scene build.
+        /// </summary>
+        public static AutoBattlerEngine EnsureExists()
+        {
+            var existing = FindFirstObjectByType<AutoBattlerEngine>();
+            if (existing != null)
+            {
+                existing.EnsureBattleHosts();
+                return existing;
+            }
+
+            GameObject host = GameLoopManager.Instance != null
+                ? GameLoopManager.Instance.gameObject
+                : new GameObject("AutoBattlerEngine");
+            var engine = host.GetComponent<AutoBattlerEngine>();
+            if (engine == null) engine = host.AddComponent<AutoBattlerEngine>();
+            engine.EnsureBattleHosts();
+            Debug.Log("[DemonKnight] AutoBattlerEngine.EnsureExists — created (tip march-sprite-highlight)");
+            return engine;
+        }
+
+        /// <summary>Wire horde generator and battlefield visualizer when the scene never placed them.</summary>
+        public void EnsureBattleHosts()
+        {
+            if (hordeGenerator == null)
+                hordeGenerator = FindFirstObjectByType<DemonHordeGenerator>();
+            if (hordeGenerator == null)
+            {
+                var hordeGo = new GameObject("DemonHordeGenerator");
+                hordeGenerator = hordeGo.AddComponent<DemonHordeGenerator>();
+            }
+
+            if (BattlefieldVisualizer.Instance == null
+                && FindFirstObjectByType<BattlefieldVisualizer>() == null)
+            {
+                var vizGo = new GameObject("BattlefieldVisualizer");
+                vizGo.AddComponent<BattlefieldVisualizer>();
+            }
+        }
+
         [Header("Pacing")]
         [Tooltip("Combat time scale. 1 = full speed; lower = slower/more tense. Default 0.38.")]
         [Range(0.15f, 1.25f)]
@@ -72,6 +115,7 @@ namespace ArthurianAutobattler
 
         public void StartAutoBattle(List<RecruitInstance> recruitedParty)
         {
+            EnsureBattleHosts();
             BattlefieldVisualizer.Instance?.ClearAllActors();
 
             List<RecruitInstance> combatRoster = new List<RecruitInstance>();

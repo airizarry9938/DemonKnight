@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — LMB selects, RMB deselects; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects; SoftPromote Persist untouched.
 // tip: church-hud-dock — runtime dice panel bind; hover unit info; RMB selection; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
