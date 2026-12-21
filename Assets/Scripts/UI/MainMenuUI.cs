@@ -1,3 +1,4 @@
+// tip: legends-panel — church HUD Legends opens the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; SoftPromote Persist untouched.
 // tip: hud-horizontal — church HUD bar stays readable; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite; SoftPromote Persist untouched.

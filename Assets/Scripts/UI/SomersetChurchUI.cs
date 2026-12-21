@@ -1,3 +1,4 @@
+// tip: legends-panel — church HUD Legends opens and closes the Legends panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — Royal Gold purse and Legends HUD button stay on the stretched church bar; SoftPromote Persist untouched.
 // tip: hud-horizontal — top church HUD stretches so labels and buttons stay readable; SoftPromote Persist untouched.
 // tip: sprite-hug-highlight — rivalry/friend marks hug the body sprite alpha; SoftPromote Persist untouched.
@@ -168,6 +169,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>True only while the player opened Dice via HUD/hotkey T.</summary>
         private bool diceModalUserOpen;
         private bool codexModalUserOpen;
+        public bool IsCodexModalUserOpen => codexModalUserOpen;
         private bool warbandModalUserOpen;
         private bool awardsPanelUserOpen;
         private GameObject awardsPanel;
@@ -212,6 +214,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureLegendsHudButton();
             EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
+            EnsureRuntimeLegendCodexPanel();
             EnsureCodexModalLarge();
             EnsureWarbandModal();
             EnsureTopHubLayout();
@@ -222,6 +225,7 @@ public class SomersetChurchUI : MonoBehaviour
             WireHudButtonsOnce();
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
+            RewireLegendsToggleButton();
             ApplyArchitectChurchBackground();
             // Perks/runes offline — kill any scene PerkDraftPanel left active after Sync.
             PerkDraftManager.SuppressAllPerkUi();
@@ -251,6 +255,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureLegendsHudButton();
             EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
+            EnsureRuntimeLegendCodexPanel();
             EnsureCodexModalLarge();
             EnsureWarbandModal();
             EnsureTopHubLayout();
@@ -297,6 +302,14 @@ public class SomersetChurchUI : MonoBehaviour
                 diceModal.SetActive(true);
                 var cg = diceModal.GetComponent<CanvasGroup>();
                 if (cg != null) { cg.alpha = 1f; cg.interactable = true; cg.blocksRaycasts = true; }
+            }
+
+            // tip: legends-panel — keep the Legends panel up while the HUD toggle owns it.
+            if (codexModalUserOpen)
+            {
+                if (codexModal == null) EnsureRuntimeLegendCodexPanel();
+                if (codexModal != null && !codexModal.activeSelf)
+                    codexModal.SetActive(true);
             }
         }
 
@@ -1340,6 +1353,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Large centered Legends codex — warband requirement rows + Recruit (tip: horde-timer-5min).</summary>
         public void EnsureCodexModalLarge()
         {
+            EnsureRuntimeLegendCodexPanel();
             if (codexModal == null)
             {
                 var go = GameObject.Find("CodexPanel");
@@ -1347,7 +1361,7 @@ public class SomersetChurchUI : MonoBehaviour
                 {
                     foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
                     {
-                        if (t != null && t.gameObject.scene.IsValid() && t.name == "CodexPanel")
+                        if (t != null && t.gameObject.scene.IsValid() && IsLegendCodexPanelName(t.name))
                         {
                             go = t.gameObject;
                             break;
@@ -1560,6 +1574,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             // Dice PANEL may be hidden — HUD DiceButton must always exist and stay visible.
             EnsureDiceModalAsPopup();
+            EnsureRuntimeLegendCodexPanel();
             EnsureWarbandModal();
             ResolveDiceHudButton();
             if (tavernDiceButton == null)
@@ -1568,6 +1583,7 @@ public class SomersetChurchUI : MonoBehaviour
                     new Color(0.35f, 0.22f, 0.12f));
             }
             EnsureDiceHudButtonVisible();
+            EnsureLegendsHudButton();
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
             RewireLegendsToggleButton();
@@ -1762,7 +1778,7 @@ public class SomersetChurchUI : MonoBehaviour
             PlaceParishHudStrip();
             RaiseHudAboveUnitInfoDock();
             EnsureMarchButtonClickable();
-            Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (hud-purse-legends).");
+            Debug.Log("[DemonKnight] HUD HorizontalLayoutGroup applied (legends-panel).");
         }
 
         /// <summary>Legacy: stretch bar + equal-width Night|Timer|Gold|Dice|Legends|Warband|March|Esc.</summary>
@@ -2414,35 +2430,48 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Legends HUD / hotkey C — toggle open/close like Dice & Warband.</summary>
         public void RewireLegendsToggleButton()
         {
-            Transform hud = FindHudBar();
+            Transform hud = EnsureHudBar();
+            EnsureLegendsHudButton();
             ResolveCodexButton(hud);
-            if (codexButton == null) return;
+            if (codexButton == null)
+            {
+                Debug.LogWarning("[DemonKnight] Legends HUD button missing — cannot wire panel toggle.");
+                return;
+            }
+            // Replace the event so LegendCodexUI.Start / Inspector cannot stack a second toggle.
             codexButton.onClick = new Button.ButtonClickedEvent();
             codexButton.onClick.AddListener(ToggleCodexModal);
             ApplyHudButtonLabel(codexButton, "Legends");
             codexButton.gameObject.SetActive(true);
             codexButton.interactable = true;
+            var img = codexButton.GetComponent<Image>();
+            if (img != null) img.raycastTarget = true;
         }
 
         public void ToggleCodexModal()
         {
+            EnsureRuntimeLegendCodexPanel();
             EnsureCodexModalLarge();
             if (codexModal == null)
             {
                 var codexUi = FindFirstObjectByType<LegendCodexUI>();
                 if (codexUi != null) codexModal = codexUi.codexPanel;
             }
-            bool open = codexModalUserOpen
-                        || (codexModal != null && codexModal.activeSelf);
+            if (codexModal == null)
+            {
+                Debug.LogWarning("[DemonKnight] No Legends panel found to toggle.");
+                return;
+            }
+
+            bool open = codexModalUserOpen && codexModal.activeInHierarchy;
+            Debug.Log($"[DemonKnight] ToggleCodexModal → {(open ? "CLOSE" : "OPEN")} '{codexModal.name}'");
             if (open)
             {
                 CloseFloatingModals();
-                Debug.Log("[DemonKnight] ToggleCodexModal → CLOSE");
                 return;
             }
             OpenModal(codexModal);
             FindFirstObjectByType<LegendCodexUI>()?.RefreshCodexList();
-            Debug.Log("[DemonKnight] ToggleCodexModal → OPEN");
         }
 
         private void EnsureModalChromeButton(
@@ -6207,6 +6236,111 @@ public class SomersetChurchUI : MonoBehaviour
                 canvas.sortingOrder = hudSort;
             if (hud.GetComponent<GraphicRaycaster>() == null)
                 hud.gameObject.AddComponent<GraphicRaycaster>();
+        }
+
+        static bool IsLegendCodexPanelName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            return name == "CodexPanel"
+                   || name == "Panel_Codex"
+                   || name == "LegendsPanel"
+                   || name == "Panel_Legends"
+                   || name == "LegendCodexPanel";
+        }
+
+        /// <summary>
+        /// tip: legends-panel — Downloads scenes often have no CodexPanel / LegendCodexUI.
+        /// Build the Legends panel so the HUD Legends button can open and close it.
+        /// Visible HUD label stays Legends. Does not rebuild pews.
+        /// </summary>
+        public void EnsureRuntimeLegendCodexPanel()
+        {
+            Transform canvas = FindTownCanvasTransform() ?? transform;
+            GameObject panel = codexModal;
+            if (panel == null && canvas != null)
+            {
+                Transform existing = canvas.Find("CodexPanel")
+                                     ?? canvas.Find("Panel_Codex")
+                                     ?? canvas.Find("LegendsPanel")
+                                     ?? canvas.Find("Panel_Legends");
+                if (existing != null) panel = existing.gameObject;
+            }
+            if (panel == null)
+            {
+                var uiFound = FindFirstObjectByType<LegendCodexUI>();
+                if (uiFound != null && uiFound.codexPanel != null)
+                    panel = uiFound.codexPanel;
+            }
+            if (panel == null)
+            {
+                foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+                {
+                    if (t == null || !t.gameObject.scene.IsValid()) continue;
+                    if (!IsLegendCodexPanelName(t.name)) continue;
+                    if (IsUnderHudBar(t)) continue;
+                    panel = t.gameObject;
+                    break;
+                }
+            }
+            if (panel == null)
+            {
+                panel = new GameObject("CodexPanel", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+                panel.transform.SetParent(canvas, false);
+                var createdImg = panel.GetComponent<Image>();
+                createdImg.color = new Color(0.07f, 0.08f, 0.10f, 0.98f);
+                createdImg.raycastTarget = true;
+                Debug.Log("[DemonKnight] Created runtime CodexPanel for HUD Legends toggle.");
+            }
+
+            if (canvas != null && panel.transform.parent != canvas && !IsUnderHudBar(panel.transform))
+                panel.transform.SetParent(canvas, false);
+
+            var img = panel.GetComponent<Image>();
+            if (img == null) img = panel.AddComponent<Image>();
+            img.raycastTarget = true;
+            if (img.color.a < 0.2f)
+                img.color = new Color(0.07f, 0.08f, 0.10f, 0.98f);
+
+            var cg = panel.GetComponent<CanvasGroup>();
+            if (cg == null) cg = panel.AddComponent<CanvasGroup>();
+            cg.alpha = 1f;
+            cg.interactable = true;
+            cg.blocksRaycasts = true;
+
+            Transform recipeList = FindCodexRecipeList(panel.transform);
+            if (recipeList == null)
+            {
+                var listGo = new GameObject("RecipeList", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
+                listGo.transform.SetParent(panel.transform, false);
+                var grid = listGo.GetComponent<GridLayoutGroup>();
+                grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                grid.constraintCount = 1;
+                grid.cellSize = new Vector2(980f, 268f);
+                grid.spacing = new Vector2(0f, 14f);
+                grid.padding = new RectOffset(14, 14, 10, 12);
+                grid.childAlignment = TextAnchor.UpperCenter;
+                listGo.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                recipeList = listGo.transform;
+            }
+            EnsureCodexScrollViewport(panel.transform);
+
+            var ui = FindFirstObjectByType<LegendCodexUI>();
+            if (ui == null && canvas != null)
+            {
+                ui = canvas.GetComponent<LegendCodexUI>();
+                if (ui == null) ui = canvas.gameObject.AddComponent<LegendCodexUI>();
+                Debug.Log("[DemonKnight] Created runtime LegendCodexUI for HUD Legends toggle.");
+            }
+            if (ui != null)
+            {
+                ui.codexPanel = panel;
+                if (recipeList != null) ui.recipeListContainer = recipeList;
+                if (codexButton != null) ui.toggleCodexButton = codexButton;
+            }
+
+            codexModal = panel;
+            if (!codexModalUserOpen)
+                panel.SetActive(false);
         }
 
         /// <summary>
