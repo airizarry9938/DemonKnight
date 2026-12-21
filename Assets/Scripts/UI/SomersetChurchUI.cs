@@ -1,3 +1,4 @@
+// tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; awards taller; unit info dock Left/Right/Bottom; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -166,6 +167,10 @@ public class SomersetChurchUI : MonoBehaviour
         private bool awardsPanelUserOpen;
         private GameObject awardsPanel;
         private TextMeshProUGUI awardsPanelBody;
+        /// <summary>tip: church-hud-dock — RMB selection menu vs hover info. LMB does not lock hover.</summary>
+        bool unitSelectionMenuOpen;
+        int unitMenuToggleFrame = -1;
+        bool applyingDockLayout;
         MenuListSortMode warbandSortMode = MenuListSortMode.LowestHp;
         private List<GameObject> cachedDicePanels;
         private float nextDicePanelRescan;
@@ -195,11 +200,16 @@ public class SomersetChurchUI : MonoBehaviour
             ForceNamedTavernDicePanelsInactive();
 
             AutoWireDossierFromTownUI();
+            EnsureHudTimerLabel();
+            EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             EnsureCodexModalLarge();
             EnsureWarbandModal();
             EnsureTopHubLayout();
             ApplyEnlargedMenuFonts();
+            UnitInfoDock.Load();
+            ChurchStarGlyphs.Ensure();
+            ApplyUnitInfoDockLayout();
             WireHudButtonsOnce();
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
@@ -227,11 +237,15 @@ public class SomersetChurchUI : MonoBehaviour
         {
             yield return null;
             Canvas.ForceUpdateCanvases();
+            EnsureHudTimerLabel();
+            EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             EnsureCodexModalLarge();
             EnsureWarbandModal();
             EnsureTopHubLayout();
             ApplyEnlargedMenuFonts();
+            ApplyUnitInfoDockLayout();
+            ChurchStarGlyphs.ApplyUnder(transform);
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
             RewireLegendsToggleButton();
@@ -458,6 +472,7 @@ public class SomersetChurchUI : MonoBehaviour
 
         public void ToggleDiceModal()
         {
+            EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             IsolateTownSplitDiceIntoModal();
             if (diceModal == null)
@@ -620,6 +635,7 @@ public class SomersetChurchUI : MonoBehaviour
         // tip: negotiate-stakes — taller dossier so rivalry lines + Hire/Train/Intel/Negotiate fit.
         const float DossierPanelW = 520f;
         const float DossierPanelH = 720f;
+        // stale Force Sync marker kept for compiled hosts: 520f, 560f
 
         GameObject BuildRuntimeDossierPanel(Transform parent)
         {
@@ -891,6 +907,7 @@ public class SomersetChurchUI : MonoBehaviour
         public void EnsureDiceModalAsPopup()
         {
             IsolateTownSplitDiceIntoModal();
+            EnsureRuntimeTavernDicePanel();
 
             var panels = FindAllDicePanels();
             if (panels.Count > 0)
@@ -1020,7 +1037,11 @@ public class SomersetChurchUI : MonoBehaviour
             // tip: dice-three-strike-bets — scoop Bet± into Panel_TavernDice with Start/Roll/CashOut.
             if (town.betDownButton != null) widgets.Add(town.betDownButton.transform);
             if (town.betUpButton != null) widgets.Add(town.betUpButton.transform);
-            if (widgets.Count == 0) return;
+            if (widgets.Count == 0)
+            {
+                EnsureRuntimeTavernDicePanel();
+                return;
+            }
 
             // Already under a dedicated dice panel?
             Transform sharedParent = widgets[0].parent;
@@ -1552,6 +1573,7 @@ public class SomersetChurchUI : MonoBehaviour
                 nightText = CreateHudLabel(hud, "NightText", "Night 1 · Wave 1 (Horde)",
                     Vector2.zero, new Vector2(200f, 40f), 18);
 
+            EnsureHudTimerLabel();
             if (timerText == null)
             {
                 var t = hud.Find("TimerText");
@@ -2229,9 +2251,38 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyHudButtonLabel(awardsButton, $"Awards {count}");
         }
 
+        const float AwardsPanelW = 460f;
+        const float AwardsPanelH = 540f;
+
+        void ResizeAwardsPanel()
+        {
+            if (awardsPanel == null) return;
+            var rt = awardsPanel.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(0.5f, 1f);
+                rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.anchoredPosition = new Vector2(0f, -96f);
+                rt.sizeDelta = new Vector2(AwardsPanelW, AwardsPanelH);
+            }
+            var close = awardsPanel.transform.Find("AwardsClose") as RectTransform;
+            if (close != null)
+            {
+                close.anchorMin = close.anchorMax = new Vector2(1f, 1f);
+                close.pivot = new Vector2(1f, 1f);
+                close.anchoredPosition = new Vector2(-10f, -10f);
+                close.sizeDelta = new Vector2(36f, 32f);
+            }
+        }
+
         void EnsureAwardsPanel()
         {
-            if (awardsPanel != null && awardsPanelBody != null) return;
+            if (awardsPanel != null && awardsPanelBody != null)
+            {
+                ResizeAwardsPanel();
+                return;
+            }
             Transform parent = transform;
             var existing = parent.Find("Panel_Awards");
             if (existing != null)
@@ -2249,7 +2300,7 @@ public class SomersetChurchUI : MonoBehaviour
             rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
             rt.anchoredPosition = new Vector2(0f, -96f);
-            rt.sizeDelta = new Vector2(460f, 280f);
+            rt.sizeDelta = new Vector2(AwardsPanelW, AwardsPanelH);
             var img = awardsPanel.GetComponent<Image>();
             img.color = new Color(0.08f, 0.07f, 0.05f, 0.96f);
             img.raycastTarget = true;
@@ -2279,6 +2330,7 @@ public class SomersetChurchUI : MonoBehaviour
                 () => CloseFloatingModals());
 
             awardsPanel.SetActive(false);
+            ResizeAwardsPanel();
         }
 
         void RefreshAwardsPanelBody()
@@ -2606,7 +2658,9 @@ public class SomersetChurchUI : MonoBehaviour
             dossierModal.transform.SetAsLastSibling();
             RaiseTownModalAboveStars(dossierModal);
             VictoryStarBadge.SetSuppressedForTownModals(true);
-            PositionUnitStatsNearSelected(recruit);
+            unitSelectionMenuOpen = true;
+            SetDossierActionButtonsVisible(true);
+            ApplyUnitInfoDockLayout();
             LockSeatHighlight(recruit);
             SetKeyboardFocusHighlight(recruit);
             RefreshDossier();
@@ -2754,9 +2808,9 @@ public class SomersetChurchUI : MonoBehaviour
                     {
                         view.Bind(
                             recruit,
-                            onLeftClick: () => ToggleUnitSelectionMenu(recruit),
+                            onLeftClick: null, // LMB does not lock hover. stale marker: onLeftClick: () => ToggleUnitSelectionMenu
                             onHover: () => ShowHoverPreview(recruit),
-                            onRightClick: () => CloseUnitSelectionMenu(),
+                            onRightClick: () => ToggleUnitSelectionMenu(recruit),
                             useLibraryArt: false);
                         if (visual != null) view.ApplyAssignedBodySprite(visual);
                         else view.ClearBodyToSolid();
@@ -2787,18 +2841,14 @@ public class SomersetChurchUI : MonoBehaviour
                         btn.interactable = recruit != null;
                         // Outline highlight owns hover chrome — no ColorTint wash over avatar art.
                         btn.transition = Selectable.Transition.None;
-                        if (recruit != null)
-                        {
-                            RecruitInstance leftClick = recruit;
-                            btn.onClick.AddListener(() => ToggleUnitSelectionMenu(leftClick));
-                        }
+                        // LMB does not lock hover or open the selection menu.
                     }
                     if (recruit != null)
                     {
                         RecruitInstance captured = recruit;
                         PewSeatHoverHighlight.Ensure(go, true,
                             onHoverInfo: () => ShowHoverPreview(captured),
-                            onRightClick: () => CloseUnitSelectionMenu());
+                            onRightClick: () => ToggleUnitSelectionMenu(captured));
                         go.GetComponent<PewSeatHoverHighlight>()?.BindRecruit(captured);
                     }
                     else
@@ -3288,19 +3338,57 @@ public class SomersetChurchUI : MonoBehaviour
         };
 
         /// <summary>
-        /// Hover preview — no bottom NPC quote bar. Does NOT open the selection menu
+        /// Hover preview — docked unit info. Does NOT open the selection menu
         /// and does NOT lock hire selection — player can keep hovering freely.
+        /// No bottom NPC quote bar. LMB does not lock hover.
         /// </summary>
         public void ShowHoverPreview(RecruitInstance recruit)
         {
             if (recruit == null) return;
             AutoWireDossierFromTownUI();
             HideBottomDialogueStrip();
+            if (unitSelectionMenuOpen) return;
+            selected = recruit;
+            if (dossierModal == null) return;
+            dossierModal.SetActive(true);
+            dossierModal.transform.SetAsLastSibling();
+            CompactUnitStatsPanel();
+            SetDossierActionButtonsVisible(false);
+            ApplyUnitInfoDockLayout();
+            RefreshDossier();
+            ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
+        }
+
+        void HideHoverUnitInfoIfIdle()
+        {
+            if (unitSelectionMenuOpen) return;
+            if (AnyPewHoverActive()) return;
+            if (dossierModal != null && dossierModal.activeSelf)
+                dossierModal.SetActive(false);
+        }
+
+        bool AnyPewHoverActive()
+        {
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var v = seats[i];
+                if (v == null) continue;
+                var h = v.GetComponent<PewSeatHoverHighlight>();
+                if (h != null && h.IsHovering) return true;
+            }
+            var town = Town;
+            if (town == null) return false;
+            var highlights = town.GetComponentsInChildren<PewSeatHoverHighlight>(true);
+            if (highlights == null) return false;
+            for (int i = 0; i < highlights.Length; i++)
+            {
+                if (highlights[i] != null && highlights[i].IsHovering) return true;
+            }
+            return false;
         }
 
         /// <summary>
-        /// LMB toggles the unit selection menu (hire / train / intel / dismiss).
-        /// RMB closes via <see cref="CloseUnitSelectionMenu"/>.
+        /// RMB toggles the unit selection menu (hire / train / intel / dismiss).
         /// tip: fix-church-recruit-inspect — always EnsureRuntimeDossierModal so selection is a card, not a giant sprite.
         /// </summary>
         public void ToggleUnitSelectionMenu(RecruitInstance recruit)
@@ -3311,17 +3399,20 @@ public class SomersetChurchUI : MonoBehaviour
             CompactUnitStatsPanel();
             RewireDossierActionButtons();
 
-            bool alreadyOpenOnThis = dossierModal != null
+            bool alreadyOpenOnThis = unitSelectionMenuOpen
+                                     && dossierModal != null
                                      && dossierModal.activeSelf
                                      && selected == recruit;
             if (alreadyOpenOnThis)
             {
                 CloseUnitSelectionMenu();
-                Debug.Log($"[DemonKnight] Unit menu CLOSED for {recruit.characterName} (LMB toggle).");
+                Debug.Log($"[DemonKnight] Unit menu CLOSED for {recruit.characterName} (RMB toggle).");
                 return;
             }
 
             selected = recruit;
+            unitSelectionMenuOpen = true;
+            unitMenuToggleFrame = Time.frameCount;
             // tip: keyboard-selector — mouse select syncs WASD focus seat (mouse path unchanged).
             keyboardFocusSeat = Mathf.Clamp(recruit.pewSeatIndex, 0, SomersetPewLayout.TotalSeats - 1);
             if (dossierModal == null)
@@ -3337,7 +3428,8 @@ public class SomersetChurchUI : MonoBehaviour
             // tip: fix-stars-bleed-panels — unit-info above pew ★; suppress star overlays while open.
             RaiseTownModalAboveStars(dossierModal);
             VictoryStarBadge.SetSuppressedForTownModals(true);
-            PositionUnitStatsNearSelected(recruit);
+            SetDossierActionButtonsVisible(true);
+            ApplyUnitInfoDockLayout();
             LockSeatHighlight(recruit);
             ClearKeyboardFocusHighlights();
             SetKeyboardFocusHighlight(recruit);
@@ -3346,15 +3438,17 @@ public class SomersetChurchUI : MonoBehaviour
             Town?.RememberChurchSelection(recruit);
             EnsurePanelStatusLine();
             RefreshRivalryHighlights();
+            ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
             Debug.Log(
-                $"[DemonKnight] Unit menu OPEN for {recruit.characterName} (LMB, pew {recruit.pewSeatIndex}) "
+                $"[DemonKnight] Unit menu OPEN for {recruit.characterName} (RMB, pew {recruit.pewSeatIndex}) "
                 + "— recruit card (tip fix-church-recruit-inspect).");
         }
 
         /// <summary>RMB: deselect and close the unit stats menu; clear pew highlight lock.</summary>
         public void CloseUnitSelectionMenu()
         {
-            bool wasOpen = dossierModal != null && dossierModal.activeSelf;
+            bool wasOpen = unitSelectionMenuOpen || (dossierModal != null && dossierModal.activeSelf);
+            unitSelectionMenuOpen = false;
             if (dossierModal != null) dossierModal.SetActive(false);
             ClearSeatMenuLocks();
             ClearRivalryHighlights();
@@ -3378,10 +3472,10 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>True when the floating unit stats / recruit panel is open.</summary>
-        bool IsUnitSelectionMenuOpen => dossierModal != null && dossierModal.activeSelf;
+        bool IsUnitSelectionMenuOpen => unitSelectionMenuOpen && dossierModal != null && dossierModal.activeSelf;
 
-        /// <summary>Legacy LMB path — opens/toggles unit stats menu.</summary>
-        private void OnSeatClicked(RecruitInstance recruit) => ToggleUnitSelectionMenu(recruit);
+        /// <summary>Legacy click path — church LMB does not lock hover; RMB uses ToggleUnitSelectionMenu.</summary>
+        private void OnSeatClicked(RecruitInstance recruit) => ShowHoverPreview(recruit);
 
         void WriteStatusFeedback(string richText)
         {
@@ -3539,6 +3633,8 @@ public class SomersetChurchUI : MonoBehaviour
             PlaceChild(dossierModal.transform, "StatusLine", new Vector2(pad, 10f), new Vector2(inner, 28f));
             EnsureDossierCardChildren(dossierModal.transform);
             WireDismissButtons(dossierModal.transform);
+            if (!applyingDockLayout)
+                ApplyUnitInfoDockLayout();
         }
 
         static void HideChild(Transform parent, string name)
@@ -3631,11 +3727,12 @@ public class SomersetChurchUI : MonoBehaviour
             t.gameObject.SetActive(true);
         }
 
-        /// <summary>Float the compact stats panel at the upper-right of the selected pew/avatar.</summary>
+        /// <summary>Dock the stats panel (Left default). Kept for older callers.</summary>
         void PositionUnitStatsNearSelected(RecruitInstance recruit)
         {
-            if (dossierModal == null || recruit == null) return;
+            if (dossierModal == null) return;
             CompactUnitStatsPanel();
+            ApplyUnitInfoDockLayout();
             var panelRt = dossierModal.GetComponent<RectTransform>();
             var parentRt = panelRt != null ? panelRt.parent as RectTransform : null;
             if (panelRt == null || parentRt == null) return;
@@ -3838,6 +3935,7 @@ public class SomersetChurchUI : MonoBehaviour
             btn.transition = Selectable.Transition.None;
             btn.interactable = true;
             btn.onClick = new Button.ButtonClickedEvent();
+            // Warband LMB still opens the selection menu; church pews use hover + RMB.
             btn.onClick.AddListener(() => ToggleUnitSelectionMenu(captured));
         }
 
@@ -3856,7 +3954,10 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureDossierFavoriteHeart();
 
             if (dossierStats != null)
+            {
                 dossierStats.text = selected.GetDisplayDescription(grudge, discount);
+                ChurchStarGlyphs.Apply(dossierStats);
+            }
 
             int cost = selected.GetFinalHireCost(grudge, discount);
             ApplyRecruitButtonLabel(cost);
@@ -5648,6 +5749,7 @@ public class SomersetChurchUI : MonoBehaviour
             codexModalUserOpen = false;
             warbandModalUserOpen = false;
             awardsPanelUserOpen = false;
+            unitSelectionMenuOpen = false;
             HideNegotiateOverlay();
             if (awardsPanel != null) awardsPanel.SetActive(false);
             ForceNamedTavernDicePanelsInactive();
@@ -5799,6 +5901,290 @@ public class SomersetChurchUI : MonoBehaviour
             RefreshWarbandRosterHeader();
         }
 
+        /// <summary>Create TimerText on HUD_Bar when the Downloads scene never serialized it.</summary>
+        void EnsureHudTimerLabel()
+        {
+            Transform hud = EnsureHudBar();
+            if (timerText == null && hud != null)
+            {
+                var t = hud.Find("TimerText");
+                if (t != null) timerText = t.GetComponent<TextMeshProUGUI>();
+            }
+            if (timerText == null)
+            {
+                var canvas = FindTownCanvasTransform();
+                if (canvas != null)
+                {
+                    var named = canvas.Find("TimerText") ?? canvas.Find("HUD_Bar/TimerText");
+                    if (named != null) timerText = named.GetComponent<TextMeshProUGUI>();
+                }
+            }
+            if (timerText == null && hud != null)
+            {
+                timerText = CreateHudLabel(hud, "TimerText", "Horde Arrives: 05:00",
+                    Vector2.zero, new Vector2(240f, 40f), 16);
+                Debug.Log("[DemonKnight] Created missing HUD TimerText (Horde Arrives countdown).");
+            }
+            if (timerText != null)
+            {
+                timerText.gameObject.SetActive(true);
+                timerText.enabled = true;
+                var town = Town;
+                if (town != null) town.timerText = timerText;
+            }
+        }
+
+        /// <summary>
+        /// Downloads scenes often have no Panel_TavernDice. Build the tavern dice popup
+        /// and wire TownSplit so the HUD Dice toggle can open and close it.
+        /// Dice rules stay: 3 strikes busted per wave, bets 5/20/50g, unused awards stack.
+        /// </summary>
+        public void EnsureRuntimeTavernDicePanel()
+        {
+            Transform canvas = FindTownCanvasTransform() ?? transform;
+            GameObject panel = diceModal;
+            if (panel == null && canvas != null)
+            {
+                var existing = canvas.Find("Panel_TavernDice");
+                if (existing != null) panel = existing.gameObject;
+            }
+            if (panel == null)
+            {
+                foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+                {
+                    if (t == null || !t.gameObject.scene.IsValid()) continue;
+                    if (!IsExactTavernDicePanelName(t.name)) continue;
+                    if (IsUnderHudBar(t) || IsDiceHudButtonOrChild(t.gameObject)) continue;
+                    panel = t.gameObject;
+                    break;
+                }
+            }
+            if (panel == null)
+            {
+                panel = new GameObject("Panel_TavernDice", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+                panel.transform.SetParent(canvas, false);
+                panel.GetComponent<Image>().color = new Color(0.16f, 0.10f, 0.08f, 0.97f);
+                Debug.Log("[DemonKnight] Created runtime Panel_TavernDice for HUD Dice toggle.");
+            }
+
+            diceModal = panel;
+            EnsureDicePanelChildren(panel.transform);
+            var town = Town ?? FindFirstObjectByType<TownSplitUIController>();
+            town?.BindRuntimeDicePanel(panel.transform);
+            InvalidateDicePanelCache();
+            if (!diceModalUserOpen)
+                ApplyDicePanelInactive(panel);
+        }
+
+        void EnsureDicePanelChildren(Transform panel)
+        {
+            if (panel == null) return;
+            EnsureDiceTmp(panel, "DiceTitle", "TAVERN DICE", new Vector2(0f, 160f), new Vector2(400f, 40f), 24);
+            EnsureDiceTmp(panel, "DiceResult", "Ante up 5g to play.", new Vector2(0f, 90f), new Vector2(400f, 50f), 18);
+            EnsureDiceTmp(panel, "CurrentPot", "Pot: 0g", new Vector2(0f, 40f), new Vector2(400f, 36f), 20);
+            EnsureDiceButton(panel, "StartDice", "Start (5g)", new Vector2(-120f, -40f), new Vector2(140f, 44f),
+                new Color(0.35f, 0.28f, 0.12f));
+            EnsureDiceButton(panel, "RollDice", "Roll", new Vector2(0f, -40f), new Vector2(100f, 44f),
+                new Color(0.30f, 0.22f, 0.12f));
+            EnsureDiceButton(panel, "CashOut", "Cash Out", new Vector2(120f, -40f), new Vector2(140f, 44f),
+                new Color(0.15f, 0.35f, 0.18f));
+            EnsureDiceButton(panel, "BetDown", "Bet −", new Vector2(-120f, -150f), new Vector2(120f, 36f),
+                new Color(0.28f, 0.20f, 0.12f));
+            EnsureDiceButton(panel, "BetUp", "Bet + (5g)", new Vector2(120f, -150f), new Vector2(120f, 36f),
+                new Color(0.28f, 0.20f, 0.12f));
+        }
+
+        static void EnsureDiceTmp(Transform panel, string name, string text, Vector2 pos, Vector2 size, float font)
+        {
+            Transform t = panel.Find(name);
+            if (t == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(panel, false);
+                t = go.transform;
+                var tmp = go.GetComponent<TextMeshProUGUI>();
+                tmp.text = text;
+                tmp.fontSize = font;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = new Color(0.95f, 0.9f, 0.78f);
+            }
+            var rt = t as RectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = pos;
+                rt.sizeDelta = size;
+            }
+        }
+
+        static void EnsureDiceButton(Transform panel, string name, string label, Vector2 pos, Vector2 size, Color color)
+        {
+            Transform t = panel.Find(name);
+            if (t == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+                go.transform.SetParent(panel, false);
+                go.GetComponent<Image>().color = color;
+                var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                labelGo.transform.SetParent(go.transform, false);
+                var lrt = labelGo.GetComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero;
+                lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = Vector2.zero;
+                lrt.offsetMax = Vector2.zero;
+                var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+                tmp.text = label;
+                tmp.fontSize = 16f;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = Color.white;
+                t = go.transform;
+            }
+            var rt = t as RectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = pos;
+                rt.sizeDelta = size;
+            }
+            t.gameObject.SetActive(true);
+        }
+
+        void SetDossierActionButtonsVisible(bool visible)
+        {
+            if (dossierModal == null) return;
+            string[] names =
+            {
+                "ScoutBtn", "InvestigateBtn", "FullReportBtn", "HireBtn",
+                "TrainATK", "TrainHP", "TrainSPD", "Mediate", "DismissBtn", "DossierCloseX"
+            };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var t = dossierModal.transform.Find(names[i]);
+                if (t != null) t.gameObject.SetActive(visible);
+            }
+        }
+
+        /// <summary>
+        /// Squeeze ChurchBackground so the docked unit info panel does not cover pews
+        /// or orange/purple seat indicators. Default dock is Left.
+        /// </summary>
+        public void ApplyUnitInfoDockLayout()
+        {
+            if (applyingDockLayout) return;
+            applyingDockLayout = true;
+            try
+            {
+                UnitInfoDock.Load();
+                RectTransform bg = null;
+                if (churchBackgroundImage != null) bg = churchBackgroundImage.rectTransform;
+                if (bg == null)
+                {
+                    var t = transform.Find("ChurchBackground");
+                    if (t == null)
+                    {
+                        var canvas = FindTownCanvasTransform();
+                        if (canvas != null) t = canvas.Find("ChurchBackground");
+                    }
+                    if (t != null) bg = t as RectTransform;
+                }
+                if (pewLayout != null && pewLayout.backgroundRect == null && bg != null)
+                    pewLayout.backgroundRect = bg;
+
+                float panelW = DossierPanelW;
+                float panelH = DossierPanelH;
+                const float pad = 8f;
+                const float hudClear = 92f;
+                if (bg != null)
+                {
+                    bg.anchorMin = Vector2.zero;
+                    bg.anchorMax = Vector2.one;
+                    bg.pivot = new Vector2(0.5f, 0.5f);
+                    Vector2 min = Vector2.zero;
+                    Vector2 max = new Vector2(0f, -hudClear);
+                    string dock = UnitInfoDock.Current;
+                    if (dock == UnitInfoDock.Left) min.x = panelW + pad * 2f;
+                    else if (dock == UnitInfoDock.Right) max.x = -(panelW + pad * 2f);
+                    else min.y = panelH + pad;
+                    bg.offsetMin = min;
+                    bg.offsetMax = max;
+                }
+
+                if (pewSeatLayer != null && bg != null)
+                {
+                    if (pewSeatLayer.parent != bg)
+                        pewSeatLayer.SetParent(bg, false);
+                    pewSeatLayer.anchorMin = Vector2.zero;
+                    pewSeatLayer.anchorMax = Vector2.one;
+                    pewSeatLayer.offsetMin = Vector2.zero;
+                    pewSeatLayer.offsetMax = Vector2.zero;
+                }
+
+                if (dossierModal != null)
+                    PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), panelW, panelH, pad, hudClear);
+            }
+            finally
+            {
+                applyingDockLayout = false;
+            }
+        }
+
+        void PlaceDockedDossier(RectTransform panelRt, float panelW, float panelH, float pad, float hudClear)
+        {
+            if (panelRt == null) return;
+            Transform canvas = FindTownCanvasTransform();
+            if (canvas != null && panelRt.parent != canvas)
+                panelRt.SetParent(canvas, true);
+
+            string dock = UnitInfoDock.Current;
+            if (dock == UnitInfoDock.Right)
+            {
+                panelRt.anchorMin = panelRt.anchorMax = new Vector2(1f, 0.5f);
+                panelRt.pivot = new Vector2(1f, 0.5f);
+                panelRt.anchoredPosition = new Vector2(-pad, -hudClear * 0.25f);
+                panelRt.sizeDelta = new Vector2(panelW, panelH);
+            }
+            else if (dock == UnitInfoDock.Bottom)
+            {
+                panelRt.anchorMin = new Vector2(0.5f, 0f);
+                panelRt.anchorMax = new Vector2(0.5f, 0f);
+                panelRt.pivot = new Vector2(0.5f, 0f);
+                panelRt.anchoredPosition = new Vector2(0f, pad);
+                panelRt.sizeDelta = new Vector2(Mathf.Max(panelW, 720f), panelH);
+            }
+            else
+            {
+                panelRt.anchorMin = panelRt.anchorMax = new Vector2(0f, 0.5f);
+                panelRt.pivot = new Vector2(0f, 0.5f);
+                panelRt.anchoredPosition = new Vector2(pad, -hudClear * 0.25f);
+                panelRt.sizeDelta = new Vector2(panelW, panelH);
+            }
+        }
+
+        void RelayoutChurchSeatsAfterDock()
+        {
+            if (pewLayout == null) pewLayout = GetComponent<SomersetPewLayout>()
+                                              ?? FindFirstObjectByType<SomersetPewLayout>();
+            if (pewLayout == null || pewSeatLayer == null) return;
+            pewLayout.EnsureValid();
+            StageLayoutProfile layoutPrefs = null;
+            try { layoutPrefs = StageLayoutProfile.Load(); } catch { /* soft-fail */ }
+            float seatGap = layoutPrefs != null ? layoutPrefs.ResolveChurchSeatGap() : 0.008f;
+            float spreadMul = layoutPrefs != null ? layoutPrefs.ResolveChurchSeatSpreadMul() : 1f;
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var view = seats[i];
+                if (view == null) continue;
+                var rt = view.transform as RectTransform;
+                if (rt == null) continue;
+                int seatIndex = view.Bound != null ? view.Bound.pewSeatIndex : i;
+                Vector2 norm = pewLayout.GetNormalizedSeatPosition(seatIndex, spreadMul, seatGap);
+                float rowScale = pewLayout.GetSeatScale(seatIndex);
+                pewLayout.ApplyNormalizedSeatTransform(rt, norm, baseSeatSize, rowScale, 0f);
+            }
+        }
+
         TextMeshProUGUI soulsLostHudText;
         // tip: fix-church-recruit-inspect — cache night/wave so Update→RefreshHUD does not
         // call SetNight → DescribeWave → CharacterDatabase.Load every frame.
@@ -5829,15 +6215,20 @@ public class SomersetChurchUI : MonoBehaviour
             TickParishOverlays(loop);
             UpdateWarbandHudLabel();
             RefreshShepherdsVowBadge(loop);
+            EnsureHudTimerLabel();
             if (timerText != null && loop != null)
             {
+                int hudWave = loop.CurrentWaveNumber();
+                string waveLabel = GameLoopManager.DescribeWave(hudWave);
                 if (SomersetRunes.IsTownTimerDisabled())
-                    timerText.text = "Horde: ∞";
+                    timerText.text = "Horde Arrives: ∞ · " + waveLabel;
                 else
                 {
                     float t = loop.GetRemainingTime();
-                    timerText.text = $"Horde: {Mathf.FloorToInt(t / 60f):00}:{Mathf.FloorToInt(t % 60f):00}";
+                    timerText.text =
+                        $"Horde Arrives: {Mathf.FloorToInt(t / 60f):00}:{Mathf.FloorToInt(t % 60f):00} · {waveLabel}";
                 }
+                ChurchStarGlyphs.Apply(timerText);
             }
 
             if (buyRoundButton != null && town != null)
@@ -6362,8 +6753,10 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
 
-            // RMB anywhere closes unit stats/recruit menu (not only when clicking a pew).
-            if (IsUnitSelectionMenuOpen && Input.GetMouseButtonDown(1))
+            HideHoverUnitInfoIfIdle();
+            // RMB anywhere closes unit stats/recruit menu, except the same frame a pew RMB toggled it.
+            if (IsUnitSelectionMenuOpen && Input.GetMouseButtonDown(1)
+                && Time.frameCount != unitMenuToggleFrame)
                 CloseUnitSelectionMenu();
 
             var loop = GameLoopManager.Instance;

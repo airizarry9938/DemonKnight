@@ -1,4 +1,4 @@
-# Recover DemonKnight tip draft-cap-hire with Unity closed or in Safe Mode.
+# Recover DemonKnight tip church-hud-dock with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
@@ -7,9 +7,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 4"
-$TipId = "draft-cap-hire"
-$FallbackRef = "cursor/draft-cap-hire-807d"
+Write-Host "Recover-DraftCapLand script 5"
+$TipId = "church-hud-dock"
+$FallbackRef = "cursor/church-hud-dock-283b"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -194,7 +194,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
             "nextWaveBonusTownSeconds","nextWaveHarderHordeActive","bountyTargetSeatIndex",
             "bountyTargetUnitId","nextWaveFrontlineShieldActive","victoryRewardPicked",
             "offeredVictoryReward0","EffectiveFrontlineSize","FormatVictoryGoldLedgerHeader",
-            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire")) {
+            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock")) {
             if ($Body.IndexOf($need) -lt 0) { throw "GameLoopManager.cs missing $need" }
         }
         if ($Body.Length -lt 50000) { throw "GameLoopManager.cs too short" }
@@ -206,12 +206,18 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("draft-cap-hire") -lt 0 -or $Body.IndexOf("IsWarbandFull") -lt 0) {
             throw "GameDataTypes.cs missing hire-only draft cap"
         }
+        if ($Body.IndexOf("church-hud-dock") -lt 0 -or $Body.IndexOf("class UnitInfoDock") -lt 0 -or $Body.IndexOf("class ChurchStarGlyphs") -lt 0) {
+            throw "GameDataTypes.cs missing church-hud-dock embed"
+        }
+        if ($Body.IndexOf("IsRecruitLocked") -ge 0 -and $Body.IndexOf("IsRecruitLocked(RecruitInstance recruit) => false") -lt 0) {
+            throw "GameDataTypes.cs IsRecruitLocked is not false"
+        }
         if ($Body.IndexOf("pewSeatIndex >= Cap") -ge 0) {
             throw "GameDataTypes.cs still locks seats by draft cap"
         }
     }
-    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "draft-cap-hire"') -lt 0) {
-        throw "PackageVersion is not draft-cap-hire"
+    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "church-hud-dock"') -lt 0) {
+        throw "PackageVersion is not church-hud-dock"
     }
     if ($Rel.EndsWith("PaperDollSeatView.cs")) {
         if ($Body.Length -lt 40000) { throw "PaperDollSeatView.cs too short for a complete HardRestore" }
@@ -230,6 +236,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
             throw "PaperDollSeatView.cs still locks seats by draft cap"
         }
         if ($Body.IndexOf("draft-cap-hire") -lt 0) { throw "PaperDollSeatView.cs missing draft-cap-hire" }
+        if ($Body.IndexOf("CanReorderSeatSiblings") -lt 0) { throw "PaperDollSeatView.cs missing CanReorderSeatSiblings" }
     }
     if ($Rel.EndsWith("SomersetChurchUI.cs")) {
         if ($Body.IndexOf("EffectiveFrontlineSize") -lt 0) {
@@ -238,6 +245,15 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("IsWarbandFull") -lt 0 -or $Body.IndexOf("IsRecruitLocked") -ge 0) {
             throw "SomersetChurchUI.cs still locks seats or lost the hire cap"
         }
+        if ($Body.IndexOf("church-hud-dock") -lt 0 -or $Body.IndexOf("EnsureRuntimeTavernDicePanel") -lt 0 -or $Body.IndexOf("ApplyUnitInfoDockLayout") -lt 0 -or $Body.IndexOf("Horde Arrives") -lt 0) {
+            throw "SomersetChurchUI.cs missing church-hud-dock HUD / dice / dock markers"
+        }
+    }
+    if ($Rel.EndsWith("MainMenuUI.cs") -and $Body.IndexOf("EnsureUnitInfoDockBuilt") -lt 0) {
+        throw "MainMenuUI.cs missing unit info dock buttons"
+    }
+    if ($Rel.EndsWith("TownSplitUIController.cs") -and $Body.IndexOf("BindRuntimeDicePanel") -lt 0) {
+        throw "TownSplitUIController.cs missing BindRuntimeDicePanel"
     }
     if ($Rel.EndsWith("MerlinResurrectionManager.cs") -and $Body.IndexOf("victoryRewardPicked") -lt 0) {
         throw "MerlinResurrectionManager.cs missing victoryRewardPicked"
@@ -248,6 +264,12 @@ function Assert-Body([string]$Rel, [string]$Body) {
 }
 
 $root = Resolve-ProjectRoot $ProjectRoot
+$dupMenu = Join-Path $root "Assets\Editor\DemonKnightForceWriteTipActors.cs"
+if (Test-Path $dupMenu) {
+    Remove-Item $dupMenu -Force
+    Write-Host "Removed duplicate menu host DemonKnightForceWriteTipActors.cs"
+}
+
 Write-Host "DemonKnight Safe Mode recovery -> tip $TipId"
 Write-Host "Project: $root"
 Write-Host "Quit Unity before this finishes writing, then reopen it."
@@ -327,5 +349,5 @@ if ($fail.Count -gt 0) {
 }
 Write-Host "GameLoopManager.cs has unlockedDraftCap and the other draft-cap members."
 Write-Host "PaperDollSeatView.cs declares boundRecruit, still has Bound, and does not lock seats by draft cap."
-Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read draft-cap-hire."
+Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read church-hud-dock."
 exit 0

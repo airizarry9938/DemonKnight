@@ -1,3 +1,4 @@
+// tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; awards taller; unit info dock Left/Right/Bottom; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -8108,6 +8109,120 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 list[i] = list[j];
                 list[j] = tmp;
             }
+        }
+    }
+
+    // ===== church-hud-dock — unit info dock + ★ font fallback live in GameDataTypes =====
+    // Stale Force Sync may skip a brand-new filename. Callers compile from this MustRestore host.
+    // SoftPromote Persist untouched. IsRecruitLocked stays false. Hire cap stays warband count.
+
+    /// <summary>Esc-menu dock for the church unit info panel. Default Left. PlayerPrefs.</summary>
+    public static class UnitInfoDock
+    {
+        public const string PrefsKey = "DemonKnight.UnitInfoDock";
+        public const string Left = "Left";
+        public const string Right = "Right";
+        public const string Bottom = "Bottom";
+
+        public static string Current { get; private set; } = Left;
+
+        public static void Load()
+        {
+            string stored = PlayerPrefs.GetString(PrefsKey, Left);
+            Current = Normalize(stored);
+        }
+
+        public static void Set(string dock)
+        {
+            Current = Normalize(dock);
+            PlayerPrefs.SetString(PrefsKey, Current);
+            PlayerPrefs.Save();
+        }
+
+        public static string Normalize(string dock)
+        {
+            if (string.Equals(dock, Right, System.StringComparison.OrdinalIgnoreCase)) return Right;
+            if (string.Equals(dock, Bottom, System.StringComparison.OrdinalIgnoreCase)) return Bottom;
+            return Left;
+        }
+
+        public static string Label()
+        {
+            Load();
+            return "Unit Info: " + Current;
+        }
+    }
+
+    /// <summary>
+    /// LiberationSans SDF lacks ★ (U+2605). Add an OS fallback that has the star
+    /// so church / HUD Body text does not draw a box.
+    /// </summary>
+    public static class ChurchStarGlyphs
+    {
+        static TMP_FontAsset s_fallback;
+        static bool s_tried;
+
+        public static void Ensure()
+        {
+            if (s_tried) return;
+            s_tried = true;
+            try
+            {
+                var def = TMP_Settings.defaultFontAsset;
+                if (def != null && def.HasCharacter('\u2605'))
+                    return;
+
+                Font os = Font.CreateDynamicFontFromOSFont(
+                    new[]
+                    {
+                        "Segoe UI Symbol",
+                        "Segoe UI",
+                        "DejaVu Sans",
+                        "FreeSans",
+                        "Noto Sans Symbols",
+                        "Noto Sans",
+                        "Arial Unicode MS",
+                        "Arial"
+                    },
+                    48);
+                if (os == null) return;
+                s_fallback = TMP_FontAsset.CreateFontAsset(os);
+                if (s_fallback == null) return;
+                s_fallback.name = "ChurchStarFallback";
+                Attach(def);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] ChurchStarGlyphs fallback skipped: " + ex.Message);
+            }
+        }
+
+        public static void Apply(TMP_Text tmp)
+        {
+            Ensure();
+            if (tmp == null) return;
+            Attach(tmp.font);
+            if (s_fallback != null && tmp.font == null)
+                tmp.font = s_fallback;
+        }
+
+        public static void ApplyUnder(Transform root)
+        {
+            if (root == null) return;
+            Ensure();
+            var texts = root.GetComponentsInChildren<TMP_Text>(true);
+            if (texts == null) return;
+            for (int i = 0; i < texts.Length; i++)
+                Apply(texts[i]);
+        }
+
+        static void Attach(TMP_FontAsset font)
+        {
+            if (font == null || s_fallback == null) return;
+            if (font.fallbackFontAssetTable == null)
+                font.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset>();
+            if (!font.fallbackFontAssetTable.Contains(s_fallback))
+                font.fallbackFontAssetTable.Add(s_fallback);
         }
     }
 

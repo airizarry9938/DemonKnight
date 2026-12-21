@@ -1,3 +1,4 @@
+// tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -139,10 +140,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "0d4b8648a2034c00110f17ed958230ae89cdef27"; // pin → draft-cap-hire feature 0d4b864
+    public const string HardTipCommitSha = "c48f48f48c338faa49c1419b5155f60b4bdace69"; // pin → church-hud-dock feature c48f48f
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "draft-cap-hire";
+    private const string ExpectedPackageId = "church-hud-dock";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1432,6 +1433,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("draft-cap-land", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-seat", StringComparison.Ordinal) < 0
                 || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyUnitInfoDockLayout", StringComparison.Ordinal) < 0
                 || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowNegotiateOverlay", StringComparison.Ordinal) < 0
                 || body.IndexOf("CancelNegotiate", StringComparison.Ordinal) < 0
@@ -3538,6 +3542,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // Stale compiled Sync may skip the brand-new file while callers already reference it (CS0103).
             HardRestoreFavoriteHeartRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreDraftCapRewardsRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreChurchHudDockRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
             HardRestoreCharacterDatabase(projectRoot, sha, errors, okFiles);
@@ -4541,6 +4546,76 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (draft-cap runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore draft-cap runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: church-hud-dock — HardRestore every file this tip changes, including GameLoop.
+    /// Stale Force Sync skips new filenames; dock/star types compile from GameDataTypes.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreChurchHudDockRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/UI/TownSplitUIController.cs",
+            "Assets/Scripts/UI/PaperDollSeatView.cs",
+            "Assets/Scripts/UI/MainMenuUI.cs",
+            "Assets/Scripts/Systems/TavernDiceMinigame.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("class ChurchStarGlyphs", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
+                        || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing church-hud-dock embed");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / church-hud-dock");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ApplyUnitInfoDockLayout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Horde Arrives", StringComparison.Ordinal) < 0
+                        || text.IndexOf("IsWarbandFull", StringComparison.Ordinal) < 0
+                        || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0))
+                    throw new Exception("SomersetChurchUI missing church HUD dock markers");
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("CanReorderSeatSiblings", StringComparison.Ordinal) < 0
+                        || !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy)))
+                    throw new Exception("PaperDoll missing sibling-skip or boundRecruit");
+                if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("EnsureUnitInfoDockBuilt", StringComparison.Ordinal) < 0)
+                    throw new Exception("MainMenuUI missing unit info dock buttons");
+                if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("BindRuntimeDicePanel", StringComparison.Ordinal) < 0)
+                    throw new Exception("TownSplit missing BindRuntimeDicePanel");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore church-hud-dock runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (church-hud-dock runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore church-hud-dock runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
@@ -5674,6 +5749,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("draft-cap-land")
                    && body.Contains("draft-cap-seat")
                    && body.Contains("draft-cap-hire")
+                   && body.Contains("church-hud-dock")
+                   && body.Contains("EnsureRuntimeTavernDicePanel")
+                   && body.Contains("ApplyUnitInfoDockLayout")
                    && (body.Contains("sync-pin-hardtip-actors")
                        || body.Contains("sync-accept-tip-actors")
                        || body.Contains("battle-bg-fullscreen"));

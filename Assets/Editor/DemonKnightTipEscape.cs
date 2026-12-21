@@ -1,3 +1,4 @@
+// tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -125,7 +126,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "draft-cap-hire";
+    public const string TipPackageId = "church-hud-dock";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1559,6 +1560,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
             {
@@ -1865,7 +1868,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "338c0d62b0e77c256194130ab63cde2a176490b8"; // HardTip SHA fallback → warband-intel-thief feature 338c0d6
+            hard = "c48f48f48c338faa49c1419b5155f60b4bdace69"; // HardTip SHA fallback → church-hud-dock feature c48f48f
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1958,7 +1961,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (draft-cap-hire)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (church-hud-dock)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2762,6 +2765,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", capErrors));
             }
             catch (Exception ex) { log.AppendLine("Draft-cap runtime restore: " + ex.Message); }
+            try
+            {
+                var dockErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, tip, dockErrors, null);
+                log.AppendLine("Church-hud-dock runtime restore errors=" + dockErrors.Count);
+                if (dockErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", dockErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Church-hud-dock runtime restore: " + ex.Message); }
             // tip: fix-enter-church-full-hosts — PreferDelete extras (never restore stubs) THEN ForceOverwrite FULL FIRST.
             try
             {

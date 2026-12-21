@@ -1,3 +1,4 @@
+// tip: church-hud-dock — skip PewSeatHoverHighlight sibling changes while the seat is disabling; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -499,6 +500,17 @@ namespace ArthurianAutobattler
 
         public bool IsKeyboardFocused => keyboardFocused;
 
+        public bool IsHovering => hovering;
+
+        bool CanReorderSeatSiblings()
+        {
+            if (!isActiveAndEnabled) return false;
+            if (!gameObject.activeInHierarchy) return false;
+            Transform p = transform.parent;
+            if (p != null && !p.gameObject.activeInHierarchy) return false;
+            return true;
+        }
+
         void EnsureRim()
         {
             if (rim == null)
@@ -605,6 +617,10 @@ namespace ArthurianAutobattler
         {
             hovering = false;
             // Keep menuLocked so re-enable after brief disable still shows selection.
+            // Skip ApplyVisual sibling changes — RivalryCover / PewHoverRim SetAsLastSibling
+            // throws while the seat (or parent) is deactivating on quit.
+            if (!CanReorderSeatSiblings())
+                return;
             ApplyVisual();
         }
 
@@ -647,9 +663,12 @@ namespace ArthurianAutobattler
             rivalryCover.raycastTarget = false;
             rivalryCover.color = RivalryCoverColor;
             // Cover the unit art; gold hover/select rim stays in front when both are on.
-            rivalryCover.transform.SetAsLastSibling();
-            var rimTf = transform.Find(RimName);
-            if (rimTf != null) rimTf.SetAsLastSibling();
+            if (CanReorderSeatSiblings())
+            {
+                rivalryCover.transform.SetAsLastSibling();
+                var rimTf = transform.Find(RimName);
+                if (rimTf != null) rimTf.SetAsLastSibling();
+            }
         }
 
         void ApplyRivalryCover()
@@ -684,10 +703,13 @@ namespace ArthurianAutobattler
             friendCover.sprite = null;
             friendCover.raycastTarget = false;
             friendCover.color = FriendCoverColor;
-            friendCover.transform.SetAsLastSibling();
-            if (rivalryCover != null) rivalryCover.transform.SetAsLastSibling();
-            var rimTf = transform.Find(RimName);
-            if (rimTf != null) rimTf.SetAsLastSibling();
+            if (CanReorderSeatSiblings())
+            {
+                friendCover.transform.SetAsLastSibling();
+                if (rivalryCover != null) rivalryCover.transform.SetAsLastSibling();
+                var rimTf = transform.Find(RimName);
+                if (rimTf != null) rimTf.SetAsLastSibling();
+            }
         }
 
         void ApplyFriendCover()
