@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — March creates AutoBattlerEngine; sprite outlines; one Force Write menu; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -127,7 +128,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "church-select-dock";
+    public const string TipPackageId = "march-sprite-highlight";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1443,7 +1444,9 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("upgrade-hud-stack", StringComparison.Ordinal) < 0
                 || body.IndexOf("tab8-playlist", StringComparison.Ordinal) < 0
                 || body.IndexOf("CountHeldFreeItemsAndUpgrades", StringComparison.Ordinal) < 0
-                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0)
+                || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
+                || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
                 return false;
@@ -1563,6 +1566,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
@@ -1872,7 +1876,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "6eefb9ca9f0c842a926c77fe46aafdd33a9601bb"; // HardTip SHA fallback → church-select-dock feature 6eefb9c
+            hard = "9eb2b3d3d03566f32da32c572a2b9172c4a805d6"; // HardTip SHA fallback → march-sprite-highlight feature 9eb2b3d
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1965,10 +1969,11 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (church-select-dock)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (march-sprite-highlight)", false, 0)]
     
     public static void EscapeMenu()
     {
+        try { ArthurianSyncFromGitHub.DeleteDuplicateForceWriteTipActorsHost(); } catch { /* ignore */ }
         // Manual Escape clears session gates so a stuck Downloads project can recover.
         // tip: fix-menu-eventsystem-raycast — explicit menu SoftPromote Persist untouched; clear strip latches.
         SessionState.EraseBool(OnLoadSessionGate);

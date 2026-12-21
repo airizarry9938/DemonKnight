@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — ChurchStarGlyphs loads a real OS fallback; dock labels skip U+2713; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Esc dock Left/Right only, pews stay on dock; SoftPromote Persist untouched.
 // tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; awards taller; unit info dock Left/Right/Bottom; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -8153,13 +8154,28 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
     }
 
     /// <summary>
-    /// LiberationSans SDF lacks ★ (U+2605). Add an OS fallback that has the star
-    /// so church / HUD Body text does not draw a box.
+    /// LiberationSans SDF lacks ★ (U+2605) and ✓ (U+2713). Add an OS fallback that
+    /// actually loads so church / HUD Body text does not draw a box. Tries fonts one
+    /// at a time — Segoe UI Symbol is skipped when the face cannot load.
     /// </summary>
     public static class ChurchStarGlyphs
     {
         static TMP_FontAsset s_fallback;
         static bool s_tried;
+
+        static readonly string[] FallbackFaces =
+        {
+            "DejaVu Sans",
+            "FreeSans",
+            "Liberation Sans",
+            "Noto Sans Symbols",
+            "Noto Sans",
+            "Noto Sans Symbols 2",
+            "Arial Unicode MS",
+            "Arial",
+            "Segoe UI Symbol",
+            "Segoe UI"
+        };
 
         public static void Ensure()
         {
@@ -8168,31 +8184,68 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             try
             {
                 var def = TMP_Settings.defaultFontAsset;
-                if (def != null && def.HasCharacter('\u2605'))
+                if (def != null && def.HasCharacter('\u2605') && def.HasCharacter('\u2713'))
                     return;
 
-                Font os = Font.CreateDynamicFontFromOSFont(
-                    new[]
-                    {
-                        "Segoe UI Symbol",
-                        "Segoe UI",
-                        "DejaVu Sans",
-                        "FreeSans",
-                        "Noto Sans Symbols",
-                        "Noto Sans",
-                        "Arial Unicode MS",
-                        "Arial"
-                    },
-                    48);
-                if (os == null) return;
-                s_fallback = TMP_FontAsset.CreateFontAsset(os);
-                if (s_fallback == null) return;
-                s_fallback.name = "ChurchStarFallback";
-                Attach(def);
+                string[] installed = null;
+                try { installed = Font.GetOSInstalledFontNames(); } catch { installed = null; }
+
+                for (int i = 0; i < FallbackFaces.Length; i++)
+                {
+                    string face = FallbackFaces[i];
+                    // Segoe is the face that logs "Unable to load font face" when missing.
+                    if (face.IndexOf("Segoe", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        && installed != null && installed.Length > 0
+                        && !FaceIsInstalled(installed, face))
+                        continue;
+                    if (TryLoadFace(face, def))
+                        return;
+                }
             }
             catch (System.Exception ex)
             {
                 Debug.LogWarning("[DemonKnight] ChurchStarGlyphs fallback skipped: " + ex.Message);
+            }
+        }
+
+        static bool FaceIsInstalled(string[] installed, string face)
+        {
+            if (installed == null || string.IsNullOrEmpty(face)) return false;
+            for (int i = 0; i < installed.Length; i++)
+            {
+                if (string.Equals(installed[i], face, System.StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        static bool TryLoadFace(string face, TMP_FontAsset def)
+        {
+            if (string.IsNullOrEmpty(face)) return false;
+            try
+            {
+                Font os = Font.CreateDynamicFontFromOSFont(face, 48);
+                if (os == null) return false;
+                TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(os);
+                if (asset == null) return false;
+                // Need at least the star or the checkmark; skip faces TMP cannot rasterize.
+                bool hasStar = false;
+                bool hasCheck = false;
+                try { hasStar = asset.HasCharacter('\u2605'); } catch { /* TMP may throw on a bad face */ }
+                try { hasCheck = asset.HasCharacter('\u2713'); } catch { /* same */ }
+                if (!hasStar && !hasCheck)
+                {
+                    UnityEngine.Object.Destroy(asset);
+                    return false;
+                }
+                s_fallback = asset;
+                s_fallback.name = "ChurchStarFallback";
+                Attach(def);
+                return true;
+            }
+            catch
+            {
+                return false;
             }
         }
 

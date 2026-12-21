@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — March creates AutoBattlerEngine; sprite outlines; one Force Write menu; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects, Left/Right dock only, pews stay put; SoftPromote Persist untouched.
 // tip: church-hud-dock — church HUD timer, dice panel, awards, unit-info dock; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -141,10 +142,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "6eefb9ca9f0c842a926c77fe46aafdd33a9601bb"; // pin → church-select-dock feature 6eefb9c
+    public const string HardTipCommitSha = "9eb2b3d3d03566f32da32c572a2b9172c4a805d6"; // pin → march-sprite-highlight feature 9eb2b3d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "church-select-dock";
+    private const string ExpectedPackageId = "march-sprite-highlight";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -164,6 +165,9 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "church-select-dock",
+            "church-hud-dock",
+            "draft-cap-hire",
             "draft-cap-seat",
             "draft-cap-land",
             "draft-cap-rewards",
@@ -1304,6 +1308,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ReturnOneToPew", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsGameplayPaused", StringComparison.Ordinal) < 0
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
+                || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
@@ -1436,6 +1442,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("draft-cap-hire", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("SelectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
@@ -1565,9 +1572,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: rivalry-highlight — purple rival cover API must land with the seat view.
             if (body.IndexOf("SetRivalryCover", StringComparison.Ordinal) < 0
                 || body.IndexOf("BindRecruit", StringComparison.Ordinal) < 0
-                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0)
+                || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("PlaceSpriteRim", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll missing SetRivalryCover / BindRecruit (rivalry-highlight)";
+                why = "PaperDoll missing SetRivalryCover / BindRecruit / PlaceSpriteRim (march-sprite-highlight)";
                 return false;
             }
             // tip: draft-cap-seat — PaperDollSeatView must declare boundRecruit. A file-wide search matches PewSeatHoverHighlight and still CS0103.
@@ -1750,6 +1759,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
@@ -2603,6 +2613,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: hard-gdt-partial-seal — TipEscape TipLadder FIRST (tip TipEscape survives stale Sync compile).
         // SoftPromote Persist untouched.
         string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        DeleteDuplicateForceWriteTipActorsHost(projectRoot);
         try
         {
             ClearStripHostsHardWriteLatches();
@@ -2769,6 +2780,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        DeleteDuplicateForceWriteTipActorsHost(projectRoot);
         // Always clear stale Architect/PaperDoll editor copies before host overwrite.
         NukeStaleArchitectAndPaperDollEditors(projectRoot);
         CloseOpenArchitectWindows();
@@ -4557,7 +4569,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: church-select-dock — HardRestore every file this tip changes, including GameLoop.
+    /// tip: march-sprite-highlight — HardRestore every file this tip changes, including GameLoop.
     /// Stale Force Sync skips new filenames; dock/star types compile from GameDataTypes.
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -4571,6 +4583,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             "Assets/Scripts/Data/GameDataTypes.cs",
             "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/Combat/AutoBattlerEngine.cs",
             "Assets/Scripts/UI/SomersetChurchUI.cs",
             "Assets/Scripts/UI/TownSplitUIController.cs",
             "Assets/Scripts/UI/PaperDollSeatView.cs",
@@ -4589,17 +4602,26 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("class ChurchStarGlyphs", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                        || text.IndexOf("FaceIsInstalled", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) < 0
                         || text.IndexOf("const string Bottom", StringComparison.Ordinal) >= 0))
-                    throw new Exception("GameDataTypes missing church-select-dock embed");
+                    throw new Exception("GameDataTypes missing march-sprite-highlight embed");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                         || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-hud-dock", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                        || text.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                         || text.IndexOf("RefreshPewVeteranBadges", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / church-select-dock");
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / march-sprite-highlight");
+                if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("EnsureExists", StringComparison.Ordinal) < 0
+                        || text.IndexOf("EnsureBattleHosts", StringComparison.Ordinal) < 0
+                        || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0))
+                    throw new Exception("AutoBattlerEngine missing EnsureExists / march-sprite-highlight");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
                         || text.IndexOf("ApplyUnitInfoDockLayout", StringComparison.Ordinal) < 0
@@ -4609,16 +4631,21 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
                         || text.IndexOf("RelayoutChurchSeatsAfterDock", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0))
-                    throw new Exception("SomersetChurchUI missing church-select-dock markers");
+                    throw new Exception("SomersetChurchUI missing march-sprite-highlight markers");
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("CanReorderSeatSiblings", StringComparison.Ordinal) < 0
                         || text.IndexOf("RememberSeatIndex", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PlaceSpriteRim", StringComparison.Ordinal) < 0
+                        || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                         || !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy)))
-                    throw new Exception("PaperDoll missing sibling-skip or boundRecruit");
+                    throw new Exception("PaperDoll missing sibling-skip, boundRecruit, or sprite rim");
                 if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("EnsureUnitInfoDockBuilt", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-select-dock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Unit Info: Left  [on]", StringComparison.Ordinal) < 0
                         || text.IndexOf("UnitInfoDock.Bottom", StringComparison.Ordinal) >= 0))
                     throw new Exception("MainMenuUI missing Left/Right unit info dock");
                 if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase)
@@ -5368,6 +5395,40 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         return true;
     }
 
+    /// <summary>
+    /// tip: march-sprite-highlight — leftover DemonKnightForceWriteTipActors.cs re-registers
+    /// Arthurian/!!! Force Write Tip Actors Only. Delete it so TipEscape is the one host.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static void DeleteDuplicateForceWriteTipActorsHost(string projectRoot = null)
+    {
+        try
+        {
+            projectRoot ??= Directory.GetParent(Application.dataPath)!.FullName;
+            string rel = "Assets/Editor/DemonKnightForceWriteTipActors.cs";
+            string dest = Path.Combine(projectRoot, "Assets", "Editor", "DemonKnightForceWriteTipActors.cs");
+            if (!File.Exists(dest) && !File.Exists(dest + ".meta")) return;
+            try
+            {
+                if (!AssetDatabase.DeleteAsset(rel))
+                {
+                    TryDeleteFile(dest);
+                    if (File.Exists(dest + ".meta")) File.Delete(dest + ".meta");
+                }
+            }
+            catch
+            {
+                TryDeleteFile(dest);
+                if (File.Exists(dest + ".meta")) File.Delete(dest + ".meta");
+            }
+            Debug.LogWarning("[DemonKnight] Removed duplicate menu host DemonKnightForceWriteTipActors.cs");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DemonKnight] Duplicate Force Write Tip Actors host delete skip: " + ex.Message);
+        }
+    }
+
     private static void TryDeleteFile(string path)
     {
         if (!File.Exists(path)) return;
@@ -5460,6 +5521,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("draft-cap-seat")
                    && body.Contains("draft-cap-hire")
                    && body.Contains("church-select-dock")
+                   && body.Contains("march-sprite-highlight")
+                   && body.Contains("EnsureBattleEngineReady")
                    && body.Contains("RefreshPewVeteranBadges")
                    && body.Contains("unlockedDraftCap")
                    && body.Contains("EffectiveFrontlineSize")
@@ -5772,6 +5835,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("draft-cap-hire")
                    && body.Contains("church-hud-dock")
                    && body.Contains("church-select-dock")
+                   && body.Contains("march-sprite-highlight")
                    && body.Contains("SelectChurchUnit")
                    && body.Contains("DeselectChurchUnit")
                    && body.Contains("RelayoutChurchSeatsAfterDock")
@@ -5804,6 +5868,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    // tip: overhaul-autobattler-cs0246 — overhaul victory ledger no longer calls FlockEconomy.
                    // Accept the live BuildVictoryLedger body, or the retained FlockEconomy token for older tips.
                    && body.Contains("class AutoBattlerEngine")
+                   && body.Contains("EnsureExists")
+                   && body.Contains("march-sprite-highlight")
                    && (body.Contains("BuildVictoryLedger") || body.Contains("FlockEconomy"))
                    && body.Contains("ApplyLinePierceSplash")
                    && body.Contains("row-attack-defense")

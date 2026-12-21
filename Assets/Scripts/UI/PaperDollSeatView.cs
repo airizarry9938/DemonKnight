@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — purple rivalry and orange friend marks are sprite outlines, not filled boxes; SoftPromote Persist untouched.
 // tip: church-select-dock — LMB selects, RMB deselects; seat index survives dock reflow; SoftPromote Persist untouched.
 // tip: church-hud-dock — skip PewSeatHoverHighlight sibling changes while the seat is disabling; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -395,10 +396,10 @@ namespace ArthurianAutobattler
         static readonly Color RimIdle = new Color(1f, 0.92f, 0.40f, 0f);
         static readonly Color RimHover = new Color(1f, 0.92f, 0.35f, 1f);
         static readonly Color RimSelected = new Color(1f, 0.82f, 0.20f, 1f);
-        // tip: rivalry-highlight — purple wash, partly transparent so the unit art stays readable.
-        static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.46f);
-        // tip: negotiate-bribe — warm gold wash for Dear Friend links.
-        static readonly Color FriendCoverColor = new Color(0.85f, 0.62f, 0.12f, 0.42f);
+        // tip: rivalry-highlight / march-sprite-highlight — purple rim around the sprite (no filled box).
+        static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.95f);
+        // tip: negotiate-bribe / march-sprite-highlight — orange/gold rim for Dear Friend links.
+        static readonly Color FriendCoverColor = new Color(0.95f, 0.55f, 0.12f, 0.95f);
         const string FriendCoverName = "FriendCover";
 
         static Sprite s_outlineSprite;
@@ -461,8 +462,8 @@ namespace ArthurianAutobattler
         public RecruitInstance BoundRecruit => boundRecruit;
 
         /// <summary>
-        /// tip: rivalry-highlight — purple partly transparent cover while this unit is a live rival
-        /// of the selected church or warband unit. Hover and selection chrome stay independent.
+        /// tip: rivalry-highlight / march-sprite-highlight — purple outline around the sprite while
+        /// this unit is a live rival of the selected church or warband unit. No filled box over the art.
         /// SoftPromote Persist untouched.
         /// </summary>
         public void SetRivalryCover(bool covered)
@@ -476,8 +477,8 @@ namespace ArthurianAutobattler
         public bool IsRivalryCovered => rivalryCovered;
 
         /// <summary>
-        /// tip: negotiate-bribe — warm gold partly transparent cover for Dear Friend links.
-        /// Rival purple wins if both would apply.
+        /// tip: negotiate-bribe / march-sprite-highlight — orange outline around the sprite for Dear Friend links.
+        /// Rival purple wins if both would apply. No filled box over the art.
         /// </summary>
         public void SetFriendCover(bool covered)
         {
@@ -646,6 +647,24 @@ namespace ArthurianAutobattler
             }
             transform.localScale = lit ? HoverScale : baseScale;
             ApplyRivalryCover();
+            ApplyFriendCover();
+        }
+
+        static void StyleSpriteRim(Image img, Color color)
+        {
+            if (img == null) return;
+            ApplyOutlineStyle(img);
+            img.raycastTarget = false;
+            img.color = color;
+        }
+
+        static void PlaceSpriteRim(RectTransform rt)
+        {
+            if (rt == null) return;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(-6f, -6f);
+            rt.offsetMax = new Vector2(6f, 6f);
         }
 
         void EnsureRivalryCover()
@@ -660,17 +679,11 @@ namespace ArthurianAutobattler
             {
                 var go = new GameObject(RivalryCoverName, typeof(RectTransform), typeof(Image));
                 go.transform.SetParent(transform, false);
-                var rt = go.GetComponent<RectTransform>();
-                rt.anchorMin = Vector2.zero;
-                rt.anchorMax = Vector2.one;
-                rt.offsetMin = Vector2.zero;
-                rt.offsetMax = Vector2.zero;
                 rivalryCover = go.GetComponent<Image>();
             }
-            rivalryCover.sprite = null;
-            rivalryCover.raycastTarget = false;
-            rivalryCover.color = RivalryCoverColor;
-            // Cover the unit art; gold hover/select rim stays in front when both are on.
+            PlaceSpriteRim(rivalryCover.rectTransform);
+            StyleSpriteRim(rivalryCover, RivalryCoverColor);
+            // Outline sits around the sprite; gold hover/select rim stays in front when both are on.
             if (CanReorderSeatSiblings())
             {
                 rivalryCover.transform.SetAsLastSibling();
@@ -701,16 +714,10 @@ namespace ArthurianAutobattler
             {
                 var go = new GameObject(FriendCoverName, typeof(RectTransform), typeof(Image));
                 go.transform.SetParent(transform, false);
-                var rt = go.GetComponent<RectTransform>();
-                rt.anchorMin = Vector2.zero;
-                rt.anchorMax = Vector2.one;
-                rt.offsetMin = Vector2.zero;
-                rt.offsetMax = Vector2.zero;
                 friendCover = go.GetComponent<Image>();
             }
-            friendCover.sprite = null;
-            friendCover.raycastTarget = false;
-            friendCover.color = FriendCoverColor;
+            PlaceSpriteRim(friendCover.rectTransform);
+            StyleSpriteRim(friendCover, FriendCoverColor);
             if (CanReorderSeatSiblings())
             {
                 friendCover.transform.SetAsLastSibling();

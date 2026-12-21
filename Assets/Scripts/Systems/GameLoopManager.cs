@@ -1,3 +1,4 @@
+// tip: march-sprite-highlight — March creates AutoBattlerEngine when the scene is missing it; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-select-dock — star redraw keeps existing pews; LMB select / RMB deselect; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-hud-dock — Horde timer + wave on HUD; runtime dice panel; unit info dock; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -501,7 +502,7 @@ namespace ArthurianAutobattler
             ResolveChurchUI();
             if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
             if (rngGenerator == null) rngGenerator = FindFirstObjectByType<TownRNGGenerator>();
-            if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
+            EnsureBattleEngineReady();
 
             // tip: fix-menu-eventsystem-raycast — belt before ShowMenu (Merlin may be missing in Downloads).
             MainMenuUI.EnsureEventSystem();
@@ -2293,8 +2294,7 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
-            if (battleEngine == null)
+            if (EnsureBattleEngineReady() == null)
             {
                 Debug.LogError("[DemonKnight] AUTO-MARCH blocked — AutoBattlerEngine missing in scene.");
                 return;
@@ -2307,6 +2307,25 @@ namespace ArthurianAutobattler
                 BuildWarMarchMessage() + "\nThe Horde Arrives — no holding the line.",
                 BeginConfirmedBattle,
                 WarMarchConfirmUI.AutoMarchSeconds);
+        }
+
+        /// <summary>
+        /// tip: march-sprite-highlight — find or create AutoBattlerEngine. March must not block
+        /// when the engine can be created. SoftPromote Persist untouched.
+        /// </summary>
+        public AutoBattlerEngine EnsureBattleEngineReady()
+        {
+            try
+            {
+                battleEngine = AutoBattlerEngine.EnsureExists();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] AutoBattlerEngine.EnsureExists failed: " + ex.Message);
+                if (battleEngine == null)
+                    battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
+            }
+            return battleEngine;
         }
 
         /// <summary>
@@ -2649,8 +2668,8 @@ namespace ArthurianAutobattler
                 return;
             }
 
-            if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
-            if (battleEngine == null)
+            // tip: march-sprite-highlight — create the engine at runtime; do not block March when it can be created.
+            if (EnsureBattleEngineReady() == null)
             {
                 Debug.LogError("[DemonKnight] MARCH blocked — AutoBattlerEngine missing in scene.");
                 return;
@@ -2688,8 +2707,7 @@ namespace ArthurianAutobattler
                 DemonKnightCompatApi.FlashMarchBlocked(church, "Hire at least one soul before March to War.");
                 return;
             }
-            if (battleEngine == null) battleEngine = FindFirstObjectByType<AutoBattlerEngine>();
-            if (battleEngine == null) return;
+            if (EnsureBattleEngineReady() == null) return;
 
             lastEarlyStartBonusGold = 0;
             if (GetRemainingTime() >= EarlyStartRemainSeconds)
