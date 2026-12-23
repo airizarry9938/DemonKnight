@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: veteran-stars — each survived wave adds one ★, uncapped; SoftPromote Persist untouched.
 // tip: battle-zoom-out — churchyard camera frames every FRONT/BACK unit and the full background; SoftPromote Persist untouched.
@@ -88,6 +89,12 @@ namespace ArthurianAutobattler
                 || string.Equals(slotId, CombatPresentationSlots.Action1, System.StringComparison.OrdinalIgnoreCase)
                 || string.Equals(slotId, "action1", System.StringComparison.OrdinalIgnoreCase))
                 slot = profile.FindAttackSlot(unitType);
+            else if (string.Equals(slotId, CombatPresentationSlots.GetHit, System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slotId, "gethit", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slotId, "Get Hit", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(slotId, "hit", System.StringComparison.OrdinalIgnoreCase))
+                // tip: peasant-hit-victory — Peasant Get Hit frames under get_hit / Get Hit / Hit still play.
+                slot = profile.FindGetHitSlot(unitType);
             else
                 slot = profile.FindSlot(unitType, slotId);
             if (slot == null || !slot.HasContent) return null;

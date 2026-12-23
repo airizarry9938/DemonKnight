@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
@@ -140,7 +141,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "get-hit-slot";
+    public const string TipPackageId = "peasant-hit-victory";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1591,6 +1592,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
                 || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("get-hit-slot", StringComparison.Ordinal) < 0
+                || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
@@ -1615,6 +1617,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("basic_attack_1", StringComparison.Ordinal) < 0
                 || body.IndexOf("get_hit", StringComparison.Ordinal) < 0
                 || body.IndexOf("get-hit-slot", StringComparison.Ordinal) < 0
+                || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0)
             {
@@ -1905,7 +1908,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "e9eb299b0ab976f624c03c99129ea8758e486992"; // HardTip SHA fallback → get-hit-slot feature e9eb299
+            hard = "96517cc11585957779fdfec24b1b39780607ae53"; // HardTip SHA fallback → peasant-hit-victory party-respect 96517cc
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1998,7 +2001,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (get-hit-slot)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (peasant-hit-victory)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3172,6 +3175,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
                         || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                         || body.IndexOf("get-hit-slot", StringComparison.Ordinal) < 0
+                || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || body.IndexOf("★ VALOR", StringComparison.Ordinal) < 0)
                         throw new Exception("PaperDollSeatView missing sprite-hug outline (" + TipPackageId + ")");
                 }

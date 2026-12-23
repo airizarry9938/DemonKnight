@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -635,17 +636,48 @@ namespace ArthurianAutobattler
         /// <summary>Hit flash / Tab 7 Get Hit on the unit that was struck. Empty Get Hit falls back to Defend.</summary>
         public void TriggerHitVisual(CombatUnit target)
         {
-            if (this == null || !isActiveAndEnabled || target == null) return;
-            if (activeActors.TryGetValue(target.unitID, out var def) && def != null)
+            if (this == null || target == null) return;
+            // tip: peasant-hit-victory — enemy connecting hits still reach Peasant actors.
+            if (!isActiveAndEnabled)
+                gameObject.SetActive(true);
+            var def = ResolveActor(target);
+            if (def != null)
                 def.PlayHitFlash();
         }
 
         /// <summary>Dice Block stance: Tab 7 defend slot, no attack lunge.</summary>
         public void TriggerDefendVisual(CombatUnit defender)
         {
-            if (this == null || !isActiveAndEnabled || defender == null) return;
-            if (activeActors.TryGetValue(defender.unitID, out var actor) && actor != null)
+            if (this == null || defender == null) return;
+            if (!isActiveAndEnabled)
+                gameObject.SetActive(true);
+            var actor = ResolveActor(defender);
+            if (actor != null)
                 actor.PlayDefendStance();
+        }
+
+        /// <summary>
+        /// tip: peasant-hit-victory — unitID lookup first; if a Peasant id miss occurs,
+        /// scan live actors by bound CombatUnit so the enemy hit still plays Get Hit.
+        /// </summary>
+        UnitVisualActor ResolveActor(CombatUnit unit)
+        {
+            if (unit == null) return null;
+            if (!string.IsNullOrEmpty(unit.unitID)
+                && activeActors.TryGetValue(unit.unitID, out var byId)
+                && byId != null)
+                return byId;
+            foreach (var kvp in activeActors)
+            {
+                var actor = kvp.Value;
+                if (actor == null || actor.boundUnit == null) continue;
+                if (ReferenceEquals(actor.boundUnit, unit))
+                    return actor;
+                if (!string.IsNullOrEmpty(unit.unitID)
+                    && string.Equals(actor.boundUnit.unitID, unit.unitID, System.StringComparison.Ordinal))
+                    return actor;
+            }
+            return null;
         }
 
         /// <summary>Miss face beat. Combat does not wait on this flash.</summary>

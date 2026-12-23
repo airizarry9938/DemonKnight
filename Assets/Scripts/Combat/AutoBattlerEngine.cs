@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -1257,6 +1258,8 @@ namespace ArthurianAutobattler
             if (target != null && !target.isDemon && target.blockChance > 0f && Random.value < target.blockChance)
             {
                 BattlefieldVisualizer.Instance?.SpawnPopup(target, "BLOCK!", new Color(0.6f, 0.8f, 1f));
+                // tip: peasant-hit-victory — Block stays Defend; a connecting hit is Get Hit.
+                BattlefieldVisualizer.Instance?.TriggerDefendVisual(target);
                 return 0;
             }
             if (target != null && target.bulwarkKnight)
@@ -1324,7 +1327,9 @@ namespace ArthurianAutobattler
             }
 
             target.currentHealth -= finalDamage;
-            BattlefieldVisualizer.Instance?.TriggerHitVisual(target);
+            // tip: peasant-hit-victory — enemy attack that connects on a Peasant plays Get Hit.
+            if (finalDamage > 0)
+                BattlefieldVisualizer.Instance?.TriggerHitVisual(target);
             if (finalDamage > 0)
                 BattlefieldVisualizer.Instance?.SpawnPopup(target, $"-{finalDamage}", Color.red);
             if (target.bulwarkKnight && attacker != null && attacker.IsAlive && attacker.isDemon && finalDamage > 0)
@@ -1404,6 +1409,7 @@ namespace ArthurianAutobattler
 
             int splash = Mathf.Max(1, Mathf.RoundToInt(primaryDamage * 0.35f));
             behind.currentHealth -= splash;
+            BattlefieldVisualizer.Instance?.TriggerHitVisual(behind);
             BattlefieldVisualizer.Instance?.SpawnPopup(
                 behind, $"PIERCE -{splash}", new Color(1f, 0.55f, 0.2f));
             if (behind.currentHealth <= 0)
@@ -1684,8 +1690,7 @@ namespace ArthurianAutobattler
                 Debug.Log(
                     $"[DemonKnight] Wave {currentBattleNumber} lost (no gold). Survivors on pews with ★ → defeat continue tip no-gold-on-wipe.");
                 PerkDraftManager.SuppressAllPerkUi();
-                var merlinLoss = MerlinResurrectionManager.Instance
-                                 ?? FindFirstObjectByType<MerlinResurrectionManager>();
+                var merlinLoss = MerlinResurrectionManager.EnsureExists();
                 if (merlinLoss != null)
                     merlinLoss.TriggerWaveDefeatContinueScreen(currentBattleNumber, 0);
                 else
@@ -1705,9 +1710,10 @@ namespace ArthurianAutobattler
                 loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
                 if (loop != null)
                 {
-                    if (loop.townCanvasObj != null) loop.townCanvasObj.SetActive(true);
-                    if (loop.battlefieldArenaObj != null) loop.battlefieldArenaObj.SetActive(false);
-                    // tip: pew-return-stars-night — belt: any leftover non-persist hired → pews.
+                    // tip: peasant-hit-victory — show victory before hiding the arena so a
+                    // canvas parented under the fight cannot vanish with the battlefield.
+                    if (loop.currentPhase != GamePhase.Resurrection)
+                        loop.currentPhase = GamePhase.Resurrection;
                     if (loop.recruitedParty != null
                         && loop.recruitedParty.Any(r => r != null
                                                         && !GameLoopManager.UnitPersistsAcrossWaves(r.unitType)))
@@ -1722,19 +1728,43 @@ namespace ArthurianAutobattler
                     $"[DemonKnight] Wave {clearedWave} cleared (+{goldEarned}g). Showing victory → Next Night tip pew-return-stars-night.");
                 PerkDraftManager.SuppressAllPerkUi();
                 // Victory screen with Next Night (advances night). Do not silent-return to town.
-                var merlin = MerlinResurrectionManager.Instance
-                             ?? FindFirstObjectByType<MerlinResurrectionManager>();
+                var merlin = MerlinResurrectionManager.EnsureExists();
                 if (loop != null) loop.RollKingsDraft();
                 if (loop != null)
                 {
                     DraftCapRewards.ApplyMilestoneCap(loop, clearedWave);
                     DraftCapRewards.OfferThree(loop);
                 }
+                bool showedVictory = false;
                 if (merlin != null)
-                    merlin.TriggerWaveVictoryScreen(clearedWave, goldEarned, flockBreakdown);
-                else
                 {
-                    // Fallback if Merlin missing from scene: bump night and open town.
+                    try
+                    {
+                        merlin.TriggerWaveVictoryScreen(clearedWave, goldEarned, flockBreakdown);
+                        showedVictory = true;
+                    }
+                    catch (System.Exception ex)
+                    {
+                        Debug.LogError("[DemonKnight] Victory screen failed, retrying overlay: " + ex);
+                        try
+                        {
+                            merlin.TriggerWaveVictoryScreen(clearedWave, goldEarned, flockBreakdown);
+                            showedVictory = true;
+                        }
+                        catch (System.Exception retryEx)
+                        {
+                            Debug.LogError("[DemonKnight] Victory screen retry failed: " + retryEx);
+                        }
+                    }
+                }
+                if (loop != null)
+                {
+                    if (loop.townCanvasObj != null) loop.townCanvasObj.SetActive(true);
+                    if (loop.battlefieldArenaObj != null) loop.battlefieldArenaObj.SetActive(false);
+                }
+                if (!showedVictory)
+                {
+                    // Fallback if the overlay still cannot show: bump night and open town.
                     loop?.AdvanceNightCounterAfterWaveWin();
                     loop?.StartTownPhase();
                 }

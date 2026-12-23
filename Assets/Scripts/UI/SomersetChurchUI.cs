@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
@@ -3913,6 +3914,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>
         /// tip: rivalry-highlight / tip: negotiate-bribe / tip: sprite-hug-highlight — while a church or warband unit is
         /// selected, purple/orange alpha outlines hug live rival and friend sprites. Deselect clears rims.
+        /// tip: peasant-hit-victory — a former rival who earned party respect keeps the orange friend rim.
         /// SoftPromote Persist untouched.
         /// </summary>
         public void RefreshRivalryHighlights()
@@ -3924,7 +3926,7 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyLinkCoversToTownButtons(focus);
         }
 
-        /// <summary>tip: rivalry-highlight — deselect / close menus drops every rival/friend cover.</summary>
+        /// <summary>tip: rivalry-highlight — deselect / close menus drops select-only rims. Party-respect orange stays.</summary>
         public void ClearRivalryHighlights()
         {
             ApplyLinkCoversToPews(null);
@@ -3937,11 +3939,17 @@ public class SomersetChurchUI : MonoBehaviour
         {
             if (h == null) return;
             bool rival = focus != null && rec != null && RivalryEvaluator.AreLiveRivals(focus, rec);
+            bool respect = rec != null && rec.earnedPartyRespect
+                           && (focus == null
+                               || rec.HasRespectWith(focus)
+                               || focus.HasRespectWith(rec)
+                               || RivalryEvaluator.AreDearFriends(focus, rec)
+                               || RivalryEvaluator.AreDearFriends(rec, focus));
             bool friend = focus != null && rec != null
                           && (RivalryEvaluator.AreDearFriends(focus, rec)
                               || RivalryEvaluator.AreDearFriends(rec, focus));
             h.SetRivalryCover(rival);
-            h.SetFriendCover(!rival && friend);
+            h.SetFriendCover(!rival && (friend || respect));
         }
 
         void ApplyLinkCoversToPews(RecruitInstance focus)
@@ -6792,6 +6800,9 @@ public class SomersetChurchUI : MonoBehaviour
             UpdateWarbandHudLabel();
             RefreshShepherdsVowBadge(loop);
             EnsureHudTimerLabel();
+            // tip: peasant-hit-victory — keep orange respect rims on former rivals even with no selection.
+            RefreshRivalryHighlights();
+
             if (timerText != null && loop != null)
             {
                 int hudWave = loop.CurrentWaveNumber();

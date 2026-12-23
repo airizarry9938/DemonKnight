@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
@@ -415,6 +416,10 @@ namespace ArthurianAutobattler
         /// </summary>
         public void PlayHitFlash()
         {
+            // tip: peasant-hit-victory — a connecting enemy hit on a Peasant still plays Get Hit
+            // even if the actor GO was inactive. Empty Get Hit falls back to Defend.
+            if (!gameObject.activeSelf)
+                gameObject.SetActive(true);
             if (!gameObject.activeInHierarchy) return;
             // tip: get-hit-slot — PlayHitFlash plays Tab 7 get_hit. Empty Get Hit falls back to defend.
             UnitType type = boundUnit != null ? boundUnit.unitType : UnitType.Peasant;
