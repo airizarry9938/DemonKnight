@@ -1,6 +1,8 @@
+// tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: no-gold-on-wipe — wave loss or warband wipe pays no wave gold; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: clean-orange-highlight — cleaner dear-friend orange sprite rim; SoftPromote Persist untouched.
 // tip: church-alliances-dice — church alliances, thief flash, Negotiate copy, dice antes; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: legends-panel — church HUD Legends opens the panel; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
