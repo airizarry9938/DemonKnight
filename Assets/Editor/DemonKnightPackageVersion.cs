@@ -1,3 +1,4 @@
+// tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
 // tip: church-alliances-dice — church alliances, color key, thief flash, Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD shows Royal Gold and the Legends button; SoftPromote Persist untouched.
@@ -67,7 +68,7 @@ using UnityEngine;
 public static class DemonKnightPackageVersion
 {
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "church-alliances-dice";
+    public const string Id = "bribe-plus-2g";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
@@ -80,7 +81,7 @@ public static class DemonKnightPackageVersion
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
-    public const string GitHint = "church-alliances-dice";
+    public const string GitHint = "bribe-plus-2g";
     
         // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.
@@ -161,8 +162,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → church-alliances-dice feature 97cd853. SoftPromote Persist untouched.
-    public const string HardTipSha = "97cd8532c1018d07af41f8d93349698dd857e947";
+    /// HardTip pin → bribe-plus-2g feature c5ce38a. SoftPromote Persist untouched.
+    public const string HardTipSha = "c5ce38a90eb8fedb4fa33f1dc1a4c67644d95030";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";

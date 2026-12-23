@@ -1,3 +1,4 @@
+// tip: bribe-plus-2g — Pay Bribe charges the discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
 // tip: church-alliances-dice — Negotiate stakes copy is plain and names the battle cost; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and the Legends button; SoftPromote Persist untouched.
@@ -1353,6 +1354,24 @@ namespace ArthurianAutobattler
             return Mathf.Max(0, fee);
         }
 
+        /// <summary>tip: bribe-plus-2g — extra gold on top of the BribeFee the player actually pays.</summary>
+        public const int BribeSurchargeGold = 2;
+
+        /// <summary>
+        /// tip: bribe-plus-2g — Pay Bribe gold = discounted BribeFee + 2g.
+        /// Free Bribe does not use this gold path.
+        /// </summary>
+        public static int PaidBribeFee(RecruitInstance unit)
+        {
+            return EffectiveBribeFee(unit) + BribeSurchargeGold;
+        }
+
+        /// <summary>tip: bribe-plus-2g — player-facing split, e.g. "15g + 2g".</summary>
+        public static string FormatBribeFeeSplit(RecruitInstance unit)
+        {
+            return EffectiveBribeFee(unit) + "g + " + BribeSurchargeGold + "g";
+        }
+
         public static UnitLinkEval EvaluateUnitLinks(RecruitInstance target, List<RecruitInstance> activeWarband)
         {
             var eval = new UnitLinkEval
@@ -1485,6 +1504,8 @@ namespace ArthurianAutobattler
                     + (eval.arthurHalvedPenalties ? " King Arthur cuts that loss in half." : ""));
                 sb.AppendLine(
                     $"A bribe keeps full ATK until Next Night. Skip the bribe and the {totalRivalAtk} ATK loss stays.");
+                sb.AppendLine(
+                    $"Pay Bribe costs {FormatBribeFeeSplit(target)} extra.");
             }
 
             if (eval.friendCount > 0)
