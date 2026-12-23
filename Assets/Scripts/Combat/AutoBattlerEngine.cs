@@ -1,3 +1,4 @@
+// tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -39,6 +40,7 @@ namespace ArthurianAutobattler
     // tip: row-attack-defense — any number of deployed attackers; BACK volleys, FRONT defends; SoftPromote Persist untouched.
     // tip: negotiate-bribe — per-unit rivalry/friend combat tags at battle start; SoftPromote Persist untouched.
     // tip: march-sprite-highlight — EnsureExists creates the engine when Downloads scenes never built one; SoftPromote Persist untouched.
+    // tip: no-gold-on-wipe — wave loss or warband wipe pays no wave gold and does not advance the night as a victory; SoftPromote Persist untouched.
     public class AutoBattlerEngine : MonoBehaviour
     {
         public DemonHordeGenerator hordeGenerator;
@@ -1499,7 +1501,7 @@ namespace ArthurianAutobattler
             var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
             bool parishSafe = loop != null && loop.parishSafeAtBattleStart;
             int deployed = marched;
-            int goldEarned;
+            int goldEarned = 0;
             string flockBreakdown = "";
             int flockUpkeep = 0;
             int netBase = 0;
@@ -1512,8 +1514,10 @@ namespace ArthurianAutobattler
             }
             else
             {
-                goldEarned = DemonKnightCompatApi.WaveLossGold + bounty;
-                netBase = DemonKnightCompatApi.WaveLossGold;
+                // tip: no-gold-on-wipe — wipe or wave loss pays no victory, survivor, star, or consolation gold.
+                goldEarned = loop != null ? loop.ComputeLossGoldTotal() : 0;
+                netBase = 0;
+                bounty = 0;
             }
             if (loop != null) loop.lastFlockUpkeepBreakdown = flockBreakdown;
 
@@ -1603,10 +1607,21 @@ namespace ArthurianAutobattler
             if (nonPersist > 0)
                 Debug.LogError("[DemonKnight] !!! PEW RETURN FAILED — non-persist still hired after ForceWaveDisband !!!");
 
-            // Award gold: win 200 / loss 100 + survivor bounty (+ Taxation if applicable).
+            // Award gold only on a won wave. Loss / wipe pays 0.
             var uiGold = FindFirstObjectByType<TownSplitUIController>()
                          ?? loop?.townUI;
-            if (uiGold != null)
+            if (!playerWon)
+            {
+                goldEarned = 0;
+                netBase = 0;
+                bounty = 0;
+                loop?.ReclaimEarlyStartBonusIfWaveLost();
+                uiGold = FindFirstObjectByType<TownSplitUIController>()
+                         ?? loop?.townUI;
+                Debug.Log(
+                    $"[DemonKnight] Wave lost — no wave gold (survivors={survivors}). purse={(uiGold != null ? uiGold.playerGold : -1)}g.");
+            }
+            else if (uiGold != null)
             {
                 uiGold.playerGold += goldEarned;
                 Debug.Log(
@@ -1666,15 +1681,15 @@ namespace ArthurianAutobattler
                 }
 
                 Debug.Log(
-                    $"[DemonKnight] Wave {currentBattleNumber} lost (+{goldEarned}g). Survivors on pews with ★ → Next Night tip pew-return-stars-night.");
+                    $"[DemonKnight] Wave {currentBattleNumber} lost (no gold). Survivors on pews with ★ → defeat continue tip no-gold-on-wipe.");
                 PerkDraftManager.SuppressAllPerkUi();
                 var merlinLoss = MerlinResurrectionManager.Instance
                                  ?? FindFirstObjectByType<MerlinResurrectionManager>();
                 if (merlinLoss != null)
-                    merlinLoss.TriggerWaveDefeatContinueScreen(currentBattleNumber, goldEarned);
+                    merlinLoss.TriggerWaveDefeatContinueScreen(currentBattleNumber, 0);
                 else
                 {
-                    loop?.AdvanceNightCounterAfterWaveWin();
+                    // Loss is not a victory. Do not bump Night as a wave win.
                     loop?.StartTownPhase();
                     loop?.TryEndRunIfCannotPurchaseAnySoldiers();
                 }

@@ -1,4 +1,6 @@
+// tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
+// tip: no-gold-on-wipe — pews stay put; lost waves pay no gold; SoftPromote Persist untouched.
 // tip: church-alliances-dice — subtler purple/orange sprite rims; quicker one-thief red flash; SoftPromote Persist untouched.
 // tip: legends-panel — pews stay put while HUD Legends opens the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — pews stay put while Royal Gold and Legends return to the HUD; SoftPromote Persist untouched.

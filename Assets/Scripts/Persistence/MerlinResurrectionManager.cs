@@ -1,6 +1,8 @@
+// tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
+// tip: no-gold-on-wipe — wave loss screen pays no consolation gold; SoftPromote Persist untouched.
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 using System;
 using System.Collections;
@@ -521,6 +523,7 @@ namespace ArthurianAutobattler
         /// </summary>
         public void TriggerWaveDefeatContinueScreen(int waveFailed, int goldEarned)
         {
+            goldEarned = 0; // tip: no-gold-on-wipe — defeat screen never reports consolation gold
             if (!gameObject.activeInHierarchy)
                 gameObject.SetActive(true);
             BeginVictoryShow();
@@ -535,7 +538,7 @@ namespace ArthurianAutobattler
             victoryDraftVisible = false;
             HideKingsDraftChrome();
             string msg =
-                $"<b>WAVE LOST</b> — Wave {waveFailed} (+{goldEarned}g consolation).\n"
+                $"<b>WAVE LOST</b> — Wave {waveFailed}. No gold this wave.\n"
                 + "Survivors return to the pews. Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
             LayoutVictoryReadability();
             HideLegacyBankPanel();

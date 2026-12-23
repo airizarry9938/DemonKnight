@@ -1,4 +1,6 @@
+// tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: no-gold-on-wipe — wave loss or warband wipe pays no wave gold; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-alliances-dice — church alliances, thief flash, Negotiate copy, dice antes; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: legends-panel — church HUD Legends opens the panel; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -283,7 +285,8 @@ namespace ArthurianAutobattler
         /// <summary>Base purse for a fresh night / New Game (before bank rune bonus). Overhaul: 240g.</summary>
         public const int StartingGold = 240;
         public const int WaveVictoryGold = 200;
-        public const int WaveLossGold = 100;
+        /// <summary>tip: no-gold-on-wipe — a lost or wiped wave pays no consolation gold.</summary>
+        public const int WaveLossGold = 0;
 
         /// <summary>
         /// tip: somerset-gameplay-overhaul — New Game Normal / Hard / Nightmare. Easy migrates to Normal.
@@ -2832,6 +2835,37 @@ namespace ArthurianAutobattler
                        + (parishSafe ? SafeParishBonusGold : 0)
                        + underSlots * UnderdogBonusPerSlotGold;
             return gold;
+        }
+
+        /// <summary>
+        /// tip: no-gold-on-wipe — a lost or wiped wave pays no wave gold.
+        /// Win path stays on <see cref="ComputeVictoryGoldTotal"/>.
+        /// </summary>
+        public int ComputeLossGoldTotal()
+        {
+            return 0;
+        }
+
+        /// <summary>
+        /// tip: no-gold-on-wipe — Early Start +15g stays only when the wave is won.
+        /// A loss or wipe returns that start bonus so the lost wave pays no gold.
+        /// </summary>
+        public int ReclaimEarlyStartBonusIfWaveLost()
+        {
+            int bonus = Mathf.Max(0, lastEarlyStartBonusGold);
+            lastEarlyStartBonusGold = 0;
+            if (bonus <= 0) return 0;
+            if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
+            if (townUI != null)
+            {
+                townUI.playerGold = Mathf.Max(0, townUI.playerGold - bonus);
+                townUI.UpdateHUD();
+            }
+            var church = ResolveChurchUI();
+            church?.SyncGoldFromTownUI();
+            church?.RefreshHUD();
+            Debug.Log($"[DemonKnight] Wave lost — reclaimed Early Start {bonus}g.");
+            return bonus;
         }
 
         public RecruitInstance RollKingsDraft()
