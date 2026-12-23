@@ -1,3 +1,4 @@
+// tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
@@ -138,7 +139,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "no-gold-bribe-plus-2g-clean-orange";
+    public const string TipPackageId = "knights-valor";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1587,6 +1588,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                 || body.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
@@ -1899,7 +1901,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "82f01ff2490985c798d6de17614524828d6e97b4"; // HardTip SHA fallback → no-gold-bribe-plus-2g-clean-orange feature 82f01ff
+            hard = "f632e2cd8e4b819002fdea309ca9ec1cc5f1351e"; // HardTip SHA fallback → knights-valor feature f632e2c
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1992,7 +1994,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (no-gold-bribe-plus-2g-clean-orange)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (knights-valor)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3163,7 +3165,9 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0
                         || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
                         || body.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
-                        || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0)
+                        || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
+                        || body.IndexOf("★ VALOR", StringComparison.Ordinal) < 0)
                         throw new Exception("PaperDollSeatView missing sprite-hug outline (" + TipPackageId + ")");
                 }
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
