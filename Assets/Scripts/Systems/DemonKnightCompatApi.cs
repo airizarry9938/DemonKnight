@@ -1,3 +1,5 @@
+// tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
+// tip: no-gold-on-wipe — WaveLossGold is 0; SoftPromote Persist untouched.
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -15,8 +17,9 @@ namespace ArthurianAutobattler
     public static class DemonKnightCompatApi
     {
         public const int WaveVictoryGold = 200;
-        public const int WaveLossGold = 100;
-        /// <summary>tip: survive-wave-gold — +20g per living marcher at wave end.</summary>
+        /// <summary>tip: no-gold-on-wipe — a lost or wiped wave pays no consolation gold.</summary>
+        public const int WaveLossGold = 0;
+        /// <summary>tip: survive-wave-gold — +20g per living marcher at wave end on a won wave.</summary>
         public const int SurvivorBountyGold = 20;
 
         const BindingFlags InstancePublic =

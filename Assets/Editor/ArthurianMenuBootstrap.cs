@@ -1,4 +1,6 @@
+// tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
+// tip: no-gold-on-wipe — wave loss or warband wipe pays no wave gold; SoftPromote Persist untouched.
 // tip: church-alliances-dice — church alliances, color key, thief flash, Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD shows Royal Gold and the Legends button; SoftPromote Persist untouched.
@@ -316,11 +318,11 @@ public static class ArthurianMenuBootstrap
             ArthurianSyncFromGitHub.DeleteDuplicateForceWriteTipActorsHost(root);
             ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, "main", dockErrors, null);
             if (dockErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose bribe-plus-2g restore: " + string.Join(" | ", dockErrors));
+                Debug.LogWarning("[DemonKnight] Diagnose no-gold-bribe-plus-2g restore: " + string.Join(" | ", dockErrors));
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[DemonKnight] Diagnose bribe-plus-2g restore skip: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] Diagnose no-gold-bribe-plus-2g restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.
