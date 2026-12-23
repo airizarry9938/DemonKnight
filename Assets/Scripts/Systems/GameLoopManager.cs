@@ -1611,11 +1611,19 @@ namespace ArthurianAutobattler
 
             ApplyLegendVeteranStars(survivors, sb);
 
-            // tip: peasant-hit-victory — experienced survivors who marched with a rival settle that pair,
-            // then re-roll loved/hated so a new friend or rival bond can form. Purple stays live-rivalry only.
-            int settled = RivalryEvaluator.SettleExperiencedWaveRivalries(survivors);
+            // tip: peasant-hit-victory — after a won wave, former rivals earn respect with the current party.
+            // Purple rivalry rims drop. Former rivals keep an orange friend rim so the player can see it.
+            var currentParty = new List<RecruitInstance>(survivors);
+            foreach (var r in recruitedParty)
+            {
+                if (r == null || string.IsNullOrEmpty(r.unitID)) continue;
+                if (survivingUnitIds.Contains(r.unitID)) continue;
+                if (r.isDeployed) continue; // marched and died — not in the current party
+                currentParty.Add(r);
+            }
+            int settled = RivalryEvaluator.SettleExperiencedWaveRivalries(currentParty);
             if (settled > 0)
-                sb.AppendLine($"Settled rivalries: {settled}");
+                sb.AppendLine($"Party respect: {settled} settled rivalr{(settled == 1 ? "y" : "ies")}");
 
             lastPromotionCardText = sb.ToString();
             if (mythicBanner)

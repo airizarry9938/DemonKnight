@@ -44,6 +44,9 @@ namespace ArthurianAutobattler
         public TraitTag lovedTrait;
         /// <summary>tip: peasant-hit-victory — settled rival unitIDs after an experienced wave win.</summary>
         public List<string> resolvedRivalUnitIds;
+        /// <summary>tip: peasant-hit-victory — former rival earned respect with the current party.</summary>
+        public bool earnedPartyRespect;
+        public List<string> respectedUnitIds;
         public int intelTierUnlocked;
         public int pewSeatIndex;
         public BodyPosture bodyPosture;
@@ -337,6 +340,10 @@ namespace ArthurianAutobattler
             dest.resolvedRivalUnitIds = src.resolvedRivalUnitIds != null
                 ? new List<string>(src.resolvedRivalUnitIds)
                 : dest.resolvedRivalUnitIds;
+            dest.earnedPartyRespect = dest.earnedPartyRespect || src.earnedPartyRespect;
+            dest.respectedUnitIds = src.respectedUnitIds != null
+                ? new List<string>(src.respectedUnitIds)
+                : dest.respectedUnitIds;
             // tip: scout-sell-battle-pews — merge purchased intel only (never force Full Report).
             dest.intelTierUnlocked = Mathf.Max(dest.intelTierUnlocked, src.intelTierUnlocked);
             dest.bodyPosture = src.bodyPosture;
@@ -489,6 +496,10 @@ namespace ArthurianAutobattler
                 resolvedRivalUnitIds = r.resolvedRivalUnitIds != null
                     ? new List<string>(r.resolvedRivalUnitIds)
                     : new List<string>(),
+                earnedPartyRespect = r.earnedPartyRespect,
+                respectedUnitIds = r.respectedUnitIds != null
+                    ? new List<string>(r.respectedUnitIds)
+                    : new List<string>(),
                 intelTierUnlocked = Mathf.Clamp(r.intelTierUnlocked, 0, 3),
                 pewSeatIndex = r.pewSeatIndex,
                 bodyPosture = r.bodyPosture,
@@ -581,6 +592,10 @@ namespace ArthurianAutobattler
                 lovedTrait = s.lovedTrait,
                 resolvedRivalUnitIds = s.resolvedRivalUnitIds != null
                     ? new List<string>(s.resolvedRivalUnitIds)
+                    : new List<string>(),
+                earnedPartyRespect = s.earnedPartyRespect,
+                respectedUnitIds = s.respectedUnitIds != null
+                    ? new List<string>(s.respectedUnitIds)
                     : new List<string>(),
                 // tip: scout-sell-battle-pews — load saved intel as-is (no free Full Report).
                 intelTierUnlocked = Mathf.Clamp(s.intelTierUnlocked, 0, 3),

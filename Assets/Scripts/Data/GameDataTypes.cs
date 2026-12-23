@@ -238,6 +238,13 @@ namespace ArthurianAutobattler
         /// JsonUtility-safe. Pair stays cleared so a new loved/hated bond can form.
         /// </summary>
         public List<string> resolvedRivalUnitIds = new List<string>();
+        /// <summary>
+        /// tip: peasant-hit-victory — after a won wave, a former rival earns respect with the current party.
+        /// Orange friend rim stays on this unit so the player can see the respect.
+        /// </summary>
+        public bool earnedPartyRespect;
+        /// <summary>unitIDs this soul now respects after a settled rivalry.</summary>
+        public List<string> respectedUnitIds = new List<string>();
         public int intelTierUnlocked = 0;
 
         /// <summary>Persistent seat in the Somerset church (0–47).</summary>
@@ -476,6 +483,30 @@ namespace ArthurianAutobattler
                     return;
             }
             resolvedRivalUnitIds.Add(otherUnitId);
+        }
+
+        public bool HasRespectWith(RecruitInstance other)
+        {
+            if (other == null || string.IsNullOrEmpty(other.unitID) || respectedUnitIds == null)
+                return false;
+            for (int i = 0; i < respectedUnitIds.Count; i++)
+            {
+                if (string.Equals(respectedUnitIds[i], other.unitID, StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
+        }
+
+        public void RememberRespect(string otherUnitId)
+        {
+            if (string.IsNullOrEmpty(otherUnitId)) return;
+            respectedUnitIds ??= new List<string>();
+            for (int i = 0; i < respectedUnitIds.Count; i++)
+            {
+                if (string.Equals(respectedUnitIds[i], otherUnitId, StringComparison.Ordinal))
+                    return;
+            }
+            respectedUnitIds.Add(otherUnitId);
         }
 
         /// <summary>Copy modular ids + tints from appearance (spawn / rebind).</summary>
@@ -824,6 +855,10 @@ namespace ArthurianAutobattler
                 lovedTrait = src.lovedTrait,
                 resolvedRivalUnitIds = src.resolvedRivalUnitIds != null
                     ? new List<string>(src.resolvedRivalUnitIds)
+                    : new List<string>(),
+                earnedPartyRespect = src.earnedPartyRespect,
+                respectedUnitIds = src.respectedUnitIds != null
+                    ? new List<string>(src.respectedUnitIds)
                     : new List<string>(),
                 intelTierUnlocked = src.intelTierUnlocked,
                 pewSeatIndex = src.pewSeatIndex,
@@ -1323,8 +1358,9 @@ namespace ArthurianAutobattler
             if (a == null || b == null) return false;
             if (ReferenceEquals(a, b)) return false;
             if (!string.IsNullOrEmpty(a.unitID) && a.unitID == b.unitID) return false;
-            // tip: peasant-hit-victory — experienced survivors keep a settled pair cleared.
+            // tip: peasant-hit-victory — settled rivals earn party respect; purple rivalry stays off.
             if (a.HasResolvedRivalryWith(b) || b.HasResolvedRivalryWith(a)) return false;
+            if (a.HasRespectWith(b) || b.HasRespectWith(a)) return false;
             // tip: draft-cap-rewards — Peace Treaty sleeps rivalries for one town+wave.
             if (DraftCapRewards.PeaceTreatyLive) return false;
             if (PartySynergyEvaluator.AreTraitRivals(a, b)) return true;
@@ -1341,6 +1377,8 @@ namespace ArthurianAutobattler
             if (target == null || other == null) return false;
             if (ReferenceEquals(target, other)) return false;
             if (!string.IsNullOrEmpty(target.unitID) && target.unitID == other.unitID) return false;
+            // tip: peasant-hit-victory — settled former rivals respect the current party.
+            if (target.HasRespectWith(other) || other.HasRespectWith(target)) return true;
             if (target.lovedTrait == TraitTag.None) return false;
             if (other.primaryTrait == target.lovedTrait) return true;
             if (other.lovedTrait != TraitTag.None && other.lovedTrait == target.lovedTrait) return true;
@@ -1571,62 +1609,54 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// tip: peasant-hit-victory — after a won wave, each experienced survivor who marched
-        /// with a live rival settles that pair. Secondary traits re-roll so a new friend or
-        /// rival bond can form with the remaining crowd. Primary trait stays.
+        /// tip: peasant-hit-victory — after a won wave, a unit that was a rival of the current
+        /// star/unit party earns respect with that party. Purple rivalry rims drop. Orange friend
+        /// rims mark the former rivals. Loved/hated traits stay; respect is a party bond.
         /// </summary>
-        public static int SettleExperiencedWaveRivalries(List<RecruitInstance> marchedSurvivors)
+        public static int SettleExperiencedWaveRivalries(List<RecruitInstance> currentParty)
         {
-            if (marchedSurvivors == null || marchedSurvivors.Count == 0) return 0;
+            if (currentParty == null || currentParty.Count == 0) return 0;
             int cleared = 0;
-            var settled = new HashSet<string>();
-            for (int i = 0; i < marchedSurvivors.Count; i++)
+            var formerRivals = new HashSet<string>();
+            for (int i = 0; i < currentParty.Count; i++)
             {
-                var unit = marchedSurvivors[i];
-                if (unit == null || !unit.IsExperiencedVeteran) continue;
-                for (int j = 0; j < marchedSurvivors.Count; j++)
+                var unit = currentParty[i];
+                if (unit == null) continue;
+                for (int j = i + 1; j < currentParty.Count; j++)
                 {
-                    if (i == j) continue;
-                    var other = marchedSurvivors[j];
+                    var other = currentParty[j];
                     if (other == null) continue;
                     if (!AreLiveRivals(unit, other)) continue;
                     unit.RememberResolvedRival(other.unitID);
                     other.RememberResolvedRival(unit.unitID);
-                    if (!string.IsNullOrEmpty(unit.unitID)) settled.Add(unit.unitID);
-                    if (!string.IsNullOrEmpty(other.unitID)) settled.Add(other.unitID);
+                    if (!string.IsNullOrEmpty(unit.unitID)) formerRivals.Add(unit.unitID);
+                    if (!string.IsNullOrEmpty(other.unitID)) formerRivals.Add(other.unitID);
                     cleared++;
                 }
             }
 
-            for (int i = 0; i < marchedSurvivors.Count; i++)
+            if (formerRivals.Count == 0) return 0;
+
+            for (int i = 0; i < currentParty.Count; i++)
             {
-                var unit = marchedSurvivors[i];
-                if (unit == null || string.IsNullOrEmpty(unit.unitID) || !settled.Contains(unit.unitID))
-                    continue;
-                AmendRelationshipsAfterSettledRivalry(unit);
+                var unit = currentParty[i];
+                if (unit == null || string.IsNullOrEmpty(unit.unitID)) continue;
+                bool wasRival = formerRivals.Contains(unit.unitID);
+                if (wasRival) unit.earnedPartyRespect = true;
+                for (int j = 0; j < currentParty.Count; j++)
+                {
+                    if (i == j) continue;
+                    var other = currentParty[j];
+                    if (other == null || string.IsNullOrEmpty(other.unitID)) continue;
+                    bool otherWasRival = formerRivals.Contains(other.unitID);
+                    if (!wasRival && !otherWasRival) continue;
+                    unit.RememberRespect(other.unitID);
+                    other.RememberRespect(unit.unitID);
+                    unit.RememberResolvedRival(other.unitID);
+                    other.RememberResolvedRival(unit.unitID);
+                }
             }
             return cleared;
-        }
-
-        static void AmendRelationshipsAfterSettledRivalry(RecruitInstance unit)
-        {
-            if (unit == null) return;
-            unit.lovedTrait = RollSecondaryTrait(unit.primaryTrait);
-            unit.hatedTrait = RollSecondaryTrait(unit.primaryTrait);
-            if (unit.hatedTrait != TraitTag.None && unit.hatedTrait == unit.lovedTrait)
-                unit.hatedTrait = TraitTag.None;
-        }
-
-        static TraitTag RollSecondaryTrait(TraitTag exclude)
-        {
-            if (UnityEngine.Random.value < 0.25f) return TraitTag.None;
-            TraitTag[] traits =
-            {
-                TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard,
-                TraitTag.Crusader, TraitTag.Coward, TraitTag.Loyalist
-            };
-            TraitTag picked = traits[UnityEngine.Random.Range(0, traits.Length)];
-            return picked == exclude ? TraitTag.None : picked;
         }
     }
 
@@ -6043,6 +6073,10 @@ namespace ArthurianAutobattler
                 lovedTrait = src.lovedTrait,
                 resolvedRivalUnitIds = src.resolvedRivalUnitIds != null
                     ? new List<string>(src.resolvedRivalUnitIds)
+                    : new List<string>(),
+                earnedPartyRespect = src.earnedPartyRespect,
+                respectedUnitIds = src.respectedUnitIds != null
+                    ? new List<string>(src.respectedUnitIds)
                     : new List<string>(),
                 intelTierUnlocked = src.intelTierUnlocked,
                 pewSeatIndex = src.pewSeatIndex,
