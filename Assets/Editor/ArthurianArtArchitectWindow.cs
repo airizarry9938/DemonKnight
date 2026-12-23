@@ -1,3 +1,4 @@
+// tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
@@ -92,7 +93,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "knights-valor";
+    public const string UiBuildId = "get-hit-slot";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -6318,7 +6319,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             + "Save lands on " + CombatPresentationProfilePath + " (Resources — battle runtime loads this).\n"
             + "Named snapshots: " + ArchitectPoolsCombatFolder + ".\n"
             + "Battle hook: UnitVisualActor.PlayAttackLunge → CombatPresentationPlayer "
-            + "(basic_attack_1) / PlayHitFlash → defend.\n"
+            + "(basic_attack_1) / PlayHitFlash → get_hit (falls back to defend) / PlayDefendStance → defend.\n"
             + "Editor Preview (no Play Mode): Play / scrub the timeline to see animation frames and hear SFX at their key times.\n"
             + "Live battle actor preview still needs Play Mode / March.\n"
             + "tip: " + UiBuildId,
@@ -6420,8 +6421,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 || string.Equals(slot.slotId, "action1", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(slot.displayName, "Action 1", StringComparison.OrdinalIgnoreCase))
                 label += " · battle attack";
-            else if (string.Equals(slot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(slot.slotId, CombatPresentationSlots.GetHit, StringComparison.OrdinalIgnoreCase))
                 label += " · battle hit";
+            else if (string.Equals(slot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
+                label += " · battle Block";
             if (slot.HasCustomAnimFrames) label += " · frames";
             else if (slot.HasContent) label += $" · {slot.keyframes.Count} keys (no frames)";
             if (GUILayout.Toggle(combatTimelineSlotIndex == i, label, EditorStyles.miniButton))
@@ -6461,6 +6464,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         bool canonicalSlot =
             string.Equals(activeSlot.slotId, CombatPresentationSlots.Idle, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.BasicAttack1, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(activeSlot.slotId, CombatPresentationSlots.GetHit, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.Heal, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.Taunt, StringComparison.OrdinalIgnoreCase);
@@ -6473,13 +6477,14 @@ public class ArthurianArtArchitectWindow : EditorWindow
             || string.Equals(activeSlot.slotId, CombatPresentationSlots.Action1, StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.slotId, "action1", StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSlot.displayName, "Action 1", StringComparison.OrdinalIgnoreCase);
-        if (!battleAttackSlot
-            && !string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
+        bool getHitSlot = string.Equals(activeSlot.slotId, CombatPresentationSlots.GetHit, StringComparison.OrdinalIgnoreCase);
+        bool defendSlot = string.Equals(activeSlot.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase);
+        if (!battleAttackSlot && !getHitSlot && !defendSlot)
         {
             EditorGUILayout.HelpBox(
                 "Attack faces play Basic Attack 1 or Action 1 when that slot has custom frames. "
                 + "The attacker leaps toward the target while that clip plays, then returns to its slot. "
-                + "Block faces play Defend. Heal faces play Heal when that slot has custom frames, otherwise a popup. "
+                + "Incoming hits play Get Hit. Block faces play Defend. Heal faces play Heal when that slot has custom frames, otherwise a popup. "
                 + "FRONT and BACK both roll. Idle / other custom slots preview here but do not replace the battle attack.",
                 MessageType.Warning);
         }
@@ -6489,6 +6494,22 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 "This slot plays when a unit rolls Attack, including FRONT. The sprite leaps toward the target during the clip. "
                 + "Assign custom frames, Save, then March. Tab 7 frames win over Tab 6 Attack clips when this slot has custom frames. "
                 + "Keys without frames do not play in battle. Combat does not wait out a hold of up to 5 seconds.",
+                MessageType.Info);
+        }
+        else if (getHitSlot)
+        {
+            EditorGUILayout.HelpBox(
+                "This slot plays when the unit takes a connecting hit. "
+                + "Assign custom frames, Save, then March. "
+                + "If Get Hit has no frames, battle plays Defend so older profiles still show a reaction.",
+                MessageType.Info);
+        }
+        else if (defendSlot)
+        {
+            EditorGUILayout.HelpBox(
+                "This slot plays when the unit rolls Block. "
+                + "Incoming hits play Get Hit when that slot has custom frames. "
+                + "Assign custom frames, Save, then March.",
                 MessageType.Info);
         }
         activeSlot.kind = (CombatPresentationSlotKind)EditorGUILayout.EnumPopup("Kind", activeSlot.kind);
@@ -6534,9 +6555,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 timeSec = activeSlot.SnapTime(combatTimelinePlayhead),
                 track = combatAddTrack,
                 label = combatAddTrack.ToString(),
-                animStateName = activeSlot.slotId == CombatPresentationSlots.Defend
-                    ? SpriteAnimClip.Defend
-                    : SpriteAnimClip.Attack
+                animStateName = activeSlot.slotId == CombatPresentationSlots.GetHit
+                    ? SpriteAnimClip.Hit
+                    : (activeSlot.slotId == CombatPresentationSlots.Defend
+                        ? SpriteAnimClip.Defend
+                        : SpriteAnimClip.Attack)
             };
             key.EnsureLists();
             activeSlot.keyframes.Add(key);

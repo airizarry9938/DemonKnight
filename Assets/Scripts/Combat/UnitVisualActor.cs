@@ -1,3 +1,4 @@
+// tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -408,8 +409,19 @@ namespace ArthurianAutobattler
             attackLeapRoutine = StartCoroutine(AttackLeapRoutine(targetPos));
         }
 
+        /// <summary>
+        /// Incoming damage. Tab 7 Get Hit when that slot has custom frames.
+        /// Empty Get Hit falls back to Defend so old profiles still play.
+        /// </summary>
         public void PlayHitFlash()
         {
+            if (!gameObject.activeInHierarchy) return;
+            // tip: get-hit-slot — PlayHitFlash plays Tab 7 get_hit. Empty Get Hit falls back to defend.
+            UnitType type = boundUnit != null ? boundUnit.unitType : UnitType.Peasant;
+            var presenter = CombatPresentationPlayer.EnsureOn(gameObject);
+            if (presenter != null
+                && presenter.TryPlaySlot(type, CombatPresentationSlots.GetHit, null))
+                return;
             PlayDefendStance();
         }
 
@@ -462,11 +474,11 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>FRONT defend / hit reaction. Tab 7 defend slot, else Tab 6 Hit clip.</summary>
+        /// <summary>Dice Block stance. Tab 7 defend slot, else Tab 6 Hit clip.</summary>
         public void PlayDefendStance()
         {
             if (!gameObject.activeInHierarchy) return;
-            // tip: architect-tab7-combat-timeline — prefer Tab 7 authored defend timeline.
+            // tip: get-hit-slot — dice Block keeps Tab 7 defend. Incoming hits use PlayHitFlash / Get Hit.
             UnitType type = boundUnit != null ? boundUnit.unitType : UnitType.Peasant;
             var presenter = CombatPresentationPlayer.EnsureOn(gameObject);
             if (presenter != null
