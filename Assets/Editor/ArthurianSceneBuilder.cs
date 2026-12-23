@@ -1,3 +1,4 @@
+// tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
 // tip: church-alliances-dice — church alliances, color key, thief flash, Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — scene builder keeps Legends HUD label and panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — scene builder keeps Royal Gold and Legends on the church HUD; SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: bribe-plus-2g — Negotiate shows bribe fee plus 2g extra; SoftPromote Persist untouched.
 // tip: church-alliances-dice — dice Start charges the shown 20g / 50g ante once; SoftPromote Persist untouched.
 // tip: legends-panel — town HUD stays wired while Legends opens; SoftPromote Persist untouched.
 // tip: hud-purse-legends — Royal Gold purse stays wired on the church HUD; SoftPromote Persist untouched.
@@ -897,12 +898,12 @@ namespace ArthurianAutobattler
                 {
                     int fee = loop != null
                         ? loop.CurrentBribeFee(selectedRecruit)
-                        : RivalryEvaluator.EffectiveBribeFee(selectedRecruit);
+                        : RivalryEvaluator.PaidBribeFee(selectedRecruit);
                     bool hasFree = loop != null && loop.freeBribeCharges > 0;
                     mediateRivalryButton.interactable = hasFree || playerGold >= fee;
                     var medLbl = mediateRivalryButton.GetComponentInChildren<TextMeshProUGUI>();
                     if (medLbl != null)
-                        medLbl.text = hasFree ? "Negotiate (FREE)" : $"Negotiate (+{fee}g)";
+                        medLbl.text = hasFree ? "Negotiate (FREE)" : $"Negotiate (+{RivalryEvaluator.FormatBribeFeeSplit(selectedRecruit)})";
                 }
             }
         }

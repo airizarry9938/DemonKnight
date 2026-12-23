@@ -1,3 +1,4 @@
+// tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
 // tip: church-alliances-dice — church town phase stays on Left/Right dock; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; SoftPromote Persist untouched.

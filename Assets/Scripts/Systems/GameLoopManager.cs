@@ -1,3 +1,4 @@
+// tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: church-alliances-dice — church alliances, thief flash, Negotiate copy, dice antes; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: legends-panel — church HUD Legends opens the panel; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
@@ -348,8 +349,11 @@ namespace ArthurianAutobattler
             return Mathf.Max(0, MediateCostGold - cut);
         }
 
-        /// <summary>tip: negotiate-bribe — Negotiate bribe markup for this unit (Investigate → −50% to nearest 5g).</summary>
-        public int CurrentBribeFee(RecruitInstance unit) => RivalryEvaluator.EffectiveBribeFee(unit);
+        /// <summary>tip: negotiate-bribe — discounted BribeFee for this unit (Investigate → −50% to nearest 5g).</summary>
+        public int CurrentBribeBaseFee(RecruitInstance unit) => RivalryEvaluator.EffectiveBribeFee(unit);
+
+        /// <summary>tip: bribe-plus-2g — Pay Bribe gold = discounted BribeFee + 2g.</summary>
+        public int CurrentBribeFee(RecruitInstance unit) => RivalryEvaluator.PaidBribeFee(unit);
 
         public bool TryConsumeFreeBribeCharge()
         {

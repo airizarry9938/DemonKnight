@@ -1,3 +1,4 @@
+// tip: bribe-plus-2g — Negotiate Pay Bribe shows bribe fee plus 2g extra; SoftPromote Persist untouched.
 // tip: church-alliances-dice — subtler alliance rims, color key, one thief flash, plain Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the Legends panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — Royal Gold purse and Legends HUD button stay on the stretched church bar; SoftPromote Persist untouched.
@@ -4117,11 +4118,12 @@ public class SomersetChurchUI : MonoBehaviour
                               && PartySynergyEvaluator.HasActiveRivalryForUnit(selected, party);
             mediateButton.gameObject.SetActive(needsBribe);
             if (!needsBribe) return;
-            int fee = loop != null ? loop.CurrentBribeFee(selected) : RivalryEvaluator.EffectiveBribeFee(selected);
+            int paidFee = loop != null ? loop.CurrentBribeFee(selected) : RivalryEvaluator.PaidBribeFee(selected);
+            string feeSplit = RivalryEvaluator.FormatBribeFeeSplit(selected);
             bool hasFree = loop != null && loop.freeBribeCharges > 0;
-            mediateButton.interactable = hasFree || (Town != null && Town.playerGold >= fee);
+            mediateButton.interactable = hasFree || (Town != null && Town.playerGold >= paidFee);
             ApplyHudButtonLabel(mediateButton,
-                hasFree ? "Negotiate (FREE)" : $"Negotiate (+{fee}g)");
+                hasFree ? "Negotiate (FREE)" : $"Negotiate (+{feeSplit})");
         }
 
         /// <summary>
@@ -4459,7 +4461,9 @@ public class SomersetChurchUI : MonoBehaviour
             int discount = MerlinResurrectionManager.Instance != null
                 ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
             int baseCost = hireMode ? selected.GetFinalHireCost(grudge, discount) : 0;
+            int bribeBase = RivalryEvaluator.EffectiveBribeFee(selected);
             int bribeFee = GameLoopManager.Instance.CurrentBribeFee(selected);
+            int bribeExtra = RivalryEvaluator.BribeSurchargeGold;
             int freeCharges = GameLoopManager.Instance.freeBribeCharges;
 
             var party = GameLoopManager.Instance.recruitedParty;
@@ -4503,11 +4507,11 @@ public class SomersetChurchUI : MonoBehaviour
                 bribeBtn.interactable = Town.playerGold >= total;
                 string bribeStakes = totalRivalAtk > 0
                     ? (hireMode
-                        ? $"Pay Bribe ({total}g)\nPay {bribeFee}g extra so they keep full ATK"
-                        : $"Pay Bribe ({bribeFee}g)\nPay so they keep full ATK this battle")
+                        ? $"Pay Bribe ({total}g)\nBribe {bribeBase}g + {bribeExtra}g extra so they keep full ATK"
+                        : $"Pay Bribe ({bribeFee}g)\nBribe {bribeBase}g + {bribeExtra}g extra so they keep full ATK")
                     : (hireMode
-                        ? $"Pay Bribe ({total}g)\nHire {baseCost}g + {bribeFee}g bribe"
-                        : $"Pay Bribe ({bribeFee}g)\nKeep the peace until Next Night");
+                        ? $"Pay Bribe ({total}g)\nHire {baseCost}g + bribe {bribeBase}g + {bribeExtra}g extra"
+                        : $"Pay Bribe ({bribeFee}g)\nBribe {bribeBase}g + {bribeExtra}g extra until Next Night");
                 ApplyHudButtonLabel(bribeBtn, bribeStakes);
                 bribeBtn.onClick = new Button.ButtonClickedEvent();
                 bribeBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.PayBribe));
@@ -4534,7 +4538,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             negotiateOverlay.SetActive(true);
             WriteStatusFeedback(
-                "<color=#D4A017>Negotiate</color> — pay to keep full ATK, or hire anyway and fight weaker. Esc / RMB cancels.");
+                "<color=#D4A017>Negotiate</color> — Pay Bribe is the bribe fee plus 2g extra. Hire anyway and fight weaker. Esc / RMB cancels.");
         }
 
         void EnsureNegotiateOverlay()
@@ -4743,7 +4747,7 @@ public class SomersetChurchUI : MonoBehaviour
             selected.isBribedThisWave = true;
             WriteStatusFeedback(
                 payFee
-                    ? $"<color=#D4A017>Truce paid (+{fee}g).</color> Rival penalty suppressed this wave."
+                    ? $"<color=#D4A017>Truce paid (bribe {RivalryEvaluator.EffectiveBribeFee(selected)}g + {RivalryEvaluator.BribeSurchargeGold}g extra).</color> Rival penalty suppressed this wave."
                     : "<color=#D4A017>Free Bribe.</color> Rival penalty suppressed this wave.");
             DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
             RefreshDossier();
