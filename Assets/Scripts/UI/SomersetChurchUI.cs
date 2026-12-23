@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — subtler alliance rims, color key, one thief flash, plain Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the Legends panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — Royal Gold purse and Legends HUD button stay on the stretched church bar; SoftPromote Persist untouched.
 // tip: hud-horizontal — top church HUD stretches so labels and buttons stay readable; SoftPromote Persist untouched.
@@ -212,6 +213,9 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureHudTimerLabel();
             EnsureHudGoldLabel();
             EnsureLegendsHudButton();
+            // tip: church-alliances-dice — scoop scene dice widgets before creating runtime copies
+            // so Bet+/Start labels and the gold charge share the same 5 / 20 / 50 ante.
+            IsolateTownSplitDiceIntoModal();
             EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             EnsureRuntimeLegendCodexPanel();
@@ -253,6 +257,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureHudTimerLabel();
             EnsureHudGoldLabel();
             EnsureLegendsHudButton();
+            IsolateTownSplitDiceIntoModal();
             EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             EnsureRuntimeLegendCodexPanel();
@@ -496,6 +501,9 @@ public class SomersetChurchUI : MonoBehaviour
 
         public void ToggleDiceModal()
         {
+            // tip: church-alliances-dice — isolate scene widgets first so runtime Start/Bet
+            // are not duplicate copies that show 20g/50g while gold still subtracts 5g.
+            IsolateTownSplitDiceIntoModal();
             EnsureRuntimeTavernDicePanel();
             EnsureDiceModalAsPopup();
             IsolateTownSplitDiceIntoModal();
@@ -519,6 +527,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             OpenModal(diceModal);
+            Town?.BindRuntimeDicePanel(diceModal.transform);
         }
 
         /// <summary>HUD Warband button → toggle Camelot Crowd panel (same pattern as Dice).</summary>
@@ -4263,7 +4272,10 @@ public class SomersetChurchUI : MonoBehaviour
         {
             if (stolen > 0)
                 WriteStatusFeedback($"<color=#FF6644>Coin clink!</color> Pickpockets stole {stolen}g.");
-            if (thieves == null) return;
+            if (thieves == null || thieves.Count == 0) return;
+
+            // tip: church-alliances-dice — flash one random thief, quicker, never every thief at once.
+            var matches = new List<PaperDollSeatView>();
             for (int i = 0; i < seats.Count; i++)
             {
                 var seat = seats[i];
@@ -4275,11 +4287,13 @@ public class SomersetChurchUI : MonoBehaviour
                             && thieves[t] != null
                             && thieves[t].unitID == seat.Bound.unitID))
                     {
-                        seat.FlashThiefGlint();
+                        matches.Add(seat);
                         break;
                     }
                 }
             }
+            if (matches.Count == 0) return;
+            matches[UnityEngine.Random.Range(0, matches.Count)].FlashThiefGlint();
         }
 
         private void TrainStat(RecruitInstance.TrainStatKind kind)
@@ -4476,8 +4490,8 @@ public class SomersetChurchUI : MonoBehaviour
                 {
                     forceBtn.interactable = Town.playerGold >= baseCost;
                     string forceStakes = totalRivalAtk > 0
-                        ? $"Force Hire ({baseCost}g)\nKeep −{totalRivalAtk} ATK rivalry this wave"
-                        : $"Force Hire ({baseCost}g)\nMarch alongside them anyway.";
+                        ? $"Force Hire ({baseCost}g)\nThey fight {totalRivalAtk} ATK weaker this battle"
+                        : $"Force Hire ({baseCost}g)\nHire them even though they hate the warband";
                     ApplyHudButtonLabel(forceBtn, forceStakes);
                     forceBtn.onClick = new Button.ButtonClickedEvent();
                     forceBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.ForceHire));
@@ -4489,11 +4503,11 @@ public class SomersetChurchUI : MonoBehaviour
                 bribeBtn.interactable = Town.playerGold >= total;
                 string bribeStakes = totalRivalAtk > 0
                     ? (hireMode
-                        ? $"Pay Bribe ({total}g)\nSuppress −{totalRivalAtk} ATK this wave (+{bribeFee}g)"
-                        : $"Pay Bribe (+{bribeFee}g)\nSuppress −{totalRivalAtk} ATK this wave")
+                        ? $"Pay Bribe ({total}g)\nPay {bribeFee}g extra so they keep full ATK"
+                        : $"Pay Bribe ({bribeFee}g)\nPay so they keep full ATK this battle")
                     : (hireMode
-                        ? $"Pay Bribe ({total}g)\nBase {baseCost}g + {bribeFee}g truce"
-                        : $"Pay Bribe (+{bribeFee}g)\nKeep the peace tonight.");
+                        ? $"Pay Bribe ({total}g)\nHire {baseCost}g + {bribeFee}g bribe"
+                        : $"Pay Bribe ({bribeFee}g)\nKeep the peace until Next Night");
                 ApplyHudButtonLabel(bribeBtn, bribeStakes);
                 bribeBtn.onClick = new Button.ButtonClickedEvent();
                 bribeBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.PayBribe));
@@ -4507,11 +4521,11 @@ public class SomersetChurchUI : MonoBehaviour
                     freeBtn.interactable = !hireMode || Town.playerGold >= baseCost;
                     string freeLabel = totalRivalAtk > 0
                         ? (hireMode
-                            ? $"Free Bribe ({baseCost}g)\nSuppress −{totalRivalAtk} ATK · 1 charge"
-                            : $"Free Bribe (0g markup)\nSuppress −{totalRivalAtk} ATK · 1 charge")
+                            ? $"Free Bribe ({baseCost}g)\nUse 1 free bribe. They keep full ATK"
+                            : "Free Bribe (0g)\nUse 1 free bribe. They keep full ATK")
                         : (hireMode
-                            ? $"Free Bribe ({baseCost}g)\nSpend Tavern Silver (1 Charge)"
-                            : "Free Bribe (0g markup)\nSpend Tavern Silver (1 Charge)");
+                            ? $"Free Bribe ({baseCost}g)\nSpend 1 free bribe from Dice"
+                            : "Free Bribe (0g)\nSpend 1 free bribe from Dice");
                     ApplyHudButtonLabel(freeBtn, freeLabel);
                     freeBtn.onClick = new Button.ButtonClickedEvent();
                     freeBtn.onClick.AddListener(() => ResolveNegotiate(NegotiateChoice.FreeBribe));
@@ -4520,7 +4534,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             negotiateOverlay.SetActive(true);
             WriteStatusFeedback(
-                "<color=#D4A017>Negotiate</color> — Esc or RMB cancels (no gold spent).");
+                "<color=#D4A017>Negotiate</color> — pay to keep full ATK, or hire anyway and fight weaker. Esc / RMB cancels.");
         }
 
         void EnsureNegotiateOverlay()
@@ -6403,9 +6417,35 @@ public class SomersetChurchUI : MonoBehaviour
                 new Color(0.28f, 0.20f, 0.12f));
         }
 
+        static Transform FindLastDirectChild(Transform panel, string name)
+        {
+            if (panel == null || string.IsNullOrEmpty(name)) return null;
+            Transform last = null;
+            for (int i = 0; i < panel.childCount; i++)
+            {
+                var child = panel.GetChild(i);
+                if (child != null && child.name == name)
+                    last = child;
+            }
+            return last;
+        }
+
+        static void HideEarlierNamedChildren(Transform panel, string name, Transform keep)
+        {
+            if (panel == null) return;
+            for (int i = 0; i < panel.childCount; i++)
+            {
+                var child = panel.GetChild(i);
+                if (child == null || child == keep || child.name != name) continue;
+                child.gameObject.SetActive(false);
+            }
+        }
+
         static void EnsureDiceTmp(Transform panel, string name, string text, Vector2 pos, Vector2 size, float font)
         {
-            Transform t = panel.Find(name);
+            Transform t = FindLastDirectChild(panel, name);
+            if (t == null)
+                t = panel.Find(name);
             if (t == null)
             {
                 var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -6417,6 +6457,7 @@ public class SomersetChurchUI : MonoBehaviour
                 tmp.alignment = TextAlignmentOptions.Center;
                 tmp.color = new Color(0.95f, 0.9f, 0.78f);
             }
+            HideEarlierNamedChildren(panel, name, t);
             var rt = t as RectTransform;
             if (rt != null)
             {
@@ -6425,11 +6466,14 @@ public class SomersetChurchUI : MonoBehaviour
                 rt.anchoredPosition = pos;
                 rt.sizeDelta = size;
             }
+            t.gameObject.SetActive(true);
         }
 
         static void EnsureDiceButton(Transform panel, string name, string label, Vector2 pos, Vector2 size, Color color)
         {
-            Transform t = panel.Find(name);
+            Transform t = FindLastDirectChild(panel, name);
+            if (t == null)
+                t = panel.Find(name);
             if (t == null)
             {
                 var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -6449,6 +6493,7 @@ public class SomersetChurchUI : MonoBehaviour
                 tmp.color = Color.white;
                 t = go.transform;
             }
+            HideEarlierNamedChildren(panel, name, t);
             var rt = t as RectTransform;
             if (rt != null)
             {
@@ -6843,6 +6888,7 @@ public class SomersetChurchUI : MonoBehaviour
 
         TextMeshProUGUI parishSecurityPill;
         TextMeshProUGUI frontlineCounterPill;
+        TextMeshProUGUI allianceColorKey;
         GameObject parishHelpModal;
         GameObject churchIntroModal;
         TextMeshProUGUI churchIntroBody;
@@ -6895,6 +6941,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (frontlineCounterPill == null)
                 frontlineCounterPill = MakeHudPill(host, "FrontlineCounterPill");
             EnsureHelpButton(host);
+            EnsureAllianceColorKey(strip);
             PlaceParishHudStrip();
         }
 
@@ -6969,7 +7016,7 @@ public class SomersetChurchUI : MonoBehaviour
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
-            rt.offsetMin = new Vector2(8f, -132f);
+            rt.offsetMin = new Vector2(8f, -154f);
             rt.offsetMax = new Vector2(-8f, -94f);
             rt.SetAsLastSibling();
             if (hud != null) hud.SetAsLastSibling();
@@ -6986,11 +7033,13 @@ public class SomersetChurchUI : MonoBehaviour
             ReparentHudReadout(soulsLostHudText != null ? soulsLostHudText.transform : FindNamedHudReadout("SoulsLostBadge"), strip);
             var help = FindNamedHudReadout("ParishHelpBtn");
             ReparentHudReadout(help, strip);
+            EnsureAllianceColorKey(strip);
 
-            PlaceStripChild(strip.Find("ParishSecurityPill") as RectTransform, 0.00f, 0.36f);
-            PlaceStripChild(strip.Find("FrontlineCounterPill") as RectTransform, 0.36f, 0.70f);
-            PlaceStripChild(strip.Find("SoulsLostBadge") as RectTransform, 0.70f, 0.90f);
-            PlaceStripChild(strip.Find("ParishHelpBtn") as RectTransform, 0.92f, 0.99f);
+            PlaceStripChildBand(strip.Find("ParishSecurityPill") as RectTransform, 0.00f, 0.36f, 0.48f, 1f);
+            PlaceStripChildBand(strip.Find("FrontlineCounterPill") as RectTransform, 0.36f, 0.70f, 0.48f, 1f);
+            PlaceStripChildBand(strip.Find("SoulsLostBadge") as RectTransform, 0.70f, 0.90f, 0.48f, 1f);
+            PlaceStripChildBand(strip.Find("ParishHelpBtn") as RectTransform, 0.92f, 0.99f, 0.48f, 1f);
+            PlaceStripChildBand(strip.Find("AllianceColorKey") as RectTransform, 0.00f, 0.99f, 0.00f, 0.46f);
 
             if (parishSecurityPill != null)
             {
@@ -7019,12 +7068,50 @@ public class SomersetChurchUI : MonoBehaviour
 
         static void PlaceStripChild(RectTransform rt, float xMin, float xMax)
         {
+            PlaceStripChildBand(rt, xMin, xMax, 0f, 1f);
+        }
+
+        static void PlaceStripChildBand(RectTransform rt, float xMin, float xMax, float yMin, float yMax)
+        {
             if (rt == null) return;
-            rt.anchorMin = new Vector2(xMin, 0f);
-            rt.anchorMax = new Vector2(xMax, 1f);
+            rt.anchorMin = new Vector2(xMin, yMin);
+            rt.anchorMax = new Vector2(xMax, yMax);
             rt.offsetMin = new Vector2(4f, 2f);
             rt.offsetMax = new Vector2(-4f, -2f);
             rt.localScale = Vector3.one;
+        }
+
+        /// <summary>
+        /// tip: church-alliances-dice — short color key under the HUD. Does not cover pews.
+        /// Purple = rivalry, orange = friend, red flash = thief.
+        /// </summary>
+        void EnsureAllianceColorKey(Transform strip)
+        {
+            if (strip == null) return;
+            if (allianceColorKey == null)
+            {
+                var existing = strip.Find("AllianceColorKey");
+                if (existing != null) allianceColorKey = existing.GetComponent<TextMeshProUGUI>();
+            }
+            if (allianceColorKey == null)
+            {
+                var go = new GameObject("AllianceColorKey", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(strip, false);
+                allianceColorKey = go.GetComponent<TextMeshProUGUI>();
+            }
+            else if (allianceColorKey.transform.parent != strip)
+                allianceColorKey.transform.SetParent(strip, false);
+
+            allianceColorKey.raycastTarget = false;
+            allianceColorKey.fontSize = 14f;
+            allianceColorKey.alignment = TextAlignmentOptions.MidlineLeft;
+            allianceColorKey.textWrappingMode = TextWrappingModes.NoWrap;
+            allianceColorKey.overflowMode = TextOverflowModes.Ellipsis;
+            allianceColorKey.color = new Color(0.92f, 0.88f, 0.78f, 1f);
+            allianceColorKey.text =
+                "<color=#B24AD4>Purple rim</color> = rivalry    "
+                + "<color=#F28C1F>Orange rim</color> = friend    "
+                + "<color=#FF4A3D>Red flash</color> = thief";
         }
 
         void EnsureHelpButton(Transform host)

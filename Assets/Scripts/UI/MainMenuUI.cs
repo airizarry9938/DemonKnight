@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — church town phase stays on Left/Right dock; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; SoftPromote Persist untouched.
 // tip: hud-horizontal — church HUD bar stays readable; SoftPromote Persist untouched.

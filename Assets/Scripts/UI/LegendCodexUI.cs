@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — HUD label stays Legends; SoftPromote Persist untouched.
 // tip: legends-panel — HUD Legends opens and closes this panel; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
 // tip: fix-battle-facing-apply — Church body MUST keep () => CloseFloatingModals() wraps (CS1503); TipLadder HardTip-pin Church FIRST; SoftPromote Persist never edit. TryBlock retained.

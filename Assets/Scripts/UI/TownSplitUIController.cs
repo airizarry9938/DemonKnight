@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — dice Start charges the shown 20g / 50g ante once; SoftPromote Persist untouched.
 // tip: legends-panel — town HUD stays wired while Legends opens; SoftPromote Persist untouched.
 // tip: hud-purse-legends — Royal Gold purse stays wired on the church HUD; SoftPromote Persist untouched.
 // tip: hud-horizontal — gold and Units n/cap stay on the stretched church HUD; SoftPromote Persist untouched.
@@ -221,52 +222,67 @@ namespace ArthurianAutobattler
         public void BindRuntimeDicePanel(Transform panel)
         {
             if (panel == null) return;
-            if (diceResultText == null)
-            {
-                var t = panel.Find("DiceResult");
-                if (t != null) diceResultText = t.GetComponent<TextMeshProUGUI>();
-            }
-            if (currentPotText == null)
-            {
-                var t = panel.Find("CurrentPot");
-                if (t != null) currentPotText = t.GetComponent<TextMeshProUGUI>();
-            }
-            if (startDiceButton == null)
-            {
-                var t = panel.Find("StartDice");
-                if (t != null) startDiceButton = t.GetComponent<Button>();
-            }
-            if (rollDiceButton == null)
-            {
-                var t = panel.Find("RollDice");
-                if (t != null) rollDiceButton = t.GetComponent<Button>();
-            }
-            if (cashOutButton == null)
-            {
-                var t = panel.Find("CashOut");
-                if (t != null) cashOutButton = t.GetComponent<Button>();
-            }
-            if (betDownButton == null)
-            {
-                var t = panel.Find("BetDown");
-                if (t != null) betDownButton = t.GetComponent<Button>();
-            }
-            if (betUpButton == null)
-            {
-                var t = panel.Find("BetUp");
-                if (t != null) betUpButton = t.GetComponent<Button>();
-            }
+            // tip: church-alliances-dice — always use the visible panel buttons so Bet+ 20g/50g
+            // is the same ante Start charges. Stale scene refs left gold subtracting the old 5g.
+            BindDiceTmpFromPanel(panel, "DiceResult", ref diceResultText);
+            BindDiceTmpFromPanel(panel, "CurrentPot", ref currentPotText);
+            BindDiceButtonFromPanel(panel, "StartDice", ref startDiceButton);
+            BindDiceButtonFromPanel(panel, "RollDice", ref rollDiceButton);
+            BindDiceButtonFromPanel(panel, "CashOut", ref cashOutButton);
+            BindDiceButtonFromPanel(panel, "BetDown", ref betDownButton);
+            BindDiceButtonFromPanel(panel, "BetUp", ref betUpButton);
             if (diceGame == null)
             {
                 diceGame = FindFirstObjectByType<TavernDiceMinigame>()
                            ?? gameObject.AddComponent<TavernDiceMinigame>();
             }
             EnsureDiceBetButtons();
-            if (runtimeDiceWired)
+            WireDicePanelButtons();
+            RefreshDiceButtonLabels();
+        }
+
+        static void BindDiceTmpFromPanel(Transform panel, string child, ref TextMeshProUGUI slot)
+        {
+            TextMeshProUGUI chosen = null;
+            for (int i = 0; i < panel.childCount; i++)
             {
-                RefreshDiceButtonLabels();
-                return;
+                var t = panel.GetChild(i);
+                if (t == null || t.name != child) continue;
+                var tmp = t.GetComponent<TextMeshProUGUI>();
+                if (tmp == null) continue;
+                if (chosen != null)
+                    chosen.gameObject.SetActive(false);
+                chosen = tmp;
             }
+            if (chosen != null)
+            {
+                chosen.gameObject.SetActive(true);
+                slot = chosen;
+            }
+        }
+
+        static void BindDiceButtonFromPanel(Transform panel, string child, ref Button slot)
+        {
+            Button chosen = null;
+            for (int i = 0; i < panel.childCount; i++)
+            {
+                var t = panel.GetChild(i);
+                if (t == null || t.name != child) continue;
+                var btn = t.GetComponent<Button>();
+                if (btn == null) continue;
+                if (chosen != null)
+                    chosen.gameObject.SetActive(false);
+                chosen = btn;
+            }
+            if (chosen != null)
+            {
+                chosen.gameObject.SetActive(true);
+                slot = chosen;
+            }
+        }
+
+        void WireDicePanelButtons()
+        {
             runtimeDiceWired = true;
             if (startDiceButton != null)
             {
@@ -293,7 +309,6 @@ namespace ArthurianAutobattler
                 betUpButton.onClick = new Button.ButtonClickedEvent();
                 betUpButton.onClick.AddListener(() => AdjustDiceBet(+1));
             }
-            RefreshDiceButtonLabels();
         }
 
         private void Update()
@@ -1041,7 +1056,8 @@ namespace ArthurianAutobattler
                 return;
             }
             diceGame.CycleBet(direction);
-            UpdateDiceUI($"Ante set to {diceGame.entryFee}g.");
+            int ante = diceGame.CurrentAnteGold();
+            UpdateDiceUI($"Ante set to {ante}g. Start subtracts {ante}g once.");
             RefreshDiceButtonLabels();
         }
 
@@ -1140,11 +1156,20 @@ namespace ArthurianAutobattler
                 return;
             }
             if (!diceGame.isPlaying)
+            {
+                int ante = diceGame.CurrentAnteGold();
+                int before = playerGold;
                 diceGame.StartGame(ref playerGold);
+                UpdateHUD();
+                if (diceGame.isPlaying)
+                    UpdateDiceUI($"Ante {diceGame.lastAntePaid}g paid. Gold {before}g → {playerGold}g. Roll or Cash Out.");
+                else
+                    UpdateDiceUI($"Need {ante}g to ante up.");
+                RefreshDiceButtonLabels();
+                return;
+            }
             UpdateHUD();
-            UpdateDiceUI(diceGame.isPlaying
-                ? "Gambling on — Roll or Cash Out."
-                : "Need gold to ante up.");
+            UpdateDiceUI("Gambling on — Roll or Cash Out.");
             RefreshDiceButtonLabels();
         }
 
@@ -1183,11 +1208,13 @@ namespace ArthurianAutobattler
                     return;
                 }
                 // Free stakes is Start's job; Roll always ante-starts the gambling loop.
-                if (playerGold < diceGame.entryFee)
+                int ante = diceGame.CurrentAnteGold();
+                if (playerGold < ante)
                 {
-                    UpdateDiceUI($"Need {diceGame.entryFee}g to ante up.");
+                    UpdateDiceUI($"Need {ante}g to ante up.");
                     return;
                 }
+                int before = playerGold;
                 diceGame.StartGame(ref playerGold);
                 UpdateHUD();
                 if (!diceGame.isPlaying)
@@ -1195,7 +1222,7 @@ namespace ArthurianAutobattler
                     UpdateDiceUI("Could not start gambling.");
                     return;
                 }
-                UpdateDiceUI("Gambling on — rolling…");
+                UpdateDiceUI($"Ante {diceGame.lastAntePaid}g paid. Gold {before}g → {playerGold}g. Rolling…");
             }
 
             if (diceGame.isPlaying)
@@ -1256,25 +1283,29 @@ namespace ArthurianAutobattler
                         $"Pot: {(diceGame != null ? diceGame.currentPot : 0)}g · Ante {diceGame?.entryFee ?? 5}g · {strikes}";
             }
 
+            string startLabel;
+            bool startInteractable;
+            if (dm.freeRollsRemaining > 0 && !antePlaying)
+            {
+                startInteractable = true;
+                startLabel = dm.giftJackpotSpinsRemaining > 0
+                    ? $"Free Jackpot Spin ({dm.giftJackpotSpinsRemaining})"
+                    : "Free Stakes Roll";
+            }
+            else
+            {
+                startInteractable = !anteLocked && !antePlaying
+                    && diceGame != null && playerGold >= diceGame.entryFee;
+                startLabel = anteLocked
+                    ? "Locked (3 strikes)"
+                    : (diceGame != null ? $"Start ({diceGame.entryFee}g)" : "Start");
+            }
             if (startDiceButton != null)
             {
-                if (dm.freeRollsRemaining > 0 && !antePlaying)
-                {
-                    startDiceButton.interactable = true;
-                    SetButtonLabel(startDiceButton, dm.giftJackpotSpinsRemaining > 0
-                        ? $"Free Jackpot Spin ({dm.giftJackpotSpinsRemaining})"
-                        : "Free Stakes Roll");
-                }
-                else
-                {
-                    startDiceButton.interactable = !anteLocked && !antePlaying
-                        && diceGame != null && playerGold >= diceGame.entryFee;
-                    SetButtonLabel(startDiceButton,
-                        anteLocked
-                            ? "Locked (3 strikes)"
-                            : (diceGame != null ? $"Start ({diceGame.entryFee}g)" : "Start"));
-                }
+                startDiceButton.interactable = startInteractable;
+                SetButtonLabel(startDiceButton, startLabel);
             }
+            PaintNamedDiceButtons("StartDice", startLabel, startInteractable);
 
             // tip: pause-dice-mediate-warband-priests — Roll stays clickable to start gambling.
             if (rollDiceButton != null)
@@ -1317,11 +1348,35 @@ namespace ArthurianAutobattler
                 betDownButton.interactable = canAdjustBet;
                 SetButtonLabel(betDownButton, "Bet −");
             }
+            string betUpLabel = diceGame != null ? $"Bet + ({diceGame.entryFee}g)" : "Bet +";
             if (betUpButton != null)
             {
                 betUpButton.interactable = canAdjustBet;
-                SetButtonLabel(betUpButton,
-                    diceGame != null ? $"Bet + ({diceGame.entryFee}g)" : "Bet +");
+                SetButtonLabel(betUpButton, betUpLabel);
+            }
+            PaintNamedDiceButtons("BetDown", "Bet −", canAdjustBet);
+            PaintNamedDiceButtons("BetUp", betUpLabel, canAdjustBet);
+        }
+
+        /// <summary>
+        /// tip: church-alliances-dice — keep every visible Start/Bet label on the same ante
+        /// the next Start charge will subtract.
+        /// </summary>
+        void PaintNamedDiceButtons(string childName, string label, bool interactable)
+        {
+            Transform panel = null;
+            if (startDiceButton != null) panel = startDiceButton.transform.parent;
+            else if (betUpButton != null) panel = betUpButton.transform.parent;
+            else if (rollDiceButton != null) panel = rollDiceButton.transform.parent;
+            if (panel == null) return;
+            for (int i = 0; i < panel.childCount; i++)
+            {
+                var t = panel.GetChild(i);
+                if (t == null || t.name != childName || !t.gameObject.activeSelf) continue;
+                var btn = t.GetComponent<Button>();
+                if (btn == null) continue;
+                btn.interactable = interactable;
+                SetButtonLabel(btn, label);
             }
         }
 

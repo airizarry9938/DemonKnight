@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — Negotiate stakes copy is plain and names the battle cost; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and the Legends button; SoftPromote Persist untouched.
 // tip: hud-horizontal — church HUD labels and buttons stay readable across the bar; SoftPromote Persist untouched.
@@ -1450,6 +1451,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// tip: negotiate-stakes — plain stakes copy for the Negotiate overlay before Force Hire / Bribe.
+        /// tip: church-alliances-dice — simpler words and the battle cost of each choice.
         /// Uses the same RivalryEvaluator numbers as battle.
         /// </summary>
         public static string FormatNegotiateStakesSummary(RecruitInstance target, List<RecruitInstance> activeWarband)
@@ -1465,29 +1467,29 @@ namespace ArthurianAutobattler
             var sb = new System.Text.StringBuilder();
             if (eval.rivalCount <= 0)
             {
-                sb.AppendLine("<color=#C8C0B0>No live rivalry with the warband.</color>");
+                sb.AppendLine("No one in the warband hates this soul.");
             }
             else
             {
-                sb.Append("<color=#B24AD4>Rivals:</color> ");
+                sb.Append("Hates: ");
                 for (int i = 0; i < eval.rivals.Count; i++)
                 {
                     var r = eval.rivals[i];
                     if (r == null) continue;
                     if (i > 0) sb.Append(", ");
-                    sb.Append(r.characterName).Append(" (−").Append(per).Append(" ATK)");
+                    sb.Append(r.characterName);
                 }
                 sb.AppendLine();
                 sb.AppendLine(
-                    $"<color=#B24AD4>Force Hire:</color> −{totalRivalAtk} ATK this wave"
-                    + (eval.arthurHalvedPenalties ? " (Arthur halves)" : ""));
+                    $"If you hire without paying, this unit loses {totalRivalAtk} ATK in the next battle."
+                    + (eval.arthurHalvedPenalties ? " King Arthur cuts that loss in half." : ""));
                 sb.AppendLine(
-                    $"<color=#D4A017>Bribe:</color> suppresses −{totalRivalAtk} ATK this wave (this unit only)");
+                    $"A bribe keeps full ATK until Next Night. Skip the bribe and the {totalRivalAtk} ATK loss stays.");
             }
 
             if (eval.friendCount > 0)
             {
-                sb.Append("<color=#E6B422>Friends:</color> ");
+                sb.Append("Fights harder beside: ");
                 for (int i = 0; i < eval.friends.Count; i++)
                 {
                     var f = eval.friends[i];

@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — church alliances, color key, thief flash, Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — scene builder keeps Legends HUD label and panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — scene builder keeps Royal Gold and Legends on the church HUD; SoftPromote Persist untouched.
 // tip: hud-horizontal — top church HUD stretches so labels and buttons stay readable; SoftPromote Persist untouched.

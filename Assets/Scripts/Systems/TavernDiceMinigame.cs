@@ -10,6 +10,7 @@
 // tip: tab8-playlist — dice SFX follow the Sound toggle; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — unused dice awards stack across waves; SoftPromote Persist untouched.
 // tip: upgrade-hud — unused dice awards stack across waves; SoftPromote Persist untouched.
+// tip: church-alliances-dice — 20g and 50g antes subtract that amount once; SoftPromote Persist untouched.
 // tip: dice-three-strike-bets — 3 busts lock ante gambling per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
 using UnityEngine;
 using UnityEngine.Events;
@@ -26,6 +27,8 @@ namespace ArthurianAutobattler
         public int currentPot = 0;
         public int rollStreak = 0;
         public bool isPlaying = false;
+        /// <summary>tip: church-alliances-dice — gold taken for the live ante hand. 0 when idle.</summary>
+        public int lastAntePaid;
 
         /// <summary>Sorted unique ante steps for this session (includes RequiredBetSteps + any smaller existing fee).</summary>
         public List<int> betSteps = new List<int>();
@@ -82,14 +85,29 @@ namespace ArthurianAutobattler
                 entryFee = amount;
         }
 
+        /// <summary>
+        /// Snap the live ante onto 5 / 20 / 50 (or a smaller kept fee) and return that gold amount.
+        /// </summary>
+        public int CurrentAnteGold()
+        {
+            RebuildBetSteps();
+            if (entryFee <= 0)
+                entryFee = betSteps.Count > 0 ? betSteps[0] : 5;
+            return entryFee;
+        }
+
         public void StartGame(ref int playerGold)
         {
             // tip: dice-three-strike-bets — three strikes lock ante gambling for this wave/night.
             if (DiceManager.Ensure().IsAnteGamblingLocked)
                 return;
-            if (playerGold < entryFee || isPlaying) return;
-            playerGold -= entryFee;
-            currentPot = entryFee;
+            // tip: church-alliances-dice — charge the shown 5 / 20 / 50 ante once per hand.
+            if (isPlaying) return;
+            int ante = CurrentAnteGold();
+            if (playerGold < ante) return;
+            playerGold -= ante;
+            lastAntePaid = ante;
+            currentPot = ante;
             rollStreak = 0;
             isPlaying = true;
         }
@@ -115,6 +133,7 @@ namespace ArthurianAutobattler
                 currentPot = 0;
                 rollStreak = 0;
                 isPlaying = false;
+                lastAntePaid = 0;
                 if (cursedDice) ApplyCursedDiceGrudge();
                 DiceManager.Ensure().RecordAnteBust();
                 OnBust?.Invoke();
@@ -137,6 +156,7 @@ namespace ArthurianAutobattler
             int cashed = currentPot;
             playerGold += currentPot;
             currentPot = 0;
+            lastAntePaid = 0;
             GameLoopManager.Instance?.NotifyDiceHandWon(cashed);
             rollStreak = 0;
             isPlaying = false;
