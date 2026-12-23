@@ -1,3 +1,4 @@
+// tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
@@ -320,11 +321,11 @@ public static class ArthurianMenuBootstrap
             ArthurianSyncFromGitHub.DeleteDuplicateForceWriteTipActorsHost(root);
             ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, "main", dockErrors, null);
             if (dockErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose no-gold-bribe-plus-2g-clean-orange restore: " + string.Join(" | ", dockErrors));
+                Debug.LogWarning("[DemonKnight] Diagnose knights-valor restore: " + string.Join(" | ", dockErrors));
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[DemonKnight] Diagnose no-gold-bribe-plus-2g-clean-orange restore skip: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] Diagnose knights-valor restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.

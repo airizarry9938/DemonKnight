@@ -1,3 +1,4 @@
+// tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges the discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
@@ -209,7 +210,7 @@ namespace ArthurianAutobattler
             if (floorApplied > 0 && finalCost == floorApplied && preFloorCost < floorApplied)
                 sb.Append($"; floor ≥{floorApplied}g");
             if (scoutCut > 0) sb.Append($"; Scout −30% (−{scoutCut}g, min {RecruitInstance.ScoutHireMinGold}g)");
-            if (sponsorRefund > 0) sb.Append($"; Sponsor refund {sponsorRefund}g after hire");
+            if (sponsorRefund > 0) sb.Append($"; Knight's Valor refund {sponsorRefund}g after hire");
             sb.Append(')');
             return sb.ToString();
         }
@@ -260,10 +261,10 @@ namespace ArthurianAutobattler
         /// <summary>tip: somerset-gameplay-overhaul — gold this thief already stole this night (cap per difficulty).</summary>
         public int thiefGoldStolenThisNight;
 
-        /// <summary>Full Report purchased — unlocks Sponsor's Edge on hire.</summary>
+        /// <summary>Full Report purchased — unlocks Knight's Valor on hire.</summary>
         public bool sponsorsEdgeOffered;
 
-        /// <summary>Hired after Full Report — refund, +15% HP/ATK, 1.5× growth, faster stars.</summary>
+        /// <summary>Hired after Full Report — refund, +15% HP/ATK, 1.5× HP/ATK growth on a survived wave win.</summary>
         public bool hasSponsorsEdge;
 
         /// <summary>Legacy Investigate rivalry cut (old Mediate). Negotiate uses Investigate → BribeFee −50%.</summary>
@@ -299,7 +300,7 @@ namespace ArthurianAutobattler
         public bool HasInvestigateIntel => intelTierUnlocked >= 2;
 
         /// <summary>
-        /// Full Report (30g) unlocks Exact Potential %, Hidden Trait, Synergy Tag, and Sponsor's Edge.
+        /// Full Report (30g) unlocks Exact Potential %, Hidden Trait, Synergy Tag, and Knight's Valor.
         /// </summary>
         public bool HasFullReportIntel => intelTierUnlocked >= 3;
 
@@ -476,7 +477,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Intel costs: Scout 10g → HP/ATK/SPD + Thief flag (arrest +15g);
         /// Investigate 20g → Traits, Rivalries, Potential Tier;
-        /// Full Report 30g → Exact Potential %, Hidden Trait, Synergy Tag, Sponsor's Edge.
+        /// Full Report 30g → Exact Potential %, Hidden Trait, Synergy Tag, Knight's Valor.
         /// </summary>
         public const int IntelTier1Cost = 10;
         public const int IntelTier2Cost = 20;
@@ -961,9 +962,9 @@ namespace ArthurianAutobattler
             {
                 info += HiddenPotentialSystem.FormatFullPotentialLine(this);
                 if (hasSponsorsEdge)
-                    info += "\n<color=#FFD700><b>SPONSOR'S EDGE</b></color>";
+                    info += "\n<color=#FFD700><b>KNIGHT'S VALOR</b></color>";
                 else if (sponsorsEdgeOffered)
-                    info += "\n<color=#FFD700>Sponsor's Edge ready — hire refunds 15g, +15% HP/ATK, 1.5× growth.</color>";
+                    info += "\n<color=#FFD700>Knight's Valor ready — hire refunds 15g, +15% HP/ATK, 1.5× HP/ATK growth on a survived wave win.</color>";
             }
             else
                 info += $"Full Potential: ??? (Full Report {IntelTier3Cost}g)";

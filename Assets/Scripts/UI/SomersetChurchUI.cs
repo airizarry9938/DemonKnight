@@ -1,3 +1,4 @@
+// tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Negotiate Pay Bribe shows bribe fee plus 2g extra; SoftPromote Persist untouched.
@@ -4047,7 +4048,7 @@ public class SomersetChurchUI : MonoBehaviour
                 ApplyHudButtonLabel(tier3Button,
                     selected.intelTierUnlocked >= 3
                         ? "Full Report done"
-                        : $"Full Report {RecruitInstance.IntelTier3Cost}g\nExact Potential % + Sponsor's Edge");
+                        : $"Full Report {RecruitInstance.IntelTier3Cost}g\nExact Potential % + Knight's Valor");
                 EnsureFullReportHoverCallout();
             }
             if (hireButton != null) hireButton.interactable = true;
@@ -6891,7 +6892,7 @@ public class SomersetChurchUI : MonoBehaviour
                 Town.UpdateHUD();
             }
             WriteStatusFeedback(
-                $"<color=#FFD700>Sponsor's Edge!</color> −15g hire refund, +15% HP/ATK, 1.5× growth on {recruit.characterName}.");
+                $"<color=#FFD700>Knight's Valor!</color> −15g hire refund, +15% HP/ATK, 1.5× HP/ATK growth on a survived wave win for {recruit.characterName}.");
         }
 
         TextMeshProUGUI parishSecurityPill;
@@ -7172,7 +7173,7 @@ public class SomersetChurchUI : MonoBehaviour
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             parishHelpModal.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.05f, 0.97f);
-            string[] tabs = { "Gold & Bounties", "Intel & Sponsor's Edge", "Legends vs Draft", "Rows & Stars" };
+            string[] tabs = { "Gold & Bounties", "Intel & Knight's Valor", "Legends vs Draft", "Rows & Stars" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int idx = i;
@@ -7231,7 +7232,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (parishHelpBody == null) return;
             parishHelpBody.text = parishHelpTab switch
             {
-                1 => "<b>Intel & Sponsor's Edge</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g.\nInvestigate 20g: Traits, Rivalries (−20g Mediate), Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× growth, gold badge.",
+                1 => "<b>Intel & Knight's Valor</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g.\nInvestigate 20g: Traits, Rivalries (−20g Mediate), Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× HP/ATK growth on a survived wave win, gold badge.",
                 2 => "<b>Legends vs. Draft Heroes</b>\nChurch Legends show Need: from Night 1. Hire locks in the last 30s. They leave after 1 wave; a surviving Legend grants +1★ to 2 same-row troops.\nKing's Draft heroes persist until killed. Full roster: Swap or Salvage +60g.",
                 3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\nEach survived wave adds one ★, uncapped. A 1-wave unit shows ★×1. ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3+ +40% + class capstone.",
                 _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
@@ -7294,7 +7295,7 @@ public class SomersetChurchUI : MonoBehaviour
             "<b>Priest Aldric:</b> Hold your tongue, stranger! This is a King's tax gathering—not a tavern for ragged wanderers.",
             "<b>The Traveler:</b> Keep your taxes, Father—there won't be a parish left to tax by dawn! Merlin is gone, and a demon host marches on Somerset. They'll breach these doors in five minutes!",
             "<b>Townsman:</b> Demons? In Somerset? Have you been drinking the communion wine?",
-            "<b>The Traveler:</b> Believe what you will, Commander—but you and I know what's coming. Take this war chest. You have five minutes to rally whoever will fight before the doors give way. Scout the pews to arrest pickpockets for a bounty, or pay for a Full Report to back your strongest fighters with Sponsor's Edge. Put six steel-nerved souls on the front line—keep blades out of the back row unless you only want them soaking arrows. Hold the line tonight, and King Arthur's finest will answer your call after the battle!"
+            "<b>The Traveler:</b> Believe what you will, Commander—but you and I know what's coming. Take this war chest. You have five minutes to rally whoever will fight before the doors give way. Scout the pews to arrest pickpockets for a bounty, or pay for a Full Report to back your strongest fighters with Knight's Valor. Put six steel-nerved souls on the front line—keep blades out of the back row unless you only want them soaking arrows. Hold the line tonight, and King Arthur's finest will answer your call after the battle!"
         };
 
         void ShowChurchIntroLine()
@@ -7304,7 +7305,7 @@ public class SomersetChurchUI : MonoBehaviour
             bool shorten = loop != null && loop.campaignRunCount >= 2;
             if (shorten)
             {
-                churchIntroBody.text = "<b>The Traveler:</b> Five minutes, Commander. Scout pickpockets, back your best with Sponsor's Edge, and keep blades out of the back row.\n<color=#AAAAAA>Click / Space / Esc to skip</color>";
+                churchIntroBody.text = "<b>The Traveler:</b> Five minutes, Commander. Scout pickpockets, back your best with Knight's Valor, and keep blades out of the back row.\n<color=#AAAAAA>Click / Space / Esc to skip</color>";
                 return;
             }
             int i = Mathf.Clamp(churchIntroLine, 0, ChurchIntroLines.Length - 1);
@@ -7355,7 +7356,7 @@ public class SomersetChurchUI : MonoBehaviour
             enter.callback.AddListener(_ =>
             {
                 WriteStatusFeedback(
-                    "<color=#FFD700>Sponsor's Edge:</color> Full Report then hire refunds 15g, +15% HP/ATK, and 1.5× star/stat growth.");
+                    "<color=#FFD700>Knight's Valor:</color> Full Report then hire refunds 15g, +15% HP/ATK, and 1.5× HP/ATK growth on a survived wave win.");
             });
             trigger.triggers.Add(enter);
         }

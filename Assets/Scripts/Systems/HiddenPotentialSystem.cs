@@ -256,7 +256,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// Wave victory: survivors permanently gain 10% * (1 + UnitPotentialPercent) of current Max HP and ATK.
-        /// UnitPotentialPercent is potentialMultiplier (1.35 → 1.35). Sponsor's Edge multiplies that wave's gain by 1.5x.
+        /// UnitPotentialPercent is potentialMultiplier (1.35 → 1.35). Knight's Valor multiplies that wave's HP/ATK gain by 1.5x.
         /// </summary>
         public static void ApplyWaveSurvivorGrowth(RecruitInstance r, out int beforeHp, out int beforeAtk, out int afterHp, out int afterAtk)
         {

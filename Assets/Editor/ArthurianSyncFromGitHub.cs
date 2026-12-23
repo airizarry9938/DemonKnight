@@ -1,3 +1,4 @@
+// tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
@@ -155,7 +156,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "82f01ff2490985c798d6de17614524828d6e97b4"; // pin → no-gold-bribe-plus-2g-clean-orange feature 82f01ff
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "no-gold-bribe-plus-2g-clean-orange";
+    private const string ExpectedPackageId = "knights-valor";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -175,6 +176,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "no-gold-bribe-plus-2g-clean-orange",
             "bribe-plus-2g-clean-orange",
             "no-gold-bribe-plus-2g",
             "bribe-plus-2g",
@@ -1338,6 +1340,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ReclaimEarlyStartBonusIfWaveLost", StringComparison.Ordinal) < 0
                 || body.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
@@ -1482,6 +1485,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                 || body.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
@@ -1587,6 +1591,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                 || body.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("lastAntePaid", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1631,6 +1636,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                 || body.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefGlintSeconds", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetAlphaOutlineSprite", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0)
@@ -1830,6 +1836,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                 || body.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
@@ -4220,6 +4227,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                 || text.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || text.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
@@ -4698,6 +4706,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                         || text.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || text.IndexOf("knights-valor", StringComparison.Ordinal) < 0
+                        || text.IndexOf("KNIGHT'S VALOR", StringComparison.Ordinal) < 0
                         || text.IndexOf("FaceIsInstalled", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) < 0
@@ -4720,6 +4730,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("ReclaimEarlyStartBonusIfWaveLost", StringComparison.Ordinal) < 0
                         || text.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || text.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                         || text.IndexOf("RefreshPewVeteranBadges", StringComparison.Ordinal) < 0))
                     throw new Exception("GameLoopManager missing TryBlockPausedTownAction / legends-panel");
@@ -4752,6 +4763,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                         || text.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || text.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
@@ -4759,8 +4771,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("HudTimerWidth", StringComparison.Ordinal) < 0
                         || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                         || text.IndexOf("AllianceColorKey", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Knight's Valor", StringComparison.Ordinal) < 0
                         || text.IndexOf("IsRecruitLocked", StringComparison.Ordinal) >= 0))
-                    throw new Exception("SomersetChurchUI missing no-gold-bribe-plus-2g-clean-orange markers");
+                    throw new Exception("SomersetChurchUI missing knights-valor markers");
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("CanReorderSeatSiblings", StringComparison.Ordinal) < 0
                         || text.IndexOf("RememberSeatIndex", StringComparison.Ordinal) < 0
@@ -4773,6 +4786,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                         || text.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || text.IndexOf("knights-valor", StringComparison.Ordinal) < 0
+                        || text.IndexOf("★ VALOR", StringComparison.Ordinal) < 0
                         || text.IndexOf("ThiefGlintSeconds", StringComparison.Ordinal) < 0
                         || !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy)))
                     throw new Exception("PaperDoll missing sibling-skip, boundRecruit, or sprite-hug outline");
@@ -4793,6 +4808,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                         || text.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || text.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                         || text.IndexOf("lastAntePaid", StringComparison.Ordinal) < 0))
                     throw new Exception("TownSplit missing BindRuntimeDicePanel / LMB select");
                 if (rel.EndsWith("LegendCodexUI.cs", StringComparison.OrdinalIgnoreCase)
@@ -4804,6 +4820,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("no-gold-on-wipe", StringComparison.Ordinal) < 0
                         || text.IndexOf("clean-orange-highlight", StringComparison.Ordinal) < 0
                         || text.IndexOf("no-gold-bribe-plus-2g-clean-orange", StringComparison.Ordinal) < 0
+                        || text.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                         || text.IndexOf("RewireLegendsToggleButton", StringComparison.Ordinal) < 0
                         || text.IndexOf("class MenuListSortBar", StringComparison.Ordinal) < 0))
                     throw new Exception("LegendCodexUI missing legends-panel toggle markers");
@@ -5698,6 +5715,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ReclaimEarlyStartBonusIfWaveLost")
                    && body.Contains("clean-orange-highlight")
                    && body.Contains("no-gold-bribe-plus-2g-clean-orange")
+                   && body.Contains("knights-valor")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("EnsureBattleEngineReady")
                    && body.Contains("RefreshPewVeteranBadges")
@@ -6027,6 +6045,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("no-gold-on-wipe")
                    && body.Contains("clean-orange-highlight")
                    && body.Contains("no-gold-bribe-plus-2g-clean-orange")
+                   && body.Contains("knights-valor")
                    && body.Contains("EnsureHudGoldLabel")
                    && body.Contains("EnsureRuntimeLegendCodexPanel")
                    && body.Contains("ApplyReadableHudText")
@@ -6229,6 +6248,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("no-gold-on-wipe")
                    && body.Contains("clean-orange-highlight")
                    && body.Contains("no-gold-bribe-plus-2g-clean-orange")
+                   && body.Contains("knights-valor")
+                   && body.Contains("★ VALOR")
                    && body.Contains("ThiefGlintSeconds")
                    && PaperDollSeatClassDeclaresBoundRecruit(body, out _)
                    && body.Contains("draft-cap-land")
@@ -6259,6 +6280,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("no-gold-on-wipe")
                    && body.Contains("clean-orange-highlight")
                    && body.Contains("no-gold-bribe-plus-2g-clean-orange")
+                   && body.Contains("knights-valor")
                    && body.Contains("lastAntePaid")
                    && body.Contains("CurrentAnteGold");
         }
@@ -6322,6 +6344,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("no-gold-on-wipe")
                    && body.Contains("clean-orange-highlight")
                    && body.Contains("no-gold-bribe-plus-2g-clean-orange")
+                   && body.Contains("knights-valor")
                    && body.Contains("RewireLegendsToggleButton")
                    && body.Contains("class MenuListSortBar")
                    && body.Contains("SortedParty")
