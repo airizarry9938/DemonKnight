@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -41,6 +42,8 @@ namespace ArthurianAutobattler
         public TraitTag primaryTrait;
         public TraitTag hatedTrait;
         public TraitTag lovedTrait;
+        /// <summary>tip: peasant-hit-victory — settled rival unitIDs after an experienced wave win.</summary>
+        public List<string> resolvedRivalUnitIds;
         public int intelTierUnlocked;
         public int pewSeatIndex;
         public BodyPosture bodyPosture;
@@ -331,6 +334,9 @@ namespace ArthurianAutobattler
             dest.primaryTrait = src.primaryTrait;
             dest.hatedTrait = src.hatedTrait;
             dest.lovedTrait = src.lovedTrait;
+            dest.resolvedRivalUnitIds = src.resolvedRivalUnitIds != null
+                ? new List<string>(src.resolvedRivalUnitIds)
+                : dest.resolvedRivalUnitIds;
             // tip: scout-sell-battle-pews — merge purchased intel only (never force Full Report).
             dest.intelTierUnlocked = Mathf.Max(dest.intelTierUnlocked, src.intelTierUnlocked);
             dest.bodyPosture = src.bodyPosture;
@@ -480,6 +486,9 @@ namespace ArthurianAutobattler
                 primaryTrait = r.primaryTrait,
                 hatedTrait = r.hatedTrait,
                 lovedTrait = r.lovedTrait,
+                resolvedRivalUnitIds = r.resolvedRivalUnitIds != null
+                    ? new List<string>(r.resolvedRivalUnitIds)
+                    : new List<string>(),
                 intelTierUnlocked = Mathf.Clamp(r.intelTierUnlocked, 0, 3),
                 pewSeatIndex = r.pewSeatIndex,
                 bodyPosture = r.bodyPosture,
@@ -570,6 +579,9 @@ namespace ArthurianAutobattler
                 primaryTrait = s.primaryTrait,
                 hatedTrait = s.hatedTrait,
                 lovedTrait = s.lovedTrait,
+                resolvedRivalUnitIds = s.resolvedRivalUnitIds != null
+                    ? new List<string>(s.resolvedRivalUnitIds)
+                    : new List<string>(),
                 // tip: scout-sell-battle-pews — load saved intel as-is (no free Full Report).
                 intelTierUnlocked = Mathf.Clamp(s.intelTierUnlocked, 0, 3),
                 pewSeatIndex = s.pewSeatIndex,

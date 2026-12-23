@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
@@ -322,11 +323,11 @@ public static class ArthurianMenuBootstrap
             ArthurianSyncFromGitHub.DeleteDuplicateForceWriteTipActorsHost(root);
             ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, "main", dockErrors, null);
             if (dockErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose get-hit-slot restore: " + string.Join(" | ", dockErrors));
+                Debug.LogWarning("[DemonKnight] Diagnose peasant-hit-victory restore: " + string.Join(" | ", dockErrors));
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[DemonKnight] Diagnose get-hit-slot restore skip: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] Diagnose peasant-hit-victory restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.

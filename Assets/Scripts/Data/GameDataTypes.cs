@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
@@ -232,6 +233,11 @@ namespace ArthurianAutobattler
         public TraitTag primaryTrait;
         public TraitTag hatedTrait;
         public TraitTag lovedTrait;
+        /// <summary>
+        /// tip: peasant-hit-victory — unitIDs this soul already settled a rivalry with after an experienced wave win.
+        /// JsonUtility-safe. Pair stays cleared so a new loved/hated bond can form.
+        /// </summary>
+        public List<string> resolvedRivalUnitIds = new List<string>();
         public int intelTierUnlocked = 0;
 
         /// <summary>Persistent seat in the Somerset church (0–47).</summary>
@@ -443,6 +449,33 @@ namespace ArthurianAutobattler
             want = Mathf.Max(want, Mathf.Max(0, wavesSurvived));
             veteranRank = want;
             victoryStars = want;
+        }
+
+        /// <summary>tip: peasant-hit-victory — experienced means at least one ★ / survived wave.</summary>
+        public bool IsExperiencedVeteran => EffectiveVeteranRank > 0;
+
+        public bool HasResolvedRivalryWith(RecruitInstance other)
+        {
+            if (other == null || string.IsNullOrEmpty(other.unitID) || resolvedRivalUnitIds == null)
+                return false;
+            for (int i = 0; i < resolvedRivalUnitIds.Count; i++)
+            {
+                if (string.Equals(resolvedRivalUnitIds[i], other.unitID, StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
+        }
+
+        public void RememberResolvedRival(string otherUnitId)
+        {
+            if (string.IsNullOrEmpty(otherUnitId)) return;
+            resolvedRivalUnitIds ??= new List<string>();
+            for (int i = 0; i < resolvedRivalUnitIds.Count; i++)
+            {
+                if (string.Equals(resolvedRivalUnitIds[i], otherUnitId, StringComparison.Ordinal))
+                    return;
+            }
+            resolvedRivalUnitIds.Add(otherUnitId);
         }
 
         /// <summary>Copy modular ids + tints from appearance (spawn / rebind).</summary>
@@ -789,6 +822,9 @@ namespace ArthurianAutobattler
                 primaryTrait = src.primaryTrait,
                 hatedTrait = src.hatedTrait,
                 lovedTrait = src.lovedTrait,
+                resolvedRivalUnitIds = src.resolvedRivalUnitIds != null
+                    ? new List<string>(src.resolvedRivalUnitIds)
+                    : new List<string>(),
                 intelTierUnlocked = src.intelTierUnlocked,
                 pewSeatIndex = src.pewSeatIndex,
                 battleSlotIndex = src.battleSlotIndex,
@@ -1287,6 +1323,8 @@ namespace ArthurianAutobattler
             if (a == null || b == null) return false;
             if (ReferenceEquals(a, b)) return false;
             if (!string.IsNullOrEmpty(a.unitID) && a.unitID == b.unitID) return false;
+            // tip: peasant-hit-victory — experienced survivors keep a settled pair cleared.
+            if (a.HasResolvedRivalryWith(b) || b.HasResolvedRivalryWith(a)) return false;
             // tip: draft-cap-rewards — Peace Treaty sleeps rivalries for one town+wave.
             if (DraftCapRewards.PeaceTreatyLive) return false;
             if (PartySynergyEvaluator.AreTraitRivals(a, b)) return true;
@@ -1530,6 +1568,65 @@ namespace ArthurianAutobattler
             }
 
             return sb.ToString().TrimEnd();
+        }
+
+        /// <summary>
+        /// tip: peasant-hit-victory — after a won wave, each experienced survivor who marched
+        /// with a live rival settles that pair. Secondary traits re-roll so a new friend or
+        /// rival bond can form with the remaining crowd. Primary trait stays.
+        /// </summary>
+        public static int SettleExperiencedWaveRivalries(List<RecruitInstance> marchedSurvivors)
+        {
+            if (marchedSurvivors == null || marchedSurvivors.Count == 0) return 0;
+            int cleared = 0;
+            var settled = new HashSet<string>();
+            for (int i = 0; i < marchedSurvivors.Count; i++)
+            {
+                var unit = marchedSurvivors[i];
+                if (unit == null || !unit.IsExperiencedVeteran) continue;
+                for (int j = 0; j < marchedSurvivors.Count; j++)
+                {
+                    if (i == j) continue;
+                    var other = marchedSurvivors[j];
+                    if (other == null) continue;
+                    if (!AreLiveRivals(unit, other)) continue;
+                    unit.RememberResolvedRival(other.unitID);
+                    other.RememberResolvedRival(unit.unitID);
+                    if (!string.IsNullOrEmpty(unit.unitID)) settled.Add(unit.unitID);
+                    if (!string.IsNullOrEmpty(other.unitID)) settled.Add(other.unitID);
+                    cleared++;
+                }
+            }
+
+            for (int i = 0; i < marchedSurvivors.Count; i++)
+            {
+                var unit = marchedSurvivors[i];
+                if (unit == null || string.IsNullOrEmpty(unit.unitID) || !settled.Contains(unit.unitID))
+                    continue;
+                AmendRelationshipsAfterSettledRivalry(unit);
+            }
+            return cleared;
+        }
+
+        static void AmendRelationshipsAfterSettledRivalry(RecruitInstance unit)
+        {
+            if (unit == null) return;
+            unit.lovedTrait = RollSecondaryTrait(unit.primaryTrait);
+            unit.hatedTrait = RollSecondaryTrait(unit.primaryTrait);
+            if (unit.hatedTrait != TraitTag.None && unit.hatedTrait == unit.lovedTrait)
+                unit.hatedTrait = TraitTag.None;
+        }
+
+        static TraitTag RollSecondaryTrait(TraitTag exclude)
+        {
+            if (UnityEngine.Random.value < 0.25f) return TraitTag.None;
+            TraitTag[] traits =
+            {
+                TraitTag.Noble, TraitTag.Outlaw, TraitTag.Drunkard,
+                TraitTag.Crusader, TraitTag.Coward, TraitTag.Loyalist
+            };
+            TraitTag picked = traits[UnityEngine.Random.Range(0, traits.Length)];
+            return picked == exclude ? TraitTag.None : picked;
         }
     }
 
@@ -2102,6 +2199,29 @@ namespace ArthurianAutobattler
             return FindSlot(CombatPresentationSlots.BasicAttack1);
         }
 
+        /// <summary>
+        /// tip: peasant-hit-victory — battle Get Hit prefers the canonical get_hit slot,
+        /// then a display name Get Hit / Hit so Peasant frames authored under those labels still play.
+        /// </summary>
+        public CombatPresentationSlot FindGetHitSlot()
+        {
+            var canonical = FindSlot(CombatPresentationSlots.GetHit);
+            if (canonical != null && canonical.HasCustomAnimFrames) return canonical;
+            if (slots == null) return canonical;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var s = slots[i];
+                if (s == null || !s.HasCustomAnimFrames) continue;
+                if (string.Equals(s.slotId, "gethit", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.slotId, "get-hit", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.slotId, "hit", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.displayName, "Get Hit", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.displayName, "Hit", StringComparison.OrdinalIgnoreCase))
+                    return s;
+            }
+            return canonical;
+        }
+
         CombatPresentationSlot FindAttackSlotMatching(bool requireCustomFrames)
         {
             bool Match(CombatPresentationSlot s)
@@ -2257,6 +2377,12 @@ namespace ArthurianAutobattler
         {
             var entry = FindUnit(type);
             return entry?.FindSlot(slotId);
+        }
+
+        public CombatPresentationSlot FindGetHitSlot(UnitType type)
+        {
+            var entry = FindUnit(type);
+            return entry?.FindGetHitSlot();
         }
 
         public CombatPresentationSlot FindAttackSlot(UnitType type)
@@ -5915,6 +6041,9 @@ namespace ArthurianAutobattler
                 primaryTrait = src.primaryTrait,
                 hatedTrait = src.hatedTrait,
                 lovedTrait = src.lovedTrait,
+                resolvedRivalUnitIds = src.resolvedRivalUnitIds != null
+                    ? new List<string>(src.resolvedRivalUnitIds)
+                    : new List<string>(),
                 intelTierUnlocked = src.intelTierUnlocked,
                 pewSeatIndex = src.pewSeatIndex,
                 bodyPosture = src.bodyPosture,

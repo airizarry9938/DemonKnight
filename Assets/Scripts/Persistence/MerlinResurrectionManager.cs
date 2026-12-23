@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
@@ -25,6 +26,29 @@ namespace ArthurianAutobattler
     public class MerlinResurrectionManager : MonoBehaviour
     {
         public static MerlinResurrectionManager Instance;
+
+        /// <summary>
+        /// tip: peasant-hit-victory — a won wave must still find Merlin if the manager GO is inactive.
+        /// </summary>
+        public static MerlinResurrectionManager EnsureExists()
+        {
+            if (Instance != null)
+            {
+                if (!Instance.gameObject.activeSelf)
+                    Instance.gameObject.SetActive(true);
+                return Instance;
+            }
+            var found = FindFirstObjectByType<MerlinResurrectionManager>(FindObjectsInactive.Include);
+            if (found != null)
+            {
+                Instance = found;
+                if (!found.gameObject.activeSelf)
+                    found.gameObject.SetActive(true);
+                return found;
+            }
+            var go = new GameObject("MerlinResurrectionManager");
+            return go.AddComponent<MerlinResurrectionManager>();
+        }
 
         [Header("Resurrection Cutscene UI")]
         public GameObject resurrectionCanvas;
@@ -103,7 +127,8 @@ namespace ArthurianAutobattler
             WireAbandonScreenButtons(promoteOverlay: false, force: false);
             // tip: fix-menu-eventsystem-raycast — Wire* must never leave ResurrectionCanvas active at boot
             // (sort 5000–32000 full-screen Image steals every Main Menu click).
-            if (resurrectionCanvas != null && resurrectionCanvas.activeSelf)
+            // tip: peasant-hit-victory — do not hide a victory overlay that this show already promoted.
+            if (victoryShowId == 0 && resurrectionCanvas != null && resurrectionCanvas.activeSelf)
                 resurrectionCanvas.SetActive(false);
             MainMenuUI.EnsureEventSystem();
         }
@@ -377,25 +402,64 @@ namespace ArthurianAutobattler
 
         void EnsureResurrectionCanvas()
         {
+            if (resurrectionCanvas != null && !IsVictoryCanvasHost(resurrectionCanvas))
+                resurrectionCanvas = null;
             if (resurrectionCanvas != null)
             {
                 // Keep even if inactive — PromoteVictoryCanvas will activate.
+                KeepVictoryCanvasAlive(resurrectionCanvas);
                 return;
             }
             // GameObject.Find skips inactive — search all transforms for Downloads scenes.
+            // Prefer ResurrectionCanvas. Never bind the Merlin manager GO as the overlay.
+            GameObject namedCanvas = null;
+            GameObject merlinNamedCanvas = null;
             var all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < all.Length; i++)
             {
                 if (all[i] == null) continue;
                 string n = all[i].name ?? "";
                 if (n.Equals("ResurrectionCanvas", StringComparison.OrdinalIgnoreCase)
-                    || n.Equals("MerlinResurrection", StringComparison.OrdinalIgnoreCase))
+                    && IsVictoryCanvasHost(all[i].gameObject))
                 {
-                    resurrectionCanvas = all[i].gameObject;
-                    return;
+                    namedCanvas = all[i].gameObject;
+                    break;
                 }
+                if (merlinNamedCanvas == null
+                    && n.Equals("MerlinResurrection", StringComparison.OrdinalIgnoreCase)
+                    && IsVictoryCanvasHost(all[i].gameObject))
+                    merlinNamedCanvas = all[i].gameObject;
+            }
+            resurrectionCanvas = namedCanvas ?? merlinNamedCanvas;
+            if (resurrectionCanvas != null)
+            {
+                KeepVictoryCanvasAlive(resurrectionCanvas);
+                return;
             }
             BuildRuntimeVictoryCanvas();
+        }
+
+        static bool IsVictoryCanvasHost(GameObject go)
+        {
+            if (go == null) return false;
+            if (go.GetComponent<MerlinResurrectionManager>() != null) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// tip: peasant-hit-victory — keep the overlay off the battlefield so toggling the
+        /// arena after a won wave cannot hide Gold / TOP UNITS / Deaths / Survivors / Next Night.
+        /// </summary>
+        static void KeepVictoryCanvasAlive(GameObject canvasGo)
+        {
+            if (canvasGo == null) return;
+            Transform t = canvasGo.transform;
+            if (t.parent == null) return;
+            string parentName = t.parent.name ?? "";
+            if (parentName.IndexOf("Battlefield", StringComparison.OrdinalIgnoreCase) >= 0
+                || parentName.IndexOf("Arena", StringComparison.OrdinalIgnoreCase) >= 0
+                || (t.parent.GetComponent<MerlinResurrectionManager>() != null))
+                t.SetParent(null, true);
         }
 
         /// <summary>Downloads scenes sometimes lack ResurrectionCanvas — build a minimal victory overlay.</summary>
@@ -471,6 +535,7 @@ namespace ArthurianAutobattler
                 gameObject.SetActive(true);
             BeginVictoryShow();
             EnsureResurrectionCanvas();
+            KeepVictoryCanvasAlive(resurrectionCanvas);
             PromoteVictoryCanvas();
             CullDuplicateEventSystems();
             var loopFlag = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();

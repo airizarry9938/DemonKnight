@@ -1,3 +1,4 @@
+// tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
@@ -1609,6 +1610,12 @@ namespace ArthurianAutobattler
             }
 
             ApplyLegendVeteranStars(survivors, sb);
+
+            // tip: peasant-hit-victory — experienced survivors who marched with a rival settle that pair,
+            // then re-roll loved/hated so a new friend or rival bond can form. Purple stays live-rivalry only.
+            int settled = RivalryEvaluator.SettleExperiencedWaveRivalries(survivors);
+            if (settled > 0)
+                sb.AppendLine($"Settled rivalries: {settled}");
 
             lastPromotionCardText = sb.ToString();
             if (mythicBanner)
