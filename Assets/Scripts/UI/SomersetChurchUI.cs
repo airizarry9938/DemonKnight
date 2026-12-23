@@ -1,6 +1,8 @@
+// tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Negotiate Pay Bribe shows bribe fee plus 2g extra; SoftPromote Persist untouched.
 // tip: no-gold-on-wipe — HUD label stays Legends; lost waves pay no gold; SoftPromote Persist untouched.
+// tip: clean-orange-highlight — parish color key still says orange rim = friend; SoftPromote Persist untouched.
 // tip: church-alliances-dice — subtler alliance rims, color key, one thief flash, plain Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the Legends panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — Royal Gold purse and Legends HUD button stay on the stretched church bar; SoftPromote Persist untouched.
@@ -7089,6 +7091,7 @@ public class SomersetChurchUI : MonoBehaviour
 
         /// <summary>
         /// tip: church-alliances-dice — short color key under the HUD. Does not cover pews.
+        /// tip: clean-orange-highlight — key still reads Orange rim = friend.
         /// Purple = rivalry, orange = friend, red flash = thief.
         /// </summary>
         void EnsureAllianceColorKey(Transform strip)
@@ -7116,7 +7119,7 @@ public class SomersetChurchUI : MonoBehaviour
             allianceColorKey.color = new Color(0.92f, 0.88f, 0.78f, 1f);
             allianceColorKey.text =
                 "<color=#B24AD4>Purple rim</color> = rivalry    "
-                + "<color=#F28C1F>Orange rim</color> = friend    "
+                + "<color=#C78547>Orange rim</color> = friend    "
                 + "<color=#FF4A3D>Red flash</color> = thief";
         }
 

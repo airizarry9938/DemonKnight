@@ -1,6 +1,8 @@
+// tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Negotiate shows bribe fee plus 2g extra; SoftPromote Persist untouched.
 // tip: no-gold-on-wipe — town purse does not credit a lost or wiped wave; SoftPromote Persist untouched.
+// tip: clean-orange-highlight — cleaner dear-friend orange sprite rim; SoftPromote Persist untouched.
 // tip: church-alliances-dice — dice Start charges the shown 20g / 50g ante once; SoftPromote Persist untouched.
 // tip: legends-panel — town HUD stays wired while Legends opens; SoftPromote Persist untouched.
 // tip: hud-purse-legends — Royal Gold purse stays wired on the church HUD; SoftPromote Persist untouched.

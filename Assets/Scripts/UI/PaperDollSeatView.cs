@@ -1,6 +1,8 @@
+// tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
 // tip: bribe-plus-2g — Pay Bribe charges discounted BribeFee plus 2g extra; SoftPromote Persist untouched.
 // tip: no-gold-on-wipe — pews stay put; lost waves pay no gold; SoftPromote Persist untouched.
+// tip: clean-orange-highlight — dear-friend orange is a cleaner sprite rim, not a filled box; SoftPromote Persist untouched.
 // tip: church-alliances-dice — subtler purple/orange sprite rims; quicker one-thief red flash; SoftPromote Persist untouched.
 // tip: legends-panel — pews stay put while HUD Legends opens the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — pews stay put while Royal Gold and Legends return to the HUD; SoftPromote Persist untouched.
@@ -415,7 +417,8 @@ namespace ArthurianAutobattler
         // tip: church-alliances-dice — same purple rivalry / orange friend rims, quieter alpha.
         static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.48f);
         // tip: sprite-hug-highlight — orange alpha outline that follows the body sprite.
-        static readonly Color FriendCoverColor = new Color(0.95f, 0.55f, 0.12f, 0.48f);
+        // tip: clean-orange-highlight — cleaner amber-orange friend rim; less neon than the prior mark.
+        static readonly Color FriendCoverColor = new Color(0.78f, 0.52f, 0.28f, 0.40f);
         const string FriendCoverName = "FriendCover";
         const string SpriteLinkOutlineName = "SpriteLinkOutline";
         const int AlphaOutlineRadius = 1;
@@ -500,6 +503,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// tip: negotiate-bribe / sprite-hug-highlight — orange alpha outline that hugs the body sprite.
+        /// tip: clean-orange-highlight — quieter cleaner orange rim around the sprite, not a filled box.
         /// Rival purple wins if both would apply. No pew-rectangle box.
         /// </summary>
         public void SetFriendCover(bool covered)
@@ -948,8 +952,11 @@ namespace ArthurianAutobattler
                             outlined[i] = Color.clear;
                             continue;
                         }
-                        bool near = false;
-                        for (int dy = -radius; dy <= radius && !near; dy++)
+                        // tip: clean-orange-highlight — orthogonal neighbors keep a clean stroke;
+                        // diagonal-only corners stay softer so the rim is not a chunky neon halo.
+                        bool ortho = false;
+                        bool diag = false;
+                        for (int dy = -radius; dy <= radius; dy++)
                         {
                             int ny = y + dy;
                             if (ny < 0 || ny >= ph) continue;
@@ -958,14 +965,19 @@ namespace ArthurianAutobattler
                                 if (dx == 0 && dy == 0) continue;
                                 int nx = x + dx;
                                 if (nx < 0 || nx >= pw) continue;
-                                if (padded[ny * pw + nx].a > AlphaOpaque)
-                                {
-                                    near = true;
-                                    break;
-                                }
+                                if (padded[ny * pw + nx].a <= AlphaOpaque) continue;
+                                if (dx == 0 || dy == 0) ortho = true;
+                                else diag = true;
                             }
                         }
-                        outlined[i] = near ? color : Color.clear;
+                        if (!ortho && !diag)
+                        {
+                            outlined[i] = Color.clear;
+                            continue;
+                        }
+                        Color stroke = color;
+                        if (!ortho) stroke.a *= 0.55f;
+                        outlined[i] = stroke;
                     }
                 }
 
