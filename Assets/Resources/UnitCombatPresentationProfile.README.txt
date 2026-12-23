@@ -4,6 +4,8 @@ Live battle path: Assets/Resources/UnitCombatPresentationProfile.asset
 Named snapshots: Assets/Resources/ArchitectPools/Combat/*.asset
 
 Created/ensured by Art & Stage Architect → Tab 7 · Combat Timeline.
-Battle runtime: UnitVisualActor → CombatPresentationPlayer (basic_attack_1 / defend).
+Battle runtime: UnitVisualActor → CombatPresentationPlayer (basic_attack_1 / get_hit / defend / heal).
+Incoming hit plays Get Hit. Dice Block plays Defend. Empty Get Hit falls back to Defend.
 SoftPromote Persist class is NOT used for this profile (direct Resources save).
+tip: get-hit-slot
 tip: architect-tab7-combat-timeline

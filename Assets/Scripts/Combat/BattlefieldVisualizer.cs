@@ -1,3 +1,4 @@
+// tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
@@ -631,7 +632,7 @@ namespace ArthurianAutobattler
             }
         }
 
-        /// <summary>Hit flash / Tab 7 defend on the unit that was struck.</summary>
+        /// <summary>Hit flash / Tab 7 Get Hit on the unit that was struck. Empty Get Hit falls back to Defend.</summary>
         public void TriggerHitVisual(CombatUnit target)
         {
             if (this == null || !isActiveAndEnabled || target == null) return;
@@ -639,7 +640,7 @@ namespace ArthurianAutobattler
                 def.PlayHitFlash();
         }
 
-        /// <summary>Block / defend stance: Tab 7 defend slot, no attack lunge.</summary>
+        /// <summary>Dice Block stance: Tab 7 defend slot, no attack lunge.</summary>
         public void TriggerDefendVisual(CombatUnit defender)
         {
             if (this == null || !isActiveAndEnabled || defender == null) return;

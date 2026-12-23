@@ -1,3 +1,4 @@
+// tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g-clean-orange — no gold on wipe, Pay Bribe +2g, and a cleaner dear-friend orange rim; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
@@ -1770,6 +1771,8 @@ namespace ArthurianAutobattler
     {
         public const string Idle = "idle";
         public const string BasicAttack1 = "basic_attack_1";
+        /// <summary>tip: get-hit-slot — incoming damage plays Get Hit. Empty frames fall back to Defend.</summary>
+        public const string GetHit = "get_hit";
         public const string Defend = "defend";
         public const string Heal = "heal";
         public const string Taunt = "taunt";
@@ -2044,6 +2047,7 @@ namespace ArthurianAutobattler
             slots ??= new List<CombatPresentationSlot>();
             EnsureSlot(CombatPresentationSlots.Idle, "Idle", CombatPresentationSlotKind.Stance, 1f);
             EnsureSlot(CombatPresentationSlots.BasicAttack1, "Basic Attack 1", CombatPresentationSlotKind.Action, 1f);
+            EnsureSlot(CombatPresentationSlots.GetHit, "Get Hit", CombatPresentationSlotKind.Action, 0.6f);
             EnsureSlot(CombatPresentationSlots.Defend, "Defend", CombatPresentationSlotKind.Action, 0.6f);
             EnsureSlot(CombatPresentationSlots.Heal, "Heal", CombatPresentationSlotKind.Action, 0.6f);
             EnsureSlot(CombatPresentationSlots.Taunt, "Taunt", CombatPresentationSlotKind.Taunt, 1.2f);
@@ -2127,7 +2131,8 @@ namespace ArthurianAutobattler
                 var s = slots[i];
                 if (!Match(s)) continue;
                 if (s.kind != CombatPresentationSlotKind.Action) continue;
-                if (string.Equals(s.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(s.slotId, CombatPresentationSlots.Defend, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.slotId, CombatPresentationSlots.GetHit, StringComparison.OrdinalIgnoreCase))
                     continue;
                 return s;
             }
@@ -3738,7 +3743,7 @@ namespace ArthurianAutobattler
     /// <summary>
     /// Multi-frame clip for modular paper-doll parts (Pose / Outfit / Head / Weapon / EnemyBoss).
     /// Standard clip names: "Idle", "Attack", "Hit"/"Defend", "Death".
-    /// tip: horde-timer-5min — Defend is the designer label for battle hit/guard.
+    /// tip: horde-timer-5min — Tab 6 Defend remains the Hit/guard flipbook. Tab 7 splits Get Hit from Defend.
     /// </summary>
     [Serializable]
     public class SpriteAnimClip
@@ -6682,7 +6687,8 @@ namespace ArthurianAutobattler
                 verbBody.text =
                     "<b>Your army · Enemy</b>\n"
                     + "<color=#E85A4F>● Attack</color>  strike / damage (red −N)\n"
-                    + "<color=#F0C040>● Defend</color>  hit flash · Tab 6 Defend clip\n"
+                    + "<color=#F0C040>● Get Hit</color>  incoming hit · Tab 7 Get Hit (Defend frames if Get Hit is empty)\n"
+                    + "<color=#F0C040>● Defend</color>  dice Block · Tab 7 Defend\n"
                     + "<color=#4FD67A>● Heal</color>  Priest / Guinevere / Chalice / lifesteal\n"
                     + "<color=#B84DFF>● Hex</color>  Morgan — target APS ×0.5\n"
                     + "<color=#4EC8E8>● Shield</color>  absorbs damage before HP\n"
