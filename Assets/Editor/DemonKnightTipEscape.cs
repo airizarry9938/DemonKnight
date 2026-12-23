@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — church alliances, color key, thief flash, Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD shows Royal Gold and the Legends button; SoftPromote Persist untouched.
 // tip: hud-horizontal — church HUD bar stretched so labels and buttons stay readable; SoftPromote Persist untouched.
@@ -132,7 +133,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "legends-panel";
+    public const string TipPackageId = "church-alliances-dice";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1575,6 +1576,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
                 || body.IndexOf("legends-panel", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-alliances-dice", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
@@ -1887,7 +1889,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "bd0afbcf3af5b5d1f8d9990990df0c4a10b567f9"; // HardTip SHA fallback → legends-panel feature bd0afbc
+            hard = "97cd8532c1018d07af41f8d93349698dd857e947"; // HardTip SHA fallback → church-alliances-dice feature 97cd853
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1980,7 +1982,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (legends-panel)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (church-alliances-dice)", false, 0)]
     
     public static void EscapeMenu()
     {

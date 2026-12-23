@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — church alliances, color key, thief flash, Negotiate stakes, dice antes; SoftPromote Persist untouched.
 // tip: legends-panel — church HUD Legends opens and closes the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — church HUD shows Royal Gold and the Legends button; SoftPromote Persist untouched.
 // tip: hud-horizontal — church HUD bar stretched so labels and buttons stay readable; SoftPromote Persist untouched.
@@ -91,7 +92,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "legends-panel";
+    public const string TipPackageId = "church-alliances-dice";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -123,8 +124,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → legends-panel feature bd0afbc. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "bd0afbcf3af5b5d1f8d9990990df0c4a10b567f9";
+    /// <summary>HardTip pin → church-alliances-dice feature 97cd853. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "97cd8532c1018d07af41f8d93349698dd857e947";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
@@ -400,7 +401,7 @@ public static class DemonKnightMenuLessBootstrap
         return false;
     }
 
-    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (legends-panel)", false, 1)]
+    [MenuItem("Arthurian/!!! Menu-less Tip Recovery (church-alliances-dice)", false, 1)]
     
     public static void MenuRecoveryMenu()
     {

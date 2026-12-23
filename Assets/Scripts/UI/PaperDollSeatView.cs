@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — subtler purple/orange sprite rims; quicker one-thief red flash; SoftPromote Persist untouched.
 // tip: legends-panel — pews stay put while HUD Legends opens the panel; SoftPromote Persist untouched.
 // tip: hud-purse-legends — pews stay put while Royal Gold and Legends return to the HUD; SoftPromote Persist untouched.
 // tip: hud-horizontal — pews stay put while the church HUD stretches; SoftPromote Persist untouched.
@@ -362,6 +363,9 @@ namespace ArthurianAutobattler
 
         /// <summary>tip: somerset-gameplay-overhaul — brief red pew glint when a thief steals.</summary>
         /// <summary>tip: seatview-compile-scope — FlashThiefGlint must stay inside PaperDollSeatView, not ModularSpriteAnimator.</summary>
+        /// <summary>tip: church-alliances-dice — quicker red thief flash; church plays one random thief at a time.</summary>
+        public const float ThiefGlintSeconds = 0.10f;
+
         public void FlashThiefGlint()
         {
             StopCoroutine(nameof(ThiefGlintRoutine));
@@ -376,7 +380,7 @@ namespace ArthurianAutobattler
             if (target == null) yield break;
             Color orig = target.color;
             target.color = new Color(1f, 0.15f, 0.12f, 1f);
-            yield return new WaitForSecondsRealtime(0.28f);
+            yield return new WaitForSecondsRealtime(ThiefGlintSeconds);
             if (target != null) target.color = orig;
         }
     }
@@ -405,12 +409,13 @@ namespace ArthurianAutobattler
         static readonly Color RimHover = new Color(1f, 0.92f, 0.35f, 1f);
         static readonly Color RimSelected = new Color(1f, 0.82f, 0.20f, 1f);
         // tip: sprite-hug-highlight — purple alpha outline that follows the body sprite.
-        static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.95f);
+        // tip: church-alliances-dice — same purple rivalry / orange friend rims, quieter alpha.
+        static readonly Color RivalryCoverColor = new Color(0.55f, 0.16f, 0.78f, 0.48f);
         // tip: sprite-hug-highlight — orange alpha outline that follows the body sprite.
-        static readonly Color FriendCoverColor = new Color(0.95f, 0.55f, 0.12f, 0.95f);
+        static readonly Color FriendCoverColor = new Color(0.95f, 0.55f, 0.12f, 0.48f);
         const string FriendCoverName = "FriendCover";
         const string SpriteLinkOutlineName = "SpriteLinkOutline";
-        const int AlphaOutlineRadius = 2;
+        const int AlphaOutlineRadius = 1;
         const float AlphaOpaque = 0.12f;
 
         static Sprite s_outlineSprite;

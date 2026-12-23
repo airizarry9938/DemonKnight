@@ -1,3 +1,4 @@
+// tip: church-alliances-dice — church alliances, thief flash, Negotiate copy, dice antes; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: legends-panel — church HUD Legends opens the panel; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hud-purse-legends — church HUD keeps Royal Gold and Legends; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
 // tip: hud-horizontal — church HUD bar stays readable; pews stay put. SoftPromote Persist untouched. TryBlockPausedTownAction retained.
