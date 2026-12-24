@@ -1,3 +1,4 @@
+// tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
 // tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
@@ -701,6 +702,11 @@ namespace ArthurianAutobattler
             if (deathsSurvivorsMoraleText == null)
             {
                 Transform existing = host.Find("DeathsSurvivorsMorale");
+                if (existing == null)
+                {
+                    var moraleScroll = host.Find("VictoryMoraleScroll");
+                    if (moraleScroll != null) existing = moraleScroll.Find("DeathsSurvivorsMorale");
+                }
                 if (existing != null)
                     deathsSurvivorsMoraleText = existing.GetComponent<TextMeshProUGUI>();
             }
@@ -1124,6 +1130,56 @@ namespace ArthurianAutobattler
             rt.localScale = Vector3.one;
         }
 
+        /// <summary>tip: panel-cutoff-slowdown — victory lore and morale news scroll instead of clipping.</summary>
+        void EnsureVictoryNewsScroll(TextMeshProUGUI tmp, string viewportName, float x0, float x1, float y0, float y1)
+        {
+            if (tmp == null) return;
+            Transform host = GetVictoryPanelHost();
+            if (host == null) host = tmp.transform.parent;
+            if (host == null) return;
+            Transform viewportTf = host.Find(viewportName);
+            GameObject viewportGo;
+            if (viewportTf == null)
+            {
+                viewportGo = new GameObject(viewportName, typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+                viewportGo.transform.SetParent(host, false);
+            }
+            else viewportGo = viewportTf.gameObject;
+
+            PlaceBand(viewportGo.GetComponent<RectTransform>(), x0, x1, y0, y1);
+            var img = viewportGo.GetComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.01f);
+            img.raycastTarget = true;
+            if (tmp.transform.parent != viewportGo.transform)
+                tmp.rectTransform.SetParent(viewportGo.transform, false);
+
+            var scroll = viewportGo.GetComponent<ScrollRect>();
+            scroll.viewport = viewportGo.GetComponent<RectTransform>();
+            scroll.content = tmp.rectTransform;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 24f;
+        }
+
+        static void FitVictoryNewsScroll(TextMeshProUGUI tmp)
+        {
+            if (tmp == null) return;
+            var rt = tmp.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = Vector2.zero;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            var viewport = rt.parent as RectTransform;
+            float width = viewport != null ? Mathf.Max(40f, viewport.rect.width - 8f) : 400f;
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            tmp.ForceMeshUpdate();
+            float h = Mathf.Max(viewport != null ? viewport.rect.height : 24f, tmp.preferredHeight + 12f);
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, h);
+        }
+
         /// <summary>
         /// tip: victory-four-panels — headline on top; one row of 4 panels:
         /// Gold ledger | TOP UNITS | Deaths | Survivors. Each panel scrolls.
@@ -1144,8 +1200,9 @@ namespace ArthurianAutobattler
             float loreBottom = showDraft ? 0.928f : 0.868f;
             if (loreNarrativeText != null)
             {
-                PlaceBand(loreNarrativeText.rectTransform, 0.06f, 0.94f, loreBottom, 0.988f);
+                EnsureVictoryNewsScroll(loreNarrativeText, "VictoryLoreScroll", 0.06f, 0.94f, loreBottom, 0.988f);
                 StyleReadableTmp(loreNarrativeText, 24f, TextAlignmentOptions.Center, new Color(0.95f, 0.88f, 0.65f, 1f));
+                FitVictoryNewsScroll(loreNarrativeText);
             }
 
             // tip: victory-four-panels — unit band is one row; gold is a peer panel, not a band over TOP UNITS.
@@ -1190,8 +1247,9 @@ namespace ArthurianAutobattler
             {
                 float moraleTop = unitsBottom - 0.006f;
                 float moraleBottom = showDraft ? 0.430f : 0.078f;
-                PlaceBand(deathsSurvivorsMoraleText.rectTransform, 0.06f, 0.94f, moraleBottom, moraleTop);
+                EnsureVictoryNewsScroll(deathsSurvivorsMoraleText, "VictoryMoraleScroll", 0.06f, 0.94f, moraleBottom, moraleTop);
                 StyleReadableTmp(deathsSurvivorsMoraleText, 16f, TextAlignmentOptions.Center, new Color(0.9f, 0.88f, 0.78f, 1f));
+                FitVictoryNewsScroll(deathsSurvivorsMoraleText);
             }
 
             if (runeStatusText != null)
