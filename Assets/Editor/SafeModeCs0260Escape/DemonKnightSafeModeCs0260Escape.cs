@@ -1,3 +1,4 @@
+// tip: unity-slow-open — SafeMode OnLoad skips a healthy later package; Refresh only after a real write; SoftPromote Persist untouched.
 // tip: fix-gameloop-exception-cs0246 — GameLoop CS0246 System.Exception; TipLadder ForceOverwrite GameLoop; SoftPromote Persist untouched.
 // tip: fix-church-backdrop-seats — SafeMode companion TipId bump; SoftPromote Persist untouched.
 // tip: safe-mode-arthurian-menu-restore — asmdef-isolated Arthurian menu HardWrite + CS0260 escape.
@@ -26,19 +27,23 @@ using UnityEngine;
 public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
+    /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
+    public const string PackageTipId = "unity-slow-open";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
     // tip: fix-tipescape-chardbpath-cs0128 — TipEscape charDbUnderCharsPath companion; SoftPromote Persist untouched.
     // tip: fix-menuless-cs1525 — MenuLess CS1525 companion; SoftPromote Persist untouched.
+    // tip: unity-slow-open — OnLoad restore is for missing/truncated hosts, never a later package Id.
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     /// <summary>Updated to this tip feature SHA after ship pin; raw@main still preferred first.</summary>
     public const string HardTipSha = "a7caaba2a0507a39631e7a80d2cbb6f305584c3d";
+    const int DownloadTimeoutMs = 20000;
 
-    const string SessionGate = "DemonKnight.SafeModeArthurianRestore.Done." + TipId;
-    const string PrefsOkKey = "DemonKnight.SafeModeArthurianRestore.LastOk." + TipId;
+    const string SessionGate = "DemonKnight.SafeModeArthurianRestore.Done." + PackageTipId;
+    const string PrefsOkKey = "DemonKnight.SafeModeArthurianRestore.LastOk." + PackageTipId;
 
     /// <summary>
     /// FULL Editor tip set TipEscape/Sync TipLadder HardWrites must pair.
@@ -88,7 +93,7 @@ public static class DemonKnightSafeModeCs0260Escape
             report + "\n\nWait for compile spinner / exit Safe Mode.\n"
             + "Arthurian menu should return (no TipEscape compile required for THIS menu).\n"
             + "Then: Arthurian → Force Delete+Sync ALL Scripts once.\n"
-            + "Diagnose tip: " + TipId,
+            + "Diagnose tip: " + PackageTipId,
             "OK");
         AssetDatabase.Refresh();
     }
@@ -101,8 +106,8 @@ public static class DemonKnightSafeModeCs0260Escape
         EditorUtility.DisplayDialog(
             "Safe Mode CS0260 Escape",
             n > 0
-                ? ("Wrote " + n + " file(s). Wait for compile / exit Safe Mode, then Arthurian → Force Delete+Sync.\nDiagnose tip: " + TipId)
-                : ("No writes needed (GDT already partial Character* / named stubs safe).\nDiagnose tip: " + TipId),
+                ? ("Wrote " + n + " file(s). Wait for compile / exit Safe Mode, then Arthurian → Force Delete+Sync.\nDiagnose tip: " + PackageTipId)
+                : ("No writes needed (GDT already partial Character* / named stubs safe).\nDiagnose tip: " + PackageTipId),
             "OK");
         if (n > 0)
             AssetDatabase.Refresh();
@@ -118,23 +123,27 @@ public static class DemonKnightSafeModeCs0260Escape
             bool needCs0260 = NeedsCs0260Escape();
             if (!needMenus && !needCs0260)
             {
-                Debug.Log("[DemonKnight] SafeModeArthurianRestore OnLoad skip — disk OK tip " + TipId);
+                Debug.Log("[DemonKnight] SafeModeArthurianRestore OnLoad skip — disk OK tip " + PackageTipId);
                 return;
             }
 
             var log = new StringBuilder();
+            int wrote = 0;
             if (needMenus)
-                log.AppendLine(HardWriteEditorTipHosts(force: false));
-            if (needCs0260 || needMenus)
+                log.AppendLine(HardWriteEditorTipHosts(force: false, out wrote));
+            int csTouched = 0;
+            if (needCs0260)
             {
-                int n = EscapeCs0260Now(force: needCs0260);
-                log.AppendLine("CS0260Escape touched=" + n);
+                csTouched = EscapeCs0260Now(force: true);
+                log.AppendLine("CS0260Escape touched=" + csTouched);
             }
 
             Debug.LogWarning(
                 "[DemonKnight] SafeModeArthurianRestore OnLoad:\n" + log
-                + "\nExit Safe Mode → Arthurian menus should return. Diagnose: " + TipId);
-            AssetDatabase.Refresh();
+                + "\nExit Safe Mode → Arthurian menus should return. Diagnose: " + PackageTipId);
+            // tip: unity-slow-open — Refresh only after a real disk write. A later package Id is not a restore.
+            if (wrote > 0 || csTouched > 0)
+                AssetDatabase.Refresh();
         }
         catch (Exception ex)
         {
@@ -168,33 +177,43 @@ public static class DemonKnightSafeModeCs0260Escape
         string selfBody = File.ReadAllText(self);
 
         if (selfBody.IndexOf("safe-mode-arthurian-menu-restore", StringComparison.Ordinal) < 0
-            || selfBody.IndexOf("HardWriteEditorTipHosts", StringComparison.Ordinal) < 0)
+            || selfBody.IndexOf("HardWriteEditorTipHosts", StringComparison.Ordinal) < 0
+            || selfBody.IndexOf(PackageTipId, StringComparison.Ordinal) < 0)
             return true;
 
         if (tipBody.Length < 20000
             || tipBody.IndexOf("EscapeNow", StringComparison.Ordinal) < 0
             || tipBody.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0
-            || tipBody.IndexOf("HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0
-            || tipBody.IndexOf(TipId, StringComparison.Ordinal) < 0)
+            || tipBody.IndexOf("HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0)
             return true;
 
         if (syncBody.Length < 200000
             || syncBody.IndexOf("MenuLessBootstrapSyntaxOk", StringComparison.Ordinal) < 0
             || syncBody.IndexOf("ForceDeleteSyncAll", StringComparison.Ordinal) < 0
-            || syncBody.IndexOf("SealGdtCharacterPartialsAfterSync", StringComparison.Ordinal) < 0
-            || syncBody.IndexOf(TipId, StringComparison.Ordinal) < 0)
+            || syncBody.IndexOf("SealGdtCharacterPartialsAfterSync", StringComparison.Ordinal) < 0)
             return true;
 
         if (mlBody.Length < 500
             || mlBody.IndexOf("HardWriteFullScriptsAndEditorTreeFromMain", StringComparison.Ordinal) < 0
-            || mlBody.IndexOf(TipId, StringComparison.Ordinal) < 0
             || !MenuLessSyntaxOk(mlBody))
             return true;
 
-        if (pvBody.IndexOf("Id = \"" + TipId + "\"", StringComparison.Ordinal) < 0)
+        // tip: unity-slow-open — any assigned package Id is enough. The stale TipId is not the live package.
+        if (!HasAssignedPackageId(pvBody))
             return true;
 
         return false;
+    }
+
+    static bool HasAssignedPackageId(string pvBody)
+    {
+        const string needle = "public const string Id = \"";
+        if (string.IsNullOrEmpty(pvBody)) return false;
+        int i = pvBody.IndexOf(needle, StringComparison.Ordinal);
+        if (i < 0) return false;
+        int start = i + needle.Length;
+        int end = pvBody.IndexOf('"', start);
+        return end > start;
     }
 
     public static bool NeedsCs0260Escape()
@@ -216,8 +235,14 @@ public static class DemonKnightSafeModeCs0260Escape
     /// </summary>
     public static string HardWriteEditorTipHosts(bool force)
     {
+        return HardWriteEditorTipHosts(force, out _);
+    }
+
+    public static string HardWriteEditorTipHosts(bool force, out int wrote)
+    {
+        wrote = 0;
         var log = new StringBuilder();
-        log.AppendLine("SafeMode Arthurian Editor tip HardWrite → " + TipId);
+        log.AppendLine("SafeMode Arthurian Editor tip HardWrite → " + PackageTipId);
         if (!force && !NeedsArthurianEditorRestore())
         {
             log.AppendLine("Already recovered — skip.");
@@ -228,7 +253,7 @@ public static class DemonKnightSafeModeCs0260Escape
         string tip = TryResolveTipSha() ?? "main";
         string root = Directory.GetParent(Application.dataPath)!.FullName;
         int ok = 0;
-        int wrote = 0;
+        wrote = 0;
 
         try
         {
@@ -373,10 +398,9 @@ public static class DemonKnightSafeModeCs0260Escape
         }
         if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
         {
-            if (body.IndexOf("Id = \"" + TipId + "\"", StringComparison.Ordinal) < 0
-                && body.IndexOf(TipId, StringComparison.Ordinal) < 0)
+            if (!HasAssignedPackageId(body))
             {
-                why = "PackageVersion missing tip " + TipId;
+                why = "PackageVersion missing Id";
                 return false;
             }
             return true;
@@ -384,7 +408,7 @@ public static class DemonKnightSafeModeCs0260Escape
         if (rel.EndsWith("DemonKnightSafeModeCs0260Escape.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (body.IndexOf("HardWriteEditorTipHosts", StringComparison.Ordinal) < 0
-                || body.IndexOf(TipId, StringComparison.Ordinal) < 0)
+                || body.IndexOf(PackageTipId, StringComparison.Ordinal) < 0)
             {
                 why = "SafeMode escape missing HardWriteEditorTipHosts / tip id";
                 return false;
@@ -439,10 +463,10 @@ public static class DemonKnightSafeModeCs0260Escape
     {
         try
         {
-            using (var wc = new WebClient())
+            using (var wc = NewTimeoutClient())
             {
                 wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                wc.Headers.Add("User-Agent", "DemonKnight-SafeMode/" + TipId);
+                wc.Headers.Add("User-Agent", "DemonKnight-SafeMode/" + PackageTipId);
                 wc.Headers.Add("Accept", "application/vnd.github+json");
                 string json = wc.DownloadString("https://api.github.com/repos/" + Repo + "/commits/main");
                 // Minimal parse: "sha":"...."
@@ -486,10 +510,10 @@ public static class DemonKnightSafeModeCs0260Escape
             {
                 try
                 {
-                    using (var wc = new WebClient())
+                    using (var wc = NewTimeoutClient())
                     {
                         wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                        wc.Headers.Add("User-Agent", "DemonKnight-SafeMode/" + TipId);
+                        wc.Headers.Add("User-Agent", "DemonKnight-SafeMode/" + PackageTipId);
                         string body = wc.DownloadString(url);
                         if (!string.IsNullOrEmpty(body) && !LooksTiny404(body)
                             && EditorBodyOk(rel, body, out _))
@@ -500,6 +524,25 @@ public static class DemonKnightSafeModeCs0260Escape
             }
         }
         throw last ?? new Exception("download failed " + rel);
+    }
+
+    static TimeoutWebClient NewTimeoutClient()
+    {
+        return new TimeoutWebClient { TimeoutMs = DownloadTimeoutMs };
+    }
+
+    sealed class TimeoutWebClient : WebClient
+    {
+        public int TimeoutMs = 20000;
+
+        protected override WebRequest GetWebRequest(Uri address)
+        {
+            WebRequest request = base.GetWebRequest(address);
+            request.Timeout = TimeoutMs;
+            if (request is HttpWebRequest http)
+                http.ReadWriteTimeout = TimeoutMs;
+            return request;
+        }
     }
 
     static bool LooksTiny404(string body)

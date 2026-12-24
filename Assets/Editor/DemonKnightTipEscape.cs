@@ -1,3 +1,4 @@
+// tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
 // tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
 // tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
@@ -144,7 +145,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "panel-cutoff-slowdown";
+    public const string TipPackageId = "unity-slow-open";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1599,6 +1600,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
+                || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
@@ -1627,6 +1629,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
+                || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0)
             {
@@ -2010,7 +2013,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (panel-cutoff-slowdown)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (unity-slow-open)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3188,6 +3191,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
+                || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || body.IndexOf("★ VALOR", StringComparison.Ordinal) < 0)
                         throw new Exception("PaperDollSeatView missing sprite-hug outline (" + TipPackageId + ")");
                 }
