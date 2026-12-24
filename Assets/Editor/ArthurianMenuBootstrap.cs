@@ -1,3 +1,4 @@
+// tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
 // tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
 // tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
 // tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
@@ -327,11 +328,11 @@ public static class ArthurianMenuBootstrap
             ArthurianSyncFromGitHub.DeleteDuplicateForceWriteTipActorsHost(root);
             ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, "main", dockErrors, null);
             if (dockErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose unity-slow-open restore: " + string.Join(" | ", dockErrors));
+                Debug.LogWarning("[DemonKnight] Diagnose safe-mode-ignore restore: " + string.Join(" | ", dockErrors));
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[DemonKnight] Diagnose unity-slow-open restore skip: " + ex.Message);
+            Debug.LogWarning("[DemonKnight] Diagnose safe-mode-ignore restore skip: " + ex.Message);
         }
 
         // Auto-escape if still on breakglass / disk-tip-proof before reporting.
