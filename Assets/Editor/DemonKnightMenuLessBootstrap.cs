@@ -134,8 +134,8 @@ public static class DemonKnightMenuLessBootstrap
     const string SessionGate = "DemonKnight.MenuLess.OnLoadDone." + TipPackageId;
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
-    /// <summary>HardTip pin → victory-two-cards feature a8f0de3. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "a8f0de3bb0081ec57bfb549c28d08c0a876b9e4f";
+    /// <summary>HardTip pin → victory-battle-layout feature 4c304ea. SoftPromote Persist untouched.</summary>
+    public const string HardTipSha = "4c304eadd2c9b2dcf54fadc2b83be870a86b0b64";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.

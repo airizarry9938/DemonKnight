@@ -171,8 +171,8 @@ public static class DemonKnightPackageVersion
     public const string BuiltUtc = "2026-12-16T04:00:00Z";
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
-    /// HardTip pin → victory-two-cards feature a8f0de3. SoftPromote Persist untouched.
-    public const string HardTipSha = "a8f0de3bb0081ec57bfb549c28d08c0a876b9e4f";
+    /// HardTip pin → victory-battle-layout feature 4c304ea. SoftPromote Persist untouched.
+    public const string HardTipSha = "4c304eadd2c9b2dcf54fadc2b83be870a86b0b64";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
