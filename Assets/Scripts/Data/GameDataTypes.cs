@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -131,6 +132,10 @@ namespace ArthurianAutobattler
         public int veteranRank;
         public bool died;
         public string rewardNote;
+        /// <summary>tip: victory-battle-layout — damage this unit dealt to enemies this wave.</summary>
+        public int damageDealt;
+        /// <summary>tip: victory-battle-layout — HP this unit lost this wave.</summary>
+        public int damageTaken;
     }
 
     /// <summary>
@@ -1172,6 +1177,11 @@ namespace ArthurianAutobattler
 
         /// <summary>Formation slot 0..47 good / 0..19 evil — StageLayoutProfile battle slots / line-pierce column.</summary>
         public int battleSlotIndex;
+
+        /// <summary>tip: victory-battle-layout — damage dealt to enemies this wave.</summary>
+        public int waveDamageDealt;
+        /// <summary>tip: victory-battle-layout — HP lost this wave.</summary>
+        public int waveDamageTaken;
 
         public bool IsAlive => currentHealth > 0;
 

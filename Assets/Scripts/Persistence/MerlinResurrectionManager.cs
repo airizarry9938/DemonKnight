@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -202,7 +203,7 @@ namespace ArthurianAutobattler
                 nextNightButton,
                 "NextNight",
                 "Next Night",
-                new Vector2(190f, 96f),
+                new Vector2(96f, 14f),
                 new Color(0.85f, 0.62f, 0.12f, 1f)); // bright amber — screen-bottom
             BindButtonOnce(nextNightButton, StartNextTimelineRun);
             nextNightButton.interactable = true;
@@ -235,7 +236,7 @@ namespace ArthurianAutobattler
                 endRunButton,
                 "EndRun",
                 "End Run",
-                new Vector2(-190f, 96f),
+                new Vector2(-96f, 14f),
                 new Color(0.55f, 0.18f, 0.16f, 1f));
             BindButtonOnce(endRunButton, EndRunToMainMenu);
             endRunButton.interactable = true;
@@ -353,7 +354,7 @@ namespace ArthurianAutobattler
             rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
             rt.anchoredPosition = anchored;
-            rt.sizeDelta = new Vector2(360f, 88f);
+            rt.sizeDelta = new Vector2(156f, 34f);
             rt.localScale = Vector3.one;
 
             var img = button.GetComponent<Image>();
@@ -385,7 +386,7 @@ namespace ArthurianAutobattler
             tmp.gameObject.SetActive(true);
             tmp.text = label;
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.fontSize = 26f;
+            tmp.fontSize = 16f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.color = new Color(0.08f, 0.06f, 0.04f, 1f); // dark ink on amber
             tmp.raycastTarget = false;
@@ -557,7 +558,11 @@ namespace ArthurianAutobattler
             string promo = loopMythic != null && !string.IsNullOrEmpty(loopMythic.lastPromotionCardText)
                 ? "\n" + loopMythic.lastPromotionCardText + "\n"
                 : "";
-            lastVictoryGoldLedger = flockBreakdown ?? "";
+            var dmgLoop = loopFlag ?? GameLoopManager.Instance;
+            string dmgTotals = dmgLoop != null ? dmgLoop.FormatWaveDamageTotals() : "";
+            lastVictoryGoldLedger = string.IsNullOrEmpty(dmgTotals)
+                ? (flockBreakdown ?? "")
+                : ((flockBreakdown ?? "") + "\n\n" + dmgTotals);
             lastPromotionSummary = promo;
             string msg =
                 $"<b>VICTORY</b> — Wave {waveCleared} cleared (+{goldEarned}g).{mythic}\n"
@@ -1136,7 +1141,7 @@ namespace ArthurianAutobattler
 
             bool hasGold = !string.IsNullOrEmpty(lastVictoryGoldLedger);
             bool showDraft = victoryDraftVisible;
-            float loreBottom = showDraft ? 0.915f : 0.855f;
+            float loreBottom = showDraft ? 0.928f : 0.868f;
             if (loreNarrativeText != null)
             {
                 PlaceBand(loreNarrativeText.rectTransform, 0.06f, 0.94f, loreBottom, 0.988f);
@@ -1145,7 +1150,7 @@ namespace ArthurianAutobattler
 
             // tip: victory-four-panels — unit band is one row; gold is a peer panel, not a band over TOP UNITS.
             float unitsTop = loreBottom - 0.008f;
-            float unitsBottom = showDraft ? 0.500f : 0.220f;
+            float unitsBottom = showDraft ? 0.468f : 0.120f;
             RectTransform goldPanel = victoryGoldLedgerHeaderText != null
                 ? victoryGoldLedgerHeaderText.rectTransform.parent as RectTransform
                 : (host.Find("VictoryGoldLedger") as RectTransform);
@@ -1184,7 +1189,7 @@ namespace ArthurianAutobattler
             if (deathsSurvivorsMoraleText != null)
             {
                 float moraleTop = unitsBottom - 0.006f;
-                float moraleBottom = showDraft ? 0.458f : 0.176f;
+                float moraleBottom = showDraft ? 0.430f : 0.078f;
                 PlaceBand(deathsSurvivorsMoraleText.rectTransform, 0.06f, 0.94f, moraleBottom, moraleTop);
                 StyleReadableTmp(deathsSurvivorsMoraleText, 16f, TextAlignmentOptions.Center, new Color(0.9f, 0.88f, 0.78f, 1f));
             }
@@ -1271,7 +1276,8 @@ namespace ArthurianAutobattler
                 int hpLeft = e.died ? 0 : (e.remainingHp > 0 ? e.remainingHp : e.effectiveHp);
                 string label =
                     $"{i + 1}.  <b>{e.characterName}</b>  ({e.unitType})  ★{e.veteranRank}\n"
-                    + $"     {fate}    HP {hpLeft}/{e.effectiveHp}    ATK {e.effectiveAtk}    SPD {e.effectiveSpd:F1}/s";
+                    + $"     {fate}    HP {hpLeft}/{e.effectiveHp}    ATK {e.effectiveAtk}    SPD {e.effectiveSpd:F1}/s\n"
+                    + $"     Dealt {e.damageDealt}    Taken {e.damageTaken}";
                 rows.Add((r, label));
             }
             if (ranked.Count > n)
@@ -1305,6 +1311,7 @@ namespace ArthurianAutobattler
                 {
                     string label =
                         $"✕  <b>{e.characterName}</b>  ({e.unitType})\n"
+                        + $"     Dealt {e.damageDealt}    Taken {e.damageTaken}\n"
                         + $"     {e.rewardNote}";
                     rows.Add((r, label));
                 }
@@ -1316,6 +1323,7 @@ namespace ArthurianAutobattler
                     string label =
                         $"✓  <b>{e.characterName}</b>  ({e.unitType})\n"
                         + $"     HP {e.remainingHp}/{e.effectiveHp}    ATK {e.effectiveAtk}    SPD {e.effectiveSpd:F1}/s\n"
+                        + $"     Dealt {e.damageDealt}    Taken {e.damageTaken}\n"
                         + $"     {train}\n"
                         + $"     {e.rewardNote}";
                     rows.Add((r, label));
@@ -1458,7 +1466,7 @@ namespace ArthurianAutobattler
                 nextNightButton,
                 "NextNight",
                 "Next Night",
-                new Vector2(190f, 96f),
+                new Vector2(96f, 14f),
                 new Color(0.85f, 0.62f, 0.12f, 1f));
             BindButtonOnce(nextNightButton, StartNextTimelineRun);
             nextNightButton.interactable = true;
@@ -1478,7 +1486,7 @@ namespace ArthurianAutobattler
                     endRunButton,
                     "EndRun",
                     "End Run",
-                    new Vector2(-190f, 96f),
+                    new Vector2(-96f, 14f),
                     new Color(0.55f, 0.18f, 0.16f, 1f));
                 BindButtonOnce(endRunButton, EndRunToMainMenu);
                 endRunButton.interactable = true;
@@ -1545,13 +1553,13 @@ namespace ArthurianAutobattler
         Button CreateEndRunButton(Transform parent)
         {
             return CreateAbandonButton(parent, "EndRun", "End Run",
-                new Vector2(-170f, 48f), new Color(0.55f, 0.18f, 0.16f, 1f));
+                new Vector2(-96f, 14f), new Color(0.55f, 0.18f, 0.16f, 1f));
         }
 
         Button CreateNextNightButton(Transform parent)
         {
             return CreateAbandonButton(parent, "NextNight", "Next Night",
-                new Vector2(170f, 48f), new Color(0.72f, 0.52f, 0.12f, 1f));
+                new Vector2(96f, 14f), new Color(0.72f, 0.52f, 0.12f, 1f));
         }
 
         static Button CreateAbandonButton(Transform parent, string name, string label, Vector2 anchored, Color color)
@@ -1960,14 +1968,52 @@ namespace ArthurianAutobattler
                 help = helpGo.GetComponent<TextMeshProUGUI>();
             }
             else help = helpTf.GetComponent<TextMeshProUGUI>();
-            StyleReadableTmp(help, 15f, TextAlignmentOptions.TopLeft, new Color(0.93f, 0.90f, 0.78f, 1f));
-            var hrt = help.rectTransform;
-            hrt.anchorMin = new Vector2(0.06f, 0.28f);
-            hrt.anchorMax = new Vector2(0.94f, 0.94f);
-            hrt.offsetMin = Vector2.zero;
-            hrt.offsetMax = Vector2.zero;
+            StyleReadableTmp(help, 13f, TextAlignmentOptions.TopLeft, new Color(0.93f, 0.90f, 0.78f, 1f));
+            EnsureCardHelpScroll(go.transform, help);
             go.SetActive(true);
             return go.GetComponent<RectTransform>();
+        }
+
+        /// <summary>tip: victory-battle-layout — long card help scrolls inside the smaller victory card.</summary>
+        static void EnsureCardHelpScroll(Transform card, TextMeshProUGUI help)
+        {
+            if (card == null || help == null) return;
+            Transform viewportTf = card.Find("HelpScroll");
+            GameObject viewportGo;
+            if (viewportTf == null)
+            {
+                viewportGo = new GameObject("HelpScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+                viewportGo.transform.SetParent(card, false);
+            }
+            else viewportGo = viewportTf.gameObject;
+
+            var vrt = viewportGo.GetComponent<RectTransform>();
+            vrt.anchorMin = new Vector2(0.06f, 0.28f);
+            vrt.anchorMax = new Vector2(0.94f, 0.94f);
+            vrt.offsetMin = Vector2.zero;
+            vrt.offsetMax = Vector2.zero;
+            var img = viewportGo.GetComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.01f);
+            img.raycastTarget = true;
+
+            help.rectTransform.SetParent(viewportGo.transform, false);
+            var hrt = help.rectTransform;
+            hrt.anchorMin = new Vector2(0f, 1f);
+            hrt.anchorMax = new Vector2(1f, 1f);
+            hrt.pivot = new Vector2(0.5f, 1f);
+            hrt.anchoredPosition = Vector2.zero;
+            var fitter = help.GetComponent<ContentSizeFitter>();
+            if (fitter == null) fitter = help.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = viewportGo.GetComponent<ScrollRect>();
+            scroll.viewport = vrt;
+            scroll.content = hrt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 24f;
         }
 
         Button EnsureDraftButton(Transform card, string name, string label, UnityEngine.Events.UnityAction click)
@@ -2014,12 +2060,12 @@ namespace ArthurianAutobattler
         {
             if (kingsDraftLabel != null)
             {
-                PlaceBand(kingsDraftLabel.rectTransform, 0.06f, 0.94f, 0.268f, 0.300f);
+                PlaceBand(kingsDraftLabel.rectTransform, 0.08f, 0.92f, 0.228f, 0.258f);
                 kingsDraftLabel.gameObject.SetActive(show);
             }
-            PlaceBand(kingsDraftOpenCard, 0.04f, 0.34f, 0.118f, 0.264f);
-            PlaceBand(kingsDraftSalvageCard, 0.36f, 0.64f, 0.118f, 0.264f);
-            PlaceBand(kingsDraftSwapCard, 0.66f, 0.96f, 0.118f, 0.264f);
+            PlaceBand(kingsDraftOpenCard, 0.08f, 0.34f, 0.078f, 0.222f);
+            PlaceBand(kingsDraftSalvageCard, 0.37f, 0.63f, 0.078f, 0.222f);
+            PlaceBand(kingsDraftSwapCard, 0.66f, 0.92f, 0.078f, 0.222f);
             if (kingsDraftOpenCard != null) kingsDraftOpenCard.gameObject.SetActive(show);
             if (kingsDraftSalvageCard != null) kingsDraftSalvageCard.gameObject.SetActive(show);
             if (kingsDraftSwapCard != null) kingsDraftSwapCard.gameObject.SetActive(show);
@@ -2108,12 +2154,12 @@ namespace ArthurianAutobattler
             EnsureVictoryRewardCards();
             if (victoryRewardStatus != null)
             {
-                PlaceBand(victoryRewardStatus.rectTransform, 0.06f, 0.94f, 0.418f, 0.454f);
+                PlaceBand(victoryRewardStatus.rectTransform, 0.18f, 0.82f, 0.392f, 0.424f);
                 victoryRewardStatus.gameObject.SetActive(true);
             }
             if (victoryRewardCards == null) return;
-            PlaceBand(victoryRewardCards[0], 0.06f, 0.48f, 0.308f, 0.414f);
-            PlaceBand(victoryRewardCards[1], 0.52f, 0.94f, 0.308f, 0.414f);
+            PlaceBand(victoryRewardCards[0], 0.20f, 0.48f, 0.268f, 0.388f);
+            PlaceBand(victoryRewardCards[1], 0.52f, 0.80f, 0.268f, 0.388f);
             for (int i = 0; i < DraftCapRewards.VictoryOfferCount; i++)
             {
                 if (victoryRewardCards[i] != null) victoryRewardCards[i].gameObject.SetActive(true);

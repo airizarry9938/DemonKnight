@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -698,7 +699,9 @@ namespace ArthurianAutobattler
                 if (u.charmedTimer > 0f) u.charmedTimer -= dt;
                 if (u.maxHpDrainPerSecond > 0f)
                 {
-                    u.currentHealth -= Mathf.RoundToInt(u.maxHpDrainPerSecond * dt);
+                    int drain = Mathf.RoundToInt(u.maxHpDrainPerSecond * dt);
+                    NoteHpLoss(u, drain);
+                    u.currentHealth -= drain;
                     if (u.currentHealth <= 0) HandleUnitDeath(u);
                 }
             }
@@ -1249,10 +1252,18 @@ namespace ArthurianAutobattler
             return intended;
         }
 
+        static void NoteHpLoss(CombatUnit unit, int amount)
+        {
+            if (unit == null || amount <= 0) return;
+            unit.waveDamageTaken += amount;
+        }
+
         private int DealDamage(CombatUnit attacker, CombatUnit target, int rawDamage)
         {
+            if (target == null) return 0;
             if (attacker != null && attacker.isDemon)
                 target = TryGuardIntercept(target);
+            if (target == null) return 0;
             // tip: battle-attack-leap — the attacker leapt because this is a real swing (including ★ block).
             BattlefieldVisualizer.Instance?.TriggerAttackLeap(attacker, target);
             int finalDamage = rawDamage;
@@ -1300,13 +1311,18 @@ namespace ArthurianAutobattler
                 BattlefieldVisualizer.Instance?.SpawnPopup(target, "ENDURE!", new Color(0.3f, 0.8f, 0.3f));
             }
 
+            int absorbedShield = 0;
             if (target.shieldHealth > 0)
             {
-                int absorbed = Mathf.Min(target.shieldHealth, finalDamage);
-                target.shieldHealth -= absorbed;
-                finalDamage -= absorbed;
-                BattlefieldVisualizer.Instance?.SpawnPopup(target, $"SHIELD -{absorbed}", Color.cyan);
+                absorbedShield = Mathf.Min(target.shieldHealth, finalDamage);
+                target.shieldHealth -= absorbedShield;
+                finalDamage -= absorbedShield;
+                BattlefieldVisualizer.Instance?.SpawnPopup(target, $"SHIELD -{absorbedShield}", Color.cyan);
             }
+            if (absorbedShield > 0)
+                NoteHpLoss(target, absorbedShield);
+            if (attacker != null && target != null && target.isDemon && !attacker.isDemon && absorbedShield > 0)
+                attacker.waveDamageDealt += absorbedShield;
 
             // Sir Galahad: redirect 25% lethal damage from adjacent allies to self, then halve it.
             if (!target.isDemon
@@ -1321,12 +1337,16 @@ namespace ArthurianAutobattler
                     int redirected = Mathf.Max(1, Mathf.RoundToInt(finalDamage * 0.25f));
                     int halved = Mathf.Max(1, redirected / 2);
                     finalDamage -= redirected;
+                    NoteHpLoss(galahad, halved);
                     galahad.currentHealth -= halved;
                     BattlefieldVisualizer.Instance?.SpawnPopup(galahad, $"WARD -{halved}", new Color(1f, 0.85f, 0.4f));
                     if (galahad.currentHealth <= 0) HandleUnitDeath(galahad);
                 }
             }
 
+            NoteHpLoss(target, finalDamage);
+            if (attacker != null && target != null && target.isDemon && !attacker.isDemon)
+                attacker.waveDamageDealt += Mathf.Max(0, finalDamage);
             target.currentHealth -= finalDamage;
             // tip: peasant-hit-victory — enemy attack that connects on a Peasant plays Get Hit.
             if (finalDamage > 0)
@@ -1336,6 +1356,9 @@ namespace ArthurianAutobattler
             if (target.bulwarkKnight && attacker != null && attacker.IsAlive && attacker.isDemon && finalDamage > 0)
             {
                 int refl = Mathf.Max(1, Mathf.RoundToInt(finalDamage * 0.20f));
+                NoteHpLoss(attacker, refl);
+                if (target != null && attacker.isDemon && !target.isDemon)
+                    target.waveDamageDealt += refl;
                 attacker.currentHealth -= refl;
                 BattlefieldVisualizer.Instance?.SpawnPopup(attacker, $"REFLECT -{refl}", new Color(0.8f, 0.8f, 1f));
                 if (attacker.currentHealth <= 0) HandleUnitDeath(attacker);
@@ -1409,6 +1432,7 @@ namespace ArthurianAutobattler
             if (behind == null) return;
 
             int splash = Mathf.Max(1, Mathf.RoundToInt(primaryDamage * 0.35f));
+            NoteHpLoss(behind, splash);
             behind.currentHealth -= splash;
             BattlefieldVisualizer.Instance?.TriggerHitVisual(behind);
             BattlefieldVisualizer.Instance?.SpawnPopup(
