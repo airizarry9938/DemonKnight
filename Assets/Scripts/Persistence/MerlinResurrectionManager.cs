@@ -1,3 +1,4 @@
+// tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: no-gold-bribe-plus-2g — lost or wiped waves pay no gold; Pay Bribe still charges discounted BribeFee plus 2g; SoftPromote Persist untouched.
@@ -2039,11 +2040,12 @@ namespace ArthurianAutobattler
             EnsureResurrectionCanvas();
             Transform host = GetVictoryPanelHost();
             if (host == null) return;
-            if (victoryRewardCards == null || victoryRewardCards.Length != 3)
+            // tip: victory-two-cards — the victory screen shows two shuffled cards, not three.
+            if (victoryRewardCards == null || victoryRewardCards.Length != DraftCapRewards.VictoryOfferCount)
             {
-                victoryRewardCards = new RectTransform[3];
-                victoryRewardHelps = new TextMeshProUGUI[3];
-                victoryRewardButtons = new Button[3];
+                victoryRewardCards = new RectTransform[DraftCapRewards.VictoryOfferCount];
+                victoryRewardHelps = new TextMeshProUGUI[DraftCapRewards.VictoryOfferCount];
+                victoryRewardButtons = new Button[DraftCapRewards.VictoryOfferCount];
             }
             if (victoryRewardStatus == null)
             {
@@ -2054,7 +2056,7 @@ namespace ArthurianAutobattler
                 victoryRewardStatus = go.GetComponent<TextMeshProUGUI>();
                 StyleReadableTmp(victoryRewardStatus, 16f, TextAlignmentOptions.Center, new Color(1f, 0.86f, 0.4f, 1f));
             }
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < DraftCapRewards.VictoryOfferCount; i++)
             {
                 int captured = i;
                 victoryRewardCards[i] = EnsureDraftCard(host, "VictoryRewardCard_" + i, out victoryRewardHelps[i]);
@@ -2062,6 +2064,7 @@ namespace ArthurianAutobattler
                     victoryRewardCards[i], "VictoryRewardPick_" + i, "Take Reward",
                     () => OnPickVictoryReward(captured));
             }
+            HideLegacyThirdVictoryRewardCard(host);
         }
 
         void RefreshVictoryRewardCards()
@@ -2075,7 +2078,7 @@ namespace ArthurianAutobattler
                     ? "Victory Reward taken. King's Draft still below."
                     : "VICTORY REWARD — pick one card";
             }
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < DraftCapRewards.VictoryOfferCount; i++)
             {
                 var id = DraftCapRewards.OfferedAt(loop, i);
                 if (victoryRewardHelps != null && victoryRewardHelps[i] != null)
@@ -2083,6 +2086,7 @@ namespace ArthurianAutobattler
                 if (victoryRewardButtons != null && victoryRewardButtons[i] != null)
                     victoryRewardButtons[i].interactable = !picked;
             }
+            HideLegacyThirdVictoryRewardCard(GetVictoryPanelHost());
         }
 
         void OnPickVictoryReward(int index)
@@ -2108,14 +2112,21 @@ namespace ArthurianAutobattler
                 victoryRewardStatus.gameObject.SetActive(true);
             }
             if (victoryRewardCards == null) return;
-            PlaceBand(victoryRewardCards[0], 0.04f, 0.34f, 0.308f, 0.414f);
-            PlaceBand(victoryRewardCards[1], 0.36f, 0.64f, 0.308f, 0.414f);
-            PlaceBand(victoryRewardCards[2], 0.66f, 0.96f, 0.308f, 0.414f);
-            for (int i = 0; i < 3; i++)
+            PlaceBand(victoryRewardCards[0], 0.06f, 0.48f, 0.308f, 0.414f);
+            PlaceBand(victoryRewardCards[1], 0.52f, 0.94f, 0.308f, 0.414f);
+            for (int i = 0; i < DraftCapRewards.VictoryOfferCount; i++)
             {
                 if (victoryRewardCards[i] != null) victoryRewardCards[i].gameObject.SetActive(true);
                 if (victoryRewardButtons[i] != null) victoryRewardButtons[i].gameObject.SetActive(true);
             }
+            HideLegacyThirdVictoryRewardCard(GetVictoryPanelHost());
+        }
+
+        static void HideLegacyThirdVictoryRewardCard(Transform host)
+        {
+            if (host == null) return;
+            Transform leftover = host.Find("VictoryRewardCard_2");
+            if (leftover != null) leftover.gameObject.SetActive(false);
         }
 
         void HideVictoryRewardCards()
@@ -2128,6 +2139,7 @@ namespace ArthurianAutobattler
                 if (victoryRewardButtons != null && victoryRewardButtons[i] != null)
                     victoryRewardButtons[i].gameObject.SetActive(false);
             }
+            HideLegacyThirdVictoryRewardCard(GetVictoryPanelHost());
         }
 
         void RefreshKingsDraftCard()

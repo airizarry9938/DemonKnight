@@ -1,3 +1,4 @@
+// tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
@@ -141,7 +142,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "peasant-hit-victory";
+    public const string TipPackageId = "victory-two-cards";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1593,6 +1594,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                 || body.IndexOf("get-hit-slot", StringComparison.Ordinal) < 0
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
@@ -1618,6 +1620,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("get_hit", StringComparison.Ordinal) < 0
                 || body.IndexOf("get-hit-slot", StringComparison.Ordinal) < 0
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0)
             {
@@ -2001,7 +2004,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (peasant-hit-victory)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (victory-two-cards)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3176,6 +3179,7 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("knights-valor", StringComparison.Ordinal) < 0
                         || body.IndexOf("get-hit-slot", StringComparison.Ordinal) < 0
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
+                || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || body.IndexOf("★ VALOR", StringComparison.Ordinal) < 0)
                         throw new Exception("PaperDollSeatView missing sprite-hug outline (" + TipPackageId + ")");
                 }
