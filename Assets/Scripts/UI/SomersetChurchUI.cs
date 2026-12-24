@@ -7520,11 +7520,17 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             var rt = warbandExtrasPanel.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(0f, 0f);
-            rt.pivot = new Vector2(0f, 0f);
-            rt.anchoredPosition = new Vector2(12f, 12f);
-            rt.sizeDelta = new Vector2(280f, 210f);
+            // Keep the lower-left pew chair (seat 0) visible. Park this list on the
+            // church side opposite the unit-info dock, in the empty strip under the front pews.
+            UnitInfoDock.Load();
+            bool dockLeft = UnitInfoDock.Current != UnitInfoDock.Right;
+            rt.anchorMin = rt.anchorMax = dockLeft ? new Vector2(1f, 0f) : new Vector2(0f, 0f);
+            rt.pivot = dockLeft ? new Vector2(1f, 0f) : new Vector2(0f, 0f);
+            rt.anchoredPosition = dockLeft ? new Vector2(-12f, 12f) : new Vector2(12f, 12f);
+            var parentRt = rt.parent as RectTransform;
+            float canvasH = parentRt != null ? parentRt.rect.height : 720f;
+            float panelH = Mathf.Clamp(canvasH * 0.20f, 120f, 168f);
+            rt.sizeDelta = new Vector2(268f, panelH);
 
             Transform bodyTf = warbandExtrasPanel.transform.Find("Body");
             if (bodyTf == null)
@@ -7546,7 +7552,11 @@ public class SomersetChurchUI : MonoBehaviour
             var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
             if (loop != null && loop.battlefieldArenaObj != null && loop.battlefieldArenaObj.activeInHierarchy)
                 town = false;
+            if (warbandModalUserOpen || diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen)
+                town = false;
             warbandExtrasPanel.SetActive(town);
+            if (town) warbandExtrasPanel.transform.SetAsLastSibling();
+            RaiseHudAboveUnitInfoDock();
         }
 
         static RecruitInstance FindRecruitOnSeat(GameLoopManager loop, int seat)

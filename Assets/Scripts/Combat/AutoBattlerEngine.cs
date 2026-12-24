@@ -1319,6 +1319,8 @@ namespace ArthurianAutobattler
                 finalDamage -= absorbedShield;
                 BattlefieldVisualizer.Instance?.SpawnPopup(target, $"SHIELD -{absorbedShield}", Color.cyan);
             }
+            if (absorbedShield > 0)
+                NoteHpLoss(target, absorbedShield);
             if (attacker != null && target != null && target.isDemon && !attacker.isDemon && absorbedShield > 0)
                 attacker.waveDamageDealt += absorbedShield;
 
