@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -76,7 +77,7 @@ using UnityEngine;
 public static class DemonKnightPackageVersion
 {
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string Id = "victory-two-cards";
+    public const string Id = "victory-battle-layout";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
@@ -89,7 +90,7 @@ public static class DemonKnightPackageVersion
     // tip: battle-bg-fullscreen — still+video cover full battleground stage (14×8); SoftPromote Persist untouched.
     // tip: fix-stars-bleed-panels — pew ★ never bleed through town modals; SoftPromote Persist untouched.
     // tip: tab6-battle-token-lock — lock battle tokens to Tab 6 class slots (no ModularSpriteLibrary Idle cycle); SoftPromote Persist untouched.
-    public const string GitHint = "victory-two-cards";
+    public const string GitHint = "victory-battle-layout";
     
         // tip: stable-tab6-battle-sprites — Tab 6 Peasant/Warrior/Knight (evil) static class slots; SoftPromote Persist untouched.
         // tip: pew-return-stars-night — wave→town survivors reappear on pews with ★; SoftPromote Persist untouched.

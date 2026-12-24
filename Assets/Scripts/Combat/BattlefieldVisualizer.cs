@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -82,12 +83,16 @@ namespace ArthurianAutobattler
             /// tip: battle-zoom-out — never keep the old size-5 crop. Runtime fit may go larger
             /// so FRONT/BACK rows, unit sprites, HP chrome, and the churchyard BG stay on screen.
             /// </summary>
-            public const float BattleCameraMinOrthoSize = 6.25f;
-            const float BattleUnitHalfWidth = 1.20f;
-            const float BattleUnitAbove = 1.95f;
-            const float BattleUnitBelow = 1.20f;
-            const float BattleEdgePad = 0.60f;
-            const float BattleLeapHopPad = 0.40f;
+            public const float BattleCameraMinOrthoSize = 5.15f;
+            /// <summary>tip: victory-battle-layout — shrink the churchyard formation so the whole scene fits.</summary>
+            public const float BattleSceneScale = 0.70f;
+            /// <summary>tip: victory-battle-layout — shrink battle sprites so FRONT/BACK rows stay readable.</summary>
+            public const float BattleSpriteScaleMul = 0.58f;
+            const float BattleUnitHalfWidth = 0.78f;
+            const float BattleUnitAbove = 1.15f;
+            const float BattleUnitBelow = 0.72f;
+            const float BattleEdgePad = 0.70f;
+            const float BattleLeapHopPad = 0.35f;
         private static BattlefieldVisualizer _instance;
 
         /// <summary>
@@ -546,7 +551,7 @@ namespace ArthurianAutobattler
                 {
                     art = fromLookup;
                 }
-                float scale = ResolveVisualScale(u.unitType);
+                float scale = ResolveVisualScale(u.unitType) * BattleSpriteScaleMul;
                 int slot = u.battleSlotIndex >= 0 ? u.battleSlotIndex : i;
                 // tip: fix-manual-facing-buttons — good LEFT slots; uses GoodFacingScaleX (Flip Good).
                 actor.Initialize(u, art, CalculateSlotPosition(true, slot), isGoodSide: true, scale);
@@ -561,7 +566,7 @@ namespace ArthurianAutobattler
 
                 UnitVisualActor actor = SpawnActor();
                 Sprite art = ResolveBattleSprite(d.unitType, d.unitID) ?? GetDemonSprite(d.unitType);
-                float scale = ResolveVisualScale(d.unitType);
+                float scale = ResolveVisualScale(d.unitType) * BattleSpriteScaleMul;
                 // tip: fix-manual-facing-buttons — evil RIGHT slots; uses EvilFacingScaleX (Flip Evil).
                 // Changing good facing never touches this path.
                 int slot = d.battleSlotIndex >= 0 ? d.battleSlotIndex : i;
@@ -892,19 +897,24 @@ namespace ArthurianAutobattler
                 if (list != null && index >= 0 && index < list.Count && list[index] != null)
                 {
                     var cfg = list[index];
-                    return new Vector3(cfg.position.x, cfg.position.y, 0f);
+                    return ScaleBattlePoint(cfg.position.x, cfg.position.y);
                 }
             }
 
             var slots = isPlayer ? resolvedPlayerSlots : resolvedEnemySlots;
             if (slots != null && index >= 0 && index < slots.Length && slots[index] != null)
-                return slots[index].position;
+                return ScaleBattlePoint(slots[index].position.x, slots[index].position.y);
 
             // Fallback: aisle-outward grid (independent good +x east / evil −x west via ApplyFacingScale).
             Vector2 pos = StageLayoutProfile.BattleWorldPos(
                 index, isPlayer, aisleGap: 1.15f, seatGap: rowSpacing > 0.2f ? rowSpacing : 1.05f,
                 depthGap: colOffset > 0.2f ? colOffset * 0.7f : 0.85f);
-            return new Vector3(pos.x, pos.y, 0f);
+            return ScaleBattlePoint(pos.x, pos.y);
+        }
+
+        static Vector3 ScaleBattlePoint(float x, float y)
+        {
+            return new Vector3(x * BattleSceneScale, y * BattleSceneScale, 0f);
         }
 
         private Sprite GetDemonSprite(UnitType type)

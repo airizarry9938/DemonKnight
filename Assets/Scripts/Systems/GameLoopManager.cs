@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -994,7 +995,9 @@ namespace ArthurianAutobattler
                     remainingHp = died ? 0 : Mathf.Max(0, u.currentHealth),
                     effectiveAtk = u.attackDamage,
                     effectiveSpd = u.attacksPerSecond,
-                    died = died
+                    died = died,
+                    damageDealt = u.waveDamageDealt,
+                    damageTaken = u.waveDamageTaken
                 };
 
                 // Pull trained / ★ from canonical recruit when available.
@@ -1079,6 +1082,28 @@ namespace ArthurianAutobattler
             return "<color=#FFD700><b>VICTORY GOLD LEDGER</b></color>";
         }
 
+        /// <summary>tip: victory-battle-layout — wave totals for damage dealt to enemies and damage taken.</summary>
+        public string FormatWaveDamageTotals()
+        {
+            int dealt = 0;
+            int taken = 0;
+            void Add(System.Collections.Generic.List<WaveCasualtyEntry> src)
+            {
+                if (src == null) return;
+                for (int i = 0; i < src.Count; i++)
+                {
+                    var e = src[i];
+                    if (e == null) continue;
+                    dealt += Mathf.Max(0, e.damageDealt);
+                    taken += Mathf.Max(0, e.damageTaken);
+                }
+            }
+            Add(lastWaveSurvivors);
+            Add(lastWaveDeaths);
+            return $"<color=#FFD27A>Damage dealt to enemies: <b>{dealt}</b></color>\n"
+                   + $"<color=#FF9A8A>Damage taken: <b>{taken}</b></color>";
+        }
+
         /// <summary>tip: victory-panel-spacing — left column: deaths with morale notes.</summary>
         public string FormatDeathsColumn()
         {
@@ -1101,6 +1126,7 @@ namespace ArthurianAutobattler
                 var canon = FindCanonicalRecruit(d.unitID);
                 string heart = canon != null && canon.isFavorite ? "<color=#EB3852>♥</color> " : "";
                 sb.AppendLine($"✕  {heart}<b>{d.characterName}</b>  ({d.unitType})");
+                sb.AppendLine($"     Dealt {d.damageDealt}    Taken {d.damageTaken}");
                 sb.AppendLine($"     {d.rewardNote}");
                 sb.AppendLine();
             }
@@ -1133,6 +1159,7 @@ namespace ArthurianAutobattler
                     : "trained stats kept";
                 sb.AppendLine($"✓  {heart}<b>{s.characterName}</b>  ({s.unitType})");
                 sb.AppendLine($"     HP {s.remainingHp}/{s.effectiveHp}    ATK {s.effectiveAtk}    SPD {s.effectiveSpd:F1}/s");
+                sb.AppendLine($"     Dealt {s.damageDealt}    Taken {s.damageTaken}");
                 sb.AppendLine($"     {train}");
                 sb.AppendLine($"     {s.rewardNote}");
                 sb.AppendLine();
@@ -1188,6 +1215,7 @@ namespace ArthurianAutobattler
                 int hpLeft = u.died ? 0 : (u.remainingHp > 0 ? u.remainingHp : u.effectiveHp);
                 sb.AppendLine($"{i + 1}.  {heart}<b>{u.characterName}</b>  ({u.unitType})  ★{u.veteranRank}");
                 sb.AppendLine($"     {fate}    HP {hpLeft}/{u.effectiveHp}    ATK {u.effectiveAtk}    SPD {u.effectiveSpd:F1}/s");
+                sb.AppendLine($"     Dealt {u.damageDealt}    Taken {u.damageTaken}");
                 sb.AppendLine();
             }
             if (ranked.Count > n)

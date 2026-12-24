@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -736,6 +737,8 @@ public class SomersetChurchUI : MonoBehaviour
                 new Color(0.45f, 0.12f, 0.12f));
             EnsureDossierTmpChild(root, "StatusLine", "", 15f, TextAlignmentOptions.Left,
                 new Vector2(pad, 10f), new Vector2(inner, 28f));
+            EnsureTmpVerticalScroll(root, "DossierStats", "DossierStatsScroll",
+                new Vector2(128f, 320f), new Vector2(376f, 360f));
         }
 
         static void EnsureDossierImageChild(
@@ -839,6 +842,11 @@ public class SomersetChurchUI : MonoBehaviour
             if (dossierStats == null)
             {
                 var st = root.Find("DossierStats");
+                if (st == null)
+                {
+                    var scroll = root.Find("DossierStatsScroll");
+                    if (scroll != null) st = scroll.Find("DossierStats");
+                }
                 if (st != null) dossierStats = st.GetComponent<TextMeshProUGUI>();
             }
             if (dossierDialogue == null)
@@ -1007,7 +1015,7 @@ public class SomersetChurchUI : MonoBehaviour
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.pivot = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = Vector2.zero;
-                rt.sizeDelta = new Vector2(560f, 440f);
+                rt.sizeDelta = new Vector2(560f, 520f);
                 rt.SetAsLastSibling();
             }
 
@@ -1030,13 +1038,14 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             EnsureModalChromeButton(panel.transform, "DiceCloseX", "X",
-                new Vector2(248f, 186f), new Vector2(48f, 48f),
+                new Vector2(248f, 226f), new Vector2(48f, 48f),
                 new Color(0.45f, 0.12f, 0.12f), () => CloseFloatingModals());
             EnsureModalChromeButton(panel.transform, "DiceMinimize", "—",
-                new Vector2(192f, 186f), new Vector2(48f, 48f),
+                new Vector2(192f, 226f), new Vector2(48f, 48f),
                 new Color(0.25f, 0.22f, 0.18f), () => CloseFloatingModals());
 
             BumpTmpUnder(panel.transform, 1.35f, 18f, 36f);
+            // Dice chrome stays on the panel; extra height keeps the lower bet row reachable.
         }
 
         private static bool IsTownSplitChromeRoot(Transform t)
@@ -2362,6 +2371,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (awardsPanel != null && awardsPanelBody != null)
             {
                 ResizeAwardsPanel();
+                EnsureAwardsBodyScroll();
                 return;
             }
             Transform parent = transform;
@@ -2370,8 +2380,17 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 awardsPanel = existing.gameObject;
                 var body = existing.Find("Body");
+                if (body == null)
+                {
+                    var scroll = existing.Find("AwardsScroll");
+                    if (scroll != null) body = scroll.Find("Body");
+                }
                 if (body != null) awardsPanelBody = body.GetComponent<TextMeshProUGUI>();
-                if (awardsPanelBody != null) return;
+                if (awardsPanelBody != null)
+                {
+                    EnsureAwardsBodyScroll();
+                    return;
+                }
             }
 
             awardsPanel = new GameObject("Panel_Awards", typeof(RectTransform), typeof(Image));
@@ -2412,6 +2431,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             awardsPanel.SetActive(false);
             ResizeAwardsPanel();
+            EnsureAwardsBodyScroll();
         }
 
         void RefreshAwardsPanelBody()
@@ -2443,6 +2463,8 @@ public class SomersetChurchUI : MonoBehaviour
             sb.Append("Free Bribe charges: ").Append(freeBribes).Append('\n');
             sb.Append("\nUnused awards stack across waves. U, click Awards, Esc, or X closes.");
             awardsPanelBody.text = sb.ToString();
+            EnsureAwardsBodyScroll();
+            FitTmpScrollContent(awardsPanelBody);
         }
 
         /// <summary>Legends HUD / hotkey C — toggle open/close like Dice & Warband.</summary>
@@ -2990,6 +3012,7 @@ public class SomersetChurchUI : MonoBehaviour
             RefreshRivalryHighlights();
             pewsNeedDockRelayout = true;
             RestoreChurchSelectionAfterPewLayout();
+            RefreshWarbandExtrasPanel();
         }
 
         static StageLayoutProfile _churchProfileCache;
@@ -4030,6 +4053,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (dossierStats != null)
             {
                 dossierStats.text = selected.GetDisplayDescription(grudge, discount);
+                FitTmpScrollContent(dossierStats);
                 ChurchStarGlyphs.Apply(dossierStats);
             }
 
@@ -5176,16 +5200,23 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
 
-            const float boxW = 0.11f;
-            float total = units.Count * boxW + (units.Count - 1) * 0.02f;
-            float startX = Mathf.Clamp(0.55f - total * 0.5f, 0.28f, 0.85f);
+            const float boxW = 0.09f;
+            const int perRow = 8;
+            int rows = Mathf.Max(1, Mathf.CeilToInt(units.Count / (float)perRow));
             for (int i = 0; i < units.Count; i++)
             {
                 var (num, r) = units[i];
+                int row = i / perRow;
+                int col = i % perRow;
+                int colsThisRow = Mathf.Min(perRow, units.Count - row * perRow);
+                float total = colsThisRow * boxW + (colsThisRow - 1) * 0.015f;
+                float startX = Mathf.Clamp(0.55f - total * 0.5f, 0.22f, 0.85f);
+                float rowY = anchorY - row * 0.10f;
+                if (rows > 2) rowY = anchorY - row * 0.08f;
                 string typeLetter = r.unitType.ToString().Length > 0
                     ? r.unitType.ToString().Substring(0, 1)
                     : "?";
-                float x = startX + i * (boxW + 0.02f);
+                float x = startX + col * (boxW + 0.015f);
                 bool meleeBack = r.IsMeleeStuckInBackRow;
                 // tip: warband-intel-thief — revealed thieves mark on battalion map so player can FRONT them to die.
                 bool revealedThief = r.HasFullReportIntel && r.isHiddenThief;
@@ -5197,7 +5228,7 @@ public class SomersetChurchUI : MonoBehaviour
                     : meleeBack ? $"#{num}!" : $"#{num}";
                 string letter = revealedThief ? "T" : meleeBack ? "!" : typeLetter;
                 if (meleeBack) fill = new Color(0.85f, 0.55f, 0.12f);
-                MakeFormationUnitBox(parent, label, letter, fill, x, anchorY, dim: false, member: r);
+                MakeFormationUnitBox(parent, label, letter, fill, x, rowY, dim: false, member: r);
             }
         }
 
@@ -5433,6 +5464,7 @@ public class SomersetChurchUI : MonoBehaviour
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(warbandListContainer as RectTransform);
             RefreshRivalryHighlights();
+            RefreshWarbandExtrasPanel();
         }
 
         void AddSellButtonToWarbandRow(GameObject row, RecruitInstance member)
@@ -7397,7 +7429,306 @@ public class SomersetChurchUI : MonoBehaviour
                 || loop.currentPhase == GamePhase.Resurrection)
             {
                 RefreshHUD();
+                RefreshWarbandExtrasPanel();
             }
+        }
+
+        GameObject warbandExtrasPanel;
+        TextMeshProUGUI warbandExtrasBody;
+
+        /// <summary>
+        /// tip: victory-battle-layout — scrollable church info area for hired warband units,
+        /// including anyone seated on the lower-left pew (seat 0) and units whose pew is clipped.
+        /// </summary>
+        public void RefreshWarbandExtrasPanel()
+        {
+            EnsureWarbandExtrasPanel();
+            if (warbandExtrasBody == null) return;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("<b>WARBAND / PEWS</b>");
+            sb.AppendLine("<size=13>Hired units, clipped pews, and the lower-left pew chair.</size>");
+            sb.AppendLine();
+
+            RecruitInstance lowerLeft = FindRecruitOnSeat(loop, 0);
+            sb.Append("<color=#FFD27A>Lower-left pew chair (seat 0):</color> ");
+            if (lowerLeft != null)
+                sb.Append(lowerLeft.characterName).Append("  (").Append(lowerLeft.unitType).Append(')');
+            else
+                sb.Append("<i>empty</i>");
+            sb.AppendLine();
+            sb.AppendLine();
+
+            var party = loop != null ? loop.recruitedParty : null;
+            int hired = 0;
+            if (party != null)
+            {
+                for (int i = 0; i < party.Count; i++)
+                {
+                    var r = party[i];
+                    if (r == null) continue;
+                    hired++;
+                    bool clipped = IsPewSeatClipped(r.pewSeatIndex);
+                    sb.Append(i + 1).Append(".  <b>").Append(r.characterName).Append("</b>  (")
+                        .Append(r.unitType).Append(")  pew ").Append(r.pewSeatIndex);
+                    if (r.pewSeatIndex == 0) sb.Append("  · lower-left pew");
+                    if (clipped) sb.Append("  · off visible pews");
+                    sb.AppendLine();
+                }
+            }
+            if (hired == 0)
+                sb.AppendLine("<i>No hired warband units yet.</i>");
+
+            sb.AppendLine();
+            sb.AppendLine("<color=#C8C0A8>Pews that do not fit the visible church stage:</color>");
+            int clippedCount = 0;
+            if (loop != null && loop.currentTownPool != null)
+            {
+                for (int i = 0; i < loop.currentTownPool.Count; i++)
+                {
+                    var r = loop.currentTownPool[i];
+                    if (r == null) continue;
+                    if (!IsPewSeatClipped(r.pewSeatIndex) && r.pewSeatIndex != 0) continue;
+                    clippedCount++;
+                    sb.Append("· ").Append(r.characterName).Append("  seat ").Append(r.pewSeatIndex);
+                    if (r.pewSeatIndex == 0) sb.Append("  lower-left pew");
+                    sb.AppendLine();
+                }
+            }
+            if (clippedCount == 0)
+                sb.AppendLine("<i>Every occupied pew is on the church stage. Lower-left pew is listed above.</i>");
+
+            warbandExtrasBody.text = sb.ToString().TrimEnd();
+            FitTmpScrollContent(warbandExtrasBody);
+        }
+
+        void EnsureWarbandExtrasPanel()
+        {
+            Transform parent = FindTownCanvasTransform() ?? transform;
+            if (warbandExtrasPanel == null)
+            {
+                var existing = parent.Find("Panel_WarbandExtras");
+                if (existing != null) warbandExtrasPanel = existing.gameObject;
+            }
+            if (warbandExtrasPanel == null)
+            {
+                warbandExtrasPanel = new GameObject("Panel_WarbandExtras", typeof(RectTransform), typeof(Image));
+                warbandExtrasPanel.transform.SetParent(parent, false);
+                var img = warbandExtrasPanel.GetComponent<Image>();
+                img.color = new Color(0.07f, 0.06f, 0.05f, 0.88f);
+                img.raycastTarget = true;
+            }
+
+            var rt = warbandExtrasPanel.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = new Vector2(12f, 12f);
+            rt.sizeDelta = new Vector2(280f, 210f);
+
+            Transform bodyTf = warbandExtrasPanel.transform.Find("Body");
+            if (bodyTf == null)
+            {
+                var bodyGo = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+                bodyGo.transform.SetParent(warbandExtrasPanel.transform, false);
+                bodyTf = bodyGo.transform;
+            }
+            warbandExtrasBody = bodyTf.GetComponent<TextMeshProUGUI>();
+            warbandExtrasBody.fontSize = 14f;
+            warbandExtrasBody.alignment = TextAlignmentOptions.TopLeft;
+            warbandExtrasBody.color = new Color(0.94f, 0.90f, 0.78f);
+            warbandExtrasBody.richText = true;
+            warbandExtrasBody.textWrappingMode = TextWrappingModes.Normal;
+            warbandExtrasBody.raycastTarget = false;
+            EnsureTmpVerticalScroll(warbandExtrasPanel.transform, "Body", "ExtrasScroll",
+                Vector2.zero, Vector2.zero, stretch: true);
+            bool town = true;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            if (loop != null && loop.battlefieldArenaObj != null && loop.battlefieldArenaObj.activeInHierarchy)
+                town = false;
+            warbandExtrasPanel.SetActive(town);
+        }
+
+        static RecruitInstance FindRecruitOnSeat(GameLoopManager loop, int seat)
+        {
+            if (loop == null) return null;
+            if (loop.currentTownPool != null)
+            {
+                for (int i = 0; i < loop.currentTownPool.Count; i++)
+                {
+                    var r = loop.currentTownPool[i];
+                    if (r != null && r.pewSeatIndex == seat) return r;
+                }
+            }
+            if (loop.recruitedParty != null)
+            {
+                for (int i = 0; i < loop.recruitedParty.Count; i++)
+                {
+                    var r = loop.recruitedParty[i];
+                    if (r != null && r.pewSeatIndex == seat) return r;
+                }
+            }
+            return null;
+        }
+
+        bool IsPewSeatClipped(int seatIndex)
+        {
+            if (pewSeatLayer == null) return false;
+            Transform seat = pewSeatLayer.Find("Seat_" + seatIndex) ?? pewSeatLayer.Find("PewSeat_" + seatIndex);
+            if (seat == null)
+            {
+                foreach (Transform child in pewSeatLayer)
+                {
+                    var view = child.GetComponent<PaperDollSeatView>();
+                    if (view != null && view.Bound != null && view.Bound.pewSeatIndex == seatIndex)
+                    {
+                        seat = child;
+                        break;
+                    }
+                }
+            }
+            if (seat == null) return true;
+            var seatRt = seat as RectTransform;
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            if (seatRt == null || canvas == null) return false;
+            Vector3[] corners = new Vector3[4];
+            seatRt.GetWorldCorners(corners);
+            Vector3[] canvasCorners = new Vector3[4];
+            canvas.GetWorldCorners(canvasCorners);
+            float minX = canvasCorners[0].x;
+            float minY = canvasCorners[0].y;
+            float maxX = canvasCorners[2].x;
+            float maxY = canvasCorners[2].y;
+            for (int i = 0; i < 4; i++)
+            {
+                if (corners[i].x < minX - 2f || corners[i].x > maxX + 2f
+                    || corners[i].y < minY - 2f || corners[i].y > maxY + 2f)
+                    return true;
+            }
+            return false;
+        }
+
+        void EnsureAwardsBodyScroll()
+        {
+            if (awardsPanel == null || awardsPanelBody == null) return;
+            EnsureTmpVerticalScroll(awardsPanel.transform, "Body", "AwardsScroll",
+                Vector2.zero, Vector2.zero, stretch: true, padMin: new Vector2(16f, 48f), padMax: new Vector2(-16f, -16f));
+        }
+
+        void EnsureDicePanelScroll(GameObject panel)
+        {
+            if (panel == null) return;
+            var prt = panel.GetComponent<RectTransform>();
+            if (prt != null && prt.sizeDelta.y < 520f)
+                prt.sizeDelta = new Vector2(Mathf.Max(560f, prt.sizeDelta.x), 520f);
+            if (panel.GetComponent<RectMask2D>() == null)
+                panel.AddComponent<RectMask2D>();
+            var scroll = panel.GetComponent<ScrollRect>();
+            if (scroll == null) scroll = panel.AddComponent<ScrollRect>();
+            Transform contentTf = panel.transform.Find("DiceScrollContent");
+            GameObject contentGo;
+            if (contentTf == null)
+            {
+                contentGo = new GameObject("DiceScrollContent", typeof(RectTransform));
+                contentGo.transform.SetParent(panel.transform, false);
+                var kids = new System.Collections.Generic.List<Transform>();
+                foreach (Transform child in panel.transform)
+                {
+                    if (child == contentGo.transform) continue;
+                    if (child.name == "DiceCloseX" || child.name == "DiceMinimize") continue;
+                    kids.Add(child);
+                }
+                for (int i = 0; i < kids.Count; i++)
+                    kids[i].SetParent(contentGo.transform, true);
+            }
+            else contentGo = contentTf.gameObject;
+            var crt = contentGo.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0f, 1f);
+            crt.anchorMax = new Vector2(1f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.anchoredPosition = Vector2.zero;
+            crt.sizeDelta = new Vector2(0f, 560f);
+            scroll.viewport = prt;
+            scroll.content = crt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 28f;
+        }
+
+        static void EnsureTmpVerticalScroll(
+            Transform host, string tmpName, string viewportName,
+            Vector2 anchored, Vector2 size, bool stretch = false,
+            Vector2? padMin = null, Vector2? padMax = null)
+        {
+            if (host == null) return;
+            Transform tmpTf = host.Find(tmpName);
+            if (tmpTf == null)
+            {
+                var viewportExisting = host.Find(viewportName);
+                if (viewportExisting != null) tmpTf = viewportExisting.Find(tmpName);
+            }
+            if (tmpTf == null) return;
+            var tmp = tmpTf.GetComponent<TextMeshProUGUI>();
+            if (tmp == null) return;
+
+            Transform viewportTf = host.Find(viewportName);
+            GameObject viewportGo;
+            if (viewportTf == null)
+            {
+                viewportGo = new GameObject(viewportName, typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+                viewportGo.transform.SetParent(host, false);
+            }
+            else viewportGo = viewportTf.gameObject;
+
+            var vrt = viewportGo.GetComponent<RectTransform>();
+            if (stretch)
+            {
+                vrt.anchorMin = Vector2.zero;
+                vrt.anchorMax = Vector2.one;
+                vrt.offsetMin = padMin ?? new Vector2(8f, 8f);
+                vrt.offsetMax = padMax ?? new Vector2(-8f, -8f);
+            }
+            else
+            {
+                vrt.anchorMin = vrt.anchorMax = new Vector2(0f, 0f);
+                vrt.pivot = new Vector2(0f, 0f);
+                vrt.anchoredPosition = anchored;
+                vrt.sizeDelta = size;
+            }
+            var img = viewportGo.GetComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.01f);
+            img.raycastTarget = true;
+
+            tmp.rectTransform.SetParent(viewportGo.transform, false);
+            FitTmpScrollContent(tmp);
+
+            var scroll = viewportGo.GetComponent<ScrollRect>();
+            scroll.viewport = vrt;
+            scroll.content = tmp.rectTransform;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 28f;
+        }
+
+        static void FitTmpScrollContent(TextMeshProUGUI tmp)
+        {
+            if (tmp == null) return;
+            var rt = tmp.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = Vector2.zero;
+            var fitter = tmp.GetComponent<ContentSizeFitter>();
+            if (fitter == null) fitter = tmp.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            Canvas.ForceUpdateCanvases();
+            tmp.ForceMeshUpdate();
+            float h = Mathf.Max(24f, tmp.preferredHeight + 12f);
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, h);
         }
     }
 }

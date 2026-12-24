@@ -1,3 +1,4 @@
+// tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
@@ -113,6 +114,9 @@ namespace ArthurianAutobattler
             }
 
             ApplyYSorting();
+            PlaceHpChromeAboveHead();
+            EnsureBattleHoverCollider();
+            SetNameVisible(false);
 
             if (healthBar != null && unit != null)
             {
@@ -130,6 +134,7 @@ namespace ArthurianAutobattler
                 nameLabel.color = unit.hasSponsorsEdge
                     ? new Color(1f, 0.84f, 0.25f)
                     : new Color(0.95f, 0.9f, 0.8f);
+                SetNameVisible(false);
             }
 
             // Phase 4 — battle token Idle/Attack/Hit/Death juice.
@@ -583,7 +588,7 @@ namespace ArthurianAutobattler
             {
                 var canvasGo = new GameObject("HPCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
                 canvasGo.transform.SetParent(transform, false);
-                canvasGo.transform.localPosition = new Vector3(0f, 0.95f, 0f);
+                canvasGo.transform.localPosition = new Vector3(0f, 0.72f, 0f);
                 canvasGo.transform.localScale = Vector3.one * 0.012f;
                 canvas = canvasGo.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.WorldSpace;
@@ -600,8 +605,8 @@ namespace ArthurianAutobattler
                     var barGo = new GameObject("HealthBar", typeof(RectTransform), typeof(Slider));
                     barGo.transform.SetParent(canvasTf, false);
                     var brt = barGo.GetComponent<RectTransform>();
-                    brt.sizeDelta = new Vector2(110f, 14f);
-                    brt.anchoredPosition = new Vector2(0f, 8f);
+                    brt.sizeDelta = new Vector2(62f, 6f);
+                    brt.anchoredPosition = new Vector2(0f, 2f);
 
                     var bg = new GameObject("Background", typeof(RectTransform), typeof(Image));
                     bg.transform.SetParent(barGo.transform, false);
@@ -642,10 +647,10 @@ namespace ArthurianAutobattler
                     var hpGo = new GameObject("HpText", typeof(RectTransform), typeof(TextMeshProUGUI));
                     hpGo.transform.SetParent(canvasTf, false);
                     var hrt = hpGo.GetComponent<RectTransform>();
-                    hrt.sizeDelta = new Vector2(120f, 24f);
+                    hrt.sizeDelta = new Vector2(72f, 14f);
                     hrt.anchoredPosition = new Vector2(0f, -10f);
                     hpLabel = hpGo.GetComponent<TextMeshProUGUI>();
-                    hpLabel.fontSize = 16f;
+                    hpLabel.fontSize = 11f;
                     hpLabel.alignment = TextAlignmentOptions.Center;
                     hpLabel.color = Color.white;
                 }
@@ -660,15 +665,89 @@ namespace ArthurianAutobattler
                     var nGo = new GameObject("NameText", typeof(RectTransform), typeof(TextMeshProUGUI));
                     nGo.transform.SetParent(canvasTf, false);
                     var nrt = nGo.GetComponent<RectTransform>();
-                    nrt.sizeDelta = new Vector2(140f, 22f);
-                    nrt.anchoredPosition = new Vector2(0f, 28f);
+                    nrt.sizeDelta = new Vector2(110f, 16f);
+                    nrt.anchoredPosition = new Vector2(0f, 16f);
                     nameLabel = nGo.GetComponent<TextMeshProUGUI>();
-                    nameLabel.fontSize = 15f;
+                    nameLabel.fontSize = 12f;
                     nameLabel.alignment = TextAlignmentOptions.Center;
                     nameLabel.color = new Color(0.95f, 0.9f, 0.8f);
                 }
                 else nameLabel = nTf.GetComponent<TextMeshProUGUI>();
             }
+
+            ShrinkExistingHpChrome(canvasTf);
+            SetNameVisible(false);
+        }
+
+        /// <summary>tip: victory-battle-layout — smaller HP bar sits above the sprite head.</summary>
+        void PlaceHpChromeAboveHead()
+        {
+            var canvasTf = transform.Find("HPCanvas");
+            if (canvasTf == null) return;
+            float top = 0.55f;
+            if (spriteRenderer != null && spriteRenderer.sprite != null && spriteRenderer.enabled)
+                top = Mathf.Max(top, spriteRenderer.sprite.bounds.max.y);
+            else if (blockRenderer != null && blockRenderer.enabled)
+                top = Mathf.Max(top, 0.62f);
+            canvasTf.localPosition = new Vector3(0f, top + 0.08f, 0f);
+            ShrinkExistingHpChrome(canvasTf);
+        }
+
+        static void ShrinkExistingHpChrome(Transform canvasTf)
+        {
+            if (canvasTf == null) return;
+            var barTf = canvasTf.Find("HealthBar") as RectTransform;
+            if (barTf != null)
+            {
+                barTf.sizeDelta = new Vector2(62f, 6f);
+                barTf.anchoredPosition = new Vector2(0f, 2f);
+            }
+            var hpTf = canvasTf.Find("HpText") as RectTransform;
+            if (hpTf != null)
+            {
+                hpTf.sizeDelta = new Vector2(72f, 14f);
+                var hpTmp = hpTf.GetComponent<TextMeshProUGUI>();
+                if (hpTmp != null) hpTmp.fontSize = 11f;
+            }
+            var nTf = canvasTf.Find("NameText") as RectTransform;
+            if (nTf != null)
+            {
+                nTf.sizeDelta = new Vector2(110f, 16f);
+                nTf.anchoredPosition = new Vector2(0f, 16f);
+                var nTmp = nTf.GetComponent<TextMeshProUGUI>();
+                if (nTmp != null) nTmp.fontSize = 12f;
+            }
+        }
+
+        void EnsureBattleHoverCollider()
+        {
+            var box = GetComponent<BoxCollider2D>();
+            if (box == null) box = gameObject.AddComponent<BoxCollider2D>();
+            Vector2 size = new Vector2(0.85f, 1.05f);
+            if (spriteRenderer != null && spriteRenderer.sprite != null)
+            {
+                Vector3 b = spriteRenderer.sprite.bounds.size;
+                size = new Vector2(Mathf.Max(0.35f, b.x), Mathf.Max(0.45f, b.y));
+            }
+            box.size = size;
+            box.offset = Vector2.zero;
+            box.isTrigger = true;
+        }
+
+        void SetNameVisible(bool visible)
+        {
+            if (nameLabel != null)
+                nameLabel.gameObject.SetActive(visible);
+        }
+
+        void OnMouseEnter()
+        {
+            SetNameVisible(true);
+        }
+
+        void OnMouseExit()
+        {
+            SetNameVisible(false);
         }
 
         private static void Stretch(RectTransform rt, float padX = 0f, float padY = 0f)
