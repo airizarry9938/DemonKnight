@@ -1,3 +1,4 @@
+// tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
 // tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
@@ -157,10 +158,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "4c304eadd2c9b2dcf54fadc2b83be870a86b0b64"; // pin → victory-battle-layout feature 4c304ea
+    public const string HardTipCommitSha = "d153dee5e57fc1f613d399a706b5e22e4d07fe86"; // pin → panel-cutoff-slowdown feature d153dee
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "victory-battle-layout";
+    private const string ExpectedPackageId = "panel-cutoff-slowdown";
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -1353,6 +1354,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
@@ -1502,6 +1504,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
@@ -1544,6 +1547,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyFacingScale", StringComparison.Ordinal) < 0
                 || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
@@ -1617,6 +1621,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("lastAntePaid", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1666,6 +1671,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefGlintSeconds", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetAlphaOutlineSprite", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0)
@@ -1872,6 +1878,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                 || body.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
@@ -4270,6 +4277,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || text.IndexOf("ApplySeatSpriteVisualScale", StringComparison.Ordinal) < 0
@@ -4659,6 +4667,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("OfferTwo", StringComparison.Ordinal) < 0
                         || text.IndexOf("VictoryOfferCount", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing DraftCapRewards embed or still locks seats");
@@ -4666,7 +4675,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && (text.IndexOf("partial class DraftCapRewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
-                        || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0))
                     throw new Exception("DraftCapRewards thin partial missing");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
@@ -4688,6 +4698,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("VictoryOfferCount", StringComparison.Ordinal) < 0))
                     throw new Exception("Merlin missing victoryRewardPicked / FormatVictoryGoldLedgerHeader");
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
@@ -4762,6 +4773,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("KNIGHT'S VALOR", StringComparison.Ordinal) < 0
                         || text.IndexOf("get_hit", StringComparison.Ordinal) < 0
                         || text.IndexOf("Get Hit", StringComparison.Ordinal) < 0
@@ -4792,6 +4804,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                         || text.IndexOf("RefreshPewVeteranBadges", StringComparison.Ordinal) < 0))
                     throw new Exception("GameLoopManager missing TryBlockPausedTownAction / legends-panel");
@@ -4805,6 +4818,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("ReclaimEarlyStartBonusIfWaveLost", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("OfferTwo", StringComparison.Ordinal) < 0))
                     throw new Exception("AutoBattlerEngine missing EnsureExists / no-gold-on-wipe");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
@@ -4832,6 +4846,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
@@ -4859,6 +4874,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("★ VALOR", StringComparison.Ordinal) < 0
                         || text.IndexOf("ThiefGlintSeconds", StringComparison.Ordinal) < 0
                         || !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy)))
@@ -4885,6 +4901,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("lastAntePaid", StringComparison.Ordinal) < 0))
                     throw new Exception("TownSplit missing BindRuntimeDicePanel / LMB select");
                 if (rel.EndsWith("LegendCodexUI.cs", StringComparison.OrdinalIgnoreCase)
@@ -4901,6 +4918,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("peasant-hit-victory", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("RewireLegendsToggleButton", StringComparison.Ordinal) < 0
                         || text.IndexOf("class MenuListSortBar", StringComparison.Ordinal) < 0))
                     throw new Exception("LegendCodexUI missing legends-panel toggle markers");
@@ -4916,6 +4934,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-two-cards", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-battle-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("VictoryOfferCount", StringComparison.Ordinal) < 0))
                     throw new Exception("Merlin missing no-gold-on-wipe defeat copy");
                 WriteReplacing(dest, text, deleteFirst: true);
@@ -5803,6 +5822,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("peasant-hit-victory")
                    && body.Contains("victory-two-cards")
                    && body.Contains("victory-battle-layout")
+                   && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("EnsureBattleEngineReady")
                    && body.Contains("RefreshPewVeteranBadges")
@@ -6137,6 +6157,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("peasant-hit-victory")
                    && body.Contains("victory-two-cards")
                    && body.Contains("victory-battle-layout")
+                   && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("EnsureHudGoldLabel")
                    && body.Contains("EnsureRuntimeLegendCodexPanel")
                    && body.Contains("ApplyReadableHudText")
@@ -6180,6 +6201,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ReclaimEarlyStartBonusIfWaveLost")
                    && body.Contains("victory-two-cards")
                    && body.Contains("victory-battle-layout")
+                   && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("OfferTwo")
                    && (body.Contains("BuildVictoryLedger") || body.Contains("FlockEconomy"))
                    && body.Contains("ApplyLinePierceSplash")
@@ -6347,6 +6369,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("peasant-hit-victory")
                    && body.Contains("victory-two-cards")
                    && body.Contains("victory-battle-layout")
+                   && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("★ VALOR")
                    && body.Contains("ThiefGlintSeconds")
                    && PaperDollSeatClassDeclaresBoundRecruit(body, out _)
@@ -6383,6 +6406,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("peasant-hit-victory")
                    && body.Contains("victory-two-cards")
                    && body.Contains("victory-battle-layout")
+                   && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("lastAntePaid")
                    && body.Contains("CurrentAnteGold");
         }
@@ -6419,6 +6443,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("peasant-hit-victory")
                    && body.Contains("victory-two-cards")
                    && body.Contains("victory-battle-layout")
+                   && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("AttackLeapOutSec")
                    && body.Contains("battle-attack-leap")
                    && hasFacing
@@ -6456,6 +6481,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("peasant-hit-victory")
                    && body.Contains("victory-two-cards")
                    && body.Contains("victory-battle-layout")
+                   && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("RewireLegendsToggleButton")
                    && body.Contains("class MenuListSortBar")
                    && body.Contains("SortedParty")

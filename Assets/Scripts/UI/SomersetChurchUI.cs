@@ -1,3 +1,4 @@
+// tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
 // tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
 // tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
@@ -737,8 +738,7 @@ public class SomersetChurchUI : MonoBehaviour
                 new Color(0.45f, 0.12f, 0.12f));
             EnsureDossierTmpChild(root, "StatusLine", "", 15f, TextAlignmentOptions.Left,
                 new Vector2(pad, 10f), new Vector2(inner, 28f));
-            EnsureTmpVerticalScroll(root, "DossierStats", "DossierStatsScroll",
-                new Vector2(128f, 320f), new Vector2(376f, 360f));
+            LayoutDossierInfoScrolls(root);
         }
 
         static void EnsureDossierImageChild(
@@ -763,11 +763,31 @@ public class SomersetChurchUI : MonoBehaviour
             t.gameObject.SetActive(true);
         }
 
+        static Transform FindDossierChild(Transform root, string name)
+        {
+            if (root == null) return null;
+            var direct = root.Find(name);
+            if (direct != null) return direct;
+            var statsScroll = root.Find("DossierStatsScroll");
+            if (statsScroll != null)
+            {
+                var nested = statsScroll.Find(name);
+                if (nested != null) return nested;
+            }
+            var statusScroll = root.Find("StatusLineScroll");
+            if (statusScroll != null)
+            {
+                var nested = statusScroll.Find(name);
+                if (nested != null) return nested;
+            }
+            return null;
+        }
+
         static void EnsureDossierTmpChild(
             Transform root, string name, string text, float fontSize,
             TextAlignmentOptions align, Vector2 anchored, Vector2 size)
         {
-            var t = root.Find(name);
+            var t = FindDossierChild(root, name);
             if (t == null)
             {
                 var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -775,7 +795,11 @@ public class SomersetChurchUI : MonoBehaviour
                 t = go.transform;
             }
             var rt = t as RectTransform;
-            if (rt != null)
+            // Scroll content owns its own anchors. Rewriting them to a 28px news strip
+            // or a fixed stats box clips the copy the scroll is supposed to keep readable.
+            bool scrolled = t.parent != null
+                && (t.parent.name == "DossierStatsScroll" || t.parent.name == "StatusLineScroll");
+            if (rt != null && !scrolled)
             {
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
                 rt.pivot = new Vector2(0f, 0f);
@@ -791,6 +815,7 @@ public class SomersetChurchUI : MonoBehaviour
                 tmp.color = new Color(0.92f, 0.88f, 0.72f);
                 tmp.raycastTarget = false;
                 tmp.textWrappingMode = TextWrappingModes.Normal;
+                tmp.overflowMode = TextOverflowModes.Overflow;
             }
             t.gameObject.SetActive(true);
         }
@@ -841,17 +866,12 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (dossierStats == null)
             {
-                var st = root.Find("DossierStats");
-                if (st == null)
-                {
-                    var scroll = root.Find("DossierStatsScroll");
-                    if (scroll != null) st = scroll.Find("DossierStats");
-                }
+                var st = FindDossierChild(root, "DossierStats");
                 if (st != null) dossierStats = st.GetComponent<TextMeshProUGUI>();
             }
             if (dossierDialogue == null)
             {
-                var status = root.Find("StatusLine") ?? root.Find("Dialogue");
+                var status = FindDossierChild(root, "StatusLine") ?? FindDossierChild(root, "Dialogue");
                 if (status != null) dossierDialogue = status.GetComponent<TextMeshProUGUI>();
             }
             if (hireButton == null)
@@ -2371,7 +2391,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (awardsPanel != null && awardsPanelBody != null)
             {
                 ResizeAwardsPanel();
-                EnsureAwardsBodyScroll();
+                if (awardsPanel.transform.Find("AwardsScroll") == null)
+                    EnsureAwardsBodyScroll();
                 return;
             }
             Transform parent = transform;
@@ -2462,7 +2483,11 @@ public class SomersetChurchUI : MonoBehaviour
             int freeBribes = loop != null ? Mathf.Max(0, loop.freeBribeCharges) : 0;
             sb.Append("Free Bribe charges: ").Append(freeBribes).Append('\n');
             sb.Append("\nUnused awards stack across waves. U, click Awards, Esc, or X closes.");
-            awardsPanelBody.text = sb.ToString();
+            string awardsCopy = sb.ToString();
+            if (awardsCopy == _awardsBodyCache && awardsPanelBody.text == awardsCopy)
+                return;
+            _awardsBodyCache = awardsCopy;
+            awardsPanelBody.text = awardsCopy;
             EnsureAwardsBodyScroll();
             FitTmpScrollContent(awardsPanelBody);
         }
@@ -3571,7 +3596,12 @@ public class SomersetChurchUI : MonoBehaviour
         {
             EnsurePanelStatusLine();
             if (dossierDialogue != null)
+            {
                 dossierDialogue.text = richText ?? "";
+                dossierDialogue.textWrappingMode = TextWrappingModes.Normal;
+                dossierDialogue.overflowMode = TextOverflowModes.Overflow;
+                FitTmpScrollContent(dossierDialogue);
+            }
         }
 
         /// <summary>Andrew: remove the bottom NPC quote / dialog strip on the church pew screen.</summary>
@@ -3605,11 +3635,11 @@ public class SomersetChurchUI : MonoBehaviour
         void EnsurePanelStatusLine()
         {
             if (dossierModal == null) return;
-            Transform status = dossierModal.transform.Find("StatusLine");
+            Transform status = FindDossierChild(dossierModal.transform, "StatusLine");
             if (status == null)
             {
                 // Reuse Dialogue child if scene still has it; else create StatusLine.
-                var legacy = dossierModal.transform.Find("Dialogue");
+                var legacy = FindDossierChild(dossierModal.transform, "Dialogue");
                 if (legacy != null)
                 {
                     legacy.gameObject.name = "StatusLine";
@@ -3623,25 +3653,19 @@ public class SomersetChurchUI : MonoBehaviour
                 }
             }
 
-            var rt = status as RectTransform;
-            if (rt != null)
-            {
-                rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
-                rt.pivot = new Vector2(0f, 0f);
-                rt.anchoredPosition = new Vector2(16f, 10f);
-                rt.sizeDelta = new Vector2(488f, 28f);
-            }
             var tmp = status.GetComponent<TextMeshProUGUI>();
             if (tmp != null)
             {
                 tmp.fontSize = 15f;
                 tmp.color = new Color(0.92f, 0.88f, 0.72f);
-                tmp.alignment = TextAlignmentOptions.Left;
+                tmp.alignment = TextAlignmentOptions.TopLeft;
                 tmp.raycastTarget = false;
-                tmp.textWrappingMode = TextWrappingModes.NoWrap;
+                tmp.textWrappingMode = TextWrappingModes.Normal;
+                tmp.overflowMode = TextOverflowModes.Overflow;
                 dossierDialogue = tmp;
             }
             status.gameObject.SetActive(true);
+            LayoutDossierInfoScrolls(dossierModal.transform);
 
             var gossip = dossierModal.transform.Find("Gossip");
             if (gossip != null) gossip.gameObject.SetActive(false);
@@ -3691,6 +3715,7 @@ public class SomersetChurchUI : MonoBehaviour
 
             PlaceChild(dossierModal.transform, "SelectedAvatar", new Vector2(pad, 580f),
                 new Vector2(TownsfolkPortraitView.DossierPortraitSize, TownsfolkPortraitView.DossierPortraitSize));
+            PlaceChild(dossierModal.transform, "DossierStatsScroll", new Vector2(128f, 320f), new Vector2(376f, 360f));
             PlaceChild(dossierModal.transform, "DossierStats", new Vector2(128f, 320f), new Vector2(376f, 360f));
 
             PlaceChild(dossierModal.transform, "ScoutBtn",
@@ -3720,8 +3745,10 @@ public class SomersetChurchUI : MonoBehaviour
                 new Vector2(pad + inner * 0.62f + gap, 68f), new Vector2(inner * 0.38f - gap, 42f));
             PlaceChild(dossierModal.transform, "DossierCloseX",
                 new Vector2(DossierPanelW - 44f - 8f, DossierPanelH - 44f - 8f), new Vector2(44f, 44f));
+            PlaceChild(dossierModal.transform, "StatusLineScroll", new Vector2(pad, 8f), new Vector2(inner, 52f));
             PlaceChild(dossierModal.transform, "StatusLine", new Vector2(pad, 10f), new Vector2(inner, 28f));
             EnsureDossierCardChildren(dossierModal.transform);
+            LayoutDossierInfoScrolls(dossierModal.transform);
             WireDismissButtons(dossierModal.transform);
             if (!applyingDockLayout)
                 ApplyUnitInfoDockLayout();
@@ -4053,6 +4080,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (dossierStats != null)
             {
                 dossierStats.text = selected.GetDisplayDescription(grudge, discount);
+                LayoutDossierInfoScrolls(dossierModal != null ? dossierModal.transform : null);
                 FitTmpScrollContent(dossierStats);
                 ChurchStarGlyphs.Apply(dossierStats);
             }
@@ -6631,13 +6659,17 @@ public class SomersetChurchUI : MonoBehaviour
                 }
 
                 if (dossierModal != null)
+                {
                     PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), panelW, panelH, pad, hudClear);
+                    LayoutDossierInfoScrolls(dossierModal.transform);
+                }
                 RaiseHudAboveUnitInfoDock();
 
                 if (needSeatRelayout)
                 {
                     Canvas.ForceUpdateCanvases();
                     RelayoutChurchSeatsAfterDock();
+                    RefreshWarbandExtrasPanel();
                     lastAppliedDockLayout = UnitInfoDock.Current;
                     pewsNeedDockRelayout = false;
                 }
@@ -7008,6 +7040,8 @@ public class SomersetChurchUI : MonoBehaviour
                 if (found != null)
                 {
                     found.raycastTarget = false;
+                    found.textWrappingMode = TextWrappingModes.Normal;
+                    found.overflowMode = TextOverflowModes.Overflow;
                     return found;
                 }
             }
@@ -7017,7 +7051,7 @@ public class SomersetChurchUI : MonoBehaviour
             tmp.fontSize = 15f;
             tmp.alignment = TextAlignmentOptions.MidlineLeft;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.raycastTarget = false;
             return tmp;
         }
@@ -7100,12 +7134,14 @@ public class SomersetChurchUI : MonoBehaviour
                 parishSecurityPill.raycastTarget = false;
                 parishSecurityPill.fontSize = 15f;
                 parishSecurityPill.textWrappingMode = TextWrappingModes.Normal;
+                parishSecurityPill.overflowMode = TextOverflowModes.Overflow;
             }
             if (frontlineCounterPill != null)
             {
                 frontlineCounterPill.raycastTarget = false;
                 frontlineCounterPill.fontSize = 15f;
                 frontlineCounterPill.textWrappingMode = TextWrappingModes.Normal;
+                frontlineCounterPill.overflowMode = TextOverflowModes.Overflow;
             }
             if (soulsLostHudText != null) soulsLostHudText.raycastTarget = false;
         }
@@ -7160,8 +7196,8 @@ public class SomersetChurchUI : MonoBehaviour
             allianceColorKey.raycastTarget = false;
             allianceColorKey.fontSize = 14f;
             allianceColorKey.alignment = TextAlignmentOptions.MidlineLeft;
-            allianceColorKey.textWrappingMode = TextWrappingModes.NoWrap;
-            allianceColorKey.overflowMode = TextOverflowModes.Ellipsis;
+            allianceColorKey.textWrappingMode = TextWrappingModes.Normal;
+            allianceColorKey.overflowMode = TextOverflowModes.Overflow;
             allianceColorKey.color = new Color(0.92f, 0.88f, 0.78f, 1f);
             allianceColorKey.text =
                 "<color=#B24AD4>Purple rim</color> = rivalry    "
@@ -7252,7 +7288,10 @@ public class SomersetChurchUI : MonoBehaviour
             parishHelpBody.fontSize = 18f;
             parishHelpBody.alignment = TextAlignmentOptions.TopLeft;
             parishHelpBody.textWrappingMode = TextWrappingModes.Normal;
+            parishHelpBody.overflowMode = TextOverflowModes.Overflow;
             parishHelpBody.richText = true;
+            EnsureTmpVerticalScroll(parishHelpModal.transform, "Body", "ParishHelpScroll",
+                Vector2.zero, Vector2.zero, stretch: true, padMin: new Vector2(16f, 52f), padMax: new Vector2(-16f, -64f));
             var close = new GameObject("Close", typeof(RectTransform), typeof(Image), typeof(Button));
             close.transform.SetParent(parishHelpModal.transform, false);
             var crt = close.GetComponent<RectTransform>();
@@ -7282,6 +7321,8 @@ public class SomersetChurchUI : MonoBehaviour
                 3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\nEach survived wave adds one ★, uncapped. A 1-wave unit shows ★×1. ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3+ +40% + class capstone.",
                 _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
             };
+            parishHelpBody.overflowMode = TextOverflowModes.Overflow;
+            FitTmpScrollContent(parishHelpBody);
         }
 
         void TickParishOverlays(GameLoopManager loop)
@@ -7324,7 +7365,10 @@ public class SomersetChurchUI : MonoBehaviour
             churchIntroBody.fontSize = 20f;
             churchIntroBody.alignment = TextAlignmentOptions.TopLeft;
             churchIntroBody.textWrappingMode = TextWrappingModes.Normal;
+            churchIntroBody.overflowMode = TextOverflowModes.Overflow;
             churchIntroBody.richText = true;
+            EnsureTmpVerticalScroll(churchIntroModal.transform, "Body", "ChurchIntroScroll",
+                Vector2.zero, Vector2.zero, stretch: true, padMin: new Vector2(20f, 28f), padMax: new Vector2(-20f, -20f));
             churchIntroModal.GetComponent<Button>().onClick.AddListener(() =>
             {
                 var loop = GameLoopManager.Instance;
@@ -7351,10 +7395,12 @@ public class SomersetChurchUI : MonoBehaviour
             if (shorten)
             {
                 churchIntroBody.text = "<b>The Traveler:</b> Five minutes, Commander. Scout pickpockets, back your best with Knight's Valor, and keep blades out of the back row.\n<color=#AAAAAA>Click / Space / Esc to skip</color>";
+                FitTmpScrollContent(churchIntroBody);
                 return;
             }
             int i = Mathf.Clamp(churchIntroLine, 0, ChurchIntroLines.Length - 1);
             churchIntroBody.text = ChurchIntroLines[i] + "\n\n<color=#AAAAAA>Click / Space / Esc — skip</color>";
+            FitTmpScrollContent(churchIntroBody);
         }
 
         void AdvanceOrDismissChurchIntro(GameLoopManager loop)
@@ -7429,12 +7475,14 @@ public class SomersetChurchUI : MonoBehaviour
                 || loop.currentPhase == GamePhase.Resurrection)
             {
                 RefreshHUD();
-                RefreshWarbandExtrasPanel();
+                SyncWarbandExtrasVisibility();
             }
         }
 
         GameObject warbandExtrasPanel;
         TextMeshProUGUI warbandExtrasBody;
+        string _warbandExtrasCache;
+        string _awardsBodyCache;
 
         /// <summary>
         /// tip: victory-battle-layout — scrollable church info area for hired warband units,
@@ -7498,8 +7546,30 @@ public class SomersetChurchUI : MonoBehaviour
             if (clippedCount == 0)
                 sb.AppendLine("<i>Every occupied pew is on the church stage. Lower-left pew is listed above.</i>");
 
-            warbandExtrasBody.text = sb.ToString().TrimEnd();
-            FitTmpScrollContent(warbandExtrasBody);
+            string extrasCopy = sb.ToString().TrimEnd();
+            if (extrasCopy != _warbandExtrasCache || warbandExtrasBody.text != extrasCopy)
+            {
+                _warbandExtrasCache = extrasCopy;
+                warbandExtrasBody.text = extrasCopy;
+                FitTmpScrollContent(warbandExtrasBody);
+            }
+        }
+
+        void SyncWarbandExtrasVisibility()
+        {
+            if (warbandExtrasPanel == null)
+            {
+                RefreshWarbandExtrasPanel();
+                return;
+            }
+            bool town = true;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            if (loop != null && loop.battlefieldArenaObj != null && loop.battlefieldArenaObj.activeInHierarchy)
+                town = false;
+            if (warbandModalUserOpen || diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen)
+                town = false;
+            if (warbandExtrasPanel.activeSelf != town)
+                warbandExtrasPanel.SetActive(town);
         }
 
         void EnsureWarbandExtrasPanel()
@@ -7535,6 +7605,11 @@ public class SomersetChurchUI : MonoBehaviour
             Transform bodyTf = warbandExtrasPanel.transform.Find("Body");
             if (bodyTf == null)
             {
+                var extrasScroll = warbandExtrasPanel.transform.Find("ExtrasScroll");
+                if (extrasScroll != null) bodyTf = extrasScroll.Find("Body");
+            }
+            if (bodyTf == null)
+            {
                 var bodyGo = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
                 bodyGo.transform.SetParent(warbandExtrasPanel.transform, false);
                 bodyTf = bodyGo.transform;
@@ -7548,15 +7623,12 @@ public class SomersetChurchUI : MonoBehaviour
             warbandExtrasBody.raycastTarget = false;
             EnsureTmpVerticalScroll(warbandExtrasPanel.transform, "Body", "ExtrasScroll",
                 Vector2.zero, Vector2.zero, stretch: true);
-            bool town = true;
-            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
-            if (loop != null && loop.battlefieldArenaObj != null && loop.battlefieldArenaObj.activeInHierarchy)
-                town = false;
-            if (warbandModalUserOpen || diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen)
-                town = false;
-            warbandExtrasPanel.SetActive(town);
-            if (town) warbandExtrasPanel.transform.SetAsLastSibling();
-            RaiseHudAboveUnitInfoDock();
+            SyncWarbandExtrasVisibility();
+            if (warbandExtrasPanel.activeSelf)
+            {
+                warbandExtrasPanel.transform.SetAsLastSibling();
+                RaiseHudAboveUnitInfoDock();
+            }
         }
 
         static RecruitInstance FindRecruitOnSeat(GameLoopManager loop, int seat)
@@ -7666,17 +7738,75 @@ public class SomersetChurchUI : MonoBehaviour
             scroll.scrollSensitivity = 28f;
         }
 
+        void LayoutDossierInfoScrolls(Transform root)
+        {
+            if (root == null) return;
+            var panel = root as RectTransform;
+            float panelH = panel != null && panel.rect.height > 32f ? panel.rect.height : DossierPanelH;
+            float panelW = panel != null && panel.rect.width > 32f ? panel.rect.width : DossierPanelW;
+            const float pad = 16f;
+            float inner = Mathf.Max(120f, panelW - pad * 2f);
+            float newsH = Mathf.Clamp(panelH * 0.08f, 44f, 64f);
+            float statsBottom = 8f + newsH + 8f + 42f + 12f + 44f + 12f + 44f + 12f + 40f + 8f;
+            // Scout/train/hire rows sit above the news strip; stats fill the rest and scroll.
+            statsBottom = Mathf.Max(308f, statsBottom);
+            // A docked card can be shorter than the 720px layout. Keep the stats viewport
+            // inside the panel so the top of Full Report is not clipped off the card.
+            float statsTopLimit = Mathf.Max(96f, panelH - 48f);
+            if (statsBottom > statsTopLimit - 80f)
+                statsBottom = Mathf.Max(8f + newsH + 8f, statsTopLimit - 80f);
+            float statsTop = Mathf.Min(panelH - 8f, Mathf.Max(statsBottom + 80f, statsTopLimit));
+            float statsH = Mathf.Max(80f, statsTop - statsBottom);
+            float statsW = Mathf.Max(160f, panelW - 128f - pad);
+            EnsureTmpVerticalScroll(root, "DossierStats", "DossierStatsScroll",
+                new Vector2(128f, statsBottom), new Vector2(statsW, statsH));
+            EnsureTmpVerticalScroll(root, "StatusLine", "StatusLineScroll",
+                new Vector2(pad, 8f), new Vector2(inner, newsH));
+            CullDuplicateDossierTmp(root, "DossierStatsScroll", "DossierStats");
+            CullDuplicateDossierTmp(root, "StatusLineScroll", "StatusLine");
+            WireDossierFieldsFromModalChildren();
+            if (dossierStats != null) FitTmpScrollContent(dossierStats);
+            if (dossierDialogue != null) FitTmpScrollContent(dossierDialogue);
+        }
+
+        static void CullDuplicateDossierTmp(Transform root, string viewportName, string tmpName)
+        {
+            if (root == null) return;
+            var viewport = root.Find(viewportName);
+            if (viewport == null) return;
+            Transform keep = viewport.Find(tmpName);
+            for (int i = viewport.childCount - 1; i >= 0; i--)
+            {
+                var child = viewport.GetChild(i);
+                if (child == null || child.name != tmpName) continue;
+                if (keep == null)
+                {
+                    keep = child;
+                    continue;
+                }
+                if (child != keep)
+                    UnityEngine.Object.Destroy(child.gameObject);
+            }
+            var stray = root.Find(tmpName);
+            if (stray != null && keep != null && stray != keep)
+                UnityEngine.Object.Destroy(stray.gameObject);
+        }
+
         static void EnsureTmpVerticalScroll(
             Transform host, string tmpName, string viewportName,
             Vector2 anchored, Vector2 size, bool stretch = false,
             Vector2? padMin = null, Vector2? padMax = null)
         {
             if (host == null) return;
-            Transform tmpTf = host.Find(tmpName);
+            Transform tmpTf = FindDossierChild(host, tmpName);
             if (tmpTf == null)
             {
-                var viewportExisting = host.Find(viewportName);
-                if (viewportExisting != null) tmpTf = viewportExisting.Find(tmpName);
+                tmpTf = host.Find(tmpName);
+                if (tmpTf == null)
+                {
+                    var viewportExisting = host.Find(viewportName);
+                    if (viewportExisting != null) tmpTf = viewportExisting.Find(tmpName);
+                }
             }
             if (tmpTf == null) return;
             var tmp = tmpTf.GetComponent<TextMeshProUGUI>();
@@ -7710,8 +7840,9 @@ public class SomersetChurchUI : MonoBehaviour
             img.color = new Color(0f, 0f, 0f, 0.01f);
             img.raycastTarget = true;
 
+            bool needsFit = tmp.rectTransform.parent != viewportGo.transform;
             tmp.rectTransform.SetParent(viewportGo.transform, false);
-            FitTmpScrollContent(tmp);
+            if (needsFit) FitTmpScrollContent(tmp);
 
             var scroll = viewportGo.GetComponent<ScrollRect>();
             scroll.viewport = vrt;
@@ -7730,14 +7861,22 @@ public class SomersetChurchUI : MonoBehaviour
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
             rt.anchoredPosition = Vector2.zero;
+            rt.offsetMin = new Vector2(4f, rt.offsetMin.y);
+            rt.offsetMax = new Vector2(-4f, 0f);
             var fitter = tmp.GetComponent<ContentSizeFitter>();
-            if (fitter == null) fitter = tmp.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            if (fitter != null)
+            {
+                fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                fitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+            }
+            tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode = TextOverflowModes.Overflow;
-            Canvas.ForceUpdateCanvases();
+            var viewport = rt.parent as RectTransform;
+            float width = viewport != null ? viewport.rect.width - 8f : rt.rect.width;
+            if (width < 32f) width = 240f;
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
             tmp.ForceMeshUpdate();
-            float h = Mathf.Max(24f, tmp.preferredHeight + 12f);
+            float h = Mathf.Max(24f, tmp.preferredHeight + 16f);
             rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, h);
         }
     }

@@ -12,3 +12,4 @@ tip: get-hit-slot
 tip: architect-tab7-combat-timeline
 tip: victory-two-cards
 tip: victory-battle-layout
+tip: panel-cutoff-slowdown
