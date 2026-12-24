@@ -795,7 +795,11 @@ public class SomersetChurchUI : MonoBehaviour
                 t = go.transform;
             }
             var rt = t as RectTransform;
-            if (rt != null)
+            // Scroll content owns its own anchors. Rewriting them to a 28px news strip
+            // or a fixed stats box clips the copy the scroll is supposed to keep readable.
+            bool scrolled = t.parent != null
+                && (t.parent.name == "DossierStatsScroll" || t.parent.name == "StatusLineScroll");
+            if (rt != null && !scrolled)
             {
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
                 rt.pivot = new Vector2(0f, 0f);
@@ -6665,6 +6669,7 @@ public class SomersetChurchUI : MonoBehaviour
                 {
                     Canvas.ForceUpdateCanvases();
                     RelayoutChurchSeatsAfterDock();
+                    RefreshWarbandExtrasPanel();
                     lastAppliedDockLayout = UnitInfoDock.Current;
                     pewsNeedDockRelayout = false;
                 }
@@ -7283,7 +7288,10 @@ public class SomersetChurchUI : MonoBehaviour
             parishHelpBody.fontSize = 18f;
             parishHelpBody.alignment = TextAlignmentOptions.TopLeft;
             parishHelpBody.textWrappingMode = TextWrappingModes.Normal;
+            parishHelpBody.overflowMode = TextOverflowModes.Overflow;
             parishHelpBody.richText = true;
+            EnsureTmpVerticalScroll(parishHelpModal.transform, "Body", "ParishHelpScroll",
+                Vector2.zero, Vector2.zero, stretch: true, padMin: new Vector2(16f, 52f), padMax: new Vector2(-16f, -64f));
             var close = new GameObject("Close", typeof(RectTransform), typeof(Image), typeof(Button));
             close.transform.SetParent(parishHelpModal.transform, false);
             var crt = close.GetComponent<RectTransform>();
@@ -7313,6 +7321,8 @@ public class SomersetChurchUI : MonoBehaviour
                 3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\nEach survived wave adds one ★, uncapped. A 1-wave unit shows ★×1. ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3+ +40% + class capstone.",
                 _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
             };
+            parishHelpBody.overflowMode = TextOverflowModes.Overflow;
+            FitTmpScrollContent(parishHelpBody);
         }
 
         void TickParishOverlays(GameLoopManager loop)
@@ -7355,7 +7365,10 @@ public class SomersetChurchUI : MonoBehaviour
             churchIntroBody.fontSize = 20f;
             churchIntroBody.alignment = TextAlignmentOptions.TopLeft;
             churchIntroBody.textWrappingMode = TextWrappingModes.Normal;
+            churchIntroBody.overflowMode = TextOverflowModes.Overflow;
             churchIntroBody.richText = true;
+            EnsureTmpVerticalScroll(churchIntroModal.transform, "Body", "ChurchIntroScroll",
+                Vector2.zero, Vector2.zero, stretch: true, padMin: new Vector2(20f, 28f), padMax: new Vector2(-20f, -20f));
             churchIntroModal.GetComponent<Button>().onClick.AddListener(() =>
             {
                 var loop = GameLoopManager.Instance;
@@ -7382,10 +7395,12 @@ public class SomersetChurchUI : MonoBehaviour
             if (shorten)
             {
                 churchIntroBody.text = "<b>The Traveler:</b> Five minutes, Commander. Scout pickpockets, back your best with Knight's Valor, and keep blades out of the back row.\n<color=#AAAAAA>Click / Space / Esc to skip</color>";
+                FitTmpScrollContent(churchIntroBody);
                 return;
             }
             int i = Mathf.Clamp(churchIntroLine, 0, ChurchIntroLines.Length - 1);
             churchIntroBody.text = ChurchIntroLines[i] + "\n\n<color=#AAAAAA>Click / Space / Esc — skip</color>";
+            FitTmpScrollContent(churchIntroBody);
         }
 
         void AdvanceOrDismissChurchIntro(GameLoopManager loop)
@@ -7735,7 +7750,12 @@ public class SomersetChurchUI : MonoBehaviour
             float statsBottom = 8f + newsH + 8f + 42f + 12f + 44f + 12f + 44f + 12f + 40f + 8f;
             // Scout/train/hire rows sit above the news strip; stats fill the rest and scroll.
             statsBottom = Mathf.Max(308f, statsBottom);
-            float statsTop = Mathf.Max(statsBottom + 80f, panelH - 48f);
+            // A docked card can be shorter than the 720px layout. Keep the stats viewport
+            // inside the panel so the top of Full Report is not clipped off the card.
+            float statsTopLimit = Mathf.Max(96f, panelH - 48f);
+            if (statsBottom > statsTopLimit - 80f)
+                statsBottom = Mathf.Max(8f + newsH + 8f, statsTopLimit - 80f);
+            float statsTop = Mathf.Min(panelH - 8f, Mathf.Max(statsBottom + 80f, statsTopLimit));
             float statsH = Mathf.Max(80f, statsTop - statsBottom);
             float statsW = Mathf.Max(160f, panelW - 128f - pad);
             EnsureTmpVerticalScroll(root, "DossierStats", "DossierStatsScroll",

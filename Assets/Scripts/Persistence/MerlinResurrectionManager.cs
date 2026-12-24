@@ -578,7 +578,10 @@ namespace ArthurianAutobattler
             PerkDraftManager.SuppressAllPerkUi();
             ResolveLoreNarrativeText();
             if (loreNarrativeText != null)
+            {
                 loreNarrativeText.text = msg;
+                FitVictoryNewsScroll(loreNarrativeText);
+            }
             RefreshDeathsSurvivorsMoralePanel();
             WireAbandonScreenButtons(promoteOverlay: true, force: true);
             // Hard guarantee: Next Night exists, active, on canvas, clickable.
@@ -618,7 +621,10 @@ namespace ArthurianAutobattler
             PerkDraftManager.SuppressAllPerkUi();
             ResolveLoreNarrativeText();
             if (loreNarrativeText != null)
+            {
                 loreNarrativeText.text = msg;
+                FitVictoryNewsScroll(loreNarrativeText);
+            }
             RefreshDeathsSurvivorsMoralePanel();
             WireAbandonScreenButtons(promoteOverlay: true, force: true);
             ForceVictoryNextNightVisible();
@@ -680,6 +686,8 @@ namespace ArthurianAutobattler
             {
                 deathsSurvivorsMoraleText.text = morale;
                 deathsSurvivorsMoraleText.gameObject.SetActive(true);
+                LayoutVictoryReadability();
+                FitVictoryNewsScroll(deathsSurvivorsMoraleText);
             }
             // Also mirror into runeStatus when dedicated TMP missing (Downloads partial UI).
             else if (runeStatusText != null)
@@ -1568,6 +1576,7 @@ namespace ArthurianAutobattler
             {
                 if (loreNarrativeText.text.IndexOf("Next Night", StringComparison.OrdinalIgnoreCase) < 0)
                     loreNarrativeText.text += "\n\nPress <b>Next Night</b> to continue.";
+                FitVictoryNewsScroll(loreNarrativeText);
             }
 
             HideLegacyBankPanel();
@@ -1747,6 +1756,7 @@ namespace ArthurianAutobattler
                         + "Somerset falls in a vision of rain and shattered pews. The churchyard is lost.\n"
                         + "Grudge Memory carries forward. Merlin remains missing — no hourglass turns, no rewind.\n"
                         + "Only the vigil broken, and the war still waiting.";
+                FitVictoryNewsScroll(loreNarrativeText);
             }
 
             yield return new WaitForSecondsRealtime(2.0f);
@@ -1760,6 +1770,7 @@ namespace ArthurianAutobattler
                         ? "Merlin's news stands: Britain bleeds while Somerset held.\n"
                         : "Merlin is still missing. Grudge Memory endures.\n")
                     + "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
+                FitVictoryNewsScroll(loreNarrativeText);
             }
             HideLegacyBankPanel();
             RefreshDeathsSurvivorsMoralePanel();
