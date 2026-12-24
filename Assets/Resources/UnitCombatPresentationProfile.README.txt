@@ -1,3 +1,4 @@
+tip: safe-mode-ignore
 UnitCombatPresentationProfile (Architect Tab 7)
 ==============================================
 Live battle path: Assets/Resources/UnitCombatPresentationProfile.asset

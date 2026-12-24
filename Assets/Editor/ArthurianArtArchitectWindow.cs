@@ -1,3 +1,4 @@
+// tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
 // tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
 // tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
 // tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
@@ -98,7 +99,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "unity-slow-open";
+    public const string UiBuildId = "safe-mode-ignore";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -7738,7 +7739,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
                 if (e == null || e.facePortrait == null) continue;
                 Sprite original = e.facePortrait;
                 Sprite promoted = PromoteSprite(original, "Face/Legend/" + e.unitType);
-                if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                if (TryTakeDeferredPromotePath(DeferredPromoteId(original), out string deferred)
                     && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     e.assetPath = deferred;
@@ -7807,7 +7808,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             {
                 Sprite original = b.anchorSprite;
                 Sprite promoted = PromoteSprite(original, sub + "/Anchor");
-                if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                if (TryTakeDeferredPromotePath(DeferredPromoteId(original), out string deferred)
                     && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     b.anchorAssetPath = deferred;
@@ -7847,7 +7848,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             if (e == null || e.battleSprite == null) continue;
             Sprite original = e.battleSprite;
             Sprite promoted = PromoteSprite(original, sub + "/" + e.unitType);
-            if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+            if (TryTakeDeferredPromotePath(DeferredPromoteId(original), out string deferred)
                 && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 e.assetPath = deferred;
@@ -7900,7 +7901,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             {
                 Sprite original = e.imageSprite;
                 Sprite promoted = PromoteSprite(original, "SceneBg/" + e.slot);
-                if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+                if (TryTakeDeferredPromotePath(DeferredPromoteId(original), out string deferred)
                     && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     e.imageAssetPath = deferred;
@@ -7930,7 +7931,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             {
                 VideoClip originalVid = e.videoClip;
                 VideoClip promotedVid = PromoteVideoClip(originalVid, "SceneBg/" + e.slot);
-                if (TryTakeDeferredPromotePath(originalVid.GetInstanceID(), out string deferredVid)
+                if (TryTakeDeferredPromotePath(DeferredPromoteId(originalVid), out string deferredVid)
                     && deferredVid.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     e.videoAssetPath = deferredVid;
@@ -7984,7 +7985,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             {
                 // ExitingEditMode SoftPromote: File.Copy without ImportAsset (keeps Play Mode).
                 if (!FilesystemCopyIfMissing(norm, dest)) return clip;
-                RememberDeferredPromotePath(clip.GetInstanceID(), dest);
+                RememberDeferredPromotePath(DeferredPromoteId(clip), dest);
                 EnqueueDeferredImport(dest);
                 return clip;
             }
@@ -8019,7 +8020,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             if (s == null || s.previewOrOverrideSprite == null) continue;
             Sprite original = s.previewOrOverrideSprite;
             Sprite promoted = PromoteSprite(original, sub + "/Seat" + i);
-            if (TryTakeDeferredPromotePath(original.GetInstanceID(), out string deferred)
+            if (TryTakeDeferredPromotePath(DeferredPromoteId(original), out string deferred)
                 && deferred.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 s.previewAssetPath = deferred;
@@ -8062,7 +8063,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             // to a mid-import Missing Sprite → picks stuck briefly then vanished).
             // Build prepare passes swapLiveRefs:true so player builds bind Resources copies.
             // tip: tab6-battle-combat-legend — ExitingEditMode deferred SoftPromote still writes Resources path.
-            if (TryTakeDeferredPromotePath(original != null ? original.GetInstanceID() : 0, out string deferredPath)
+            if (TryTakeDeferredPromotePath(DeferredPromoteId(original), out string deferredPath)
                 && !string.IsNullOrEmpty(deferredPath)
                 && deferredPath.IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0)
             {
@@ -8095,13 +8096,44 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
     // Filesystem SoftPromote still copies into Resources/ArchitectArt + writes path backups so Play
     // rematerialize / player builds see Architect edits. ImportAsset flushes on EnteredEditMode.
     static readonly List<string> DeferredSoftPromoteImports = new List<string>();
+#if UNITY_6000_5_OR_NEWER
+    // Unity 6.5 marks GetInstanceID obsolete-as-error (CS0619). Keep the deferred SoftPromote map on EntityId.
+    static readonly Dictionary<EntityId, string> DeferredPromotePathByInstance = new Dictionary<EntityId, string>();
+#else
     static readonly Dictionary<int, string> DeferredPromotePathByInstance = new Dictionary<int, string>();
+#endif
 
     static void EnqueueDeferredImport(string dest)
     {
         if (string.IsNullOrEmpty(dest)) return;
         if (!DeferredSoftPromoteImports.Contains(dest))
             DeferredSoftPromoteImports.Add(dest);
+    }
+
+#if UNITY_6000_5_OR_NEWER
+    static EntityId DeferredPromoteId(UnityEngine.Object obj)
+    {
+        return obj != null ? obj.GetEntityId() : EntityId.None;
+    }
+
+    static void RememberDeferredPromotePath(EntityId instanceId, string dest)
+    {
+        if (!instanceId.IsValid() || string.IsNullOrEmpty(dest)) return;
+        DeferredPromotePathByInstance[instanceId] = dest;
+    }
+
+    static bool TryTakeDeferredPromotePath(EntityId instanceId, out string dest)
+    {
+        dest = null;
+        if (!instanceId.IsValid()) return false;
+        if (!DeferredPromotePathByInstance.TryGetValue(instanceId, out dest)) return false;
+        DeferredPromotePathByInstance.Remove(instanceId);
+        return !string.IsNullOrEmpty(dest);
+    }
+#else
+    static int DeferredPromoteId(UnityEngine.Object obj)
+    {
+        return obj != null ? obj.GetInstanceID() : 0;
     }
 
     static void RememberDeferredPromotePath(int instanceId, string dest)
@@ -8118,6 +8150,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         DeferredPromotePathByInstance.Remove(instanceId);
         return !string.IsNullOrEmpty(dest);
     }
+#endif
 
     /// <summary>Import SoftPromote copies deferred across Play Mode entry. tip: tab6-battle-combat-legend</summary>
     public static int FlushDeferredSoftPromoteImports()
@@ -8214,7 +8247,7 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 if (!FilesystemCopyIfMissing(norm, dest)) return sp;
-                RememberDeferredPromotePath(sp.GetInstanceID(), dest);
+                RememberDeferredPromotePath(DeferredPromoteId(sp), dest);
                 EnqueueDeferredImport(dest);
                 return sp; // keep live ObjectField; path backup written by PromoteList
             }

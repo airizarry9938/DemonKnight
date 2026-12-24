@@ -1,3 +1,4 @@
+// tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
 // tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
 // tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
 // tip: victory-battle-layout — smaller victory buttons and cards, scrolling info panels, extra warband pew list, smaller battle scene and units, HP bars above heads, names on hover; SoftPromote Persist untouched.
@@ -914,7 +915,7 @@ namespace ArthurianAutobattler
                 for (int i = 0; i < sources.Count; i++)
                 {
                     var src = sources[i];
-                    hash = hash * 31 + (src.sprite != null ? src.sprite.GetInstanceID() : 0);
+                    hash = hash * 31 + SpriteIdentityHash(src.sprite);
                     Rect r = src.rectTransform.rect;
                     hash = hash * 31 + r.width.GetHashCode();
                     hash = hash * 31 + r.height.GetHashCode();
@@ -923,10 +924,36 @@ namespace ArthurianAutobattler
             }
         }
 
+        // Unity 6.5 marks GetInstanceID obsolete-as-error (CS0619). EntityId is the session identity.
+        // The dirty hash mixes both 32-bit halves so a sprite change still invalidates the outline.
+        static int SpriteIdentityHash(Sprite sprite)
+        {
+            if (sprite == null) return 0;
+#if UNITY_6000_5_OR_NEWER
+            ulong raw = EntityId.ToULong(sprite.GetEntityId());
+            unchecked
+            {
+                return (int)(raw ^ (raw >> 32));
+            }
+#else
+            return sprite.GetInstanceID();
+#endif
+        }
+
+        static string SpriteIdentityKey(Sprite sprite)
+        {
+            if (sprite == null) return "0";
+#if UNITY_6000_5_OR_NEWER
+            return EntityId.ToULong(sprite.GetEntityId()).ToString();
+#else
+            return sprite.GetInstanceID().ToString();
+#endif
+        }
+
         static Sprite GetAlphaOutlineSprite(Sprite src, Color color)
         {
             if (src == null || src.texture == null) return null;
-            string key = src.GetInstanceID() + "|" + ColorUtility.ToHtmlStringRGBA(color);
+            string key = SpriteIdentityKey(src) + "|" + ColorUtility.ToHtmlStringRGBA(color);
             if (s_alphaOutlines.TryGetValue(key, out Sprite cached) && cached != null)
                 return cached;
 
