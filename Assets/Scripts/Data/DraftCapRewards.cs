@@ -1,6 +1,8 @@
+// tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
+// tip: victory-two-cards — thin partial. Full DraftCapRewards, including the two-card shuffle, lives in GameDataTypes.cs.
 // tip: draft-cap-rewards — thin partial. Full DraftCapRewards lives in GameDataTypes.cs.
 // A stale Force Sync that does not list this new file still compiles callers from the GameDataTypes embed.
 // SoftPromote Persist untouched.

@@ -1,3 +1,4 @@
+// tip: victory-two-cards — each wave victory shows two distinct cards, RNG-shuffled from the full 12-type reward pool; SoftPromote Persist untouched.
 // tip: peasant-hit-victory — enemy hits on peasants play Tab 7 Get Hit; won waves show the victory screen; experienced survivors clear settled rivalries; SoftPromote Persist untouched.
 // tip: get-hit-slot — incoming hits play Tab 7 Get Hit; dice Block plays Defend; empty Get Hit falls back to Defend; SoftPromote Persist untouched.
 // tip: knights-valor — player-facing Full Report hire bonus is Knight's Valor; effect unchanged; SoftPromote Persist untouched.
@@ -7876,7 +7877,10 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             Debug.Log($"[DemonKnight] Draft cap +{MilestoneCapGain} after wave {clearedWave} → {loop.unlockedDraftCap}.");
         }
 
-        public static void OfferThree(GameLoopManager loop)
+        // tip: victory-two-cards — each wave victory shuffles every reward type, then shows two distinct cards.
+        public const int VictoryOfferCount = 2;
+
+        public static void OfferTwo(GameLoopManager loop)
         {
             if (loop == null) return;
             loop.victoryRewardPicked = false;
@@ -7884,15 +7888,17 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             Shuffle(pool);
             loop.offeredVictoryReward0 = pool.Count > 0 ? (int)pool[0] : (int)VictoryWaveRewardId.GiftsFreeRolls;
             loop.offeredVictoryReward1 = pool.Count > 1 ? (int)pool[1] : (int)VictoryWaveRewardId.FreeIntel;
-            loop.offeredVictoryReward2 = pool.Count > 2 ? (int)pool[2] : (int)VictoryWaveRewardId.RecruitDiscount;
+            // Stale three-card hosts still read this field. Leave it empty so they cannot offer a third pick.
+            loop.offeredVictoryReward2 = -1;
         }
+
+        public static void OfferThree(GameLoopManager loop) => OfferTwo(loop);
 
         public static VictoryWaveRewardId OfferedAt(GameLoopManager loop, int index)
         {
             if (loop == null) return VictoryWaveRewardId.GiftsFreeRolls;
-            int raw = index == 0 ? loop.offeredVictoryReward0
-                : index == 1 ? loop.offeredVictoryReward1
-                : loop.offeredVictoryReward2;
+            if (index != 0 && index != 1) return VictoryWaveRewardId.GiftsFreeRolls;
+            int raw = index == 0 ? loop.offeredVictoryReward0 : loop.offeredVictoryReward1;
             if (raw < 0 || raw > 11) return VictoryWaveRewardId.GiftsFreeRolls;
             return (VictoryWaveRewardId)raw;
         }
@@ -7956,6 +7962,11 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             if (loop.victoryRewardPicked)
             {
                 message = "Reward already chosen.";
+                return false;
+            }
+            if (index != 0 && index != 1)
+            {
+                message = "Pick one of the two cards.";
                 return false;
             }
             var id = OfferedAt(loop, index);
@@ -8142,9 +8153,11 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             loop?.townUI?.UpdateHUD();
         }
 
+        // tip: victory-two-cards — every wave shuffles the full 12-type pool. No eligibility subset.
         static List<VictoryWaveRewardId> BuildOfferPool(GameLoopManager loop)
         {
-            var pool = new List<VictoryWaveRewardId>
+            _ = loop;
+            return new List<VictoryWaveRewardId>
             {
                 VictoryWaveRewardId.UnlockRecruits,
                 VictoryWaveRewardId.FrontlineSlots,
@@ -8159,38 +8172,6 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 VictoryWaveRewardId.SurviveAndEarn,
                 VictoryWaveRewardId.FrontlineShield
             };
-            if (loop.unlockedDraftCap >= MaxDraftPool)
-                pool.Remove(VictoryWaveRewardId.UnlockRecruits);
-            if (!HasSurviveEarnCandidate(loop))
-                pool.Remove(VictoryWaveRewardId.SurviveAndEarn);
-            if (CountLivingSurvivors(loop) <= 0)
-            {
-                pool.Remove(VictoryWaveRewardId.FreeStatBoost);
-                pool.Remove(VictoryWaveRewardId.CursedWeapon);
-            }
-            return pool;
-        }
-
-        static bool HasSurviveEarnCandidate(GameLoopManager loop)
-        {
-            var town = loop?.currentTownPool;
-            if (town == null) return false;
-            for (int i = 0; i < town.Count; i++)
-            {
-                var r = town[i];
-                if (r == null) continue;
-                return true;
-            }
-            return false;
-        }
-
-        static int CountLivingSurvivors(GameLoopManager loop)
-        {
-            int n = 0;
-            if (loop?.lastWaveSurvivors == null) return 0;
-            for (int i = 0; i < loop.lastWaveSurvivors.Count; i++)
-                if (loop.lastWaveSurvivors[i] != null) n++;
-            return n;
         }
 
         static RecruitInstance FindSurvivorCanonical(GameLoopManager loop, WaveCasualtyEntry entry)

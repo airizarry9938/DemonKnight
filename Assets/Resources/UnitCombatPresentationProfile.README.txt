@@ -10,3 +10,4 @@ SoftPromote Persist class is NOT used for this profile (direct Resources save).
 tip: peasant-hit-victory
 tip: get-hit-slot
 tip: architect-tab7-combat-timeline
+tip: victory-two-cards
