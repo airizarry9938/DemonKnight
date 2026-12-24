@@ -3,13 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "main"
+    [string]$Ref = "b4625a2de92a5970ce613114b1b4e17bbf19e550"
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 24"
+Write-Host "Recover-DraftCapLand script 25"
 $TipId = "safe-mode-ignore"
 $FallbackRef = "cursor/safe-mode-ignore-113d"
+$MainSha = "b4625a2de92a5970ce613114b1b4e17bbf19e550"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -128,15 +129,51 @@ function Test-HttpFailureBody([string]$Text) {
     return $false
 }
 
+function Convert-GitHubContentsBody([string]$Text) {
+    $trim = $Text.TrimStart()
+    if (-not $trim.StartsWith("{")) { return $Text }
+    if ($trim.IndexOf('"encoding"', [StringComparison]::Ordinal) -lt 0) { return $Text }
+    if ($trim.IndexOf('"content"', [StringComparison]::Ordinal) -lt 0) { return $Text }
+    # Windows PowerShell can drop Accept: application/vnd.github.raw.
+    # The contents API then returns base64 JSON, which does not contain the C# tokens.
+    try {
+        $obj = $trim | ConvertFrom-Json
+    }
+    catch {
+        throw "GitHub contents JSON could not be parsed"
+    }
+    if ($obj.encoding -ne "base64" -or [string]::IsNullOrWhiteSpace([string]$obj.content)) {
+        throw "GitHub contents JSON was not a base64 file body"
+    }
+    $b64 = ([string]$obj.content) -replace "\s", ""
+    $bytes = [Convert]::FromBase64String($b64)
+    if ($bytes.Length -lt 20) { throw "GitHub contents JSON decoded to an empty file" }
+    return [System.Text.Encoding]::UTF8.GetString($bytes)
+}
+
 function Download-One([string]$Url, [hashtable]$Headers) {
     $tmp = [System.IO.Path]::GetTempFileName()
     try {
-        Invoke-WebRequest -Uri $Url -OutFile $tmp -UseBasicParsing -Headers $Headers
+        $req = @{ Uri = $Url; OutFile = $tmp; UseBasicParsing = $true; Headers = $Headers }
+        if ($Headers -and $Headers.ContainsKey("Accept")) {
+            # Accept is a restricted header on Windows PowerShell 5.1.
+            $req.Headers = @{}
+            foreach ($key in $Headers.Keys) {
+                if ($key -ne "Accept") { $req.Headers[$key] = $Headers[$key] }
+            }
+        }
+        try {
+            Invoke-WebRequest @req
+        }
+        catch {
+            # Retry without a custom header set if the restricted Accept header was rejected.
+            Invoke-WebRequest -Uri $Url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "DemonKnight-SafeMode-Recover" }
+        }
         $bytes = [System.IO.File]::ReadAllBytes($tmp)
         if ($bytes.Length -lt 20) { throw "empty download" }
         $text = [System.Text.Encoding]::UTF8.GetString($bytes)
         if (Test-HttpFailureBody $text) { throw "download was HTML or a short 404 body ($($bytes.Length) bytes)" }
-        return $text
+        return Convert-GitHubContentsBody $text
     }
     finally {
         if (Test-Path $tmp) { Remove-Item $tmp -Force }
@@ -229,8 +266,12 @@ function Assert-Body([string]$Rel, [string]$Body) {
         throw "DemonKnightSafeModeCs0260Escape.cs missing unity-slow-open OnLoad skip"
     }
     if ($Rel.EndsWith("PaperDollSeatView.cs")) {
-        if ($Body.IndexOf("SpriteIdentityKey") -lt 0 -or $Body.IndexOf("GetEntityId") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0) {
-            throw "PaperDollSeatView.cs missing GetEntityId CS0619 fix"
+        $missing = @()
+        if ($Body.IndexOf("SpriteIdentityKey") -lt 0) { $missing += "SpriteIdentityKey" }
+        if ($Body.IndexOf("GetEntityId") -lt 0) { $missing += "GetEntityId" }
+        if ($Body.IndexOf("safe-mode-ignore") -lt 0) { $missing += "safe-mode-ignore" }
+        if ($missing.Count -gt 0) {
+            throw ("PaperDollSeatView.cs missing GetEntityId CS0619 fix (" + ($missing -join ", ") + ")")
         }
         if ($Body.Length -lt 40000) { throw "PaperDollSeatView.cs too short for a complete HardRestore" }
         $seat = Get-PaperDollSeatClass $Body
@@ -334,16 +375,23 @@ foreach ($rel in $Paths) {
         if (-not $body) { throw $last }
         try { Assert-Body $rel $body }
         catch {
-            Write-Host "RETRY $rel via GitHub contents API because $Ref raw was stale: $($_.Exception.Message)"
+            Write-Host "RETRY $rel from commit $MainSha because the first body failed: $($_.Exception.Message)"
             try {
-                $body = Download-Api $rel $Ref
+                $body = Download-Text $rel $MainSha
                 Assert-Body $rel $body
             }
             catch {
-                if ($Ref -eq $FallbackRef) { throw }
-                Write-Host "RETRY $rel from $FallbackRef because $Ref failed: $($_.Exception.Message)"
-                $body = Download-Text $rel $FallbackRef -PreferApi
-                Assert-Body $rel $body
+                Write-Host "RETRY $rel via GitHub contents API at $MainSha because commit raw failed: $($_.Exception.Message)"
+                try {
+                    $body = Download-Api $rel $MainSha
+                    Assert-Body $rel $body
+                }
+                catch {
+                    if ($Ref -eq $FallbackRef) { throw }
+                    Write-Host "RETRY $rel from $FallbackRef because $MainSha failed: $($_.Exception.Message)"
+                    $body = Download-Text $rel $FallbackRef
+                    Assert-Body $rel $body
+                }
             }
         }
         $dest = Join-Path $root ($rel -replace "/", [IO.Path]::DirectorySeparatorChar)
@@ -381,7 +429,10 @@ Assert-Body "GameLoopManager.cs" $glBody
 $paper = Join-Path $root "Assets\Scripts\UI\PaperDollSeatView.cs"
 if (-not (Test-Path $paper)) { throw "PaperDollSeatView.cs missing after recovery" }
 $paperBody = [System.IO.File]::ReadAllText($paper)
-Assert-Body "PaperDollSeatView.cs" $paperBody
+try { Assert-Body "PaperDollSeatView.cs" $paperBody }
+catch {
+    throw "PaperDollSeatView.cs on disk is still missing the GetEntityId fix. The download did not replace it. $($_.Exception.Message)"
+}
 
 Write-Host ""
 Write-Host "Wrote $ok / $($Paths.Count) tip files."
