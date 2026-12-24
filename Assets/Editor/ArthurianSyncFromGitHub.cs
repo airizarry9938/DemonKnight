@@ -1686,9 +1686,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefGlintSeconds", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetAlphaOutlineSprite", StringComparison.Ordinal) < 0
-                || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0)
+                || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0
+                || body.IndexOf("SpriteIdentityKey", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0)
             {
-                why = "PaperDoll missing SetRivalryCover / BindRecruit / GetAlphaOutlineSprite (sprite-hug-highlight)";
+                why = "PaperDoll missing SetRivalryCover / BindRecruit / GetEntityId CS0619 fix";
                 return false;
             }
             // tip: draft-cap-seat — PaperDollSeatView must declare boundRecruit. A file-wide search matches PewSeatHoverHighlight and still CS0103.
@@ -2048,6 +2050,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             if (!IsTipArchitectBody(body)) { why = "Architect not tip-shaped"; return false; }
+            if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
+                || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0)
+            {
+                why = "Architect missing GetEntityId CS0619 fix";
+                return false;
+            }
             // tip: tab8-playlist — Force Sync must land the 8-tab window. Tab 7 Combat Timeline stays.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("key.vfxDuration", StringComparison.Ordinal) < 0

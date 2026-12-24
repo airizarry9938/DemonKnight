@@ -301,6 +301,9 @@ function Assert-Body([string]$Rel, [string]$Body) {
     if ($Rel.EndsWith("ArthurianArtArchitectWindow.cs") -and ($Body.IndexOf("get_hit") -lt 0 -or $Body.IndexOf("Get Hit") -lt 0 -or $Body.IndexOf("battle Block") -lt 0 -or $Body.IndexOf("7 · Combat Timeline") -lt 0)) {
         throw "ArthurianArtArchitectWindow.cs missing Get Hit Tab 7 slot"
     }
+    if ($Rel.EndsWith("ArthurianArtArchitectWindow.cs") -and ($Body.IndexOf("DeferredPromoteId") -lt 0 -or $Body.IndexOf("GetEntityId") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0)) {
+        throw "ArthurianArtArchitectWindow.cs missing GetEntityId CS0619 fix"
+    }
 }
 
 $root = Resolve-ProjectRoot $ProjectRoot

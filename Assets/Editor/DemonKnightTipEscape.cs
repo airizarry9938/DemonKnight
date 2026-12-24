@@ -1817,6 +1817,13 @@ public static class DemonKnightTipEscape
                 why = "Architect missing Tab 7 Combat Timeline drawer or Tab 8 Playlist";
                 return false;
             }
+            if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
+                || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0)
+            {
+                why = "Architect missing GetEntityId CS0619 fix";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase))
@@ -3196,6 +3203,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("SpriteIdentityKey", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                         || body.IndexOf("★ VALOR", StringComparison.Ordinal) < 0)
                         throw new Exception("PaperDollSeatView missing sprite-hug outline (" + TipPackageId + ")");
                 }
