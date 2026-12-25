@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "da129ec9da3fcf80ab7bb9c9181ae80ddfc0735b"
+    [string]$Ref = "89b335d3ab688e2f0e1e3ad0f3bb5ffe3d65ae48"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 31"
 $TipId = "battle-video-display"
 $FallbackRef = "cursor/battle-video-display-9e32"
-$MainSha = "da129ec9da3fcf80ab7bb9c9181ae80ddfc0735b"
+$MainSha = "89b335d3ab688e2f0e1e3ad0f3bb5ffe3d65ae48"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
