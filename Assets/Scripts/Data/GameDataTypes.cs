@@ -1,3 +1,4 @@
+// tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
@@ -287,6 +288,7 @@ namespace ArthurianAutobattler
         public int lastHirePaidGold;
 
         /// <summary>
+        /// tip: thief-infection — hidden Thief. The red flash only signals. Scout or a kill clears that thief.
         /// tip: difficulty-thieves — hidden pew Thief. Looks like a normal Peasant/Warrior/Knight
         /// until Full Report; living thieves tax gold at March. Sell / combat death clears the flag
         /// by removing the unit from pool/party.
@@ -1031,7 +1033,7 @@ namespace ArthurianAutobattler
                 GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd);
                 info += $"HP: {shownHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}\n";
                 if (isHiddenThief)
-                    info += "<color=#FF6644><b>THIEF</b> — Scout arrests for +15g bounty.</color>\n";
+                    info += "<color=#FF6644><b>THIEF</b> — Scout arrests for +15g bounty. A kill also removes this thief. Put them FRONT so enemies hit them first.</color>\n";
                 else
                     info += "Thief: no\n";
                 if (trainedHP + trainedATK + trainedSPD > 0)
@@ -8186,7 +8188,8 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         CursedWeapon = 8,
         DoubleGoldHarderWave = 9,
         SurviveAndEarn = 10,
-        FrontlineShield = 11
+        FrontlineShield = 11,
+        ThiefStatusRemoval = 12
     }
 
     // ===== draft-cap-rewards — DraftCapRewards runtime lives in GameDataTypes =====
@@ -8363,7 +8366,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             if (loop == null) return VictoryWaveRewardId.GiftsFreeRolls;
             if (index != 0 && index != 1) return VictoryWaveRewardId.GiftsFreeRolls;
             int raw = index == 0 ? loop.offeredVictoryReward0 : loop.offeredVictoryReward1;
-            if (raw < 0 || raw > 11) return VictoryWaveRewardId.GiftsFreeRolls;
+            if (raw < 0 || raw > 12) return VictoryWaveRewardId.GiftsFreeRolls;
             return (VictoryWaveRewardId)raw;
         }
 
@@ -8383,6 +8386,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 case VictoryWaveRewardId.DoubleGoldHarderWave: return "Double Gold / Harder Wave";
                 case VictoryWaveRewardId.SurviveAndEarn: return "Survive & Earn (+100g)";
                 case VictoryWaveRewardId.FrontlineShield: return "Frontline Shield";
+                case VictoryWaveRewardId.ThiefStatusRemoval: return "Thief Status Removal";
                 default: return id.ToString();
             }
         }
@@ -8415,6 +8419,8 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                     return "Mark one pew soul. Hire them; if they live the next wave, +100g.";
                 case VictoryWaveRewardId.FrontlineShield:
                     return "Next battle: player FRONT gains +20 temp HP, then the shield ends.";
+                case VictoryWaveRewardId.ThiefStatusRemoval:
+                    return "Clear thief status on one active thief. If no thief is active, this card clears nobody.";
                 default: return "";
             }
         }
@@ -8491,6 +8497,12 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 case VictoryWaveRewardId.FrontlineShield:
                     loop.nextWaveFrontlineShieldActive = true;
                     message = "Frontline Shield — next battle FRONT +20 HP.";
+                    break;
+                case VictoryWaveRewardId.ThiefStatusRemoval:
+                    if (ThiefTaxSystem.TryClearOneActiveThief(loop, out string clearedName))
+                        message = $"Thief Status Removal — {clearedName} is no longer a thief.";
+                    else
+                        message = "Thief Status Removal — no active thief to clear.";
                     break;
             }
             Debug.Log("[DemonKnight] Victory reward: " + message);
@@ -8617,6 +8629,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             loop?.townUI?.UpdateHUD();
         }
 
+        // tip: thief-infection — every wave still offers exactly 2 cards, shuffled from the full pool including Thief Status Removal.
         // tip: victory-two-cards — every wave shuffles the full 12-type pool. No eligibility subset.
         static List<VictoryWaveRewardId> BuildOfferPool(GameLoopManager loop)
         {
@@ -8634,7 +8647,8 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 VictoryWaveRewardId.CursedWeapon,
                 VictoryWaveRewardId.DoubleGoldHarderWave,
                 VictoryWaveRewardId.SurviveAndEarn,
-                VictoryWaveRewardId.FrontlineShield
+                VictoryWaveRewardId.FrontlineShield,
+                VictoryWaveRewardId.ThiefStatusRemoval
             };
         }
 
@@ -8704,6 +8718,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             {
                 pool[i].isScouted = true;
                 pool[i].intelTierUnlocked = Mathf.Max(pool[i].intelTierUnlocked, 1);
+                // tip: thief-infection — Free Intel is still Scout. A scouted thief is arrested.
+                if (pool[i].isHiddenThief)
+                    ThiefTaxSystem.TryArrestScoutedThief(loop, pool[i]);
                 n++;
             }
             return n;

@@ -1,3 +1,4 @@
+// tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; the red flash only signals; scout or a kill clears; each surviving thief recruits one new thief after a gold steal; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — Force Sync companion; SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — tick steal 20s + Scout arrest; SoftPromote Persist untouched.
@@ -9,8 +10,10 @@ using UnityEngine;
 namespace ArthurianAutobattler
 {
     /// <summary>
-    /// tip: somerset-gameplay-overhaul — difficulty thieves steal gold every 20s during town.
-    /// Scout (10g) reveals the Thief flag and immediately arrests (+15g bounty).
+    /// tip: thief-infection — every run starts with 3 hidden thieves.
+    /// Steal ticks every 20s. The red flash only shows where a thief is.
+    /// Scout arrests that thief. A combat death removes that thief.
+    /// After a gold steal, each living thief recruits one new hidden thief.
     /// Tavern Round freezes steal ticks for 60s. Caps are per thief per night.
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -19,48 +22,34 @@ namespace ArthurianAutobattler
         public const float StealIntervalSeconds = 20f;
         public const int ScoutArrestBountyGold = 15;
         public const float TavernFreezeSeconds = 60f;
+        public const int StartingHiddenThieves = 3;
+        // Former 3-thief steal, now the only run rate.
+        public const int StealGoldPerTick = 6;
+        public const int NightCapGoldPerThief = 40;
 
         public static GameDifficulty NormalizeDifficulty(GameDifficulty d)
         {
-            // Old Easy saves migrate to Normal. Nightmare is new.
-            if (d == GameDifficulty.Easy) return GameDifficulty.Normal;
-            if ((int)d < 0) return GameDifficulty.Normal;
-            if (d == GameDifficulty.Nightmare) return GameDifficulty.Nightmare;
-            if (d == GameDifficulty.Hard) return GameDifficulty.Hard;
-            return GameDifficulty.Normal;
+            // Saves keep the old field. Every run now uses the same thief rules.
+            if ((int)d < 0) return GameDifficulty.Nightmare;
+            return GameDifficulty.Nightmare;
         }
 
         public static int ThiefCountFor(GameDifficulty d)
         {
-            d = NormalizeDifficulty(d);
-            return d switch
-            {
-                GameDifficulty.Hard => 2,
-                GameDifficulty.Nightmare => 3,
-                _ => 1
-            };
+            _ = d;
+            return StartingHiddenThieves;
         }
 
         public static int StealPerTickFor(GameDifficulty d)
         {
-            d = NormalizeDifficulty(d);
-            return d switch
-            {
-                GameDifficulty.Hard => 4,
-                GameDifficulty.Nightmare => 6,
-                _ => 2
-            };
+            _ = d;
+            return StealGoldPerTick;
         }
 
         public static int NightCapPerThiefFor(GameDifficulty d)
         {
-            d = NormalizeDifficulty(d);
-            return d switch
-            {
-                GameDifficulty.Hard => 30,
-                GameDifficulty.Nightmare => 40,
-                _ => 20
-            };
+            _ = d;
+            return NightCapGoldPerThief;
         }
 
         /// <summary>Force Sync token — previously March tax per taxable unit. Now steal-per-tick.</summary>
@@ -68,11 +57,8 @@ namespace ArthurianAutobattler
 
         public static string Describe(GameDifficulty d)
         {
-            d = NormalizeDifficulty(d);
-            int n = ThiefCountFor(d);
-            int g = StealPerTickFor(d);
-            int cap = NightCapPerThiefFor(d);
-            return $"{d}: {n} Thief{(n == 1 ? "" : "ves")} · {g}g every 20s · cap {cap}g/night each";
+            _ = d;
+            return $"{StartingHiddenThieves} hidden thieves · {StealGoldPerTick}g every 20s · cap {NightCapGoldPerThief}g/night each";
         }
 
         /// <summary>
@@ -86,31 +72,18 @@ namespace ArthurianAutobattler
             int need = Mathf.Max(0, count - have);
             if (need <= 0) return 0;
 
-            var candidates = new List<RecruitInstance>();
-            for (int i = 0; i < townPool.Count; i++)
-            {
-                var r = townPool[i];
-                if (r == null || r.isHiddenThief) continue;
-                if (RecruitInstance.IsLegendUnit(r.unitType)) continue;
-                if (r.unitType != UnitType.Peasant
-                    && r.unitType != UnitType.Warrior
-                    && r.unitType != UnitType.Knight)
-                    continue;
-                candidates.Add(r);
-            }
-
+            var candidates = CollectInfectCandidates(townPool, party: null);
             int seeded = 0;
             while (seeded < need && candidates.Count > 0)
             {
                 int pick = Random.Range(0, candidates.Count);
-                candidates[pick].isHiddenThief = true;
-                candidates[pick].thiefGoldStolenThisNight = 0;
+                MarkAsThief(candidates[pick]);
                 candidates.RemoveAt(pick);
                 seeded++;
             }
 
             Debug.Log(
-                $"[DemonKnight] ThiefTax seeded {seeded} hidden thieves (want {count}, had {have}) tip somerset-gameplay-overhaul");
+                $"[DemonKnight] ThiefTax seeded {seeded} hidden thieves (want {count}, had {have}) tip thief-infection");
             return seeded;
         }
 
@@ -162,6 +135,7 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// One 20s steal tick. Returns gold stolen this tick (0 if frozen / capped / no thieves).
+        /// The flash does not clear thief status. Infection runs after a gold steal.
         /// </summary>
         public static int TickSteal(GameLoopManager loop)
         {
@@ -216,9 +190,58 @@ namespace ArthurianAutobattler
             try { town.UpdateHUD(); } catch { /* soft */ }
 
             var church = loop.ResolveChurchUI() ?? Object.FindFirstObjectByType<SomersetChurchUI>();
+            // Flash only signals. It does not clear isHiddenThief.
             church?.PlayThiefStealTell(stolenSeats, stolen);
-            Debug.Log($"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves) tip somerset-gameplay-overhaul");
+
+            if (stolen > 0)
+            {
+                int living = CountLivingThieves(loop.currentTownPool, loop.recruitedParty);
+                int infected = InfectAfterSteal(loop, living);
+                Debug.Log(
+                    $"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves); infection +{infected} → {CountLivingThieves(loop.currentTownPool, loop.recruitedParty)} tip thief-infection");
+            }
+            else
+            {
+                Debug.Log($"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves) tip thief-infection");
+            }
             return stolen;
+        }
+
+        /// <summary>
+        /// After a gold steal, each living thief recruits one new hidden thief.
+        /// Killed and scouted units are already gone, so they do not recruit.
+        /// </summary>
+        public static int InfectAfterSteal(GameLoopManager loop, int livingThieves)
+        {
+            if (loop == null || livingThieves <= 0) return 0;
+            var candidates = CollectInfectCandidates(loop.currentTownPool, loop.recruitedParty);
+            int infected = 0;
+            while (infected < livingThieves && candidates.Count > 0)
+            {
+                int pick = Random.Range(0, candidates.Count);
+                MarkAsThief(candidates[pick]);
+                candidates.RemoveAt(pick);
+                infected++;
+            }
+            return infected;
+        }
+
+        /// <summary>
+        /// Victory card: clear thief status on one active thief.
+        /// Returns false and clears nobody when no thief is active.
+        /// </summary>
+        public static bool TryClearOneActiveThief(GameLoopManager loop, out string clearedName)
+        {
+            clearedName = "";
+            if (loop == null) return false;
+            var thieves = CollectLivingThieves(loop.currentTownPool, loop.recruitedParty);
+            if (thieves.Count == 0) return false;
+            var pick = thieves[Random.Range(0, thieves.Count)];
+            pick.isHiddenThief = false;
+            pick.thiefGoldStolenThisNight = 0;
+            clearedName = string.IsNullOrEmpty(pick.characterName) ? "a thief" : pick.characterName;
+            Debug.Log($"[DemonKnight] Victory card cleared thief status on {clearedName}. tip thief-infection");
+            return true;
         }
 
         /// <summary>
@@ -263,8 +286,62 @@ namespace ArthurianAutobattler
             if (loop == null) return 0;
             loop.parishSafeAtBattleStart = CountLivingThieves(loop.currentTownPool, loop.recruitedParty) <= 0;
             Debug.Log(
-                $"[DemonKnight] Parish snapshot safe={loop.parishSafeAtBattleStart} diff={NormalizeDifficulty(difficulty)} tip somerset-gameplay-overhaul");
+                $"[DemonKnight] Parish snapshot safe={loop.parishSafeAtBattleStart} diff={NormalizeDifficulty(difficulty)} tip thief-infection");
             return 0;
+        }
+
+        static List<RecruitInstance> CollectLivingThieves(List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            var list = new List<RecruitInstance>();
+            var seen = new HashSet<string>();
+            void Consider(RecruitInstance r)
+            {
+                if (r == null || !r.isHiddenThief) return;
+                if (!string.IsNullOrEmpty(r.unitID) && !seen.Add(r.unitID)) return;
+                list.Add(r);
+            }
+            if (party != null)
+            {
+                for (int i = 0; i < party.Count; i++) Consider(party[i]);
+            }
+            if (townPool != null)
+            {
+                for (int i = 0; i < townPool.Count; i++) Consider(townPool[i]);
+            }
+            return list;
+        }
+
+        static List<RecruitInstance> CollectInfectCandidates(List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            var candidates = new List<RecruitInstance>();
+            var seen = new HashSet<string>();
+            void Consider(RecruitInstance r)
+            {
+                if (r == null || r.isHiddenThief) return;
+                if (RecruitInstance.IsLegendUnit(r.unitType)) return;
+                if (r.unitType != UnitType.Peasant
+                    && r.unitType != UnitType.Warrior
+                    && r.unitType != UnitType.Knight)
+                    return;
+                if (!string.IsNullOrEmpty(r.unitID) && !seen.Add(r.unitID)) return;
+                candidates.Add(r);
+            }
+            if (townPool != null)
+            {
+                for (int i = 0; i < townPool.Count; i++) Consider(townPool[i]);
+            }
+            if (party != null)
+            {
+                for (int i = 0; i < party.Count; i++) Consider(party[i]);
+            }
+            return candidates;
+        }
+
+        static void MarkAsThief(RecruitInstance r)
+        {
+            if (r == null) return;
+            r.isHiddenThief = true;
+            r.thiefGoldStolenThisNight = 0;
         }
     }
 }

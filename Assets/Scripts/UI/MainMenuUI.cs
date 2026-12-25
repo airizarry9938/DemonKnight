@@ -1,3 +1,4 @@
+// tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
@@ -338,7 +339,7 @@ namespace ArthurianAutobattler
                 back.onClick.AddListener(() => { slotsPanel.SetActive(false); RefreshMainButtons(); });
             }
 
-            EnsureDifficultyPanelBuilt();
+            HideDifficultyPanel();
             EnsureParchmentBuilt();
             EnsureAudioTogglesBuilt();
             EnsureUnitInfoDockBuilt();
@@ -408,24 +409,11 @@ namespace ArthurianAutobattler
 
         private void WireButtons()
         {
-            EnsureDifficultyPanelBuilt();
+            HideDifficultyPanel();
             newGameButton?.onClick.RemoveAllListeners();
             newGameButton?.onClick.AddListener(OnNewGame);
             storyButton?.onClick.RemoveAllListeners();
             storyButton?.onClick.AddListener(OnStoryPrologue);
-            easyDiffButton?.onClick.RemoveAllListeners();
-            easyDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Normal));
-            normalDiffButton?.onClick.RemoveAllListeners();
-            normalDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Hard));
-            hardDiffButton?.onClick.RemoveAllListeners();
-            hardDiffButton?.onClick.AddListener(() => OnPickDifficulty(GameDifficulty.Nightmare));
-            difficultyBackButton?.onClick.RemoveAllListeners();
-            difficultyBackButton?.onClick.AddListener(() =>
-            {
-                if (difficultyPanel != null) difficultyPanel.SetActive(false);
-                RefreshMainButtons();
-                SetStatus("Pick New Game or Load a slot.");
-            });
             continueButton?.onClick.RemoveAllListeners();
             continueButton?.onClick.AddListener(OnContinue);
             loadGameButton?.onClick.RemoveAllListeners();
@@ -721,7 +709,17 @@ namespace ArthurianAutobattler
         private void OnNewGame()
         {
             showMenuSuppressUntilFrame = -1;
-            ShowDifficultyPicker();
+            // tip: thief-infection — New Game does not ask Easy/Normal/Nightmare.
+            HideDifficultyPanel();
+            ShowParchment(startNewGameAfter: true);
+        }
+
+        void HideDifficultyPanel()
+        {
+            if (difficultyPanel != null) difficultyPanel.SetActive(false);
+            if (menuRoot == null) return;
+            Transform leftover = menuRoot.transform.Find("DifficultyPanel");
+            if (leftover != null) leftover.gameObject.SetActive(false);
         }
 
         void EnsureDifficultyPanelBuilt()
@@ -763,18 +761,15 @@ namespace ArthurianAutobattler
 
         void ShowDifficultyPicker()
         {
-            EnsureBuilt();
-            EnsureDifficultyPanelBuilt();
-            if (slotsPanel != null) slotsPanel.SetActive(false);
-            if (difficultyPanel != null) difficultyPanel.SetActive(true);
-            SetStatus("Pick Normal / Hard / Nightmare — thieves steal gold every 20s.");
+            // tip: thief-infection — leftover callers skip the difficulty menu.
+            HideDifficultyPanel();
+            ShowParchment(startNewGameAfter: true);
         }
 
         void OnPickDifficulty(GameDifficulty d)
         {
-            pendingDifficulty = ThiefTaxSystem.NormalizeDifficulty(d);
-            if (difficultyPanel != null) difficultyPanel.SetActive(false);
-            SetStatus(ThiefTaxSystem.Describe(d));
+            _ = d;
+            HideDifficultyPanel();
             ShowParchment(startNewGameAfter: true);
         }
 
@@ -977,11 +972,11 @@ namespace ArthurianAutobattler
                 Debug.Log("[DemonKnight] BeginFreshCampaign step SetMustDisband+Clear party loop=" + loop.name);
                 DemonKnightCompatApi.SetMustDisband(loop, false);
                 loop.recruitedParty?.Clear();
-                // tip: difficulty-thieves — lock Easy/Normal/Hard before town seed.
-                loop.runDifficulty = pendingDifficulty;
+                // tip: thief-infection — every run starts the same way, with 3 hidden thieves.
+                loop.runDifficulty = GameDifficulty.Nightmare;
                 Debug.Log(
-                    "[DemonKnight] BeginFreshCampaign difficulty=" + pendingDifficulty
-                    + " tip difficulty-thieves");
+                    "[DemonKnight] BeginFreshCampaign thieves=" + ThiefTaxSystem.StartingHiddenThieves
+                    + " tip thief-infection");
                 Debug.Log("[DemonKnight] BeginFreshCampaign step InitializeFreshCampaign CALL");
                 try
                 {
@@ -1035,14 +1030,14 @@ namespace ArthurianAutobattler
             HideMenu();
             if (menuRoot != null) menuRoot.SetActive(false);
             SetStatus(
-                $"New Game ({pendingDifficulty}) — {GameLoopManager.StartingGold}g; "
-                + ThiefTaxSystem.Describe(pendingDifficulty));
+                $"New Game — {GameLoopManager.StartingGold}g; "
+                + ThiefTaxSystem.Describe(GameDifficulty.Nightmare));
             var loopPhase = loop != null ? loop.currentPhase.ToString() : "null";
             Debug.Log(
                 "[DemonKnight] === Enter Church → town OK phase=" + loopPhase
-                + " difficulty=" + pendingDifficulty
+                + " thieves=" + ThiefTaxSystem.StartingHiddenThieves
                 + " suppressShowMenuUntilFrame=" + showMenuSuppressUntilFrame
-                + " tip difficulty-thieves ===");
+                + " tip thief-infection ===");
         }
 
         private void OnContinue()
