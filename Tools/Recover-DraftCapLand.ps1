@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "fdadffc3098d2dfba0d9dc3ad6b23747b1ad4bcd"
+    [string]$Ref = "2c0c05aa7d05b519888dc8fbdc8941b818304f38"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 48"
 $TipId = "fear-price-compile-pin"
 $FallbackRef = "cursor/fear-price-compile-pin-1305"
-$MainSha = "fdadffc3098d2dfba0d9dc3ad6b23747b1ad4bcd"
+$MainSha = "2c0c05aa7d05b519888dc8fbdc8941b818304f38"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
