@@ -1,4 +1,4 @@
-// tip: architect-panel-design-sections — Classic Unity MonoScript filename for ScriptableObject m_Script.
+// tip: force-sync-cs0246-types — Classic Unity MonoScript filename for ScriptableObject m_Script.
 // Full members live as `partial` in GameDataTypes.cs (ForceOverwrite / MustRestore host).
 // SoftPromote Persist path unchanged — do not stub-delete this file (CS0101 only if non-partial duplicate).
 namespace ArthurianAutobattler

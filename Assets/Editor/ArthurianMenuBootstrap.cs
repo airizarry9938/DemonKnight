@@ -1,4 +1,4 @@
-// tip: architect-panel-design-sections — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: force-sync-cs0246-types — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -1455,7 +1455,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "architect-panel-design-sections";
+    const string DiagnoseExpectedPackageId = "force-sync-cs0246-types";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1515,6 +1515,12 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetUiDesignApplier.cs", "partial class SomersetUiDesignApplier", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/GrudgeSaveManager.cs", "class GrudgeSaveManager", "RememberIntel");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/LegendUnlockManager.cs", "class LegendUnlockManager", "StarterLegendIds");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/DemonHordeGenerator.cs", "class DemonHordeGenerator", "DemonHordeGenerator");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/FloatingCombatText.cs", "class FloatingCombatText", "FloatingCombatText");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/TownsfolkAppearance.cs", "class TownsfolkAppearance", "TownsfolkAppearance");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetPewLayout.cs", "class SomersetPewLayout", "TotalSeats = 48");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownsfolkPortraitView.cs", "class TownsfolkPortraitView", "TownsfolkPortraitView");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSceneBuilder.cs", "class ArthurianSceneBuilder", "ArthurianSceneBuilder");
         return missing;
     }
 

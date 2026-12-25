@@ -1,4 +1,4 @@
-// tip: architect-panel-design-sections — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: force-sync-cs0246-types — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -166,7 +166,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "architect-panel-design-sections";
+    public const string TipPackageId = "force-sync-cs0246-types";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -266,6 +266,11 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/UI/TownSplitUIController.cs",
         // tip: somerset-gameplay-overhaul — TipEscape MustRestore every touched gameplay file.
         "Assets/Scripts/Combat/AutoBattlerEngine.cs",
+        "Assets/Scripts/Combat/DemonHordeGenerator.cs",
+        "Assets/Scripts/Combat/FloatingCombatText.cs",
+        "Assets/Scripts/Data/TownsfolkAppearance.cs",
+        "Assets/Scripts/UI/SomersetPewLayout.cs",
+        "Assets/Scripts/UI/TownsfolkPortraitView.cs",
         "Assets/Scripts/Persistence/GrudgeSaveManager.cs",
         "Assets/Scripts/Persistence/LegendUnlockManager.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
@@ -1608,7 +1613,7 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
+                || body.IndexOf("force-sync-cs0246-types", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing Tab 9/10 UI design profiles";
                 return false;
@@ -1797,7 +1802,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "8da3a58f644c22343edd12e97131630b9ed6ced7"; // HardTip SHA fallback → architect-panel-design-sections feature 8da3a58
+            hard = "cba79adbc21e58a272ae73567fda9b416ada17de"; // HardTip SHA fallback → force-sync-cs0246-types feature cba79ad
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1887,7 +1892,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (architect-panel-design-sections)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-cs0246-types)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2700,6 +2705,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", grudgeErrors));
             }
             catch (Exception ex) { log.AppendLine("Grudge/legend runtime restore: " + ex.Message); }
+            try
+            {
+                var typeErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreCs0246TypeScripts(root, tip, typeErrors, null);
+                log.AppendLine("CS0246 type restore errors=" + typeErrors.Count);
+                if (typeErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", typeErrors));
+            }
+            catch (Exception ex) { log.AppendLine("CS0246 type restore: " + ex.Message); }
             try
             {
                 var dockErrors = new System.Collections.Generic.List<string>();

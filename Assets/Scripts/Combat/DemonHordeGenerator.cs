@@ -1,3 +1,4 @@
+// tip: force-sync-cs0246-types — Force Delete must never wipe DemonHordeGenerator; AutoBattlerEngine CS0246 if this type file is gone.
 // tip: draft-cap-hire — pews stay accessible; warband hire cap starts at 10; SoftPromote Persist untouched.
 // tip: draft-cap-seat — PaperDollSeatView declares boundRecruit for lock chrome; Bound stays; SoftPromote Persist untouched.
 // tip: draft-cap-land — Force Sync HardRestores GameLoop draft-cap fields with callers; PaperDoll lock uses boundRecruit; SoftPromote Persist untouched.
