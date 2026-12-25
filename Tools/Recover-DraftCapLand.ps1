@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "fdfca81a1a73f184613ad42f50597f0198dca836"
+    [string]$Ref = "dd7d3a14fd1e545495b403b1ef8fc5f24917e74d"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 30"
 $TipId = "fast-force-delete"
 $FallbackRef = "cursor/fast-force-delete-0240"
-$MainSha = "fdfca81a1a73f184613ad42f50597f0198dca836"
+$MainSha = "dd7d3a14fd1e545495b403b1ef8fc5f24917e74d"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
