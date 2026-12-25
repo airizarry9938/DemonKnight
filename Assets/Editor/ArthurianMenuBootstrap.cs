@@ -1,3 +1,4 @@
+// tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
@@ -1449,7 +1450,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "battle-unit-scale";
+    const string DiagnoseExpectedPackageId = "thief-infection-cap";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient

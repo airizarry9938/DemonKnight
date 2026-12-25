@@ -1,3 +1,4 @@
+// tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
@@ -295,6 +296,12 @@ namespace ArthurianAutobattler
         /// by removing the unit from pool/party.
         /// </summary>
         public bool isHiddenThief;
+
+        /// <summary>
+        /// tip: thief-infection-cap — recruiter / infector. Only three can exist per wave if possible.
+        /// Recruited thieves steal until dead or Thief Status Removal, but they do not recruit.
+        /// </summary>
+        public bool isThiefInfector;
 
         /// <summary>tip: somerset-gameplay-overhaul — gold this thief already stole this night (cap per difficulty).</summary>
         public int thiefGoldStolenThisNight;
@@ -903,6 +910,7 @@ namespace ArthurianAutobattler
                 isScouted = src.isScouted,
                 lastHirePaidGold = src.lastHirePaidGold,
                 isHiddenThief = src.isHiddenThief,
+                isThiefInfector = src.isThiefInfector,
                 thiefGoldStolenThisNight = src.thiefGoldStolenThisNight,
                 sponsorsEdgeOffered = src.sponsorsEdgeOffered,
                 hasSponsorsEdge = src.hasSponsorsEdge,
@@ -1034,7 +1042,7 @@ namespace ArthurianAutobattler
                 GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd);
                 info += $"HP: {shownHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}\n";
                 if (isHiddenThief)
-                    info += "<color=#FF6644><b>THIEF</b> — Scout arrests for +15g bounty. A kill also removes this thief. Put them FRONT so enemies hit them first.</color>\n";
+                    info += "<color=#FF6644><b>THIEF</b> — Scout arrests for +15g bounty. A kill also removes this thief. A scouted pew thief cannot recruit. An unscouted hire keeps stealing until killed. Put them FRONT so enemies hit them first.</color>\n";
                 else
                     info += "Thief: no\n";
                 if (trainedHP + trainedATK + trainedSPD > 0)
@@ -6136,6 +6144,7 @@ namespace ArthurianAutobattler
                 isDeployed = src.isDeployed,
                 isScouted = src.isScouted,
                 isHiddenThief = src.isHiddenThief,
+                isThiefInfector = src.isThiefInfector,
                 lastHirePaidGold = src.lastHirePaidGold,
                 mediateCostReduction = src.mediateCostReduction,
                 isBribedThisWave = src.isBribedThisWave,

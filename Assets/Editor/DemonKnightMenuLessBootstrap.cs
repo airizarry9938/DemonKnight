@@ -1,3 +1,4 @@
+// tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
@@ -119,7 +120,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "battle-unit-scale";
+    public const string TipPackageId = "thief-infection-cap";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -857,7 +858,8 @@ public static class DemonKnightMenuLessBootstrap
                     && body.IndexOf("warband-intel-thief", StringComparison.Ordinal) < 0
                     && body.IndexOf("thieves-tip-compile-pin", StringComparison.Ordinal) < 0
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
-                    && body.IndexOf("thief-infection", StringComparison.Ordinal) < 0))
+                    && body.IndexOf("thief-infection", StringComparison.Ordinal) < 0
+                    && body.IndexOf("thief-infection-cap", StringComparison.Ordinal) < 0))
             {
                 why = "ThiefTaxSystem missing ApplyMarchTax / tip marker";
                 return false;

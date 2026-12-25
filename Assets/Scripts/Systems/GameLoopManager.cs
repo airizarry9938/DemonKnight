@@ -1,3 +1,4 @@
+// tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
@@ -1550,6 +1551,8 @@ namespace ArthurianAutobattler
                     currentTownPool,
                     ThiefTaxSystem.StartingHiddenThieves);
             }
+            // tip: thief-infection-cap — keep three recruiters this wave if a recruit is still available.
+            ThiefTaxSystem.EnsureRecruitersForWave(this);
             // tip: negotiate-bribe — freeBribeCharges persist across waves until spent or New Game.
             thiefStealAccum = 0f;
             thiefStealFrozenUntilUnscaled = 0f;
@@ -1833,6 +1836,8 @@ namespace ArthurianAutobattler
                 + $"party {before} → pews+={returned}, deadPruned={prunedDead}, heroesDropped={droppedHeroes}, hired={recruitedParty.Count} "
                 + $"tip pew-return-stars-night.");
             RefreshTownAfterDisband();
+            // tip: thief-infection-cap — refill recruiter slots after combat deaths.
+            ThiefTaxSystem.EnsureRecruitersForWave(this);
         }
 
         /// <summary>
@@ -2145,6 +2150,8 @@ namespace ArthurianAutobattler
                     + $"(ids={dead.Count}).");
                 RefreshTownAfterDisband();
             }
+            // tip: thief-infection-cap — a killed recruiter passes the slot to a new hidden unit when a recruit is available.
+            ThiefTaxSystem.EnsureRecruitersForWave(this);
             return pruned;
         }
 
