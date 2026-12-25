@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "89b335d3ab688e2f0e1e3ad0f3bb5ffe3d65ae48"
+    [string]$Ref = "a7d3e3c1f4939898f299e59fa71fde4874b45b1c"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 32"
 $TipId = "pew-bookmark"
 $FallbackRef = "cursor/pew-bookmark-02a6"
-$MainSha = "89b335d3ab688e2f0e1e3ad0f3bb5ffe3d65ae48"
+$MainSha = "a7d3e3c1f4939898f299e59fa71fde4874b45b1c"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
