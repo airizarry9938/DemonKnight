@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -202,6 +203,7 @@ namespace ArthurianAutobattler
             GetComponent<PewSeatHoverHighlight>()?.BindRecruit(recruit);
             VictoryStarBadge.Apply(transform, recruit);
             FavoriteHeartBadge.Apply(transform, recruit);
+            BookmarkPewBadge.Apply(transform, recruit);
 
             var anim = ModularSpriteAnimator.EnsureOn(gameObject);
             if (useLibraryArt)
@@ -290,6 +292,7 @@ namespace ArthurianAutobattler
             if (seatLabel != null) seatLabel.text = "";
             VictoryStarBadge.Clear(transform);
             FavoriteHeartBadge.Clear(transform);
+            BookmarkPewBadge.Clear(transform);
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null) anim.enabled = false;
             if (seatButton != null)
@@ -367,6 +370,8 @@ namespace ArthurianAutobattler
                     || n == "StarBg"
                     || n == FavoriteHeartBadge.ChildName
                     || n == "HeartIcon"
+                    || n == BookmarkPewBadge.ChildName
+                    || n == "BookmarkIcon"
                     || n == "PewHoverRim"
                     || n == "RivalryCover"
                     || n == "FriendCover"
@@ -819,7 +824,8 @@ namespace ArthurianAutobattler
                 if (n == RimName || n == RivalryCoverName || n == FriendCoverName
                     || n == SpriteLinkOutlineName
                     || n == VictoryStarBadge.ChildName || n == "StarIcon" || n == "StarBg"
-                    || n == FavoriteHeartBadge.ChildName || n == "HeartIcon")
+                    || n == FavoriteHeartBadge.ChildName || n == "HeartIcon"
+                    || n == BookmarkPewBadge.ChildName || n == "BookmarkIcon")
                     return true;
                 t = t.parent;
             }

@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -144,7 +145,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline Ensure; SoftPromote Persist untouched.
-    const string TipPackageId = "battle-video-display";
+    const string TipPackageId = "pew-bookmark";
     
     // tip: intel-unlock-stat-gates — TipLadder Ensure companion intel unlock stat gates; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.

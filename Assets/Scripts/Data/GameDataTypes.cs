@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -310,6 +311,12 @@ namespace ArthurianAutobattler
         /// Survives waves with the unit; cleared when the unit is gone or on New Game wipe.
         /// </summary>
         public bool isFavorite;
+
+        /// <summary>
+        /// tip: pew-bookmark — player-marked important recruit. JsonUtility-safe flat bool.
+        /// Survives waves with the unit; cleared when the unit is gone or on New Game wipe.
+        /// </summary>
+        public bool isBookmarked;
 
         /// <summary>King's Draft hero — persists until killed (unlike wave-only Church Legends).</summary>
         public bool isDraftHero;
@@ -886,6 +893,7 @@ namespace ArthurianAutobattler
                 isBribedThisWave = src.isBribedThisWave,
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
                 isFavorite = src.isFavorite,
+                isBookmarked = src.isBookmarked,
                 isDraftHero = src.isDraftHero,
                 persistsUntilKilled = src.persistsUntilKilled,
                 hiddenTraitId = src.hiddenTraitId,
@@ -6113,6 +6121,7 @@ namespace ArthurianAutobattler
                 isBribedThisWave = src.isBribedThisWave,
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
                 isFavorite = src.isFavorite,
+                isBookmarked = src.isBookmarked,
                 hiddenTraitId = src.hiddenTraitId,
                 secretArchetype = src.secretArchetype,
                 potentialMultiplier = src.potentialMultiplier,
@@ -7721,6 +7730,217 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             s_heartSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
             s_heartSprite.name = "DK_FavoriteHeart";
             return s_heartSprite;
+        }
+    }
+
+    // ===== pew-bookmark — green circle on bookmarked pew sprites =====
+    // tip: pew-bookmark — dossier Bookmark replaces the visible Negotiate button.
+    // Hire rivalry still opens Negotiate (Force Hire / Pay Bribe / Free Bribe).
+    // SoftPromote Persist untouched.
+    public static class BookmarkPewBadge
+    {
+        public const string ChildName = "BookmarkCircle";
+
+        private static Sprite s_circleSprite;
+        private static readonly List<GameObject> s_livePewRoots = new List<GameObject>(64);
+        private static readonly Color Fill = new Color(0.16f, 0.82f, 0.28f, 1f);
+
+        /// <summary>Pew / paper-doll seat: green circle on the sprite when bookmarked.</summary>
+        public static void Apply(Transform seatRoot, RecruitInstance recruit)
+        {
+            if (seatRoot == null) return;
+            bool marked = recruit != null && recruit.isBookmarked;
+            if (!marked)
+            {
+                Clear(seatRoot);
+                return;
+            }
+
+            var root = EnsurePewRoot(seatRoot);
+            if (root == null) return;
+            var icon = root.transform.Find("BookmarkIcon")?.GetComponent<Image>();
+            if (icon != null)
+            {
+                icon.sprite = CircleSprite();
+                icon.color = Fill;
+                icon.raycastTarget = false;
+                icon.maskable = true;
+                icon.enabled = true;
+            }
+            root.SetActive(true);
+            root.transform.SetAsLastSibling();
+        }
+
+        public static void Clear(Transform seatRoot)
+        {
+            if (seatRoot == null) return;
+            var existing = seatRoot.Find(ChildName);
+            if (existing != null)
+                existing.gameObject.SetActive(false);
+        }
+
+        public static void ToggleBookmark(RecruitInstance recruit)
+        {
+            if (recruit == null) return;
+            recruit.isBookmarked = !recruit.isBookmarked;
+            SyncBookmarkFlag(recruit);
+            PersistBookmark(recruit);
+            RefreshChurchPewBookmarks();
+        }
+
+        public static void SetBookmark(RecruitInstance recruit, bool bookmarked)
+        {
+            if (recruit == null) return;
+            if (recruit.isBookmarked == bookmarked) return;
+            recruit.isBookmarked = bookmarked;
+            SyncBookmarkFlag(recruit);
+            PersistBookmark(recruit);
+            RefreshChurchPewBookmarks();
+        }
+
+        static void SyncBookmarkFlag(RecruitInstance recruit)
+        {
+            if (recruit == null || string.IsNullOrEmpty(recruit.unitID)) return;
+            var loop = GameLoopManager.Instance ?? UnityEngine.Object.FindFirstObjectByType<GameLoopManager>();
+            if (loop == null) return;
+            CopyFlag(loop.recruitedParty, recruit);
+            CopyFlag(loop.currentTownPool, recruit);
+        }
+
+        static void CopyFlag(List<RecruitInstance> list, RecruitInstance recruit)
+        {
+            if (list == null) return;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var other = list[i];
+                if (other == null || other == recruit) continue;
+                if (other.unitID == recruit.unitID)
+                    other.isBookmarked = recruit.isBookmarked;
+            }
+        }
+
+        static void PersistBookmark(RecruitInstance recruit)
+        {
+            var loop = GameLoopManager.Instance ?? UnityEngine.Object.FindFirstObjectByType<GameLoopManager>();
+            if (loop == null) return;
+            int gold = 0;
+            var town = UnityEngine.Object.FindFirstObjectByType<TownSplitUIController>();
+            if (town != null) gold = town.playerGold;
+            try
+            {
+                WarbandAutosave.SaveFromLoop(loop, gold);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Bookmark autosave skipped: " + ex.Message);
+            }
+        }
+
+        public static void RefreshChurchPewBookmarks()
+        {
+            foreach (var view in UnityEngine.Object.FindObjectsByType<PaperDollSeatView>(
+                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (view == null) continue;
+                var hover = view.GetComponent<PewSeatHoverHighlight>();
+                RecruitInstance r = hover != null ? hover.BoundRecruit : view.Bound;
+                Apply(view.transform, r);
+            }
+            PruneLiveRoots();
+        }
+
+        static GameObject EnsurePewRoot(Transform seatRoot)
+        {
+            Transform existing = seatRoot.Find(ChildName);
+            GameObject go;
+            if (existing != null)
+            {
+                go = existing.gameObject;
+            }
+            else
+            {
+                go = new GameObject(ChildName, typeof(RectTransform), typeof(CanvasRenderer));
+                go.transform.SetParent(seatRoot, false);
+                var rt = go.GetComponent<RectTransform>();
+                // Bottom-center of the pew sprite. Heart stays top-left; ★ stays top-right.
+                rt.anchorMin = new Vector2(0.5f, 0f);
+                rt.anchorMax = new Vector2(0.5f, 0f);
+                rt.pivot = new Vector2(0.5f, 0f);
+                rt.anchoredPosition = new Vector2(0f, 4f);
+                rt.sizeDelta = new Vector2(16f, 16f);
+
+                var iconGo = new GameObject("BookmarkIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                iconGo.transform.SetParent(go.transform, false);
+                var irt = iconGo.GetComponent<RectTransform>();
+                irt.anchorMin = Vector2.zero;
+                irt.anchorMax = Vector2.one;
+                irt.offsetMin = Vector2.zero;
+                irt.offsetMax = Vector2.zero;
+                var img = iconGo.GetComponent<Image>();
+                img.sprite = CircleSprite();
+                img.raycastTarget = false;
+                img.maskable = true;
+                img.preserveAspect = true;
+            }
+
+            TrackLiveRoot(go);
+            go.transform.SetAsLastSibling();
+            return go;
+        }
+
+        static void TrackLiveRoot(GameObject go)
+        {
+            if (go == null) return;
+            PruneLiveRoots();
+            if (!s_livePewRoots.Contains(go))
+                s_livePewRoots.Add(go);
+        }
+
+        static void PruneLiveRoots()
+        {
+            for (int i = s_livePewRoots.Count - 1; i >= 0; i--)
+            {
+                if (s_livePewRoots[i] == null)
+                    s_livePewRoots.RemoveAt(i);
+            }
+        }
+
+        static Sprite CircleSprite()
+        {
+            if (s_circleSprite != null) return s_circleSprite;
+            const int size = 32;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var clear = new Color(0f, 0f, 0f, 0f);
+            var pixels = new Color[size * size];
+            float cx = (size - 1) * 0.5f;
+            float cy = (size - 1) * 0.5f;
+            float outer = size * 0.42f;
+            float inner = size * 0.28f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - cx;
+                    float dy = y - cy;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (d <= inner)
+                        pixels[y * size + x] = Color.white;
+                    else if (d <= outer)
+                    {
+                        float t = 1f - ((d - inner) / (outer - inner));
+                        pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(t));
+                    }
+                    else
+                        pixels[y * size + x] = clear;
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply(false, false);
+            s_circleSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+            s_circleSprite.name = "DK_BookmarkCircle";
+            return s_circleSprite;
         }
     }
 

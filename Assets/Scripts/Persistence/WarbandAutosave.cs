@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -83,6 +84,8 @@ namespace ArthurianAutobattler
         public int waveHireMarkupPaid;
         /// <summary>tip: victory-hearts — player favorite heart.</summary>
         public bool isFavorite;
+        /// <summary>tip: pew-bookmark — player bookmark for an important pew recruit.</summary>
+        public bool isBookmarked;
         public bool isDraftHero;
         public bool persistsUntilKilled;
         public string hiddenTraitId;
@@ -371,6 +374,7 @@ namespace ArthurianAutobattler
             dest.isBribedThisWave = dest.isBribedThisWave || src.isBribedThisWave;
             dest.waveHireMarkupPaid = Mathf.Max(dest.waveHireMarkupPaid, src.waveHireMarkupPaid);
             dest.isFavorite = dest.isFavorite || src.isFavorite;
+            dest.isBookmarked = dest.isBookmarked || src.isBookmarked;
             dest.isDraftHero = dest.isDraftHero || src.isDraftHero;
             dest.persistsUntilKilled = dest.persistsUntilKilled || src.persistsUntilKilled;
             if (!string.IsNullOrEmpty(src.hiddenTraitId)) dest.hiddenTraitId = src.hiddenTraitId;
@@ -528,6 +532,7 @@ namespace ArthurianAutobattler
                 isBribedThisWave = r.isBribedThisWave,
                 waveHireMarkupPaid = r.waveHireMarkupPaid,
                 isFavorite = r.isFavorite,
+                isBookmarked = r.isBookmarked,
                 isDraftHero = r.isDraftHero,
                 persistsUntilKilled = r.persistsUntilKilled,
                 hiddenTraitId = r.hiddenTraitId ?? "",
@@ -625,6 +630,7 @@ namespace ArthurianAutobattler
                 isBribedThisWave = s.isBribedThisWave,
                 waveHireMarkupPaid = s.waveHireMarkupPaid,
                 isFavorite = s.isFavorite,
+                isBookmarked = s.isBookmarked,
                 isDraftHero = s.isDraftHero,
                 persistsUntilKilled = s.persistsUntilKilled,
                 hiddenTraitId = s.hiddenTraitId,
