@@ -1,4 +1,4 @@
-# Recover DemonKnight tip church-panels-fear-price with Unity closed or in Safe Mode.
+# Recover DemonKnight tip survivors-promotions-scroll with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
@@ -7,10 +7,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 46"
-$TipId = "church-panels-fear-price"
-$FallbackRef = "cursor/church-panels-fear-price-7297"
-$MainSha = "79e4074b74190548d1895fcf6dc2431cef29f1a7"
+Write-Host "Recover-DraftCapLand script 47"
+$TipId = "survivors-promotions-scroll"
+$FallbackRef = "cursor/survivors-promotions-scroll-2c1b"
+$MainSha = "df0ffbb3836529e1d35df76fa6fe019d41b52f08"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -305,8 +305,8 @@ function Assert-Body([string]$Rel, [string]$Body) {
             throw "GameDataTypes.cs still locks seats by draft cap"
         }
     }
-    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "church-panels-fear-price"') -lt 0) {
-        throw "PackageVersion is not church-panels-fear-price"
+    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "survivors-promotions-scroll"') -lt 0) {
+        throw "PackageVersion is not survivors-promotions-scroll"
     }
     if ($Rel.EndsWith("ThiefTaxSystem.cs") -and ($Body.IndexOf("InfectAfterSteal") -lt 0 -or $Body.IndexOf("TryClearOneActiveThief") -lt 0 -or $Body.IndexOf("StartingHiddenThieves") -lt 0 -or $Body.IndexOf("EnsureRecruitersForWave") -lt 0 -or $Body.IndexOf("MaxRecruitersPerWave") -lt 0 -or $Body.IndexOf("thief-infection-cap") -lt 0)) {
         throw "ThiefTaxSystem.cs missing thief-infection-cap steal/clear markers"
@@ -377,7 +377,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
     if ($Rel.EndsWith("LegendCodexUI.cs") -and ($Body.IndexOf("legends-panel") -lt 0 -or $Body.IndexOf("church-alliances-dice") -lt 0 -or $Body.IndexOf("bribe-plus-2g") -lt 0 -or $Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g-clean-orange") -lt 0 -or $Body.IndexOf("knights-valor") -lt 0 -or $Body.IndexOf("get-hit-slot") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("enemy-stun") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("pew-change-exclamation") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("RewireLegendsToggleButton") -lt 0 -or $Body.IndexOf("class LegendCodexUI") -lt 0)) {
         throw "LegendCodexUI.cs missing legends-panel toggle markers"
     }
-    if ($Rel.EndsWith("MerlinResurrectionManager.cs") -and ($Body.IndexOf("victoryRewardPicked") -lt 0 -or $Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0 -or $Body.IndexOf("No gold this wave") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("enemy-stun") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("pew-change-exclamation") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("VictoryOfferCount") -lt 0 -or $Body.IndexOf("KeepVictoryCanvasAlive") -lt 0 -or $Body.IndexOf("EnsureExists") -lt 0 -or $Body.IndexOf("FitCardHelpScroll") -lt 0)) {
+    if ($Rel.EndsWith("MerlinResurrectionManager.cs") -and ($Body.IndexOf("victoryRewardPicked") -lt 0 -or $Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0 -or $Body.IndexOf("No gold this wave") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("enemy-stun") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("pew-change-exclamation") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("VictoryOfferCount") -lt 0 -or $Body.IndexOf("KeepVictoryCanvasAlive") -lt 0 -or $Body.IndexOf("EnsureExists") -lt 0 -or $Body.IndexOf("FitCardHelpScroll") -lt 0 -or $Body.IndexOf("VictoryPromotionPanel") -lt 0 -or $Body.IndexOf("survivors-promotions-scroll") -lt 0)) {
         throw "MerlinResurrectionManager.cs missing victoryRewardPicked / victory-two-cards"
     }
     if ($Rel.EndsWith("DemonKnightCompatApi.cs") -and ($Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0 -or $Body.IndexOf("WaveLossGold = 0") -lt 0)) {

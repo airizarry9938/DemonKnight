@@ -1,3 +1,4 @@
+// tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
@@ -178,10 +179,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "143c917e4d3ff9445cd936545b3d6da7deac2aeb"; // pin → church-panels-fear-price feature 143c917
+    public const string HardTipCommitSha = "143c917e4d3ff9445cd936545b3d6da7deac2aeb"; // pin → survivors-promotions-scroll pending HardTip
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "church-panels-fear-price";
+    private const string ExpectedPackageId = "survivors-promotions-scroll";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -207,6 +208,8 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "church-panels-fear-price",
+            "battle-churchyard-scale",
             "fast-force-delete",
             "victory-card-text",
             "victory-two-cards",
@@ -6579,6 +6582,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("LedgerViewport")
                    && body.Contains("LedgerBody")
                    && body.Contains("FitGoldLedgerPanel")
+                   && body.Contains("VictoryPromotionPanel")
+                   && body.Contains("survivors-promotions-scroll")
                    && body.Contains("FavoriteHeartStrip") // destroy leftover strip from old Sync scenes
                    && !body.Contains("void RebuildFavoriteStrip(")
                    && !body.Contains("nextRunButtonWired")
