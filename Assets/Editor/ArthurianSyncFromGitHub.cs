@@ -1,4 +1,4 @@
-// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: architect-ui-panel-buttons — Force Sync lands 10-tab Architect with Tab 9 UI Panels and Tab 10 HUD buttons; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -180,10 +180,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "98a36c49af6a28cb521a05d4484505ab21b085d8"; // pin → fear-price-compile-pin feature 98a36c4
+    public const string HardTipCommitSha = "cd1ac6f5ecc92eaa920661378c1bedd1968340d0"; // pin → architect-ui-panel-buttons feature cd1ac6f
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "fear-price-compile-pin";
+    private const string ExpectedPackageId = "architect-ui-panel-buttons";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -209,6 +209,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "fear-price-compile-pin",
             "survivors-promotions-scroll",
             "church-panels-fear-price",
             "battle-churchyard-scale",
@@ -486,6 +487,9 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: fix-church-blue-chardb — named Character* MonoScripts (thin partials; bodies in GDT).
         "Assets/Scripts/Data/CharacterDatabase.cs",
@@ -527,7 +531,7 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
-        // tip: fear-price-compile-pin — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
+        // tip: architect-ui-panel-buttons — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         // tip: overhaul-autobattler-cs0246 — TipLadder overwrites AutoBattlerEngine immediately after GameLoop.
@@ -545,6 +549,9 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         // tip: enter-church-pool-stage — thin CharDB MonoScripts (not empty stubs) + pool/church hosts.
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -1297,7 +1304,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                 || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
-                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction / fear-price hire callers)";
                 return false;
@@ -1484,7 +1491,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || body.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
-                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -1912,7 +1919,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
-                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels / fear-price hire members";
                 return false;
@@ -1938,6 +1945,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
                 return false;
             }
+            // tip: architect-ui-panel-buttons — Tab 9/10 profiles + Play Mode applier live in GameDataTypes.
+            if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
+                || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0
+                || body.IndexOf("cornerLeftBottom", StringComparison.Ordinal) < 0
+                || body.IndexOf("HudLegendsTitle", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing UiPanelDesignProfile / UiButtonDesignProfile / SomersetUiDesignApplier";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase))
@@ -1946,7 +1964,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                 || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
             {
                 why = "WarbandAutosave missing fearPriceSchema / wavesWonThisRun / pewUnrecruitedWaves";
                 return false;
@@ -2000,6 +2018,34 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab8-playlist-land", StringComparison.Ordinal) < 0)
             {
                 why = "MusicPlaylistPlayer thin partial missing";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("UiPanelDesignProfile.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("partial class UiPanelDesignProfile", StringComparison.Ordinal) < 0)
+            {
+                why = "UiPanelDesignProfile thin partial missing";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("UiButtonDesignProfile.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("partial class UiButtonDesignProfile", StringComparison.Ordinal) < 0)
+            {
+                why = "UiButtonDesignProfile thin partial missing";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("SomersetUiDesignApplier.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
+                || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
+            {
+                why = "SomersetUiDesignApplier thin partial missing";
                 return false;
             }
             return true;
@@ -2110,9 +2156,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("Add MP3 Files", StringComparison.Ordinal) < 0
                 || body.IndexOf("get_hit", StringComparison.Ordinal) < 0
                 || body.IndexOf("Get Hit", StringComparison.Ordinal) < 0
-                || body.IndexOf("battle Block", StringComparison.Ordinal) < 0)
+                || body.IndexOf("battle Block", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawUiPanelsTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("9 · UI Panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawHudButtonsTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("10 · HUD & Menu Buttons", StringComparison.Ordinal) < 0
+                || body.IndexOf("corner left-bottom", StringComparison.Ordinal) < 0
+                || body.IndexOf("Accepts png, jpeg, and jpg", StringComparison.Ordinal) < 0)
             {
-                why = "Architect Tab 7/8 missing Combat Timeline drawer, Get Hit slot, or Playlist MP3 tab";
+                why = "Architect Tab 7/8/9/10 missing Combat Timeline, Playlist, UI Panels, or HUD buttons";
                 return false;
             }
             return true;
@@ -2483,6 +2535,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -2579,6 +2634,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         "Assets/Scripts/Data/CharacterDatabase.cs",
         "Assets/Scripts/Data/CharacterDefinition.cs",
@@ -2615,7 +2673,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Combat/BattleBossDialogUI.cs",
         "Assets/Scripts/Persistence/LegendUnlockManager.cs",
         "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
-        // tip: fear-price-compile-pin — AtomicCritical autosave fear-price fields with GameLoop restore.
+        // tip: architect-ui-panel-buttons — AtomicCritical autosave fear-price fields with GameLoop restore.
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         "Assets/Scripts/Systems/PerkDraftManager.cs",
         "Assets/Scripts/Systems/CardFusionSystem.cs",
@@ -2657,6 +2715,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: fix-church-blue-chardb — CharacterDatabase named MonoScripts MustRestore after Force Delete.
         "Assets/Scripts/Data/CharacterDatabase.cs",
@@ -3037,7 +3098,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
                         || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                         || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-                        || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                        || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed / fear-price hire members (" + source + ")");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
@@ -3594,6 +3655,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("MusicPlaylistProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: architect-ui-panel-buttons — never wipe Tab 9/10 profiles or Play Mode applier.
+                    if (rel.EndsWith("UiPanelDesignProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("UiButtonDesignProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("SomersetUiDesignApplier.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: favorite-heart-land — never wipe FavoriteHeartBadge (CS0103 if callers land without it).
                     if (rel.EndsWith("FavoriteHeartBadge.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("DraftCapRewards.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -4126,7 +4191,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
                 || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-                || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+                || text.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
                 throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/CharacterDatabase embed bad or missing fear-price hire members (" + source + ")");
             WriteReplacing(dest, text, deleteFirst: true);
             VerifyOnDisk(gdt, dest, relaxPackageId: true);
@@ -4192,6 +4257,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             "partial class ModularSpriteLibrary",
             "class SpriteCombatAnimBinding",
             "FindCombatAnimBinding",
+            "partial class UiPanelDesignProfile",
+            "partial class UiButtonDesignProfile",
+            "partial class SomersetUiDesignApplier",
         };
         foreach (string marker in need)
         {
@@ -4206,7 +4274,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (g.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
             || g.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
             || g.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-            || g.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+            || g.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
             errors?.Add("HardRestore: GameDataTypes missing fear-price hire members");
         if (okFiles != null && !okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
     }
@@ -4283,7 +4351,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                 || text.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
-                || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0
+                || text.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -4531,6 +4599,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             "Assets/Scripts/Data/MusicPlaylistProfile.cs",
             "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
             "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+            "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+            "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+            "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
             "Assets/Scripts/UI/MainMenuUI.cs",
             "Assets/Scripts/Combat/CombatPresentationPlayer.cs",
         };
@@ -4748,7 +4819,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                         || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                        || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0))
                     throw new Exception("WarbandAutosave missing unlockedDraftCap / fearPriceSchema / wavesWonThisRun");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
@@ -4764,7 +4835,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: fear-price-compile-pin — rewrite GameDataTypes hire members and WarbandAutosave fear-price
+    /// tip: architect-ui-panel-buttons — rewrite GameDataTypes hire members and WarbandAutosave fear-price
     /// fields with GameLoop / Church / PaperDoll / ThiefTax callers. Stale Force Sync can land
     /// newer callers against older type files (CS1061). SoftPromote Persist untouched.
     /// </summary>
@@ -4795,13 +4866,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                         || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
-                        || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing fear-price hire members");
                 if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                         || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                        || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0))
                     throw new Exception("WarbandAutosave missing fearPriceSchema / wavesWonThisRun");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
@@ -6230,7 +6301,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("pewUnrecruitedWaves")
                    && body.Contains("fearPriceSchema")
                    && body.Contains("wavesWonThisRun")
-                   && body.Contains("fear-price-compile-pin")
+                   && body.Contains("architect-ui-panel-buttons")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] MARCH TO WAR")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] GameLoopManager.Awake");
         }
@@ -6377,7 +6448,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("pewUnrecruitedWaves")
                    && body.Contains("class PewHireCostBadge")
                    && body.Contains("church-panels-fear-price")
-                   && body.Contains("fear-price-compile-pin");
+                   && body.Contains("architect-ui-panel-buttons");
         }
 
         if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
@@ -6721,7 +6792,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("VictoryPromotionPanel")
                    && body.Contains("survivors-promotions-scroll")
                    && body.Contains("PewHireCostBadge")
-                   && body.Contains("fear-price-compile-pin")
+                   && body.Contains("architect-ui-panel-buttons")
                    && body.Contains("FavoriteHeartStrip") // destroy leftover strip from old Sync scenes
                    && !body.Contains("void RebuildFavoriteStrip(")
                    && !body.Contains("nextRunButtonWired")
@@ -7269,7 +7340,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("fearPriceSchema")
                    && body.Contains("wavesWonThisRun")
                    && body.Contains("pewUnrecruitedWaves")
-                   && body.Contains("fear-price-compile-pin");
+                   && body.Contains("architect-ui-panel-buttons");
         }
 
         return true;
@@ -7345,16 +7416,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: get-hit-slot — Tab 7 seeds Get Hit and tags it as the battle hit slot.
         if (!body.Contains("get_hit") || !body.Contains("Get Hit") || !body.Contains("battle Block"))
             return false;
-        // tip: get-hit-slot — keep accepting the 7-tab CombatTimeline enum and the live 8-tab Playlist enum.
-        bool sevenTabArchitect = body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }");
-        bool eightTabArchitect = body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }");
-        if (!sevenTabArchitect && !eightTabArchitect)
+        // tip: architect-ui-panel-buttons — live tip window is 10-tab. Keep 8/7-tab enum strings in comments
+        // so a stale Downloads Sync still finds CombatTimeline / MusicPlaylist tokens on first overwrite.
+        bool tenTabArchitect = body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }");
+        if (!tenTabArchitect)
             return false;
-        // tip: tab8-playlist — live tip window is 8-tab. A 7-tab CombatTimeline enum still passes the enum gate above.
-        if (eightTabArchitect
-            && (!body.Contains("MusicPlaylist")
-                || !body.Contains("DrawMusicPlaylistTab")
-                || !body.Contains("8 · Playlist")))
+        if (!body.Contains("MusicPlaylist")
+            || !body.Contains("DrawMusicPlaylistTab")
+            || !body.Contains("8 · Playlist")
+            || !body.Contains("DrawUiPanelsTab")
+            || !body.Contains("9 · UI Panels")
+            || !body.Contains("DrawHudButtonsTab")
+            || !body.Contains("10 · HUD & Menu Buttons"))
             return false;
         if (!body.Contains("Sheet Splicer")) return false;
         if (!body.Contains("Manual Box Crop")) return false;
@@ -7578,7 +7651,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                           && body.Contains("7 · Combat Timeline")
                           && body.Contains("8 · Playlist")
                           && body.Contains("DrawMusicPlaylistTab")
-                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }");
+                          && body.Contains("9 · UI Panels")
+                          && body.Contains("DrawUiPanelsTab")
+                          && body.Contains("10 · HUD & Menu Buttons")
+                          && body.Contains("DrawHudButtonsTab")
+                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }");
             bool ui = body.Contains("UiBuildId");
             bool remnant = body.Contains("Paper-Doll Unit Generator")
                            || body.Contains("enum SheetCategory")
@@ -7632,6 +7709,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
         // tip: tab8-playlist — MusicPlaylistProfile classic MonoScript (thin partial; body in GDT).
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
         "Assets/Scripts/Data/UnitCombatPresentationProfile.cs",
         // tip: fix-church-blue-chardb — CharacterDatabase / Definition classic MonoScripts (thin partials).
         "Assets/Scripts/Data/CharacterDatabase.cs",

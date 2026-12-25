@@ -1,4 +1,4 @@
-// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: architect-ui-panel-buttons — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -166,7 +166,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "fear-price-compile-pin";
+    public const string TipPackageId = "architect-ui-panel-buttons";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -246,6 +246,9 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         // tip: favorite-heart-land — HostRels restore FavoriteHeartBadge thin partial.
         "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",
@@ -345,6 +348,9 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         // tip: favorite-heart-land — TipLadder HardWrite FavoriteHeartBadge with GDT.
         "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
@@ -1595,6 +1601,14 @@ public static class DemonKnightTipEscape
                 why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
                 return false;
             }
+            if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
+                || body.IndexOf("architect-ui-panel-buttons", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing Tab 9/10 UI design profiles";
+                return false;
+            }
             // tip: favorite-heart-land — callers compile from the GameDataTypes embed.
             if (body.IndexOf("partial class FavoriteHeartBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0
@@ -1638,7 +1652,7 @@ public static class DemonKnightTipEscape
             // tip: tab8-playlist — TipLadder must land 8-tab window + Tab 7 drawer + Tab 8 playlist together.
             if (body.IndexOf("DrawCombatTimelineTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("7 · Combat Timeline", StringComparison.Ordinal) < 0
-                || body.IndexOf("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }", StringComparison.Ordinal) < 0
+                || body.IndexOf("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnityEngine.Object.FindObjectsByType", StringComparison.Ordinal) < 0
                 || body.IndexOf("DrawCombatTimelinePreview", StringComparison.Ordinal) < 0
                 || body.IndexOf("Animator FPS", StringComparison.Ordinal) < 0
@@ -1646,9 +1660,13 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("frameHoldSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("DrawMusicPlaylistTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("8 · Playlist", StringComparison.Ordinal) < 0
-                || body.IndexOf("Add MP3 Files", StringComparison.Ordinal) < 0)
+                || body.IndexOf("Add MP3 Files", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawUiPanelsTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("9 · UI Panels", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawHudButtonsTab", StringComparison.Ordinal) < 0
+                || body.IndexOf("10 · HUD & Menu Buttons", StringComparison.Ordinal) < 0)
             {
-                why = "Architect missing Tab 7 Combat Timeline drawer or Tab 8 Playlist";
+                why = "Architect missing Tab 7 Combat Timeline, Tab 8 Playlist, Tab 9 UI Panels, or Tab 10 HUD buttons";
                 return false;
             }
             if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
@@ -1775,7 +1793,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "98a36c49af6a28cb521a05d4484505ab21b085d8"; // HardTip SHA fallback → fear-price-compile-pin feature 98a36c4
+            hard = "cd1ac6f5ecc92eaa920661378c1bedd1968340d0"; // HardTip SHA fallback → architect-ui-panel-buttons feature cd1ac6f
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1865,7 +1883,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fear-price-compile-pin)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (architect-ui-panel-buttons)", false, 0)]
     
     public static void EscapeMenu()
     {

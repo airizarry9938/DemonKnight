@@ -1,4 +1,4 @@
-// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: architect-ui-panel-buttons — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -1455,7 +1455,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "fear-price-compile-pin";
+    const string DiagnoseExpectedPackageId = "architect-ui-panel-buttons";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1506,6 +1506,11 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "fearPriceSchema", "wavesWonThisRun");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "9 · UI Panels", "10 · HUD & Menu Buttons");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "class UiPanelDesignProfile", "class UiButtonDesignProfile");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/UiPanelDesignProfile.cs", "partial class UiPanelDesignProfile", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/UiButtonDesignProfile.cs", "partial class UiButtonDesignProfile", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetUiDesignApplier.cs", "partial class SomersetUiDesignApplier", DiagnoseExpectedPackageId);
         return missing;
     }
 

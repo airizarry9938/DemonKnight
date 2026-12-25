@@ -1,4 +1,4 @@
-// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: architect-ui-panel-buttons — Tab 9 UI panels (png/jpeg/jpg slices) and Tab 10 HUD/menu button fonts; Tabs 1–8 stay; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -104,12 +104,13 @@ using ArthurianAutobattler;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Video;
+using TMPro;
 #pragma warning disable CS0618 // TextureImporter.spritesheet — splice export still uses SpriteMetaData API
 
 /// <summary>
 /// Master Spec Phase 3 — Art &amp; Stage Architect.
 /// Menu: Arthurian → Art &amp; Stage Architect
-/// Tabs: Sheet Splicer | Stage Placer | Scene Backgrounds | Class Sprites / Unit Pools | Legend / Pew Portraits | Battle Good/Evil | Combat Timeline | Playlist
+/// Tabs: Sheet Splicer | Stage Placer | Scene Backgrounds | Class Sprites / Unit Pools | Legend / Pew Portraits | Battle Good/Evil | Combat Timeline | Playlist | UI Panels | HUD & Menu Buttons
 /// Single sprite category only (no paperdoll / multi-layer body·outfit·head).
 /// </summary>
 public class ArthurianArtArchitectWindow : EditorWindow
@@ -119,7 +120,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "fear-price-compile-pin";
+    public const string UiBuildId = "architect-ui-panel-buttons";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -227,11 +228,12 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
-    // tip: tab8-playlist — 8-tab toolbar. Legacy 7-tab and 6-tab enum strings kept in comments
+    // tip: architect-ui-panel-buttons — 10-tab toolbar. Legacy 8/7/6-tab enum strings kept in comments
     // so a stale Downloads Sync IsTipArchitectBody still accepts this window on first Force Sync:
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
-    enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }
+    // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist }
+    enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }
     enum StageViewMode { SomersetChurch, ChurchyardBattle }
     enum BattleSlotSide { Player, Enemy }
     enum CropToolMode { ManualBox, GridCrop, AutoIsland }
@@ -339,6 +341,19 @@ public class ArthurianArtArchitectWindow : EditorWindow
     int musicPlaylistSelected = -1;
     string musicPlaylistStatus = "";
 
+    // ── Tab 9: UI Panels ───────────────────────────────────────────────────
+    // tip: architect-ui-panel-buttons — nine-slice panel art; SoftPromote Persist untouched.
+    UiPanelDesignProfile uiPanelDesignProfile;
+    Vector2 uiPanelScroll;
+    int uiPanelSelected;
+    string uiPanelStatus = "";
+
+    // ── Tab 10: HUD & Menu Buttons ─────────────────────────────────────────
+    UiButtonDesignProfile uiButtonDesignProfile;
+    Vector2 uiButtonScroll;
+    int uiButtonSelected;
+    string uiButtonStatus = "";
+
     // ── Tab 1: Splicer ─────────────────────────────────────────────────────
     Texture2D sheetTexture;
     ModularSpriteLibrary targetLibrary;
@@ -441,7 +456,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     // Single menu path only — do not also register under DemonKnight/.
     [MenuItem("Arthurian/Art & Stage Architect", false, 35)]
+    [MenuItem("Somerset/Art & Stage Architect", false, 20)]
     public static void Open()
+    {
+        OpenOnTab(ArchitectTab.Splicer);
+    }
+
+    static ArthurianArtArchitectWindow OpenOnTab(ArchitectTab startTab)
     {
         // Drop cached/stale EditorWindow instances so tip type + layout always show.
         CloseAllArchitectWindows();
@@ -449,9 +470,23 @@ public class ArthurianArtArchitectWindow : EditorWindow
         var win = CreateInstance<ArthurianArtArchitectWindow>();
         win.titleContent = new GUIContent(title);
         win.minSize = new Vector2(980, 560);
+        win.tab = startTab;
         win.Show();
         win.Focus();
-        Debug.Log($"[DemonKnight] Opened Art & Stage Architect ({UiBuildId}) — Category: Sprite, 8 tabs.");
+        Debug.Log($"[DemonKnight] Opened Art & Stage Architect ({UiBuildId}) — Category: Sprite, 10 tabs.");
+        return win;
+    }
+
+    [MenuItem("Somerset/UI Panel Designer", false, 21)]
+    public static void OpenUiPanels()
+    {
+        OpenOnTab(ArchitectTab.UiPanels);
+    }
+
+    [MenuItem("Somerset/HUD & Menu Button Designer", false, 22)]
+    public static void OpenHudButtons()
+    {
+        OpenOnTab(ArchitectTab.HudButtons);
     }
 
     public static void CloseAllArchitectWindows()
@@ -517,16 +552,24 @@ public class ArthurianArtArchitectWindow : EditorWindow
         musicPlaylistProfile = EnsureMusicPlaylistAsset();
         musicPlaylistProfile?.EnsureLists();
         int playlistRestored = musicPlaylistProfile != null ? musicPlaylistProfile.RematerializeFromPaths() : 0;
+        uiPanelDesignProfile = EnsureUiPanelDesignAsset();
+        uiPanelDesignProfile?.EnsureDefaults();
+        int panelRestored = uiPanelDesignProfile != null ? uiPanelDesignProfile.RematerializeFromPaths() : 0;
+        uiButtonDesignProfile = EnsureUiButtonDesignAsset();
+        uiButtonDesignProfile?.EnsureDefaults();
+        int buttonRestored = uiButtonDesignProfile != null ? uiButtonDesignProfile.RematerializeFromPaths() : 0;
         try { CombatPresentationPlayer.InvalidateCache(); } catch { /* ignore */ }
+        try { SomersetUiDesignApplier.InvalidateCache(); } catch { /* ignore */ }
 
         try { ClassSpritePoolApplier.InvalidateCache(); } catch { /* ignore */ }
         try { LegendPewPortraitApplier.InvalidateCache(); } catch { /* ignore */ }
         try { BattleGoodEvilSpritePoolApplier.InvalidateCache(); } catch { /* ignore */ }
         try { SomersetChurchUI.InvalidateChurchAssignCache(); } catch { /* ignore */ }
 
-        if (poolRestored > 0 || faceRestored > 0 || battleRestored > 0 || combatRestored > 0 || playlistRestored > 0)
+        if (poolRestored > 0 || faceRestored > 0 || battleRestored > 0 || combatRestored > 0 || playlistRestored > 0
+            || panelRestored > 0 || buttonRestored > 0)
             Debug.Log(
-                $"[DemonKnight] Architect reload ({reason}): rematerialized pools={poolRestored} faces={faceRestored} battle={battleRestored} combat={combatRestored} playlist={playlistRestored}.");
+                $"[DemonKnight] Architect reload ({reason}): rematerialized pools={poolRestored} faces={faceRestored} battle={battleRestored} combat={combatRestored} playlist={playlistRestored} panels={panelRestored} buttons={buttonRestored}.");
     }
 
     void OnDisable()
@@ -607,6 +650,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
         // tip: architect-tab7-combat-timeline — direct Resources save (SoftPromote Persist class untouched).
         PersistCombatPresentationProfile(reason);
         PersistMusicPlaylistProfile(reason);
+        PersistUiPanelDesignProfile(reason);
+        PersistUiButtonDesignProfile(reason);
 
         try { ArthurianArchitectBuildPersist.FlushDeferredSoftPromoteImports(); }
         catch { /* soft */ }
@@ -670,6 +715,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
             case ArchitectTab.BattleGoodEvil: DrawBattleGoodEvilTab(); break;
             case ArchitectTab.CombatTimeline: DrawCombatTimelineTab(); break;
             case ArchitectTab.MusicPlaylist: DrawMusicPlaylistTab(); break;
+            case ArchitectTab.UiPanels: DrawUiPanelsTab(); break;
+            case ArchitectTab.HudButtons: DrawHudButtonsTab(); break;
         }
         EditorGUILayout.EndScrollView();
     }
@@ -710,10 +757,21 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 "Remapped + SoftPromoted Stage / SceneBg / Body / Face / Battle into Resources.\n"
                 +                 "Tab 7 Combat Timeline saved to UnitCombatPresentationProfile (battle runtime).\n"
                 + "Tab 8 Playlist saved to MusicPlaylistProfile (main menu + church pews).\n"
+                + "Tab 9 UI Panels saved to UiPanelDesignProfile (Play Mode panel slices).\n"
+                + "Tab 10 HUD & Menu Buttons saved to UiButtonDesignProfile (fonts and titles).\n"
                 + "Path backups written under ArchitectArt. Play Mode + player builds rematerialize from these.\n"
                 + "tip: " + UiBuildId,
                 "OK");
         }
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+        if (GUILayout.Toggle(tab == ArchitectTab.UiPanels, "9 · UI Panels", EditorStyles.toolbarButton))
+            tab = ArchitectTab.UiPanels;
+        if (GUILayout.Toggle(tab == ArchitectTab.HudButtons, "10 · HUD & Menu Buttons", EditorStyles.toolbarButton))
+            tab = ArchitectTab.HudButtons;
+        GUILayout.FlexibleSpace();
+        GUILayout.Label("Tabs 1–8 stay", EditorStyles.miniLabel);
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.LabelField(
             $"Art & Stage Architect  ·  {UiBuildId}  ·  Category: {SpriteCategory} (no paperdoll)",
@@ -7662,6 +7720,514 @@ public class ArthurianArtArchitectWindow : EditorWindow
         musicPlaylistProfile.tracks.Add(clip);
         musicPlaylistProfile.trackPaths.Add(destAsset);
         return true;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // Tab 9 — UI Panels (backpane / borders / corners)
+    // tip: architect-ui-panel-buttons — SoftPromote Persist class untouched.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    const string UiPanelProfileAssetPath = "Assets/Resources/UiPanelDesignProfile.asset";
+    const string UiButtonProfileAssetPath = "Assets/Resources/UiButtonDesignProfile.asset";
+    const string UiDesignArtFolder = "Assets/Resources/ArchitectArt/UiDesign";
+
+    UiPanelDesignProfile EnsureUiPanelDesignAsset()
+    {
+        EnsureFolder("Assets/Resources");
+        EnsureFolder("Assets/Resources/ArchitectArt");
+        EnsureFolder(UiDesignArtFolder);
+        var p = AssetDatabase.LoadAssetAtPath<UiPanelDesignProfile>(UiPanelProfileAssetPath);
+        if (p != null)
+        {
+            p.EnsureDefaults();
+            p.RematerializeFromPaths();
+            return p;
+        }
+        p = ScriptableObject.CreateInstance<UiPanelDesignProfile>();
+        p.EnsureDefaults();
+        AssetDatabase.CreateAsset(p, UiPanelProfileAssetPath);
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.LoadAssetAtPath<UiPanelDesignProfile>(UiPanelProfileAssetPath) ?? p;
+    }
+
+    UiButtonDesignProfile EnsureUiButtonDesignAsset()
+    {
+        EnsureFolder("Assets/Resources");
+        EnsureFolder("Assets/Resources/ArchitectArt");
+        EnsureFolder(UiDesignArtFolder);
+        var p = AssetDatabase.LoadAssetAtPath<UiButtonDesignProfile>(UiButtonProfileAssetPath);
+        if (p != null)
+        {
+            p.EnsureDefaults();
+            p.RematerializeFromPaths();
+            return p;
+        }
+        p = ScriptableObject.CreateInstance<UiButtonDesignProfile>();
+        p.EnsureDefaults();
+        AssetDatabase.CreateAsset(p, UiButtonProfileAssetPath);
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.LoadAssetAtPath<UiButtonDesignProfile>(UiButtonProfileAssetPath) ?? p;
+    }
+
+    void PersistUiPanelDesignProfile(string reason)
+    {
+        if (uiPanelDesignProfile == null)
+            uiPanelDesignProfile = EnsureUiPanelDesignAsset();
+        if (uiPanelDesignProfile == null) return;
+        uiPanelDesignProfile.EnsureDefaults();
+        SyncUiPanelSlicePaths(uiPanelDesignProfile);
+        EditorUtility.SetDirty(uiPanelDesignProfile);
+        AssetDatabase.SaveAssets();
+        try { SomersetUiDesignApplier.InvalidateCache(); } catch { /* ignore */ }
+        if (!string.IsNullOrEmpty(reason))
+            Debug.Log("[DemonKnight] Tab 9 UI panels saved (" + reason + ").");
+    }
+
+    void PersistUiButtonDesignProfile(string reason)
+    {
+        if (uiButtonDesignProfile == null)
+            uiButtonDesignProfile = EnsureUiButtonDesignAsset();
+        if (uiButtonDesignProfile == null) return;
+        uiButtonDesignProfile.EnsureDefaults();
+        SyncUiButtonPaths(uiButtonDesignProfile);
+        EditorUtility.SetDirty(uiButtonDesignProfile);
+        AssetDatabase.SaveAssets();
+        try { SomersetUiDesignApplier.InvalidateCache(); } catch { /* ignore */ }
+        if (!string.IsNullOrEmpty(reason))
+            Debug.Log("[DemonKnight] Tab 10 HUD / menu buttons saved (" + reason + ").");
+    }
+
+    static void SyncUiPanelSlicePaths(UiPanelDesignProfile profile)
+    {
+        if (profile == null) return;
+        profile.EnsureDefaults();
+        for (int i = 0; i < profile.panels.Count; i++)
+        {
+            var panel = profile.panels[i];
+            if (panel == null) continue;
+            panel.EnsureSlices();
+            var s = panel.slices;
+            s.backpanePath = SpritePathOrKeep(s.backpane, s.backpanePath);
+            s.borderLeftPath = SpritePathOrKeep(s.borderLeft, s.borderLeftPath);
+            s.borderRightPath = SpritePathOrKeep(s.borderRight, s.borderRightPath);
+            s.borderTopPath = SpritePathOrKeep(s.borderTop, s.borderTopPath);
+            s.borderBottomPath = SpritePathOrKeep(s.borderBottom, s.borderBottomPath);
+            s.cornerLeftBottomPath = SpritePathOrKeep(s.cornerLeftBottom, s.cornerLeftBottomPath);
+            s.cornerLeftTopPath = SpritePathOrKeep(s.cornerLeftTop, s.cornerLeftTopPath);
+            s.cornerRightTopPath = SpritePathOrKeep(s.cornerRightTop, s.cornerRightTopPath);
+            s.cornerRightBottomPath = SpritePathOrKeep(s.cornerRightBottom, s.cornerRightBottomPath);
+        }
+    }
+
+    static void SyncUiButtonPaths(UiButtonDesignProfile profile)
+    {
+        if (profile == null) return;
+        profile.EnsureDefaults();
+        for (int i = 0; i < profile.buttons.Count; i++)
+        {
+            var b = profile.buttons[i];
+            if (b == null) continue;
+            if (b.font != null)
+            {
+                string path = AssetDatabase.GetAssetPath(b.font);
+                if (!string.IsNullOrEmpty(path)) b.fontPath = path;
+            }
+            b.fillPath = SpritePathOrKeep(b.fillSprite, b.fillPath);
+            if (b.lockTitle) b.title = UiButtonDesignProfile.HudLegendsTitle;
+        }
+    }
+
+    static string SpritePathOrKeep(Sprite sprite, string keep)
+    {
+        if (sprite == null) return keep ?? "";
+        string path = AssetDatabase.GetAssetPath(sprite);
+        return string.IsNullOrEmpty(path) ? (keep ?? "") : path;
+    }
+
+    void DrawUiPanelsTab()
+    {
+        if (uiPanelDesignProfile == null)
+            uiPanelDesignProfile = EnsureUiPanelDesignAsset();
+        uiPanelDesignProfile?.EnsureDefaults();
+
+        EditorGUILayout.LabelField("UI Panels — backpane, borders, and corners", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Build each panel from your art: backpane, border left, border right, border top, border bottom, "
+            + "corner left-bottom, corner left-top, corner right-top, corner right-bottom.\n"
+            + "Accepts png, jpeg, and jpg. Play Mode reads UiPanelDesignProfile in Resources.\n"
+            + "Tabs 1–8 stay. HUD button label stays Legends.",
+            MessageType.Info);
+
+        uiPanelDesignProfile = (UiPanelDesignProfile)EditorGUILayout.ObjectField(
+            "UiPanelDesignProfile", uiPanelDesignProfile, typeof(UiPanelDesignProfile), false);
+        if (uiPanelDesignProfile == null)
+        {
+            if (GUILayout.Button("Create UiPanelDesignProfile"))
+                uiPanelDesignProfile = EnsureUiPanelDesignAsset();
+            return;
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Save UI Panels", GUILayout.Height(28)))
+            PersistUiPanelDesignProfile("SaveButton");
+        if (GUILayout.Button("Add Custom Panel", GUILayout.Height(28)))
+        {
+            uiPanelDesignProfile.EnsureLists();
+            int n = uiPanelDesignProfile.panels.Count + 1;
+            uiPanelDesignProfile.panels.Add(new UiPanelDesign
+            {
+                id = "custom-" + n,
+                displayName = "Custom panel " + n,
+                targetObjectName = "CustomPanel" + n,
+                slices = new UiPanelSliceSet()
+            });
+            uiPanelSelected = uiPanelDesignProfile.panels.Count - 1;
+            PersistUiPanelDesignProfile("AddPanel");
+        }
+        EditorGUILayout.EndHorizontal();
+
+        if (!string.IsNullOrEmpty(uiPanelStatus))
+            EditorGUILayout.HelpBox(uiPanelStatus, MessageType.None);
+
+        uiPanelScroll = EditorGUILayout.BeginScrollView(uiPanelScroll, GUILayout.MinHeight(280f));
+        for (int i = 0; i < uiPanelDesignProfile.panels.Count; i++)
+        {
+            var panel = uiPanelDesignProfile.panels[i];
+            if (panel == null) continue;
+            panel.EnsureSlices();
+            bool selected = uiPanelSelected == i;
+            EditorGUILayout.BeginVertical(selected ? EditorStyles.helpBox : "box");
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Toggle(selected, panel.displayName + "  (" + panel.id + ")", EditorStyles.foldoutHeader) && !selected)
+                uiPanelSelected = i;
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(panel.slices.HasAnyArt() ? "ART" : "empty", EditorStyles.miniLabel, GUILayout.Width(48));
+            EditorGUILayout.EndHorizontal();
+
+            if (uiPanelSelected == i)
+            {
+                EditorGUI.BeginChangeCheck();
+                panel.displayName = EditorGUILayout.TextField("Panel name", panel.displayName);
+                panel.id = EditorGUILayout.TextField("Panel id", panel.id);
+                panel.targetObjectName = EditorGUILayout.TextField("Play Mode object", panel.targetObjectName);
+                panel.slices.borderThickness = EditorGUILayout.Slider("Border thickness", panel.slices.borderThickness, 4f, 64f);
+                panel.slices.cornerSize = EditorGUILayout.Slider("Corner size", panel.slices.cornerSize, 8f, 96f);
+
+                DrawPanelSliceRow(panel, "backpane", ref panel.slices.backpane, ref panel.slices.backpanePath);
+                DrawPanelSliceRow(panel, "border left", ref panel.slices.borderLeft, ref panel.slices.borderLeftPath);
+                DrawPanelSliceRow(panel, "border right", ref panel.slices.borderRight, ref panel.slices.borderRightPath);
+                DrawPanelSliceRow(panel, "border top", ref panel.slices.borderTop, ref panel.slices.borderTopPath);
+                DrawPanelSliceRow(panel, "border bottom", ref panel.slices.borderBottom, ref panel.slices.borderBottomPath);
+                DrawPanelSliceRow(panel, "corner left-bottom", ref panel.slices.cornerLeftBottom, ref panel.slices.cornerLeftBottomPath);
+                DrawPanelSliceRow(panel, "corner left-top", ref panel.slices.cornerLeftTop, ref panel.slices.cornerLeftTopPath);
+                DrawPanelSliceRow(panel, "corner right-top", ref panel.slices.cornerRightTop, ref panel.slices.cornerRightTopPath);
+                DrawPanelSliceRow(panel, "corner right-bottom", ref panel.slices.cornerRightBottom, ref panel.slices.cornerRightBottomPath);
+
+                DrawUiPanelPreview(panel.slices);
+                if (EditorGUI.EndChangeCheck())
+                    PersistUiPanelDesignProfile("EditPanel");
+            }
+            EditorGUILayout.EndVertical();
+        }
+        EditorGUILayout.EndScrollView();
+    }
+
+    void DrawPanelSliceRow(UiPanelDesign panel, string label, ref Sprite sprite, ref string path)
+    {
+        EditorGUILayout.BeginHorizontal();
+        sprite = (Sprite)EditorGUILayout.ObjectField(label, sprite, typeof(Sprite), false);
+        if (GUILayout.Button("Import png/jpg", GUILayout.Width(110)))
+        {
+            var imported = ImportUiDesignImage(label + " for " + (panel != null ? panel.id : "panel"));
+            if (imported != null)
+            {
+                sprite = imported;
+                path = AssetDatabase.GetAssetPath(imported);
+                uiPanelStatus = "Imported " + label + " → " + path;
+            }
+        }
+        if (GUILayout.Button("Clear", GUILayout.Width(52)))
+        {
+            sprite = null;
+            path = "";
+        }
+        EditorGUILayout.EndHorizontal();
+        if (sprite != null)
+        {
+            string p = AssetDatabase.GetAssetPath(sprite);
+            if (!string.IsNullOrEmpty(p)) path = p;
+        }
+        EditorGUILayout.LabelField(" ", string.IsNullOrEmpty(path) ? "(no file)" : path, EditorStyles.miniLabel);
+    }
+
+    void DrawUiPanelPreview(UiPanelSliceSet slices)
+    {
+        if (slices == null) return;
+        Rect r = GUILayoutUtility.GetRect(280f, 160f, GUILayout.ExpandWidth(true));
+        EditorGUI.DrawRect(r, new Color(0.08f, 0.09f, 0.11f, 1f));
+        float c = Mathf.Clamp(slices.cornerSize, 12f, 40f);
+        float b = Mathf.Clamp(slices.borderThickness, 6f, 28f);
+        DrawPreviewSprite(new Rect(r.x + c, r.y + c, r.width - c * 2f, r.height - c * 2f), slices.backpane);
+        DrawPreviewSprite(new Rect(r.x, r.y + c, b, r.height - c * 2f), slices.borderLeft);
+        DrawPreviewSprite(new Rect(r.xMax - b, r.y + c, b, r.height - c * 2f), slices.borderRight);
+        DrawPreviewSprite(new Rect(r.x + c, r.y, r.width - c * 2f, b), slices.borderTop);
+        DrawPreviewSprite(new Rect(r.x + c, r.yMax - b, r.width - c * 2f, b), slices.borderBottom);
+        DrawPreviewSprite(new Rect(r.x, r.yMax - c, c, c), slices.cornerLeftBottom);
+        DrawPreviewSprite(new Rect(r.x, r.y, c, c), slices.cornerLeftTop);
+        DrawPreviewSprite(new Rect(r.xMax - c, r.y, c, c), slices.cornerRightTop);
+        DrawPreviewSprite(new Rect(r.xMax - c, r.yMax - c, c, c), slices.cornerRightBottom);
+    }
+
+    static void DrawPreviewSprite(Rect rect, Sprite sprite)
+    {
+        if (sprite == null || sprite.texture == null) return;
+        GUI.DrawTexture(rect, sprite.texture, ScaleMode.StretchToFill, true);
+    }
+
+    void DrawHudButtonsTab()
+    {
+        if (uiButtonDesignProfile == null)
+            uiButtonDesignProfile = EnsureUiButtonDesignAsset();
+        uiButtonDesignProfile?.EnsureDefaults();
+
+        EditorGUILayout.LabelField("HUD & Menu Buttons — titles and font styles", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Design HUD and menu buttons. Customize the title, font asset, font style, size, and color.\n"
+            + "The HUD Legends button title stays Legends. Live Warband and Awards counts stay live until Apply title is on.\n"
+            + "Play Mode reads UiButtonDesignProfile in Resources. Tabs 1–9 stay.",
+            MessageType.Info);
+
+        uiButtonDesignProfile = (UiButtonDesignProfile)EditorGUILayout.ObjectField(
+            "UiButtonDesignProfile", uiButtonDesignProfile, typeof(UiButtonDesignProfile), false);
+        if (uiButtonDesignProfile == null)
+        {
+            if (GUILayout.Button("Create UiButtonDesignProfile"))
+                uiButtonDesignProfile = EnsureUiButtonDesignAsset();
+            return;
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Save HUD & Menu Buttons", GUILayout.Height(28)))
+            PersistUiButtonDesignProfile("SaveButton");
+        if (GUILayout.Button("Add Custom Button", GUILayout.Height(28)))
+        {
+            uiButtonDesignProfile.EnsureLists();
+            int n = uiButtonDesignProfile.buttons.Count + 1;
+            uiButtonDesignProfile.buttons.Add(new UiButtonDesign
+            {
+                id = "custom-btn-" + n,
+                displayName = "Custom button " + n,
+                objectName = "CustomButton" + n,
+                title = "Button",
+                fontSize = 18f,
+                fontColor = Color.white
+            });
+            uiButtonSelected = uiButtonDesignProfile.buttons.Count - 1;
+            PersistUiButtonDesignProfile("AddButton");
+        }
+        EditorGUILayout.EndHorizontal();
+
+        if (!string.IsNullOrEmpty(uiButtonStatus))
+            EditorGUILayout.HelpBox(uiButtonStatus, MessageType.None);
+
+        uiButtonScroll = EditorGUILayout.BeginScrollView(uiButtonScroll, GUILayout.MinHeight(280f));
+        for (int i = 0; i < uiButtonDesignProfile.buttons.Count; i++)
+        {
+            var btn = uiButtonDesignProfile.buttons[i];
+            if (btn == null) continue;
+            bool selected = uiButtonSelected == i;
+            EditorGUILayout.BeginVertical(selected ? EditorStyles.helpBox : "box");
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Toggle(selected, btn.displayName + "  (" + btn.objectName + ")", EditorStyles.foldoutHeader) && !selected)
+                uiButtonSelected = i;
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(btn.lockTitle ? "Legends" : (btn.font != null ? "FONT" : "default"), EditorStyles.miniLabel, GUILayout.Width(64));
+            EditorGUILayout.EndHorizontal();
+
+            if (uiButtonSelected == i)
+            {
+                EditorGUI.BeginChangeCheck();
+                btn.displayName = EditorGUILayout.TextField("Button name", btn.displayName);
+                btn.objectName = EditorGUILayout.TextField("Play Mode object", btn.objectName);
+                if (btn.lockTitle)
+                {
+                    btn.title = UiButtonDesignProfile.HudLegendsTitle;
+                    btn.applyTitle = true;
+                    EditorGUILayout.LabelField("Title", UiButtonDesignProfile.HudLegendsTitle + "  (HUD label stays Legends)");
+                }
+                else
+                {
+                    btn.applyTitle = EditorGUILayout.Toggle("Apply title", btn.applyTitle);
+                    btn.title = EditorGUILayout.TextField("Title", btn.title);
+                }
+                btn.font = (TMP_FontAsset)EditorGUILayout.ObjectField("Font", btn.font, typeof(TMP_FontAsset), false);
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Import TTF / OTF font", GUILayout.Width(160)))
+                {
+                    var imported = ImportUiDesignFont(btn);
+                    if (imported != null)
+                    {
+                        btn.font = imported;
+                        btn.fontPath = AssetDatabase.GetAssetPath(imported);
+                        uiButtonStatus = "Imported font → " + btn.fontPath;
+                    }
+                }
+                EditorGUILayout.EndHorizontal();
+                EditorGUI.BeginChangeCheck();
+                btn.fontStyle = (UiButtonFontStyle)EditorGUILayout.EnumPopup("Font style", btn.fontStyle);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontStyle = true;
+                btn.applyFontStyle = EditorGUILayout.Toggle("Apply font style", btn.applyFontStyle);
+                EditorGUI.BeginChangeCheck();
+                btn.fontSize = EditorGUILayout.Slider("Font size", btn.fontSize <= 1f ? 18f : btn.fontSize, 10f, 48f);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontSize = true;
+                btn.applyFontSize = EditorGUILayout.Toggle("Apply font size", btn.applyFontSize);
+                EditorGUI.BeginChangeCheck();
+                btn.fontColor = EditorGUILayout.ColorField("Font color", btn.fontColor);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontColor = true;
+                btn.applyFontColor = EditorGUILayout.Toggle("Apply font color", btn.applyFontColor);
+                btn.fillSprite = (Sprite)EditorGUILayout.ObjectField("Button fill (png/jpg)", btn.fillSprite, typeof(Sprite), false);
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Import fill png/jpg", GUILayout.Width(150)))
+                {
+                    var fill = ImportUiDesignImage("fill for " + btn.id);
+                    if (fill != null)
+                    {
+                        btn.fillSprite = fill;
+                        btn.fillPath = AssetDatabase.GetAssetPath(fill);
+                    }
+                }
+                EditorGUILayout.EndHorizontal();
+                DrawButtonPreview(btn);
+                if (EditorGUI.EndChangeCheck())
+                    PersistUiButtonDesignProfile("EditButton");
+            }
+            EditorGUILayout.EndVertical();
+        }
+        EditorGUILayout.EndScrollView();
+    }
+
+    void DrawButtonPreview(UiButtonDesign btn)
+    {
+        if (btn == null) return;
+        Rect r = GUILayoutUtility.GetRect(220f, 42f, GUILayout.ExpandWidth(true));
+        EditorGUI.DrawRect(r, new Color(0.16f, 0.18f, 0.22f, 1f));
+        if (btn.fillSprite != null && btn.fillSprite.texture != null)
+            GUI.DrawTexture(r, btn.fillSprite.texture, ScaleMode.StretchToFill, true);
+        var style = new GUIStyle(EditorStyles.boldLabel)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Mathf.RoundToInt(btn.fontSize), 10, 28),
+            fontStyle = btn.fontStyle == UiButtonFontStyle.Bold || btn.fontStyle == UiButtonFontStyle.BoldItalic
+                ? FontStyle.Bold
+                : (btn.fontStyle == UiButtonFontStyle.Italic ? FontStyle.Italic : FontStyle.Normal)
+        };
+        style.normal.textColor = btn.fontColor;
+        GUI.Label(r, btn.lockTitle ? UiButtonDesignProfile.HudLegendsTitle : (string.IsNullOrEmpty(btn.title) ? btn.displayName : btn.title), style);
+    }
+
+    Sprite ImportUiDesignImage(string hint)
+    {
+        string path = EditorUtility.OpenFilePanelWithFilters(
+            "Import panel / button art (" + hint + ")",
+            "",
+            new[] { "Image files", "png,jpg,jpeg", "All files", "*" });
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+        if (!SomersetUiDesignAssets.IsAcceptedImageExtension(path))
+        {
+            uiPanelStatus = "Only png, jpeg, and jpg files are accepted.";
+            uiButtonStatus = uiPanelStatus;
+            return null;
+        }
+        EnsureFolder("Assets/Resources");
+        EnsureFolder("Assets/Resources/ArchitectArt");
+        EnsureFolder(UiDesignArtFolder);
+        string ext = Path.GetExtension(path).ToLowerInvariant();
+        string baseName = SanitizePlaylistName(Path.GetFileNameWithoutExtension(path));
+        if (string.IsNullOrEmpty(baseName)) baseName = "ui_art";
+        string destAsset = UiDesignArtFolder + "/" + baseName + ext;
+        int n = 2;
+        while (File.Exists(PlaylistDestFull(destAsset)))
+        {
+            destAsset = UiDesignArtFolder + "/" + baseName + "_" + n + ext;
+            n++;
+        }
+        File.Copy(path, PlaylistDestFull(destAsset), overwrite: false);
+        AssetDatabase.ImportAsset(destAsset, ImportAssetOptions.ForceUpdate);
+        var importer = AssetImporter.GetAtPath(destAsset) as TextureImporter;
+        if (importer != null)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.SaveAndReimport();
+        }
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(destAsset);
+        if (sprite != null) return sprite;
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(destAsset);
+        if (tex == null) return null;
+        return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    TMP_FontAsset ImportUiDesignFont(UiButtonDesign btn)
+    {
+        string path = EditorUtility.OpenFilePanelWithFilters(
+            "Import button font",
+            "",
+            new[] { "Font files", "ttf,otf", "All files", "*" });
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+        string ext = Path.GetExtension(path);
+        if (!string.Equals(ext, ".ttf", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(ext, ".otf", StringComparison.OrdinalIgnoreCase))
+        {
+            uiButtonStatus = "Fonts must be TTF or OTF, or pick an existing TMP_FontAsset.";
+            return null;
+        }
+        EnsureFolder("Assets/Resources");
+        EnsureFolder("Assets/Resources/ArchitectArt");
+        EnsureFolder(UiDesignArtFolder);
+        string baseName = SanitizePlaylistName(Path.GetFileNameWithoutExtension(path));
+        if (string.IsNullOrEmpty(baseName)) baseName = "ui_font";
+        string destFont = UiDesignArtFolder + "/" + baseName + ext.ToLowerInvariant();
+        int n = 2;
+        while (File.Exists(PlaylistDestFull(destFont)))
+        {
+            destFont = UiDesignArtFolder + "/" + baseName + "_" + n + ext.ToLowerInvariant();
+            n++;
+        }
+        File.Copy(path, PlaylistDestFull(destFont), overwrite: false);
+        AssetDatabase.ImportAsset(destFont, ImportAssetOptions.ForceUpdate);
+        var source = AssetDatabase.LoadAssetAtPath<Font>(destFont);
+        if (source == null)
+        {
+            uiButtonStatus = "Unity could not load " + Path.GetFileName(path) + " as a Font.";
+            return null;
+        }
+        TMP_FontAsset created = null;
+        try { created = TMP_FontAsset.CreateFontAsset(source); }
+        catch (Exception ex)
+        {
+            uiButtonStatus = "TMP font create failed: " + ex.Message;
+            return null;
+        }
+        if (created == null) return null;
+        string destAsset = UiDesignArtFolder + "/" + baseName + " SDF.asset";
+        n = 2;
+        while (File.Exists(PlaylistDestFull(destAsset)))
+        {
+            destAsset = UiDesignArtFolder + "/" + baseName + "_" + n + " SDF.asset";
+            n++;
+        }
+        AssetDatabase.CreateAsset(created, destAsset);
+        if (created.material != null)
+            AssetDatabase.AddObjectToAsset(created.material, destAsset);
+        if (created.atlasTexture != null)
+            AssetDatabase.AddObjectToAsset(created.atlasTexture, destAsset);
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(destAsset) ?? created;
     }
 }
 

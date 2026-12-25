@@ -22,6 +22,17 @@ public class SomersetAssetStudioWindow : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.LabelField("Last Knights of Somerset — Visual Database", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "UI panels and HUD / menu buttons are designed on Art & Stage Architect tabs 9 and 10.\n"
+            + "Somerset / UI Panel Designer · Somerset / HUD & Menu Button Designer.\n"
+            + "HUD label stays Legends. Visual database fields below are unchanged.",
+            MessageType.Info);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Open UI Panel Designer"))
+            ArthurianArtArchitectWindow.OpenUiPanels();
+        if (GUILayout.Button("Open HUD & Menu Button Designer"))
+            ArthurianArtArchitectWindow.OpenHudButtons();
+        EditorGUILayout.EndHorizontal();
         database = (SomersetVisualDatabase)EditorGUILayout.ObjectField(
             "Database", database, typeof(SomersetVisualDatabase), false);
 

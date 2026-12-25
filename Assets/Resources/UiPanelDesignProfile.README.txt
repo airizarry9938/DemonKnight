@@ -1,0 +1,12 @@
+tip: architect-ui-panel-buttons
+UiPanelDesignProfile (Architect Tab 9)
+=====================================
+Live Play Mode path: Assets/Resources/UiPanelDesignProfile.asset
+Slice art: Assets/Resources/ArchitectArt/UiDesign/*.(png|jpg|jpeg)
+
+Each panel uses: backpane, border left, border right, border top, border bottom,
+corner left-bottom, corner left-top, corner right-top, corner right-bottom.
+
+Created/ensured by Art & Stage Architect → Tab 9 · UI Panels.
+Play Mode: SomersetUiDesignApplier dresses matching HUD / menu panels.
+HUD Legends label stays Legends.
