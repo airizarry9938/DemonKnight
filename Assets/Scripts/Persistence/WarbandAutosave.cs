@@ -1,3 +1,4 @@
+// tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
@@ -85,6 +86,8 @@ namespace ArthurianAutobattler
         public int lastHirePaidGold;
         /// <summary>tip: difficulty-thieves — hidden pew Thief flag.</summary>
         public bool isHiddenThief;
+        /// <summary>tip: thief-infection-cap — recruiter flag. Only three infectors per wave if possible.</summary>
+        public bool isThiefInfector;
         public int thiefGoldStolenThisNight;
         public bool sponsorsEdgeOffered;
         public bool hasSponsorsEdge;
@@ -379,6 +382,7 @@ namespace ArthurianAutobattler
             dest.isScouted = dest.isScouted || src.isScouted;
             dest.lastHirePaidGold = Mathf.Max(dest.lastHirePaidGold, src.lastHirePaidGold);
             dest.isHiddenThief = dest.isHiddenThief || src.isHiddenThief;
+            dest.isThiefInfector = dest.isThiefInfector || src.isThiefInfector;
             dest.thiefGoldStolenThisNight = Mathf.Max(dest.thiefGoldStolenThisNight, src.thiefGoldStolenThisNight);
             dest.sponsorsEdgeOffered = dest.sponsorsEdgeOffered || src.sponsorsEdgeOffered;
             dest.hasSponsorsEdge = dest.hasSponsorsEdge || src.hasSponsorsEdge;
@@ -538,6 +542,7 @@ namespace ArthurianAutobattler
                 isScouted = r.isScouted,
                 lastHirePaidGold = r.lastHirePaidGold,
                 isHiddenThief = r.isHiddenThief,
+                isThiefInfector = r.isThiefInfector,
                 thiefGoldStolenThisNight = r.thiefGoldStolenThisNight,
                 sponsorsEdgeOffered = r.sponsorsEdgeOffered,
                 hasSponsorsEdge = r.hasSponsorsEdge,
@@ -637,6 +642,7 @@ namespace ArthurianAutobattler
                 isScouted = s.isScouted || s.intelTierUnlocked >= 1,
                 lastHirePaidGold = s.lastHirePaidGold,
                 isHiddenThief = s.isHiddenThief,
+                isThiefInfector = s.isThiefInfector,
                 thiefGoldStolenThisNight = s.thiefGoldStolenThisNight,
                 sponsorsEdgeOffered = s.sponsorsEdgeOffered,
                 hasSponsorsEdge = s.hasSponsorsEdge,

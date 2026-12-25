@@ -1,3 +1,4 @@
+// tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
@@ -5689,7 +5690,7 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 fullPotentialLine = HiddenPotentialSystem.FormatFullPotentialLine(m);
                 if (m.isHiddenThief)
-                    thiefLine = "\n<color=#FF6644><b>THIEF</b> — still fights for you and keeps stealing until death or Thief Status Removal. Put FRONT so enemies hit them first.</color>";
+                    thiefLine = "\n<color=#FF6644><b>THIEF</b> — still fights for you and keeps stealing until death or Thief Status Removal. Recruited thieves steal but do not recruit unless they hold a recruiter slot. Put FRONT so enemies hit them first.</color>";
             }
             else
             {
@@ -7372,7 +7373,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (parishHelpBody == null) return;
             parishHelpBody.text = parishHelpTab switch
             {
-                1 => "<b>Intel & Knight's Valor</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g. The red flash only shows a thief; it does not clear them.\nInvestigate 20g: Traits, Rivalries, Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× HP/ATK growth on a survived wave win, gold badge.\nEvery run starts with 3 hidden thieves. After a gold steal, each thief not killed and not scouted recruits one new hidden thief.",
+                1 => "<b>Intel & Knight's Valor</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g. The red flash only shows a thief; it does not clear them.\nInvestigate 20g: Traits, Rivalries, Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× HP/ATK growth on a survived wave win, gold badge.\nEvery run starts with 3 hidden thieves. Only three recruiters exist per wave. After a gold steal, each recruiter not killed and not scouted recruits one new hidden thief. Later thieves steal but do not recruit unless a recruiter slot is passed on. At 0g, thieves stop stealing and recruiting.",
                 2 => "<b>Legends vs. Draft Heroes</b>\nChurch Legends show Need: from Night 1. Hire locks in the last 30s. They leave after 1 wave; a surviving Legend grants +1★ to 2 same-row troops.\nKing's Draft heroes persist until killed. Full roster: Swap or Salvage +60g.",
                 3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\nEach survived wave adds one ★, uncapped. A 1-wave unit shows ★×1. ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3+ +40% + class capstone.",
                 _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."

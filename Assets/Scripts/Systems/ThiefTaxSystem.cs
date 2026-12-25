@@ -1,3 +1,4 @@
+// tip: thief-infection-cap — only three recruiters per wave; later thieves steal but do not recruit unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; the red flash only signals; scout or a kill clears; each surviving thief recruits one new thief after a gold steal; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: row-attack-defense — Force Sync companion; SoftPromote Persist untouched.
@@ -10,10 +11,15 @@ using UnityEngine;
 namespace ArthurianAutobattler
 {
     /// <summary>
-    /// tip: thief-infection — every run starts with 3 hidden thieves.
-    /// Steal ticks every 20s. The red flash only shows where a thief is.
-    /// Scout arrests that thief. A combat death removes that thief.
-    /// After a gold steal, each living thief recruits one new hidden thief.
+    /// tip: thief-infection-cap — every run starts with 3 hidden infectors.
+    /// Only those recruiters can convert a new hidden thief after a gold steal.
+    /// Recruited thieves steal until dead or Thief Status Removal, but they do not recruit.
+    /// Scout or a kill still clears that thief. A scouted pew thief cannot recruit.
+    /// A hired unscouted thief keeps stealing until killed.
+    /// At 0g, thieves stop recruiting and stop pickpocketing.
+    /// If a recruiter is caught or killed and a recruit is still available, a new hidden unit becomes the infector.
+    /// Recruiter count stays at three if possible.
+    /// The red flash only shows where a thief is.
     /// Tavern Round freezes steal ticks for 60s. Caps are per thief per night.
     /// SoftPromote Persist untouched.
     /// </summary>
@@ -23,6 +29,7 @@ namespace ArthurianAutobattler
         public const int ScoutArrestBountyGold = 15;
         public const float TavernFreezeSeconds = 60f;
         public const int StartingHiddenThieves = 3;
+        public const int MaxRecruitersPerWave = 3;
         // Former 3-thief steal, now the only run rate.
         public const int StealGoldPerTick = 6;
         public const int NightCapGoldPerThief = 40;
@@ -58,11 +65,11 @@ namespace ArthurianAutobattler
         public static string Describe(GameDifficulty d)
         {
             _ = d;
-            return $"{StartingHiddenThieves} hidden thieves · {StealGoldPerTick}g every 20s · cap {NightCapGoldPerThief}g/night each";
+            return $"{StartingHiddenThieves} hidden thieves · {StealGoldPerTick}g every 20s · cap {NightCapGoldPerThief}g/night each · {MaxRecruitersPerWave} recruiters";
         }
 
         /// <summary>
-        /// Mark up to <paramref name="count"/> random non-legend pew recruits as hidden thieves.
+        /// Mark up to <paramref name="count"/> random non-legend pew recruits as hidden infectors.
         /// Idempotent: only seeds the shortfall if some thieves already exist.
         /// </summary>
         public static int SeedHiddenThieves(List<RecruitInstance> townPool, int count)
@@ -77,13 +84,13 @@ namespace ArthurianAutobattler
             while (seeded < need && candidates.Count > 0)
             {
                 int pick = Random.Range(0, candidates.Count);
-                MarkAsThief(candidates[pick]);
+                MarkAsThief(candidates[pick], infector: true);
                 candidates.RemoveAt(pick);
                 seeded++;
             }
 
             Debug.Log(
-                $"[DemonKnight] ThiefTax seeded {seeded} hidden thieves (want {count}, had {have}) tip thief-infection");
+                $"[DemonKnight] ThiefTax seeded {seeded} hidden infectors (want {count}, had {have}) tip thief-infection-cap");
             return seeded;
         }
 
@@ -111,6 +118,17 @@ namespace ArthurianAutobattler
             return n;
         }
 
+        public static int CountLivingRecruiters(List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            int n = 0;
+            var thieves = CollectLivingThieves(townPool, party);
+            for (int i = 0; i < thieves.Count; i++)
+            {
+                if (CanRecruit(thieves[i])) n++;
+            }
+            return n;
+        }
+
         /// <summary>Kept for Force Sync ValidateCritical. Tick steal no longer taxes per bought unit.</summary>
         public static int CountTaxableUnits(List<RecruitInstance> townPool, List<RecruitInstance> party)
         {
@@ -134,13 +152,87 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// One 20s steal tick. Returns gold stolen this tick (0 if frozen / capped / no thieves).
-        /// The flash does not clear thief status. Infection runs after a gold steal.
+        /// Keep at most three recruiters this wave.
+        /// Old saves with thieves but no infector flag promote up to three living thieves.
+        /// Empty slots convert a new hidden unit into the infector when a recruit is available.
+        /// </summary>
+        public static int EnsureRecruitersForWave(GameLoopManager loop)
+        {
+            if (loop == null) return 0;
+            return EnsureRecruitersForWave(loop.currentTownPool, loop.recruitedParty);
+        }
+
+        public static int EnsureRecruitersForWave(List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            var thieves = CollectLivingThieves(townPool, party);
+            for (int i = 0; i < thieves.Count; i++)
+            {
+                var t = thieves[i];
+                if (t == null) continue;
+                // A scouted pew thief cannot recruit.
+                if (IsPewThief(t, townPool, party) && t.isScouted)
+                    t.isThiefInfector = false;
+                if (!t.isHiddenThief)
+                    t.isThiefInfector = false;
+            }
+
+            var recruiters = CollectLivingRecruiters(townPool, party);
+            if (recruiters.Count > MaxRecruitersPerWave)
+            {
+                for (int i = MaxRecruitersPerWave; i < recruiters.Count; i++)
+                    recruiters[i].isThiefInfector = false;
+                recruiters = CollectLivingRecruiters(townPool, party);
+            }
+
+            int filled = 0;
+            while (recruiters.Count + filled < MaxRecruitersPerWave)
+            {
+                var candidates = CollectInfectCandidates(townPool, party);
+                if (candidates.Count == 0) break;
+                int pick = Random.Range(0, candidates.Count);
+                // A new hidden unit becomes the infector when a recruiter slot is open.
+                MarkAsThief(candidates[pick], infector: true);
+                filled++;
+            }
+
+            recruiters = CollectLivingRecruiters(townPool, party);
+            // Old saves may have thieves and no infector flag, and no spare recruit left.
+            if (recruiters.Count == 0)
+            {
+                thieves = CollectLivingThieves(townPool, party);
+                int promote = Mathf.Min(MaxRecruitersPerWave, thieves.Count);
+                for (int i = 0; i < promote; i++)
+                {
+                    if (thieves[i] == null) continue;
+                    if (IsPewThief(thieves[i], townPool, party) && thieves[i].isScouted) continue;
+                    thieves[i].isThiefInfector = true;
+                }
+            }
+
+            int now = CountLivingRecruiters(townPool, party);
+            if (filled > 0)
+            {
+                Debug.Log(
+                    $"[DemonKnight] Recruiter slots filled +{filled} → {now}/{MaxRecruitersPerWave} tip thief-infection-cap");
+            }
+            return now;
+        }
+
+        /// <summary>
+        /// One 20s steal tick. Returns gold stolen this tick (0 if frozen / 0g / capped / no thieves).
+        /// The flash does not clear thief status. Only infectors recruit after a gold steal.
         /// </summary>
         public static int TickSteal(GameLoopManager loop)
         {
             if (loop == null) return 0;
             if (loop.thiefStealFrozenUntilUnscaled > Time.unscaledTime) return 0;
+
+            var town = loop.townUI ?? Object.FindFirstObjectByType<TownSplitUIController>();
+            if (town == null) return 0;
+            // 0g: thieves stop recruiting and stop pickpocketing.
+            if (town.playerGold <= 0) return 0;
+
+            EnsureRecruitersForWave(loop);
 
             int per = StealPerTickFor(loop.runDifficulty);
             int cap = NightCapPerThiefFor(loop.runDifficulty);
@@ -182,8 +274,6 @@ namespace ArthurianAutobattler
 
             if (total <= 0) return 0;
 
-            var town = loop.townUI ?? Object.FindFirstObjectByType<TownSplitUIController>();
-            if (town == null) return 0;
             int before = town.playerGold;
             town.playerGold = Mathf.Max(0, before - total);
             int stolen = before - town.playerGold;
@@ -193,33 +283,37 @@ namespace ArthurianAutobattler
             // Flash only signals. It does not clear isHiddenThief.
             church?.PlayThiefStealTell(stolenSeats, stolen);
 
-            if (stolen > 0)
+            if (stolen > 0 && town.playerGold > 0)
             {
-                int living = CountLivingThieves(loop.currentTownPool, loop.recruitedParty);
-                int infected = InfectAfterSteal(loop, living);
+                int recruiters = CountLivingRecruiters(loop.currentTownPool, loop.recruitedParty);
+                int infected = InfectAfterSteal(loop, recruiters);
                 Debug.Log(
-                    $"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves); infection +{infected} → {CountLivingThieves(loop.currentTownPool, loop.recruitedParty)} tip thief-infection");
+                    $"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves); infection +{infected} recruiters={CountLivingRecruiters(loop.currentTownPool, loop.recruitedParty)} thieves={CountLivingThieves(loop.currentTownPool, loop.recruitedParty)} tip thief-infection-cap");
             }
             else
             {
-                Debug.Log($"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves) tip thief-infection");
+                Debug.Log($"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves) tip thief-infection-cap");
             }
             return stolen;
         }
 
         /// <summary>
-        /// After a gold steal, each living thief recruits one new hidden thief.
-        /// Killed and scouted units are already gone, so they do not recruit.
+        /// After a gold steal, each living recruiter recruits one new hidden thief.
+        /// Recruited thieves steal but do not recruit. Killed and scouted units are already gone.
         /// </summary>
-        public static int InfectAfterSteal(GameLoopManager loop, int livingThieves)
+        public static int InfectAfterSteal(GameLoopManager loop, int livingRecruiters)
         {
-            if (loop == null || livingThieves <= 0) return 0;
+            if (loop == null || livingRecruiters <= 0) return 0;
+            var town = loop.townUI ?? Object.FindFirstObjectByType<TownSplitUIController>();
+            if (town != null && town.playerGold <= 0) return 0;
+
             var candidates = CollectInfectCandidates(loop.currentTownPool, loop.recruitedParty);
             int infected = 0;
-            while (infected < livingThieves && candidates.Count > 0)
+            int want = Mathf.Min(livingRecruiters, MaxRecruitersPerWave);
+            while (infected < want && candidates.Count > 0)
             {
                 int pick = Random.Range(0, candidates.Count);
-                MarkAsThief(candidates[pick]);
+                MarkAsThief(candidates[pick], infector: false);
                 candidates.RemoveAt(pick);
                 infected++;
             }
@@ -229,6 +323,7 @@ namespace ArthurianAutobattler
         /// <summary>
         /// Victory card: clear thief status on one active thief.
         /// Returns false and clears nobody when no thief is active.
+        /// If that thief was a recruiter, a new hidden unit takes the slot when a recruit is available.
         /// </summary>
         public static bool TryClearOneActiveThief(GameLoopManager loop, out string clearedName)
         {
@@ -237,20 +332,28 @@ namespace ArthurianAutobattler
             var thieves = CollectLivingThieves(loop.currentTownPool, loop.recruitedParty);
             if (thieves.Count == 0) return false;
             var pick = thieves[Random.Range(0, thieves.Count)];
+            bool wasInfector = pick.isThiefInfector;
             pick.isHiddenThief = false;
+            pick.isThiefInfector = false;
             pick.thiefGoldStolenThisNight = 0;
             clearedName = string.IsNullOrEmpty(pick.characterName) ? "a thief" : pick.characterName;
-            Debug.Log($"[DemonKnight] Victory card cleared thief status on {clearedName}. tip thief-infection");
+            Debug.Log($"[DemonKnight] Victory card cleared thief status on {clearedName}. tip thief-infection-cap");
+            if (wasInfector)
+                EnsureRecruitersForWave(loop);
             return true;
         }
 
         /// <summary>
         /// Scout arrest: remove thief from church/warband and award +15g bounty.
+        /// A scouted pew thief cannot recruit. If they held a recruiter slot, a new hidden unit takes it when a recruit is available.
         /// Returns true when a thief was arrested.
         /// </summary>
         public static bool TryArrestScoutedThief(GameLoopManager loop, RecruitInstance target)
         {
             if (loop == null || target == null || !target.isHiddenThief) return false;
+
+            bool wasInfector = target.isThiefInfector;
+            target.isThiefInfector = false;
 
             if (loop.recruitedParty != null)
             {
@@ -274,6 +377,8 @@ namespace ArthurianAutobattler
 
             target.isHiddenThief = false;
             Debug.Log($"[DemonKnight] Scout arrested {target.characterName} +{ScoutArrestBountyGold}g bounty.");
+            if (wasInfector)
+                EnsureRecruitersForWave(loop);
             return true;
         }
 
@@ -286,8 +391,52 @@ namespace ArthurianAutobattler
             if (loop == null) return 0;
             loop.parishSafeAtBattleStart = CountLivingThieves(loop.currentTownPool, loop.recruitedParty) <= 0;
             Debug.Log(
-                $"[DemonKnight] Parish snapshot safe={loop.parishSafeAtBattleStart} diff={NormalizeDifficulty(difficulty)} tip thief-infection");
+                $"[DemonKnight] Parish snapshot safe={loop.parishSafeAtBattleStart} diff={NormalizeDifficulty(difficulty)} tip thief-infection-cap");
             return 0;
+        }
+
+        static bool CanRecruit(RecruitInstance r)
+        {
+            if (r == null || !r.isHiddenThief || !r.isThiefInfector) return false;
+            // Scout or a kill clears. A scouted unit that is still marked cannot recruit.
+            if (r.isScouted) return false;
+            return true;
+        }
+
+        static bool IsPewThief(RecruitInstance r, List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            if (r == null) return false;
+            if (party != null)
+            {
+                for (int i = 0; i < party.Count; i++)
+                {
+                    var m = party[i];
+                    if (m == null) continue;
+                    if (ReferenceEquals(m, r)) return false;
+                    if (!string.IsNullOrEmpty(r.unitID) && m.unitID == r.unitID) return false;
+                }
+            }
+            if (townPool == null) return true;
+            for (int i = 0; i < townPool.Count; i++)
+            {
+                var m = townPool[i];
+                if (m == null) continue;
+                if (ReferenceEquals(m, r)) return true;
+                if (!string.IsNullOrEmpty(r.unitID) && m.unitID == r.unitID) return true;
+            }
+            return true;
+        }
+
+        static List<RecruitInstance> CollectLivingRecruiters(List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            var list = new List<RecruitInstance>();
+            var thieves = CollectLivingThieves(townPool, party);
+            for (int i = 0; i < thieves.Count; i++)
+            {
+                if (CanRecruit(thieves[i]))
+                    list.Add(thieves[i]);
+            }
+            return list;
         }
 
         static List<RecruitInstance> CollectLivingThieves(List<RecruitInstance> townPool, List<RecruitInstance> party)
@@ -337,10 +486,11 @@ namespace ArthurianAutobattler
             return candidates;
         }
 
-        static void MarkAsThief(RecruitInstance r)
+        static void MarkAsThief(RecruitInstance r, bool infector)
         {
             if (r == null) return;
             r.isHiddenThief = true;
+            r.isThiefInfector = infector;
             r.thiefGoldStolenThisNight = 0;
         }
     }
