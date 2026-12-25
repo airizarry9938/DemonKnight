@@ -1762,7 +1762,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "39bc48c87922fb071c8a17e321205c6d532f4c22"; // HardTip SHA fallback → fight-video-screen-fit feature 39bc48c
+            hard = "9681e0cd88a18180276bd7c65beda984c164c298"; // HardTip SHA fallback → fight-layout-on-video feature 9681e0c
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
