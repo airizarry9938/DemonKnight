@@ -1,4 +1,4 @@
-// tip: architect-ui-panel-buttons — thin partial. Full Play Mode applier lives in GameDataTypes.cs.
+// tip: grudge-legend-cs0103 — thin partial. Full Play Mode applier lives in GameDataTypes.cs.
 // Unity MonoScript filename matches the class. SoftPromote Persist untouched.
 namespace ArthurianAutobattler
 {

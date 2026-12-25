@@ -1,4 +1,4 @@
-// tip: architect-ui-panel-buttons — Classic Unity MonoScript filename for ScriptableObject m_Script.
+// tip: grudge-legend-cs0103 — Classic Unity MonoScript filename for ScriptableObject m_Script.
 // Full members live as `partial` in GameDataTypes.cs (ForceOverwrite / MustRestore host).
 // SoftPromote Persist path unchanged — do not stub-delete this file (CS0101 only if non-partial duplicate).
 namespace ArthurianAutobattler

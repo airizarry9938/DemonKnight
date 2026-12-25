@@ -102,6 +102,7 @@ public static class ArthurianFixMisplacedScripts
         Add("TownsfolkVisualApplier.cs", "Scripts/UI/TownsfolkVisualApplier.cs");
 
         Add("GrudgeSaveManager.cs", "Scripts/Persistence/GrudgeSaveManager.cs");
+        Add("LegendUnlockManager.cs", "Scripts/Persistence/LegendUnlockManager.cs");
         Add("MerlinResurrectionManager.cs", "Scripts/Persistence/MerlinResurrectionManager.cs");
 
         Add("AutoBattlerEngine.cs", "Scripts/Combat/AutoBattlerEngine.cs");
