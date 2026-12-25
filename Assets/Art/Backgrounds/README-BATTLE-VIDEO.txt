@@ -26,9 +26,9 @@ HOW IT PLAYS
 
   March → PrepareBattlefield → ApplyVideoBackground
   VideoPlayer on BattlefieldVisualizer plays into a RenderTexture.
-  BattlefieldArena/BattleVideoBackground is a MeshRenderer quad with a
-  URP 2D unlit shader (URP Unlit / Mesh2D-Unlit / Sprites/Default).
-  The quad sorts above the still and behind units. Loops, no audio.
+  Each frame copies onto BattlefieldArena/BattleVideoBackground, a SpriteRenderer.
+  Unity 6000.0 2D URP draws that sprite the same way it draws the still.
+  The sprite sorts above the still and behind units. Loops, no audio.
   Still sprite dims behind the video.
   Console logs "[DemonKnight] Battle video playing:" when a clip starts.
   Decode errors log "[DemonKnight] Battle video error:".
