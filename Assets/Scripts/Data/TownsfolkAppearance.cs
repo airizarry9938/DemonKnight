@@ -1,4 +1,4 @@
-// tip: force-sync-cs0246-types — Force Delete must never wipe TownsfolkAppearance; GameDataTypes and TownsfolkVisualApplier CS0246 if this type file is gone.
+// tip: architect-art-suggested-dims — Force Delete must never wipe TownsfolkAppearance; GameDataTypes and TownsfolkVisualApplier CS0246 if this type file is gone.
 using System;
 using UnityEngine;
 

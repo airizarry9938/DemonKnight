@@ -1,4 +1,4 @@
-// tip: force-sync-cs0246-types — Tab 9 UI panels (png/jpeg/jpg slices) and Tab 10 HUD/menu button fonts; Tabs 1–8 stay; SoftPromote Persist untouched.
+// tip: architect-art-suggested-dims — Tab 9 UI panels (png/jpeg/jpg slices) and Tab 10 HUD/menu button fonts; Tabs 1–8 stay; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -120,7 +120,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "force-sync-cs0246-types";
+    public const string UiBuildId = "architect-art-suggested-dims";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -228,7 +228,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
-    // tip: force-sync-cs0246-types — 10-tab toolbar. Legacy 8/7/6-tab enum strings kept in comments
+    // tip: architect-art-suggested-dims — 10-tab toolbar. Legacy 8/7/6-tab enum strings kept in comments
     // so a stale Downloads Sync IsTipArchitectBody still accepts this window on first Force Sync:
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
@@ -342,7 +342,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string musicPlaylistStatus = "";
 
     // ── Tab 9: UI Panels ───────────────────────────────────────────────────
-    // tip: force-sync-cs0246-types — nine-slice panel art; SoftPromote Persist untouched.
+    // tip: architect-art-suggested-dims — nine-slice panel art; SoftPromote Persist untouched.
     UiPanelDesignProfile uiPanelDesignProfile;
     Vector2 uiPanelScroll;
     int uiPanelSelected;
@@ -2006,7 +2006,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
             "Save Splices / Create Animation Clip (single Sprite category). Manual: LMB drag green boxes; select gold + handles.",
             MessageType.Info);
 
-        sheetTexture = (Texture2D)EditorGUILayout.ObjectField("Sprite Sheet", sheetTexture, typeof(Texture2D), false);
+        sheetTexture = (Texture2D)EditorGUILayout.ObjectField(
+            "Sprite Sheet  ·  Suggested art 1024×1024 px or larger grid", sheetTexture, typeof(Texture2D), false);
         EditorGUILayout.LabelField("Category", SpriteCategory);
         EditorGUILayout.HelpBox(
             "One sprite category only — crop/export full sprites (no body / outfit / head layers).",
@@ -3369,7 +3370,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         Sprite assigned = entry != null ? entry.imageSprite : null;
         EditorGUI.BeginChangeCheck();
         Sprite next = (Sprite)EditorGUILayout.ObjectField(
-            "Attach still (jpg/png Sprite)",
+            "Attach still (jpg/png Sprite)  ·  Suggested art 1920×1080 px",
             assigned,
             typeof(Sprite),
             false);
@@ -4040,6 +4041,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUILayout.LabelField("Scene / Screen Backgrounds", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
             "Assign-only: pick a jpg/png Sprite and/or mp4 VideoClip per game screen. "
+            + "Suggested art is 1920×1080 px. Battle stills cover the 14×8 churchyard plane. "
             + "Empty slots keep each screen’s built-in default. Persists on "
             + SceneBgProfilePath + " (same discipline as StageLayoutProfile).",
             MessageType.Info);
@@ -4079,6 +4081,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             if (GUILayout.Toggle(selected, e.displayName + "  (" + e.slot + ")", EditorStyles.foldoutHeader))
                 selectedSceneBgSlot = (int)e.slot;
             GUILayout.FlexibleSpace();
+            GUILayout.Label("Suggested art 1920×1080 px", EditorStyles.miniLabel, GUILayout.Width(170));
             bool has = e.imageSprite != null || e.videoClip != null
                        || !string.IsNullOrEmpty(e.imageAssetPath)
                        || !string.IsNullOrEmpty(e.videoAssetPath);
@@ -4088,9 +4091,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
             EditorGUI.BeginChangeCheck();
             e.displayName = EditorGUILayout.TextField("Label", e.displayName);
             e.imageSprite = (Sprite)EditorGUILayout.ObjectField(
-                "Image (jpg/png Sprite)", e.imageSprite, typeof(Sprite), false);
+                "Image (jpg/png Sprite)  ·  Suggested art 1920×1080 px", e.imageSprite, typeof(Sprite), false);
             e.videoClip = (VideoClip)EditorGUILayout.ObjectField(
-                "Video (mp4)", e.videoClip, typeof(VideoClip), false);
+                "Video (mp4)  ·  Suggested art 1920×1080 px", e.videoClip, typeof(VideoClip), false);
 
             if (e.imageSprite != null)
             {
@@ -4221,7 +4224,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal();
         classPoolAddSprite = (Sprite)EditorGUILayout.ObjectField(
-            "Add Sprite", classPoolAddSprite, typeof(Sprite), false);
+            "Add Sprite  ·  Suggested art 256×256 px (pew draw 64×84)", classPoolAddSprite, typeof(Sprite), false);
         EditorGUI.BeginDisabledGroup(classPoolAddSprite == null);
         if (GUILayout.Button("Add to pool", GUILayout.Width(110)))
         {
@@ -4468,7 +4471,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 ? entry.unitType.ToString()
                 : entry.displayName;
             if (entry.softOptional) label += "  [soft]";
-            EditorGUILayout.LabelField(label, EditorStyles.boldLabel, GUILayout.Width(220f));
+            EditorGUILayout.LabelField(label + "  ·  Suggested art 256×256 px", EditorStyles.boldLabel, GUILayout.Width(320f));
             EditorGUI.BeginChangeCheck();
             entry.facePortrait = (Sprite)EditorGUILayout.ObjectField(
                 entry.facePortrait, typeof(Sprite), false, GUILayout.Height(72f));
@@ -4529,7 +4532,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal();
         pewFaceAddSprite = (Sprite)EditorGUILayout.ObjectField(
-            "Add Sprite", pewFaceAddSprite, typeof(Sprite), false);
+            "Add Sprite  ·  Suggested art 256×256 px", pewFaceAddSprite, typeof(Sprite), false);
         EditorGUI.BeginDisabledGroup(pewFaceAddSprite == null);
         if (GUILayout.Button("Add to pool", GUILayout.Width(110)))
         {
@@ -4789,7 +4792,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal();
         battlePoolAddSprite = (Sprite)EditorGUILayout.ObjectField(
-            "Add Sprite", battlePoolAddSprite, typeof(Sprite), false);
+            "Add Sprite  ·  Suggested art 256×256 px", battlePoolAddSprite, typeof(Sprite), false);
         EditorGUI.BeginDisabledGroup(battlePoolAddSprite == null);
         if (GUILayout.Button("Add to pool", GUILayout.Width(110)))
         {
@@ -4888,7 +4891,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             if (e.softOptional) label += " (soft)";
             EditorGUI.BeginChangeCheck();
             e.battleSprite = (Sprite)EditorGUILayout.ObjectField(
-                label, e.battleSprite, typeof(Sprite), false, GUILayout.Height(56f));
+                label + "  ·  Suggested art 256×256 px", e.battleSprite, typeof(Sprite), false, GUILayout.Height(56f));
             if (EditorGUI.EndChangeCheck())
             {
                 if (e.battleSprite != null && LegendPewPortraitApplier.IsFacePoolSprite(e.battleSprite))
@@ -4942,7 +4945,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             string label = string.IsNullOrEmpty(e.displayName) ? e.unitType.ToString() : e.displayName;
             EditorGUI.BeginChangeCheck();
             e.battleSprite = (Sprite)EditorGUILayout.ObjectField(
-                label, e.battleSprite, typeof(Sprite), false, GUILayout.Height(56f));
+                label + "  ·  Suggested art 256×256 px", e.battleSprite, typeof(Sprite), false, GUILayout.Height(56f));
             if (EditorGUI.EndChangeCheck())
             {
                 if (e.battleSprite != null && LegendPewPortraitApplier.IsFacePoolSprite(e.battleSprite))
@@ -5064,7 +5067,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     selectedCombatAnimIndex = i;
                 EditorGUI.BeginChangeCheck();
                 b.anchorSprite = (Sprite)EditorGUILayout.ObjectField(
-                    "Anchor #" + i, b.anchorSprite, typeof(Sprite), false, GUILayout.Height(48f));
+                    "Anchor #" + i + "  ·  Suggested art 256×256 px", b.anchorSprite, typeof(Sprite), false, GUILayout.Height(48f));
                 if (EditorGUI.EndChangeCheck())
                 {
                     Undo.RecordObject(battleGoodEvilProfile, "Edit Combat Anim Anchor");
@@ -5148,7 +5151,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             EditorGUILayout.BeginHorizontal();
             clip.frames[f] = (Sprite)EditorGUILayout.ObjectField(
-                "  f" + f, clip.frames[f], typeof(Sprite), false);
+                "  f" + f + "  ·  Suggested art 256×256 px", clip.frames[f], typeof(Sprite), false);
             if (GUILayout.Button("×", GUILayout.Width(24)))
             {
                 clip.frames.RemoveAt(f);
@@ -5589,7 +5592,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         s.aspectMultiplier = EditorGUILayout.Vector2Field("Aspect Multiplier", s.aspectMultiplier);
         s.sortingOrder = EditorGUILayout.IntField("Sorting Order", s.sortingOrder);
         s.previewOrOverrideSprite = (Sprite)EditorGUILayout.ObjectField(
-            "Preview / Override Sprite", s.previewOrOverrideSprite, typeof(Sprite), false);
+            "Preview / Override Sprite  ·  Suggested art 256×256 px", s.previewOrOverrideSprite, typeof(Sprite), false);
         s.assignedCharacterId = EditorGUILayout.TextField("Assigned Character Id", s.assignedCharacterId ?? "");
         EditorGUILayout.Space(4);
         EditorGUILayout.LabelField("Slot Stat Upgrades", EditorStyles.miniBoldLabel);
@@ -7734,7 +7737,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     // ═══════════════════════════════════════════════════════════════════════
     // Tab 9 — UI Panels (backpane / borders / corners)
-    // tip: force-sync-cs0246-types — SoftPromote Persist class untouched.
+    // tip: architect-art-suggested-dims — SoftPromote Persist class untouched.
     // ═══════════════════════════════════════════════════════════════════════
 
     const string UiPanelProfileAssetPath = "Assets/Resources/UiPanelDesignProfile.asset";
@@ -7854,6 +7857,94 @@ public class ArthurianArtArchitectWindow : EditorWindow
         return string.IsNullOrEmpty(path) ? (keep ?? "") : path;
     }
 
+    // tip: architect-art-suggested-dims — suggested export sizes sit next to Architect art labels.
+    const float UiArtRefW = 1920f;
+    const float UiArtRefH = 1080f;
+
+    static string FormatArtPx(float w, float h)
+    {
+        return Mathf.RoundToInt(w) + "×" + Mathf.RoundToInt(h) + " px";
+    }
+
+    internal static Vector2 SuggestedPanelArtPixels(UiPanelDesign panel)
+    {
+        string id = panel != null ? (panel.id ?? "") : "";
+        if (string.Equals(id, "unit-info", StringComparison.OrdinalIgnoreCase)) return new Vector2(520f, 720f);
+        if (string.Equals(id, "legends", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.92f, UiArtRefH * 0.88f);
+        if (string.Equals(id, "parish-help", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.64f, UiArtRefH * 0.68f);
+        if (string.Equals(id, "church-intro", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.76f, UiArtRefH * 0.54f);
+        if (string.Equals(id, "warband", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.84f, UiArtRefH * 0.84f);
+        if (string.Equals(id, "warband-extras", StringComparison.OrdinalIgnoreCase)) return new Vector2(268f, 168f);
+        if (string.Equals(id, "save-slots", StringComparison.OrdinalIgnoreCase)) return new Vector2(560f, 300f);
+        if (string.Equals(id, "victory", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW, UiArtRefH);
+        if (string.Equals(id, "victory-gold", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.235f, UiArtRefH * 0.292f);
+        if (string.Equals(id, "victory-top", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.230f, UiArtRefH * 0.292f);
+        if (string.Equals(id, "victory-deaths", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.230f, UiArtRefH * 0.292f);
+        if (string.Equals(id, "victory-survivors", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.235f, UiArtRefH * 0.292f);
+        if (string.Equals(id, "victory-promotions", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW * 0.88f, UiArtRefH * 0.122f);
+        if (string.Equals(id, "victory-reward-0", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(id, "victory-reward-1", StringComparison.OrdinalIgnoreCase))
+            return new Vector2(UiArtRefW * 0.34f, UiArtRefH * 0.166f);
+        if (id.StartsWith("kings-draft-", StringComparison.OrdinalIgnoreCase))
+            return new Vector2(UiArtRefW * 0.26f, UiArtRefH * 0.144f);
+        if (string.Equals(id, "battle-legend", StringComparison.OrdinalIgnoreCase)) return new Vector2(420f, 268f);
+        if (string.Equals(id, "battle-legend-toggle", StringComparison.OrdinalIgnoreCase)) return new Vector2(120f, 36f);
+        if (string.Equals(id, "war-march", StringComparison.OrdinalIgnoreCase)) return new Vector2(640f, 300f);
+        if (string.Equals(id, "church-hud", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW - 8f, 88f);
+        if (string.Equals(id, "awards", StringComparison.OrdinalIgnoreCase)) return new Vector2(460f, 540f);
+        if (string.Equals(id, "dice", StringComparison.OrdinalIgnoreCase)) return new Vector2(560f, 520f);
+        if (string.Equals(id, "negotiate", StringComparison.OrdinalIgnoreCase)) return new Vector2(520f * 0.92f, 720f * 0.84f);
+        if (string.Equals(id, "main-menu", StringComparison.OrdinalIgnoreCase)) return new Vector2(UiArtRefW, UiArtRefH);
+        if (panel != null && string.Equals(panel.section, "victory", StringComparison.OrdinalIgnoreCase))
+            return new Vector2(UiArtRefW * 0.34f, UiArtRefH * 0.18f);
+        if (panel != null && string.Equals(panel.section, "quest", StringComparison.OrdinalIgnoreCase))
+            return new Vector2(UiArtRefW * 0.72f, UiArtRefH * 0.62f);
+        return new Vector2(640f, 400f);
+    }
+
+    internal static string SuggestedPanelArtSize(UiPanelDesign panel)
+    {
+        Vector2 size = SuggestedPanelArtPixels(panel);
+        return "Suggested art " + FormatArtPx(size.x, size.y) + " at 1920×1080";
+    }
+
+    internal static string SuggestedSliceArtSize(UiPanelDesign panel, string sliceLabel)
+    {
+        Vector2 panelSize = SuggestedPanelArtPixels(panel);
+        float border = panel != null && panel.slices != null ? panel.slices.borderThickness : 18f;
+        float corner = panel != null && panel.slices != null ? panel.slices.cornerSize : 28f;
+        border = Mathf.Max(4f, border);
+        corner = Mathf.Max(8f, corner);
+        string key = sliceLabel ?? "";
+        if (key.IndexOf("backpane", StringComparison.OrdinalIgnoreCase) >= 0)
+            return FormatArtPx(panelSize.x, panelSize.y);
+        if (key.IndexOf("border left", StringComparison.OrdinalIgnoreCase) >= 0
+            || key.IndexOf("border right", StringComparison.OrdinalIgnoreCase) >= 0)
+            return FormatArtPx(border, panelSize.y);
+        if (key.IndexOf("border top", StringComparison.OrdinalIgnoreCase) >= 0
+            || key.IndexOf("border bottom", StringComparison.OrdinalIgnoreCase) >= 0)
+            return FormatArtPx(panelSize.x, border);
+        if (key.IndexOf("corner", StringComparison.OrdinalIgnoreCase) >= 0)
+            return FormatArtPx(corner, corner);
+        return FormatArtPx(panelSize.x, panelSize.y);
+    }
+
+    internal static string SuggestedButtonArtSize(UiButtonDesign btn)
+    {
+        string id = btn != null ? (btn.id ?? "") : "";
+        if (string.Equals(id, "hud-menu", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(120f, 60f);
+        if (string.Equals(id, "hud-dice", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(108f, 60f);
+        if (string.Equals(id, "hud-legends", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(128f, 60f);
+        if (string.Equals(id, "hud-warband", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(160f, 60f);
+        if (string.Equals(id, "hud-awards", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(128f, 60f);
+        if (string.Equals(id, "hud-march", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(196f, 60f);
+        if (string.Equals(id, "victory-next-night", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(id, "victory-end-run", StringComparison.OrdinalIgnoreCase))
+            return FormatArtPx(156f, 34f);
+        if (id.StartsWith("menu-", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(300f, 52f);
+        return FormatArtPx(300f, 52f);
+    }
+
     void DrawUiPanelsTab()
     {
         if (uiPanelDesignProfile == null)
@@ -7865,6 +7956,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             "Sections: Unit info (Panel_Dossier), Quest / Legends (CodexPanel), Warband, Save slots (SlotsPanel), Victory styles, Battle scene legend (LegendPanel).\n"
             + "Each panel uses backpane, border left, border right, border top, border bottom, "
             + "corner left-bottom, corner left-top, corner right-top, corner right-bottom, plus background color.\n"
+            + "Suggested art sizes sit next to each panel and slice. Sizes are Play Mode pixels at 1920×1080.\n"
             + "Accepts png, jpeg, and jpg. Preview windows show unsaved changes. Save UI Panels writes Play Mode.\n"
             + "Tabs 1–8 stay. HUD button label stays Legends.",
             MessageType.Info);
@@ -7934,6 +8026,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             if (GUILayout.Toggle(selected, panel.displayName + "  (" + panel.id + ")", EditorStyles.foldoutHeader) && !selected)
                 uiPanelSelected = i;
             GUILayout.FlexibleSpace();
+            GUILayout.Label(SuggestedPanelArtSize(panel), EditorStyles.miniLabel, GUILayout.Width(250));
             GUILayout.Label(panel.HasCustomDesign() ? "styled" : "empty", EditorStyles.miniLabel, GUILayout.Width(52));
             EditorGUILayout.EndHorizontal();
 
@@ -7946,6 +8039,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 panel.section = EditorGUILayout.TextField("Section", panel.section);
                 panel.applyBackgroundColor = EditorGUILayout.Toggle("Apply background color", panel.applyBackgroundColor);
                 panel.backgroundColor = EditorGUILayout.ColorField("Background color", panel.backgroundColor);
+                EditorGUILayout.LabelField("Suggested art", SuggestedPanelArtSize(panel));
                 panel.slices.borderThickness = EditorGUILayout.Slider("Border thickness", panel.slices.borderThickness, 4f, 64f);
                 panel.slices.cornerSize = EditorGUILayout.Slider("Corner size", panel.slices.cornerSize, 8f, 96f);
 
@@ -7997,7 +8091,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     void DrawPanelSliceRow(UiPanelDesign panel, string label, ref Sprite sprite, ref string path)
     {
         EditorGUILayout.BeginHorizontal();
-        sprite = (Sprite)EditorGUILayout.ObjectField(label, sprite, typeof(Sprite), false);
+        sprite = (Sprite)EditorGUILayout.ObjectField(label + "  ·  " + SuggestedSliceArtSize(panel, label), sprite, typeof(Sprite), false);
         if (GUILayout.Button("Import png/jpg", GUILayout.Width(110)))
         {
             var imported = ImportUiDesignImage(label + " for " + (panel != null ? panel.id : "panel"));
@@ -8093,6 +8187,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUILayout.LabelField("HUD & Menu Buttons — titles and font styles", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
             "Design HUD and menu buttons. Customize the title, font asset, font style, size, and color.\n"
+            + "Suggested art sizes sit next to each button fill. Sizes are Play Mode pixels at 1920×1080.\n"
             + "The HUD Legends button title stays Legends. Live Warband and Awards counts stay live until Apply title is on.\n"
             + "Play Mode reads UiButtonDesignProfile in Resources. Tabs 1–9 stay.",
             MessageType.Info);
@@ -8157,6 +8252,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             if (GUILayout.Toggle(selected, btn.displayName + "  (" + btn.objectName + ")", EditorStyles.foldoutHeader) && !selected)
                 uiButtonSelected = i;
             GUILayout.FlexibleSpace();
+            GUILayout.Label("Suggested art " + SuggestedButtonArtSize(btn), EditorStyles.miniLabel, GUILayout.Width(160));
             GUILayout.Label(btn.lockTitle ? "Legends" : (btn.font != null ? "FONT" : "default"), EditorStyles.miniLabel, GUILayout.Width(64));
             EditorGUILayout.EndHorizontal();
 
@@ -8202,7 +8298,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 btn.fontColor = EditorGUILayout.ColorField("Font color", btn.fontColor);
                 if (EditorGUI.EndChangeCheck()) btn.applyFontColor = true;
                 btn.applyFontColor = EditorGUILayout.Toggle("Apply font color", btn.applyFontColor);
-                btn.fillSprite = (Sprite)EditorGUILayout.ObjectField("Button fill (png/jpg)", btn.fillSprite, typeof(Sprite), false);
+                btn.fillSprite = (Sprite)EditorGUILayout.ObjectField(
+                    "Button fill (png/jpg)  ·  Suggested art " + SuggestedButtonArtSize(btn),
+                    btn.fillSprite, typeof(Sprite), false);
                 EditorGUILayout.BeginHorizontal();
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("Import fill png/jpg", GUILayout.Width(150)))
@@ -8405,6 +8503,7 @@ public class SomersetUiPanelPreviewWindow : EditorWindow
         design.EnsureSlices();
         EditorGUILayout.LabelField(design.displayName + "  →  " + design.targetObjectName);
         EditorGUILayout.LabelField("Section", UiPanelDesignProfile.SectionLabel(design.section));
+        EditorGUILayout.LabelField("Suggested art", ArthurianArtArchitectWindow.SuggestedPanelArtSize(design));
         Rect r = GUILayoutUtility.GetRect(360f, 240f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
         ArthurianArtArchitectWindow.DrawUiPanelPreviewRect(
             r, design, design.slices, ArthurianArtArchitectWindow.SamplePanelCopy(design));
@@ -8444,6 +8543,7 @@ public class SomersetUiButtonPreviewWindow : EditorWindow
             return;
         }
         EditorGUILayout.LabelField(design.displayName + "  →  " + design.objectName);
+        EditorGUILayout.LabelField("Suggested art", ArthurianArtArchitectWindow.SuggestedButtonArtSize(design));
         Rect r = GUILayoutUtility.GetRect(280f, 64f, GUILayout.ExpandWidth(true));
         ArthurianArtArchitectWindow.DrawButtonPreviewRect(r, design);
         EditorGUILayout.HelpBox("HUD Legends title stays Legends. Click Save HUD & Menu Buttons on Tab 10 to write Play Mode.", MessageType.None);
