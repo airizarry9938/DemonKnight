@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 25"
+Write-Host "Recover-DraftCapLand script 26"
 $TipId = "safe-mode-ignore"
 $FallbackRef = "cursor/safe-mode-ignore-113d"
 $MainSha = "b4625a2de92a5970ce613114b1b4e17bbf19e550"
@@ -151,33 +151,73 @@ function Convert-GitHubContentsBody([string]$Text) {
     return [System.Text.Encoding]::UTF8.GetString($bytes)
 }
 
-function Download-One([string]$Url, [hashtable]$Headers) {
-    $tmp = [System.IO.Path]::GetTempFileName()
+function Decode-DownloadBytes([byte[]]$Bytes) {
+    if ($Bytes.Length -ge 2 -and $Bytes[0] -eq 0xFF -and $Bytes[1] -eq 0xFE) {
+        return [System.Text.Encoding]::Unicode.GetString($Bytes, 2, $Bytes.Length - 2)
+    }
+    if ($Bytes.Length -ge 2 -and $Bytes[0] -eq 0xFE -and $Bytes[1] -eq 0xFF) {
+        return [System.Text.Encoding]::BigEndianUnicode.GetString($Bytes, 2, $Bytes.Length - 2)
+    }
+    $offset = 0
+    if ($Bytes.Length -ge 3 -and $Bytes[0] -eq 0xEF -and $Bytes[1] -eq 0xBB -and $Bytes[2] -eq 0xBF) { $offset = 3 }
+    $utf8 = [System.Text.Encoding]::UTF8.GetString($Bytes, $offset, $Bytes.Length - $offset)
+    # Windows PowerShell 5.1 can save a text/plain download as UTF-16. Reading those
+    # bytes as UTF-8 hides ASCII tokens such as GetEntityId.
+    if ($utf8.IndexOf([char]0) -ge 0) {
+        return [System.Text.Encoding]::Unicode.GetString($Bytes)
+    }
+    return $utf8
+}
+
+function Download-Bytes([string]$Url, [hashtable]$Headers) {
+    $req = [System.Net.HttpWebRequest]::Create($Url)
+    $req.Method = "GET"
+    $req.UserAgent = "DemonKnight-SafeMode-Recover"
+    $req.Timeout = 60000
+    $req.ReadWriteTimeout = 60000
+    $req.AutomaticDecompression = [System.Net.DecompressionMethods]::GZip -bor [System.Net.DecompressionMethods]::Deflate
+    $req.AllowAutoRedirect = $true
+    if ($Headers) {
+        foreach ($key in @($Headers.Keys)) {
+            if ($key -eq "User-Agent") { continue }
+            if ($key -eq "Accept") { $req.Accept = [string]$Headers[$key]; continue }
+            $req.Headers[[string]$key] = [string]$Headers[$key]
+        }
+    }
+    $resp = $null
     try {
-        $req = @{ Uri = $Url; OutFile = $tmp; UseBasicParsing = $true; Headers = $Headers }
-        if ($Headers -and $Headers.ContainsKey("Accept")) {
-            # Accept is a restricted header on Windows PowerShell 5.1.
-            $req.Headers = @{}
-            foreach ($key in $Headers.Keys) {
-                if ($key -ne "Accept") { $req.Headers[$key] = $Headers[$key] }
-            }
-        }
-        try {
-            Invoke-WebRequest @req
-        }
-        catch {
-            # Retry without a custom header set if the restricted Accept header was rejected.
-            Invoke-WebRequest -Uri $Url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "DemonKnight-SafeMode-Recover" }
-        }
-        $bytes = [System.IO.File]::ReadAllBytes($tmp)
-        if ($bytes.Length -lt 20) { throw "empty download" }
-        $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-        if (Test-HttpFailureBody $text) { throw "download was HTML or a short 404 body ($($bytes.Length) bytes)" }
-        return Convert-GitHubContentsBody $text
+        $resp = $req.GetResponse()
+        $stream = $resp.GetResponseStream()
+        $ms = New-Object System.IO.MemoryStream
+        $stream.CopyTo($ms)
+        return $ms.ToArray()
     }
     finally {
-        if (Test-Path $tmp) { Remove-Item $tmp -Force }
+        if ($resp) { $resp.Close() }
     }
+}
+
+function Download-One([string]$Url, [hashtable]$Headers) {
+    # Do not use Invoke-WebRequest -OutFile. Windows PowerShell 5.1 can rewrite a
+    # text/plain response, and the later UTF-8 read then misses GetEntityId.
+    $bytes = Download-Bytes $Url $Headers
+    if ($bytes.Length -lt 20) { throw "empty download" }
+    $text = Decode-DownloadBytes $bytes
+    if (Test-HttpFailureBody $text) { throw "download was HTML or a short 404 body ($($bytes.Length) bytes)" }
+    return Convert-GitHubContentsBody $text
+}
+
+function Read-DiskText([string]$Path) {
+    return Decode-DownloadBytes ([System.IO.File]::ReadAllBytes($Path))
+}
+
+function Write-DiskText([string]$Path, [string]$Body) {
+    if (Test-Path $Path) {
+        $item = Get-Item -LiteralPath $Path
+        if ($item.IsReadOnly) { $item.IsReadOnly = $false }
+    }
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($Path, $Body, $utf8)
 }
 
 function Download-Api([string]$Rel, [string]$FromRef) {
@@ -397,8 +437,12 @@ foreach ($rel in $Paths) {
         $dest = Join-Path $root ($rel -replace "/", [IO.Path]::DirectorySeparatorChar)
         $dir = Split-Path $dest -Parent
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
-        $utf8 = New-Object System.Text.UTF8Encoding $false
-        [System.IO.File]::WriteAllText($dest, $body, $utf8)
+        Write-DiskText $dest $body
+        if ($rel.EndsWith("PaperDollSeatView.cs")) {
+            $written = Read-DiskText $dest
+            Assert-Body "PaperDollSeatView.cs" $written
+            Write-Host ("PaperDollSeatView.cs on disk starts: " + ($written.Split("`n")[0].Trim()))
+        }
         $ok++
         Write-Host "OK  $rel"
     }
@@ -423,15 +467,17 @@ if (Test-Path $persistPath) {
 
 $gl = Join-Path $root "Assets\Scripts\Systems\GameLoopManager.cs"
 if (-not (Test-Path $gl)) { throw "GameLoopManager.cs missing after recovery" }
-$glBody = [System.IO.File]::ReadAllText($gl)
+$glBody = Read-DiskText $gl
 Assert-Body "GameLoopManager.cs" $glBody
 
 $paper = Join-Path $root "Assets\Scripts\UI\PaperDollSeatView.cs"
 if (-not (Test-Path $paper)) { throw "PaperDollSeatView.cs missing after recovery" }
-$paperBody = [System.IO.File]::ReadAllText($paper)
+$paperBody = Read-DiskText $paper
 try { Assert-Body "PaperDollSeatView.cs" $paperBody }
 catch {
-    throw "PaperDollSeatView.cs on disk is still missing the GetEntityId fix. The download did not replace it. $($_.Exception.Message)"
+    $head = ""
+    if ($paperBody) { $head = $paperBody.Split("`n")[0].Trim() }
+    throw "PaperDollSeatView.cs on disk is still missing the GetEntityId fix. The download did not replace it. Disk starts: $head. $($_.Exception.Message)"
 }
 
 Write-Host ""
