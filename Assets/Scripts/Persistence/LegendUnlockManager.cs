@@ -1,3 +1,4 @@
+// tip: grudge-legend-cs0103 — Force Delete must never wipe LegendUnlockManager; callers CS0103 if this type file is gone.
 using System;
 using System.Collections.Generic;
 using System.IO;
