@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -149,7 +150,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "battle-video-display";
+    public const string TipPackageId = "pew-bookmark";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1393,6 +1394,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1426,6 +1428,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1616,6 +1619,7 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
@@ -1819,7 +1823,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battle-video-display)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (pew-bookmark)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2989,6 +2993,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0

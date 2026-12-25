@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -504,6 +505,7 @@ namespace ArthurianAutobattler
 
             VictoryStarBadge.Apply(btnObj.transform, recruit);
             FavoriteHeartBadge.Apply(btnObj.transform, recruit);
+            BookmarkPewBadge.Apply(btnObj.transform, recruit);
 
             Button btn = btnObj.GetComponent<Button>();
             if (btn != null)
@@ -775,16 +777,16 @@ namespace ArthurianAutobattler
 
         public void MediateSelectedRecruit()
         {
-            // tip: negotiate-bribe — Mediate retired; route to church Negotiate for warband rivals.
+            // tip: pew-bookmark — unit-panel button is Bookmark. Hire rivalry still opens Negotiate.
             if (GameLoopManager.Instance != null
-                && GameLoopManager.Instance.TryBlockPausedTownAction("Negotiate"))
+                && GameLoopManager.Instance.TryBlockPausedTownAction("Bookmark"))
                 return;
 
             var church = FindFirstObjectByType<SomersetChurchUI>()
                          ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
             if (church != null)
             {
-                DemonKnightCompatApi.ChurchInvokeMediate(church);
+                church.ToggleSelectedBookmark();
                 UpdateHUD();
                 return;
             }
@@ -899,30 +901,17 @@ namespace ArthurianAutobattler
                 trainSpeedButton.interactable = canTrainPay;
                 SetButtonLabel(trainSpeedButton, trainLbl("SPD"));
             }
-            // tip: negotiate-bribe — Negotiate on hired warband rivals that still need a bribe.
+            // tip: pew-bookmark — unit-panel Negotiate becomes Bookmark.
             if (mediateRivalryButton != null)
             {
-                var loop = GameLoopManager.Instance;
-                var party = loop != null ? loop.recruitedParty : null;
-                bool hired = selectedRecruit != null && party != null
-                             && (party.Contains(selectedRecruit)
-                                 || (!string.IsNullOrEmpty(selectedRecruit.unitID)
-                                     && party.Exists(m => m != null && m.unitID == selectedRecruit.unitID)));
-                bool needsBribe = hired
-                                  && selectedRecruit != null
-                                  && !selectedRecruit.isBribedThisWave
-                                  && PartySynergyEvaluator.HasActiveRivalryForUnit(selectedRecruit, party);
-                mediateRivalryButton.gameObject.SetActive(needsBribe);
-                if (needsBribe)
+                bool show = selectedRecruit != null;
+                mediateRivalryButton.gameObject.SetActive(show);
+                if (show)
                 {
-                    int fee = loop != null
-                        ? loop.CurrentBribeFee(selectedRecruit)
-                        : RivalryEvaluator.PaidBribeFee(selectedRecruit);
-                    bool hasFree = loop != null && loop.freeBribeCharges > 0;
-                    mediateRivalryButton.interactable = hasFree || playerGold >= fee;
+                    mediateRivalryButton.interactable = true;
                     var medLbl = mediateRivalryButton.GetComponentInChildren<TextMeshProUGUI>();
                     if (medLbl != null)
-                        medLbl.text = hasFree ? "Negotiate (FREE)" : $"Negotiate (+{RivalryEvaluator.FormatBribeFeeSplit(selectedRecruit)})";
+                        medLbl.text = selectedRecruit.isBookmarked ? "Bookmarked" : "Bookmark";
                 }
             }
         }

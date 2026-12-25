@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -166,7 +167,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "ab0f222da0df424efd5a476410e116f61f7ec140"; // pin → battle-video-display feature ab0f222
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-video-display";
+    private const string ExpectedPackageId = "pew-bookmark";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1255,6 +1256,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1410,6 +1412,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1458,6 +1461,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1537,6 +1541,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1592,6 +1597,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1678,6 +1684,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EditorTipHostPaths", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
@@ -1811,6 +1818,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -1970,6 +1978,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
@@ -4130,6 +4139,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4524,6 +4534,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4538,6 +4549,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0))
@@ -4565,6 +4577,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4646,6 +4659,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4682,6 +4696,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4701,6 +4716,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4734,6 +4750,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4767,6 +4784,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4799,6 +4817,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4821,6 +4840,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -4842,6 +4862,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                         || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
@@ -5856,6 +5877,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
@@ -6196,6 +6218,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
@@ -6245,6 +6268,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
@@ -6335,6 +6359,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victoryRewardPicked")
                    && body.Contains("FormatVictoryGoldLedgerHeader")
                    && body.Contains("FitCardHelpScroll")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
@@ -6422,6 +6447,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
@@ -6464,6 +6490,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
@@ -6506,6 +6533,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
@@ -6549,6 +6577,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("pew-bookmark")
                    && body.Contains("battle-video-display")
                    && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")

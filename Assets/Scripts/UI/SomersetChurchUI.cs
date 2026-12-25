@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -432,7 +433,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (mediateButton != null)
             {
                 mediateButton.onClick = new Button.ButtonClickedEvent();
-                mediateButton.onClick.AddListener(Mediate);
+                mediateButton.onClick.AddListener(ToggleSelectedBookmark);
             }
             if (hireButton != null)
             {
@@ -732,8 +733,8 @@ public class SomersetChurchUI : MonoBehaviour
                 new Vector2(pad + third + gap, 132f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
             EnsureDossierButtonChild(root, "TrainSPD", "SPD 50g",
                 new Vector2(pad + (third + gap) * 2f, 132f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
-            EnsureDossierButtonChild(root, "Mediate", "Negotiate",
-                new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f), new Color(0.30f, 0.20f, 0.35f));
+            EnsureDossierButtonChild(root, "Mediate", "Bookmark",
+                new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f), new Color(0.16f, 0.42f, 0.22f));
             // tip: scout-sell-battle-pews — Dismiss → Sell (hire/2 refund).
             EnsureDossierButtonChild(root, "DismissBtn", "Sell",
                 new Vector2(pad + inner * 0.62f + gap, 68f), new Vector2(inner * 0.38f - gap, 42f),
@@ -918,7 +919,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             if (mediateButton == null)
             {
-                var b = root.Find("Mediate");
+                var b = root.Find("Mediate") ?? root.Find("Bookmark") ?? root.Find("Negotiate");
                 if (b != null) mediateButton = b.GetComponent<Button>();
             }
 
@@ -2987,6 +2988,7 @@ public class SomersetChurchUI : MonoBehaviour
                     EnsureSeatImageAssignedOnly(go, poolSprite ?? authored?.previewOrOverrideSprite, recruit);
                     VictoryStarBadge.Apply(go.transform, recruit);
                     FavoriteHeartBadge.Apply(go.transform, recruit);
+                    BookmarkPewBadge.Apply(go.transform, recruit);
                     Button btn = go.GetComponent<Button>();
                     if (btn != null)
                     {
@@ -3517,6 +3519,7 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyUnitInfoDockLayout();
             RaiseHudAboveUnitInfoDock();
             RefreshDossier();
+            SetDossierActionButtonsVisible(false);
             ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
         }
 
@@ -3743,8 +3746,12 @@ public class SomersetChurchUI : MonoBehaviour
             HideChild(dossierModal.transform, "TrainTank");
             HideChild(dossierModal.transform, "TrainRanged");
 
-            // tip: fix-church-recruit-inspect — Mediate + Dismiss share the bottom action row.
+            // tip: pew-bookmark — Bookmark + Sell share the bottom action row.
             PlaceChild(dossierModal.transform, "Mediate",
+                new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f));
+            PlaceChild(dossierModal.transform, "Negotiate",
+                new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f));
+            PlaceChild(dossierModal.transform, "Bookmark",
                 new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f));
             PlaceChild(dossierModal.transform, "DismissBtn",
                 new Vector2(pad + inner * 0.62f + gap, 68f), new Vector2(inner * 0.38f - gap, 42f));
@@ -4173,29 +4180,40 @@ public class SomersetChurchUI : MonoBehaviour
                     ApplyHudButtonLabel(sellBtn, inParty ? $"Sell {refund}g" : "Sell");
                 }
             }
-            // tip: negotiate-bribe — hide global Mediate. Show Negotiate on hired warband rivals
-            // that still need a bribe this wave (BribeFee / free charge only).
-            RefreshNegotiateDossierButton();
+            // tip: pew-bookmark — unit panel button is Bookmark, not Negotiate.
+            // Rivalry hire still opens the Negotiate overlay (Force Hire / Pay Bribe / Free Bribe).
+            RefreshBookmarkDossierButton();
         }
 
-        void RefreshNegotiateDossierButton()
+        void RefreshBookmarkDossierButton()
         {
+            if (dossierModal != null)
+            {
+                var root = dossierModal.transform;
+                var mediate = root.Find("Mediate");
+                var negotiate = root.Find("Negotiate");
+                var bookmark = root.Find("Bookmark");
+                if (mediateButton == null)
+                {
+                    var host = mediate ?? bookmark ?? negotiate;
+                    if (host != null) mediateButton = host.GetComponent<Button>();
+                }
+                // Scene builder used to author a Negotiate child. Hide a leftover duplicate.
+                if (negotiate != null && mediateButton != null && negotiate.gameObject != mediateButton.gameObject)
+                    negotiate.gameObject.SetActive(false);
+            }
             if (mediateButton == null) return;
-            var loop = GameLoopManager.Instance;
-            var party = loop != null ? loop.recruitedParty : null;
-            bool hired = IsSelectedHired();
-            bool needsBribe = hired
-                              && selected != null
-                              && !selected.isBribedThisWave
-                              && PartySynergyEvaluator.HasActiveRivalryForUnit(selected, party);
-            mediateButton.gameObject.SetActive(needsBribe);
-            if (!needsBribe) return;
-            int paidFee = loop != null ? loop.CurrentBribeFee(selected) : RivalryEvaluator.PaidBribeFee(selected);
-            string feeSplit = RivalryEvaluator.FormatBribeFeeSplit(selected);
-            bool hasFree = loop != null && loop.freeBribeCharges > 0;
-            mediateButton.interactable = hasFree || (Town != null && Town.playerGold >= paidFee);
-            ApplyHudButtonLabel(mediateButton,
-                hasFree ? "Negotiate (FREE)" : $"Negotiate (+{feeSplit})");
+            bool show = selected != null && unitSelectionMenuOpen;
+            mediateButton.gameObject.SetActive(show);
+            if (!show) return;
+            mediateButton.interactable = true;
+            bool marked = selected.isBookmarked;
+            ApplyHudButtonLabel(mediateButton, marked ? "Bookmarked" : "Bookmark");
+            var img = mediateButton.GetComponent<Image>();
+            if (img != null)
+                img.color = marked
+                    ? new Color(0.16f, 0.55f, 0.24f)
+                    : new Color(0.16f, 0.42f, 0.22f);
         }
 
         /// <summary>
@@ -4423,7 +4441,24 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// tip: negotiate-bribe — Mediate retired. Button now opens Negotiate for hired warband rivals.
+        /// tip: pew-bookmark — unit-panel button toggles the green pew bookmark.
+        /// Mediate() stays so rivalry hire / CompatApi can still open Negotiate.
+        /// </summary>
+        public void ToggleSelectedBookmark()
+        {
+            if (Town == null || GameLoopManager.Instance == null) return;
+            if (GameLoopManager.Instance.TryBlockPausedTownAction("Bookmark")) return;
+            if (selected == null) return;
+            BookmarkPewBadge.ToggleBookmark(selected);
+            RefreshBookmarkDossierButton();
+            RefreshPewVeteranBadges();
+            WriteStatusFeedback(selected.isBookmarked
+                ? "<color=#3DDC55>Bookmarked.</color> Green circle on the pew sprite."
+                : "<color=#C8B89A>Bookmark removed.</color>");
+        }
+
+        /// <summary>
+        /// tip: negotiate-bribe — Mediate retired. Hire rivalry still opens Negotiate.
         /// </summary>
         public void Mediate()
         {
@@ -6595,7 +6630,7 @@ public class SomersetChurchUI : MonoBehaviour
             string[] names =
             {
                 "ScoutBtn", "InvestigateBtn", "FullReportBtn", "HireBtn",
-                "TrainATK", "TrainHP", "TrainSPD", "Mediate", "DismissBtn", "DossierCloseX"
+                "TrainATK", "TrainHP", "TrainSPD", "Mediate", "Negotiate", "Bookmark", "DismissBtn", "DossierCloseX"
             };
             for (int i = 0; i < names.Length; i++)
             {
@@ -6831,6 +6866,7 @@ public class SomersetChurchUI : MonoBehaviour
                 }
                 VictoryStarBadge.Apply(child, recruit);
                 FavoriteHeartBadge.Apply(child, recruit);
+                BookmarkPewBadge.Apply(child, recruit);
             }
         }
 

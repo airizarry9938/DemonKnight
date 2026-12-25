@@ -1,3 +1,4 @@
+// tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
@@ -352,8 +353,8 @@ public static class ArthurianSceneBuilder
             new Vector2(pad + third + gap, 132f), new Vector2(third, 44f), new Color(0.35f, 0.22f, 0.15f));
         townUI.trainSpeedButton = CreateButton(dossier.transform, "TrainSPD", "SPD 50g",
             new Vector2(pad + (third + gap) * 2f, 132f), new Vector2(third, 44f), new Color(0.22f, 0.28f, 0.18f));
-        townUI.mediateRivalryButton = CreateButton(dossier.transform, "Negotiate", "Negotiate",
-            new Vector2(pad, 68f), new Vector2(inner, 42f), new Color(0.30f, 0.20f, 0.35f));
+        townUI.mediateRivalryButton = CreateButton(dossier.transform, "Bookmark", "Bookmark",
+            new Vector2(pad, 68f), new Vector2(inner * 0.62f, 42f), new Color(0.16f, 0.42f, 0.22f));
 
         // Legend Codex modal — near full-screen so all 10 recipes + Fuse buttons fit.
         GameObject codexPanel = CreatePanel(townCanvasObj.transform, "CodexPanel",
