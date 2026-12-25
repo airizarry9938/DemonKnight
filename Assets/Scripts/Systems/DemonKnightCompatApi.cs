@@ -1,3 +1,4 @@
+// tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
 // tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
@@ -219,6 +220,8 @@ namespace ArthurianAutobattler
                 Debug.LogWarning("[DemonKnight] BattlefieldVisualizer missing — March continues without arena bind.");
                 return;
             }
+            // tip: fight-video-after-march — bind or create the arena before ApplyVideoBackground.
+            BattlefieldVisualizer.EnsureBattlefieldArena();
             if (!TryInvoke(viz, "ResolveArenaBindings"))
                 Debug.LogWarning("[DemonKnight] ResolveArenaBindings missing — Sync BattlefieldVisualizer.cs.");
             if (!TryInvoke(viz, "ApplyBackgroundArt"))

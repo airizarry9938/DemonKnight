@@ -1,3 +1,4 @@
+// tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
 // tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
@@ -172,7 +173,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "06f9796a74607b8c763015178634f2f45f791f8f"; // pin → enemy-stun feature 06f9796
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "enemy-stun";
+    private const string ExpectedPackageId = "fight-video-after-march";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1242,6 +1243,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                 || body.IndexOf("StartBattleAfterVideoReady", StringComparison.Ordinal) < 0
+                || body.IndexOf("EnsureBattlefieldArena", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-purse-legends", StringComparison.Ordinal) < 0
@@ -1263,6 +1265,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1424,6 +1427,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1478,6 +1482,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1563,6 +1568,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1624,6 +1630,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1716,6 +1723,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1855,6 +1863,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -2020,6 +2029,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4186,6 +4196,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4586,6 +4597,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4606,6 +4618,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4639,6 +4652,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4726,6 +4740,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4768,6 +4783,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4793,6 +4809,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4832,6 +4849,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4871,6 +4889,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4909,6 +4928,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4937,6 +4957,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -4964,6 +4985,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                         || text.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                         || text.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -5600,6 +5622,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("FitBattleCamera", StringComparison.Ordinal) < 0
                 || text.IndexOf("battle-zoom-out", StringComparison.Ordinal) < 0
                 || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
+                || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
+                || text.IndexOf("EnsureBattlefieldArena", StringComparison.Ordinal) < 0
                 || text.IndexOf("Battle video first frame", StringComparison.Ordinal) < 0
                 || text.IndexOf("videoNativeW", StringComparison.Ordinal) < 0)
                 throw new Exception("BattlefieldVisualizer missing tip arena/visual markers (" + source + ")");
@@ -5987,6 +6011,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6334,6 +6359,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6390,6 +6416,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6486,6 +6513,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FormatVictoryGoldLedgerHeader")
                    && body.Contains("FitCardHelpScroll")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6579,6 +6607,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6627,6 +6656,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6675,6 +6705,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6724,6 +6755,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
                    && body.Contains("enemy-stun")
+                   && body.Contains("fight-video-after-march")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
                    && body.Contains("battle-visualizer-cs0136")
@@ -6825,6 +6857,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FitBattleCamera")
                    && body.Contains("battle-zoom-out")
                    && body.Contains("fight-video-start-order")
+                   && body.Contains("fight-video-after-march")
+                   && body.Contains("EnsureBattlefieldArena")
                    && body.Contains("Battle video first frame")
                    && body.Contains("videoNativeW")
                    && (body.Contains("sync-pin-hardtip-actors")
