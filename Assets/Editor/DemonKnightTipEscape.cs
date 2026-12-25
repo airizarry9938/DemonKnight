@@ -1,3 +1,4 @@
+// tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
 // tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
@@ -148,7 +149,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "fast-force-delete";
+    public const string TipPackageId = "battle-video-display";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1392,6 +1393,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
@@ -1424,6 +1426,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
@@ -1613,6 +1616,7 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
             {
@@ -1725,7 +1729,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "ccff7930d014466bf6726e49c78efb7ef7db1b34"; // HardTip SHA fallback → fast-force-delete feature ccff793
+            hard = "ab0f222da0df424efd5a476410e116f61f7ec140"; // HardTip SHA fallback → battle-video-display feature ab0f222
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1815,7 +1819,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fast-force-delete)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (battle-video-display)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2985,6 +2989,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("SpriteIdentityKey", StringComparison.Ordinal) < 0

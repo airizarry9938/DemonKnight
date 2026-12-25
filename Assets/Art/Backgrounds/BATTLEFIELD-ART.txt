@@ -15,12 +15,12 @@ VIDEO LOOP (fight scene)
   Also: Assets/Resources/Art/Backgrounds/BattlefieldLoop.mp4 (auto-load)
   Or:   Assets/StreamingAssets/BattlefieldLoop.mp4
   Or:   Architect Tab 3 · Churchyard Battle → Video
-  BattleVideoBackground quad uses the same cover plane as the still.
+  BattleVideoBackground RawImage uses the same cover plane as the still.
 
 HIERARCHY
   BattlefieldArena
     BattleBackground          ← still SpriteRenderer (cover-scaled to stage)
-    BattleVideoBackground     ← Quad + RT (cover-scaled 14×8 aspect)
+    BattleVideoBackground     ← RawImage + RT (cover-scaled 14×8 aspect)
     PlayerSlots / EnemySlots
 
 ARCHITECT TAB 2
