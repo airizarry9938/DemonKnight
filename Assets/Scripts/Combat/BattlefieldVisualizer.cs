@@ -1,3 +1,4 @@
+// tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
 // tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
@@ -311,16 +312,16 @@ namespace ArthurianAutobattler
                 video = arenaRoot.Find("BattleVideoBackground");
             if (video != null)
             {
-                float nativeW = 1f;
-                float nativeH = 1f;
+                float videoNativeW = 1f;
+                float videoNativeH = 1f;
                 SpriteRenderer videoSr = video.GetComponent<SpriteRenderer>();
                 if (videoSr != null && videoSr.sprite != null)
                 {
                     Vector3 vb = videoSr.sprite.bounds.size;
-                    nativeW = Mathf.Max(0.0001f, vb.x);
-                    nativeH = Mathf.Max(0.0001f, vb.y);
+                    videoNativeW = Mathf.Max(0.0001f, vb.x);
+                    videoNativeH = Mathf.Max(0.0001f, vb.y);
                 }
-                video.localScale = new Vector3(planeW / nativeW, planeH / nativeH, 1f);
+                video.localScale = new Vector3(planeW / videoNativeW, planeH / videoNativeH, 1f);
                 if (battleBackground != null)
                 {
                     Vector3 lp = battleBackground.transform.localPosition;

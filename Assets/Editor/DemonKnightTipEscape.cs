@@ -1,3 +1,4 @@
+// tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
 // tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
@@ -151,7 +152,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "fight-background-video";
+    public const string TipPackageId = "battle-visualizer-cs0136";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1395,6 +1396,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-background-video", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
@@ -1430,6 +1432,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-background-video", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
@@ -1622,6 +1625,7 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-background-video", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
@@ -1737,7 +1741,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "cb8a787d5a9948d7eba44bac3daab3a07d2d8a02"; // HardTip SHA fallback → fight-background-video feature cb8a787
+            hard = "065448b85bf24a5363e493ede036fd5a6ed7a17d"; // HardTip SHA fallback → battle-visualizer-cs0136 feature 065448b
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1827,7 +1831,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fight-background-video)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (battle-visualizer-cs0136)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2997,6 +3001,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-background-video", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-bookmark", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
