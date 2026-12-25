@@ -1,3 +1,4 @@
+// tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
@@ -177,10 +178,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "cdbf674c0806f0ab99a7e7b3459200436ecfe2fe"; // pin → battle-churchyard-scale feature cdbf674
+    public const string HardTipCommitSha = "143c917e4d3ff9445cd936545b3d6da7deac2aeb"; // pin → church-panels-fear-price feature 143c917
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-churchyard-scale";
+    private const string ExpectedPackageId = "church-panels-fear-price";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1321,7 +1322,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && body.IndexOf("thief-infection", StringComparison.Ordinal) < 0
                     && body.IndexOf("thief-infection-cap", StringComparison.Ordinal) < 0
                     && body.IndexOf("battle-world-bounds", StringComparison.Ordinal) < 0
-                    && body.IndexOf("battle-churchyard-scale", StringComparison.Ordinal) < 0))
+                    && body.IndexOf("battle-churchyard-scale", StringComparison.Ordinal) < 0
+                    && body.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0))
             {
                 why = "ThiefTaxSystem missing ApplyMarchTax / tip marker";
                 return false;
@@ -5658,6 +5660,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("fight-layout-on-video", StringComparison.Ordinal) < 0
                 || text.IndexOf("battle-unit-scale", StringComparison.Ordinal) < 0
                 || text.IndexOf("battle-world-bounds", StringComparison.Ordinal) < 0
+                || text.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
                 || text.IndexOf("TryGetFiniteRendererBounds", StringComparison.Ordinal) < 0
                 || text.IndexOf("battle-churchyard-scale", StringComparison.Ordinal) < 0
                 || text.IndexOf("BattleChurchyardUnitHeightFrac", StringComparison.Ordinal) < 0
@@ -6108,7 +6111,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyMarchTax")
                    && body.Contains("SeedHiddenThieves")
                    && body.Contains("GoldPerTaxableUnitFor")
-                   && (body.Contains("tab7-battle-custom-frames") || body.Contains("tab7-stringcomparison-cs0103") || body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("thief-infection") || body.Contains("thief-infection-cap") || body.Contains("battle-world-bounds") || body.Contains("battle-churchyard-scale"));
+                   && (body.Contains("tab7-battle-custom-frames") || body.Contains("tab7-stringcomparison-cs0103") || body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else") || body.Contains("row-attack-defense") || body.Contains("tab7-play-basic-attack") || body.Contains("tab7-fps-time-grid") || body.Contains("tab7-timeline-preview") || body.Contains("architect-cs0104-land") || body.Contains("seatview-sync-land") || body.Contains("seatview-compile-scope") || body.Contains("seatview-flashthief-cs0103") || body.Contains("overhaul-autobattler-cs0246") || body.Contains("somerset-gameplay-overhaul") || body.Contains("tab7-architect-window-land") || body.Contains("tab7-vfxduration-cs1061") || body.Contains("architect-tab7-combat-timeline") || body.Contains("keyboard-selector") || body.Contains("warband-intel-thief") || body.Contains("thieves-tip-compile-pin") || body.Contains("difficulty-thieves") || body.Contains("thief-infection") || body.Contains("thief-infection-cap") || body.Contains("battle-world-bounds") || body.Contains("battle-churchyard-scale") || body.Contains("church-panels-fear-price"));
         }
 
         if (rel.EndsWith("DemonKnightCompatApi.cs", StringComparison.OrdinalIgnoreCase))
@@ -6912,6 +6915,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("fight-layout-on-video")
                    && body.Contains("battle-unit-scale")
                    && body.Contains("battle-world-bounds")
+                   && body.Contains("church-panels-fear-price")
                    && body.Contains("TryGetFiniteRendererBounds")
                    && body.Contains("battle-churchyard-scale")
                    && body.Contains("BattleChurchyardUnitHeightFrac")

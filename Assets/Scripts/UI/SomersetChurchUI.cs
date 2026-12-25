@@ -1,3 +1,4 @@
+// tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
@@ -2319,6 +2320,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (diceModal != null && diceModal.activeSelf) return true;
             if (codexModal != null && codexModal.activeSelf) return true;
             if (warbandModal != null && warbandModal.activeSelf) return true;
+            if (awardsPanel != null && awardsPanel.activeSelf) return true;
+            if (dossierModal != null && dossierModal.activeSelf) return true;
             var codexUi = FindFirstObjectByType<LegendCodexUI>();
             if (codexUi != null && codexUi.codexPanel != null && codexUi.codexPanel.activeSelf) return true;
             return false;
@@ -2412,6 +2415,8 @@ public class SomersetChurchUI : MonoBehaviour
                 ResizeAwardsPanel();
                 if (awardsPanel.transform.Find("AwardsScroll") == null)
                     EnsureAwardsBodyScroll();
+                WireAwardsCloseButton();
+                EnsureAwardsBodyScroll();
                 return;
             }
             Transform parent = transform;
@@ -2429,6 +2434,7 @@ public class SomersetChurchUI : MonoBehaviour
                 if (awardsPanelBody != null)
                 {
                     EnsureAwardsBodyScroll();
+                    WireAwardsCloseButton();
                     return;
                 }
             }
@@ -2467,11 +2473,51 @@ public class SomersetChurchUI : MonoBehaviour
                 new Vector2(196f, 118f),
                 new Vector2(36f, 32f),
                 new Color(0.45f, 0.12f, 0.12f),
-                () => CloseFloatingModals());
+                () => CloseAwardsPanel());
 
             awardsPanel.SetActive(false);
             ResizeAwardsPanel();
             EnsureAwardsBodyScroll();
+            WireAwardsCloseButton();
+        }
+
+        /// <summary>tip: church-panels-fear-price — Awards X / Esc close the awards menu.</summary>
+        public void CloseAwardsPanel()
+        {
+            awardsPanelUserOpen = false;
+            if (awardsPanel != null) awardsPanel.SetActive(false);
+            if (!AnyFloatingTownModalOpen())
+            {
+                VictoryStarBadge.SetSuppressedForTownModals(false);
+                RefreshPewVeteranBadges();
+            }
+        }
+
+        void WireAwardsCloseButton()
+        {
+            if (awardsPanel == null) return;
+            EnsureModalChromeButton(
+                awardsPanel.transform,
+                "AwardsClose",
+                "X",
+                new Vector2(196f, 118f),
+                new Vector2(36f, 32f),
+                new Color(0.45f, 0.12f, 0.12f),
+                () => CloseAwardsPanel());
+            ResizeAwardsPanel();
+            var close = awardsPanel.transform.Find("AwardsClose");
+            if (close == null) return;
+            var btn = close.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick = new Button.ButtonClickedEvent();
+                btn.onClick.AddListener(CloseAwardsPanel);
+                btn.interactable = true;
+            }
+            var img = close.GetComponent<Image>();
+            if (img != null) img.raycastTarget = true;
+            close.gameObject.SetActive(true);
+            close.SetAsLastSibling();
         }
 
         void RefreshAwardsPanelBody()
@@ -3726,9 +3772,14 @@ public class SomersetChurchUI : MonoBehaviour
             EnsurePanelStatusLine();
             var rt = dossierModal.GetComponent<RectTransform>();
             if (rt == null) return;
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0f, 0f);
+            // Dock layout owns anchors. Do not park the 720px card on the church center.
+            if (!applyingDockLayout)
+            {
+                UnitInfoDock.Load();
+                bool dockRight = UnitInfoDock.Current == UnitInfoDock.Right;
+                rt.anchorMin = rt.anchorMax = dockRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
+                rt.pivot = dockRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
+            }
             // tip: negotiate-stakes — stretch vertically so rivalry stakes + action buttons stay readable.
             rt.sizeDelta = new Vector2(DossierPanelW, DossierPanelH);
 
@@ -3881,6 +3932,8 @@ public class SomersetChurchUI : MonoBehaviour
             var panelRt = dossierModal.GetComponent<RectTransform>();
             var parentRt = panelRt != null ? panelRt.parent as RectTransform : null;
             if (panelRt == null || parentRt == null) return;
+            // Keep the docked card. The old near-seat park covered pews and HUD.
+            return;
 
             RectTransform seatRt = null;
             for (int i = 0; i < seats.Count; i++)
@@ -4917,6 +4970,7 @@ public class SomersetChurchUI : MonoBehaviour
                 CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);
+                RefreshPewVeteranBadges();
                 CloseAllModals();
                 RefreshHUD();
                 UpdateWarbandHudLabel();
@@ -6388,6 +6442,23 @@ public class SomersetChurchUI : MonoBehaviour
                 hud.gameObject.AddComponent<GraphicRaycaster>();
         }
 
+        /// <summary>Keep parish / thief / help strip above the unit-info dock.</summary>
+        void RaiseParishStripAboveUnitInfoDock()
+        {
+            Transform strip = EnsureParishHudStrip();
+            if (strip == null) return;
+            strip.SetAsLastSibling();
+            var canvas = strip.GetComponent<Canvas>();
+            if (canvas == null) canvas = strip.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            const int stripSort = 240; // > dossier 200; < HUD 250
+            if (canvas.sortingOrder < stripSort)
+                canvas.sortingOrder = stripSort;
+            if (strip.GetComponent<GraphicRaycaster>() == null)
+                strip.gameObject.AddComponent<GraphicRaycaster>();
+            RaiseHudAboveUnitInfoDock();
+        }
+
         static bool IsLegendCodexPanelName(string name)
         {
             if (string.IsNullOrEmpty(name)) return false;
@@ -6690,7 +6761,8 @@ public class SomersetChurchUI : MonoBehaviour
                 float panelW = DossierPanelW;
                 float panelH = DossierPanelH;
                 const float pad = 8f;
-                const float hudClear = 92f;
+                // HUD (~92) plus parish strip (ends ~154). Keep the unit card below both.
+                const float hudClear = 162f;
                 if (bg != null)
                 {
                     bg.anchorMin = Vector2.zero;
@@ -6721,6 +6793,7 @@ public class SomersetChurchUI : MonoBehaviour
                     LayoutDossierInfoScrolls(dossierModal.transform);
                 }
                 RaiseHudAboveUnitInfoDock();
+                RaiseParishStripAboveUnitInfoDock();
 
                 if (needSeatRelayout)
                 {
@@ -6885,6 +6958,7 @@ public class SomersetChurchUI : MonoBehaviour
                 FavoriteHeartBadge.Apply(child, recruit);
                 BookmarkPewBadge.Apply(child, recruit);
                 PewChangeExclamationBadge.Apply(child, recruit);
+                PewHireCostBadge.Apply(child, recruit);
             }
         }
 
@@ -7378,7 +7452,7 @@ public class SomersetChurchUI : MonoBehaviour
                 1 => "<b>Intel & Knight's Valor</b>\nScout 10g: HP/ATK/SPD + Thief flag. Arrest +15g. The red flash only shows a thief; it does not clear them.\nInvestigate 20g: Traits, Rivalries, Potential Tier.\nFull Report 30g: Exact Potential %, Hidden Trait, Synergy. Hire refunds 15g, +15% HP/ATK, 1.5× HP/ATK growth on a survived wave win, gold badge.\nEvery run starts with 3 hidden thieves. Only three recruiters exist per wave. After a gold steal, each recruiter not killed and not scouted recruits one new hidden thief. Later thieves steal but do not recruit unless a recruiter slot is passed on. At 0g, thieves stop stealing and recruiting.",
                 2 => "<b>Legends vs. Draft Heroes</b>\nChurch Legends show Need: from Night 1. Hire locks in the last 30s. They leave after 1 wave; a surviving Legend grants +1★ to 2 same-row troops.\nKing's Draft heroes persist until killed. Full roster: Swap or Salvage +60g.",
                 3 => "<b>Rows & Stars</b>\nBACK: every living unit attacks once in the player volley. Melee in BACK still intercept 25% of hits on FRONT.\nFRONT: defend only — they do not take that attack swing.\nEnemies hit FRONT first; BACK only after FRONT is wiped.\nEach survived wave adds one ★, uncapped. A 1-wave unit shows ★×1. ★1 +15% HP/ATK +5% SPD. ★2 +25% +10% Crit/Block. ★3+ +40% + class capstone.",
-                _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
+                _ => "<b>Gold & Bounties</b>\nNight 1 purse 240g. Hire Peasant 10–20, Warrior 50–100, Knight 160–280. ★ −5g (min 5g).\nA soul who stays unrecruited on a pew adds +5g each wave you fight through. Each rivalry adds +10g. After a won wave, each friend gives −5g. Hire never drops below 5g.\nTrain 20/35/50 once per wave. Mediate 40g (free after 20g+ Dice). Tavern 30g: −10g hire, freeze thieves 60s.\nClock 5:00. Start Battle with 60s+ left: +15g.\nVictory: 200g + 20g/survivor +10g/★, Flawless +50g, Safe Parish +25g, Underdog +15g/empty slot."
             };
             parishHelpBody.overflowMode = TextOverflowModes.Overflow;
             FitTmpScrollContent(parishHelpBody);
@@ -7522,8 +7596,8 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             HideHoverUnitInfoIfIdle();
-            // RMB anywhere deselects the unit and closes the stats card.
-            if (IsUnitSelectionMenuOpen && Input.GetMouseButtonDown(1))
+            // RMB anywhere deselects the unit and closes hover / selection info.
+            if (dossierModal != null && dossierModal.activeSelf && Input.GetMouseButtonDown(1))
                 DeselectChurchUnit();
 
             var loop = GameLoopManager.Instance;
@@ -7752,8 +7826,11 @@ public class SomersetChurchUI : MonoBehaviour
         void EnsureAwardsBodyScroll()
         {
             if (awardsPanel == null || awardsPanelBody == null) return;
+            // Leave the top-right X uncovered so AwardsClose stays clickable.
             EnsureTmpVerticalScroll(awardsPanel.transform, "Body", "AwardsScroll",
-                Vector2.zero, Vector2.zero, stretch: true, padMin: new Vector2(16f, 48f), padMax: new Vector2(-16f, -16f));
+                Vector2.zero, Vector2.zero, stretch: true, padMin: new Vector2(16f, 16f), padMax: new Vector2(-16f, -52f));
+            var close = awardsPanel.transform.Find("AwardsClose");
+            if (close != null) close.SetAsLastSibling();
         }
 
         void EnsureDicePanelScroll(GameObject panel)

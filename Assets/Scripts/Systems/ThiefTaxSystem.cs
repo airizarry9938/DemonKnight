@@ -1,3 +1,4 @@
+// tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal but do not recruit unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
@@ -494,6 +495,8 @@ namespace ArthurianAutobattler
             r.isHiddenThief = true;
             r.isThiefInfector = infector;
             r.thiefGoldStolenThisNight = 0;
+            // tip: church-panels-fear-price — hidden thieves can land at the high class hire.
+            r.ApplyHiddenThiefHighClassHire();
         }
     }
 }
