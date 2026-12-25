@@ -1,4 +1,4 @@
-// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: architect-ui-panel-buttons — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -125,7 +125,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "fear-price-compile-pin";
+    public const string TipPackageId = "architect-ui-panel-buttons";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -213,6 +213,9 @@ public static class DemonKnightMenuLessBootstrap
         "Assets/Scripts/Data/MusicPlaylistProfile.cs",
         "Assets/Scripts/Systems/MusicPlaylistPlayer.cs",
         "Assets/Scripts/Systems/SomersetAudioSettings.cs",
+        "Assets/Scripts/Data/UiPanelDesignProfile.cs",
+        "Assets/Scripts/Data/UiButtonDesignProfile.cs",
+        "Assets/Scripts/UI/SomersetUiDesignApplier.cs",
         // tip: favorite-heart-land — FullScripts must include FavoriteHeartBadge thin partial.
         "Assets/Scripts/UI/FavoriteHeartBadge.cs",
         "Assets/Scripts/Data/ModularSpriteLibrary.cs",

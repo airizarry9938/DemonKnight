@@ -1,4 +1,4 @@
-// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: architect-ui-panel-buttons — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -85,6 +85,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using UnityEngine.SceneManagement;
 using System.Linq;
 using TMPro;
 
@@ -9073,6 +9074,731 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 font.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset>();
             if (!font.fallbackFontAssetTable.Contains(s_fallback))
                 font.fallbackFontAssetTable.Add(s_fallback);
+        }
+    }
+
+
+
+    // ===== Architect Tab 9 — UI panel slices (backpane / borders / corners) =====
+    // tip: architect-ui-panel-buttons — SoftPromote Persist untouched.
+
+    /// <summary>Nine-slice panel art. Each slice accepts png, jpeg, or jpg.</summary>
+    [Serializable]
+    public class UiPanelSliceSet
+    {
+        public Sprite backpane;
+        public Sprite borderLeft;
+        public Sprite borderRight;
+        public Sprite borderTop;
+        public Sprite borderBottom;
+        public Sprite cornerLeftBottom;
+        public Sprite cornerLeftTop;
+        public Sprite cornerRightTop;
+        public Sprite cornerRightBottom;
+        public string backpanePath = "";
+        public string borderLeftPath = "";
+        public string borderRightPath = "";
+        public string borderTopPath = "";
+        public string borderBottomPath = "";
+        public string cornerLeftBottomPath = "";
+        public string cornerLeftTopPath = "";
+        public string cornerRightTopPath = "";
+        public string cornerRightBottomPath = "";
+        public float borderThickness = 18f;
+        public float cornerSize = 28f;
+
+        public bool HasAnyArt()
+        {
+            return backpane != null || borderLeft != null || borderRight != null
+                   || borderTop != null || borderBottom != null
+                   || cornerLeftBottom != null || cornerLeftTop != null
+                   || cornerRightTop != null || cornerRightBottom != null
+                   || !string.IsNullOrEmpty(backpanePath) || !string.IsNullOrEmpty(borderLeftPath)
+                   || !string.IsNullOrEmpty(borderRightPath) || !string.IsNullOrEmpty(borderTopPath)
+                   || !string.IsNullOrEmpty(borderBottomPath) || !string.IsNullOrEmpty(cornerLeftBottomPath)
+                   || !string.IsNullOrEmpty(cornerLeftTopPath) || !string.IsNullOrEmpty(cornerRightTopPath)
+                   || !string.IsNullOrEmpty(cornerRightBottomPath);
+        }
+
+        public void RematerializeFromPaths()
+        {
+            backpane = SomersetUiDesignAssets.LoadSprite(backpane, backpanePath);
+            borderLeft = SomersetUiDesignAssets.LoadSprite(borderLeft, borderLeftPath);
+            borderRight = SomersetUiDesignAssets.LoadSprite(borderRight, borderRightPath);
+            borderTop = SomersetUiDesignAssets.LoadSprite(borderTop, borderTopPath);
+            borderBottom = SomersetUiDesignAssets.LoadSprite(borderBottom, borderBottomPath);
+            cornerLeftBottom = SomersetUiDesignAssets.LoadSprite(cornerLeftBottom, cornerLeftBottomPath);
+            cornerLeftTop = SomersetUiDesignAssets.LoadSprite(cornerLeftTop, cornerLeftTopPath);
+            cornerRightTop = SomersetUiDesignAssets.LoadSprite(cornerRightTop, cornerRightTopPath);
+            cornerRightBottom = SomersetUiDesignAssets.LoadSprite(cornerRightBottom, cornerRightBottomPath);
+        }
+    }
+
+    [Serializable]
+    public class UiPanelDesign
+    {
+        public string id = "";
+        public string displayName = "";
+        public string targetObjectName = "";
+        public UiPanelSliceSet slices = new UiPanelSliceSet();
+
+        public void EnsureSlices()
+        {
+            slices ??= new UiPanelSliceSet();
+        }
+    }
+
+    /// <summary>
+    /// Architect Tab 9 panel designs. Resources path: UiPanelDesignProfile.
+    /// Slice textures live under Resources/ArchitectArt/UiDesign.
+    /// </summary>
+    [CreateAssetMenu(fileName = "UiPanelDesignProfile", menuName = "DemonKnight/UI Panel Design Profile")]
+    public partial class UiPanelDesignProfile : ScriptableObject
+    {
+        public const string ResourcesPath = "UiPanelDesignProfile";
+        public const string ArtFolder = "ArchitectArt/UiDesign";
+
+        public List<UiPanelDesign> panels = new List<UiPanelDesign>();
+
+        [System.NonSerialized] public bool isRuntimeStandIn;
+
+        public void EnsureLists()
+        {
+            panels ??= new List<UiPanelDesign>();
+            for (int i = 0; i < panels.Count; i++)
+                panels[i]?.EnsureSlices();
+        }
+
+        public void EnsureDefaults()
+        {
+            EnsureLists();
+            EnsurePanel("church-hud", "Church HUD bar", "HUD_Bar");
+            EnsurePanel("unit-info", "Unit info panel", "Panel_Dossier");
+            EnsurePanel("awards", "Awards panel", "Panel_Awards");
+            EnsurePanel("legends", "Legends panel", "CodexPanel");
+            EnsurePanel("warband", "Warband panel", "WarbandPanel");
+            EnsurePanel("warband-extras", "Warband extras", "Panel_WarbandExtras");
+            EnsurePanel("dice", "Dice panel", "Panel_TavernDice");
+            EnsurePanel("negotiate", "Negotiate panel", "Panel_Negotiate");
+            EnsurePanel("church-intro", "Church intro", "ChurchIntroDialogue");
+            EnsurePanel("parish-help", "Parish help", "ParishLedgerHelp");
+            EnsurePanel("main-menu", "Main menu", "MenuRoot");
+            EnsurePanel("victory", "Victory panel", "ResurrectionPanel");
+            EnsurePanel("victory-gold", "Victory gold ledger", "VictoryGoldLedger");
+            EnsurePanel("victory-promotions", "Victory promotions", "VictoryPromotionPanel");
+        }
+
+        void EnsurePanel(string id, string displayName, string targetObjectName)
+        {
+            for (int i = 0; i < panels.Count; i++)
+            {
+                var p = panels[i];
+                if (p == null) continue;
+                if (string.Equals(p.id, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (string.IsNullOrEmpty(p.displayName)) p.displayName = displayName;
+                    if (string.IsNullOrEmpty(p.targetObjectName)) p.targetObjectName = targetObjectName;
+                    p.EnsureSlices();
+                    return;
+                }
+            }
+            panels.Add(new UiPanelDesign
+            {
+                id = id,
+                displayName = displayName,
+                targetObjectName = targetObjectName,
+                slices = new UiPanelSliceSet()
+            });
+        }
+
+        public UiPanelDesign FindPanel(string id)
+        {
+            EnsureLists();
+            if (string.IsNullOrEmpty(id)) return null;
+            for (int i = 0; i < panels.Count; i++)
+            {
+                var p = panels[i];
+                if (p != null && string.Equals(p.id, id, StringComparison.OrdinalIgnoreCase))
+                    return p;
+            }
+            return null;
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureDefaults();
+            int n = 0;
+            for (int i = 0; i < panels.Count; i++)
+            {
+                var p = panels[i];
+                if (p == null) continue;
+                p.EnsureSlices();
+                p.slices.RematerializeFromPaths();
+                if (p.slices.HasAnyArt()) n++;
+            }
+            return n;
+        }
+
+        public static UiPanelDesignProfile Load()
+        {
+            UiPanelDesignProfile p = null;
+            try { p = Resources.Load<UiPanelDesignProfile>(ResourcesPath); }
+            catch { /* missing MonoScript */ }
+            if (p != null)
+            {
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#if UNITY_EDITOR
+            try
+            {
+                p = UnityEditor.AssetDatabase.LoadAssetAtPath<UiPanelDesignProfile>(
+                    "Assets/Resources/" + ResourcesPath + ".asset");
+            }
+            catch { /* broken m_Script */ }
+            if (p != null)
+            {
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#endif
+            p = CreateInstance<UiPanelDesignProfile>();
+            p.isRuntimeStandIn = true;
+            p.EnsureDefaults();
+            return p;
+        }
+    }
+
+    // ===== Architect Tab 10 — HUD and menu button fonts / titles =====
+
+    public enum UiButtonFontStyle
+    {
+        Normal = 0,
+        Bold = 1,
+        Italic = 2,
+        BoldItalic = 3
+    }
+
+    [Serializable]
+    public class UiButtonDesign
+    {
+        public string id = "";
+        public string displayName = "";
+        public string objectName = "";
+        public string title = "";
+        public bool lockTitle;
+        public TMP_FontAsset font;
+        public string fontPath = "";
+        public UiButtonFontStyle fontStyle = UiButtonFontStyle.Normal;
+        public float fontSize = 18f;
+        public Color fontColor = Color.white;
+        public Sprite fillSprite;
+        public string fillPath = "";
+        public bool applyTitle = true;
+
+        public FontStyles ToTmpStyle()
+        {
+            switch (fontStyle)
+            {
+                case UiButtonFontStyle.Bold: return FontStyles.Bold;
+                case UiButtonFontStyle.Italic: return FontStyles.Italic;
+                case UiButtonFontStyle.BoldItalic: return FontStyles.Bold | FontStyles.Italic;
+                default: return FontStyles.Normal;
+            }
+        }
+
+        public void RematerializeFromPaths()
+        {
+            fillSprite = SomersetUiDesignAssets.LoadSprite(fillSprite, fillPath);
+            font = SomersetUiDesignAssets.LoadFont(font, fontPath);
+        }
+    }
+
+    /// <summary>
+    /// Architect Tab 10 HUD / menu button designs. Resources path: UiButtonDesignProfile.
+    /// HUD Legends title stays Legends.
+    /// </summary>
+    [CreateAssetMenu(fileName = "UiButtonDesignProfile", menuName = "DemonKnight/UI Button Design Profile")]
+    public partial class UiButtonDesignProfile : ScriptableObject
+    {
+        public const string ResourcesPath = "UiButtonDesignProfile";
+        public const string HudLegendsTitle = "Legends";
+
+        public List<UiButtonDesign> buttons = new List<UiButtonDesign>();
+
+        [System.NonSerialized] public bool isRuntimeStandIn;
+
+        public void EnsureLists()
+        {
+            buttons ??= new List<UiButtonDesign>();
+        }
+
+        public void EnsureDefaults()
+        {
+            EnsureLists();
+            EnsureButton("hud-legends", "HUD Legends", "CodexToggle", HudLegendsTitle, true);
+            EnsureButton("hud-menu", "HUD Menu Esc", "MenuButton", "Menu Esc", false);
+            EnsureButton("hud-march", "HUD March to War", "GoToWarButton", "MARCH TO WAR", false);
+            EnsureButton("hud-dice", "HUD Dice", "DiceButton", "Dice", false);
+            EnsureButton("hud-warband", "HUD Warband", "WarbandButton", "Warband (0)", false);
+            EnsureButton("hud-awards", "HUD Awards", "AwardsButton", "Awards 0", false);
+            EnsureButton("menu-new-game", "Menu New Game", "NewGame", "New Game", false);
+            EnsureButton("menu-story", "Menu Story", "Story", "Story / Prologue", false);
+            EnsureButton("menu-continue", "Menu Continue", "Continue", "Continue", false);
+            EnsureButton("menu-load", "Menu Load Game", "LoadGame", "Load Game (slots)", false);
+            EnsureButton("menu-save", "Menu Save Game", "SaveGame", "Save Game (slots)", false);
+            EnsureButton("menu-restart", "Menu Restart", "Restart", "Restart Scene", false);
+            EnsureButton("menu-quit", "Menu Quit", "Quit", "Quit", false);
+            EnsureButton("menu-close", "Menu Return to Church", "Close", "Return to Church", false);
+            EnsureButton("victory-next-night", "Victory Next Night", "NextNight", "Next Night", false);
+            EnsureButton("victory-end-run", "Victory End Run", "EndRun", "End Run", false);
+        }
+
+        void EnsureButton(string id, string displayName, string objectName, string title, bool lockTitle)
+        {
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                var b = buttons[i];
+                if (b == null) continue;
+                if (!string.Equals(b.id, id, StringComparison.OrdinalIgnoreCase)) continue;
+                if (string.IsNullOrEmpty(b.displayName)) b.displayName = displayName;
+                if (string.IsNullOrEmpty(b.objectName)) b.objectName = objectName;
+                if (lockTitle)
+                {
+                    b.lockTitle = true;
+                    b.title = HudLegendsTitle;
+                }
+                else if (string.IsNullOrEmpty(b.title))
+                    b.title = title;
+                return;
+            }
+            buttons.Add(new UiButtonDesign
+            {
+                id = id,
+                displayName = displayName,
+                objectName = objectName,
+                title = lockTitle ? HudLegendsTitle : title,
+                lockTitle = lockTitle,
+                fontSize = 18f,
+                fontColor = Color.white
+            });
+        }
+
+        public int RematerializeFromPaths()
+        {
+            EnsureDefaults();
+            int n = 0;
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                var b = buttons[i];
+                if (b == null) continue;
+                b.RematerializeFromPaths();
+                if (b.lockTitle) b.title = HudLegendsTitle;
+                n++;
+            }
+            return n;
+        }
+
+        public static UiButtonDesignProfile Load()
+        {
+            UiButtonDesignProfile p = null;
+            try { p = Resources.Load<UiButtonDesignProfile>(ResourcesPath); }
+            catch { /* missing MonoScript */ }
+            if (p != null)
+            {
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#if UNITY_EDITOR
+            try
+            {
+                p = UnityEditor.AssetDatabase.LoadAssetAtPath<UiButtonDesignProfile>(
+                    "Assets/Resources/" + ResourcesPath + ".asset");
+            }
+            catch { /* broken m_Script */ }
+            if (p != null)
+            {
+                p.isRuntimeStandIn = false;
+                p.RematerializeFromPaths();
+                return p;
+            }
+#endif
+            p = CreateInstance<UiButtonDesignProfile>();
+            p.isRuntimeStandIn = true;
+            p.EnsureDefaults();
+            return p;
+        }
+    }
+
+    /// <summary>Shared sprite / font load for Tab 9–10 designs. Accepts png, jpeg, jpg.</summary>
+    public static class SomersetUiDesignAssets
+    {
+        public static bool IsAcceptedImageExtension(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            string ext = System.IO.Path.GetExtension(path);
+            return string.Equals(ext, ".png", StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(ext, ".jpg", StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(ext, ".jpeg", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string ToResourcesPath(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath)) return "";
+            string p = assetPath.Replace('\\', '/');
+            const string marker = "/Resources/";
+            int at = p.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (at >= 0) p = p.Substring(at + marker.Length);
+            else if (p.StartsWith("Assets/Resources/", StringComparison.OrdinalIgnoreCase))
+                p = p.Substring("Assets/Resources/".Length);
+            int dot = p.LastIndexOf('.');
+            if (dot > 0) p = p.Substring(0, dot);
+            return p;
+        }
+
+        public static Sprite LoadSprite(Sprite current, string assetPath)
+        {
+            if (current != null) return current;
+            if (string.IsNullOrEmpty(assetPath)) return null;
+#if UNITY_EDITOR
+            try
+            {
+                var editorSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+                if (editorSprite != null) return editorSprite;
+                var editorTex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+                if (editorTex != null)
+                    return Sprite.Create(editorTex, new Rect(0f, 0f, editorTex.width, editorTex.height),
+                        new Vector2(0.5f, 0.5f), 100f);
+            }
+            catch { /* importer missing */ }
+#endif
+            string res = ToResourcesPath(assetPath);
+            if (!string.IsNullOrEmpty(res))
+            {
+                var rs = Resources.Load<Sprite>(res);
+                if (rs != null) return rs;
+                var rt = Resources.Load<Texture2D>(res);
+                if (rt != null)
+                    return Sprite.Create(rt, new Rect(0f, 0f, rt.width, rt.height), new Vector2(0.5f, 0.5f), 100f);
+            }
+            return LoadSpriteFromDisk(assetPath);
+        }
+
+        public static TMP_FontAsset LoadFont(TMP_FontAsset current, string assetPath)
+        {
+            if (current != null) return current;
+            if (string.IsNullOrEmpty(assetPath)) return null;
+#if UNITY_EDITOR
+            try
+            {
+                var editorFont = UnityEditor.AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+                if (editorFont != null) return editorFont;
+            }
+            catch { /* importer missing */ }
+#endif
+            string res = ToResourcesPath(assetPath);
+            if (string.IsNullOrEmpty(res)) return null;
+            return Resources.Load<TMP_FontAsset>(res);
+        }
+
+        static Sprite LoadSpriteFromDisk(string assetPath)
+        {
+            try
+            {
+                string full = assetPath;
+                if (assetPath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+                    full = System.IO.Path.Combine(Application.dataPath, assetPath.Substring("Assets/".Length));
+                if (!System.IO.File.Exists(full) || !IsAcceptedImageExtension(full)) return null;
+                byte[] bytes = System.IO.File.ReadAllBytes(full);
+                if (bytes == null || bytes.Length < 16) return null;
+                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (!tex.LoadImage(bytes)) return null;
+                tex.name = System.IO.Path.GetFileNameWithoutExtension(full);
+                return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Play Mode applier for Architect Tab 9 panels and Tab 10 HUD / menu buttons.
+    /// HUD Legends label stays Legends.
+    /// </summary>
+    public partial class SomersetUiDesignApplier : MonoBehaviour
+    {
+        public static SomersetUiDesignApplier Instance;
+        const string ChromeName = "SomersetUiPanelChrome";
+
+        UiPanelDesignProfile panelProfile;
+        UiButtonDesignProfile buttonProfile;
+        float nextApplyAt;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            EnsureExists();
+        }
+
+        public static void EnsureExists()
+        {
+            if (Instance != null) return;
+            var existing = UnityEngine.Object.FindFirstObjectByType<SomersetUiDesignApplier>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return;
+            }
+            var go = new GameObject("SomersetUiDesignApplier");
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            Instance = go.AddComponent<SomersetUiDesignApplier>();
+        }
+
+        public static void InvalidateCache()
+        {
+            if (Instance == null) return;
+            Instance.panelProfile = null;
+            Instance.buttonProfile = null;
+            Instance.nextApplyAt = 0f;
+        }
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (Instance == this) Instance = null;
+        }
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            panelProfile = null;
+            buttonProfile = null;
+            nextApplyAt = 0f;
+            ApplyNow();
+        }
+
+        void LateUpdate()
+        {
+            if (Time.unscaledTime < nextApplyAt) return;
+            nextApplyAt = Time.unscaledTime + 0.35f;
+            ApplyNow();
+        }
+
+        public void ApplyNow()
+        {
+            if (panelProfile == null) panelProfile = UiPanelDesignProfile.Load();
+            if (buttonProfile == null) buttonProfile = UiButtonDesignProfile.Load();
+            ApplyPanels();
+            ApplyButtons();
+        }
+
+        void ApplyPanels()
+        {
+            if (panelProfile == null) return;
+            panelProfile.EnsureDefaults();
+            for (int i = 0; i < panelProfile.panels.Count; i++)
+            {
+                var design = panelProfile.panels[i];
+                if (design == null) continue;
+                design.EnsureSlices();
+                if (!design.slices.HasAnyArt()) continue;
+                design.slices.RematerializeFromPaths();
+                var targets = FindPanelTargets(design);
+                for (int t = 0; t < targets.Count; t++)
+                    DressPanel(targets[t], design.slices);
+            }
+        }
+
+        static List<RectTransform> FindPanelTargets(UiPanelDesign design)
+        {
+            var found = new List<RectTransform>();
+            if (design == null) return found;
+            TryAddNamed(found, design.targetObjectName);
+            if (!string.IsNullOrEmpty(design.id)
+                && !string.Equals(design.id, design.targetObjectName, StringComparison.OrdinalIgnoreCase))
+                TryAddNamed(found, design.id);
+            if (string.Equals(design.id, "main-menu", StringComparison.OrdinalIgnoreCase))
+            {
+                TryAddNamed(found, "MenuRoot");
+                TryAddNamed(found, "MainMenu");
+                TryAddNamed(found, "menuRoot");
+            }
+            return found;
+        }
+
+        static void TryAddNamed(List<RectTransform> found, string name)
+        {
+            if (string.IsNullOrEmpty(name) || found == null) return;
+            var all = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (all == null) return;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var tr = all[i];
+                if (tr == null) continue;
+                if (!string.Equals(tr.name, name, StringComparison.Ordinal)) continue;
+                var rt = tr as RectTransform;
+                if (rt == null) rt = tr.GetComponent<RectTransform>();
+                if (rt != null && !found.Contains(rt)) found.Add(rt);
+            }
+        }
+
+        public static void DressPanel(RectTransform panel, UiPanelSliceSet slices)
+        {
+            if (panel == null || slices == null || !slices.HasAnyArt()) return;
+            Transform existing = panel.Find(ChromeName);
+            GameObject chromeGo = existing != null ? existing.gameObject : null;
+            if (chromeGo == null)
+            {
+                chromeGo = new GameObject(ChromeName, typeof(RectTransform));
+                chromeGo.transform.SetParent(panel, false);
+            }
+            chromeGo.transform.SetAsFirstSibling();
+            var chromeRt = chromeGo.GetComponent<RectTransform>();
+            StretchFull(chromeRt);
+
+            float corner = Mathf.Max(8f, slices.cornerSize);
+            float border = Mathf.Max(4f, slices.borderThickness);
+
+            PlaceSlice(chromeRt, "Backpane", slices.backpane, Vector2.zero, Vector2.one,
+                new Vector2(corner, corner), new Vector2(-corner, -corner), Image.Type.Sliced);
+            PlaceSlice(chromeRt, "BorderLeft", slices.borderLeft,
+                new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, corner), new Vector2(border, -corner), Image.Type.Sliced);
+            PlaceSlice(chromeRt, "BorderRight", slices.borderRight,
+                new Vector2(1f, 0f), new Vector2(1f, 1f),
+                new Vector2(-border, corner), new Vector2(0f, -corner), Image.Type.Sliced);
+            PlaceSlice(chromeRt, "BorderTop", slices.borderTop,
+                new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(corner, -border), new Vector2(-corner, 0f), Image.Type.Sliced);
+            PlaceSlice(chromeRt, "BorderBottom", slices.borderBottom,
+                new Vector2(0f, 0f), new Vector2(1f, 0f),
+                new Vector2(corner, 0f), new Vector2(-corner, border), Image.Type.Sliced);
+            PlaceSlice(chromeRt, "CornerLeftBottom", slices.cornerLeftBottom,
+                new Vector2(0f, 0f), new Vector2(0f, 0f),
+                new Vector2(0f, 0f), new Vector2(corner, corner), Image.Type.Simple);
+            PlaceSlice(chromeRt, "CornerLeftTop", slices.cornerLeftTop,
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, -corner), new Vector2(corner, 0f), Image.Type.Simple);
+            PlaceSlice(chromeRt, "CornerRightTop", slices.cornerRightTop,
+                new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-corner, -corner), new Vector2(0f, 0f), Image.Type.Simple);
+            PlaceSlice(chromeRt, "CornerRightBottom", slices.cornerRightBottom,
+                new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-corner, 0f), new Vector2(0f, corner), Image.Type.Simple);
+
+            if (slices.backpane != null)
+            {
+                var bg = panel.GetComponent<Image>();
+                if (bg != null)
+                {
+                    Color c = bg.color;
+                    c.a = Mathf.Min(c.a, 0.12f);
+                    bg.color = c;
+                }
+            }
+        }
+
+        static void PlaceSlice(RectTransform parent, string name, Sprite sprite,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, Image.Type type)
+        {
+            Transform child = parent.Find(name);
+            if (sprite == null)
+            {
+                if (child != null) child.gameObject.SetActive(false);
+                return;
+            }
+            GameObject go = child != null ? child.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image));
+            if (child == null) go.transform.SetParent(parent, false);
+            go.SetActive(true);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = offsetMin;
+            rt.offsetMax = offsetMax;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.type = sprite.border.sqrMagnitude > 0.01f ? Image.Type.Sliced : type;
+            img.raycastTarget = false;
+            img.preserveAspect = type == Image.Type.Simple;
+            img.color = Color.white;
+        }
+
+        void ApplyButtons()
+        {
+            if (buttonProfile == null) return;
+            buttonProfile.EnsureDefaults();
+            var buttons = UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (buttons == null) return;
+            for (int i = 0; i < buttonProfile.buttons.Count; i++)
+            {
+                var design = buttonProfile.buttons[i];
+                if (design == null || string.IsNullOrEmpty(design.objectName)) continue;
+                design.RematerializeFromPaths();
+                if (design.lockTitle || string.Equals(design.objectName, "CodexToggle", StringComparison.Ordinal))
+                    design.title = UiButtonDesignProfile.HudLegendsTitle;
+                for (int b = 0; b < buttons.Length; b++)
+                {
+                    var btn = buttons[b];
+                    if (btn == null) continue;
+                    if (!string.Equals(btn.gameObject.name, design.objectName, StringComparison.Ordinal)) continue;
+                    ApplyButtonDesign(btn, design);
+                }
+            }
+        }
+
+        public static void ApplyButtonDesign(Button button, UiButtonDesign design)
+        {
+            if (button == null || design == null) return;
+            var tmp = button.GetComponentInChildren<TMP_Text>(true);
+            if (tmp != null)
+            {
+                if (design.font != null) tmp.font = design.font;
+                tmp.fontStyle = design.ToTmpStyle();
+                if (design.fontSize > 1f) tmp.fontSize = design.fontSize;
+                tmp.color = design.fontColor;
+                if (design.applyTitle && !string.IsNullOrEmpty(design.title))
+                    tmp.text = design.title;
+                if (design.lockTitle || string.Equals(button.gameObject.name, "CodexToggle", StringComparison.Ordinal))
+                    tmp.text = UiButtonDesignProfile.HudLegendsTitle;
+            }
+            if (design.fillSprite != null)
+            {
+                var img = button.GetComponent<Image>();
+                if (img != null)
+                {
+                    img.sprite = design.fillSprite;
+                    img.type = Image.Type.Sliced;
+                    img.color = Color.white;
+                }
+            }
+        }
+
+        static void StretchFull(RectTransform rt)
+        {
+            if (rt == null) return;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            rt.pivot = new Vector2(0.5f, 0.5f);
         }
     }
 
