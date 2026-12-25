@@ -161,7 +161,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "ecf03c0ac49d6cdde71159eaf9364a23b87fc377"; // pin → safe-mode-ignore feature ecf03c0
+    public const string HardTipCommitSha = "926fdab789b1a557b045ac45893d2d17217d7c6f"; // pin → victory-card-text feature 926fdab
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     private const string ExpectedPackageId = "victory-card-text";
