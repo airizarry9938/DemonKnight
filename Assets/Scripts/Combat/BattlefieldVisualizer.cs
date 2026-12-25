@@ -1,3 +1,4 @@
+// tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
@@ -374,7 +375,10 @@ namespace ArthurianAutobattler
         /// </summary>
         public void FitStillBackgroundToVideoPlane()
         {
-            ResolveCoverPlaneSize(out float planeW, out float planeH);
+            // tip: fight-video-screen-fit — cover the camera and center the plane on it.
+            // The battle camera sits on the formation center, which is left and below the
+            // arena origin, so a plane left at the arena origin leaves blank left and bottom.
+            ResolveBattleViewSize(out float viewW, out float viewH);
 
             Transform video = null;
             if (arenaRoot != null)
@@ -390,19 +394,21 @@ namespace ArthurianAutobattler
                     videoNativeW = Mathf.Max(0.0001f, vb.x);
                     videoNativeH = Mathf.Max(0.0001f, vb.y);
                 }
-                video.localScale = new Vector3(planeW / videoNativeW, planeH / videoNativeH, 1f);
+                float videoCover = Mathf.Max(viewW / videoNativeW, viewH / videoNativeH);
+                video.localScale = new Vector3(videoCover, videoCover, 1f);
+                video.localRotation = Quaternion.identity;
+                CenterBattlePlaneOnCamera(video, videoSr, video.position.z);
                 if (battleBackground != null)
                 {
-                    Vector3 lp = battleBackground.transform.localPosition;
-                    float behind = video.localPosition.z + 0.1f;
-                    if (lp.z < behind)
-                        battleBackground.transform.localPosition = new Vector3(lp.x, lp.y, behind);
+                    Vector3 stillPos = battleBackground.transform.position;
+                    float behind = video.position.z + 0.1f;
+                    if (stillPos.z < behind)
+                        battleBackground.transform.position = new Vector3(stillPos.x, stillPos.y, behind);
                 }
             }
 
             if (battleBackground == null) return;
 
-            // SpriteRenderer world size = sprite.bounds * localScale — stretch to exact plane.
             float nativeW = 1f;
             float nativeH = 1f;
             if (battleBackground.sprite != null)
@@ -411,9 +417,57 @@ namespace ArthurianAutobattler
                 nativeW = Mathf.Max(0.0001f, b.x);
                 nativeH = Mathf.Max(0.0001f, b.y);
             }
-            battleBackground.transform.localScale = new Vector3(
-                planeW / nativeW, planeH / nativeH, 1f);
+            float stillCover = Mathf.Max(viewW / nativeW, viewH / nativeH);
+            battleBackground.transform.localScale = new Vector3(stillCover, stillCover, 1f);
+            battleBackground.transform.localRotation = Quaternion.identity;
+            CenterBattlePlaneOnCamera(
+                battleBackground.transform, battleBackground, battleBackground.transform.position.z);
             SortBattleBackgroundPlanes();
+        }
+
+        /// <summary>
+        /// Camera view size, slightly oversized so cover scaling fills every edge.
+        /// tip: fight-video-screen-fit
+        /// </summary>
+        static void ResolveBattleViewSize(out float width, out float height)
+        {
+            Camera cam = Camera.main;
+            if (cam != null && cam.orthographic)
+            {
+                height = Mathf.Max(0.01f, 2f * cam.orthographicSize);
+                width = Mathf.Max(0.01f, height * Mathf.Max(0.01f, cam.aspect));
+            }
+            else
+            {
+                ResolveCoverPlaneSize(out width, out height);
+            }
+
+            // Overscan crops a sliver instead of leaving a blank hairline.
+            width *= 1.02f;
+            height *= 1.02f;
+        }
+
+        /// <summary>
+        /// Put the sprite bounds center on the camera. A non-center pivot is corrected too.
+        /// tip: fight-video-screen-fit
+        /// </summary>
+        static void CenterBattlePlaneOnCamera(Transform plane, SpriteRenderer sr, float z)
+        {
+            Camera cam = Camera.main;
+            if (plane == null || cam == null) return;
+
+            Vector3 pos = plane.position;
+            pos.z = z;
+            plane.position = pos;
+
+            Vector3 center = plane.position;
+            if (sr != null && sr.sprite != null)
+                center = sr.bounds.center;
+
+            pos = plane.position;
+            pos.x += cam.transform.position.x - center.x;
+            pos.y += cam.transform.position.y - center.y;
+            plane.position = pos;
         }
 
         /// <summary>
