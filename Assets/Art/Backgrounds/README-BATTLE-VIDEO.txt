@@ -25,9 +25,10 @@ STILL IMAGE FALLBACK (if no video yet)
 HOW IT PLAYS
 
   March → PrepareBattlefield → ApplyVideoBackground
-  VideoPlayer on BattlefieldVisualizer renders into a RenderTexture
-  displayed on BattlefieldArena/BattleVideoBackground (world Quad).
-  Loops, no audio. Still sprite dims behind the video.
+  VideoPlayer on BattlefieldVisualizer prepares the clip, then plays
+  into a RenderTexture on BattlefieldArena/BattleVideoBackground
+  (world RawImage). Loops, no audio. Still sprite dims behind the video.
+  Decode errors log "[DemonKnight] Battle video error:".
 
 NO CLIP YET?
 
