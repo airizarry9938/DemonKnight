@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "cba79adbc21e58a272ae73567fda9b416ada17de"
+    [string]$Ref = "ca5d8b89b5c1144d64d25c7954e6ab86149f243b"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 53"
 $TipId = "architect-art-suggested-dims"
 $FallbackRef = "cursor/architect-art-suggested-dims-6684"
-$MainSha = "cba79adbc21e58a272ae73567fda9b416ada17de"
+$MainSha = "ca5d8b89b5c1144d64d25c7954e6ab86149f243b"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
