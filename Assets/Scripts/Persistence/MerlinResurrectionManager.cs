@@ -1,3 +1,4 @@
+// tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
@@ -2304,6 +2305,7 @@ namespace ArthurianAutobattler
                 victoryRewardStatus.text = msg;
             RefreshVictoryRewardCards();
             loop?.ResolveChurchUI()?.UpdateWarbandHudLabel();
+            loop?.AutosaveWarband();
         }
 
         void LayoutVictoryRewardCards(bool show)

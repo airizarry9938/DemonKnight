@@ -1,3 +1,4 @@
+// tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
@@ -394,6 +395,7 @@ namespace ArthurianAutobattler
             return false;
         }
 
+        /// <summary>tip: thief-infection — brief red pew glint shows a thief. The flash does not clear thief status.</summary>
         /// <summary>tip: somerset-gameplay-overhaul — brief red pew glint when a thief steals.</summary>
         /// <summary>tip: seatview-compile-scope — FlashThiefGlint must stay inside PaperDollSeatView, not ModularSpriteAnimator.</summary>
         /// <summary>tip: church-alliances-dice — quicker red thief flash; church plays one random thief at a time.</summary>

@@ -1,3 +1,4 @@
+// tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
@@ -1541,9 +1542,13 @@ namespace ArthurianAutobattler
 
             runDifficulty = ThiefTaxSystem.NormalizeDifficulty(runDifficulty);
             ThiefTaxSystem.ResetNightStealCounters(currentTownPool, recruitedParty);
-            ThiefTaxSystem.SeedHiddenThieves(
-                currentTownPool,
-                ThiefTaxSystem.ThiefCountFor(runDifficulty));
+            // tip: thief-infection — seed 3 hidden thieves only on a fresh New Game. Later nights keep scout/kill/infection counts.
+            if (freshNewGame)
+            {
+                ThiefTaxSystem.SeedHiddenThieves(
+                    currentTownPool,
+                    ThiefTaxSystem.StartingHiddenThieves);
+            }
             // tip: negotiate-bribe — freeBribeCharges persist across waves until spent or New Game.
             thiefStealAccum = 0f;
             thiefStealFrozenUntilUnscaled = 0f;
@@ -2766,7 +2771,7 @@ namespace ArthurianAutobattler
             int thieves = ThiefTaxSystem.CountLivingThieves(currentTownPool, recruitedParty);
             int rate = ThiefTaxSystem.StealPerTickFor(runDifficulty);
             string thiefLine = thieves > 0
-                ? $"\nPickpockets active — {thieves} thief(ves) steal {rate}g every 20s. Scout to arrest (+15g)."
+                ? $"\nPickpockets active — {thieves} thief(ves) steal {rate}g every 20s. The red flash only shows where a thief is. Scout to arrest (+15g). A kill also removes that thief. After a steal, each remaining thief recruits one more."
                 : "\nParish Safe (+25g at Wave Start).";
             return $"Night {night} · Wave {wave}\n"
                    + $"Your warband of {n} marches into the rainy churchyard.\n"
