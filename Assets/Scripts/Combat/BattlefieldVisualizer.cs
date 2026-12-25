@@ -1,3 +1,4 @@
+// tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
@@ -438,7 +439,11 @@ namespace ArthurianAutobattler
             ResolveBattleViewSize(out float viewW, out float viewH);
             Camera cam = Camera.main;
             Vector3 origin = BattleLayoutOrigin();
-            if (cam == null || !cam.orthographic)
+            // Before the battle camera is held, the town camera can sit far from the
+            // layout origin. Covering that pose inflates the video plane, and mapped
+            // formation slots then spread across the wrong plane.
+            // tip: battle-unit-scale
+            if (cam == null || !cam.orthographic || !battleCameraHeld)
             {
                 needW = viewW;
                 needH = viewH;
@@ -559,7 +564,41 @@ namespace ArthurianAutobattler
                 if (!player && slot >= StageLayoutProfile.EnemyBattleCount)
                     slot %= StageLayoutProfile.EnemyBattleCount;
                 actor.PlaceAtFormationSlot(CalculateSlotPosition(player, slot));
+                actor.SetBattleVisualScale(ResolveBattleSpriteScale(player, slot, actor.boundUnit.unitType));
             }
+        }
+
+        /// <summary>
+        /// Sprite scale relative to the fitted video plane. The Tab 2 layout keeps
+        /// unit size readable against the 14×8 background. Fight sprites use that
+        /// same fraction of the plane, including the formation slot scale.
+        /// tip: battle-unit-scale
+        /// </summary>
+        float ResolveBattleSpriteScale(bool isPlayer, int index, UnitType type)
+        {
+            ResolveBattleLayoutPlane(out _, out Vector2 size);
+            float planeMul = Mathf.Max(0.01f, size.y / BattleVideoPlaneHeight);
+            float slotScale = ReadFormationSlotScale(isPlayer, index);
+            return ResolveVisualScale(type) * BattleSpriteScaleMul * slotScale * planeMul;
+        }
+
+        float ReadFormationSlotScale(bool isPlayer, int index)
+        {
+            var profile = StageLayoutProfile.Load();
+            if (profile == null) return 1f;
+            profile.EnsureSlotCounts();
+            var list = isPlayer ? profile.playerBattleSlots : profile.enemyBattleSlots;
+            if (list == null || index < 0 || index >= list.Count || list[index] == null)
+                return 1f;
+            float scale = list[index].scale.x;
+            if (scale < 0.01f) return 1f;
+            return Mathf.Clamp(scale, 0.45f, 1.8f);
+        }
+
+        float BattlePlaneScaleMul()
+        {
+            ResolveBattleLayoutPlane(out _, out Vector2 size);
+            return Mathf.Max(0.01f, size.y / BattleVideoPlaneHeight);
         }
 
         /// <summary>
@@ -1077,8 +1116,8 @@ namespace ArthurianAutobattler
                 {
                     art = fromLookup;
                 }
-                float scale = ResolveVisualScale(u.unitType) * BattleSpriteScaleMul;
                 int slot = u.battleSlotIndex >= 0 ? u.battleSlotIndex : i;
+                float scale = ResolveBattleSpriteScale(true, slot, u.unitType);
                 // tip: fix-manual-facing-buttons — good LEFT slots; uses GoodFacingScaleX (Flip Good).
                 actor.Initialize(u, art, CalculateSlotPosition(true, slot), isGoodSide: true, scale);
                 activeActors[u.unitID] = actor;
@@ -1092,12 +1131,12 @@ namespace ArthurianAutobattler
 
                 UnitVisualActor actor = SpawnActor();
                 Sprite art = ResolveBattleSprite(d.unitType, d.unitID) ?? GetDemonSprite(d.unitType);
-                float scale = ResolveVisualScale(d.unitType) * BattleSpriteScaleMul;
                 // tip: fix-manual-facing-buttons — evil RIGHT slots; uses EvilFacingScaleX (Flip Evil).
                 // Changing good facing never touches this path.
                 int slot = d.battleSlotIndex >= 0 ? d.battleSlotIndex : i;
                 if (slot >= StageLayoutProfile.EnemyBattleCount)
                     slot = i % StageLayoutProfile.EnemyBattleCount;
+                float scale = ResolveBattleSpriteScale(false, slot, d.unitType);
                 actor.Initialize(d, art, CalculateSlotPosition(false, slot), isGoodSide: false, scale);
                 activeActors[d.unitID] = actor;
             }
@@ -1370,15 +1409,17 @@ namespace ArthurianAutobattler
             }
 
             // Full formation: 48 good LEFT + 20 evil RIGHT, FRONT and BACK rows.
+            // Pads follow the video plane so scaled sprites stay inside the camera.
+            float padMul = BattlePlaneScaleMul();
             for (int i = 0; i < StageLayoutProfile.PlayerBattleCount; i++)
             {
                 Vector3 p = CalculateSlotPosition(true, i);
-                EncapsulatePoint(p, BattleUnitHalfWidth, BattleUnitAbove, BattleUnitBelow);
+                EncapsulatePoint(p, BattleUnitHalfWidth * padMul, BattleUnitAbove * padMul, BattleUnitBelow * padMul);
             }
             for (int i = 0; i < StageLayoutProfile.EnemyBattleCount; i++)
             {
                 Vector3 p = CalculateSlotPosition(false, i);
-                EncapsulatePoint(p, BattleUnitHalfWidth, BattleUnitAbove, BattleUnitBelow);
+                EncapsulatePoint(p, BattleUnitHalfWidth * padMul, BattleUnitAbove * padMul, BattleUnitBelow * padMul);
             }
 
             foreach (var kvp in activeActors)
