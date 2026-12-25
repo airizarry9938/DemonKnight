@@ -1,20 +1,20 @@
-tip: fix-battle-ground-layout — looping VideoPlayer fight BG (static fallback).
+tip: fight-background-video — looping VideoPlayer fight BG (static fallback).
 
 DemonKnight — fight-scene VIDEO background (drop path)
 
 WHERE TO PUT THE CLIP (pick one; first match wins at runtime)
 
-  1) Inspector (best)
+  1) Architect Tab 3 → Churchyard Battle → Video (mp4)
+  2) Inspector
        Managers → BattlefieldVisualizer → Battle Background Video
        Assign your VideoClip asset.
-
-  2) Project import + Resources auto-load
+  3) Project import + Resources auto-load
        Assets/Art/Backgrounds/BattlefieldLoop.mp4
        AND copy/duplicate to:
        Assets/Resources/Art/Backgrounds/BattlefieldLoop.mp4
        (Resources path used by code: Art/Backgrounds/BattlefieldLoop — no extension)
 
-  3) StreamingAssets (builds / URL playback)
+  4) StreamingAssets (builds / URL playback)
        Assets/StreamingAssets/BattlefieldLoop.mp4
 
 STILL IMAGE FALLBACK (if no video yet)
@@ -25,9 +25,12 @@ STILL IMAGE FALLBACK (if no video yet)
 HOW IT PLAYS
 
   March → PrepareBattlefield → ApplyVideoBackground
-  VideoPlayer on BattlefieldVisualizer prepares the clip, then plays
-  into a RenderTexture on BattlefieldArena/BattleVideoBackground
-  (world RawImage). Loops, no audio. Still sprite dims behind the video.
+  VideoPlayer on BattlefieldVisualizer plays into a RenderTexture.
+  Each frame copies onto BattlefieldArena/BattleVideoBackground, a SpriteRenderer.
+  Unity 6000.0 2D URP draws that sprite the same way it draws the still.
+  The sprite sorts above the still and behind units. Loops, no audio.
+  Still sprite dims behind the video.
+  Console logs "[DemonKnight] Battle video playing:" when a clip starts.
   Decode errors log "[DemonKnight] Battle video error:".
 
 NO CLIP YET?
