@@ -1,3 +1,4 @@
+// tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
@@ -375,10 +376,11 @@ namespace ArthurianAutobattler
         /// </summary>
         public void FitStillBackgroundToVideoPlane()
         {
-            // tip: fight-video-screen-fit — cover the camera and center the plane on it.
-            // The battle camera sits on the formation center, which is left and below the
-            // arena origin, so a plane left at the arena origin leaves blank left and bottom.
-            ResolveBattleViewSize(out float viewW, out float viewH);
+            // tip: fight-video-screen-fit — cover the camera. No blank left or bottom.
+            // tip: fight-layout-on-video — keep the plane center on the layout origin so
+            // formation slots stay on the same west/east point of the video after the
+            // camera recenters on the formation. Scale up until that offset camera is covered.
+            ResolveBattleCoverNeed(out float needW, out float needH);
 
             Transform video = null;
             if (arenaRoot != null)
@@ -394,10 +396,10 @@ namespace ArthurianAutobattler
                     videoNativeW = Mathf.Max(0.0001f, vb.x);
                     videoNativeH = Mathf.Max(0.0001f, vb.y);
                 }
-                float videoCover = Mathf.Max(viewW / videoNativeW, viewH / videoNativeH);
+                float videoCover = Mathf.Max(needW / videoNativeW, needH / videoNativeH);
                 video.localScale = new Vector3(videoCover, videoCover, 1f);
                 video.localRotation = Quaternion.identity;
-                CenterBattlePlaneOnCamera(video, videoSr, video.position.z);
+                CenterBattlePlaneOnLayoutOrigin(video, videoSr, video.position.z);
                 if (battleBackground != null)
                 {
                     Vector3 stillPos = battleBackground.transform.position;
@@ -417,12 +419,146 @@ namespace ArthurianAutobattler
                 nativeW = Mathf.Max(0.0001f, b.x);
                 nativeH = Mathf.Max(0.0001f, b.y);
             }
-            float stillCover = Mathf.Max(viewW / nativeW, viewH / nativeH);
+            float stillCover = Mathf.Max(needW / nativeW, needH / nativeH);
             battleBackground.transform.localScale = new Vector3(stillCover, stillCover, 1f);
             battleBackground.transform.localRotation = Quaternion.identity;
-            CenterBattlePlaneOnCamera(
+            CenterBattlePlaneOnLayoutOrigin(
                 battleBackground.transform, battleBackground, battleBackground.transform.position.z);
             SortBattleBackgroundPlanes();
+        }
+
+        /// <summary>
+        /// World size the plane must reach so the camera stays covered after it
+        /// recenters on the formation. Layout origin stays the plane center.
+        /// tip: fight-layout-on-video
+        /// </summary>
+        void ResolveBattleCoverNeed(out float needW, out float needH)
+        {
+            ResolveBattleViewSize(out float viewW, out float viewH);
+            Camera cam = Camera.main;
+            Vector3 origin = BattleLayoutOrigin();
+            if (cam == null || !cam.orthographic)
+            {
+                needW = viewW;
+                needH = viewH;
+                return;
+            }
+
+            float halfW = viewW * 0.5f;
+            float halfH = viewH * 0.5f;
+            float camX = cam.transform.position.x;
+            float camY = cam.transform.position.y;
+            needW = 2f * Mathf.Max(Mathf.Abs(camX - halfW - origin.x), Mathf.Abs(camX + halfW - origin.x));
+            needH = 2f * Mathf.Max(Mathf.Abs(camY - halfH - origin.y), Mathf.Abs(camY + halfH - origin.y));
+            needW = Mathf.Max(needW, viewW);
+            needH = Mathf.Max(needH, viewH);
+        }
+
+        Vector3 BattleLayoutOrigin()
+        {
+            if (arenaRoot != null)
+                return new Vector3(arenaRoot.position.x, arenaRoot.position.y, 0f);
+            return Vector3.zero;
+        }
+
+        /// <summary>
+        /// Keep the 14×8 layout center on the arena origin. Formation slots map onto this plane.
+        /// tip: fight-layout-on-video
+        /// </summary>
+        void CenterBattlePlaneOnLayoutOrigin(Transform plane, SpriteRenderer sr, float z)
+        {
+            if (plane == null) return;
+
+            Vector3 origin = BattleLayoutOrigin();
+            Vector3 pos = plane.position;
+            pos.z = z;
+            plane.position = pos;
+
+            Vector3 center = plane.position;
+            if (sr != null && sr.sprite != null)
+                center = sr.bounds.center;
+
+            pos = plane.position;
+            pos.x += origin.x - center.x;
+            pos.y += origin.y - center.y;
+            plane.position = pos;
+        }
+
+        /// <summary>
+        /// Churchyard video plane in world space. Falls back to the 14×8 design plane
+        /// at the layout origin before the video sprite exists.
+        /// tip: fight-layout-on-video
+        /// </summary>
+        void ResolveBattleLayoutPlane(out Vector3 center, out Vector2 size)
+        {
+            center = BattleLayoutOrigin();
+            size = new Vector2(BattleVideoPlaneWidth, BattleVideoPlaneHeight);
+
+            SpriteRenderer sr = null;
+            if (arenaRoot != null)
+            {
+                Transform video = arenaRoot.Find("BattleVideoBackground");
+                if (video != null)
+                    sr = video.GetComponent<SpriteRenderer>();
+            }
+            if ((sr == null || sr.sprite == null) && battleBackground != null)
+                sr = battleBackground;
+            if (sr == null || sr.sprite == null) return;
+
+            Bounds b = sr.bounds;
+            if (b.size.x < 0.01f || b.size.y < 0.01f) return;
+            center = b.center;
+            size = new Vector2(b.size.x, b.size.y);
+        }
+
+        /// <summary>
+        /// Map an authored formation-slot point on the 14×8 layout onto the fight video.
+        /// Negative x stays west/left. The player front row stays east of the back rows.
+        /// Church pew seats are not read here.
+        /// tip: fight-layout-on-video
+        /// </summary>
+        Vector3 MapFormationLayoutToVideo(float layoutX, float layoutY)
+        {
+            ResolveBattleLayoutPlane(out Vector3 center, out Vector2 size);
+            float x = center.x + (layoutX / BattleVideoPlaneWidth) * size.x;
+            float y = center.y + (layoutY / BattleVideoPlaneHeight) * size.y;
+            return new Vector3(x, y, 0f);
+        }
+
+        Vector2 ReadFormationLayoutPosition(bool isPlayer, int index)
+        {
+            // Formation slots only. Pew seats stay on the church canvas.
+            var profile = StageLayoutProfile.Load();
+            if (profile != null)
+            {
+                profile.EnsureSlotCounts();
+                var list = isPlayer ? profile.playerBattleSlots : profile.enemyBattleSlots;
+                if (list != null && index >= 0 && index < list.Count && list[index] != null)
+                    return list[index].position;
+            }
+
+            var slots = isPlayer ? resolvedPlayerSlots : resolvedEnemySlots;
+            if (slots != null && index >= 0 && index < slots.Length && slots[index] != null)
+                return new Vector2(slots[index].position.x, slots[index].position.y);
+
+            return StageLayoutProfile.BattleWorldPos(
+                index, isPlayer, aisleGap: 1.15f, seatGap: rowSpacing > 0.2f ? rowSpacing : 1.05f,
+                depthGap: colOffset > 0.2f ? colOffset * 0.7f : 0.85f);
+        }
+
+        void PlaceFormationActorsOnVideo()
+        {
+            foreach (var kvp in activeActors)
+            {
+                UnitVisualActor actor = kvp.Value;
+                if (actor == null || actor.boundUnit == null) continue;
+                int slot = actor.boundUnit.battleSlotIndex;
+                if (slot < 0) continue;
+                bool player = actor.IsGoodSide;
+                if (!player && slot >= StageLayoutProfile.EnemyBattleCount)
+                    slot %= StageLayoutProfile.EnemyBattleCount;
+                actor.PlaceAtFormationSlot(CalculateSlotPosition(player, slot));
+            }
         }
 
         /// <summary>
@@ -886,7 +1022,11 @@ namespace ArthurianAutobattler
                 battleVideoRenderer.sprite = battleVideoSprite;
 
             // tip: battle-bg-fullscreen — seed design 14×8; FitStillBackgroundToVideoPlane cover-scales to camera.
-            FitStillBackgroundToVideoPlane();
+            // tip: fight-layout-on-video — remap formation slots once the video plane has real bounds.
+            if (IsBattleArenaActive())
+                FitBattleCamera();
+            else
+                FitStillBackgroundToVideoPlane();
         }
 
         public void ClearAllActors()
@@ -1153,30 +1293,37 @@ namespace ArthurianAutobattler
             CaptureTownCamera(cam);
 
             cam.orthographic = true;
-            Bounds world = ComputeBattleWorldBounds();
-            float aspect = Mathf.Max(0.01f, cam.aspect);
-            float halfW = world.extents.x + BattleEdgePad;
-            float halfH = world.extents.y + BattleEdgePad + BattleLeapHopPad;
-            float sizeFromH = halfH;
-            float sizeFromW = halfW / aspect;
-            float fitted = Mathf.Max(sizeFromH, sizeFromW);
-            // Always zoom out from the classic 5 crop; never zoom in during battle.
-            float size = Mathf.Max(fitted, BattleCameraMinOrthoSize);
-            if (battleCameraHeld)
-                size = Mathf.Max(size, cam.orthographicSize);
+            // Two passes: camera recenters on the formation, the video covers that camera
+            // while staying on the layout origin, then slots remap onto the resized video.
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Bounds world = ComputeBattleWorldBounds();
+                float aspect = Mathf.Max(0.01f, cam.aspect);
+                float halfW = world.extents.x + BattleEdgePad;
+                float halfH = world.extents.y + BattleEdgePad + BattleLeapHopPad;
+                float sizeFromH = halfH;
+                float sizeFromW = halfW / aspect;
+                float fitted = Mathf.Max(sizeFromH, sizeFromW);
+                // Always zoom out from the classic 5 crop; never zoom in during battle.
+                float size = Mathf.Max(fitted, BattleCameraMinOrthoSize);
+                if (battleCameraHeld)
+                    size = Mathf.Max(size, cam.orthographicSize);
 
-            Vector3 pos = cam.transform.position;
-            pos.x = world.center.x;
-            pos.y = world.center.y;
-            if (Mathf.Abs(pos.z) < 0.01f) pos.z = -10f;
-            cam.transform.position = pos;
-            cam.orthographicSize = size;
-            battleCameraHeld = true;
-            lastFitAspect = aspect;
-            lastFitActorCount = activeActors.Count;
+                Vector3 pos = cam.transform.position;
+                pos.x = world.center.x;
+                pos.y = world.center.y;
+                if (Mathf.Abs(pos.z) < 0.01f) pos.z = -10f;
+                cam.transform.position = pos;
+                cam.orthographicSize = size;
+                battleCameraHeld = true;
+                lastFitAspect = aspect;
+                lastFitActorCount = activeActors.Count;
 
-            // Cover-scale still + video to the new camera so the churchyard BG fills the view.
-            FitStillBackgroundToVideoPlane();
+                // Cover-scale still + video so the churchyard BG fills the recentered camera.
+                // Layout origin stays the plane center, then formation slots remap onto the video.
+                FitStillBackgroundToVideoPlane();
+                PlaceFormationActorsOnVideo();
+            }
         }
 
         void CaptureTownCamera(Camera cam)
@@ -1275,31 +1422,16 @@ namespace ArthurianAutobattler
         private Vector3 CalculateSlotPosition(bool isPlayer, int index)
         {
             // tip: fix-battle-ground-layout — StageLayoutProfile 48 good LEFT / 20 evil RIGHT (aisle-outward).
-            var profile = StageLayoutProfile.Load();
-            if (profile != null)
-            {
-                profile.EnsureSlotCounts();
-                var list = isPlayer ? profile.playerBattleSlots : profile.enemyBattleSlots;
-                if (list != null && index >= 0 && index < list.Count && list[index] != null)
-                {
-                    var cfg = list[index];
-                    return ScaleBattlePoint(cfg.position.x, cfg.position.y);
-                }
-            }
-
-            var slots = isPlayer ? resolvedPlayerSlots : resolvedEnemySlots;
-            if (slots != null && index >= 0 && index < slots.Length && slots[index] != null)
-                return ScaleBattlePoint(slots[index].position.x, slots[index].position.y);
-
-            // Fallback: aisle-outward grid (independent good +x east / evil −x west via ApplyFacingScale).
-            Vector2 pos = StageLayoutProfile.BattleWorldPos(
-                index, isPlayer, aisleGap: 1.15f, seatGap: rowSpacing > 0.2f ? rowSpacing : 1.05f,
-                depthGap: colOffset > 0.2f ? colOffset * 0.7f : 0.85f);
-            return ScaleBattlePoint(pos.x, pos.y);
+            // tip: fight-layout-on-video — the unit's formation slot is a point on the 14×8
+            // background. Map that point onto the fight video. Do not use church pew seats.
+            // Player slots stay west. Front row stays east of the back rows, toward the enemy.
+            Vector2 layout = ReadFormationLayoutPosition(isPlayer, index);
+            return MapFormationLayoutToVideo(layout.x, layout.y);
         }
 
         static Vector3 ScaleBattlePoint(float x, float y)
         {
+            // Kept so older tip markers still resolve. Fight placement maps layout onto the video.
             return new Vector3(x * BattleSceneScale, y * BattleSceneScale, 0f);
         }
 

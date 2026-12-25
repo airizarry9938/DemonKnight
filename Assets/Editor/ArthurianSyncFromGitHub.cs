@@ -1,3 +1,4 @@
+// tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
@@ -174,7 +175,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "39bc48c87922fb071c8a17e321205c6d532f4c22"; // pin → fight-video-screen-fit feature 39bc48c
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "fight-video-screen-fit";
+    private const string ExpectedPackageId = "fight-layout-on-video";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -5645,6 +5646,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-screen-fit", StringComparison.Ordinal) < 0
+                || text.IndexOf("fight-layout-on-video", StringComparison.Ordinal) < 0
+                || text.IndexOf("MapFormationLayoutToVideo", StringComparison.Ordinal) < 0
+                || text.IndexOf("CenterBattlePlaneOnLayoutOrigin", StringComparison.Ordinal) < 0
                 || text.IndexOf("CenterBattlePlaneOnCamera", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureBattlefieldArena", StringComparison.Ordinal) < 0
                 || text.IndexOf("Battle video first frame", StringComparison.Ordinal) < 0
@@ -6890,6 +6894,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("fight-video-start-order")
                    && body.Contains("fight-video-after-march")
                    && body.Contains("fight-video-screen-fit")
+                   && body.Contains("fight-layout-on-video")
+                   && body.Contains("MapFormationLayoutToVideo")
+                   && body.Contains("CenterBattlePlaneOnLayoutOrigin")
                    && body.Contains("CenterBattlePlaneOnCamera")
                    && body.Contains("EnsureBattlefieldArena")
                    && body.Contains("Battle video first frame")

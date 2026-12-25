@@ -1,3 +1,4 @@
+// tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
@@ -97,6 +98,21 @@ namespace ArthurianAutobattler
         /// Sides are independent — flipping good never flips evil.
         /// tip: fix-manual-facing-buttons
         /// </param>
+        /// <summary>
+        /// Move this token onto its formation slot after the fight video is fitted.
+        /// A leap in progress keeps its offset and returns to the new home.
+        /// tip: fight-layout-on-video
+        /// </summary>
+        public void PlaceAtFormationSlot(Vector3 world)
+        {
+            Vector3 delta = world - homePosition;
+            homePosition = world;
+            if (attackLeapRoutine == null)
+                transform.position = world;
+            else
+                transform.position += delta;
+        }
+
         public void Initialize(CombatUnit unit, Sprite artwork, Vector3 spawnPos, bool isGoodSide, float visualScale = 1f)
         {
             boundUnit = unit;

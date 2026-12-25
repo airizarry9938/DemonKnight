@@ -1,3 +1,4 @@
+// tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
@@ -110,7 +111,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "fight-video-screen-fit";
+    public const string UiBuildId = "fight-layout-on-video";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -3228,8 +3229,11 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (stageView == StageViewMode.ChurchyardBattle)
         {
             EditorGUILayout.HelpBox(
-                "Mini battle layout · Good 48 LEFT (faces RIGHT) · Evil 20 RIGHT (faces LEFT). "
-                + "Front fills from aisle/inside outward. Full Tab 6 pool sprites on slots when set; "
+                "Mini battle layout · Good 48 LEFT/WEST (faces RIGHT) · Evil 20 RIGHT/EAST (faces LEFT). "
+                + "Player front row sits east of the back rows, toward the aisle and the enemy. "
+                + "Front fills from aisle/inside outward. Slots are points on the churchyard background; "
+                + "the fight maps those same formation slots onto the video. Church pew seats are not battle positions. "
+                + "Full Tab 6 pool sprites on slots when set; "
                 + "else assign Preview / Palette. Battle still/video COVER the stage (14×8 plane, no letterbox). "
                 + "SoftPromote Persist + Save Profile keep layout.",
                 MessageType.Info);
@@ -3521,6 +3525,8 @@ public class ArthurianArtArchitectWindow : EditorWindow
             content = DrawChurchBackgroundInRect(canvas, stagePan, stageZoom / 28f);
         else if (showBattleBackground && stageView == StageViewMode.ChurchyardBattle)
             content = DrawBattleBackgroundInRect(canvas, stagePan, stageZoom / 28f);
+        else if (stageView == StageViewMode.ChurchyardBattle)
+            content = ResolveBattlePlaneRect(canvas, stagePan, stageZoom / 28f);
         else
         {
             Handles.BeginGUI();
@@ -3537,7 +3543,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (churchMode)
             DrawPlayPewLayoutOnChurch(canvas, content, slots, e);
         else if (stageView == StageViewMode.ChurchyardBattle)
-            DrawBattleMiniLayout(canvas, e); // tip: fix-assets-wipe-each-play — both sides + sprites
+            DrawBattleMiniLayout(canvas, content, e); // tip: fight-layout-on-video — slots sit on the 14×8 background plane
         else
             DrawAbstractSlotHandles(canvas, slots, e);
 
@@ -3612,21 +3618,21 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// Mini battle ground: Good 48 LEFT + Evil 20 RIGHT on one canvas with full sprite previews.
     /// tip: fix-assets-wipe-each-play
     /// </summary>
-    void DrawBattleMiniLayout(Rect canvas, Event e)
+    void DrawBattleMiniLayout(Rect canvas, Rect plane, Event e)
     {
         if (stageProfile == null) return;
         stageProfile.EnsureSlotCounts();
 
         Handles.BeginGUI();
-        Vector2 origin = CanvasToScreen(canvas, Vector2.zero);
+        Vector2 origin = BattleLayoutToScreen(plane, Vector2.zero);
         Handles.color = new Color(1f, 0.85f, 0.35f, 0.55f);
         Handles.DrawLine(new Vector3(origin.x, canvas.y + 8f), new Vector3(origin.x, canvas.yMax - 8f));
         Handles.EndGUI();
         GUI.Label(new Rect(origin.x - 78f, canvas.y + 4f, 72f, 16f), "GOOD →", EditorStyles.miniLabel);
         GUI.Label(new Rect(origin.x + 8f, canvas.y + 4f, 72f, 16f), "← EVIL", EditorStyles.miniLabel);
 
-        DrawBattleSideHandles(canvas, stageProfile.playerBattleSlots, BattleSlotSide.Player, e);
-        DrawBattleSideHandles(canvas, stageProfile.enemyBattleSlots, BattleSlotSide.Enemy, e);
+        DrawBattleSideHandles(plane, stageProfile.playerBattleSlots, BattleSlotSide.Player, e);
+        DrawBattleSideHandles(plane, stageProfile.enemyBattleSlots, BattleSlotSide.Enemy, e);
 
         if (draggingSlot && selectedSlot >= 0)
         {
@@ -3636,7 +3642,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 if (e.type == EventType.MouseDrag && e.button == 0)
                 {
                     Undo.RecordObject(stageProfile, "Move Battle Slot");
-                    slots[selectedSlot].position = ScreenToCanvas(canvas, e.mousePosition);
+                    slots[selectedSlot].position = ScreenToBattleLayout(plane, e.mousePosition);
                     slots[selectedSlot].sortingOrder =
                         Mathf.RoundToInt(-slots[selectedSlot].position.y * 10f);
                     EditorUtility.SetDirty(stageProfile);
@@ -3654,7 +3660,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     }
 
     void DrawBattleSideHandles(
-        Rect canvas, List<SlotTransformConfig> slots, BattleSlotSide side, Event e)
+        Rect plane, List<SlotTransformConfig> slots, BattleSlotSide side, Event e)
     {
         if (slots == null) return;
         bool evil = side == BattleSlotSide.Enemy;
@@ -3662,7 +3668,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             var s = slots[i];
             if (s == null) continue;
-            Vector2 screen = CanvasToScreen(canvas, s.position);
+            Vector2 screen = BattleLayoutToScreen(plane, s.position);
             float size = 22f * Mathf.Clamp(s.scale.x, 0.45f, 1.8f);
             bool sel = battleSide == side && i == selectedSlot;
 
@@ -5307,6 +5313,55 @@ public class ArthurianArtArchitectWindow : EditorWindow
         GUI.DrawTexture(local, tex, ScaleMode.StretchToFill, true);
         GUI.EndClip();
         return draw;
+    }
+
+    /// <summary>
+    /// Same 14×8 cover rect as the battle background, used when the preview still is hidden.
+    /// tip: fight-layout-on-video
+    /// </summary>
+    Rect ResolveBattlePlaneRect(Rect canvas, Vector2 pan, float zoomMul)
+    {
+        float z = Mathf.Clamp(zoomMul, 0.5f, 3f);
+        float spriteAspect = BattleVideoPlaneWidth / Mathf.Max(0.01f, BattleVideoPlaneHeight);
+        float rectAspect = canvas.width / Mathf.Max(1f, canvas.height);
+        Rect content;
+        if (spriteAspect > rectAspect)
+        {
+            float w = canvas.height * spriteAspect;
+            content = new Rect(canvas.x + (canvas.width - w) * 0.5f, canvas.y, w, canvas.height);
+        }
+        else
+        {
+            float h = canvas.width / spriteAspect;
+            content = new Rect(canvas.x, canvas.y + (canvas.height - h) * 0.5f, canvas.width, h);
+        }
+
+        Vector2 center = content.center + pan;
+        float w2 = content.width * z;
+        float h2 = content.height * z;
+        return new Rect(center.x - w2 * 0.5f, center.y - h2 * 0.5f, w2, h2);
+    }
+
+    /// <summary>
+    /// Authored formation point on the 14×8 background. Negative x is west/left.
+    /// tip: fight-layout-on-video
+    /// </summary>
+    Vector2 BattleLayoutToScreen(Rect plane, Vector2 layout)
+    {
+        float w = Mathf.Max(1f, plane.width);
+        float h = Mathf.Max(1f, plane.height);
+        return new Vector2(
+            plane.center.x + (layout.x / BattleVideoPlaneWidth) * w,
+            plane.center.y - (layout.y / BattleVideoPlaneHeight) * h);
+    }
+
+    Vector2 ScreenToBattleLayout(Rect plane, Vector2 screen)
+    {
+        float w = Mathf.Max(1f, plane.width);
+        float h = Mathf.Max(1f, plane.height);
+        return new Vector2(
+            ((screen.x - plane.center.x) / w) * BattleVideoPlaneWidth,
+            -((screen.y - plane.center.y) / h) * BattleVideoPlaneHeight);
     }
 
     /// <summary>
