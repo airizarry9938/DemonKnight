@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo Recover-DraftCapLand script 35
+echo Recover-DraftCapLand script 36
 echo DemonKnight Safe Mode recovery. Leave Unity closed until this window says done.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Recover-DraftCapLand.ps1" %*
 set ERR=%ERRORLEVEL%

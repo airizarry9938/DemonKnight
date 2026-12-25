@@ -1,3 +1,4 @@
+// tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
@@ -320,6 +321,12 @@ namespace ArthurianAutobattler
         /// Survives waves with the unit; cleared when the unit is gone or on New Game wipe.
         /// </summary>
         public bool isBookmarked;
+
+        /// <summary>
+        /// tip: pew-change-exclamation — unacked pew change (jackpot free hire or future quest).
+        /// JsonUtility-safe flat bool. Clears on church LMB select, or when the unit leaves the pew.
+        /// </summary>
+        public bool pewChangeUnacked;
 
         /// <summary>King's Draft hero — persists until killed (unlike wave-only Church Legends).</summary>
         public bool isDraftHero;
@@ -897,6 +904,7 @@ namespace ArthurianAutobattler
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
                 isFavorite = src.isFavorite,
                 isBookmarked = src.isBookmarked,
+                pewChangeUnacked = src.pewChangeUnacked,
                 isDraftHero = src.isDraftHero,
                 persistsUntilKilled = src.persistsUntilKilled,
                 hiddenTraitId = src.hiddenTraitId,
@@ -6125,6 +6133,7 @@ namespace ArthurianAutobattler
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
                 isFavorite = src.isFavorite,
                 isBookmarked = src.isBookmarked,
+                pewChangeUnacked = src.pewChangeUnacked,
                 hiddenTraitId = src.hiddenTraitId,
                 secretArchetype = src.secretArchetype,
                 potentialMultiplier = src.potentialMultiplier,
@@ -7944,6 +7953,216 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             s_circleSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
             s_circleSprite.name = "DK_BookmarkCircle";
             return s_circleSprite;
+        }
+    }
+
+    // ===== pew-change-exclamation — ! above a changed pew sprite =====
+    // tip: pew-change-exclamation — jackpot free hire and future quests flag a unit.
+    // Heart stays top-left, ★ top-right, bookmark bottom-center. SoftPromote Persist untouched.
+    public static class PewChangeExclamationBadge
+    {
+        public const string ChildName = "PewChangeExclamation";
+
+        private static Sprite s_markSprite;
+        private static readonly List<GameObject> s_livePewRoots = new List<GameObject>(64);
+        private static readonly Color Fill = new Color(1f, 0.86f, 0.18f, 1f);
+
+        /// <summary>
+        /// Future quest scripts call this to flag a pew unit the same way a jackpot does.
+        /// Church LMB select acknowledges the unit and clears the mark.
+        /// </summary>
+        public static void FlagUnitChanged(RecruitInstance recruit)
+        {
+            if (recruit == null) return;
+            recruit.pewChangeUnacked = true;
+            SyncFlag(recruit);
+            PersistFlag();
+            RefreshChurchPewMarks();
+        }
+
+        /// <summary>Church LMB select / unit left the pew — hide the mark.</summary>
+        public static void Acknowledge(RecruitInstance recruit)
+        {
+            if (recruit == null || !recruit.pewChangeUnacked) return;
+            recruit.pewChangeUnacked = false;
+            SyncFlag(recruit);
+            PersistFlag();
+            RefreshChurchPewMarks();
+        }
+
+        /// <summary>Pew / paper-doll seat: gold ! above the sprite while the change is unacked.</summary>
+        public static void Apply(Transform seatRoot, RecruitInstance recruit)
+        {
+            if (seatRoot == null) return;
+            bool marked = recruit != null && recruit.pewChangeUnacked;
+            if (!marked)
+            {
+                Clear(seatRoot);
+                return;
+            }
+
+            var root = EnsurePewRoot(seatRoot);
+            if (root == null) return;
+            var icon = root.transform.Find("ExclamationIcon")?.GetComponent<Image>();
+            if (icon != null)
+            {
+                icon.sprite = MarkSprite();
+                icon.color = Fill;
+                icon.raycastTarget = false;
+                icon.maskable = true;
+                icon.enabled = true;
+            }
+            root.SetActive(true);
+            root.transform.SetAsLastSibling();
+        }
+
+        public static void Clear(Transform seatRoot)
+        {
+            if (seatRoot == null) return;
+            var existing = seatRoot.Find(ChildName);
+            if (existing != null)
+                existing.gameObject.SetActive(false);
+        }
+
+        static void SyncFlag(RecruitInstance recruit)
+        {
+            if (recruit == null || string.IsNullOrEmpty(recruit.unitID)) return;
+            var loop = GameLoopManager.Instance ?? UnityEngine.Object.FindFirstObjectByType<GameLoopManager>();
+            if (loop == null) return;
+            CopyFlag(loop.recruitedParty, recruit);
+            CopyFlag(loop.currentTownPool, recruit);
+        }
+
+        static void CopyFlag(List<RecruitInstance> list, RecruitInstance recruit)
+        {
+            if (list == null) return;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var other = list[i];
+                if (other == null || other == recruit) continue;
+                if (other.unitID == recruit.unitID)
+                    other.pewChangeUnacked = recruit.pewChangeUnacked;
+            }
+        }
+
+        static void PersistFlag()
+        {
+            var loop = GameLoopManager.Instance ?? UnityEngine.Object.FindFirstObjectByType<GameLoopManager>();
+            if (loop == null) return;
+            int gold = 0;
+            var town = UnityEngine.Object.FindFirstObjectByType<TownSplitUIController>();
+            if (town != null) gold = town.playerGold;
+            try
+            {
+                WarbandAutosave.SaveFromLoop(loop, gold);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Pew change exclamation autosave skipped: " + ex.Message);
+            }
+        }
+
+        public static void RefreshChurchPewMarks()
+        {
+            foreach (var view in UnityEngine.Object.FindObjectsByType<PaperDollSeatView>(
+                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (view == null) continue;
+                var hover = view.GetComponent<PewSeatHoverHighlight>();
+                RecruitInstance r = hover != null ? hover.BoundRecruit : view.Bound;
+                Apply(view.transform, r);
+            }
+            PruneLiveRoots();
+        }
+
+        static GameObject EnsurePewRoot(Transform seatRoot)
+        {
+            Transform existing = seatRoot.Find(ChildName);
+            GameObject go;
+            if (existing != null)
+            {
+                go = existing.gameObject;
+            }
+            else
+            {
+                go = new GameObject(ChildName, typeof(RectTransform), typeof(CanvasRenderer));
+                go.transform.SetParent(seatRoot, false);
+                var rt = go.GetComponent<RectTransform>();
+                // Sit above the sprite. Heart stays top-left; ★ stays top-right; bookmark stays bottom-center.
+                rt.anchorMin = new Vector2(0.5f, 1f);
+                rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 0f);
+                rt.anchoredPosition = new Vector2(0f, 2f);
+                rt.sizeDelta = new Vector2(16f, 22f);
+
+                var iconGo = new GameObject("ExclamationIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                iconGo.transform.SetParent(go.transform, false);
+                var irt = iconGo.GetComponent<RectTransform>();
+                irt.anchorMin = Vector2.zero;
+                irt.anchorMax = Vector2.one;
+                irt.offsetMin = Vector2.zero;
+                irt.offsetMax = Vector2.zero;
+                var img = iconGo.GetComponent<Image>();
+                img.sprite = MarkSprite();
+                img.raycastTarget = false;
+                img.maskable = true;
+                img.preserveAspect = true;
+            }
+
+            TrackLiveRoot(go);
+            go.transform.SetAsLastSibling();
+            return go;
+        }
+
+        static void TrackLiveRoot(GameObject go)
+        {
+            if (go == null) return;
+            PruneLiveRoots();
+            if (!s_livePewRoots.Contains(go))
+                s_livePewRoots.Add(go);
+        }
+
+        static void PruneLiveRoots()
+        {
+            for (int i = s_livePewRoots.Count - 1; i >= 0; i--)
+            {
+                if (s_livePewRoots[i] == null)
+                    s_livePewRoots.RemoveAt(i);
+            }
+        }
+
+        static Sprite MarkSprite()
+        {
+            if (s_markSprite != null) return s_markSprite;
+            const int w = 24;
+            const int h = 32;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var clear = new Color(0f, 0f, 0f, 0f);
+            var pixels = new Color[w * h];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = clear;
+
+            float cx = (w - 1) * 0.5f;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float dx = Mathf.Abs(x - cx);
+                    // Stem of the !
+                    if (y >= 12 && y <= 28 && dx <= 2.4f)
+                        pixels[y * w + x] = Color.white;
+                    // Dot of the !
+                    float dy = y - 5.5f;
+                    if (dx * dx + dy * dy <= 7.3f)
+                        pixels[y * w + x] = Color.white;
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply(false, false);
+            s_markSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 32f);
+            s_markSprite.name = "DK_PewChangeExclamation";
+            return s_markSprite;
         }
     }
 

@@ -1,3 +1,4 @@
+// tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
@@ -207,6 +208,7 @@ namespace ArthurianAutobattler
             VictoryStarBadge.Apply(transform, recruit);
             FavoriteHeartBadge.Apply(transform, recruit);
             BookmarkPewBadge.Apply(transform, recruit);
+            PewChangeExclamationBadge.Apply(transform, recruit);
 
             var anim = ModularSpriteAnimator.EnsureOn(gameObject);
             if (useLibraryArt)
@@ -296,6 +298,7 @@ namespace ArthurianAutobattler
             VictoryStarBadge.Clear(transform);
             FavoriteHeartBadge.Clear(transform);
             BookmarkPewBadge.Clear(transform);
+            PewChangeExclamationBadge.Clear(transform);
             var anim = GetComponent<ModularSpriteAnimator>();
             if (anim != null) anim.enabled = false;
             if (seatButton != null)
@@ -375,6 +378,8 @@ namespace ArthurianAutobattler
                     || n == "HeartIcon"
                     || n == BookmarkPewBadge.ChildName
                     || n == "BookmarkIcon"
+                    || n == PewChangeExclamationBadge.ChildName
+                    || n == "ExclamationIcon"
                     || n == "PewHoverRim"
                     || n == "RivalryCover"
                     || n == "FriendCover"
@@ -828,7 +833,8 @@ namespace ArthurianAutobattler
                     || n == SpriteLinkOutlineName
                     || n == VictoryStarBadge.ChildName || n == "StarIcon" || n == "StarBg"
                     || n == FavoriteHeartBadge.ChildName || n == "HeartIcon"
-                    || n == BookmarkPewBadge.ChildName || n == "BookmarkIcon")
+                    || n == BookmarkPewBadge.ChildName || n == "BookmarkIcon"
+                    || n == PewChangeExclamationBadge.ChildName || n == "ExclamationIcon")
                     return true;
                 t = t.parent;
             }

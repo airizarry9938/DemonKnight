@@ -1,3 +1,4 @@
+// tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
@@ -89,6 +90,8 @@ namespace ArthurianAutobattler
         public bool isFavorite;
         /// <summary>tip: pew-bookmark — player bookmark for an important pew recruit.</summary>
         public bool isBookmarked;
+        /// <summary>tip: pew-change-exclamation — unacked pew change mark.</summary>
+        public bool pewChangeUnacked;
         public bool isDraftHero;
         public bool persistsUntilKilled;
         public string hiddenTraitId;
@@ -378,6 +381,7 @@ namespace ArthurianAutobattler
             dest.waveHireMarkupPaid = Mathf.Max(dest.waveHireMarkupPaid, src.waveHireMarkupPaid);
             dest.isFavorite = dest.isFavorite || src.isFavorite;
             dest.isBookmarked = dest.isBookmarked || src.isBookmarked;
+            dest.pewChangeUnacked = dest.pewChangeUnacked || src.pewChangeUnacked;
             dest.isDraftHero = dest.isDraftHero || src.isDraftHero;
             dest.persistsUntilKilled = dest.persistsUntilKilled || src.persistsUntilKilled;
             if (!string.IsNullOrEmpty(src.hiddenTraitId)) dest.hiddenTraitId = src.hiddenTraitId;
@@ -536,6 +540,7 @@ namespace ArthurianAutobattler
                 waveHireMarkupPaid = r.waveHireMarkupPaid,
                 isFavorite = r.isFavorite,
                 isBookmarked = r.isBookmarked,
+                pewChangeUnacked = r.pewChangeUnacked,
                 isDraftHero = r.isDraftHero,
                 persistsUntilKilled = r.persistsUntilKilled,
                 hiddenTraitId = r.hiddenTraitId ?? "",
@@ -634,6 +639,7 @@ namespace ArthurianAutobattler
                 waveHireMarkupPaid = s.waveHireMarkupPaid,
                 isFavorite = s.isFavorite,
                 isBookmarked = s.isBookmarked,
+                pewChangeUnacked = s.pewChangeUnacked,
                 isDraftHero = s.isDraftHero,
                 persistsUntilKilled = s.persistsUntilKilled,
                 hiddenTraitId = s.hiddenTraitId,

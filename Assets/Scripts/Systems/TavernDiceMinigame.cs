@@ -1,3 +1,4 @@
+// tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
@@ -437,6 +438,8 @@ namespace ArthurianAutobattler
             pick.baseHireCost = 0;
             pick.isScouted = true;
             pick.intelTierUnlocked = Mathf.Max(pick.intelTierUnlocked, 1);
+            // tip: pew-change-exclamation — Jackpot changes this pew unit (free hire). Grant is party-wide.
+            PewChangeExclamationBadge.FlagUnitChanged(pick);
             string rareTag = rare.Count > 0
                 ? $" <color=#FFE066>({pick.secretArchetype})</color>"
                 : "";
