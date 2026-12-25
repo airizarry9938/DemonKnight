@@ -1,3 +1,4 @@
+// tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
 // tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
 // tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
@@ -147,7 +148,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "victory-card-text";
+    public const string TipPackageId = "fast-force-delete";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -854,6 +855,8 @@ public static class DemonKnightTipEscape
     /// </summary>
     static string DownloadEnsureExistsHostRaw(string rel, string tip, System.Func<string, bool> ok)
     {
+        if (TryCachedForceSyncBody(rel, out string cachedEnsure) && ok(cachedEnsure))
+            return cachedEnsure;
         Exception last = null;
         string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
         var shas = new System.Collections.Generic.List<string>();
@@ -888,14 +891,7 @@ public static class DemonKnightTipEscape
             {
                 try
                 {
-                    using var wc = new WebClient();
-                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-EnsureForce/" + TipPackageId);
-                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
-                    wc.Headers.Add("Pragma", "no-cache");
-                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
-                        wc.Headers.Add("Accept", "application/vnd.github.raw");
-                    string body = wc.DownloadString(url);
+                    string body = DownloadTipEscapeString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
                         last = new Exception("tiny/404 via " + url);
@@ -909,7 +905,11 @@ public static class DemonKnightTipEscape
                     Debug.Log("[DemonKnight] EnsureExists host download OK " + rel + " via " + url);
                     return body;
                 }
-                catch (Exception ex) { last = ex; }
+                catch (Exception ex)
+                {
+                    last = ex;
+                    if (IsDownloadTimeout(ex)) throw;
+                }
             }
         }
         throw last ?? new Exception("EnsureExists host download failed for " + rel);
@@ -933,14 +933,8 @@ public static class DemonKnightTipEscape
                 if (!TipLadderBodyOkLocal(rel, body, out string why))
                     throw new Exception(why);
                 string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
-                string dir = Path.GetDirectoryName(dest);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                if (File.Exists(dest))
-                {
-                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                    try { File.Delete(dest); } catch { /* ignore */ }
-                }
-                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                WriteTipEscapeFile(dest, body);
+                RememberForceSyncBody(rel, body);
                 ok++;
                 Debug.Log("[DemonKnight] TipEscape TipLadder HardTip-pin " + rel
                           + " (" + body.Length + " B) tip " + TipPackageId + " FIRST");
@@ -964,14 +958,8 @@ public static class DemonKnightTipEscape
                 if (!TipLadderBodyOkLocal(rel, body, out string why))
                     throw new Exception(why);
                 string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
-                string dir = Path.GetDirectoryName(dest);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                if (File.Exists(dest))
-                {
-                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                    try { File.Delete(dest); } catch { /* ignore */ }
-                }
-                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                WriteTipEscapeFile(dest, body);
+                RememberForceSyncBody(rel, body);
                 ok++;
                 Debug.Log("[DemonKnight] TipEscape TipLadder HardWrite " + rel
                           + " (" + body.Length + " B) tip " + TipPackageId + " FIRST");
@@ -1083,6 +1071,8 @@ public static class DemonKnightTipEscape
     /// </summary>
     static string DownloadHardTipPinnedActorLocal(string rel)
     {
+        if (TryCachedForceSyncBody(rel, out string cachedPin))
+            return cachedPin;
         string hard;
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
@@ -1104,14 +1094,7 @@ public static class DemonKnightTipEscape
             {
                 try
                 {
-                    using var wc = new WebClient();
-                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-HardTipPin/" + TipPackageId);
-                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
-                    wc.Headers.Add("Pragma", "no-cache");
-                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
-                        wc.Headers.Add("Accept", "application/vnd.github.raw");
-                    string body = wc.DownloadString(url);
+                    string body = DownloadTipEscapeString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
                         last = new Exception("tiny/404 HardTip");
@@ -1124,7 +1107,11 @@ public static class DemonKnightTipEscape
                     }
                     return body;
                 }
-                catch (Exception ex) { last = ex; }
+                catch (Exception ex)
+                {
+                    last = ex;
+                    if (IsDownloadTimeout(ex)) throw;
+                }
             }
         }
         throw last ?? new Exception("HardTip-pin download failed " + rel);
@@ -1137,6 +1124,8 @@ public static class DemonKnightTipEscape
     /// </summary>
     static string DownloadTipLadderRawMainLocal(string rel, string tip)
     {
+        if (TryCachedForceSyncBody(rel, out string cachedLadder))
+            return cachedLadder;
         Exception last = null;
         string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
         var shas = new System.Collections.Generic.List<string>();
@@ -1190,15 +1179,7 @@ public static class DemonKnightTipEscape
             {
                 try
                 {
-                    using var wc = new WebClient();
-                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape-TipLadder/" + TipPackageId);
-                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
-                    // tip: force-pair-method-def-live — bust GitHub raw CDN with no-cache pragma.
-                    wc.Headers.Add("Pragma", "no-cache");
-                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
-                        wc.Headers.Add("Accept", "application/vnd.github.raw");
-                    string body = wc.DownloadString(url);
+                    string body = DownloadTipEscapeString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
                         last = new Exception("tiny/404");
@@ -1293,7 +1274,11 @@ public static class DemonKnightTipEscape
                     }
                     return body;
                 }
-                catch (Exception ex) { last = ex; }
+                catch (Exception ex)
+                {
+                    last = ex;
+                    if (IsDownloadTimeout(ex)) throw;
+                }
             }
         }
         throw last ?? new Exception("TipLadder tip/main/HardTip download failed " + rel);
@@ -1604,7 +1589,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyReadableHudText", StringComparison.Ordinal) < 0
@@ -1635,7 +1621,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0)
             {
@@ -1823,7 +1810,8 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
             {
                 why = "Architect missing GetEntityId CS0619 fix";
                 return false;
@@ -2006,14 +1994,7 @@ public static class DemonKnightTipEscape
             {
                 try
                 {
-                    using var wc = new WebClient();
-                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                    wc.Headers.Add("User-Agent", "DemonKnight-ForceWriteTipActors/" + TipPackageId);
-                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
-                    wc.Headers.Add("Pragma", "no-cache");
-                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
-                        wc.Headers.Add("Accept", "application/vnd.github.raw");
-                    string body = wc.DownloadString(url);
+                    string body = DownloadTipEscapeString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
                         last = new Exception("tiny/404 HardTip");
@@ -2021,13 +2002,17 @@ public static class DemonKnightTipEscape
                     }
                     return body;
                 }
-                catch (Exception ex) { last = ex; }
+                catch (Exception ex)
+                {
+                    last = ex;
+                    if (IsDownloadTimeout(ex)) throw;
+                }
             }
         }
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (victory-card-text)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fast-force-delete)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2153,17 +2138,7 @@ public static class DemonKnightTipEscape
         // CS0117: tip Architect must never call PackageVersion.Wipe*
         if (archBody.IndexOf("WipeModularPaperdollAssets", StringComparison.Ordinal) >= 0) return true;
 
-        // Compiled vs disk: if compiled type exists and Id differs, still need refresh.
-        try
-        {
-            var verType = Type.GetType("DemonKnightPackageVersion")
-                          ?? Type.GetType("DemonKnightPackageVersion, Assembly-CSharp-Editor");
-            string compiled = verType?.GetField("Id")?.GetValue(null) as string;
-            if (!string.IsNullOrEmpty(compiled)
-                && !string.Equals(compiled, TipPackageId, StringComparison.Ordinal))
-                return true;
-        }
-        catch { /* ignore */ }
+        // Compile lag is not a disk escape. Diagnose reports compiled vs disk and waits.
 
         string[] stale =
         {
@@ -3207,7 +3182,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("SpriteIdentityKey", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                         || body.IndexOf("★ VALOR", StringComparison.Ordinal) < 0)
@@ -3361,6 +3337,89 @@ public static class DemonKnightTipEscape
     }
 
     /// <summary>tip: fix-church-stage-visuals — prefer Sync ResolveMainSha cache (no API thrash / 403).</summary>
+    const int DownloadTimeoutMs = 20000;
+
+    sealed class TimeoutWebClient : WebClient
+    {
+        public int TimeoutMs = DownloadTimeoutMs;
+
+        protected override WebRequest GetWebRequest(Uri address)
+        {
+            WebRequest request = base.GetWebRequest(address);
+            request.Timeout = TimeoutMs;
+            if (request is HttpWebRequest http)
+                http.ReadWriteTimeout = TimeoutMs;
+            return request;
+        }
+    }
+
+    static bool IsDownloadTimeout(Exception ex)
+    {
+        while (ex != null)
+        {
+            if (ex is WebException web
+                && (web.Status == WebExceptionStatus.Timeout || web.Status == WebExceptionStatus.RequestCanceled))
+                return true;
+            string msg = ex.Message ?? "";
+            if (msg.IndexOf("timed out", StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+            ex = ex.InnerException;
+        }
+        return false;
+    }
+
+    static string DownloadTipEscapeString(string url)
+    {
+        using var wc = new TimeoutWebClient { TimeoutMs = DownloadTimeoutMs };
+        wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+        wc.Headers.Add("User-Agent", "DemonKnight-TipEscape/" + TipPackageId);
+        wc.Headers.Add("Cache-Control", "no-cache, no-store");
+        wc.Headers.Add("Pragma", "no-cache");
+        if (url.Contains("api.github.com") && url.Contains("/contents/"))
+            wc.Headers.Add("Accept", "application/vnd.github.raw");
+        return wc.DownloadString(url);
+    }
+
+    static bool TryCachedForceSyncBody(string rel, out string body)
+    {
+        body = null;
+        try
+        {
+            return ArthurianSyncFromGitHub.TryGetForceSyncCachedBody(rel, out body)
+                   && !string.IsNullOrEmpty(body)
+                   && !LooksTiny404(body);
+        }
+        catch { return false; }
+    }
+
+    static void RememberForceSyncBody(string rel, string body)
+    {
+        try { ArthurianSyncFromGitHub.RememberForceSyncBody(rel, body); } catch { /* Sync host missing mid-upgrade */ }
+    }
+
+    static bool WriteTipEscapeFile(string dest, string body)
+    {
+        string dir = Path.GetDirectoryName(dest);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        if (File.Exists(dest))
+        {
+            try
+            {
+                if (string.Equals(File.ReadAllText(dest), body, StringComparison.Ordinal))
+                    return false;
+            }
+            catch { /* write */ }
+        }
+        if (File.Exists(dest))
+        {
+            try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
+            try { File.Delete(dest); } catch { /* ignore */ }
+        }
+        File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        try { ArthurianSyncFromGitHub.NoteForceSyncWrite(); } catch { /* ignore */ }
+        return true;
+    }
+
     static string TryResolveTipSha()
     {
         try
@@ -3407,13 +3466,7 @@ public static class DemonKnightTipEscape
             {
                 try
                 {
-                    using var wc = new WebClient();
-                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape/" + TipPackageId);
-                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
-                    if (url.Contains("api.github.com") && url.Contains("/contents/"))
-                        wc.Headers.Add("Accept", "application/vnd.github.raw");
-                    string body = wc.DownloadString(url);
+                    string body = DownloadTipEscapeString(url);
                     if (LooksTiny404(body) || body.Length <= 80)
                     {
                         last = new Exception("tiny/404");
@@ -3437,7 +3490,11 @@ public static class DemonKnightTipEscape
                     }
                     return body;
                 }
-                catch (Exception ex) { last = ex; }
+                catch (Exception ex)
+                {
+                    last = ex;
+                    if (IsDownloadTimeout(ex)) throw;
+                }
             }
         }
         throw last ?? new Exception("download failed " + rel);

@@ -1,3 +1,4 @@
+// tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
 // tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
 // tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
@@ -164,7 +165,13 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "926fdab789b1a557b045ac45893d2d17217d7c6f"; // pin → victory-card-text feature 926fdab
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "victory-card-text";
+    private const string ExpectedPackageId = "fast-force-delete";
+    const int DownloadTimeoutMs = 20000;
+    static readonly Dictionary<string, string> ForceSyncBodyCache =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static bool ForceSyncRunActive;
+    static string ForceSyncRunSha;
+    static bool ForceSyncRunWrote;
     
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
     // tip: sync-pin-hardtip-actors — TipLadder MustRestore force-write tip actors from HardTipCommitSha (CDN wrong-SHA belt); SoftPromote Persist untouched.
@@ -184,6 +191,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "victory-card-text",
             "victory-two-cards",
             "peasant-hit-victory",
             "get-hit-slot",
@@ -830,16 +838,11 @@ public static class ArthurianSyncFromGitHub
                     throw new Exception(why + " (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                string dir = Path.GetDirectoryName(dest);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                if (File.Exists(dest))
-                {
-                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                    TryDeleteFile(dest);
-                }
-                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                if (WriteReplacing(dest, body, deleteFirst: true))
+                    NoteForceSyncWrite();
+                RememberForceSyncBody(rel, body);
                 ok++;
-                Debug.Log("[DemonKnight] TipLadder ALWAYS wrote " + rel + " via " + source
+                Debug.Log("[DemonKnight] TipLadder wrote " + rel + " via " + source
                           + " (" + body.Length + " bytes) tip " + ExpectedPackageId
                           + " (FIRST; menu=" + fromExplicitMenu + ")");
                 // tip: hard-gdt-partial-land — AFTER GDT lands, offline-patch partial BEFORE named Character*.
@@ -935,16 +938,10 @@ public static class ArthurianSyncFromGitHub
                     throw new Exception("TipEscape missing CS0117/CS0128 markers (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                string dir = Path.GetDirectoryName(dest);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                if (File.Exists(dest))
-                {
-                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                    TryDeleteFile(dest);
-                }
-                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                WriteReplacing(dest, body, deleteFirst: true);
+                RememberForceSyncBody(rel, body);
                 ok++;
-                Debug.Log("[DemonKnight] Sync+TipEscape pair ALWAYS wrote " + rel + " via " + source
+                Debug.Log("[DemonKnight] Sync+TipEscape pair wrote " + rel + " via " + source
                           + " (" + body.Length + " bytes) tip " + ExpectedPackageId);
             }
             catch (Exception ex)
@@ -983,16 +980,11 @@ public static class ArthurianSyncFromGitHub
                     throw new Exception("Ensure missing RunQuietRemapSynchronous (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                string dir = Path.GetDirectoryName(dest);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                if (File.Exists(dest))
-                {
-                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                    TryDeleteFile(dest);
-                }
-                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                if (WriteReplacing(dest, body, deleteFirst: true))
+                    NoteForceSyncWrite();
+                RememberForceSyncBody(rel, body);
                 ok++;
-                Debug.Log("[DemonKnight] Ensure+TipEscape pair ALWAYS wrote " + rel + " via " + source
+                Debug.Log("[DemonKnight] Ensure+TipEscape pair wrote " + rel + " via " + source
                           + " (" + body.Length + " bytes) tip " + ExpectedPackageId);
             }
             catch (Exception ex)
@@ -1007,99 +999,34 @@ public static class ArthurianSyncFromGitHub
 
 static string DownloadTipLadderRawMain(string rel, out string source)
     {
-        Exception last = null;
-        string tip = ResolveMainSha();
-        if (string.IsNullOrEmpty(tip) || tip.Length < 7) tip = null;
         bool pinActors = IsTipActorMustPinPath(rel);
-        for (int attempt = 0; attempt < 4; attempt++)
+        return DownloadScriptOnce(rel, EffectiveDownloadSha(null), body =>
         {
-            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
-            var urlList = new List<string>();
-            var labelList = new List<string>();
-            var shas = new List<string>();
-            // tip: tipladder-church-lambda-pin — HardTip FIRST for GameLoop/UVA/VSB (stale tip/main restale belt).
-            // tip: seatview-sync-land — Church prefers tip/main. A stale compiled host HardTip-pins
-            // SomersetChurchUI from the previous HardTip and skips the main body.
-            // Intentionally NO HardTip for Sync/PackageVersion hosts — HardTip of stale Sync
-            // re-lands force-ensure-waitgate-quiet forever.
-            bool churchPrefersMain = rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase);
-            // tip: tab7-battle-custom-frames — CombatPresentationPlayer prefers raw@main.
-            // A cached tab7-action1-battle SHA rewrites the CS0103 body (lines 74-76).
-            bool playerPrefersMain = rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase);
-            if (playerPrefersMain
-                && !shas.Exists(s => string.Equals(s, "main", StringComparison.OrdinalIgnoreCase)))
-                shas.Add("main");
-            if (pinActors
-                && !churchPrefersMain
-                && !string.IsNullOrEmpty(HardTipCommitSha)
-                && HardTipCommitSha.Length >= 7)
-                shas.Add(HardTipCommitSha);
-            if (!string.IsNullOrEmpty(tip)
-                && !shas.Exists(s => string.Equals(s, tip, StringComparison.OrdinalIgnoreCase)))
-                shas.Add(tip);
-            if (!shas.Exists(s => string.Equals(s, "main", StringComparison.OrdinalIgnoreCase)))
-                shas.Add("main");
-            if (churchPrefersMain
-                && !string.IsNullOrEmpty(HardTipCommitSha)
-                && HardTipCommitSha.Length >= 7
-                && !shas.Exists(s => string.Equals(s, HardTipCommitSha, StringComparison.OrdinalIgnoreCase)))
-                shas.Add(HardTipCommitSha);
-            foreach (string sha in shas)
-            {
-                urlList.Add(RawBase + sha + "/" + rel + "?" + bust);
-                labelList.Add("raw@" + sha + "+bust");
-                urlList.Add(RawBase + sha + "/" + rel);
-                labelList.Add("raw@" + sha);
-                urlList.Add("https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha);
-                labelList.Add("api@" + sha);
-                urlList.Add(JsDelivrBase + sha + "/" + rel + "?" + bust);
-                labelList.Add("jsdelivr@" + sha + "+bust");
-            }
-            for (int i = 0; i < urlList.Count; i++)
-            {
-                try
-                {
-                    string body = DownloadString(urlList[i]);
-                    if (LooksLikeHttpFailureBody(body))
-                        throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
-                    // tip: force-pair-method-def-live — reject stale raw@main TipEscape (call sites only).
-                    if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
-                            || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
-                        throw new Exception("stale TipEscape missing PAIR_METHOD_DEF_LIVE");
-                    // tip: mainmenuui-full-host — reject stub Sync before TipLadder HardWrite.
-                    if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.Length < 200000
-                            || body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) < 0
-                            || body.IndexOf("HardTipCommitSha", StringComparison.Ordinal) < 0
-                            || body.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) < 0
-                            || body.IndexOf("ForceOverwriteSyncHostsFromMain", StringComparison.Ordinal) < 0))
-                        throw new Exception("stale/truncated Sync missing FULL APIs (len=" + body.Length + ")");
-                    // tip: mainmenuui-full-host — reject MainMenu partials (~34KB jsDelivr).
-                    if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.Length < 45000
-                            || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
-                            || body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) < 0
-                            || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
-                            || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0))
-                        throw new Exception("stale/truncated MainMenuUI (len=" + body.Length + ")");
-                    // tip: sync-pin-hardtip-actors — reject wrong-SHA actor CDN mid-download; try next URL.
-                    if (pinActors && !TipLadderBodyAcceptable(rel, body, out string actorWhy))
-                        throw new Exception("stale actor CDN: " + actorWhy);
-                    // tip: tab7-battle-custom-frames — skip a CDN body that still has CS0103.
-                    if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
-                        && !CombatPresentationPlayerCompileOk(body))
-                        throw new Exception("stale CombatPresentationPlayer CS0103 CDN");
-                    source = labelList[i] + (attempt > 0 ? "#retry" + attempt : "");
-                    return body;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                }
-            }
-        }
-        throw last ?? new Exception("TipLadder raw tip/main download failed for " + rel);
+            if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
+                && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
+                    || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
+                return "stale TipEscape missing PAIR_METHOD_DEF_LIVE";
+            if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
+                && (body.Length < 200000
+                    || body.IndexOf("AutoRepairGateDiskReport", StringComparison.Ordinal) < 0
+                    || body.IndexOf("HardTipCommitSha", StringComparison.Ordinal) < 0
+                    || body.IndexOf("WriteTextIfChanged", StringComparison.Ordinal) < 0
+                    || body.IndexOf("ForceOverwriteSyncHostsFromMain", StringComparison.Ordinal) < 0))
+                return "stale/truncated Sync missing FULL APIs (len=" + body.Length + ")";
+            if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                && (body.Length < 45000
+                    || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
+                    || body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) < 0
+                    || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
+                    || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0))
+                return "stale/truncated MainMenuUI (len=" + body.Length + ")";
+            if (pinActors && !TipLadderBodyAcceptable(rel, body, out string actorWhy))
+                return "stale actor CDN: " + actorWhy;
+            if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
+                && !CombatPresentationPlayerCompileOk(body))
+                return "stale CombatPresentationPlayer CS0103 CDN";
+            return null;
+        }, out source);
     }
 
     /// <summary>
@@ -1108,48 +1035,19 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// </summary>
     static string DownloadHardTipPinnedActor(string rel, out string source)
     {
-        if (string.IsNullOrEmpty(HardTipCommitSha) || HardTipCommitSha.Length < 7)
-            throw new Exception("HardTipCommitSha unset for actor pin " + rel);
-        Exception last = null;
-        for (int attempt = 0; attempt < 4; attempt++)
+        if (TryGetForceSyncCachedBody(rel, out string cached)
+            && TipLadderBodyAcceptable(rel, cached, out _))
         {
-            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
-            string sha = HardTipCommitSha;
-            string[] urls =
-            {
-                RawBase + sha + "/" + rel + "?" + bust,
-                RawBase + sha + "/" + rel,
-                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
-                JsDelivrBase + sha + "/" + rel + "?" + bust,
-                JsDelivrBase + sha + "/" + rel,
-            };
-            string[] labels =
-            {
-                "hardtip-raw@" + sha + "+bust",
-                "hardtip-raw@" + sha,
-                "hardtip-api@" + sha,
-                "hardtip-jsdelivr@" + sha + "+bust",
-                "hardtip-jsdelivr@" + sha,
-            };
-            for (int i = 0; i < urls.Length; i++)
-            {
-                try
-                {
-                    string body = DownloadString(urls[i]);
-                    if (LooksLikeHttpFailureBody(body))
-                        throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
-                    if (!TipLadderBodyAcceptable(rel, body, out string why))
-                        throw new Exception(why);
-                    source = labels[i] + (attempt > 0 ? "#retry" + attempt : "");
-                    return body;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                }
-            }
+            source = "cache@" + rel;
+            return cached;
         }
-        throw last ?? new Exception("HardTip actor pin download failed for " + rel);
+        string sha = EffectiveDownloadSha(HardTipCommitSha);
+        return DownloadScriptOnce(rel, sha, body =>
+        {
+            if (!TipLadderBodyAcceptable(rel, body, out string why))
+                return why;
+            return null;
+        }, out source);
     }
 
     static bool HardWriteTipActorFromHardTip(string projectRoot, string rel, out string source)
@@ -1157,14 +1055,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         source = null;
         string body = DownloadHardTipPinnedActor(rel, out source);
         string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-        string dir = Path.GetDirectoryName(dest);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        if (File.Exists(dest))
-        {
-            try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-            TryDeleteFile(dest);
-        }
-        File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        if (WriteReplacing(dest, body, deleteFirst: true))
+            NoteForceSyncWrite();
+        RememberForceSyncBody(rel, body);
         return true;
     }
 
@@ -1360,7 +1253,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
                 || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
             {
@@ -1513,7 +1407,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
@@ -1559,7 +1454,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyFacingScale", StringComparison.Ordinal) < 0
                 || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
@@ -1636,7 +1532,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("lastAntePaid", StringComparison.Ordinal) < 0
                 || body.Length < 8000)
             {
@@ -1689,7 +1586,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("ThiefGlintSeconds", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetAlphaOutlineSprite", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplySpriteHugHighlight", StringComparison.Ordinal) < 0
@@ -1773,7 +1671,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EditorTipHostPaths", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
             {
                 why = "SafeMode escape missing HardWriteEditorTipHosts / tip id";
                 return false;
@@ -1904,7 +1803,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
@@ -2061,7 +1961,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (body.IndexOf("DeferredPromoteId", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
-                || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
+                || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
+                        || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0)
             {
                 why = "Architect missing GetEntityId CS0619 fix";
                 return false;
@@ -2129,15 +2030,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 throw new Exception("Sync host missing TipLadder / strip / menu-only gate (" + source + ")");
 
             string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-            string dir = Path.GetDirectoryName(dest);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            // UNCONDITIONAL when allowed — tip fix-menu-eventsystem-raycast (no content-equal skip).
-            if (File.Exists(dest))
-            {
-                try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                TryDeleteFile(dest);
-            }
-            File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            WriteReplacing(dest, body, deleteFirst: true);
+            RememberForceSyncBody(rel, body);
             MarkStripHostsHardWriteDone();
             Debug.Log("[DemonKnight] Sync host ALWAYS wrote " + rel + " via " + source
                       + " (" + body.Length + " bytes) tip " + ExpectedPackageId
@@ -2192,17 +2086,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     throw new Exception("TipEscape body missing EscapeNow (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                string dir = Path.GetDirectoryName(dest);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                // UNCONDITIONAL when allowed — tip fix-menu-eventsystem-raycast (no content-equal skip).
-                if (File.Exists(dest))
-                {
-                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                    TryDeleteFile(dest);
-                }
-                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                WriteReplacing(dest, body, deleteFirst: true);
+                RememberForceSyncBody(rel, body);
                 ok++;
-                Debug.Log("[DemonKnight] CS0103 strip ALWAYS wrote " + rel + " via " + source
+                Debug.Log("[DemonKnight] CS0103 strip wrote " + rel + " via " + source
                           + " (" + body.Length + " bytes) tip " + ExpectedPackageId
                           + " (menu=" + fromExplicitMenu + ")");
             }
@@ -2286,17 +2173,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 }
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                string dir = Path.GetDirectoryName(dest);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                // UNCONDITIONAL when allowed — tip fix-menu-eventsystem-raycast (no content-equal skip).
-                if (File.Exists(dest))
-                {
-                    try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
-                    TryDeleteFile(dest);
-                }
-                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                WriteReplacing(dest, body, deleteFirst: true);
+                RememberForceSyncBody(rel, body);
                 ok++;
-                Debug.Log("[DemonKnight] DA-59 dead host ALWAYS wrote " + rel + " via " + source
+                Debug.Log("[DemonKnight] DA-59 dead host wrote " + rel + " via " + source
                           + " (" + body.Length + " bytes) tip " + ExpectedPackageId
                           + " (FIRST after Sync; menu=" + fromExplicitMenu + ")");
             }
@@ -2377,6 +2257,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             // UTF-8 no BOM — Unity reimport-stable.
             File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            ForceSyncRunWrote = true;
             return true;
         }
         catch (Exception ex)
@@ -2770,6 +2651,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // SoftPromote Persist untouched.
         string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
         DeleteDuplicateForceWriteTipActorsHost(projectRoot);
+        BeginForceSyncRun();
+        try
+        {
         try
         {
             ClearStripHostsHardWriteLatches();
@@ -2801,6 +2685,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         catch (Exception ex)
         {
             Debug.LogWarning("[DemonKnight] ForceDelete Seal LAST: " + ex.Message);
+        }
+        }
+        finally
+        {
+            EndForceSyncRun();
         }
     }
 
@@ -3098,126 +2987,83 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// </summary>
     static string DownloadRawMainOnly(string rel, out string source)
     {
-        Exception last = null;
-        string tip = ResolveMainSha();
-        if (string.IsNullOrEmpty(tip) || tip.Length < 7) tip = null;
+        string tip = EffectiveDownloadSha(null);
+        return DownloadScriptOnce(rel, tip, body => RawMainBodyReject(rel, body), out source);
+    }
 
-        for (int attempt = 0; attempt < 4; attempt++)
+    static string RawMainBodyReject(string rel, string body)
+    {
+        if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
         {
-            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
-            var urlList = new List<string>();
-            var labelList = new List<string>();
-            // Tip of main + branch tip FIRST — HardTip-first re-landed architect-disk-tip-proof forever.
-            var shas = new List<string>();
-            if (!string.IsNullOrEmpty(tip)) shas.Add(tip);
-            shas.Add("main");
-            if (!string.IsNullOrEmpty(HardTipCommitSha)
-                && (tip == null || !string.Equals(tip, HardTipCommitSha, StringComparison.OrdinalIgnoreCase)))
-                shas.Add(HardTipCommitSha);
-            foreach (string sha in shas)
+            if (body.Length < 500)
+                return "PackageVersion too small (" + body.Length + "B) — stale tip SHA; need OnLoad break-glass ≥500B";
+            if (!body.Contains("public const string Id"))
+                return "PackageVersion missing Id";
+            if (body.Contains("sync-keep-editor-menus") && !body.Contains(ExpectedPackageId))
+                return "stale PackageVersion (sync-keep-editor-menus)";
+            string gotId = TryParsePackageId(body);
+            if (IsStalePackageId(gotId))
+                return "stale PackageVersion Id=" + gotId + " — need " + ExpectedPackageId;
+            if (string.Equals(gotId, "force-ensure-waitgate-quiet", StringComparison.OrdinalIgnoreCase))
+                return "rejected force-ensure-waitgate-quiet PackageVersion";
+            if (body.IndexOf("Id = \"architect-breakglass-hosts\"", StringComparison.Ordinal) >= 0)
+                return "rejected architect-breakglass-hosts PackageVersion";
+        }
+        if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!IsTipArchitectBody(body))
+                return "Architect body not tip-shaped";
+            if (IsStaleArchitectUiBuild(body))
+                return "Architect UiBuildId still stale (want " + ExpectedPackageId + ")";
+        }
+        if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
+                || body.IndexOf("ClearStripHostsHardWriteLatches", StringComparison.Ordinal) < 0
+                || body.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0
+                || body.IndexOf("ForceOverwriteDa59DeadHostsFromMain", StringComparison.Ordinal) < 0
+                || (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
+                    && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
+                    && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
+                    && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
+                    && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0
+                    && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0))
+                return "Sync host missing menu-only / TipLadder / tip " + ExpectedPackageId;
+        }
+        if (IsCs0103StripEditorHost(rel)
+            && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
+            && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
+            && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
+            && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
+            && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
+            return "strip host missing tip " + ExpectedPackageId + " (" + rel + ")";
+        if (IsDa59DeadHost(rel)
+            && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
+            && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
+            && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
+            && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0)
+            return "DA-59 dead host missing tip " + ExpectedPackageId + " (" + rel + ")";
+        if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+            && body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0)
+            return "Ensure missing WaitGate QUIET REMAP (church StageLayout MonoScript remap)";
+        if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
+                return "GameLoop DA-59 OnLoad not permanently empty";
+            int methodIdx = body.IndexOf("static void DkDeleteDuplicatePhase25Standalones", StringComparison.Ordinal);
+            int nextMethod = body.IndexOf("public const float HordeArrivalSeconds", StringComparison.Ordinal);
+            if (methodIdx >= 0 && nextMethod > methodIdx)
             {
-                urlList.Add(RawBase + sha + "/" + rel + "?" + bust);
-                labelList.Add("raw@" + sha + "+bust");
-                urlList.Add(RawBase + sha + "/" + rel);
-                labelList.Add("raw@" + sha);
-                urlList.Add("https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha);
-                labelList.Add("api@" + sha);
-                urlList.Add(JsDelivrBase + sha + "/" + rel + "?" + bust);
-                labelList.Add("jsdelivr@" + sha + "+bust");
-            }
-
-            for (int i = 0; i < urlList.Count; i++)
-            {
-                try
-                {
-                    string body = DownloadString(urlList[i]);
-                    if (LooksLikeHttpFailureBody(body))
-                        throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
-                    if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase))
-                    {
-                        // 381-byte pre-OnLoad PackageVersion is the stuck FORCE symptom — reject.
-                        if (body.Length < 500)
-                            throw new Exception("PackageVersion too small (" + body.Length
-                                + "B) — stale tip SHA; need OnLoad break-glass ≥500B");
-                        if (!body.Contains("public const string Id"))
-                            throw new Exception("PackageVersion missing Id");
-                        if (body.Contains("sync-keep-editor-menus") && !body.Contains(ExpectedPackageId))
-                            throw new Exception("stale PackageVersion (sync-keep-editor-menus)");
-                        string gotId = TryParsePackageId(body);
-                        if (IsStalePackageId(gotId))
-                            throw new Exception("stale PackageVersion Id=" + gotId
-                                + " — need " + ExpectedPackageId);
-                        // tip: force-sync-tip-latch — never re-land waitgate-quiet via HardTip.
-                        if (string.Equals(gotId, "force-ensure-waitgate-quiet", StringComparison.OrdinalIgnoreCase))
-                            throw new Exception("rejected force-ensure-waitgate-quiet PackageVersion");
-                        // Never accept breakglass even if HardTip somehow wins.
-                        if (body.IndexOf("Id = \"architect-breakglass-hosts\"", StringComparison.Ordinal) >= 0)
-                            throw new Exception("rejected architect-breakglass-hosts PackageVersion");
-                    }
-                    if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
-                    {
-                        // Accept structural tip, but reject Architect still branded with a stale UiBuildId.
-                        if (!IsTipArchitectBody(body))
-                            throw new Exception("Architect body not tip-shaped");
-                        if (IsStaleArchitectUiBuild(body))
-                            throw new Exception("Architect UiBuildId still stale (want " + ExpectedPackageId + ")");
-                    }
-                    // tip: fix-menu-eventsystem-raycast — reject pre-menu-only Sync so HardTip / tip SHA can win.
-                    if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase))
-                    {
-                        if (body.IndexOf("StripHostsHardWriteAllowed", StringComparison.Ordinal) < 0
-                            || body.IndexOf("ClearStripHostsHardWriteLatches", StringComparison.Ordinal) < 0
-                            || body.IndexOf("return fromExplicitMenu", StringComparison.Ordinal) < 0
-                            || body.IndexOf("ForceOverwriteDa59DeadHostsFromMain", StringComparison.Ordinal) < 0
-                            || (body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                                && body.IndexOf("ForceOverwriteTipLadderFromMain", StringComparison.Ordinal) < 0
-                                && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
-                                && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
-                                && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0
-                                && body.IndexOf("force-ensure-waitgate-quiet", StringComparison.Ordinal) < 0))
-                            throw new Exception("Sync host missing menu-only / TipLadder / tip " + ExpectedPackageId);
-                    }
-                    if (IsCs0103StripEditorHost(rel)
-                        && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                        && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-strip-hosts-once", StringComparison.Ordinal) < 0)
-                        throw new Exception("strip host missing tip " + ExpectedPackageId + " (" + rel + ")");
-                    if (IsDa59DeadHost(rel)
-                        && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0
-                        && body.IndexOf("fix-menu-eventsystem-raycast", StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-gameloop-da59-dead", StringComparison.Ordinal) < 0
-                        && body.IndexOf("force-nuclear-silence-onload", StringComparison.Ordinal) < 0)
-                        throw new Exception("DA-59 dead host missing tip " + ExpectedPackageId + " (" + rel + ")");
-                    // tip: fix-church-stagelayout-remap — reject WaitGateThenEnsure spam + SILENT NO-OP; require QUIET REMAP.
-                    if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
-                        && body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0)
-                        throw new Exception("Ensure missing WaitGate QUIET REMAP (church StageLayout MonoScript remap)");
-                    if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
-                    {
-                        if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
-                            throw new Exception("GameLoop DA-59 OnLoad not permanently empty");
-                        int methodIdx = body.IndexOf("static void DkDeleteDuplicatePhase25Standalones", StringComparison.Ordinal);
-                        int nextMethod = body.IndexOf("public const float HordeArrivalSeconds", StringComparison.Ordinal);
-                        if (methodIdx >= 0 && nextMethod > methodIdx)
-                        {
-                            string onLoadBody = body.Substring(methodIdx, nextMethod - methodIdx);
-                            if (onLoadBody.IndexOf("File.Delete(", StringComparison.Ordinal) >= 0
-                                || onLoadBody.IndexOf("AssetDatabase.Refresh(", StringComparison.Ordinal) >= 0)
-                                throw new Exception("GameLoop DA-59 OnLoad still deletes Profiles");
-                        }
-                    }
-                    if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
-                        && body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
-                        throw new Exception("PaperDoll TipEscape OnLoad not silenced");
-                    source = labelList[i] + (attempt > 0 ? "#retry" + attempt : "");
-                    return body;
-                }
-                catch (Exception ex) { last = ex; }
+                string onLoadBody = body.Substring(methodIdx, nextMethod - methodIdx);
+                if (onLoadBody.IndexOf("File.Delete(", StringComparison.Ordinal) >= 0
+                    || onLoadBody.IndexOf("AssetDatabase.Refresh(", StringComparison.Ordinal) >= 0)
+                    return "GameLoop DA-59 OnLoad still deletes Profiles";
             }
         }
-        throw last ?? new Exception("raw tip/main download failed for " + rel);
+        if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+            && body.IndexOf("PaperDoll TipEscape OnLoad DISABLED", StringComparison.Ordinal) < 0)
+            return "PaperDoll TipEscape OnLoad not silenced";
+        return null;
     }
 
     public static string TryParsePackageId(string body)
@@ -3476,9 +3322,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
     public static void RunSync(bool showDialog, bool deleteFirst = true, bool preDeleteAll = false)
     {
+        bool beganHere = !ForceSyncRunActive;
+        if (beganHere) BeginForceSyncRun();
+        try
+        {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         // Prefer tip of main so Downloads Unity Force Sync tracks GitHub without raw overwrites.
-        string sha = ResolveMainSha() ?? FallbackCommitSha;
+        string sha = ForceSyncRunSha ?? ResolveMainSha() ?? FallbackCommitSha;
         Debug.Log($"[DemonKnight] Sync pinning downloads to commit {sha} (force-sync-main-landed; main tip preferred)");
 
         var errors = new List<string>();
@@ -3744,7 +3594,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         CloseOpenArchitectWindows();
         // tip: hard-gdt-partial-seal — seal again before Refresh so compile never sees non-partial GDT.
         SealGdtCharacterPartialsAfterSync(projectRoot, errors);
-        AssetDatabase.Refresh();
+        if (ForceSyncRunWrote)
+            AssetDatabase.Refresh();
+        else
+            Debug.Log("[DemonKnight] Sync wrote no script bytes — skip AssetDatabase.Refresh");
         Debug.Log("[DemonKnight] " + ArchitectTipMarkersReport());
 
         // Post-Sync: escape breakglass hosts if needed, then rebuild pew library from Spliced/Sprite.
@@ -3842,6 +3695,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             EditorUtility.DisplayDialog(
                 missingCritical.Count > 0 ? "DemonKnight Sync INCOMPLETE" : "DemonKnight Sync",
                 msg, "OK");
+        }
+        finally
+        {
+            if (beganHere) EndForceSyncRun();
+        }
     }
 
     // tip: fix-church-stage-visuals — cache tip SHA so Force Sync / Escape do not hammer api.github.com → 403.
@@ -3857,6 +3715,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     /// </summary>
     public static string ResolveMainSha()
     {
+        if (ForceSyncRunActive && !string.IsNullOrEmpty(ForceSyncRunSha) && ForceSyncRunSha.Length >= 7)
+            return ForceSyncRunSha;
         string cached = SessionState.GetString(MainShaCacheSessionKey, "");
         double cachedAt = 0;
         double.TryParse(SessionState.GetString(MainShaCacheUtcKey, "0"), System.Globalization.NumberStyles.Float,
@@ -3873,9 +3733,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // and HiddenPotentialSystem line 385. Drop that cache and resolve main again.
             if (!CachedMainShaStillCurrent(cached))
             {
-                Debug.LogWarning("[DemonKnight] ResolveMainSha cache rejected stale seat/potential/player SHA " + cached);
+                Debug.LogWarning("[DemonKnight] ResolveMainSha cache rejected stale tip SHA " + cached);
                 SessionState.EraseString(MainShaCacheSessionKey);
                 SessionState.EraseString(MainShaCacheUtcKey);
+                cached = "";
             }
             else
             {
@@ -3981,70 +3842,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
     private static string DownloadPinned(string rel, string sha, out string source, bool relaxPackageId)
     {
-        Exception last = null;
-
-        // Prefer raw.githubusercontent.com first — jsDelivr often 404s for minutes after a
-        // main push (DA-37: Force Sync 37/38 Empty or 404 on ArthurianSyncFromGitHub.cs).
-        // NEVER unpinned jsDelivr @main — that CDN was days stale.
-        for (int attempt = 0; attempt < 3; attempt++)
+        return DownloadScriptOnce(rel, sha, body =>
         {
-            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N")
-                          + "&a=" + attempt;
-            // Prefer tip SHA + raw@main BEFORE FallbackCommitSha (old pin re-stuck sync-keep-editor-menus).
-            // tip: draft-cap-hire — if raw is stale, GitHub contents API is next so Force Sync can land hire-only PaperDoll.
-            string[] urls =
-            {
-                RawBase + sha + "/" + rel + "?" + bust,
-                RawBase + sha + "/" + rel,
-                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
-                RawBase + "main/" + rel + "?" + bust,
-                RawBase + "main/" + rel,
-                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=main",
-                JsDelivrBase + sha + "/" + rel + "?" + bust,
-                JsDelivrBase + sha + "/" + rel,
-                JsDelivrBase + "main/" + rel + "?" + bust,
-                RawBase + FallbackCommitSha + "/" + rel + "?" + bust,
-                JsDelivrBase + FallbackCommitSha + "/" + rel + "?" + bust,
-            };
-            string[] labels =
-            {
-                "raw@" + sha + "+bust",
-                "raw@" + sha,
-                "api@" + sha,
-                "raw@main+bust",
-                "raw@main",
-                "api@main",
-                "jsdelivr@" + sha + "+bust",
-                "jsdelivr@" + sha,
-                "jsdelivr@main+bust",
-                "raw@" + FallbackCommitSha + "+bust",
-                "jsdelivr@" + FallbackCommitSha + "+bust",
-            };
-
-            for (int i = 0; i < urls.Length; i++)
-            {
-                try
-                {
-                    string body = DownloadString(urls[i]);
-                    if (LooksLikeHttpFailureBody(body))
-                        throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
-                    if (IsCritical(rel) && !PassesCriticalCheck(rel, body, relaxPackageId))
-                        throw new Exception("stale body failed sanity check");
-                    // tip: tab7-battle-custom-frames — never accept the CS0103 CombatPresentationPlayer.
-                    if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
-                        && !CombatPresentationPlayerCompileOk(body))
-                        throw new Exception("stale CombatPresentationPlayer missing using System / System.StringComparison");
-                    source = labels[i] + (attempt > 0 ? $"#retry{attempt}" : "");
-                    return body;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                }
-            }
-        }
-
-        throw last ?? new Exception("download failed");
+            if (IsCritical(rel) && !PassesCriticalCheck(rel, body, relaxPackageId))
+                return "stale body failed sanity check";
+            if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
+                && !CombatPresentationPlayerCompileOk(body))
+                return "stale CombatPresentationPlayer missing using System / System.StringComparison";
+            return null;
+        }, out source);
     }
 
     /// <summary>Re-download Sync / Diagnose menu hosts if they vanished mid-sync.</summary>
@@ -4314,6 +4120,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                 || text.IndexOf("EnsureRuntimeLegendCodexPanel", StringComparison.Ordinal) < 0
@@ -4482,28 +4289,27 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (string.IsNullOrEmpty(sha) || sha.Length < 7) return false;
         try
         {
-            string seat;
+            // A cached SHA is stale as soon as its PackageVersion Id is not the tip this host expects.
+            // Do not keep the previous main SHA for the rest of the 10-minute cache window.
+            string version;
             try
             {
-                seat = DownloadString("https://api.github.com/repos/" + Repo + "/contents/Assets/Scripts/UI/PaperDollSeatView.cs?ref=" + sha);
+                version = DownloadString(RawBase + sha + "/Assets/Editor/DemonKnightPackageVersion.cs");
             }
-            catch
+            catch (Exception ex)
             {
-                seat = DownloadString(RawBase + sha + "/Assets/Scripts/UI/PaperDollSeatView.cs");
+                if (IsDownloadTimeout(ex)) return false;
+                version = DownloadString("https://api.github.com/repos/" + Repo + "/contents/Assets/Editor/DemonKnightPackageVersion.cs?ref=" + sha);
             }
-            if (!SeatCompileBodyAcceptable("Assets/Scripts/UI/PaperDollSeatView.cs", seat, out _))
-                return false;
-            string potential = DownloadString(RawBase + sha + "/Assets/Scripts/Systems/HiddenPotentialSystem.cs");
-            if (!SeatCompileBodyAcceptable("Assets/Scripts/Systems/HiddenPotentialSystem.cs", potential, out _))
-                return false;
-            // tip: tab7-battle-custom-frames — a cached #190 SHA still has CS0103 at lines 74-76.
-            string player = DownloadString(RawBase + sha + "/Assets/Scripts/Combat/CombatPresentationPlayer.cs");
-            if (!CombatPresentationPlayerCompileOk(player))
+            if (LooksLikeHttpFailureBody(version)) return false;
+            string gotId = TryParsePackageId(version);
+            if (!string.Equals(gotId, ExpectedPackageId, StringComparison.Ordinal))
                 return false;
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            if (IsDownloadTimeout(ex)) return false;
             // Unreachable cache probe — keep the cached SHA rather than thrash the API.
             return true;
         }
@@ -4707,6 +4513,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("OfferTwo", StringComparison.Ordinal) < 0
                         || text.IndexOf("VictoryOfferCount", StringComparison.Ordinal) < 0))
@@ -4719,6 +4526,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0))
                     throw new Exception("DraftCapRewards thin partial missing");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
@@ -4744,6 +4552,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("FitCardHelpScroll", StringComparison.Ordinal) < 0
                         || text.IndexOf("VictoryOfferCount", StringComparison.Ordinal) < 0))
@@ -4823,6 +4632,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("KNIGHT'S VALOR", StringComparison.Ordinal) < 0
                         || text.IndexOf("get_hit", StringComparison.Ordinal) < 0
@@ -4857,6 +4667,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                         || text.IndexOf("RefreshPewVeteranBadges", StringComparison.Ordinal) < 0))
@@ -4874,6 +4685,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("OfferTwo", StringComparison.Ordinal) < 0))
                     throw new Exception("AutoBattlerEngine missing EnsureExists / no-gold-on-wipe");
@@ -4905,6 +4717,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureHudGoldLabel", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureLegendsHudButton", StringComparison.Ordinal) < 0
@@ -4936,6 +4749,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("★ VALOR", StringComparison.Ordinal) < 0
                         || text.IndexOf("ThiefGlintSeconds", StringComparison.Ordinal) < 0
@@ -4966,6 +4780,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("lastAntePaid", StringComparison.Ordinal) < 0))
                     throw new Exception("TownSplit missing BindRuntimeDicePanel / LMB select");
@@ -4986,6 +4801,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("RewireLegendsToggleButton", StringComparison.Ordinal) < 0
                         || text.IndexOf("class MenuListSortBar", StringComparison.Ordinal) < 0))
@@ -5005,6 +4821,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("panel-cutoff-slowdown", StringComparison.Ordinal) < 0
                         || text.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                         || text.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || text.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                         || text.IndexOf("VictoryOfferCount", StringComparison.Ordinal) < 0))
                     throw new Exception("Merlin missing no-gold-on-wipe defeat copy");
@@ -5206,6 +5023,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
             try { File.Delete(dest); } catch { /* ignore */ }
             File.WriteAllText(dest, stamped, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            ForceSyncRunWrote = true;
             log?.AppendLine("EnsureGdtCharacterPartials stamped tip marker " + rel);
             Debug.Log("[DemonKnight] EnsureGdtCharacterPartials stamped tip marker (already partial)");
             return 1;
@@ -5254,6 +5072,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         try { File.SetAttributes(dest, FileAttributes.Normal); } catch { /* ignore */ }
         try { File.Delete(dest); } catch { /* ignore */ }
         File.WriteAllText(dest, next, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        ForceSyncRunWrote = true;
         log?.AppendLine("EnsureGdtCharacterPartials HardWrite " + rel);
         Debug.Log("[DemonKnight] EnsureGdtCharacterPartials HardWrite partial Character* into GameDataTypes (tip " + ExpectedPackageId + ")");
         return 1;
@@ -5298,6 +5117,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 try { File.SetAttributes(gdtDest, FileAttributes.Normal); } catch { /* ignore */ }
                 TryDeleteFile(gdtDest);
                 File.WriteAllText(gdtDest, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ForceSyncRunWrote = true;
                 EnsureGdtCharacterPartialsOnDisk(projectRoot);
                 if (!okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
                 StubCharacterRegistryStandalonesOver(projectRoot, errors);
@@ -5730,6 +5550,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             catch { /* fall through to write */ }
         }
+        ForceSyncRunWrote = true;
         if (deleteFirst)
             TryDeleteFile(dest);
 
@@ -5804,9 +5625,126 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             throw new Exception("on-disk file failed sanity check after write");
     }
 
+    public static void BeginForceSyncRun()
+    {
+        ForceSyncRunActive = true;
+        ForceSyncBodyCache.Clear();
+        ForceSyncRunWrote = false;
+        ForceSyncRunSha = ResolveMainSha() ?? FallbackCommitSha;
+        Debug.Log("[DemonKnight] Force Sync run SHA " + ForceSyncRunSha);
+    }
+
+    public static void EndForceSyncRun()
+    {
+        ForceSyncRunActive = false;
+        ForceSyncRunSha = null;
+        ForceSyncBodyCache.Clear();
+    }
+
+    public static bool TryGetForceSyncCachedBody(string rel, out string body)
+    {
+        body = null;
+        if (!ForceSyncRunActive || string.IsNullOrEmpty(rel)) return false;
+        return ForceSyncBodyCache.TryGetValue(rel.Replace('\\', '/'), out body) && !string.IsNullOrEmpty(body);
+    }
+
+    public static void RememberForceSyncBody(string rel, string body)
+    {
+        if (!ForceSyncRunActive || string.IsNullOrEmpty(rel) || string.IsNullOrEmpty(body)) return;
+        ForceSyncBodyCache[rel.Replace('\\', '/')] = body;
+    }
+
+    public static void NoteForceSyncWrite()
+    {
+        ForceSyncRunWrote = true;
+    }
+
+    static string EffectiveDownloadSha(string sha)
+    {
+        if (ForceSyncRunActive && !string.IsNullOrEmpty(ForceSyncRunSha) && ForceSyncRunSha.Length >= 7)
+            return ForceSyncRunSha;
+        if (!string.IsNullOrEmpty(sha) && sha.Length >= 7) return sha;
+        return ResolveMainSha() ?? "main";
+    }
+
+    static bool IsDownloadTimeout(Exception ex)
+    {
+        while (ex != null)
+        {
+            if (ex is WebException web
+                && (web.Status == WebExceptionStatus.Timeout
+                    || web.Status == WebExceptionStatus.RequestCanceled
+                    || web.Status == WebExceptionStatus.ConnectFailure && (ex.Message ?? "").IndexOf("timed out", StringComparison.OrdinalIgnoreCase) >= 0))
+                return true;
+            string msg = ex.Message ?? "";
+            if (msg.IndexOf("timed out", StringComparison.OrdinalIgnoreCase) >= 0
+                || msg.IndexOf("Timeout", StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+            ex = ex.InnerException;
+        }
+        return false;
+    }
+
+    static string DownloadScriptOnce(string rel, string preferredSha, Func<string, string> reject, out string source)
+    {
+        rel = (rel ?? "").Replace('\\', '/');
+        if (TryGetForceSyncCachedBody(rel, out string cached))
+        {
+            string cachedWhy = reject != null ? reject(cached) : null;
+            if (string.IsNullOrEmpty(cachedWhy) && !LooksLikeHttpFailureBody(cached))
+            {
+                source = "cache@" + rel;
+                return cached;
+            }
+        }
+
+        string sha = EffectiveDownloadSha(preferredSha);
+        Exception last = null;
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        for (int i = 0; i < refs.Length; i++)
+        {
+            string url = RawBase + refs[i] + "/" + rel;
+            try
+            {
+                string body = DownloadString(url);
+                if (LooksLikeHttpFailureBody(body))
+                    throw new Exception("Empty or 404 (len=" + (body == null ? 0 : body.Length) + ")");
+                string why = reject != null ? reject(body) : null;
+                if (!string.IsNullOrEmpty(why))
+                    throw new Exception(why);
+                source = "raw@" + refs[i];
+                RememberForceSyncBody(rel, body);
+                return body;
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                if (IsDownloadTimeout(ex))
+                    throw new Exception("download timed out for " + rel + " via raw@" + refs[i] + ": " + ex.Message);
+            }
+        }
+        throw last ?? new Exception("download failed for " + rel);
+    }
+
+    sealed class TimeoutWebClient : WebClient
+    {
+        public int TimeoutMs = DownloadTimeoutMs;
+
+        protected override WebRequest GetWebRequest(Uri address)
+        {
+            WebRequest request = base.GetWebRequest(address);
+            request.Timeout = TimeoutMs;
+            if (request is HttpWebRequest http)
+                http.ReadWriteTimeout = TimeoutMs;
+            return request;
+        }
+    }
+
     private static string DownloadString(string url)
     {
-        using var wc = new WebClient();
+        using var wc = new TimeoutWebClient { TimeoutMs = DownloadTimeoutMs };
         wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
         wc.Headers.Add("User-Agent", "DemonKnight-Unity-Sync/" + ExpectedPackageId);
         wc.Headers.Add("Cache-Control", "no-cache, no-store");
@@ -5896,6 +5834,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("EnsureBattleEngineReady")
@@ -6234,6 +6173,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("EnsureHudGoldLabel")
                    && body.Contains("EnsureRuntimeLegendCodexPanel")
@@ -6281,6 +6221,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("OfferTwo")
                    && (body.Contains("BuildVictoryLedger") || body.Contains("FlockEconomy"))
@@ -6369,6 +6310,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("victoryRewardPicked")
                    && body.Contains("FormatVictoryGoldLedgerHeader")
                    && body.Contains("FitCardHelpScroll")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("no-gold-on-wipe")
                    && body.Contains("no-gold-bribe-plus-2g")
@@ -6454,6 +6396,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("★ VALOR")
                    && body.Contains("ThiefGlintSeconds")
@@ -6494,6 +6437,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("lastAntePaid")
                    && body.Contains("CurrentAnteGold");
@@ -6534,6 +6478,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("AttackLeapOutSec")
                    && body.Contains("battle-attack-leap")
@@ -6575,6 +6520,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("panel-cutoff-slowdown")
                    && body.Contains("unity-slow-open")
                    && body.Contains("safe-mode-ignore")
+                   && body.Contains("fast-force-delete")
                    && body.Contains("victory-card-text")
                    && body.Contains("RewireLegendsToggleButton")
                    && body.Contains("class MenuListSortBar")
