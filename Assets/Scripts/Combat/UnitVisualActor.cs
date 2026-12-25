@@ -1,3 +1,4 @@
+// tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
@@ -131,6 +132,8 @@ namespace ArthurianAutobattler
         {
             visualScaleAbs = SanitizeVisualScale(visualScale);
             ApplyFacingScale();
+            PlaceHpChromeAboveHead();
+            SetNameVisible(false);
             var anim = GetComponent<ModularSpriteAnimator>();
             anim?.RecaptureBaseScale();
         }
@@ -198,6 +201,8 @@ namespace ArthurianAutobattler
             anim?.ConfigureBattleActor(this);
             // Re-assert facing after animator CaptureBase so breath bob keeps sign(scale.x).
             ApplyFacingScale();
+            PlaceHpChromeAboveHead();
+            SetNameVisible(false);
             anim?.RecaptureBaseScale();
         }
 
@@ -241,9 +246,36 @@ namespace ArthurianAutobattler
             if (canvasTf == null) return;
             float parentSign = Mathf.Sign(transform.localScale.x);
             if (Mathf.Approximately(parentSign, 0f) || float.IsNaN(parentSign)) parentSign = 1f;
-            float abs = 0.012f;
+            float parentAbs = Mathf.Abs(transform.localScale.y);
+            if (float.IsNaN(parentAbs) || float.IsInfinity(parentAbs) || parentAbs < 0.005f)
+                parentAbs = 0.005f;
+            // tip: battle-churchyard-scale — chrome world size follows the displayed sprite,
+            // not the native texture PPU. Bars stay small above the head.
+            float displayedH = ResolveDisplayedSpriteHeight(parentAbs);
+            float worldAbs = 0.012f * Mathf.Clamp(displayedH, 0.35f, 3.2f);
+            float abs = worldAbs / parentAbs;
+            if (float.IsNaN(abs) || float.IsInfinity(abs) || abs < 0.0005f) abs = 0.012f;
+            abs = Mathf.Min(abs, 4f);
             // world.x = parent.x * local.x → keep world.x positive for UI.
             canvasTf.localScale = new Vector3(parentSign * abs, abs, abs);
+        }
+
+        float ResolveDisplayedSpriteHeight(float parentAbs)
+        {
+            float nativeH = 1f;
+            if (spriteRenderer != null && spriteRenderer.sprite != null && spriteRenderer.enabled)
+            {
+                float h = spriteRenderer.sprite.bounds.size.y;
+                if (!(float.IsNaN(h) || float.IsInfinity(h)) && h > 0.0001f) nativeH = h;
+            }
+            else if (blockRenderer != null && blockRenderer.enabled)
+            {
+                nativeH = 1.1f;
+            }
+            float displayed = nativeH * parentAbs;
+            if (float.IsNaN(displayed) || float.IsInfinity(displayed) || displayed < 0.05f)
+                return 0.75f;
+            return displayed;
         }
 
         public bool FacesLeft => facingScaleXSign < 0f;
@@ -760,8 +792,13 @@ namespace ArthurianAutobattler
                 top = Mathf.Max(top, spriteRenderer.sprite.bounds.max.y);
             else if (blockRenderer != null && blockRenderer.enabled)
                 top = Mathf.Max(top, 0.62f);
-            canvasTf.localPosition = new Vector3(0f, top + 0.08f, 0f);
+            float parentAbs = Mathf.Abs(transform.localScale.y);
+            if (float.IsNaN(parentAbs) || float.IsInfinity(parentAbs) || parentAbs < 0.005f)
+                parentAbs = 0.005f;
+            float gapLocal = 0.06f / parentAbs;
+            canvasTf.localPosition = new Vector3(0f, top + gapLocal, 0f);
             ShrinkExistingHpChrome(canvasTf);
+            UnflipHpChrome();
         }
 
         static void ShrinkExistingHpChrome(Transform canvasTf)

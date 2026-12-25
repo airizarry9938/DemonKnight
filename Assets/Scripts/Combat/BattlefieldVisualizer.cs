@@ -1,3 +1,4 @@
+// tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
@@ -111,6 +112,14 @@ namespace ArthurianAutobattler
             public const float BattleSceneScale = 0.70f;
             /// <summary>tip: victory-battle-layout — shrink battle sprites so FRONT/BACK rows stay readable.</summary>
             public const float BattleSpriteScaleMul = 0.58f;
+            /// <summary>
+            /// tip: battle-churchyard-scale — Tab 2 draws readable unit previews on the churchyard
+            /// plane. Fight sprites keep that fraction of the fitted video so they are neither
+            /// min-sized nor huge. Native texture PPU is normalized out.
+            /// </summary>
+            public const float BattleChurchyardUnitHeightFrac = 0.135f;
+            public const float BattleChurchyardUnitHeightMinFrac = 0.10f;
+            public const float BattleChurchyardUnitHeightMaxFrac = 0.18f;
             const float BattleUnitHalfWidth = 0.78f;
             const float BattleUnitAbove = 1.15f;
             const float BattleUnitBelow = 0.72f;
@@ -600,10 +609,11 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Sprite scale relative to the fitted video plane. The Tab 2 layout keeps
-        /// unit size readable against the 14×8 background. Fight sprites use that
-        /// same fraction of the plane, including the formation slot scale.
-        /// tip: battle-unit-scale
+        /// Sprite scale relative to the fitted video plane. Tab 2 draws readable
+        /// previews on the churchyard. Fight sprites keep that fraction of the
+        /// fitted video, including formation slot scale. Native texture height
+        /// is divided out so a large PPU sprite cannot explode world AABB.
+        /// tip: battle-churchyard-scale
         /// </summary>
         float ResolveBattleSpriteScale(bool isPlayer, int index, UnitType type, Sprite art = null)
         {
@@ -611,15 +621,16 @@ namespace ArthurianAutobattler
             float planeH = size.y;
             if (!IsFinite(planeH) || planeH < 0.01f) planeH = BattleVideoPlaneHeight;
             planeH = Mathf.Min(planeH, BattleVideoPlaneHeight * BattlePlaneMaxMul);
-            float planeMul = Mathf.Max(0.01f, planeH / BattleVideoPlaneHeight);
             float slotScale = ReadFormationSlotScale(isPlayer, index);
             float vis = ResolveVisualScale(type);
             if (!IsFinite(vis) || vis < 0.01f) vis = 1f;
-            // Target world height assumes a 1-unit sprite. Tab 6 art keeps that churchyard
-            // fraction even when the texture is hundreds of pixels at a small PPU.
-            float targetH = vis * BattleSpriteScaleMul * slotScale * planeMul;
-            if (!IsFinite(targetH) || targetH < 0.05f) targetH = BattleSpriteScaleMul * planeMul;
-            targetH = Mathf.Min(targetH, 2.4f * planeMul);
+            vis = Mathf.Clamp(vis, 0.75f, 1.35f);
+            float frac = BattleChurchyardUnitHeightFrac * vis * slotScale;
+            if (!IsFinite(frac) || frac < 0.01f) frac = BattleChurchyardUnitHeightFrac;
+            frac = Mathf.Clamp(frac, BattleChurchyardUnitHeightMinFrac, BattleChurchyardUnitHeightMaxFrac);
+            float targetH = planeH * frac;
+            if (!IsFinite(targetH) || targetH < 0.05f)
+                targetH = BattleVideoPlaneHeight * BattleChurchyardUnitHeightFrac;
 
             float nativeH = 1f;
             if (art != null)

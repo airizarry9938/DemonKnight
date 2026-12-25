@@ -1,3 +1,4 @@
+// tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
@@ -162,7 +163,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "battle-world-bounds";
+    public const string TipPackageId = "battle-churchyard-scale";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1304,7 +1305,8 @@ public static class DemonKnightTipEscape
                     && body.IndexOf("difficulty-thieves", StringComparison.Ordinal) < 0
                     && body.IndexOf("thief-infection", StringComparison.Ordinal) < 0
                     && body.IndexOf("thief-infection-cap", StringComparison.Ordinal) < 0
-                    && body.IndexOf("battle-world-bounds", StringComparison.Ordinal) < 0))
+                    && body.IndexOf("battle-world-bounds", StringComparison.Ordinal) < 0
+                    && body.IndexOf("battle-churchyard-scale", StringComparison.Ordinal) < 0))
             {
                 why = "ThiefTaxSystem missing ApplyMarchTax / tip marker";
                 return false;
@@ -1769,7 +1771,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "0e644af2f533439a42271f770faecdc7a92db3a1"; // HardTip SHA fallback → battle-world-bounds feature 0e644af
+            hard = "cdbf674c0806f0ab99a7e7b3459200436ecfe2fe"; // HardTip SHA fallback → battle-churchyard-scale feature cdbf674
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1859,7 +1861,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (battle-world-bounds)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (battle-churchyard-scale)", false, 0)]
     
     public static void EscapeMenu()
     {
