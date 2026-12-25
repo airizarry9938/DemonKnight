@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "79e4074b74190548d1895fcf6dc2431cef29f1a7"
+    [string]$Ref = "fdadffc3098d2dfba0d9dc3ad6b23747b1ad4bcd"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 47"
 $TipId = "survivors-promotions-scroll"
 $FallbackRef = "cursor/survivors-promotions-scroll-2c1b"
-$MainSha = "df0ffbb3836529e1d35df76fa6fe019d41b52f08"
+$MainSha = "fdadffc3098d2dfba0d9dc3ad6b23747b1ad4bcd"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
