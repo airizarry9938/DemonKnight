@@ -1,16 +1,16 @@
-# Recover DemonKnight tip battle-unit-scale with Unity closed or in Safe Mode.
+# Recover DemonKnight tip thief-infection-cap with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "89468c02dddd6ed7393b7937dcbdde1a07ac9ad1"
+    [string]$Ref = "c4c694bb38d73e0637a95c73613b77dcff8be212"
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 42"
-$TipId = "battle-unit-scale"
-$FallbackRef = "cursor/battle-unit-scale-d815"
-$MainSha = "89468c02dddd6ed7393b7937dcbdde1a07ac9ad1"
+Write-Host "Recover-DraftCapLand script 43"
+$TipId = "thief-infection-cap"
+$FallbackRef = "cursor/thief-infection-cap-2a4e"
+$MainSha = "c4c694bb38d73e0637a95c73613b77dcff8be212"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -271,7 +271,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
             "nextWaveBonusTownSeconds","nextWaveHarderHordeActive","bountyTargetSeatIndex",
             "bountyTargetUnitId","nextWaveFrontlineShieldActive","victoryRewardPicked",
             "offeredVictoryReward0","EffectiveFrontlineSize","FormatVictoryGoldLedgerHeader",
-            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","sprite-hug-highlight","hud-horizontal","hud-purse-legends","legends-panel","church-alliances-dice","bribe-plus-2g","CurrentBribeBaseFee","no-gold-on-wipe","ComputeLossGoldTotal","ReclaimEarlyStartBonusIfWaveLost","no-gold-bribe-plus-2g","no-gold-bribe-plus-2g-clean-orange","knights-valor","get-hit-slot","peasant-hit-victory","victory-two-cards","victory-battle-layout","panel-cutoff-slowdown","unity-slow-open","safe-mode-ignore","enemy-stun","fight-video-after-march","fight-layout-on-video","battle-unit-scale","pew-change-exclamation","fight-video-start-order","StartBattleAfterVideoReady","EnsureBattlefieldArena","battle-visualizer-cs0136","fight-background-video","pew-bookmark","victory-card-text","battle-video-display","fast-force-delete","SettleExperiencedWaveRivalries","EnsureBattleEngineReady")) {
+            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","sprite-hug-highlight","hud-horizontal","hud-purse-legends","legends-panel","church-alliances-dice","bribe-plus-2g","CurrentBribeBaseFee","no-gold-on-wipe","ComputeLossGoldTotal","ReclaimEarlyStartBonusIfWaveLost","no-gold-bribe-plus-2g","no-gold-bribe-plus-2g-clean-orange","knights-valor","get-hit-slot","peasant-hit-victory","victory-two-cards","victory-battle-layout","panel-cutoff-slowdown","unity-slow-open","safe-mode-ignore","enemy-stun","fight-video-after-march","fight-layout-on-video","battle-unit-scale","thief-infection-cap","pew-change-exclamation","fight-video-start-order","StartBattleAfterVideoReady","EnsureBattlefieldArena","battle-visualizer-cs0136","fight-background-video","pew-bookmark","victory-card-text","battle-video-display","fast-force-delete","SettleExperiencedWaveRivalries","EnsureBattleEngineReady")) {
             if ($Body.IndexOf($need) -lt 0) { throw "GameLoopManager.cs missing $need" }
         }
         if ($Body.Length -lt 50000) { throw "GameLoopManager.cs too short" }
@@ -282,6 +282,9 @@ function Assert-Body([string]$Rel, [string]$Body) {
         }
         if ($Body.IndexOf("ThiefStatusRemoval") -lt 0 -or $Body.IndexOf("Thief Status Removal") -lt 0) {
             throw "GameDataTypes.cs missing Thief Status Removal card"
+        }
+        if ($Body.IndexOf("isThiefInfector") -lt 0) {
+            throw "GameDataTypes.cs missing isThiefInfector recruiter flag"
         }
         if ($Body.IndexOf("draft-cap-hire") -lt 0 -or $Body.IndexOf("IsWarbandFull") -lt 0) {
             throw "GameDataTypes.cs missing hire-only draft cap"
@@ -302,11 +305,11 @@ function Assert-Body([string]$Rel, [string]$Body) {
             throw "GameDataTypes.cs still locks seats by draft cap"
         }
     }
-    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "battle-unit-scale"') -lt 0) {
-        throw "PackageVersion is not battle-unit-scale"
+    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "thief-infection-cap"') -lt 0) {
+        throw "PackageVersion is not thief-infection-cap"
     }
-    if ($Rel.EndsWith("ThiefTaxSystem.cs") -and ($Body.IndexOf("InfectAfterSteal") -lt 0 -or $Body.IndexOf("TryClearOneActiveThief") -lt 0 -or $Body.IndexOf("StartingHiddenThieves") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0)) {
-        throw "ThiefTaxSystem.cs missing battle-unit-scale steal/clear markers"
+    if ($Rel.EndsWith("ThiefTaxSystem.cs") -and ($Body.IndexOf("InfectAfterSteal") -lt 0 -or $Body.IndexOf("TryClearOneActiveThief") -lt 0 -or $Body.IndexOf("StartingHiddenThieves") -lt 0 -or $Body.IndexOf("EnsureRecruitersForWave") -lt 0 -or $Body.IndexOf("MaxRecruitersPerWave") -lt 0 -or $Body.IndexOf("thief-infection-cap") -lt 0)) {
+        throw "ThiefTaxSystem.cs missing thief-infection-cap steal/clear markers"
     }
     if ($Rel.EndsWith("DemonKnightSafeModeCs0260Escape.cs") -and ($Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("enemy-stun") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("pew-change-exclamation") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("HasAssignedPackageId") -lt 0 -or $Body.IndexOf("SafeModeArthurianRestore OnLoad skip") -lt 0)) {
         throw "DemonKnightSafeModeCs0260Escape.cs missing unity-slow-open OnLoad skip"
