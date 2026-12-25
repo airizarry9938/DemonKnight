@@ -7993,7 +7993,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUILayout.LabelField("HUD & Menu Buttons — titles and font styles", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
             "Design HUD and menu buttons. Customize the title, font asset, font style, size, and color.\n"
-            + "The HUD Legends button title stays Legends.\n"
+            + "The HUD Legends button title stays Legends. Live Warband and Awards counts stay live until Apply title is on.\n"
             + "Play Mode reads UiButtonDesignProfile in Resources. Tabs 1–9 stay.",
             MessageType.Info);
 
@@ -8052,6 +8052,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 if (btn.lockTitle)
                 {
                     btn.title = UiButtonDesignProfile.HudLegendsTitle;
+                    btn.applyTitle = true;
                     EditorGUILayout.LabelField("Title", UiButtonDesignProfile.HudLegendsTitle + "  (HUD label stays Legends)");
                 }
                 else
@@ -8073,9 +8074,18 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     }
                 }
                 EditorGUILayout.EndHorizontal();
+                EditorGUI.BeginChangeCheck();
                 btn.fontStyle = (UiButtonFontStyle)EditorGUILayout.EnumPopup("Font style", btn.fontStyle);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontStyle = true;
+                btn.applyFontStyle = EditorGUILayout.Toggle("Apply font style", btn.applyFontStyle);
+                EditorGUI.BeginChangeCheck();
                 btn.fontSize = EditorGUILayout.Slider("Font size", btn.fontSize <= 1f ? 18f : btn.fontSize, 10f, 48f);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontSize = true;
+                btn.applyFontSize = EditorGUILayout.Toggle("Apply font size", btn.applyFontSize);
+                EditorGUI.BeginChangeCheck();
                 btn.fontColor = EditorGUILayout.ColorField("Font color", btn.fontColor);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontColor = true;
+                btn.applyFontColor = EditorGUILayout.Toggle("Apply font color", btn.applyFontColor);
                 btn.fillSprite = (Sprite)EditorGUILayout.ObjectField("Button fill (png/jpg)", btn.fillSprite, typeof(Sprite), false);
                 EditorGUILayout.BeginHorizontal();
                 GUILayout.FlexibleSpace();

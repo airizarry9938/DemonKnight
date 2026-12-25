@@ -9297,6 +9297,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public Sprite fillSprite;
         public string fillPath = "";
         public bool applyTitle = true;
+        public bool applyFontStyle;
+        public bool applyFontSize;
+        public bool applyFontColor;
 
         public FontStyles ToTmpStyle()
         {
@@ -9338,25 +9341,25 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public void EnsureDefaults()
         {
             EnsureLists();
-            EnsureButton("hud-legends", "HUD Legends", "CodexToggle", HudLegendsTitle, true);
-            EnsureButton("hud-menu", "HUD Menu Esc", "MenuButton", "Menu Esc", false);
-            EnsureButton("hud-march", "HUD March to War", "GoToWarButton", "MARCH TO WAR", false);
-            EnsureButton("hud-dice", "HUD Dice", "DiceButton", "Dice", false);
-            EnsureButton("hud-warband", "HUD Warband", "WarbandButton", "Warband (0)", false);
-            EnsureButton("hud-awards", "HUD Awards", "AwardsButton", "Awards 0", false);
-            EnsureButton("menu-new-game", "Menu New Game", "NewGame", "New Game", false);
-            EnsureButton("menu-story", "Menu Story", "Story", "Story / Prologue", false);
-            EnsureButton("menu-continue", "Menu Continue", "Continue", "Continue", false);
-            EnsureButton("menu-load", "Menu Load Game", "LoadGame", "Load Game (slots)", false);
-            EnsureButton("menu-save", "Menu Save Game", "SaveGame", "Save Game (slots)", false);
-            EnsureButton("menu-restart", "Menu Restart", "Restart", "Restart Scene", false);
-            EnsureButton("menu-quit", "Menu Quit", "Quit", "Quit", false);
-            EnsureButton("menu-close", "Menu Return to Church", "Close", "Return to Church", false);
-            EnsureButton("victory-next-night", "Victory Next Night", "NextNight", "Next Night", false);
-            EnsureButton("victory-end-run", "Victory End Run", "EndRun", "End Run", false);
+            EnsureButton("hud-legends", "HUD Legends", "CodexToggle", HudLegendsTitle, true, true);
+            EnsureButton("hud-menu", "HUD Menu Esc", "MenuButton", "Menu Esc", false, true);
+            EnsureButton("hud-march", "HUD March to War", "GoToWarButton", "MARCH TO WAR", false, true);
+            EnsureButton("hud-dice", "HUD Dice", "DiceButton", "Dice", false, true);
+            EnsureButton("hud-warband", "HUD Warband", "WarbandButton", "Warband (0)", false, false);
+            EnsureButton("hud-awards", "HUD Awards", "AwardsButton", "Awards 0", false, false);
+            EnsureButton("menu-new-game", "Menu New Game", "NewGame", "New Game", false, true);
+            EnsureButton("menu-story", "Menu Story", "Story", "Story / Prologue", false, true);
+            EnsureButton("menu-continue", "Menu Continue", "Continue", "Continue", false, true);
+            EnsureButton("menu-load", "Menu Load Game", "LoadGame", "Load Game (slots)", false, true);
+            EnsureButton("menu-save", "Menu Save Game", "SaveGame", "Save Game (slots)", false, true);
+            EnsureButton("menu-restart", "Menu Restart", "Restart", "Restart Scene", false, true);
+            EnsureButton("menu-quit", "Menu Quit", "Quit", "Quit", false, true);
+            EnsureButton("menu-close", "Menu Return to Church", "Close", "Return to Church", false, true);
+            EnsureButton("victory-next-night", "Victory Next Night", "NextNight", "Next Night", false, true);
+            EnsureButton("victory-end-run", "Victory End Run", "EndRun", "End Run", false, true);
         }
 
-        void EnsureButton(string id, string displayName, string objectName, string title, bool lockTitle)
+        void EnsureButton(string id, string displayName, string objectName, string title, bool lockTitle, bool applyTitle)
         {
             for (int i = 0; i < buttons.Count; i++)
             {
@@ -9369,6 +9372,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 {
                     b.lockTitle = true;
                     b.title = HudLegendsTitle;
+                    b.applyTitle = true;
                 }
                 else if (string.IsNullOrEmpty(b.title))
                     b.title = title;
@@ -9381,6 +9385,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 objectName = objectName,
                 title = lockTitle ? HudLegendsTitle : title,
                 lockTitle = lockTitle,
+                applyTitle = lockTitle || applyTitle,
                 fontSize = 18f,
                 fontColor = Color.white
             });
@@ -9771,9 +9776,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             if (tmp != null)
             {
                 if (design.font != null) tmp.font = design.font;
-                tmp.fontStyle = design.ToTmpStyle();
-                if (design.fontSize > 1f) tmp.fontSize = design.fontSize;
-                tmp.color = design.fontColor;
+                if (design.applyFontStyle) tmp.fontStyle = design.ToTmpStyle();
+                if (design.applyFontSize && design.fontSize > 1f) tmp.fontSize = design.fontSize;
+                if (design.applyFontColor) tmp.color = design.fontColor;
                 if (design.applyTitle && !string.IsNullOrEmpty(design.title))
                     tmp.text = design.title;
                 if (design.lockTitle || string.Equals(button.gameObject.name, "CodexToggle", StringComparison.Ordinal))
