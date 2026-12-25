@@ -307,9 +307,9 @@ function Assert-Body([string]$Rel, [string]$Body) {
     }
     if ($Rel.EndsWith("PaperDollSeatView.cs")) {
         $missing = @()
-        if ($Body.IndexOf("SpriteIdentityKey") -lt 0) { $missing += "SpriteIdentityKey" }
-        if ($Body.IndexOf("GetEntityId") -lt 0) { $missing += "GetEntityId" }
-        if ($Body.IndexOf("safe-mode-ignore") -lt 0) { $missing += "safe-mode-ignore" }
+        if ($Body.IndexOf("SpriteIdentityKey", [StringComparison]::Ordinal) -lt 0) { $missing += "SpriteIdentityKey" }
+        if ($Body.IndexOf("GetEntityId", [StringComparison]::Ordinal) -lt 0) { $missing += "GetEntityId" }
+        if ($Body.IndexOf("safe-mode-ignore", [StringComparison]::Ordinal) -lt 0) { $missing += "safe-mode-ignore" }
         if ($missing.Count -gt 0) {
             throw ("PaperDollSeatView.cs missing GetEntityId CS0619 fix (" + ($missing -join ", ") + ")")
         }
