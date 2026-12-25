@@ -1,3 +1,4 @@
+// tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal but do not recruit unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; the red flash only signals; scout or a kill clears; each surviving thief recruits one new thief after a gold steal; SoftPromote Persist untouched.
