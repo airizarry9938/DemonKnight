@@ -1,3 +1,4 @@
+// tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
 // tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
 // tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
@@ -156,7 +157,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "fight-video-after-march";
+    public const string TipPackageId = "fight-video-screen-fit";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1402,6 +1403,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-screen-fit", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1442,6 +1444,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-screen-fit", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1639,6 +1642,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-screen-fit", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1847,7 +1851,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (fight-video-after-march)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fight-video-screen-fit)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3019,6 +3023,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-screen-fit", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
