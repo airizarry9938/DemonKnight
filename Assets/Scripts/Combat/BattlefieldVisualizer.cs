@@ -1,3 +1,4 @@
+// tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
@@ -101,6 +102,11 @@ namespace ArthurianAutobattler
             /// so FRONT/BACK rows, unit sprites, HP chrome, and the churchyard BG stay on screen.
             /// </summary>
             public const float BattleCameraMinOrthoSize = 5.15f;
+            /// <summary>tip: battle-world-bounds — stop a runaway cover/scale loop from exploding the camera.</summary>
+            public const float BattleCameraMaxOrthoSize = 24f;
+            const float BattleWorldNearOrigin = 2000f;
+            const float BattleRendererMaxExtent = 400f;
+            const float BattlePlaneMaxMul = 8f;
             /// <summary>tip: victory-battle-layout — shrink the churchyard formation so the whole scene fits.</summary>
             public const float BattleSceneScale = 0.70f;
             /// <summary>tip: victory-battle-layout — shrink battle sprites so FRONT/BACK rows stay readable.</summary>
@@ -396,10 +402,11 @@ namespace ArthurianAutobattler
                 if (videoSr != null && videoSr.sprite != null)
                 {
                     Vector3 vb = videoSr.sprite.bounds.size;
-                    videoNativeW = Mathf.Max(0.0001f, vb.x);
-                    videoNativeH = Mathf.Max(0.0001f, vb.y);
+                    if (IsFinite(vb.x) && vb.x > 0.0001f) videoNativeW = vb.x;
+                    if (IsFinite(vb.y) && vb.y > 0.0001f) videoNativeH = vb.y;
                 }
                 float videoCover = Mathf.Max(needW / videoNativeW, needH / videoNativeH);
+                videoCover = ClampFiniteScale(videoCover, 0.01f, 64f);
                 video.localScale = new Vector3(videoCover, videoCover, 1f);
                 video.localRotation = Quaternion.identity;
                 CenterBattlePlaneOnLayoutOrigin(video, videoSr, video.position.z);
@@ -419,10 +426,11 @@ namespace ArthurianAutobattler
             if (battleBackground.sprite != null)
             {
                 Vector3 b = battleBackground.sprite.bounds.size;
-                nativeW = Mathf.Max(0.0001f, b.x);
-                nativeH = Mathf.Max(0.0001f, b.y);
+                if (IsFinite(b.x) && b.x > 0.0001f) nativeW = b.x;
+                if (IsFinite(b.y) && b.y > 0.0001f) nativeH = b.y;
             }
             float stillCover = Mathf.Max(needW / nativeW, needH / nativeH);
+            stillCover = ClampFiniteScale(stillCover, 0.01f, 64f);
             battleBackground.transform.localScale = new Vector3(stillCover, stillCover, 1f);
             battleBackground.transform.localRotation = Quaternion.identity;
             CenterBattlePlaneOnLayoutOrigin(
@@ -455,16 +463,29 @@ namespace ArthurianAutobattler
             float halfH = viewH * 0.5f;
             float camX = cam.transform.position.x;
             float camY = cam.transform.position.y;
+            if (!IsFinite(camX) || !IsFinite(camY) || !IsFiniteNearOrigin(origin))
+            {
+                needW = viewW;
+                needH = viewH;
+                return;
+            }
             needW = 2f * Mathf.Max(Mathf.Abs(camX - halfW - origin.x), Mathf.Abs(camX + halfW - origin.x));
             needH = 2f * Mathf.Max(Mathf.Abs(camY - halfH - origin.y), Mathf.Abs(camY + halfH - origin.y));
             needW = Mathf.Max(needW, viewW);
             needH = Mathf.Max(needH, viewH);
+            if (!IsFinite(needW) || needW < 0.01f) needW = BattleVideoPlaneWidth;
+            if (!IsFinite(needH) || needH < 0.01f) needH = BattleVideoPlaneHeight;
+            needW = Mathf.Min(needW, BattleVideoPlaneWidth * BattlePlaneMaxMul);
+            needH = Mathf.Min(needH, BattleVideoPlaneHeight * BattlePlaneMaxMul);
         }
 
         Vector3 BattleLayoutOrigin()
         {
             if (arenaRoot != null)
-                return new Vector3(arenaRoot.position.x, arenaRoot.position.y, 0f);
+            {
+                Vector3 origin = new Vector3(arenaRoot.position.x, arenaRoot.position.y, 0f);
+                if (IsFiniteNearOrigin(origin)) return origin;
+            }
             return Vector3.zero;
         }
 
@@ -482,12 +503,14 @@ namespace ArthurianAutobattler
             plane.position = pos;
 
             Vector3 center = plane.position;
-            if (sr != null && sr.sprite != null)
-                center = sr.bounds.center;
+            if (sr != null && sr.sprite != null && TryGetFiniteRendererBounds(sr, out Bounds planeBounds))
+                center = planeBounds.center;
 
             pos = plane.position;
             pos.x += origin.x - center.x;
             pos.y += origin.y - center.y;
+            if (!IsFiniteNearOrigin(pos))
+                pos = new Vector3(origin.x, origin.y, z);
             plane.position = pos;
         }
 
@@ -511,11 +534,14 @@ namespace ArthurianAutobattler
             if ((sr == null || sr.sprite == null) && battleBackground != null)
                 sr = battleBackground;
             if (sr == null || sr.sprite == null) return;
-
-            Bounds b = sr.bounds;
+            if (!TryGetFiniteRendererBounds(sr, out Bounds b)) return;
             if (b.size.x < 0.01f || b.size.y < 0.01f) return;
             center = b.center;
-            size = new Vector2(b.size.x, b.size.y);
+            if (!IsFiniteNearOrigin(center))
+                center = BattleLayoutOrigin();
+            size = new Vector2(
+                Mathf.Min(b.size.x, BattleVideoPlaneWidth * BattlePlaneMaxMul),
+                Mathf.Min(b.size.y, BattleVideoPlaneHeight * BattlePlaneMaxMul));
         }
 
         /// <summary>
@@ -529,7 +555,10 @@ namespace ArthurianAutobattler
             ResolveBattleLayoutPlane(out Vector3 center, out Vector2 size);
             float x = center.x + (layoutX / BattleVideoPlaneWidth) * size.x;
             float y = center.y + (layoutY / BattleVideoPlaneHeight) * size.y;
-            return new Vector3(x, y, 0f);
+            Vector3 mapped = new Vector3(x, y, 0f);
+            if (!IsFiniteNearOrigin(mapped))
+                return BattleLayoutOrigin();
+            return mapped;
         }
 
         Vector2 ReadFormationLayoutPosition(bool isPlayer, int index)
@@ -565,7 +594,8 @@ namespace ArthurianAutobattler
                 if (!player && slot >= StageLayoutProfile.EnemyBattleCount)
                     slot %= StageLayoutProfile.EnemyBattleCount;
                 actor.PlaceAtFormationSlot(CalculateSlotPosition(player, slot));
-                actor.SetBattleVisualScale(ResolveBattleSpriteScale(player, slot, actor.boundUnit.unitType));
+                Sprite art = actor.spriteRenderer != null ? actor.spriteRenderer.sprite : null;
+                actor.SetBattleVisualScale(ResolveBattleSpriteScale(player, slot, actor.boundUnit.unitType, art));
             }
         }
 
@@ -575,12 +605,31 @@ namespace ArthurianAutobattler
         /// same fraction of the plane, including the formation slot scale.
         /// tip: battle-unit-scale
         /// </summary>
-        float ResolveBattleSpriteScale(bool isPlayer, int index, UnitType type)
+        float ResolveBattleSpriteScale(bool isPlayer, int index, UnitType type, Sprite art = null)
         {
             ResolveBattleLayoutPlane(out _, out Vector2 size);
-            float planeMul = Mathf.Max(0.01f, size.y / BattleVideoPlaneHeight);
+            float planeH = size.y;
+            if (!IsFinite(planeH) || planeH < 0.01f) planeH = BattleVideoPlaneHeight;
+            planeH = Mathf.Min(planeH, BattleVideoPlaneHeight * BattlePlaneMaxMul);
+            float planeMul = Mathf.Max(0.01f, planeH / BattleVideoPlaneHeight);
             float slotScale = ReadFormationSlotScale(isPlayer, index);
-            return ResolveVisualScale(type) * BattleSpriteScaleMul * slotScale * planeMul;
+            float vis = ResolveVisualScale(type);
+            if (!IsFinite(vis) || vis < 0.01f) vis = 1f;
+            // Target world height assumes a 1-unit sprite. Tab 6 art keeps that churchyard
+            // fraction even when the texture is hundreds of pixels at a small PPU.
+            float targetH = vis * BattleSpriteScaleMul * slotScale * planeMul;
+            if (!IsFinite(targetH) || targetH < 0.05f) targetH = BattleSpriteScaleMul * planeMul;
+            targetH = Mathf.Min(targetH, 2.4f * planeMul);
+
+            float nativeH = 1f;
+            if (art != null)
+            {
+                float h = art.bounds.size.y;
+                if (IsFinite(h) && h > 0.0001f) nativeH = h;
+            }
+
+            float scale = targetH / nativeH;
+            return ClampFiniteScale(scale, 0.005f, 32f);
         }
 
         float ReadFormationSlotScale(bool isPlayer, int index)
@@ -599,7 +648,10 @@ namespace ArthurianAutobattler
         float BattlePlaneScaleMul()
         {
             ResolveBattleLayoutPlane(out _, out Vector2 size);
-            return Mathf.Max(0.01f, size.y / BattleVideoPlaneHeight);
+            float planeH = size.y;
+            if (!IsFinite(planeH) || planeH < 0.01f) planeH = BattleVideoPlaneHeight;
+            planeH = Mathf.Min(planeH, BattleVideoPlaneHeight * BattlePlaneMaxMul);
+            return Mathf.Max(0.01f, planeH / BattleVideoPlaneHeight);
         }
 
         /// <summary>
@@ -611,8 +663,13 @@ namespace ArthurianAutobattler
             Camera cam = Camera.main;
             if (cam != null && cam.orthographic)
             {
-                height = Mathf.Max(0.01f, 2f * cam.orthographicSize);
-                width = Mathf.Max(0.01f, height * Mathf.Max(0.01f, cam.aspect));
+                float ortho = cam.orthographicSize;
+                if (!IsFinite(ortho) || ortho < 0.01f) ortho = BattleCameraMinOrthoSize;
+                ortho = Mathf.Clamp(ortho, 0.01f, BattleCameraMaxOrthoSize);
+                float aspect = cam.aspect;
+                if (!IsFinite(aspect) || aspect < 0.01f) aspect = 1f;
+                height = Mathf.Max(0.01f, 2f * ortho);
+                width = Mathf.Max(0.01f, height * aspect);
             }
             else
             {
@@ -638,13 +695,14 @@ namespace ArthurianAutobattler
             plane.position = pos;
 
             Vector3 center = plane.position;
-            if (sr != null && sr.sprite != null)
-                center = sr.bounds.center;
+            if (sr != null && sr.sprite != null && TryGetFiniteRendererBounds(sr, out Bounds camBounds))
+                center = camBounds.center;
 
             pos = plane.position;
             pos.x += cam.transform.position.x - center.x;
             pos.y += cam.transform.position.y - center.y;
-            plane.position = pos;
+            if (IsFiniteNearOrigin(pos))
+                plane.position = pos;
         }
 
         /// <summary>
@@ -1118,7 +1176,7 @@ namespace ArthurianAutobattler
                     art = fromLookup;
                 }
                 int slot = u.battleSlotIndex >= 0 ? u.battleSlotIndex : i;
-                float scale = ResolveBattleSpriteScale(true, slot, u.unitType);
+                float scale = ResolveBattleSpriteScale(true, slot, u.unitType, art);
                 // tip: fix-manual-facing-buttons — good LEFT slots; uses GoodFacingScaleX (Flip Good).
                 actor.Initialize(u, art, CalculateSlotPosition(true, slot), isGoodSide: true, scale);
                 activeActors[u.unitID] = actor;
@@ -1137,7 +1195,7 @@ namespace ArthurianAutobattler
                 int slot = d.battleSlotIndex >= 0 ? d.battleSlotIndex : i;
                 if (slot >= StageLayoutProfile.EnemyBattleCount)
                     slot = i % StageLayoutProfile.EnemyBattleCount;
-                float scale = ResolveBattleSpriteScale(false, slot, d.unitType);
+                float scale = ResolveBattleSpriteScale(false, slot, d.unitType, art);
                 actor.Initialize(d, art, CalculateSlotPosition(false, slot), isGoodSide: false, scale);
                 activeActors[d.unitID] = actor;
             }
@@ -1334,26 +1392,40 @@ namespace ArthurianAutobattler
             CaptureTownCamera(cam);
 
             cam.orthographic = true;
+            if (!IsFinite(cam.orthographicSize) || cam.orthographicSize > BattleCameraMaxOrthoSize
+                || cam.orthographicSize < 0.01f)
+                cam.orthographicSize = BattleCameraMinOrthoSize;
+            if (!IsFiniteNearOrigin(cam.transform.position))
+                cam.transform.position = new Vector3(0f, 0f, -10f);
             // Two passes: camera recenters on the formation, the video covers that camera
             // while staying on the layout origin, then slots remap onto the resized video.
             for (int pass = 0; pass < 2; pass++)
             {
                 Bounds world = ComputeBattleWorldBounds();
-                float aspect = Mathf.Max(0.01f, cam.aspect);
+                if (!BoundsAreFiniteNearOrigin(world))
+                    world = new Bounds(BattleLayoutOrigin(), new Vector3(BattleVideoPlaneWidth, BattleVideoPlaneHeight, 0.1f));
+                float aspect = cam.aspect;
+                if (!IsFinite(aspect) || aspect < 0.01f) aspect = 1f;
+                aspect = Mathf.Max(0.01f, aspect);
                 float halfW = world.extents.x + BattleEdgePad;
                 float halfH = world.extents.y + BattleEdgePad + BattleLeapHopPad;
+                if (!IsFinite(halfW) || halfW < 0.01f) halfW = BattleVideoPlaneWidth * 0.5f;
+                if (!IsFinite(halfH) || halfH < 0.01f) halfH = BattleVideoPlaneHeight * 0.5f;
                 float sizeFromH = halfH;
                 float sizeFromW = halfW / aspect;
                 float fitted = Mathf.Max(sizeFromH, sizeFromW);
                 // Always zoom out from the classic 5 crop; never zoom in during battle.
                 float size = Mathf.Max(fitted, BattleCameraMinOrthoSize);
-                if (battleCameraHeld)
+                if (battleCameraHeld && IsFinite(cam.orthographicSize))
                     size = Mathf.Max(size, cam.orthographicSize);
+                size = Mathf.Clamp(size, BattleCameraMinOrthoSize, BattleCameraMaxOrthoSize);
 
                 Vector3 pos = cam.transform.position;
                 pos.x = world.center.x;
                 pos.y = world.center.y;
                 if (Mathf.Abs(pos.z) < 0.01f) pos.z = -10f;
+                if (!IsFiniteNearOrigin(pos))
+                    pos = new Vector3(0f, 0f, -10f);
                 cam.transform.position = pos;
                 cam.orthographicSize = size;
                 battleCameraHeld = true;
@@ -1415,11 +1487,13 @@ namespace ArthurianAutobattler
             for (int i = 0; i < StageLayoutProfile.PlayerBattleCount; i++)
             {
                 Vector3 p = CalculateSlotPosition(true, i);
+                if (!IsFiniteNearOrigin(p)) continue;
                 EncapsulatePoint(p, BattleUnitHalfWidth * padMul, BattleUnitAbove * padMul, BattleUnitBelow * padMul);
             }
             for (int i = 0; i < StageLayoutProfile.EnemyBattleCount; i++)
             {
                 Vector3 p = CalculateSlotPosition(false, i);
+                if (!IsFiniteNearOrigin(p)) continue;
                 EncapsulatePoint(p, BattleUnitHalfWidth * padMul, BattleUnitAbove * padMul, BattleUnitBelow * padMul);
             }
 
@@ -1433,19 +1507,24 @@ namespace ArthurianAutobattler
                 {
                     SpriteRenderer sr = renderers[r];
                     if (sr == null || !sr.enabled) continue;
+                    // tip: battle-world-bounds — never read bounds on a NaN/Inf/extreme renderer.
+                    if (!TryGetFiniteRendererBounds(sr, out Bounds rb)) continue;
                     if (!drew)
                     {
                         if (!any)
                         {
-                            bounds = sr.bounds;
+                            bounds = rb;
                             any = true;
                         }
-                        else bounds.Encapsulate(sr.bounds);
+                        else bounds.Encapsulate(rb);
                         drew = true;
                     }
-                    else bounds.Encapsulate(sr.bounds);
+                    else bounds.Encapsulate(rb);
                 }
-                Vector3 hp = actor.transform.position + new Vector3(0f, BattleUnitAbove, 0f);
+                Vector3 actorPos = actor.transform.position;
+                if (!IsFiniteNearOrigin(actorPos)) continue;
+                Vector3 hp = actorPos + new Vector3(0f, BattleUnitAbove, 0f);
+                if (!IsFiniteNearOrigin(hp)) continue;
                 if (!any)
                 {
                     bounds = new Bounds(hp, Vector3.zero);
@@ -1454,12 +1533,76 @@ namespace ArthurianAutobattler
                 else bounds.Encapsulate(hp);
             }
 
-            if (!any)
+            if (!any || !BoundsAreFiniteNearOrigin(bounds))
             {
-                bounds = new Bounds(Vector3.zero, new Vector3(BattleVideoPlaneWidth, BattleVideoPlaneHeight, 0.1f));
+                bounds = new Bounds(BattleLayoutOrigin(), new Vector3(BattleVideoPlaneWidth, BattleVideoPlaneHeight, 0.1f));
             }
 
             return bounds;
+        }
+
+        static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
+
+        static bool IsFiniteNearOrigin(Vector3 v)
+        {
+            return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z)
+                && Mathf.Abs(v.x) <= BattleWorldNearOrigin
+                && Mathf.Abs(v.y) <= BattleWorldNearOrigin
+                && Mathf.Abs(v.z) <= BattleWorldNearOrigin;
+        }
+
+        static bool BoundsAreFiniteNearOrigin(Bounds b)
+        {
+            if (!IsFiniteNearOrigin(b.center) || !IsFiniteNearOrigin(b.min) || !IsFiniteNearOrigin(b.max))
+                return false;
+            Vector3 size = b.size;
+            return IsFinite(size.x) && IsFinite(size.y) && IsFinite(size.z)
+                && size.x <= BattleRendererMaxExtent * 2f
+                && size.y <= BattleRendererMaxExtent * 2f;
+        }
+
+        static bool TransformLooksFinite(Transform t)
+        {
+            if (t == null) return false;
+            if (!IsFiniteNearOrigin(t.position)) return false;
+            Vector3 s = t.lossyScale;
+            if (!IsFinite(s.x) || !IsFinite(s.y) || !IsFinite(s.z)) return false;
+            // Zero scale also trips Invalid worldAABB.
+            if (Mathf.Abs(s.x) < 1e-5f || Mathf.Abs(s.y) < 1e-5f) return false;
+            if (Mathf.Abs(s.x) > BattleRendererMaxExtent
+                || Mathf.Abs(s.y) > BattleRendererMaxExtent
+                || Mathf.Abs(s.z) > BattleRendererMaxExtent)
+                return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Read renderer world bounds only when the transform is finite and near the origin.
+        /// tip: battle-world-bounds
+        /// </summary>
+        static bool TryGetFiniteRendererBounds(Renderer r, out Bounds bounds)
+        {
+            bounds = default;
+            if (r == null || !TransformLooksFinite(r.transform)) return false;
+            // Parent chain can still throw the renderer far from origin.
+            Transform walk = r.transform.parent;
+            int hops = 0;
+            while (walk != null && hops++ < 8)
+            {
+                if (!IsFiniteNearOrigin(walk.position)) return false;
+                Vector3 ps = walk.lossyScale;
+                if (!IsFinite(ps.x) || !IsFinite(ps.y) || !IsFinite(ps.z)) return false;
+                walk = walk.parent;
+            }
+
+            bounds = r.bounds;
+            return BoundsAreFiniteNearOrigin(bounds);
+        }
+
+        static float ClampFiniteScale(float value, float min, float max)
+        {
+            if (!IsFinite(value) || value <= 0f) return Mathf.Max(min, 1f);
+            return Mathf.Clamp(value, min, max);
         }
 
         private Vector3 CalculateSlotPosition(bool isPlayer, int index)
@@ -1469,6 +1612,12 @@ namespace ArthurianAutobattler
             // background. Map that point onto the fight video. Do not use church pew seats.
             // Player slots stay west. Front row stays east of the back rows, toward the enemy.
             Vector2 layout = ReadFormationLayoutPosition(isPlayer, index);
+            if (!IsFinite(layout.x) || !IsFinite(layout.y))
+            {
+                layout = StageLayoutProfile.BattleWorldPos(
+                    index, isPlayer, aisleGap: 1.15f, seatGap: rowSpacing > 0.2f ? rowSpacing : 1.05f,
+                    depthGap: colOffset > 0.2f ? colOffset * 0.7f : 0.85f);
+            }
             return MapFormationLayoutToVideo(layout.x, layout.y);
         }
 

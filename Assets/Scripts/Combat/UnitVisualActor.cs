@@ -1,3 +1,4 @@
+// tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
 // tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
@@ -108,12 +109,18 @@ namespace ArthurianAutobattler
         /// </summary>
         public void PlaceAtFormationSlot(Vector3 world)
         {
+            if (!IsFiniteWorld(world))
+                world = homePosition;
+            if (!IsFiniteWorld(world))
+                world = Vector3.zero;
             Vector3 delta = world - homePosition;
             homePosition = world;
             if (attackLeapRoutine == null)
                 transform.position = world;
             else
                 transform.position += delta;
+            if (!IsFiniteWorld(transform.position))
+                transform.position = homePosition;
         }
 
         /// <summary>
@@ -122,7 +129,7 @@ namespace ArthurianAutobattler
         /// </summary>
         public void SetBattleVisualScale(float visualScale)
         {
-            visualScaleAbs = Mathf.Max(0.1f, Mathf.Abs(visualScale));
+            visualScaleAbs = SanitizeVisualScale(visualScale);
             ApplyFacingScale();
             var anim = GetComponent<ModularSpriteAnimator>();
             anim?.RecaptureBaseScale();
@@ -131,6 +138,8 @@ namespace ArthurianAutobattler
         public void Initialize(CombatUnit unit, Sprite artwork, Vector3 spawnPos, bool isGoodSide, float visualScale = 1f)
         {
             boundUnit = unit;
+            if (!IsFiniteWorld(spawnPos))
+                spawnPos = Vector3.zero;
             homePosition = spawnPos;
             transform.position = spawnPos;
             // tip: fix-manual-facing-buttons — battle sprites authored facing RIGHT (east).
@@ -138,7 +147,7 @@ namespace ArthurianAutobattler
             // Do NOT use SpriteRenderer.flipX — scale.x is the reliable SoftQuad signal.
             goodSide = isGoodSide;
             facingScaleXSign = isGoodSide ? GoodFacingScaleX : EvilFacingScaleX;
-            visualScaleAbs = Mathf.Max(0.1f, Mathf.Abs(visualScale));
+            visualScaleAbs = SanitizeVisualScale(visualScale);
             ApplyFacingScale();
 
             EnsureVisualChrome(unit, flipX: false);
@@ -200,9 +209,26 @@ namespace ArthurianAutobattler
         public void ApplyFacingScale()
         {
             float sign = facingScaleXSign >= 0f ? 1f : -1f;
+            visualScaleAbs = SanitizeVisualScale(visualScaleAbs);
             float sx = sign * visualScaleAbs;
             transform.localScale = new Vector3(sx, visualScaleAbs, 1f);
             UnflipHpChrome();
+        }
+
+        static float SanitizeVisualScale(float visualScale)
+        {
+            float abs = Mathf.Abs(visualScale);
+            if (float.IsNaN(abs) || float.IsInfinity(abs) || abs < 0.005f)
+                return 0.005f;
+            // Huge native Tab 6 sprites normalize below the old 0.1 floor.
+            return Mathf.Min(abs, 32f);
+        }
+
+        static bool IsFiniteWorld(Vector3 v)
+        {
+            return !(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsNaN(v.z)
+                || float.IsInfinity(v.x) || float.IsInfinity(v.y) || float.IsInfinity(v.z))
+                && Mathf.Abs(v.x) <= 2000f && Mathf.Abs(v.y) <= 2000f && Mathf.Abs(v.z) <= 2000f;
         }
 
         /// <summary>
@@ -214,7 +240,7 @@ namespace ArthurianAutobattler
             var canvasTf = transform.Find("HPCanvas");
             if (canvasTf == null) return;
             float parentSign = Mathf.Sign(transform.localScale.x);
-            if (Mathf.Approximately(parentSign, 0f)) parentSign = 1f;
+            if (Mathf.Approximately(parentSign, 0f) || float.IsNaN(parentSign)) parentSign = 1f;
             float abs = 0.012f;
             // world.x = parent.x * local.x → keep world.x positive for UI.
             canvasTf.localScale = new Vector3(parentSign * abs, abs, abs);
