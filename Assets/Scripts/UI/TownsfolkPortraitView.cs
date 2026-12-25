@@ -1,4 +1,4 @@
-// tip: force-sync-cs0246-types — Force Delete must never wipe TownsfolkPortraitView; SomersetChurchUI CS0246 if this type file is gone.
+// tip: architect-art-suggested-dims — Force Delete must never wipe TownsfolkPortraitView; SomersetChurchUI CS0246 if this type file is gone.
 using UnityEngine;
 using UnityEngine.UI;
 
