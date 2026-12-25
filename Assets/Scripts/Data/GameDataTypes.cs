@@ -1,3 +1,4 @@
+// tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
@@ -202,6 +203,15 @@ namespace ArthurianAutobattler
         public int starDiscount;
         public int victoryStars;
         public int tavernCut;
+        /// <summary>tip: church-panels-fear-price — +5g per wave this soul stayed unrecruited on a pew.</summary>
+        public int pewFearMarkup;
+        public int pewUnrecruitedWaves;
+        /// <summary>tip: church-panels-fear-price — +10g per live rivalry vs the current warband.</summary>
+        public int rivalryMarkup;
+        public int rivalryCount;
+        /// <summary>tip: church-panels-fear-price — −5g per friend after a won wave.</summary>
+        public int friendDiscount;
+        public int friendCount;
         public bool loyalistHalf;
         public int preFloorCost;
         public int floorApplied;
@@ -213,7 +223,8 @@ namespace ArthurianAutobattler
 
         /// <summary>Net vs base hire before Loyalist ÷2 / floor (for dialogue).</summary>
         public int NetModsBeforeLoyalistAndFloor =>
-            effectiveGrudge - writDiscount - crownCut + jealousyTax - starDiscount - tavernCut;
+            effectiveGrudge - writDiscount - crownCut + jealousyTax - starDiscount - tavernCut
+            + pewFearMarkup + rivalryMarkup - friendDiscount;
 
         public string FormatDossierLines()
         {
@@ -233,6 +244,9 @@ namespace ArthurianAutobattler
             if (crownCut > 0) sb.Append($"; Crown R{crownRank} −{crownCut}g");
             if (jealousyTax > 0) sb.Append($"; Jealousy +{jealousyTax}g ({legendCount} legend{(legendCount == 1 ? "" : "s")})");
             if (starDiscount > 0) sb.Append($"; ★×{victoryStars} −{starDiscount}g");
+            if (pewFearMarkup > 0) sb.Append($"; pew wait ×{pewUnrecruitedWaves} +{pewFearMarkup}g");
+            if (rivalryMarkup > 0) sb.Append($"; rivalry ×{rivalryCount} +{rivalryMarkup}g");
+            if (friendDiscount > 0) sb.Append($"; friend ×{friendCount} −{friendDiscount}g");
             if (tavernCut > 0) sb.Append($"; Tavern −{tavernCut}g");
             if (loyalistHalf) sb.Append("; Loyalist ÷2");
             if (floorApplied > 0 && finalCost == floorApplied && preFloorCost < floorApplied)
@@ -325,6 +339,12 @@ namespace ArthurianAutobattler
 
         /// <summary>tip: negotiate-bribe — extra gold paid via Negotiate bribe markup this wave (resets Next Night).</summary>
         public int waveHireMarkupPaid;
+
+        /// <summary>
+        /// tip: church-panels-fear-price — waves this soul stayed unrecruited on a pew.
+        /// Each such fought-through wave adds +5g hire. Persists for the run; New Game clears.
+        /// </summary>
+        public int pewUnrecruitedWaves;
 
         /// <summary>
         /// tip: victory-hearts — player-marked favorite. JsonUtility-safe flat bool.
@@ -458,6 +478,12 @@ namespace ArthurianAutobattler
 
         /// <summary>Hire discount gold per victory star.</summary>
         public const int VictoryStarHireDiscount = 5;
+        /// <summary>tip: church-panels-fear-price — +5g hire per wave an unrecruited pew soul stays.</summary>
+        public const int PewWaveFearMarkupGold = 5;
+        /// <summary>tip: church-panels-fear-price — +10g hire per live rivalry.</summary>
+        public const int RivalryHireMarkupGold = 10;
+        /// <summary>tip: church-panels-fear-price — −5g hire per friend after a won wave.</summary>
+        public const int FriendHireDiscountGold = 5;
 
         /// <summary>Align veteranRank ↔ victoryStars after load or partial writes.</summary>
         public void SyncVeteranRankFields()
@@ -677,6 +703,21 @@ namespace ArthurianAutobattler
 
             b.starDiscount = b.victoryStars * VictoryStarHireDiscount;
 
+            // tip: church-panels-fear-price — pew wait, rivalries, and post-win friends adjust hire.
+            b.pewUnrecruitedWaves = Mathf.Max(0, pewUnrecruitedWaves);
+            b.pewFearMarkup = b.pewUnrecruitedWaves * PewWaveFearMarkupGold;
+            var loop = GameLoopManager.Instance;
+            var party = loop != null ? loop.recruitedParty : null;
+            if (party != null && party.Count > 0)
+            {
+                var links = RivalryEvaluator.EvaluateUnitLinks(this, party);
+                b.rivalryCount = Mathf.Max(0, links.rivalCount);
+                b.friendCount = Mathf.Max(0, links.friendCount);
+            }
+            b.rivalryMarkup = b.rivalryCount * RivalryHireMarkupGold;
+            bool friendDiscountLive = loop != null && loop.wavesWonThisRun > 0;
+            b.friendDiscount = friendDiscountLive ? b.friendCount * FriendHireDiscountGold : 0;
+
             if (GameLoopManager.Instance != null && GameLoopManager.Instance.tavernRoundHireDiscountActive)
                 b.tavernCut = GameLoopManager.TavernRoundHireDiscount;
             int rewardCut = 0;
@@ -693,7 +734,8 @@ namespace ArthurianAutobattler
 
             int cost = Mathf.Max(1,
                 b.baseHire + b.effectiveGrudge - b.writDiscount - b.crownCut
-                + b.jealousyTax - b.starDiscount - b.tavernCut - rewardCut);
+                + b.jealousyTax - b.starDiscount - b.tavernCut - rewardCut
+                + b.pewFearMarkup + b.rivalryMarkup - b.friendDiscount);
             if (b.loyalistHalf) cost = Mathf.Max(1, cost / 2);
             b.preFloorCost = cost;
             // tip: somerset-gameplay-overhaul — star/tavern discounts floor at 5g.
@@ -706,6 +748,31 @@ namespace ArthurianAutobattler
 
         /// <summary>Minimum displayed/paid hire after modifiers.</summary>
         public static int HireFloorFor(UnitType type) => HireDiscountFloorGold;
+
+        /// <summary>
+        /// tip: church-panels-fear-price — hidden thieves can land at the high end of their class band.
+        /// UI copy must not treat that gold number as a thief reveal.
+        /// </summary>
+        public void ApplyHiddenThiefHighClassHire()
+        {
+            if (!isHiddenThief || hireCostForcedZero) return;
+            int ceil = unitType == UnitType.Peasant ? PeasantHireCeil
+                : unitType == UnitType.Warrior ? WarriorHireCeil
+                : unitType == UnitType.Knight ? KnightHireCeil
+                : 0;
+            if (ceil > 0)
+                baseHireCost = Mathf.Max(baseHireCost, ceil);
+        }
+
+        /// <summary>Hire gold shown on pews and the dossier Recruit line.</summary>
+        public int GetDisplayedHireCost()
+        {
+            int grudge = GrudgeSaveManager.Instance != null
+                ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(unitID) : 0;
+            int writ = MerlinResurrectionManager.Instance != null
+                ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
+            return GetFinalHireCost(grudge, writ);
+        }
 
         public static bool IsLegendUnit(UnitType t)
         {
@@ -919,6 +986,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = src.mediateCostReduction,
                 isBribedThisWave = src.isBribedThisWave,
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
+                pewUnrecruitedWaves = src.pewUnrecruitedWaves,
                 isFavorite = src.isFavorite,
                 isBookmarked = src.isBookmarked,
                 pewChangeUnacked = src.pewChangeUnacked,
@@ -6151,6 +6219,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = src.mediateCostReduction,
                 isBribedThisWave = src.isBribedThisWave,
                 waveHireMarkupPaid = src.waveHireMarkupPaid,
+                pewUnrecruitedWaves = src.pewUnrecruitedWaves,
                 isFavorite = src.isFavorite,
                 isBookmarked = src.isBookmarked,
                 pewChangeUnacked = src.pewChangeUnacked,
@@ -8183,6 +8252,58 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             s_markSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 32f);
             s_markSprite.name = "DK_PewChangeExclamation";
             return s_markSprite;
+        }
+    }
+
+    /// <summary>
+    /// tip: church-panels-fear-price — adjusted hire gold on the pew seat.
+    /// Shows the live Recruit price only. Never names a thief from the number.
+    /// </summary>
+    public static class PewHireCostBadge
+    {
+        public const string ChildName = "PewHireCost";
+
+        public static void Apply(Transform seatRoot, RecruitInstance recruit)
+        {
+            if (seatRoot == null) return;
+            if (recruit == null)
+            {
+                Clear(seatRoot);
+                return;
+            }
+
+            Transform existing = seatRoot.Find(ChildName);
+            GameObject go;
+            if (existing != null) go = existing.gameObject;
+            else
+            {
+                go = new GameObject(ChildName, typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(seatRoot, false);
+            }
+
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 2f);
+            rt.sizeDelta = new Vector2(56f, 16f);
+            var tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.fontSize = 11f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(1f, 0.86f, 0.38f, 1f);
+            tmp.raycastTarget = false;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.text = recruit.GetDisplayedHireCost() + "g";
+            go.SetActive(true);
+            go.transform.SetAsLastSibling();
+        }
+
+        public static void Clear(Transform seatRoot)
+        {
+            if (seatRoot == null) return;
+            var existing = seatRoot.Find(ChildName);
+            if (existing != null) existing.gameObject.SetActive(false);
         }
     }
 

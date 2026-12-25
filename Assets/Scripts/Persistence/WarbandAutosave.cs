@@ -1,3 +1,4 @@
+// tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
@@ -97,6 +98,8 @@ namespace ArthurianAutobattler
         /// <summary>tip: negotiate-bribe — per-unit bribe this wave.</summary>
         public bool isBribedThisWave;
         public int waveHireMarkupPaid;
+        /// <summary>tip: church-panels-fear-price — waves this soul stayed unrecruited on a pew.</summary>
+        public int pewUnrecruitedWaves;
         /// <summary>tip: victory-hearts — player favorite heart.</summary>
         public bool isFavorite;
         /// <summary>tip: pew-bookmark — player bookmark for an important pew recruit.</summary>
@@ -159,6 +162,9 @@ namespace ArthurianAutobattler
         public int freeBribeCharges;
         /// <summary>tip: draft-cap-rewards — 1 when draft-cap / reward fields were written.</summary>
         public int draftCapSchema;
+        /// <summary>tip: church-panels-fear-price — 1 when wavesWonThisRun was written.</summary>
+        public int fearPriceSchema;
+        public int wavesWonThisRun;
         public int unlockedDraftCap = 10;
         public int bonusFrontlineSlots;
         public int freeDiceRollsRemaining;
@@ -209,6 +215,8 @@ namespace ArthurianAutobattler
                 freeBribeCharges = Mathf.Max(0, loop.freeBribeCharges),
                 diceWin20Plus = loop.freeBribeCharges > 0,
                 draftCapSchema = 1,
+                fearPriceSchema = 1,
+                wavesWonThisRun = Mathf.Max(0, loop.wavesWonThisRun),
                 unlockedDraftCap = Mathf.Clamp(loop.unlockedDraftCap, 10, 48),
                 bonusFrontlineSlots = Mathf.Max(0, loop.bonusFrontlineSlots),
                 freeDiceRollsRemaining = Mathf.Max(0, loop.freeDiceRollsRemaining),
@@ -391,6 +399,7 @@ namespace ArthurianAutobattler
             dest.mediateCostReduction = Mathf.Max(dest.mediateCostReduction, src.mediateCostReduction);
             dest.isBribedThisWave = dest.isBribedThisWave || src.isBribedThisWave;
             dest.waveHireMarkupPaid = Mathf.Max(dest.waveHireMarkupPaid, src.waveHireMarkupPaid);
+            dest.pewUnrecruitedWaves = Mathf.Max(dest.pewUnrecruitedWaves, src.pewUnrecruitedWaves);
             dest.isFavorite = dest.isFavorite || src.isFavorite;
             dest.isBookmarked = dest.isBookmarked || src.isBookmarked;
             dest.pewChangeUnacked = dest.pewChangeUnacked || src.pewChangeUnacked;
@@ -551,6 +560,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = r.mediateCostReduction,
                 isBribedThisWave = r.isBribedThisWave,
                 waveHireMarkupPaid = r.waveHireMarkupPaid,
+                pewUnrecruitedWaves = r.pewUnrecruitedWaves,
                 isFavorite = r.isFavorite,
                 isBookmarked = r.isBookmarked,
                 pewChangeUnacked = r.pewChangeUnacked,
@@ -651,6 +661,7 @@ namespace ArthurianAutobattler
                 mediateCostReduction = s.mediateCostReduction,
                 isBribedThisWave = s.isBribedThisWave,
                 waveHireMarkupPaid = s.waveHireMarkupPaid,
+                pewUnrecruitedWaves = s.pewUnrecruitedWaves,
                 isFavorite = s.isFavorite,
                 isBookmarked = s.isBookmarked,
                 pewChangeUnacked = s.pewChangeUnacked,

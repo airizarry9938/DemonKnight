@@ -1,3 +1,4 @@
+// tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
 // tip: thief-infection-cap — only three recruiters per wave; later thieves steal unless a recruiter slot is passed; 0g stops steal and recruit; SoftPromote Persist untouched.
@@ -219,6 +220,9 @@ namespace ArthurianAutobattler
         [Tooltip("Which night of the endless Merlin timeline the player is on.")]
         public int currentNight = 1;
 
+        /// <summary>tip: church-panels-fear-price — won waves this run. Friend hire discount starts after the first win.</summary>
+        public int wavesWonThisRun;
+
         /// <summary>
         /// Set true when a March/AutoBattle wave starts. Cleared only after
         /// <see cref="EnsureDisbandedAfterWave"/> runs. Lets StartTownPhase / perk
@@ -436,6 +440,45 @@ namespace ArthurianAutobattler
             return Mathf.Max(0, trainingVouchers) + CountUnclaimedFreeHires();
         }
 
+        /// <summary>tip: church-panels-fear-price — keep hidden thieves at the high class hire. UI never names the flag from price.</summary>
+        public void ApplyHiddenThiefHighClassHires()
+        {
+            void ApplyList(List<RecruitInstance> list)
+            {
+                if (list == null) return;
+                for (int i = 0; i < list.Count; i++)
+                    list[i]?.ApplyHiddenThiefHighClassHire();
+            }
+            ApplyList(currentTownPool);
+            ApplyList(recruitedParty);
+        }
+
+        /// <summary>
+        /// tip: church-panels-fear-price — +5g hire for each pew soul who sat out this fought wave.
+        /// Hired / marched units skip the markup. New Game regenerates pews at 0.
+        /// </summary>
+        public void TickPewFearMarkupForUnhired(List<RecruitInstance> marchedParty)
+        {
+            if (currentTownPool == null) return;
+            var hired = new HashSet<string>();
+            if (marchedParty != null)
+            {
+                for (int i = 0; i < marchedParty.Count; i++)
+                {
+                    var r = marchedParty[i];
+                    if (r != null && !string.IsNullOrEmpty(r.unitID))
+                        hired.Add(r.unitID);
+                }
+            }
+            for (int i = 0; i < currentTownPool.Count; i++)
+            {
+                var r = currentTownPool[i];
+                if (r == null) continue;
+                if (!string.IsNullOrEmpty(r.unitID) && hired.Contains(r.unitID)) continue;
+                r.pewUnrecruitedWaves = Mathf.Max(0, r.pewUnrecruitedWaves) + 1;
+            }
+        }
+
         /// <summary>Restore stacked dice awards after autosave Continue. Missing fields stay at current values.</summary>
         public void RestoreDiceAwardsFromAutosave(WarbandAutosaveData data)
         {
@@ -452,6 +495,10 @@ namespace ArthurianAutobattler
             dice.freeRollsRemaining = Mathf.Max(0, data.freeRollsRemaining);
             dice.freeRollGrantedNight = Mathf.Max(0, data.freeRollGrantedNight);
             dice.giftJackpotSpinsRemaining = Mathf.Max(0, data.giftJackpotSpinsRemaining);
+            if (data.fearPriceSchema >= 1)
+                wavesWonThisRun = Mathf.Max(0, data.wavesWonThisRun);
+            else if (data.battleNumber > 1)
+                wavesWonThisRun = Mathf.Max(wavesWonThisRun, data.battleNumber - 1);
             if (data.draftCapSchema >= 1)
             {
                 unlockedDraftCap = Mathf.Clamp(data.unlockedDraftCap, DraftCapRewards.StartingDraftCap, DraftCapRewards.MaxDraftPool);
@@ -600,6 +647,7 @@ namespace ArthurianAutobattler
             recruitedParty.Clear();
             WarbandAutosave.Clear();
             currentNight = 1;
+            wavesWonThisRun = 0;
             pendingMidRunWaveVictory = false;
             campaignRunCount = PlayerPrefs.GetInt("SomersetCampaignRuns", 0) + 1;
             PlayerPrefs.SetInt("SomersetCampaignRuns", campaignRunCount);
@@ -693,6 +741,7 @@ namespace ArthurianAutobattler
             DraftCapRewards.ResetRunFields(this);
             disableTownTimer = false;
             lastWaveWon = null;
+            wavesWonThisRun = 0;
             mustDisbandPartyAfterCurrentWave = false;
             pendingMidRunWaveVictory = false;
             townSecondsSpentThisPhase = 0f;
@@ -1555,6 +1604,7 @@ namespace ArthurianAutobattler
             }
             // tip: thief-infection-cap — keep three recruiters this wave if a recruit is still available.
             ThiefTaxSystem.EnsureRecruitersForWave(this);
+            ApplyHiddenThiefHighClassHires();
             // tip: negotiate-bribe — freeBribeCharges persist across waves until spent or New Game.
             thiefStealAccum = 0f;
             thiefStealFrozenUntilUnscaled = 0f;
@@ -1665,6 +1715,9 @@ namespace ArthurianAutobattler
             }
 
             ApplyLegendVeteranStars(survivors, sb);
+
+            // tip: church-panels-fear-price — a won wave unlocks friend hire discounts for the rest of the run.
+            wavesWonThisRun = Mathf.Max(0, wavesWonThisRun) + 1;
 
             // tip: peasant-hit-victory — after a won wave, former rivals earn respect with the current party.
             // Purple rivalry rims drop. Former rivals keep an orange friend rim so the player can see it.
@@ -1840,6 +1893,7 @@ namespace ArthurianAutobattler
             RefreshTownAfterDisband();
             // tip: thief-infection-cap — refill recruiter slots after combat deaths.
             ThiefTaxSystem.EnsureRecruitersForWave(this);
+            ApplyHiddenThiefHighClassHires();
         }
 
         /// <summary>
@@ -1954,6 +2008,9 @@ namespace ArthurianAutobattler
         {
             if (waveWon.HasValue) lastWaveWon = waveWon;
             if (recruitedParty == null) recruitedParty = new List<RecruitInstance>();
+            // tip: church-panels-fear-price — souls who stayed unrecruited through this fought wave pay +5g next hire.
+            if (mustDisbandPartyAfterCurrentWave)
+                TickPewFearMarkupForUnhired(recruitedParty);
             int before = recruitedParty.Count;
             Debug.Log(
                 $"[DemonKnight] EnsureDisbandedAfterWave START (party={before}, flag={mustDisbandPartyAfterCurrentWave}, won={lastWaveWon}) tip pew-return-stars-night.");
@@ -2154,6 +2211,7 @@ namespace ArthurianAutobattler
             }
             // tip: thief-infection-cap — a killed recruiter passes the slot to a new hidden unit when a recruit is available.
             ThiefTaxSystem.EnsureRecruitersForWave(this);
+            ApplyHiddenThiefHighClassHires();
             return pruned;
         }
 
