@@ -1,3 +1,4 @@
+// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -1454,7 +1455,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "survivors-promotions-scroll";
+    const string DiagnoseExpectedPackageId = "fear-price-compile-pin";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1498,7 +1499,13 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "Diagnose Project", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "TipPackageId", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "TryBlockPausedTownAction", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "ApplyHiddenThiefHighClassHire", "pewUnrecruitedWaves");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PewHireCostBadge", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "ApplyHiddenThiefHighClassHire", "PewHireCostBadge");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "fearPriceSchema", "wavesWonThisRun");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
         return missing;
     }
 

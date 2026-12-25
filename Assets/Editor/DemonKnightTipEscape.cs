@@ -1,3 +1,4 @@
+// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -165,7 +166,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "survivors-promotions-scroll";
+    public const string TipPackageId = "fear-price-compile-pin";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1774,7 +1775,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "48d8c803b6713d08ea2b2ec71cbfc645cb9d235f"; // HardTip SHA fallback → survivors-promotions-scroll feature 48d8c80
+            hard = "98a36c49af6a28cb521a05d4484505ab21b085d8"; // HardTip SHA fallback → fear-price-compile-pin feature 98a36c4
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1864,7 +1865,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (survivors-promotions-scroll)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fear-price-compile-pin)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -2659,6 +2660,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", capErrors));
             }
             catch (Exception ex) { log.AppendLine("Draft-cap runtime restore: " + ex.Message); }
+            try
+            {
+                var fearErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreFearPriceRuntimeScripts(root, tip, fearErrors, null);
+                log.AppendLine("Fear-price runtime restore errors=" + fearErrors.Count);
+                if (fearErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", fearErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Fear-price runtime restore: " + ex.Message); }
             try
             {
                 var dockErrors = new System.Collections.Generic.List<string>();

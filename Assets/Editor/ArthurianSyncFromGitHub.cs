@@ -1,3 +1,4 @@
+// tip: fear-price-compile-pin — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -179,10 +180,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "48d8c803b6713d08ea2b2ec71cbfc645cb9d235f"; // pin → survivors-promotions-scroll feature 48d8c80
+    public const string HardTipCommitSha = "98a36c49af6a28cb521a05d4484505ab21b085d8"; // pin → fear-price-compile-pin feature 98a36c4
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "survivors-promotions-scroll";
+    private const string ExpectedPackageId = "fear-price-compile-pin";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -208,6 +209,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "survivors-promotions-scroll",
             "church-panels-fear-price",
             "battle-churchyard-scale",
             "fast-force-delete",
@@ -525,6 +527,9 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: fear-price-compile-pin — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
+        "Assets/Scripts/Data/GameDataTypes.cs",
+        "Assets/Scripts/Persistence/WarbandAutosave.cs",
         // tip: overhaul-autobattler-cs0246 — TipLadder overwrites AutoBattlerEngine immediately after GameLoop.
         "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         // tip: thieves-tip-compile-pin — ThiefTax with GameLoop TipLadder ForceOverwrite.
@@ -1287,9 +1292,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
-                || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0)
+                || body.IndexOf("catch (System.Exception ex)", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
+                || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
+                || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
             {
-                why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction)";
+                why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction / fear-price hire callers)";
                 return false;
             }
             return true;
@@ -1472,9 +1482,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
-                || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0)
+                || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
+                || body.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
+                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
             {
-                why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503)";
+                why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
             }
             return true;
@@ -1895,9 +1907,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("battle-video-display", StringComparison.Ordinal) < 0
                 || body.IndexOf("fast-force-delete", StringComparison.Ordinal) < 0
                         || body.IndexOf("victory-card-text", StringComparison.Ordinal) < 0
-                || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0)
+                || body.IndexOf("class UnitInfoDock", StringComparison.Ordinal) < 0
+                || body.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
+                || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
+                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels";
+                why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels / fear-price hire members";
                 return false;
             }
             // tip: tab8-playlist — MusicPlaylistProfile lives in GameDataTypes.
@@ -1919,6 +1936,19 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf(" Object.FindFirstObjectByType", StringComparison.Ordinal) >= 0)
             {
                 why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("class WarbandAutosaveData", StringComparison.Ordinal) < 0
+                || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
+                || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
+                || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+            {
+                why = "WarbandAutosave missing fearPriceSchema / wavesWonThisRun / pewUnrecruitedWaves";
                 return false;
             }
             return true;
@@ -2585,6 +2615,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Combat/BattleBossDialogUI.cs",
         "Assets/Scripts/Persistence/LegendUnlockManager.cs",
         "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+        // tip: fear-price-compile-pin — AtomicCritical autosave fear-price fields with GameLoop restore.
+        "Assets/Scripts/Persistence/WarbandAutosave.cs",
         "Assets/Scripts/Systems/PerkDraftManager.cs",
         "Assets/Scripts/Systems/CardFusionSystem.cs",
         "Assets/Scripts/Systems/TavernDiceMinigame.cs",
@@ -3001,8 +3033,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("force-fusion-legend-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class StageLayoutProfile", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class ModularSpriteLibrary", StringComparison.Ordinal) < 0
-                        || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed (" + source + ")");
+                        || body.IndexOf("force-chardb-gdt-embed EMBEDDED", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
+                        || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                        || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
+                        || body.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed / fear-price hire members (" + source + ")");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
                 {
@@ -3665,6 +3701,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // Stale compiled Sync may skip the brand-new file while callers already reference it (CS0103).
             HardRestoreFavoriteHeartRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreDraftCapRewardsRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreFearPriceRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreChurchHudDockRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
             try { EnsureGdtCharacterPartialsOnDisk(projectRoot); } catch { /* ignore */ }
@@ -4085,8 +4122,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && text.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
-                    && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
-                throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/CharacterDatabase embed bad (" + source + ")");
+                    && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0)
+                || text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
+                || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
+                || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+                throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/CharacterDatabase embed bad or missing fear-price hire members (" + source + ")");
             WriteReplacing(dest, text, deleteFirst: true);
             VerifyOnDisk(gdt, dest, relaxPackageId: true);
             if (!okFiles.Contains(gdt)) okFiles.Add(gdt);
@@ -4162,6 +4203,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             errors?.Add("HardRestore: GameDataTypes missing tip " + ExpectedPackageId);
         if (g.IndexOf("IsLiveResourcesPool", StringComparison.Ordinal) < 0)
             errors?.Add("HardRestore: GameDataTypes missing IsLiveResourcesPool (ArchitectPools skip)");
+        if (g.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
+            || g.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+            || g.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
+            || g.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0)
+            errors?.Add("HardRestore: GameDataTypes missing fear-price hire members");
         if (okFiles != null && !okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
     }
 
@@ -4236,6 +4282,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
                 || text.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                 || text.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
+                || text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
+                || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -4696,8 +4744,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && !PaperDollSeatClassDeclaresBoundRecruit(text, out string seatWhy))
                     throw new Exception(seatWhy);
                 if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0)
-                    throw new Exception("WarbandAutosave missing unlockedDraftCap");
+                    && (text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
+                        || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandAutosave missing unlockedDraftCap / fearPriceSchema / wavesWonThisRun");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
                 if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
@@ -4707,6 +4759,77 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (draft-cap runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore draft-cap runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: fear-price-compile-pin — rewrite GameDataTypes hire members and WarbandAutosave fear-price
+    /// fields with GameLoop / Church / PaperDoll / ThiefTax callers. Stale Force Sync can land
+    /// newer callers against older type files (CS1061). SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreFearPriceRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/Persistence/WarbandAutosave.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/UI/PaperDollSeatView.cs",
+            "Assets/Scripts/Systems/ThiefTaxSystem.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                        || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing fear-price hire members");
+                if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
+                        || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fear-price-compile-pin", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandAutosave missing fearPriceSchema / wavesWonThisRun");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
+                        || text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
+                        || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing fear-price hire callers");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
+                        || text.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing PewHireCostBadge or UnityAction helper");
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0)
+                    throw new Exception("PaperDollSeatView missing PewHireCostBadge");
+                if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0)
+                    throw new Exception("ThiefTaxSystem missing ApplyHiddenThiefHighClassHire");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore fear-price runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (fear-price runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore fear-price runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
@@ -6103,6 +6226,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("runDifficulty")
                    && body.Contains("ThiefTaxSystem")
+                   && body.Contains("ApplyHiddenThiefHighClassHire")
+                   && body.Contains("pewUnrecruitedWaves")
+                   && body.Contains("fearPriceSchema")
+                   && body.Contains("wavesWonThisRun")
+                   && body.Contains("fear-price-compile-pin")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] MARCH TO WAR")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] GameLoopManager.Awake");
         }
@@ -6240,8 +6368,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                        || body.Contains("fix-battle-ground-layout")
                        || body.Contains("fix-architect-48-seat-preview"))
                    // tip: fix-gamedatatypes-else — Force Sync must land the compilable recruit-card body.
-                   && body.Contains("tab7-battle-custom-frames") || body.Contains("tab7-stringcomparison-cs0103") || body.Contains("tab7-action1-battle") || body.Contains("fix-gamedatatypes-else")
-                   && !body.Contains("else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack");
+                   && (body.Contains("tab7-battle-custom-frames")
+                       || body.Contains("tab7-stringcomparison-cs0103")
+                       || body.Contains("tab7-action1-battle")
+                       || body.Contains("fix-gamedatatypes-else"))
+                   && !body.Contains("else if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack")
+                   && body.Contains("ApplyHiddenThiefHighClassHire")
+                   && body.Contains("pewUnrecruitedWaves")
+                   && body.Contains("class PewHireCostBadge")
+                   && body.Contains("church-panels-fear-price")
+                   && body.Contains("fear-price-compile-pin");
         }
 
         if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
@@ -6584,6 +6720,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FitGoldLedgerPanel")
                    && body.Contains("VictoryPromotionPanel")
                    && body.Contains("survivors-promotions-scroll")
+                   && body.Contains("PewHireCostBadge")
+                   && body.Contains("fear-price-compile-pin")
                    && body.Contains("FavoriteHeartStrip") // destroy leftover strip from old Sync scenes
                    && !body.Contains("void RebuildFavoriteStrip(")
                    && !body.Contains("nextRunButtonWired")
@@ -7124,6 +7262,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
 
         if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase))
             return CombatPresentationPlayerCompileOk(body);
+
+        if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            return body.Contains("class WarbandAutosaveData")
+                   && body.Contains("fearPriceSchema")
+                   && body.Contains("wavesWonThisRun")
+                   && body.Contains("pewUnrecruitedWaves")
+                   && body.Contains("fear-price-compile-pin");
+        }
 
         return true;
     }

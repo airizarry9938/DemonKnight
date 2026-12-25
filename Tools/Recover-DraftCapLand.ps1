@@ -1,16 +1,16 @@
-# Recover DemonKnight tip survivors-promotions-scroll with Unity closed or in Safe Mode.
+# Recover DemonKnight tip fear-price-compile-pin with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "fdadffc3098d2dfba0d9dc3ad6b23747b1ad4bcd"
+    [string]$Ref = "2c0c05aa7d05b519888dc8fbdc8941b818304f38"
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 47"
-$TipId = "survivors-promotions-scroll"
-$FallbackRef = "cursor/survivors-promotions-scroll-2c1b"
-$MainSha = "fdadffc3098d2dfba0d9dc3ad6b23747b1ad4bcd"
+Write-Host "Recover-DraftCapLand script 48"
+$TipId = "fear-price-compile-pin"
+$FallbackRef = "cursor/fear-price-compile-pin-1305"
+$MainSha = "2c0c05aa7d05b519888dc8fbdc8941b818304f38"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
@@ -271,7 +271,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
             "nextWaveBonusTownSeconds","nextWaveHarderHordeActive","bountyTargetSeatIndex",
             "bountyTargetUnitId","nextWaveFrontlineShieldActive","victoryRewardPicked",
             "offeredVictoryReward0","EffectiveFrontlineSize","FormatVictoryGoldLedgerHeader",
-            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","sprite-hug-highlight","hud-horizontal","hud-purse-legends","legends-panel","church-alliances-dice","bribe-plus-2g","CurrentBribeBaseFee","no-gold-on-wipe","ComputeLossGoldTotal","ReclaimEarlyStartBonusIfWaveLost","no-gold-bribe-plus-2g","no-gold-bribe-plus-2g-clean-orange","knights-valor","get-hit-slot","peasant-hit-victory","victory-two-cards","victory-battle-layout","panel-cutoff-slowdown","unity-slow-open","safe-mode-ignore","enemy-stun","fight-video-after-march","fight-layout-on-video","battle-unit-scale","thief-infection-cap","battle-world-bounds","battle-churchyard-scale","church-panels-fear-price","pew-change-exclamation","fight-video-start-order","StartBattleAfterVideoReady","EnsureBattlefieldArena","battle-visualizer-cs0136","fight-background-video","pew-bookmark","victory-card-text","battle-video-display","fast-force-delete","SettleExperiencedWaveRivalries","EnsureBattleEngineReady")) {
+            "TryBlockPausedTownAction","draft-cap-land","draft-cap-seat","draft-cap-hire","church-hud-dock","church-select-dock","march-sprite-highlight","sprite-hug-highlight","hud-horizontal","hud-purse-legends","legends-panel","church-alliances-dice","bribe-plus-2g","CurrentBribeBaseFee","no-gold-on-wipe","ComputeLossGoldTotal","ReclaimEarlyStartBonusIfWaveLost","no-gold-bribe-plus-2g","no-gold-bribe-plus-2g-clean-orange","knights-valor","get-hit-slot","peasant-hit-victory","victory-two-cards","victory-battle-layout","panel-cutoff-slowdown","unity-slow-open","safe-mode-ignore","enemy-stun","fight-video-after-march","fight-layout-on-video","battle-unit-scale","thief-infection-cap","battle-world-bounds","battle-churchyard-scale","church-panels-fear-price","pew-change-exclamation","fight-video-start-order","StartBattleAfterVideoReady","EnsureBattlefieldArena","battle-visualizer-cs0136","fight-background-video","pew-bookmark","victory-card-text","battle-video-display","fast-force-delete",            "SettleExperiencedWaveRivalries","EnsureBattleEngineReady","ApplyHiddenThiefHighClassHire","pewUnrecruitedWaves","fearPriceSchema","wavesWonThisRun","fear-price-compile-pin")) {
             if ($Body.IndexOf($need) -lt 0) { throw "GameLoopManager.cs missing $need" }
         }
         if ($Body.Length -lt 50000) { throw "GameLoopManager.cs too short" }
@@ -304,9 +304,12 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("pewSeatIndex >= Cap") -ge 0) {
             throw "GameDataTypes.cs still locks seats by draft cap"
         }
+        if ($Body.IndexOf("ApplyHiddenThiefHighClassHire") -lt 0 -or $Body.IndexOf("class PewHireCostBadge") -lt 0 -or $Body.IndexOf("pewUnrecruitedWaves") -lt 0 -or $Body.IndexOf("fear-price-compile-pin") -lt 0) {
+            throw "GameDataTypes.cs missing fear-price hire members"
+        }
     }
-    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "survivors-promotions-scroll"') -lt 0) {
-        throw "PackageVersion is not survivors-promotions-scroll"
+    if ($Rel.EndsWith("DemonKnightPackageVersion.cs") -and $Body.IndexOf('Id = "fear-price-compile-pin"') -lt 0) {
+        throw "PackageVersion is not fear-price-compile-pin"
     }
     if ($Rel.EndsWith("ThiefTaxSystem.cs") -and ($Body.IndexOf("InfectAfterSteal") -lt 0 -or $Body.IndexOf("TryClearOneActiveThief") -lt 0 -or $Body.IndexOf("StartingHiddenThieves") -lt 0 -or $Body.IndexOf("EnsureRecruitersForWave") -lt 0 -or $Body.IndexOf("MaxRecruitersPerWave") -lt 0 -or $Body.IndexOf("thief-infection-cap") -lt 0)) {
         throw "ThiefTaxSystem.cs missing thief-infection-cap steal/clear markers"
@@ -347,6 +350,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0) { throw "PaperDollSeatView.cs missing no-gold-bribe-plus-2g" }
         if ($Body.IndexOf("no-gold-bribe-plus-2g-clean-orange") -lt 0 -or $Body.IndexOf("FriendCoverColor") -lt 0 -or $Body.IndexOf("clean-orange-highlight") -lt 0) { throw "PaperDollSeatView.cs missing no-gold-bribe-plus-2g-clean-orange friend rim" }
         if ($Body.IndexOf("knights-valor") -lt 0 -or $Body.IndexOf("get-hit-slot") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("enemy-stun") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("pew-change-exclamation") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("VALOR") -lt 0) { throw "PaperDollSeatView.cs missing get-hit-slot pew label" }
+        if ($Body.IndexOf("PewHireCostBadge") -lt 0 -or $Body.IndexOf("fear-price-compile-pin") -lt 0) { throw "PaperDollSeatView.cs missing pew hire cost badge" }
     }
     if ($Rel.EndsWith("SomersetChurchUI.cs")) {
         if ($Body.IndexOf("EffectiveFrontlineSize") -lt 0) {
@@ -355,8 +359,8 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("IsWarbandFull") -lt 0 -or $Body.IndexOf("IsRecruitLocked") -ge 0) {
             throw "SomersetChurchUI.cs still locks seats or lost the hire cap"
         }
-        if ($Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("hud-horizontal") -lt 0 -or $Body.IndexOf("hud-purse-legends") -lt 0 -or $Body.IndexOf("legends-panel") -lt 0 -or $Body.IndexOf("church-alliances-dice") -lt 0 -or $Body.IndexOf("bribe-plus-2g") -lt 0 -or $Body.IndexOf("FormatBribeFeeSplit") -lt 0 -or $Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g-clean-orange") -lt 0 -or $Body.IndexOf("clean-orange-highlight") -lt 0 -or $Body.IndexOf("knights-valor") -lt 0 -or $Body.IndexOf("get-hit-slot") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("enemy-stun") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("pew-change-exclamation") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("earnedPartyRespect") -lt 0 -or $Body.IndexOf("Knight's Valor") -lt 0 -or $Body.IndexOf("ToggleSelectedBookmark") -lt 0 -or $Body.IndexOf("PewChangeExclamationBadge.Acknowledge") -lt 0 -or $Body.IndexOf("ShowNegotiateOverlay") -lt 0 -or $Body.IndexOf("EnsureHudGoldLabel") -lt 0 -or $Body.IndexOf("EnsureLegendsHudButton") -lt 0 -or $Body.IndexOf("EnsureRuntimeLegendCodexPanel") -lt 0 -or $Body.IndexOf("ApplyReadableHudText") -lt 0 -or $Body.IndexOf("SelectChurchUnit") -lt 0 -or $Body.IndexOf("DeselectChurchUnit") -lt 0 -or $Body.IndexOf("RelayoutChurchSeatsAfterDock") -lt 0 -or $Body.IndexOf("EnsureRuntimeTavernDicePanel") -lt 0 -or $Body.IndexOf("ApplyUnitInfoDockLayout") -lt 0 -or $Body.IndexOf("Horde Arrives") -lt 0 -or $Body.IndexOf("AllianceColorKey") -lt 0 -or $Body.IndexOf("#C78547") -lt 0 -or $Body.IndexOf('"Legends"') -lt 0 -or $Body.IndexOf("church-panels-fear-price") -lt 0 -or $Body.IndexOf("CloseAwardsPanel") -lt 0 -or $Body.IndexOf("PewHireCostBadge") -lt 0) {
-            throw "SomersetChurchUI.cs missing get-hit-slot HUD / select / dock markers"
+        if ($Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("sprite-hug-highlight") -lt 0 -or $Body.IndexOf("hud-horizontal") -lt 0 -or $Body.IndexOf("hud-purse-legends") -lt 0 -or $Body.IndexOf("legends-panel") -lt 0 -or $Body.IndexOf("church-alliances-dice") -lt 0 -or $Body.IndexOf("bribe-plus-2g") -lt 0 -or $Body.IndexOf("FormatBribeFeeSplit") -lt 0 -or $Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g-clean-orange") -lt 0 -or $Body.IndexOf("clean-orange-highlight") -lt 0 -or $Body.IndexOf("knights-valor") -lt 0 -or $Body.IndexOf("get-hit-slot") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("enemy-stun") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("pew-change-exclamation") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("earnedPartyRespect") -lt 0 -or $Body.IndexOf("Knight's Valor") -lt 0 -or $Body.IndexOf("ToggleSelectedBookmark") -lt 0 -or $Body.IndexOf("PewChangeExclamationBadge.Acknowledge") -lt 0 -or $Body.IndexOf("ShowNegotiateOverlay") -lt 0 -or $Body.IndexOf("EnsureHudGoldLabel") -lt 0 -or $Body.IndexOf("EnsureLegendsHudButton") -lt 0 -or $Body.IndexOf("EnsureRuntimeLegendCodexPanel") -lt 0 -or $Body.IndexOf("ApplyReadableHudText") -lt 0 -or $Body.IndexOf("SelectChurchUnit") -lt 0 -or $Body.IndexOf("DeselectChurchUnit") -lt 0 -or $Body.IndexOf("RelayoutChurchSeatsAfterDock") -lt 0 -or $Body.IndexOf("EnsureRuntimeTavernDicePanel") -lt 0 -or $Body.IndexOf("ApplyUnitInfoDockLayout") -lt 0 -or $Body.IndexOf("Horde Arrives") -lt 0 -or $Body.IndexOf("AllianceColorKey") -lt 0 -or $Body.IndexOf("#C78547") -lt 0 -or $Body.IndexOf('"Legends"') -lt 0 -or $Body.IndexOf("church-panels-fear-price") -lt 0 -or $Body.IndexOf("CloseAwardsPanel") -lt 0 -or $Body.IndexOf("PewHireCostBadge") -lt 0 -or $Body.IndexOf("fear-price-compile-pin") -lt 0) {
+            throw "SomersetChurchUI.cs missing PewHireCostBadge / fear-price-compile-pin"
         }
     }
     if ($Rel.EndsWith("MainMenuUI.cs") -and ($Body.IndexOf("EnsureUnitInfoDockBuilt") -lt 0 -or $Body.IndexOf("church-select-dock") -lt 0 -or $Body.IndexOf("march-sprite-highlight") -lt 0 -or $Body.IndexOf("Unit Info: Left  [on]") -lt 0 -or $Body.IndexOf("UnitInfoDock.Bottom") -ge 0)) {
@@ -383,8 +387,8 @@ function Assert-Body([string]$Rel, [string]$Body) {
     if ($Rel.EndsWith("DemonKnightCompatApi.cs") -and ($Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0 -or $Body.IndexOf("WaveLossGold = 0") -lt 0)) {
         throw "DemonKnightCompatApi.cs missing no-gold-bribe-plus-2g WaveLossGold 0"
     }
-    if ($Rel.EndsWith("WarbandAutosave.cs") -and ($Body.IndexOf("unlockedDraftCap") -lt 0 -or $Body.IndexOf("resolvedRivalUnitIds") -lt 0 -or $Body.IndexOf("earnedPartyRespect") -lt 0)) {
-        throw "WarbandAutosave.cs missing unlockedDraftCap / resolvedRivalUnitIds / earnedPartyRespect"
+    if ($Rel.EndsWith("WarbandAutosave.cs") -and ($Body.IndexOf("unlockedDraftCap") -lt 0 -or $Body.IndexOf("resolvedRivalUnitIds") -lt 0 -or $Body.IndexOf("earnedPartyRespect") -lt 0 -or $Body.IndexOf("fearPriceSchema") -lt 0 -or $Body.IndexOf("wavesWonThisRun") -lt 0 -or $Body.IndexOf("pewUnrecruitedWaves") -lt 0 -or $Body.IndexOf("fear-price-compile-pin") -lt 0)) {
+        throw "WarbandAutosave.cs missing unlockedDraftCap / fearPriceSchema / wavesWonThisRun"
     }
     if ($Rel.EndsWith("BattlefieldVisualizer.cs") -and ($Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("fight-video-start-order") -lt 0 -or $Body.IndexOf("battle-visualizer-cs0136") -lt 0 -or $Body.IndexOf("fight-background-video") -lt 0 -or $Body.IndexOf("pew-bookmark") -lt 0 -or $Body.IndexOf("battle-video-display") -lt 0 -or $Body.IndexOf("victory-card-text") -lt 0 -or $Body.IndexOf("PlayHitFlash") -lt 0 -or $Body.IndexOf("ResolveActor") -lt 0 -or $Body.IndexOf("videoNativeW") -lt 0 -or $Body.IndexOf("Battle video first frame") -lt 0 -or $Body.IndexOf("FindBattlefieldArenaIncludingInactive") -lt 0 -or $Body.IndexOf("EnsureBattlefieldArena") -lt 0 -or $Body.IndexOf("fight-video-after-march") -lt 0 -or $Body.IndexOf("fight-video-screen-fit") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("CenterBattlePlaneOnCamera") -lt 0 -or $Body.IndexOf("fight-layout-on-video") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("MapFormationLayoutToVideo") -lt 0 -or $Body.IndexOf("CenterBattlePlaneOnLayoutOrigin") -lt 0 -or $Body.IndexOf("battle-unit-scale") -lt 0 -or $Body.IndexOf("ResolveBattleSpriteScale") -lt 0 -or $Body.IndexOf("thief-infection") -lt 0 -or $Body.IndexOf("battle-world-bounds") -lt 0 -or $Body.IndexOf("battle-churchyard-scale") -lt 0 -or $Body.IndexOf("church-panels-fear-price") -lt 0 -or $Body.IndexOf("BattleChurchyardUnitHeightFrac") -lt 0 -or $Body.IndexOf("TryGetFiniteRendererBounds") -lt 0)) {
         throw "BattlefieldVisualizer.cs missing peasant Get Hit actor resolve"
@@ -1913,5 +1917,5 @@ if ($fail.Count -gt 0) {
 }
 Write-Host "GameLoopManager.cs has unlockedDraftCap and the other draft-cap members."
 Write-Host "PaperDollSeatView.cs declares boundRecruit, still has Bound, and does not lock seats by draft cap."
-Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read enemy-stun."
+Write-Host "Open Unity, wait for compile, then Arthurian -> Diagnose. Tip must read fear-price-compile-pin."
 exit 0
