@@ -2805,7 +2805,7 @@ namespace ArthurianAutobattler
             // Snapshot before March (pre-disband). Wave-end EnsureDisbanded overwrites this.
             AutosaveWarband();
             if (townCanvasObj != null) townCanvasObj.SetActive(false);
-            if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(true);
+            EnsureBattlefieldArenaActive();
             DemonKnightCompatApi.PrepareBattlefield();
             try
             {
@@ -2821,7 +2821,36 @@ namespace ArthurianAutobattler
             try { BattleCombatLegendHUD.Ensure()?.ShowForBattle(); }
             catch { /* soft */ }
             Debug.Log($"[DemonKnight] MARCH TO WAR — party {recruitedParty.Count}, wave {battleEngine.currentBattleNumber}.");
-            battleEngine.StartAutoBattle(recruitedParty);
+            // tip: fight-video-start-order — scene and first video frame before combat.
+            StartCoroutine(StartBattleAfterVideoReady(recruitedParty));
+        }
+
+        void EnsureBattlefieldArenaActive()
+        {
+            if (battlefieldArenaObj == null)
+                battlefieldArenaObj = BattlefieldVisualizer.FindBattlefieldArenaIncludingInactive();
+            if (battlefieldArenaObj != null && !battlefieldArenaObj.activeSelf)
+                battlefieldArenaObj.SetActive(true);
+        }
+
+        System.Collections.IEnumerator StartBattleAfterVideoReady(List<RecruitInstance> party)
+        {
+            var viz = BattlefieldVisualizer.Instance
+                      ?? FindFirstObjectByType<BattlefieldVisualizer>();
+            float waited = 0f;
+            const float timeout = 2.5f;
+            while (viz != null && viz.BattleVideoWaitingForFirstFrame && waited < timeout)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (viz != null && viz.BattleVideoWaitingForFirstFrame)
+            {
+                Debug.LogWarning("[DemonKnight] Battle video first frame timed out — fight starts.");
+                viz.ReleaseBattleVideoStartGate();
+            }
+            if (battleEngine != null)
+                battleEngine.StartAutoBattle(party);
         }
 
         public float GetRemainingTime() => currentTimer;

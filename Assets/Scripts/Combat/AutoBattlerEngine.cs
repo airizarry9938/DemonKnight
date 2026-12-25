@@ -657,6 +657,17 @@ namespace ArthurianAutobattler
         {
             if (!isBattling) return;
 
+            // tip: fight-video-start-order — do not take the first action before the battle video frame.
+            var vizWait = BattlefieldVisualizer.Instance;
+            if (vizWait != null && vizWait.BattleVideoWaitingForFirstFrame)
+            {
+                vizWait.SyncFrontlineVisuals(
+                    playerArmy.Where(u => u.IsAlive).ToList(),
+                    demonArmy.Where(u => u.IsAlive).ToList(),
+                    spriteLookup);
+                return;
+            }
+
             // Hold combat while the boss intro dialog is across the bottom of the frame.
             if (BattleBossDialogUI.IsBlockingCombat)
             {
