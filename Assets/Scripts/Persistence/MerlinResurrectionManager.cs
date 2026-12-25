@@ -1,3 +1,4 @@
+// tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
 // tip: battle-world-bounds — fight camera skips NaN/Inf/extreme renderer bounds; Tab 6 sprites keep a finite churchyard size; SoftPromote Persist untouched.
@@ -115,6 +116,10 @@ namespace ArthurianAutobattler
         private TextMeshProUGUI topUnitsLeaderboardText;
         private bool victoryDraftVisible;
         private string lastPromotionSummary;
+        /// <summary>tip: survivors-promotions-scroll — sticky WARBAND PROMOTIONS header.</summary>
+        private TextMeshProUGUI victoryPromotionHeaderText;
+        /// <summary>tip: survivors-promotions-scroll — scroll body for the warband promotion list.</summary>
+        private TextMeshProUGUI victoryPromotionBodyText;
         /// <summary>Blocks double AdvanceNight when scene persistent + runtime listeners both fire.</summary>
         private bool advancingNight;
         /// <summary>One wire pass per victory/resurrection show — stops EndBattle double-bind logs.</summary>
@@ -675,8 +680,8 @@ namespace ArthurianAutobattler
             string morale = loop != null
                 ? loop.FormatMoraleFooter()
                 : "<b>DEATHS / SURVIVORS / MORALE</b>";
-            if (!string.IsNullOrEmpty(lastPromotionSummary))
-                survivors = survivors + "\n\n" + lastPromotionSummary.Trim();
+            // tip: survivors-promotions-scroll — promotions stay in their own scroll panel, not the Survivors header.
+            EnsureVictoryPromotionPanel();
             if (deathsColumnText != null)
             {
                 deathsColumnText.text = deaths;
@@ -702,6 +707,7 @@ namespace ArthurianAutobattler
             FitRosterColumn(survivorsColumnText);
             FitRosterColumn(topUnitsLeaderboardText);
             FitGoldLedgerPanel();
+            FitVictoryPromotionPanel();
             if (deathsSurvivorsMoraleText != null)
             {
                 deathsSurvivorsMoraleText.text = morale;
@@ -726,6 +732,7 @@ namespace ArthurianAutobattler
             survivorsColumnText = EnsureRosterColumn(host, "SurvivorsColumn", survivorsColumnText);
             EnsureTopUnitsLeaderboard();
             EnsureVictoryGoldLedger();
+            EnsureVictoryPromotionPanel();
 
             if (deathsSurvivorsMoraleText == null)
             {
@@ -782,10 +789,9 @@ namespace ArthurianAutobattler
             if (plate == null) plate = go.AddComponent<Image>();
             plate.color = new Color(0.04f, 0.05f, 0.08f, 0.35f);
             plate.raycastTarget = true;
-            // tip: hearts-inline-lists — mask lives on RosterViewport so the header Body stays sticky.
-            var hostMask = go.GetComponent<RectMask2D>();
-            if (hostMask != null)
-                Destroy(hostMask);
+            // tip: survivors-promotions-scroll — clip the whole column so a long roster cannot paint over reward cards.
+            EnsureVictoryPanelClip(rt);
+            // Viewport mask still clips the scrolling body; the column mask stops overflow clicks.
             StyleReadableTmp(tmp, 16f, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.90f, 0.80f, 1f));
             tmp.margin = new Vector4(10f, 6f, 10f, 4f);
             EnsureInlineRosterChrome(rt, tmp);
@@ -816,6 +822,7 @@ namespace ArthurianAutobattler
             bodyFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             bodyFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             headerBody.raycastTarget = false;
+            headerBody.overflowMode = TextOverflowModes.Truncate;
 
             Transform viewportTf = column.Find("RosterViewport");
             GameObject viewportGo;
@@ -891,7 +898,7 @@ namespace ArthurianAutobattler
             if (column == null || headerBody == null) return;
             Canvas.ForceUpdateCanvases();
             headerBody.ForceMeshUpdate();
-            float headerH = Mathf.Max(26f, headerBody.preferredHeight + 10f);
+            float headerH = ClampVictoryHeaderHeight(column, headerBody.preferredHeight + 10f);
             var bodyRt = headerBody.rectTransform;
             bodyRt.anchorMin = new Vector2(0f, 1f);
             bodyRt.anchorMax = new Vector2(1f, 1f);
@@ -907,6 +914,7 @@ namespace ArthurianAutobattler
             viewportRt.anchorMax = Vector2.one;
             viewportRt.offsetMin = new Vector2(4f, 4f);
             viewportRt.offsetMax = new Vector2(-4f, -(headerH + 6f));
+            EnsureVictoryPanelClip(column);
         }
 
         void EnsureTopUnitsLeaderboard()
@@ -930,7 +938,12 @@ namespace ArthurianAutobattler
                 float width = Mathf.Max(80f, host.rect.width - 16f);
                 listRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
                 LayoutRebuilder.ForceRebuildLayoutImmediate(listRt);
+                float preferred = LayoutUtility.GetPreferredHeight(listRt);
+                var viewport = listRt.parent as RectTransform;
+                float minH = viewport != null ? Mathf.Max(24f, viewport.rect.height) : 24f;
+                listRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(minH, preferred));
             }
+            EnsureVictoryPanelClip(host);
             var scroll = host.GetComponent<ScrollRect>();
             if (scroll != null)
             {
@@ -961,6 +974,7 @@ namespace ArthurianAutobattler
             if (plate == null) plate = go.AddComponent<Image>();
             plate.color = new Color(0.04f, 0.05f, 0.08f, 0.35f);
             plate.raycastTarget = true;
+            EnsureVictoryPanelClip(go.GetComponent<RectTransform>());
 
             var legacyRootTmp = go.GetComponent<TextMeshProUGUI>();
             if (legacyRootTmp != null)
@@ -984,6 +998,7 @@ namespace ArthurianAutobattler
                 StyleReadableTmp(victoryGoldLedgerHeaderText, 16f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
                 victoryGoldLedgerHeaderText.margin = new Vector4(10f, 6f, 10f, 4f);
                 victoryGoldLedgerHeaderText.raycastTarget = false;
+                victoryGoldLedgerHeaderText.overflowMode = TextOverflowModes.Truncate;
             }
 
             Transform viewportTf = go.transform.Find("LedgerViewport");
@@ -1062,6 +1077,7 @@ namespace ArthurianAutobattler
             bodyFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             bodyFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             headerBody.raycastTarget = false;
+            headerBody.overflowMode = TextOverflowModes.Truncate;
 
             Transform viewportTf = column.Find("LedgerViewport");
             if (viewportTf != null && ledgerBody != null)
@@ -1092,7 +1108,7 @@ namespace ArthurianAutobattler
             if (column == null || headerBody == null) return;
             Canvas.ForceUpdateCanvases();
             headerBody.ForceMeshUpdate();
-            float headerH = Mathf.Max(26f, headerBody.preferredHeight + 10f);
+            float headerH = ClampVictoryHeaderHeight(column, headerBody.preferredHeight + 10f);
             var bodyRt = headerBody.rectTransform;
             bodyRt.anchorMin = new Vector2(0f, 1f);
             bodyRt.anchorMax = new Vector2(1f, 1f);
@@ -1108,6 +1124,7 @@ namespace ArthurianAutobattler
             viewportRt.anchorMax = Vector2.one;
             viewportRt.offsetMin = new Vector2(4f, 4f);
             viewportRt.offsetMax = new Vector2(-4f, -(headerH + 6f));
+            EnsureVictoryPanelClip(column);
 
             if (ledgerBody == null) return;
             ledgerBody.ForceMeshUpdate();
@@ -1131,6 +1148,221 @@ namespace ArthurianAutobattler
                 scroll.vertical = true;
                 scroll.verticalNormalizedPosition = 1f;
             }
+            EnsureVictoryPanelClip(host);
+        }
+
+        static void EnsureVictoryPanelClip(RectTransform panel)
+        {
+            if (panel == null) return;
+            if (panel.GetComponent<RectMask2D>() == null)
+                panel.gameObject.AddComponent<RectMask2D>();
+        }
+
+        static float ClampVictoryHeaderHeight(RectTransform column, float preferred)
+        {
+            float headerH = Mathf.Max(26f, preferred);
+            if (column == null) return headerH;
+            float panelH = column.rect.height;
+            if (panelH < 40f) return headerH;
+            float maxHeader = Mathf.Max(26f, panelH * 0.32f);
+            return Mathf.Min(headerH, maxHeader);
+        }
+
+        /// <summary>
+        /// tip: survivors-promotions-scroll — WARBAND PROMOTIONS is its own sticky-header scroll panel.
+        /// </summary>
+        void EnsureVictoryPromotionPanel()
+        {
+            Transform host = GetVictoryPanelHost();
+            if (host == null) return;
+
+            Transform existing = host.Find("VictoryPromotionPanel");
+            GameObject go;
+            if (existing == null)
+            {
+                go = new GameObject("VictoryPromotionPanel", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(host, false);
+            }
+            else go = existing.gameObject;
+
+            var plate = go.GetComponent<Image>();
+            if (plate == null) plate = go.AddComponent<Image>();
+            plate.color = new Color(0.04f, 0.05f, 0.08f, 0.35f);
+            plate.raycastTarget = true;
+            EnsureVictoryPanelClip(go.GetComponent<RectTransform>());
+
+            Transform headerTf = go.transform.Find("Body");
+            if (headerTf == null)
+            {
+                var body = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+                body.transform.SetParent(go.transform, false);
+                victoryPromotionHeaderText = body.GetComponent<TextMeshProUGUI>();
+            }
+            else victoryPromotionHeaderText = headerTf.GetComponent<TextMeshProUGUI>();
+
+            if (victoryPromotionHeaderText != null)
+            {
+                victoryPromotionHeaderText.text = "<color=#FFD700><b>WARBAND PROMOTIONS</b></color>";
+                StyleReadableTmp(victoryPromotionHeaderText, 16f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.86f, 0.55f, 1f));
+                victoryPromotionHeaderText.margin = new Vector4(10f, 6f, 10f, 4f);
+                victoryPromotionHeaderText.raycastTarget = false;
+                victoryPromotionHeaderText.overflowMode = TextOverflowModes.Truncate;
+            }
+
+            Transform viewportTf = go.transform.Find("PromotionViewport");
+            GameObject viewportGo;
+            if (viewportTf == null)
+            {
+                viewportGo = new GameObject("PromotionViewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
+                viewportGo.transform.SetParent(go.transform, false);
+            }
+            else viewportGo = viewportTf.gameObject;
+            var viewportImg = viewportGo.GetComponent<Image>();
+            if (viewportImg == null) viewportImg = viewportGo.AddComponent<Image>();
+            viewportImg.color = new Color(0f, 0f, 0f, 0.01f);
+            viewportImg.raycastTarget = true;
+            if (viewportGo.GetComponent<RectMask2D>() == null)
+                viewportGo.AddComponent<RectMask2D>();
+
+            Transform bodyTf = viewportGo.transform.Find("PromotionBody");
+            if (bodyTf == null)
+                bodyTf = go.transform.Find("PromotionBody");
+            if (bodyTf == null)
+            {
+                var promoGo = new GameObject("PromotionBody", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(ContentSizeFitter));
+                promoGo.transform.SetParent(viewportGo.transform, false);
+                victoryPromotionBodyText = promoGo.GetComponent<TextMeshProUGUI>();
+            }
+            else
+            {
+                if (bodyTf.parent != viewportGo.transform)
+                    bodyTf.SetParent(viewportGo.transform, false);
+                victoryPromotionBodyText = bodyTf.GetComponent<TextMeshProUGUI>();
+            }
+
+            if (victoryPromotionBodyText != null)
+            {
+                StyleReadableTmp(victoryPromotionBodyText, 15f, TextAlignmentOptions.TopLeft, new Color(0.95f, 0.90f, 0.72f, 1f));
+                victoryPromotionBodyText.lineSpacing = 3f;
+                victoryPromotionBodyText.paragraphSpacing = 2f;
+                victoryPromotionBodyText.margin = new Vector4(8f, 4f, 8f, 8f);
+                victoryPromotionBodyText.text = PromotionBodyCopy(lastPromotionSummary);
+                var fitter = victoryPromotionBodyText.GetComponent<ContentSizeFitter>();
+                if (fitter == null) fitter = victoryPromotionBodyText.gameObject.AddComponent<ContentSizeFitter>();
+                fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            }
+
+            EnsurePromotionChrome(go.GetComponent<RectTransform>(), victoryPromotionHeaderText, victoryPromotionBodyText);
+            bool hasPromo = !string.IsNullOrEmpty(lastPromotionSummary);
+            go.SetActive(hasPromo);
+        }
+
+        static string PromotionBodyCopy(string summary)
+        {
+            if (string.IsNullOrEmpty(summary)) return "";
+            string trimmed = summary.Trim();
+            int nl = trimmed.IndexOf('\n');
+            string first = nl >= 0 ? trimmed.Substring(0, nl) : trimmed;
+            if (first.IndexOf("WARBAND PROMOTIONS", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return nl < 0 ? "" : trimmed.Substring(nl + 1).TrimStart();
+            return trimmed;
+        }
+
+        void EnsurePromotionChrome(RectTransform column, TextMeshProUGUI headerBody, TextMeshProUGUI promoBody)
+        {
+            if (column == null || headerBody == null) return;
+
+            var bodyRt = headerBody.rectTransform;
+            bodyRt.SetParent(column, false);
+            bodyRt.anchorMin = new Vector2(0f, 1f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.pivot = new Vector2(0.5f, 1f);
+            bodyRt.anchoredPosition = new Vector2(0f, -4f);
+            bodyRt.sizeDelta = new Vector2(-12f, 0f);
+            var bodyFitter = headerBody.GetComponent<ContentSizeFitter>();
+            if (bodyFitter == null) bodyFitter = headerBody.gameObject.AddComponent<ContentSizeFitter>();
+            bodyFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            bodyFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            headerBody.raycastTarget = false;
+            headerBody.overflowMode = TextOverflowModes.Truncate;
+
+            Transform viewportTf = column.Find("PromotionViewport");
+            if (viewportTf != null && promoBody != null)
+            {
+                var promoRt = promoBody.rectTransform;
+                promoRt.SetParent(viewportTf, false);
+                promoRt.anchorMin = new Vector2(0f, 1f);
+                promoRt.anchorMax = new Vector2(1f, 1f);
+                promoRt.pivot = new Vector2(0.5f, 1f);
+                promoRt.anchoredPosition = Vector2.zero;
+                promoRt.sizeDelta = new Vector2(0f, 0f);
+            }
+
+            var scroll = column.GetComponent<ScrollRect>();
+            if (scroll == null) scroll = column.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewportTf as RectTransform;
+            scroll.content = promoBody != null ? promoBody.rectTransform : null;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 28f;
+
+            LayoutPromotionChrome(column, headerBody, promoBody);
+        }
+
+        static void LayoutPromotionChrome(RectTransform column, TextMeshProUGUI headerBody, TextMeshProUGUI promoBody)
+        {
+            if (column == null || headerBody == null) return;
+            Canvas.ForceUpdateCanvases();
+            headerBody.ForceMeshUpdate();
+            float headerH = ClampVictoryHeaderHeight(column, headerBody.preferredHeight + 10f);
+            var bodyRt = headerBody.rectTransform;
+            bodyRt.anchorMin = new Vector2(0f, 1f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.pivot = new Vector2(0.5f, 1f);
+            bodyRt.anchoredPosition = new Vector2(0f, -4f);
+            bodyRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(40f, column.rect.width - 12f));
+            bodyRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, headerH);
+
+            Transform viewportTf = column.Find("PromotionViewport");
+            if (viewportTf == null) return;
+            var viewportRt = viewportTf as RectTransform;
+            viewportRt.anchorMin = Vector2.zero;
+            viewportRt.anchorMax = Vector2.one;
+            viewportRt.offsetMin = new Vector2(4f, 4f);
+            viewportRt.offsetMax = new Vector2(-4f, -(headerH + 6f));
+            EnsureVictoryPanelClip(column);
+
+            if (promoBody == null) return;
+            promoBody.ForceMeshUpdate();
+            float width = Mathf.Max(40f, viewportRt.rect.width - 8f);
+            var promoRt = promoBody.rectTransform;
+            promoRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            float height = Mathf.Max(viewportRt.rect.height, promoBody.preferredHeight + 16f);
+            promoRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        }
+
+        void FitVictoryPromotionPanel()
+        {
+            EnsureVictoryPromotionPanel();
+            if (victoryPromotionHeaderText == null) return;
+            var host = victoryPromotionHeaderText.rectTransform.parent as RectTransform;
+            if (host == null) return;
+            bool hasPromo = !string.IsNullOrEmpty(lastPromotionSummary);
+            host.gameObject.SetActive(hasPromo);
+            if (!hasPromo) return;
+            if (victoryPromotionBodyText != null)
+                victoryPromotionBodyText.text = PromotionBodyCopy(lastPromotionSummary);
+            LayoutPromotionChrome(host, victoryPromotionHeaderText, victoryPromotionBodyText);
+            Canvas.ForceUpdateCanvases();
+            var scroll = host.GetComponent<ScrollRect>();
+            if (scroll != null)
+            {
+                scroll.vertical = true;
+                scroll.verticalNormalizedPosition = 1f;
+            }
+            EnsureVictoryPanelClip(host);
         }
 
         static void StyleReadableTmp(TextMeshProUGUI tmp, float size, TextAlignmentOptions align, Color color)
@@ -1222,9 +1454,11 @@ namespace ArthurianAutobattler
 
             EnsureVictoryGoldLedger();
             EnsureTopUnitsLeaderboard();
+            EnsureVictoryPromotionPanel();
 
             bool hasGold = !string.IsNullOrEmpty(lastVictoryGoldLedger);
             bool showDraft = victoryDraftVisible;
+            bool showPromo = showDraft && !string.IsNullOrEmpty(lastPromotionSummary);
             float loreBottom = showDraft ? 0.928f : 0.868f;
             if (loreNarrativeText != null)
             {
@@ -1235,8 +1469,9 @@ namespace ArthurianAutobattler
 
             // tip: victory-four-panels — unit band is one row; gold is a peer panel, not a band over TOP UNITS.
             // tip: victory-card-text — leave a taller band so the two reward cards can show readable wrapped copy.
+            // tip: survivors-promotions-scroll — promotions sit under the four panels and above the two reward cards.
             float unitsTop = loreBottom - 0.008f;
-            float unitsBottom = showDraft ? 0.500f : 0.120f;
+            float unitsBottom = showDraft ? (showPromo ? 0.628f : 0.500f) : 0.120f;
             RectTransform goldPanel = victoryGoldLedgerHeaderText != null
                 ? victoryGoldLedgerHeaderText.rectTransform.parent as RectTransform
                 : (host.Find("VictoryGoldLedger") as RectTransform);
@@ -1272,9 +1507,17 @@ namespace ArthurianAutobattler
                     PlaceBand(survivorsColumnText.transform.parent as RectTransform, 0.67f, 0.98f, unitsBottom, unitsTop);
             }
 
+            Transform promoHost = host.Find("VictoryPromotionPanel");
+            if (promoHost != null)
+            {
+                if (showPromo)
+                    PlaceBand(promoHost as RectTransform, 0.06f, 0.94f, 0.500f, 0.622f);
+                promoHost.gameObject.SetActive(showPromo);
+            }
+
             if (deathsSurvivorsMoraleText != null)
             {
-                float moraleTop = unitsBottom - 0.006f;
+                float moraleTop = showPromo ? 0.494f : (unitsBottom - 0.006f);
                 float moraleBottom = showDraft ? 0.466f : 0.078f;
                 EnsureVictoryNewsScroll(deathsSurvivorsMoraleText, "VictoryMoraleScroll", 0.06f, 0.94f, moraleBottom, moraleTop);
                 StyleReadableTmp(deathsSurvivorsMoraleText, 16f, TextAlignmentOptions.Center, new Color(0.9f, 0.88f, 0.78f, 1f));
@@ -1292,6 +1535,7 @@ namespace ArthurianAutobattler
             FitRosterColumn(survivorsColumnText);
             FitRosterColumn(topUnitsLeaderboardText);
             FitGoldLedgerPanel();
+            FitVictoryPromotionPanel();
         }
 
         /// <summary>
@@ -2332,7 +2576,11 @@ namespace ArthurianAutobattler
             PlaceBand(victoryRewardCards[1], 0.52f, 0.86f, 0.264f, 0.430f);
             for (int i = 0; i < DraftCapRewards.VictoryOfferCount; i++)
             {
-                if (victoryRewardCards[i] != null) victoryRewardCards[i].gameObject.SetActive(true);
+                if (victoryRewardCards[i] != null)
+                {
+                    victoryRewardCards[i].gameObject.SetActive(true);
+                    victoryRewardCards[i].SetAsLastSibling();
+                }
                 if (victoryRewardButtons[i] != null) victoryRewardButtons[i].gameObject.SetActive(true);
                 if (victoryRewardHelps != null) FitCardHelpScroll(victoryRewardHelps[i]);
             }
