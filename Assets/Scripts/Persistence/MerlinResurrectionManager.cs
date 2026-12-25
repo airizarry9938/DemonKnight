@@ -1,3 +1,4 @@
+// tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
 // tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
 // tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
 // tip: panel-cutoff-slowdown — unit panels and news scroll fully; church extras list is not rebuilt every frame; SoftPromote Persist untouched.
@@ -1216,8 +1217,9 @@ namespace ArthurianAutobattler
             }
 
             // tip: victory-four-panels — unit band is one row; gold is a peer panel, not a band over TOP UNITS.
+            // tip: victory-card-text — leave a taller band so the two reward cards can show readable wrapped copy.
             float unitsTop = loreBottom - 0.008f;
-            float unitsBottom = showDraft ? 0.468f : 0.120f;
+            float unitsBottom = showDraft ? 0.500f : 0.120f;
             RectTransform goldPanel = victoryGoldLedgerHeaderText != null
                 ? victoryGoldLedgerHeaderText.rectTransform.parent as RectTransform
                 : (host.Find("VictoryGoldLedger") as RectTransform);
@@ -1256,7 +1258,7 @@ namespace ArthurianAutobattler
             if (deathsSurvivorsMoraleText != null)
             {
                 float moraleTop = unitsBottom - 0.006f;
-                float moraleBottom = showDraft ? 0.430f : 0.078f;
+                float moraleBottom = showDraft ? 0.466f : 0.078f;
                 EnsureVictoryNewsScroll(deathsSurvivorsMoraleText, "VictoryMoraleScroll", 0.06f, 0.94f, moraleBottom, moraleTop);
                 StyleReadableTmp(deathsSurvivorsMoraleText, 16f, TextAlignmentOptions.Center, new Color(0.9f, 0.88f, 0.78f, 1f));
                 FitVictoryNewsScroll(deathsSurvivorsMoraleText);
@@ -1267,6 +1269,8 @@ namespace ArthurianAutobattler
 
             LayoutKingsDraftCards(showDraft);
             LayoutVictoryRewardCards(showDraft);
+            Canvas.ForceUpdateCanvases();
+            FitVisibleDraftCardHelps();
             FitRosterColumn(deathsColumnText);
             FitRosterColumn(survivorsColumnText);
             FitRosterColumn(topUnitsLeaderboardText);
@@ -2031,21 +2035,57 @@ namespace ArthurianAutobattler
             var img = go.GetComponent<Image>();
             img.color = new Color(0.12f, 0.10f, 0.06f, 0.92f);
             img.raycastTarget = true;
-            Transform helpTf = go.transform.Find("Help");
-            if (helpTf == null)
+            help = FindCardHelp(go.transform);
+            if (help == null)
             {
                 var helpGo = new GameObject("Help", typeof(RectTransform), typeof(TextMeshProUGUI));
                 helpGo.transform.SetParent(go.transform, false);
                 help = helpGo.GetComponent<TextMeshProUGUI>();
             }
-            else help = helpTf.GetComponent<TextMeshProUGUI>();
-            StyleReadableTmp(help, 13f, TextAlignmentOptions.TopLeft, new Color(0.93f, 0.90f, 0.78f, 1f));
+            StyleCardHelpTmp(help);
             EnsureCardHelpScroll(go.transform, help);
+            FitCardHelpScroll(help);
             go.SetActive(true);
             return go.GetComponent<RectTransform>();
         }
 
-        /// <summary>tip: victory-battle-layout — long card help scrolls inside the smaller victory card.</summary>
+        static TextMeshProUGUI FindCardHelp(Transform card)
+        {
+            if (card == null) return null;
+            Transform direct = card.Find("Help");
+            if (direct != null) return direct.GetComponent<TextMeshProUGUI>();
+            Transform nested = card.Find("HelpScroll/Help");
+            if (nested != null) return nested.GetComponent<TextMeshProUGUI>();
+            var labels = card.GetComponentsInChildren<TextMeshProUGUI>(true);
+            TextMeshProUGUI keep = null;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var label = labels[i];
+                if (label == null || label.gameObject.name != "Help") continue;
+                if (keep == null) keep = label;
+                else label.gameObject.SetActive(false);
+            }
+            return keep;
+        }
+
+        /// <summary>tip: victory-card-text — readable 16pt card copy with tight leading so wrapped lines stay inside the panel.</summary>
+        static void StyleCardHelpTmp(TextMeshProUGUI tmp)
+        {
+            if (tmp == null) return;
+            tmp.fontSize = 16f;
+            tmp.enableAutoSizing = false;
+            tmp.alignment = TextAlignmentOptions.TopLeft;
+            tmp.color = new Color(0.97f, 0.94f, 0.84f, 1f);
+            tmp.richText = true;
+            tmp.raycastTarget = false;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.lineSpacing = 2f;
+            tmp.paragraphSpacing = 2f;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.margin = new Vector4(4f, 2f, 4f, 2f);
+        }
+
+        /// <summary>tip: victory-card-text — long card help wraps and scrolls inside the card panel.</summary>
         static void EnsureCardHelpScroll(Transform card, TextMeshProUGUI help)
         {
             if (card == null || help == null) return;
@@ -2059,8 +2099,8 @@ namespace ArthurianAutobattler
             else viewportGo = viewportTf.gameObject;
 
             var vrt = viewportGo.GetComponent<RectTransform>();
-            vrt.anchorMin = new Vector2(0.06f, 0.28f);
-            vrt.anchorMax = new Vector2(0.94f, 0.94f);
+            vrt.anchorMin = new Vector2(0.05f, 0.30f);
+            vrt.anchorMax = new Vector2(0.95f, 0.96f);
             vrt.offsetMin = Vector2.zero;
             vrt.offsetMax = Vector2.zero;
             var img = viewportGo.GetComponent<Image>();
@@ -2073,10 +2113,9 @@ namespace ArthurianAutobattler
             hrt.anchorMax = new Vector2(1f, 1f);
             hrt.pivot = new Vector2(0.5f, 1f);
             hrt.anchoredPosition = Vector2.zero;
+            // ContentSizeFitter often leaves TMP shorter than the wrapped copy, which clips the card.
             var fitter = help.GetComponent<ContentSizeFitter>();
-            if (fitter == null) fitter = help.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            if (fitter != null) fitter.enabled = false;
 
             var scroll = viewportGo.GetComponent<ScrollRect>();
             scroll.viewport = vrt;
@@ -2085,6 +2124,40 @@ namespace ArthurianAutobattler
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 24f;
+        }
+
+        static void FitCardHelpScroll(TextMeshProUGUI help)
+        {
+            if (help == null) return;
+            Transform card = help.transform.parent != null && help.transform.parent.name == "HelpScroll"
+                ? help.transform.parent.parent
+                : help.transform.parent;
+            EnsureCardHelpScroll(card, help);
+            StyleCardHelpTmp(help);
+            var rt = help.rectTransform;
+            var viewport = rt.parent as RectTransform;
+            float width = viewport != null ? Mathf.Max(40f, viewport.rect.width - 8f) : 280f;
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            help.ForceMeshUpdate();
+            float viewH = viewport != null ? viewport.rect.height : 24f;
+            float h = Mathf.Max(viewH, help.preferredHeight + 10f);
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, h);
+            var scroll = viewport != null ? viewport.GetComponent<ScrollRect>() : null;
+            if (scroll != null)
+            {
+                scroll.vertical = true;
+                scroll.verticalNormalizedPosition = 1f;
+            }
+        }
+
+        void FitVisibleDraftCardHelps()
+        {
+            FitCardHelpScroll(kingsDraftOpenHelp);
+            FitCardHelpScroll(kingsDraftSalvageHelp);
+            FitCardHelpScroll(kingsDraftSwapHelp);
+            if (victoryRewardHelps == null) return;
+            for (int i = 0; i < victoryRewardHelps.Length; i++)
+                FitCardHelpScroll(victoryRewardHelps[i]);
         }
 
         Button EnsureDraftButton(Transform card, string name, string label, UnityEngine.Events.UnityAction click)
@@ -2119,7 +2192,11 @@ namespace ArthurianAutobattler
             tmp.fontSize = 16f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.raycastTarget = false;
             tmp.color = new Color(0.98f, 0.92f, 0.72f, 1f);
+            go.GetComponent<Image>().raycastTarget = true;
+            go.transform.SetAsLastSibling();
             var btn = go.GetComponent<Button>();
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(click);
@@ -2199,7 +2276,10 @@ namespace ArthurianAutobattler
             {
                 var id = DraftCapRewards.OfferedAt(loop, i);
                 if (victoryRewardHelps != null && victoryRewardHelps[i] != null)
+                {
                     victoryRewardHelps[i].text = $"<b>{DraftCapRewards.TitleFor(id)}</b>\n{DraftCapRewards.HelpFor(id)}";
+                    FitCardHelpScroll(victoryRewardHelps[i]);
+                }
                 if (victoryRewardButtons != null && victoryRewardButtons[i] != null)
                     victoryRewardButtons[i].interactable = !picked;
             }
@@ -2225,16 +2305,18 @@ namespace ArthurianAutobattler
             EnsureVictoryRewardCards();
             if (victoryRewardStatus != null)
             {
-                PlaceBand(victoryRewardStatus.rectTransform, 0.18f, 0.82f, 0.392f, 0.424f);
+                PlaceBand(victoryRewardStatus.rectTransform, 0.16f, 0.84f, 0.434f, 0.462f);
                 victoryRewardStatus.gameObject.SetActive(true);
             }
             if (victoryRewardCards == null) return;
-            PlaceBand(victoryRewardCards[0], 0.20f, 0.48f, 0.268f, 0.388f);
-            PlaceBand(victoryRewardCards[1], 0.52f, 0.80f, 0.268f, 0.388f);
+            // Cards stay above King's Draft (ends 0.258) and the bottom End Run / Next Night strip.
+            PlaceBand(victoryRewardCards[0], 0.14f, 0.48f, 0.264f, 0.430f);
+            PlaceBand(victoryRewardCards[1], 0.52f, 0.86f, 0.264f, 0.430f);
             for (int i = 0; i < DraftCapRewards.VictoryOfferCount; i++)
             {
                 if (victoryRewardCards[i] != null) victoryRewardCards[i].gameObject.SetActive(true);
                 if (victoryRewardButtons[i] != null) victoryRewardButtons[i].gameObject.SetActive(true);
+                if (victoryRewardHelps != null) FitCardHelpScroll(victoryRewardHelps[i]);
             }
             HideLegacyThirdVictoryRewardCard(GetVictoryPanelHost());
         }
@@ -2296,6 +2378,9 @@ namespace ArthurianAutobattler
             if (kingsDraftOpenBtn != null) kingsDraftOpenBtn.interactable = pending;
             if (kingsDraftSalvageBtn != null) kingsDraftSalvageBtn.interactable = pending;
             if (kingsDraftSwapBtn != null) kingsDraftSwapBtn.interactable = pending;
+            FitCardHelpScroll(kingsDraftOpenHelp);
+            FitCardHelpScroll(kingsDraftSalvageHelp);
+            FitCardHelpScroll(kingsDraftSwapHelp);
         }
 
         void OnOpenKingsDraft()

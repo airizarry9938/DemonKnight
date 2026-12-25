@@ -1,3 +1,4 @@
+tip: victory-card-text
 tip: safe-mode-ignore
 UnitCombatPresentationProfile (Architect Tab 7)
 ==============================================
