@@ -1,3 +1,4 @@
+// tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
@@ -176,7 +177,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "3cc43772231ed87484e1824883473a1c083c3afe"; // pin → thief-infection feature 3cc4377
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "thief-infection";
+    private const string ExpectedPackageId = "battle-unit-scale";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -5649,6 +5650,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                         || text.IndexOf("fight-video-screen-fit", StringComparison.Ordinal) < 0
                 || text.IndexOf("fight-layout-on-video", StringComparison.Ordinal) < 0
+                || text.IndexOf("battle-unit-scale", StringComparison.Ordinal) < 0
+                || text.IndexOf("ResolveBattleSpriteScale", StringComparison.Ordinal) < 0
                 || text.IndexOf("MapFormationLayoutToVideo", StringComparison.Ordinal) < 0
                 || text.IndexOf("CenterBattlePlaneOnLayoutOrigin", StringComparison.Ordinal) < 0
                 || text.IndexOf("CenterBattlePlaneOnCamera", StringComparison.Ordinal) < 0
@@ -6897,6 +6900,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("fight-video-after-march")
                    && body.Contains("fight-video-screen-fit")
                    && body.Contains("fight-layout-on-video")
+                   && body.Contains("battle-unit-scale")
+                   && body.Contains("ResolveBattleSpriteScale")
                    && body.Contains("MapFormationLayoutToVideo")
                    && body.Contains("CenterBattlePlaneOnLayoutOrigin")
                    && body.Contains("CenterBattlePlaneOnCamera")

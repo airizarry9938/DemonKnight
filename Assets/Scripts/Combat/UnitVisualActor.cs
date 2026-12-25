@@ -1,3 +1,4 @@
+// tip: battle-unit-scale — fight sprites scale with the churchyard video plane so units stay readable like the Tab 2 layout; SoftPromote Persist untouched.
 // tip: thief-infection — no difficulty pick; every run starts with 3 hidden thieves; flash only signals; scout or kill clears; steal recruits new thieves; victory card clears one active thief; SoftPromote Persist untouched.
 // tip: fight-layout-on-video — formation slots land on the churchyard video; player ranks stay west and the front row stays east of the back rows; SoftPromote Persist untouched.
 // tip: fight-video-screen-fit — battle video and still cover-scale and center on the battle camera so the churchyard fills the screen; SoftPromote Persist untouched.
@@ -112,6 +113,18 @@ namespace ArthurianAutobattler
                 transform.position = world;
             else
                 transform.position += delta;
+        }
+
+        /// <summary>
+        /// Resize this token to the fitted churchyard plane. Facing sign stays.
+        /// tip: battle-unit-scale
+        /// </summary>
+        public void SetBattleVisualScale(float visualScale)
+        {
+            visualScaleAbs = Mathf.Max(0.1f, Mathf.Abs(visualScale));
+            ApplyFacingScale();
+            var anim = GetComponent<ModularSpriteAnimator>();
+            anim?.RecaptureBaseScale();
         }
 
         public void Initialize(CombatUnit unit, Sprite artwork, Vector3 spawnPos, bool isGoodSide, float visualScale = 1f)
