@@ -1,3 +1,4 @@
+// tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
 // tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
@@ -1176,6 +1177,8 @@ namespace ArthurianAutobattler
         public float battleElapsed = 0f;
         public float petrifiedTimer = 0f;
         public float charmedTimer = 0f;
+        /// <summary>tip: enemy-stun — enemy Stun face skips this player unit's next dice roll turn.</summary>
+        public bool skipNextDiceRoll;
         public bool cannotBeHealed = false;
         public float maxHpDrainPerSecond = 0f;
         /// <summary>Nimue / MartyrsWard trait — survive first lethal at 1 HP.</summary>

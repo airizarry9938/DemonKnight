@@ -1,3 +1,4 @@
+// tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
 // tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
@@ -627,12 +628,21 @@ namespace ArthurianAutobattler
         private int _phaseIndex;
         private float _watchedBeatTimer;
 
-        enum BattleDiceFace { Attack, Block, Miss, Heal, Betray }
+        enum BattleDiceFace { Attack, Block, Miss, Heal, Betray, Stun }
 
         static readonly BattleDiceFace[] NormalDiceTable =
         {
             BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss,
             BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss
+        };
+        /// <summary>
+        /// tip: enemy-stun — enemy d6. Face 6 was Miss, the weakest enemy face, and is now Stun.
+        /// Attack 2/6, Block 2/6, Miss 1/6, Stun 1/6. Player Normal and job tables stay.
+        /// </summary>
+        static readonly BattleDiceFace[] EnemyDiceTable =
+        {
+            BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss,
+            BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Stun
         };
         static readonly BattleDiceFace[] HealerDiceTable =
         {
@@ -748,6 +758,16 @@ namespace ArthurianAutobattler
             {
                 var actor = _phaseQueue[_phaseIndex++];
                 if (actor == null || !actor.IsAlive) continue;
+                if (actor.skipNextDiceRoll)
+                {
+                    actor.skipNextDiceRoll = false;
+                    BattlefieldVisualizer.Instance?.SpawnPopup(actor, "STUNNED!", new Color(1f, 0.78f, 0.22f));
+                    int skipLiving = actor.isDemon
+                        ? demonArmy.Count(u => u != null && u.IsAlive)
+                        : playerArmy.Count(u => u != null && u.IsAlive);
+                    _watchedBeatTimer = WatchedBeatSeconds(skipLiving);
+                    return;
+                }
                 if (actor.petrifiedTimer > 0f || actor.charmedTimer > 0f) continue;
 
                 bool struck;
@@ -831,6 +851,8 @@ namespace ArthurianAutobattler
         BattleDiceFace[] DiceTableFor(CombatUnit unit)
         {
             if (unit == null) return NormalDiceTable;
+            // tip: enemy-stun — enemies no longer share the player Normal table.
+            if (unit.isDemon) return EnemyDiceTable;
             if (!unit.isDemon && (unit.unitType == UnitType.Priest
                                   || unit.unitType == UnitType.ArchPriestOfGlastonbury))
                 return HealerDiceTable;
@@ -879,10 +901,29 @@ namespace ArthurianAutobattler
                     BattlefieldVisualizer.Instance?.TriggerHealVisual(actor);
                     ExecuteUnitAction(actor, allies, enemies);
                     return;
+                case BattleDiceFace.Stun:
+                    ResolveEnemyStun(actor, enemies);
+                    return;
                 default:
                     ExecuteUnitAction(actor, allies, enemies);
                     return;
             }
+        }
+
+        /// <summary>
+        /// tip: enemy-stun — pick a player unit the same way enemy attacks do (FRONT, then BACK).
+        /// Meleagant still prefers BACK. A landed stun skips that unit's next dice roll turn.
+        /// </summary>
+        void ResolveEnemyStun(CombatUnit actor, List<CombatUnit> legalTargets)
+        {
+            if (actor == null || !actor.isDemon) return;
+            BattlefieldVisualizer.Instance?.SpawnPopup(actor, "STUN!", new Color(1f, 0.82f, 0.28f));
+            CombatUnit target = actor.unitType == UnitType.BossMeleagant
+                ? PickMeleagantTarget(legalTargets)
+                : PickRandomTarget(legalTargets);
+            if (target == null || target.isDemon) return;
+            target.skipNextDiceRoll = true;
+            BattlefieldVisualizer.Instance?.SpawnPopup(target, "STUNNED!", new Color(1f, 0.78f, 0.22f));
         }
 
         void ResolveTurncoatBetrayal(CombatUnit attacker)
