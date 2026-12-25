@@ -1,4 +1,4 @@
-// tip: grudge-legend-cs0103 — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
+// tip: architect-panel-design-sections — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -9080,7 +9080,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
 
     // ===== Architect Tab 9 — UI panel slices (backpane / borders / corners) =====
-    // tip: grudge-legend-cs0103 — SoftPromote Persist untouched.
+    // tip: architect-panel-design-sections — SoftPromote Persist untouched.
 
     /// <summary>Nine-slice panel art. Each slice accepts png, jpeg, or jpg.</summary>
     [Serializable]
@@ -9140,11 +9140,21 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public string id = "";
         public string displayName = "";
         public string targetObjectName = "";
+        /// <summary>Architect Tab 9 section: unit-info, quest, warband, slots, victory, battle-legend, other.</summary>
+        public string section = "";
+        public bool applyBackgroundColor;
+        public Color backgroundColor = new Color(0.08f, 0.07f, 0.06f, 0.92f);
         public UiPanelSliceSet slices = new UiPanelSliceSet();
 
         public void EnsureSlices()
         {
             slices ??= new UiPanelSliceSet();
+        }
+
+        public bool HasCustomDesign()
+        {
+            EnsureSlices();
+            return slices.HasAnyArt() || applyBackgroundColor;
         }
     }
 
@@ -9172,23 +9182,35 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public void EnsureDefaults()
         {
             EnsureLists();
-            EnsurePanel("church-hud", "Church HUD bar", "HUD_Bar");
-            EnsurePanel("unit-info", "Unit info panel", "Panel_Dossier");
-            EnsurePanel("awards", "Awards panel", "Panel_Awards");
-            EnsurePanel("legends", "Legends panel", "CodexPanel");
-            EnsurePanel("warband", "Warband panel", "WarbandPanel");
-            EnsurePanel("warband-extras", "Warband extras", "Panel_WarbandExtras");
-            EnsurePanel("dice", "Dice panel", "Panel_TavernDice");
-            EnsurePanel("negotiate", "Negotiate panel", "Panel_Negotiate");
-            EnsurePanel("church-intro", "Church intro", "ChurchIntroDialogue");
-            EnsurePanel("parish-help", "Parish help", "ParishLedgerHelp");
-            EnsurePanel("main-menu", "Main menu", "MenuRoot");
-            EnsurePanel("victory", "Victory panel", "ResurrectionPanel");
-            EnsurePanel("victory-gold", "Victory gold ledger", "VictoryGoldLedger");
-            EnsurePanel("victory-promotions", "Victory promotions", "VictoryPromotionPanel");
+            EnsurePanel("unit-info", "Unit info panel", "Panel_Dossier", "unit-info");
+            EnsurePanel("legends", "Quest / Legends panel", "CodexPanel", "quest");
+            EnsurePanel("parish-help", "Parish quest help", "ParishLedgerHelp", "quest");
+            EnsurePanel("church-intro", "Church intro", "ChurchIntroDialogue", "quest");
+            EnsurePanel("warband", "Warband panel", "WarbandPanel", "warband");
+            EnsurePanel("warband-extras", "Warband extras", "Panel_WarbandExtras", "warband");
+            EnsurePanel("save-slots", "Save slot panel", "SlotsPanel", "slots");
+            EnsurePanel("victory", "Victory panel", "ResurrectionPanel", "victory");
+            EnsurePanel("victory-gold", "Victory gold ledger", "VictoryGoldLedger", "victory");
+            EnsurePanel("victory-top", "Victory TOP UNITS", "TopUnitsLeaderboard", "victory");
+            EnsurePanel("victory-deaths", "Victory Deaths", "DeathsColumn", "victory");
+            EnsurePanel("victory-survivors", "Victory Survivors", "SurvivorsColumn", "victory");
+            EnsurePanel("victory-promotions", "Victory promotions", "VictoryPromotionPanel", "victory");
+            EnsurePanel("victory-reward-0", "Victory reward card 1", "VictoryRewardCard_0", "victory");
+            EnsurePanel("victory-reward-1", "Victory reward card 2", "VictoryRewardCard_1", "victory");
+            EnsurePanel("kings-draft-open", "King's Draft open card", "KingsDraftOpenCard", "victory");
+            EnsurePanel("kings-draft-salvage", "King's Draft salvage card", "KingsDraftSalvageCard", "victory");
+            EnsurePanel("kings-draft-swap", "King's Draft swap card", "KingsDraftSwapCard", "victory");
+            EnsurePanel("battle-legend", "Battle scene legend panel", "LegendPanel", "battle-legend");
+            EnsurePanel("battle-legend-toggle", "Battle legend toggle", "LegendToggle", "battle-legend");
+            EnsurePanel("war-march", "War march panel", "WarMarchPanel", "battle-legend");
+            EnsurePanel("church-hud", "Church HUD bar", "HUD_Bar", "other");
+            EnsurePanel("awards", "Awards panel", "Panel_Awards", "other");
+            EnsurePanel("dice", "Dice panel", "Panel_TavernDice", "other");
+            EnsurePanel("negotiate", "Negotiate panel", "Panel_Negotiate", "other");
+            EnsurePanel("main-menu", "Main menu", "MenuRoot", "other");
         }
 
-        void EnsurePanel(string id, string displayName, string targetObjectName)
+        void EnsurePanel(string id, string displayName, string targetObjectName, string section)
         {
             for (int i = 0; i < panels.Count; i++)
             {
@@ -9196,8 +9218,12 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 if (p == null) continue;
                 if (string.Equals(p.id, id, StringComparison.OrdinalIgnoreCase))
                 {
-                    if (string.IsNullOrEmpty(p.displayName)) p.displayName = displayName;
+                    if (string.IsNullOrEmpty(p.displayName)
+                        || (string.Equals(id, "legends", StringComparison.OrdinalIgnoreCase)
+                            && string.Equals(p.displayName, "Legends panel", StringComparison.Ordinal)))
+                        p.displayName = displayName;
                     if (string.IsNullOrEmpty(p.targetObjectName)) p.targetObjectName = targetObjectName;
+                    if (string.IsNullOrEmpty(p.section)) p.section = section;
                     p.EnsureSlices();
                     return;
                 }
@@ -9207,8 +9233,20 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 id = id,
                 displayName = displayName,
                 targetObjectName = targetObjectName,
+                section = section,
                 slices = new UiPanelSliceSet()
             });
+        }
+
+        public static string SectionLabel(string section)
+        {
+            if (string.Equals(section, "unit-info", StringComparison.OrdinalIgnoreCase)) return "Unit info";
+            if (string.Equals(section, "quest", StringComparison.OrdinalIgnoreCase)) return "Quest";
+            if (string.Equals(section, "warband", StringComparison.OrdinalIgnoreCase)) return "Warband";
+            if (string.Equals(section, "slots", StringComparison.OrdinalIgnoreCase)) return "Save slots";
+            if (string.Equals(section, "victory", StringComparison.OrdinalIgnoreCase)) return "Victory";
+            if (string.Equals(section, "battle-legend", StringComparison.OrdinalIgnoreCase)) return "Battle legend";
+            return "Other";
         }
 
         public UiPanelDesign FindPanel(string id)
@@ -9623,11 +9661,11 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 var design = panelProfile.panels[i];
                 if (design == null) continue;
                 design.EnsureSlices();
-                if (!design.slices.HasAnyArt()) continue;
+                if (!design.HasCustomDesign()) continue;
                 design.slices.RematerializeFromPaths();
                 var targets = FindPanelTargets(design);
                 for (int t = 0; t < targets.Count; t++)
-                    DressPanel(targets[t], design.slices);
+                    DressPanel(targets[t], design);
             }
         }
 
@@ -9645,6 +9683,29 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 TryAddNamed(found, "MainMenu");
                 TryAddNamed(found, "menuRoot");
             }
+            if (string.Equals(design.id, "unit-info", StringComparison.OrdinalIgnoreCase))
+                TryAddNamed(found, "Panel_Dossier");
+            if (string.Equals(design.id, "legends", StringComparison.OrdinalIgnoreCase))
+            {
+                TryAddNamed(found, "CodexPanel");
+                TryAddNamed(found, "Panel_Codex");
+                TryAddNamed(found, "LegendsPanel");
+                TryAddNamed(found, "Panel_Legends");
+                TryAddNamed(found, "LegendCodexPanel");
+            }
+            if (string.Equals(design.id, "warband", StringComparison.OrdinalIgnoreCase))
+            {
+                TryAddNamed(found, "WarbandPanel");
+                TryAddNamed(found, "Panel_Warband");
+                TryAddNamed(found, "CamelotCrowd");
+                TryAddNamed(found, "Panel_CamelotCrowd");
+            }
+            if (string.Equals(design.id, "save-slots", StringComparison.OrdinalIgnoreCase))
+                TryAddNamed(found, "SlotsPanel");
+            if (string.Equals(design.id, "battle-legend", StringComparison.OrdinalIgnoreCase))
+                TryAddNamed(found, "LegendPanel");
+            if (string.Equals(design.id, "battle-legend-toggle", StringComparison.OrdinalIgnoreCase))
+                TryAddNamed(found, "LegendToggle");
             return found;
         }
 
@@ -9666,7 +9727,22 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
         public static void DressPanel(RectTransform panel, UiPanelSliceSet slices)
         {
-            if (panel == null || slices == null || !slices.HasAnyArt()) return;
+            if (panel == null || slices == null) return;
+            var design = new UiPanelDesign { slices = slices };
+            DressPanel(panel, design);
+        }
+
+        public static void DressPanel(RectTransform panel, UiPanelDesign design)
+        {
+            if (panel == null || design == null) return;
+            design.EnsureSlices();
+            UiPanelSliceSet slices = design.slices;
+            if (design.applyBackgroundColor)
+            {
+                var bgFill = panel.GetComponent<Image>();
+                if (bgFill != null) bgFill.color = design.backgroundColor;
+            }
+            if (slices == null || !slices.HasAnyArt()) return;
             Transform existing = panel.Find(ChromeName);
             GameObject chromeGo = existing != null ? existing.gameObject : null;
             if (chromeGo == null)

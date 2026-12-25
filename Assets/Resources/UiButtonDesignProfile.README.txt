@@ -1,4 +1,4 @@
-tip: grudge-legend-cs0103
+tip: architect-panel-design-sections
 UiButtonDesignProfile (Architect Tab 10)
 =======================================
 Live Play Mode path: Assets/Resources/UiButtonDesignProfile.asset
