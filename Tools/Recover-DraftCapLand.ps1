@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "2c0c05aa7d05b519888dc8fbdc8941b818304f38"
+    [string]$Ref = "435bc4d92287492b48ded4d20d55e70f3308e444"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 49"
 $TipId = "architect-ui-panel-buttons"
 $FallbackRef = "cursor/architect-ui-panel-buttons-6684"
-$MainSha = "2c0c05aa7d05b519888dc8fbdc8941b818304f38"
+$MainSha = "435bc4d92287492b48ded4d20d55e70f3308e444"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
