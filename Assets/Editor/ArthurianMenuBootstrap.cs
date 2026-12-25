@@ -1,3 +1,4 @@
+// tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
 // tip: victory-card-text — victory reward cards use readable wrapped copy; long text scrolls inside the card; End Run and Next Night stay clear; SoftPromote Persist untouched.
 // tip: safe-mode-ignore — Unity 6.5 GetInstanceID CS0619 uses GetEntityId; pew outline cache and Architect SoftPromote keep the same identity; SoftPromote Persist untouched.
 // tip: unity-slow-open — SafeMode OnLoad no longer re-downloads Editor hosts on a healthy later package; SoftPromote Persist untouched.
@@ -279,77 +280,43 @@ public static class ArthurianMenuBootstrap
         // tip: force-escape-strip-autorepair — no DemonKnightAutoRepairGate type; local compile guards only.
         // tip: force-compile-thrash-kill — Diagnose remains the manual repair entry (TipEscape / report).
 
-        // tip: tab8-playlist-land — restore playlist runtime even when the tip id already matches.
-        // Stale Force Sync can land MainMenuUI without SomersetAudioSettings / MusicPlaylistPlayer.
-        try
+        string compiledIdEarly = ReadCompiledPackageId();
+        string diskIdEarly = ReadPackageIdFromDisk() ?? "(missing DemonKnightPackageVersion.cs on disk)";
+        var missingMarkers = CollectDiagnoseMissingMarkers(diskIdEarly);
+        bool diskStale = missingMarkers.Count > 0
+                         || !string.Equals(diskIdEarly, DiagnoseExpectedPackageId, StringComparison.Ordinal);
+        string diagnoseLead =
+            "Package (compiled): " + compiledIdEarly + "\n"
+            + "Package Id on disk: " + diskIdEarly + "\n"
+            + "Missing markers: " + (missingMarkers.Count == 0 ? "(none)" : string.Join(", ", missingMarkers)) + "\n";
+        if (diskStale)
         {
-            string root = Directory.GetParent(Application.dataPath)!.FullName;
-            var playlistErrors = new System.Collections.Generic.List<string>();
-            ArthurianSyncFromGitHub.HardRestorePlaylistRuntimeScripts(root, "main", playlistErrors, null);
-            if (playlistErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose playlist restore: " + string.Join(" | ", playlistErrors));
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning("[DemonKnight] Diagnose playlist restore skip: " + ex.Message);
-        }
-
-        // tip: favorite-heart-land — restore FavoriteHeartBadge even when the tip id already matches.
-        // Stale Force Sync can land church/seat/victory callers without FavoriteHeartBadge.cs (CS0103).
-        try
-        {
-            string root = Directory.GetParent(Application.dataPath)!.FullName;
-            var heartErrors = new System.Collections.Generic.List<string>();
-            ArthurianSyncFromGitHub.HardRestoreFavoriteHeartRuntimeScripts(root, "main", heartErrors, null);
-            if (heartErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose favorite-heart restore: " + string.Join(" | ", heartErrors));
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning("[DemonKnight] Diagnose favorite-heart restore skip: " + ex.Message);
-        }
-
-        try
-        {
-            string root = Directory.GetParent(Application.dataPath)!.FullName;
-            var capErrors = new System.Collections.Generic.List<string>();
-            ArthurianSyncFromGitHub.HardRestoreDraftCapRewardsRuntimeScripts(root, "main", capErrors, null);
-            if (capErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose draft-cap restore: " + string.Join(" | ", capErrors));
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning("[DemonKnight] Diagnose draft-cap restore skip: " + ex.Message);
-        }
-
-        try
-        {
-            string root = Directory.GetParent(Application.dataPath)!.FullName;
-            var dockErrors = new System.Collections.Generic.List<string>();
-            ArthurianSyncFromGitHub.DeleteDuplicateForceWriteTipActorsHost(root);
-            ArthurianSyncFromGitHub.HardRestoreChurchHudDockRuntimeScripts(root, "main", dockErrors, null);
-            if (dockErrors.Count > 0)
-                Debug.LogWarning("[DemonKnight] Diagnose safe-mode-ignore restore: " + string.Join(" | ", dockErrors));
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning("[DemonKnight] Diagnose safe-mode-ignore restore skip: " + ex.Message);
-        }
-
-        // Auto-escape if still on breakglass / disk-tip-proof before reporting.
-        try
-        {
-            if (DemonKnightTipEscape.NeedsEscape())
+            try
             {
-                Debug.LogWarning("[DemonKnight] Diagnose: hosts stale — TipEscape now.");
-                DemonKnightTipEscape.EscapeNow(force: true);
+                bool wrote = DownloadDiagnoseStaleHosts(missingMarkers);
+                if (wrote) AssetDatabase.Refresh();
+                diskIdEarly = ReadPackageIdFromDisk() ?? diskIdEarly;
+                missingMarkers = CollectDiagnoseMissingMarkers(diskIdEarly);
+                diskStale = missingMarkers.Count > 0
+                            || !string.Equals(diskIdEarly, DiagnoseExpectedPackageId, StringComparison.Ordinal);
+                diagnoseLead =
+                    "Package (compiled): " + compiledIdEarly + "\n"
+                    + "Package Id on disk: " + diskIdEarly + "\n"
+                    + "Missing markers: " + (missingMarkers.Count == 0 ? "(none)" : string.Join(", ", missingMarkers)) + "\n";
             }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Diagnose stale-disk download: " + ex.Message);
+                diagnoseLead += "Stale-disk download: " + ex.Message + "\n";
+            }
+            if (diskStale)
+                diagnoseLead += "Disk is still stale. Run Arthurian → Force Delete+Sync ALL Scripts from GitHub main.\n";
         }
-        catch (Exception ex)
+        else if (!string.Equals(compiledIdEarly, diskIdEarly, StringComparison.Ordinal))
         {
-            Debug.LogWarning("[DemonKnight] Diagnose TipEscape skip: " + ex.Message);
-            try { EscapeHostsFromMainFallback(ex.Message); } catch { /* ignore */ }
+            diagnoseLead += "Disk tip is current. Wait for compile to finish. Do not Force Sync just because compile has not finished.\n";
         }
+        diagnoseLead += "\n";
 
         bool hasTmp = Type.GetType("TMPro.TextMeshProUGUI, Unity.TextMeshPro") != null
                       || Type.GetType("TMPro.TextMeshProUGUI, Unity.ugui") != null;
@@ -444,10 +411,13 @@ public static class ArthurianMenuBootstrap
 
         string msg =
             "DemonKnight / Arthurian diagnose\n\n" +
+            diagnoseLead +
             $"Package (compiled): {packageId} ({packageGit})\n" +
             $"Package Id on disk: {packageIdOnDisk}"
             + (packageStale
-                ? "\n⚠ STALE COMPILE — disk ≠ compiled. Run Arthurian → FORCE Upgrade Sync Hosts From main, wait for compile."
+                ? (string.Equals(packageIdOnDisk, DiagnoseExpectedPackageId, StringComparison.Ordinal)
+                    ? "\nDisk tip is current. Wait for compile to finish."
+                    : "\nDisk tip is stale. Run Arthurian → Force Delete+Sync ALL Scripts from GitHub main, then wait for compile.")
                 : "") + "\n" +
             ArthurianSyncFromGitHub.AutoRepairGateDiskReport() + "\n" +
             ArthurianSyncFromGitHub.ArchitectTipMarkersReport() + "\n" +
@@ -1465,6 +1435,147 @@ public static class ArthurianMenuBootstrap
                || t.IndexOf("404: Not Found", StringComparison.OrdinalIgnoreCase) >= 0
                || t.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
+    }
+
+    const string DiagnoseExpectedPackageId = "fast-force-delete";
+    const int DiagnoseDownloadTimeoutMs = 20000;
+
+    sealed class DiagnoseTimeoutWebClient : WebClient
+    {
+        protected override WebRequest GetWebRequest(Uri address)
+        {
+            WebRequest request = base.GetWebRequest(address);
+            request.Timeout = DiagnoseDownloadTimeoutMs;
+            if (request is HttpWebRequest http)
+                http.ReadWriteTimeout = DiagnoseDownloadTimeoutMs;
+            return request;
+        }
+    }
+
+    static string ReadCompiledPackageId()
+    {
+        var verType = Type.GetType("DemonKnightPackageVersion")
+                      ?? Type.GetType("DemonKnightPackageVersion, Assembly-CSharp-Editor");
+        if (verType == null)
+        {
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                try
+                {
+                    verType = asm.GetType("DemonKnightPackageVersion", false);
+                    if (verType != null) break;
+                }
+                catch { /* ignore */ }
+            }
+        }
+        if (verType == null) return "(no version stamp — old first build)";
+        return verType.GetField("Id")?.GetValue(null) as string ?? "(no version stamp — old first build)";
+    }
+
+    static List<string> CollectDiagnoseMissingMarkers(string diskId)
+    {
+        var missing = new List<string>();
+        if (!string.Equals(diskId, DiagnoseExpectedPackageId, StringComparison.Ordinal))
+            missing.Add("disk id");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", DiagnoseExpectedPackageId, "ForceDeleteSyncAll");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "Diagnose Project", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "TipPackageId", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "TryBlockPausedTownAction", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", DiagnoseExpectedPackageId);
+        return missing;
+    }
+
+    static void CheckDiagnoseMarker(List<string> missing, string rel, string a, string b)
+    {
+        string path = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, rel.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(path))
+        {
+            missing.Add(rel + " missing");
+            return;
+        }
+        string body = File.ReadAllText(path);
+        if (body.IndexOf(a, StringComparison.Ordinal) < 0 || body.IndexOf(b, StringComparison.Ordinal) < 0)
+            missing.Add(rel);
+    }
+
+    static bool DownloadDiagnoseStaleHosts(List<string> missingMarkers)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string sha = "main";
+        try
+        {
+            string resolved = ArthurianSyncFromGitHub.ResolveMainSha();
+            if (!string.IsNullOrEmpty(resolved) && resolved.Length >= 7) sha = resolved;
+        }
+        catch { /* Sync host missing */ }
+
+        var rels = new List<string>();
+        foreach (string marker in missingMarkers)
+        {
+            if (marker.StartsWith("Assets/", StringComparison.Ordinal))
+            {
+                string rel = marker.EndsWith(" missing", StringComparison.Ordinal)
+                    ? marker.Substring(0, marker.Length - " missing".Length)
+                    : marker;
+                if (!rels.Contains(rel)) rels.Add(rel);
+            }
+        }
+        if (rels.Count == 0)
+        {
+            rels.Add("Assets/Editor/DemonKnightPackageVersion.cs");
+            rels.Add("Assets/Editor/ArthurianSyncFromGitHub.cs");
+            rels.Add("Assets/Editor/ArthurianMenuBootstrap.cs");
+        }
+
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        bool wrote = false;
+        foreach (string rel in rels)
+        {
+            string body = DownloadDiagnoseOnce(rel, sha);
+            string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            if (File.Exists(dest) && string.Equals(File.ReadAllText(dest), body, StringComparison.Ordinal))
+                continue;
+            File.WriteAllText(dest, body);
+            wrote = true;
+        }
+        return wrote;
+    }
+
+    static string DownloadDiagnoseOnce(string rel, string sha)
+    {
+        Exception last = null;
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        for (int i = 0; i < refs.Length; i++)
+        {
+            string url = "https://raw.githubusercontent.com/airizarry9938/DemonKnight/" + refs[i] + "/" + rel;
+            try
+            {
+                using var wc = new DiagnoseTimeoutWebClient();
+                wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                wc.Headers.Add("User-Agent", "DemonKnight-Diagnose/" + DiagnoseExpectedPackageId);
+                wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                string body = wc.DownloadString(url);
+                if (string.IsNullOrEmpty(body) || body.Length < 80
+                    || body.TrimStart().StartsWith("404", StringComparison.OrdinalIgnoreCase)
+                    || body.TrimStart().StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase))
+                    throw new Exception("empty/404");
+                if (body.IndexOf(DiagnoseExpectedPackageId, StringComparison.Ordinal) < 0)
+                    throw new Exception("stale Diagnose body missing " + DiagnoseExpectedPackageId);
+                return body;
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                string msg = ex.Message ?? "";
+                if (ex is WebException web && web.Status == WebExceptionStatus.Timeout
+                    || msg.IndexOf("timed out", StringComparison.OrdinalIgnoreCase) >= 0)
+                    throw new Exception("Diagnose download timed out for " + rel + ": " + msg);
+            }
+        }
+        throw last ?? new Exception("Diagnose download failed for " + rel);
     }
 
     static string ReadPackageIdFromDisk()
