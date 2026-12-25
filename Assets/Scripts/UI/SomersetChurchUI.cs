@@ -1,3 +1,4 @@
+// tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
@@ -2790,6 +2791,8 @@ public class SomersetChurchUI : MonoBehaviour
         void OpenUnitSelectionOn(RecruitInstance recruit)
         {
             if (recruit == null) return;
+            // tip: pew-change-exclamation — LMB select acknowledges the changed unit.
+            PewChangeExclamationBadge.Acknowledge(recruit);
             AutoWireDossierFromTownUI();
             HideBottomDialogueStrip();
             CompactUnitStatsPanel();
@@ -2992,6 +2995,7 @@ public class SomersetChurchUI : MonoBehaviour
                     VictoryStarBadge.Apply(go.transform, recruit);
                     FavoriteHeartBadge.Apply(go.transform, recruit);
                     BookmarkPewBadge.Apply(go.transform, recruit);
+                    PewChangeExclamationBadge.Apply(go.transform, recruit);
                     Button btn = go.GetComponent<Button>();
                     if (btn != null)
                     {
@@ -6870,6 +6874,7 @@ public class SomersetChurchUI : MonoBehaviour
                 VictoryStarBadge.Apply(child, recruit);
                 FavoriteHeartBadge.Apply(child, recruit);
                 BookmarkPewBadge.Apply(child, recruit);
+                PewChangeExclamationBadge.Apply(child, recruit);
             }
         }
 
