@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "435bc4d92287492b48ded4d20d55e70f3308e444"
+    [string]$Ref = "a6acafc3fce821a3a9ff5c66f1d4043992f6f0d7"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 50"
 $TipId = "grudge-legend-cs0103"
 $FallbackRef = "cursor/grudge-legend-cs0103-6684"
-$MainSha = "435bc4d92287492b48ded4d20d55e70f3308e444"
+$MainSha = "a6acafc3fce821a3a9ff5c66f1d4043992f6f0d7"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
