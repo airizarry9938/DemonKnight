@@ -1,3 +1,4 @@
+// tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
 // tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
@@ -656,6 +657,17 @@ namespace ArthurianAutobattler
         private void Update()
         {
             if (!isBattling) return;
+
+            // tip: fight-video-start-order — do not take the first action before the battle video frame.
+            var vizWait = BattlefieldVisualizer.Instance;
+            if (vizWait != null && vizWait.BattleVideoWaitingForFirstFrame)
+            {
+                vizWait.SyncFrontlineVisuals(
+                    playerArmy.Where(u => u.IsAlive).ToList(),
+                    demonArmy.Where(u => u.IsAlive).ToList(),
+                    spriteLookup);
+                return;
+            }
 
             // Hold combat while the boss intro dialog is across the bottom of the frame.
             if (BattleBossDialogUI.IsBlockingCombat)

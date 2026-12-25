@@ -1,3 +1,4 @@
+// tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
 // tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
@@ -173,6 +174,9 @@ namespace ArthurianAutobattler
         private string playingVideoKey;
         private bool battleVideoEventsHooked;
         private bool battleVideoLoggedPlay;
+        private bool battleVideoLoggedFirstFrame;
+        private bool battleVideoFrameReady;
+        private bool battleVideoPlayRequested;
         bool battleCameraHeld;
         bool townCameraCaptured;
         float townOrthoSize = 5f;
@@ -233,7 +237,7 @@ namespace ArthurianAutobattler
                 arena = loop.battlefieldArenaObj.transform;
             if (arena == null)
             {
-                var found = GameObject.Find("BattlefieldArena");
+                GameObject found = FindBattlefieldArenaIncludingInactive();
                 if (found != null) arena = found.transform;
             }
             if (arena == null) return;
@@ -258,6 +262,30 @@ namespace ArthurianAutobattler
             if (IsBattleArenaActive())
                 FitBattleCamera();
         }
+
+        /// <summary>
+        /// GameObject.Find skips inactive objects. The arena starts inactive, so March must
+        /// still be able to find and activate it before combat.
+        /// tip: fight-video-start-order
+        /// </summary>
+        public static GameObject FindBattlefieldArenaIncludingInactive()
+        {
+            var found = GameObject.Find("BattlefieldArena");
+            if (found != null) return found;
+            Transform[] all = Resources.FindObjectsOfTypeAll<Transform>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                Transform t = all[i];
+                if (t == null || t.name != "BattlefieldArena") continue;
+                if (!t.gameObject.scene.IsValid()) continue;
+                return t.gameObject;
+            }
+            return null;
+        }
+
+        /// <summary>True while a clip was asked to play and no video frame has been copied yet.</summary>
+        public bool BattleVideoWaitingForFirstFrame =>
+            battleVideoPlayRequested && !battleVideoFrameReady;
 
         private static Transform[] CollectSlots(Transform parent)
         {
@@ -444,6 +472,8 @@ namespace ArthurianAutobattler
                     + "Still background / tint remains active.");
                 HideBattleVideoSurface();
                 playingVideoKey = null;
+                battleVideoPlayRequested = false;
+                battleVideoFrameReady = false;
                 return;
             }
 
@@ -469,7 +499,7 @@ namespace ArthurianAutobattler
             if ((sameClip || sameUrl) && playingVideoKey == videoKey && videoPlayer.isPlaying)
             {
                 BindBattleVideoTexture();
-                DimStillBehindVideo();
+                if (battleVideoFrameReady) DimStillBehindVideo();
                 SortBattleBackgroundPlanes();
                 return;
             }
@@ -489,9 +519,12 @@ namespace ArthurianAutobattler
 
             BindBattleVideoTexture();
             playingVideoKey = videoKey;
+            battleVideoPlayRequested = true;
+            battleVideoFrameReady = false;
+            battleVideoLoggedFirstFrame = false;
             if (!videoPlayer.isPlaying)
                 videoPlayer.Play();
-            DimStillBehindVideo();
+            // Keep the still fully visible until the first copied frame. Combat waits on that frame.
             SortBattleBackgroundPlanes();
             if (!battleVideoLoggedPlay)
             {
@@ -504,6 +537,9 @@ namespace ArthurianAutobattler
         {
             playingVideoKey = null;
             battleVideoLoggedPlay = false;
+            battleVideoLoggedFirstFrame = false;
+            battleVideoFrameReady = false;
+            battleVideoPlayRequested = false;
             if (videoPlayer != null && (videoPlayer.isPlaying || videoPlayer.isPrepared))
                 videoPlayer.Stop();
             HideBattleVideoSurface();
@@ -530,7 +566,7 @@ namespace ArthurianAutobattler
             if (vp == null || vp != videoPlayer) return;
             playingVideoKey = vp.clip != null ? "clip:" + vp.clip.name : "url:" + vp.url;
             BindBattleVideoTexture();
-            DimStillBehindVideo();
+            if (battleVideoFrameReady) DimStillBehindVideo();
             SortBattleBackgroundPlanes();
             if (!vp.isPlaying)
                 vp.Play();
@@ -539,6 +575,8 @@ namespace ArthurianAutobattler
         void OnBattleVideoError(VideoPlayer vp, string message)
         {
             playingVideoKey = null;
+            battleVideoPlayRequested = false;
+            battleVideoFrameReady = false;
             Debug.LogWarning("[DemonKnight] Battle video error: " + message);
             HideBattleVideoSurface();
             ApplyBackgroundArt();
@@ -621,7 +659,9 @@ namespace ArthurianAutobattler
         void CopyBattleVideoFrame()
         {
             if (videoPlayer == null || battleVideoRT == null || battleVideoFrame == null) return;
-            if (!videoPlayer.isPlaying && !videoPlayer.isPrepared) return;
+            // Copy only while playing. isPrepared can be true before the first decoded frame,
+            // and an empty RenderTexture would paint over the still.
+            if (!videoPlayer.isPlaying) return;
             if (!battleVideoRT.IsCreated()) return;
             if (battleVideoFrame.width != battleVideoRT.width || battleVideoFrame.height != battleVideoRT.height)
                 return;
@@ -634,6 +674,29 @@ namespace ArthurianAutobattler
             battleVideoFrame.ReadPixels(new Rect(0f, 0f, battleVideoRT.width, battleVideoRT.height), 0, 0, false);
             RenderTexture.active = prev;
             battleVideoFrame.Apply(false, false);
+
+            // Reassign so SpriteRenderer picks up the copied pixels.
+            if (battleVideoRenderer != null && battleVideoSprite != null)
+                battleVideoRenderer.sprite = battleVideoSprite;
+
+            // A copy while the player is actually playing is the first shown frame,
+            // including a dark churchyard shot. The sprite starts fully transparent.
+            if (!battleVideoFrameReady && videoPlayer.isPlaying)
+            {
+                battleVideoFrameReady = true;
+                DimStillBehindVideo();
+                if (!battleVideoLoggedFirstFrame)
+                {
+                    battleVideoLoggedFirstFrame = true;
+                    Debug.Log("[DemonKnight] Battle video first frame");
+                }
+            }
+        }
+
+        /// <summary>Called if March waited and the first frame never arrived, so combat is not stuck.</summary>
+        public void ReleaseBattleVideoStartGate()
+        {
+            battleVideoPlayRequested = false;
         }
 
         void BindBattleVideoTexture()

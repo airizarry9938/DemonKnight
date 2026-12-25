@@ -1,3 +1,4 @@
+// tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
 // tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
@@ -2805,7 +2806,7 @@ namespace ArthurianAutobattler
             // Snapshot before March (pre-disband). Wave-end EnsureDisbanded overwrites this.
             AutosaveWarband();
             if (townCanvasObj != null) townCanvasObj.SetActive(false);
-            if (battlefieldArenaObj != null) battlefieldArenaObj.SetActive(true);
+            EnsureBattlefieldArenaActive();
             DemonKnightCompatApi.PrepareBattlefield();
             try
             {
@@ -2821,7 +2822,36 @@ namespace ArthurianAutobattler
             try { BattleCombatLegendHUD.Ensure()?.ShowForBattle(); }
             catch { /* soft */ }
             Debug.Log($"[DemonKnight] MARCH TO WAR — party {recruitedParty.Count}, wave {battleEngine.currentBattleNumber}.");
-            battleEngine.StartAutoBattle(recruitedParty);
+            // tip: fight-video-start-order — scene and first video frame before combat.
+            StartCoroutine(StartBattleAfterVideoReady(recruitedParty));
+        }
+
+        void EnsureBattlefieldArenaActive()
+        {
+            if (battlefieldArenaObj == null)
+                battlefieldArenaObj = BattlefieldVisualizer.FindBattlefieldArenaIncludingInactive();
+            if (battlefieldArenaObj != null && !battlefieldArenaObj.activeSelf)
+                battlefieldArenaObj.SetActive(true);
+        }
+
+        System.Collections.IEnumerator StartBattleAfterVideoReady(List<RecruitInstance> party)
+        {
+            var viz = BattlefieldVisualizer.Instance
+                      ?? FindFirstObjectByType<BattlefieldVisualizer>();
+            float waited = 0f;
+            const float timeout = 2.5f;
+            while (viz != null && viz.BattleVideoWaitingForFirstFrame && waited < timeout)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (viz != null && viz.BattleVideoWaitingForFirstFrame)
+            {
+                Debug.LogWarning("[DemonKnight] Battle video first frame timed out — fight starts.");
+                viz.ReleaseBattleVideoStartGate();
+            }
+            if (battleEngine != null)
+                battleEngine.StartAutoBattle(party);
         }
 
         public float GetRemainingTime() => currentTimer;
