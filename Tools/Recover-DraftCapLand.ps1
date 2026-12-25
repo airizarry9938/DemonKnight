@@ -1,4 +1,4 @@
-# Recover DemonKnight tip safe-mode-ignore with Unity closed or in Safe Mode.
+﻿# Recover DemonKnight tip safe-mode-ignore with Unity closed or in Safe Mode.
 # No Arthurian menu. Does not edit ArthurianArchitectBuildPersist.cs.
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "Recover-DraftCapLand script 27"
+Write-Host "Recover-DraftCapLand script 28"
 $TipId = "safe-mode-ignore"
 $FallbackRef = "cursor/safe-mode-ignore-113d"
 $MainSha = "b4625a2de92a5970ce613114b1b4e17bbf19e550"
@@ -336,7 +336,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
         if ($Body.IndexOf("bribe-plus-2g") -lt 0) { throw "PaperDollSeatView.cs missing bribe-plus-2g" }
         if ($Body.IndexOf("no-gold-on-wipe") -lt 0 -or $Body.IndexOf("no-gold-bribe-plus-2g") -lt 0) { throw "PaperDollSeatView.cs missing no-gold-bribe-plus-2g" }
         if ($Body.IndexOf("no-gold-bribe-plus-2g-clean-orange") -lt 0 -or $Body.IndexOf("FriendCoverColor") -lt 0 -or $Body.IndexOf("clean-orange-highlight") -lt 0) { throw "PaperDollSeatView.cs missing no-gold-bribe-plus-2g-clean-orange friend rim" }
-        if ($Body.IndexOf("knights-valor") -lt 0 -or $Body.IndexOf("get-hit-slot") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("★ VALOR") -lt 0) { throw "PaperDollSeatView.cs missing get-hit-slot pew label" }
+        if ($Body.IndexOf("knights-valor") -lt 0 -or $Body.IndexOf("get-hit-slot") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("VALOR") -lt 0) { throw "PaperDollSeatView.cs missing get-hit-slot pew label" }
     }
     if ($Rel.EndsWith("SomersetChurchUI.cs")) {
         if ($Body.IndexOf("EffectiveFrontlineSize") -lt 0) {
@@ -379,7 +379,7 @@ function Assert-Body([string]$Rel, [string]$Body) {
     if ($Rel.EndsWith("UnitVisualActor.cs") -and ($Body.IndexOf("get_hit") -lt 0 -or $Body.IndexOf("get-hit-slot") -lt 0 -or $Body.IndexOf("peasant-hit-victory") -lt 0 -or $Body.IndexOf("victory-two-cards") -lt 0 -or $Body.IndexOf("victory-battle-layout") -lt 0 -or $Body.IndexOf("panel-cutoff-slowdown") -lt 0 -or $Body.IndexOf("unity-slow-open") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0 -or $Body.IndexOf("CombatPresentationSlots.GetHit") -lt 0)) {
         throw "UnitVisualActor.cs missing Get Hit playback"
     }
-    if ($Rel.EndsWith("ArthurianArtArchitectWindow.cs") -and ($Body.IndexOf("get_hit") -lt 0 -or $Body.IndexOf("Get Hit") -lt 0 -or $Body.IndexOf("battle Block") -lt 0 -or $Body.IndexOf("7 · Combat Timeline") -lt 0)) {
+    if ($Rel.EndsWith("ArthurianArtArchitectWindow.cs") -and ($Body.IndexOf("get_hit") -lt 0 -or $Body.IndexOf("Get Hit") -lt 0 -or $Body.IndexOf("battle Block") -lt 0 -or $Body.IndexOf("Combat Timeline") -lt 0)) {
         throw "ArthurianArtArchitectWindow.cs missing Get Hit Tab 7 slot"
     }
     if ($Rel.EndsWith("ArthurianArtArchitectWindow.cs") -and ($Body.IndexOf("DeferredPromoteId") -lt 0 -or $Body.IndexOf("GetEntityId") -lt 0 -or $Body.IndexOf("safe-mode-ignore") -lt 0)) {
@@ -1340,6 +1340,15 @@ if (Test-Path $persistPath) {
     }
 }
 
+$arch = Join-Path $root "Assets\Editor\ArthurianArtArchitectWindow.cs"
+if (-not (Test-Path $arch)) { throw "ArthurianArtArchitectWindow.cs missing after recovery" }
+$archBody = Read-DiskText $arch
+Assert-Body "ArthurianArtArchitectWindow.cs" $archBody
+if ($archBody.IndexOf("GetEntityId", [StringComparison]::Ordinal) -lt 0) {
+    throw "ArthurianArtArchitectWindow.cs on disk is missing GetEntityId"
+}
+Write-Host ("ArthurianArtArchitectWindow.cs on disk starts: " + ($archBody.Split("`n")[0].Trim()))
+
 $gl = Join-Path $root "Assets\Scripts\Systems\GameLoopManager.cs"
 if (-not (Test-Path $gl)) { throw "GameLoopManager.cs missing after recovery" }
 $glBody = Read-DiskText $gl
@@ -1353,7 +1362,7 @@ try { Assert-Body "PaperDollSeatView.cs" $paperBody }
 catch {
     $head = ""
     if ($paperBody) { $head = $paperBody.Split("`n")[0].Trim() }
-    throw "PaperDollSeatView.cs on disk is still missing the GetEntityId fix. The download did not replace it. Disk starts: $head. $($_.Exception.Message)"
+    throw "PaperDollSeatView.cs disk check failed. Disk starts: $head. $($_.Exception.Message)"
 }
 
 Write-Host ""
