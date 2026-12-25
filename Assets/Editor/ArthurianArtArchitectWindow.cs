@@ -1,4 +1,4 @@
-// tip: grudge-legend-cs0103 — Tab 9 UI panels (png/jpeg/jpg slices) and Tab 10 HUD/menu button fonts; Tabs 1–8 stay; SoftPromote Persist untouched.
+// tip: architect-panel-design-sections — Tab 9 UI panels (png/jpeg/jpg slices) and Tab 10 HUD/menu button fonts; Tabs 1–8 stay; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -120,7 +120,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "grudge-legend-cs0103";
+    public const string UiBuildId = "architect-panel-design-sections";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -228,7 +228,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
-    // tip: grudge-legend-cs0103 — 10-tab toolbar. Legacy 8/7/6-tab enum strings kept in comments
+    // tip: architect-panel-design-sections — 10-tab toolbar. Legacy 8/7/6-tab enum strings kept in comments
     // so a stale Downloads Sync IsTipArchitectBody still accepts this window on first Force Sync:
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
@@ -342,16 +342,19 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string musicPlaylistStatus = "";
 
     // ── Tab 9: UI Panels ───────────────────────────────────────────────────
-    // tip: grudge-legend-cs0103 — nine-slice panel art; SoftPromote Persist untouched.
+    // tip: architect-panel-design-sections — nine-slice panel art; SoftPromote Persist untouched.
     UiPanelDesignProfile uiPanelDesignProfile;
     Vector2 uiPanelScroll;
     int uiPanelSelected;
+    int uiPanelSectionFilter;
+    bool uiPanelUnsaved;
     string uiPanelStatus = "";
 
     // ── Tab 10: HUD & Menu Buttons ─────────────────────────────────────────
     UiButtonDesignProfile uiButtonDesignProfile;
     Vector2 uiButtonScroll;
     int uiButtonSelected;
+    bool uiButtonUnsaved;
     string uiButtonStatus = "";
 
     // ── Tab 1: Splicer ─────────────────────────────────────────────────────
@@ -487,6 +490,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
     public static void OpenHudButtons()
     {
         OpenOnTab(ArchitectTab.HudButtons);
+    }
+
+    [MenuItem("Somerset/UI Panel Preview", false, 23)]
+    public static void OpenUiPanelPreviewMenu()
+    {
+        var win = OpenOnTab(ArchitectTab.UiPanels);
+        if (win != null) win.OpenSelectedPanelPreview();
     }
 
     public static void CloseAllArchitectWindows()
@@ -7724,7 +7734,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     // ═══════════════════════════════════════════════════════════════════════
     // Tab 9 — UI Panels (backpane / borders / corners)
-    // tip: grudge-legend-cs0103 — SoftPromote Persist class untouched.
+    // tip: architect-panel-design-sections — SoftPromote Persist class untouched.
     // ═══════════════════════════════════════════════════════════════════════
 
     const string UiPanelProfileAssetPath = "Assets/Resources/UiPanelDesignProfile.asset";
@@ -7852,9 +7862,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         EditorGUILayout.LabelField("UI Panels — backpane, borders, and corners", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "Build each panel from your art: backpane, border left, border right, border top, border bottom, "
-            + "corner left-bottom, corner left-top, corner right-top, corner right-bottom.\n"
-            + "Accepts png, jpeg, and jpg. Play Mode reads UiPanelDesignProfile in Resources.\n"
+            "Sections: Unit info (Panel_Dossier), Quest / Legends (CodexPanel), Warband, Save slots (SlotsPanel), Victory styles, Battle scene legend (LegendPanel).\n"
+            + "Each panel uses backpane, border left, border right, border top, border bottom, "
+            + "corner left-bottom, corner left-top, corner right-top, corner right-bottom, plus background color.\n"
+            + "Accepts png, jpeg, and jpg. Preview windows show unsaved changes. Save UI Panels writes Play Mode.\n"
             + "Tabs 1–8 stay. HUD button label stays Legends.",
             MessageType.Info);
 
@@ -7869,7 +7880,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Save UI Panels", GUILayout.Height(28)))
+        {
             PersistUiPanelDesignProfile("SaveButton");
+            uiPanelUnsaved = false;
+            uiPanelStatus = "Saved UI panels. Play Mode will use this design.";
+        }
+        if (GUILayout.Button("Open Preview Window", GUILayout.Height(28)))
+            OpenSelectedPanelPreview();
         if (GUILayout.Button("Add Custom Panel", GUILayout.Height(28)))
         {
             uiPanelDesignProfile.EnsureLists();
@@ -7879,29 +7896,45 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 id = "custom-" + n,
                 displayName = "Custom panel " + n,
                 targetObjectName = "CustomPanel" + n,
+                section = "other",
                 slices = new UiPanelSliceSet()
             });
             uiPanelSelected = uiPanelDesignProfile.panels.Count - 1;
-            PersistUiPanelDesignProfile("AddPanel");
+            uiPanelUnsaved = true;
+            uiPanelStatus = "Custom panel added. Preview, then Save UI Panels.";
         }
         EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.LabelField("Design sections", EditorStyles.boldLabel);
+        uiPanelSectionFilter = GUILayout.Toolbar(uiPanelSectionFilter, UiPanelSectionLabels);
+        if (uiPanelUnsaved)
+            EditorGUILayout.HelpBox("Preview only. Changes are visible now and write when you click Save UI Panels.", MessageType.Warning);
 
         if (!string.IsNullOrEmpty(uiPanelStatus))
             EditorGUILayout.HelpBox(uiPanelStatus, MessageType.None);
 
         uiPanelScroll = EditorGUILayout.BeginScrollView(uiPanelScroll, GUILayout.MinHeight(280f));
+        string lastSection = "";
         for (int i = 0; i < uiPanelDesignProfile.panels.Count; i++)
         {
             var panel = uiPanelDesignProfile.panels[i];
             if (panel == null) continue;
             panel.EnsureSlices();
+            string section = string.IsNullOrEmpty(panel.section) ? "other" : panel.section;
+            if (!PanelMatchesSectionFilter(section)) continue;
+            if (!string.Equals(lastSection, section, StringComparison.OrdinalIgnoreCase))
+            {
+                lastSection = section;
+                EditorGUILayout.Space(6f);
+                EditorGUILayout.LabelField(UiPanelDesignProfile.SectionLabel(section), EditorStyles.boldLabel);
+            }
             bool selected = uiPanelSelected == i;
             EditorGUILayout.BeginVertical(selected ? EditorStyles.helpBox : "box");
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Toggle(selected, panel.displayName + "  (" + panel.id + ")", EditorStyles.foldoutHeader) && !selected)
                 uiPanelSelected = i;
             GUILayout.FlexibleSpace();
-            GUILayout.Label(panel.slices.HasAnyArt() ? "ART" : "empty", EditorStyles.miniLabel, GUILayout.Width(48));
+            GUILayout.Label(panel.HasCustomDesign() ? "styled" : "empty", EditorStyles.miniLabel, GUILayout.Width(52));
             EditorGUILayout.EndHorizontal();
 
             if (uiPanelSelected == i)
@@ -7910,6 +7943,9 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 panel.displayName = EditorGUILayout.TextField("Panel name", panel.displayName);
                 panel.id = EditorGUILayout.TextField("Panel id", panel.id);
                 panel.targetObjectName = EditorGUILayout.TextField("Play Mode object", panel.targetObjectName);
+                panel.section = EditorGUILayout.TextField("Section", panel.section);
+                panel.applyBackgroundColor = EditorGUILayout.Toggle("Apply background color", panel.applyBackgroundColor);
+                panel.backgroundColor = EditorGUILayout.ColorField("Background color", panel.backgroundColor);
                 panel.slices.borderThickness = EditorGUILayout.Slider("Border thickness", panel.slices.borderThickness, 4f, 64f);
                 panel.slices.cornerSize = EditorGUILayout.Slider("Corner size", panel.slices.cornerSize, 8f, 96f);
 
@@ -7923,13 +7959,39 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 DrawPanelSliceRow(panel, "corner right-top", ref panel.slices.cornerRightTop, ref panel.slices.cornerRightTopPath);
                 DrawPanelSliceRow(panel, "corner right-bottom", ref panel.slices.cornerRightBottom, ref panel.slices.cornerRightBottomPath);
 
-                DrawUiPanelPreview(panel.slices);
+                DrawUiPanelPreview(panel);
+                if (GUILayout.Button("Open Preview Window"))
+                    SomersetUiPanelPreviewWindow.Open(panel);
                 if (EditorGUI.EndChangeCheck())
-                    PersistUiPanelDesignProfile("EditPanel");
+                {
+                    uiPanelUnsaved = true;
+                    uiPanelStatus = "Preview updated. Click Save UI Panels to write the design.";
+                    SomersetUiPanelPreviewWindow.RepaintOpen();
+                }
             }
             EditorGUILayout.EndVertical();
         }
         EditorGUILayout.EndScrollView();
+    }
+
+    static readonly string[] UiPanelSectionKeys = { "", "unit-info", "quest", "warband", "slots", "victory", "battle-legend", "other" };
+    static readonly string[] UiPanelSectionLabels = { "All", "Unit info", "Quest", "Warband", "Save slots", "Victory", "Battle legend", "Other" };
+
+    bool PanelMatchesSectionFilter(string section)
+    {
+        if (uiPanelSectionFilter <= 0 || uiPanelSectionFilter >= UiPanelSectionKeys.Length) return true;
+        return string.Equals(section, UiPanelSectionKeys[uiPanelSectionFilter], StringComparison.OrdinalIgnoreCase);
+    }
+
+    void OpenSelectedPanelPreview()
+    {
+        if (uiPanelDesignProfile == null)
+            uiPanelDesignProfile = EnsureUiPanelDesignAsset();
+        uiPanelDesignProfile?.EnsureDefaults();
+        if (uiPanelDesignProfile == null || uiPanelDesignProfile.panels == null || uiPanelDesignProfile.panels.Count == 0)
+            return;
+        int index = Mathf.Clamp(uiPanelSelected, 0, uiPanelDesignProfile.panels.Count - 1);
+        SomersetUiPanelPreviewWindow.Open(uiPanelDesignProfile.panels[index]);
     }
 
     void DrawPanelSliceRow(UiPanelDesign panel, string label, ref Sprite sprite, ref string path)
@@ -7960,22 +8022,60 @@ public class ArthurianArtArchitectWindow : EditorWindow
         EditorGUILayout.LabelField(" ", string.IsNullOrEmpty(path) ? "(no file)" : path, EditorStyles.miniLabel);
     }
 
-    void DrawUiPanelPreview(UiPanelSliceSet slices)
+    void DrawUiPanelPreview(UiPanelDesign panel)
     {
-        if (slices == null) return;
-        Rect r = GUILayoutUtility.GetRect(280f, 160f, GUILayout.ExpandWidth(true));
-        EditorGUI.DrawRect(r, new Color(0.08f, 0.09f, 0.11f, 1f));
-        float c = Mathf.Clamp(slices.cornerSize, 12f, 40f);
-        float b = Mathf.Clamp(slices.borderThickness, 6f, 28f);
-        DrawPreviewSprite(new Rect(r.x + c, r.y + c, r.width - c * 2f, r.height - c * 2f), slices.backpane);
-        DrawPreviewSprite(new Rect(r.x, r.y + c, b, r.height - c * 2f), slices.borderLeft);
-        DrawPreviewSprite(new Rect(r.xMax - b, r.y + c, b, r.height - c * 2f), slices.borderRight);
-        DrawPreviewSprite(new Rect(r.x + c, r.y, r.width - c * 2f, b), slices.borderTop);
-        DrawPreviewSprite(new Rect(r.x + c, r.yMax - b, r.width - c * 2f, b), slices.borderBottom);
-        DrawPreviewSprite(new Rect(r.x, r.yMax - c, c, c), slices.cornerLeftBottom);
-        DrawPreviewSprite(new Rect(r.x, r.y, c, c), slices.cornerLeftTop);
-        DrawPreviewSprite(new Rect(r.xMax - c, r.y, c, c), slices.cornerRightTop);
-        DrawPreviewSprite(new Rect(r.xMax - c, r.yMax - c, c, c), slices.cornerRightBottom);
+        if (panel == null) return;
+        panel.EnsureSlices();
+        UiPanelSliceSet slices = panel.slices;
+        Rect r = GUILayoutUtility.GetRect(280f, 180f, GUILayout.ExpandWidth(true));
+        DrawUiPanelPreviewRect(r, panel, slices, SamplePanelCopy(panel));
+    }
+
+    internal static void DrawUiPanelPreviewRect(Rect r, UiPanelDesign panel, UiPanelSliceSet slices, string sample)
+    {
+        Color fill = panel != null && panel.applyBackgroundColor
+            ? panel.backgroundColor
+            : new Color(0.08f, 0.09f, 0.11f, 1f);
+        EditorGUI.DrawRect(r, fill);
+        if (slices != null)
+        {
+            float c = Mathf.Clamp(slices.cornerSize, 12f, 40f);
+            float b = Mathf.Clamp(slices.borderThickness, 6f, 28f);
+            DrawPreviewSprite(new Rect(r.x + c, r.y + c, r.width - c * 2f, r.height - c * 2f), slices.backpane);
+            DrawPreviewSprite(new Rect(r.x, r.y + c, b, r.height - c * 2f), slices.borderLeft);
+            DrawPreviewSprite(new Rect(r.xMax - b, r.y + c, b, r.height - c * 2f), slices.borderRight);
+            DrawPreviewSprite(new Rect(r.x + c, r.y, r.width - c * 2f, b), slices.borderTop);
+            DrawPreviewSprite(new Rect(r.x + c, r.yMax - b, r.width - c * 2f, b), slices.borderBottom);
+            DrawPreviewSprite(new Rect(r.x, r.yMax - c, c, c), slices.cornerLeftBottom);
+            DrawPreviewSprite(new Rect(r.x, r.y, c, c), slices.cornerLeftTop);
+            DrawPreviewSprite(new Rect(r.xMax - c, r.y, c, c), slices.cornerRightTop);
+            DrawPreviewSprite(new Rect(r.xMax - c, r.yMax - c, c, c), slices.cornerRightBottom);
+        }
+        if (!string.IsNullOrEmpty(sample))
+        {
+            var style = new GUIStyle(EditorStyles.wordWrappedLabel) { alignment = TextAnchor.UpperLeft };
+            style.normal.textColor = new Color(0.94f, 0.9f, 0.78f, 1f);
+            GUI.Label(new Rect(r.x + 16f, r.y + 16f, r.width - 32f, r.height - 32f), sample, style);
+        }
+    }
+
+    internal static string SamplePanelCopy(UiPanelDesign panel)
+    {
+        if (panel == null) return "";
+        string id = panel.id ?? "";
+        if (id.StartsWith("unit-info", StringComparison.OrdinalIgnoreCase) || id == "unit-info")
+            return "UNIT INFO\nPeasant  HP 22  ATK 8  SPD 11\nHire  Negotiate  Train  Bookmark";
+        if (string.Equals(panel.section, "quest", StringComparison.OrdinalIgnoreCase))
+            return "QUEST / LEGENDS\nNeed: 2 Peasants\nSir Kay  locked";
+        if (string.Equals(panel.section, "warband", StringComparison.OrdinalIgnoreCase))
+            return "WARBAND\nUnits: 10/10\nFront  Back  extras";
+        if (string.Equals(panel.section, "slots", StringComparison.OrdinalIgnoreCase))
+            return "SAVE SLOTS\nSlot 1   Load   Save\nSlot 2   Load   Save\nSlot 3   Load   Save";
+        if (string.Equals(panel.section, "victory", StringComparison.OrdinalIgnoreCase))
+            return "VICTORY\nGold ledger   TOP UNITS\nDeaths   Survivors\nReward cards stay clickable";
+        if (string.Equals(panel.section, "battle-legend", StringComparison.OrdinalIgnoreCase))
+            return "BATTLE LEGEND\nAttack / Defend / verbs\nRelics and Need copy";
+        return string.IsNullOrEmpty(panel.displayName) ? panel.targetObjectName : panel.displayName;
     }
 
     static void DrawPreviewSprite(Rect rect, Sprite sprite)
@@ -8008,7 +8108,19 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Save HUD & Menu Buttons", GUILayout.Height(28)))
+        {
             PersistUiButtonDesignProfile("SaveButton");
+            uiButtonUnsaved = false;
+            uiButtonStatus = "Saved HUD and menu buttons. Play Mode will use this design.";
+        }
+        if (GUILayout.Button("Open Preview Window", GUILayout.Height(28)))
+        {
+            if (uiButtonDesignProfile.buttons != null && uiButtonDesignProfile.buttons.Count > 0)
+            {
+                int index = Mathf.Clamp(uiButtonSelected, 0, uiButtonDesignProfile.buttons.Count - 1);
+                SomersetUiButtonPreviewWindow.Open(uiButtonDesignProfile.buttons[index]);
+            }
+        }
         if (GUILayout.Button("Add Custom Button", GUILayout.Height(28)))
         {
             uiButtonDesignProfile.EnsureLists();
@@ -8023,9 +8135,13 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 fontColor = Color.white
             });
             uiButtonSelected = uiButtonDesignProfile.buttons.Count - 1;
-            PersistUiButtonDesignProfile("AddButton");
+            uiButtonUnsaved = true;
+            uiButtonStatus = "Custom button added. Preview, then Save HUD & Menu Buttons.";
         }
         EditorGUILayout.EndHorizontal();
+
+        if (uiButtonUnsaved)
+            EditorGUILayout.HelpBox("Preview only. Changes are visible now and write when you click Save HUD & Menu Buttons.", MessageType.Warning);
 
         if (!string.IsNullOrEmpty(uiButtonStatus))
             EditorGUILayout.HelpBox(uiButtonStatus, MessageType.None);
@@ -8100,8 +8216,14 @@ public class ArthurianArtArchitectWindow : EditorWindow
                 }
                 EditorGUILayout.EndHorizontal();
                 DrawButtonPreview(btn);
+                if (GUILayout.Button("Open Preview Window"))
+                    SomersetUiButtonPreviewWindow.Open(btn);
                 if (EditorGUI.EndChangeCheck())
-                    PersistUiButtonDesignProfile("EditButton");
+                {
+                    uiButtonUnsaved = true;
+                    uiButtonStatus = "Preview updated. Click Save HUD & Menu Buttons to write the design.";
+                    SomersetUiButtonPreviewWindow.RepaintOpen();
+                }
             }
             EditorGUILayout.EndVertical();
         }
@@ -8119,6 +8241,24 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             alignment = TextAnchor.MiddleCenter,
             fontSize = Mathf.Clamp(Mathf.RoundToInt(btn.fontSize), 10, 28),
+            fontStyle = btn.fontStyle == UiButtonFontStyle.Bold || btn.fontStyle == UiButtonFontStyle.BoldItalic
+                ? FontStyle.Bold
+                : (btn.fontStyle == UiButtonFontStyle.Italic ? FontStyle.Italic : FontStyle.Normal)
+        };
+        style.normal.textColor = btn.fontColor;
+        GUI.Label(r, btn.lockTitle ? UiButtonDesignProfile.HudLegendsTitle : (string.IsNullOrEmpty(btn.title) ? btn.displayName : btn.title), style);
+    }
+
+    internal static void DrawButtonPreviewRect(Rect r, UiButtonDesign btn)
+    {
+        if (btn == null) return;
+        EditorGUI.DrawRect(r, new Color(0.16f, 0.18f, 0.22f, 1f));
+        if (btn.fillSprite != null && btn.fillSprite.texture != null)
+            GUI.DrawTexture(r, btn.fillSprite.texture, ScaleMode.StretchToFill, true);
+        var style = new GUIStyle(EditorStyles.boldLabel)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Mathf.RoundToInt(btn.fontSize), 10, 36),
             fontStyle = btn.fontStyle == UiButtonFontStyle.Bold || btn.fontStyle == UiButtonFontStyle.BoldItalic
                 ? FontStyle.Bold
                 : (btn.fontStyle == UiButtonFontStyle.Italic ? FontStyle.Italic : FontStyle.Normal)
@@ -8228,6 +8368,85 @@ public class ArthurianArtArchitectWindow : EditorWindow
             AssetDatabase.AddObjectToAsset(created.atlasTexture, destAsset);
         AssetDatabase.SaveAssets();
         return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(destAsset) ?? created;
+    }
+}
+
+/// <summary>Unsaved Tab 9 panel preview. Save UI Panels writes the design.</summary>
+public class SomersetUiPanelPreviewWindow : EditorWindow
+{
+    [System.NonSerialized] UiPanelDesign design;
+
+    public static void Open(UiPanelDesign panel)
+    {
+        var win = GetWindow<SomersetUiPanelPreviewWindow>("UI Panel Preview");
+        win.minSize = new Vector2(420f, 320f);
+        win.design = panel;
+        win.Show();
+        win.Focus();
+        win.Repaint();
+    }
+
+    public static void RepaintOpen()
+    {
+        var windows = Resources.FindObjectsOfTypeAll<SomersetUiPanelPreviewWindow>();
+        if (windows == null) return;
+        for (int i = 0; i < windows.Length; i++)
+            windows[i]?.Repaint();
+    }
+
+    void OnGUI()
+    {
+        EditorGUILayout.LabelField("Panel preview — unsaved until Save UI Panels", EditorStyles.boldLabel);
+        if (design == null)
+        {
+            EditorGUILayout.HelpBox("Select a panel on Tab 9 · UI Panels, then Open Preview Window.", MessageType.Info);
+            return;
+        }
+        design.EnsureSlices();
+        EditorGUILayout.LabelField(design.displayName + "  →  " + design.targetObjectName);
+        EditorGUILayout.LabelField("Section", UiPanelDesignProfile.SectionLabel(design.section));
+        Rect r = GUILayoutUtility.GetRect(360f, 240f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        ArthurianArtArchitectWindow.DrawUiPanelPreviewRect(
+            r, design, design.slices, ArthurianArtArchitectWindow.SamplePanelCopy(design));
+        EditorGUILayout.HelpBox("This window shows the current edit. Click Save UI Panels on Tab 9 to write Play Mode.", MessageType.None);
+    }
+}
+
+/// <summary>Unsaved Tab 10 button preview. Save HUD & Menu Buttons writes the design.</summary>
+public class SomersetUiButtonPreviewWindow : EditorWindow
+{
+    [System.NonSerialized] UiButtonDesign design;
+
+    public static void Open(UiButtonDesign button)
+    {
+        var win = GetWindow<SomersetUiButtonPreviewWindow>("HUD Button Preview");
+        win.minSize = new Vector2(360f, 180f);
+        win.design = button;
+        win.Show();
+        win.Focus();
+        win.Repaint();
+    }
+
+    public static void RepaintOpen()
+    {
+        var windows = Resources.FindObjectsOfTypeAll<SomersetUiButtonPreviewWindow>();
+        if (windows == null) return;
+        for (int i = 0; i < windows.Length; i++)
+            windows[i]?.Repaint();
+    }
+
+    void OnGUI()
+    {
+        EditorGUILayout.LabelField("Button preview — unsaved until Save HUD & Menu Buttons", EditorStyles.boldLabel);
+        if (design == null)
+        {
+            EditorGUILayout.HelpBox("Select a button on Tab 10, then Open Preview Window.", MessageType.Info);
+            return;
+        }
+        EditorGUILayout.LabelField(design.displayName + "  →  " + design.objectName);
+        Rect r = GUILayoutUtility.GetRect(280f, 64f, GUILayout.ExpandWidth(true));
+        ArthurianArtArchitectWindow.DrawButtonPreviewRect(r, design);
+        EditorGUILayout.HelpBox("HUD Legends title stays Legends. Click Save HUD & Menu Buttons on Tab 10 to write Play Mode.", MessageType.None);
     }
 }
 

@@ -1,4 +1,4 @@
-tip: grudge-legend-cs0103
+tip: architect-panel-design-sections
 UiPanelDesignProfile (Architect Tab 9)
 =====================================
 Live Play Mode path: Assets/Resources/UiPanelDesignProfile.asset
@@ -8,5 +8,7 @@ Each panel uses: backpane, border left, border right, border top, border bottom,
 corner left-bottom, corner left-top, corner right-top, corner right-bottom.
 
 Created/ensured by Art & Stage Architect → Tab 9 · UI Panels.
+Sections: Unit info, Quest / Legends, Warband, Save slots, Victory, Battle legend.
+Preview windows show unsaved edits. Save UI Panels writes Play Mode.
 Play Mode: SomersetUiDesignApplier dresses matching HUD / menu panels.
 HUD Legends label stays Legends.

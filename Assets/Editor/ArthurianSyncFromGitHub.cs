@@ -1,4 +1,4 @@
-// tip: grudge-legend-cs0103 — Force Sync lands 10-tab Architect with Tab 9 UI Panels and Tab 10 HUD buttons; SoftPromote Persist untouched.
+// tip: architect-panel-design-sections — Force Sync lands 10-tab Architect with Tab 9 UI Panels and Tab 10 HUD buttons; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -183,7 +183,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "0f4842cf93a78e98581dfb09f4d9d8a9304bea64"; // pin → grudge-legend-cs0103 feature 0f4842c
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "grudge-legend-cs0103";
+    private const string ExpectedPackageId = "architect-panel-design-sections";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -209,6 +209,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "grudge-legend-cs0103",
             "architect-ui-panel-buttons",
             "fear-price-compile-pin",
             "survivors-promotions-scroll",
@@ -532,7 +533,7 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
-        // tip: grudge-legend-cs0103 — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
+        // tip: architect-panel-design-sections — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         // tip: overhaul-autobattler-cs0246 — TipLadder overwrites AutoBattlerEngine immediately after GameLoop.
@@ -1305,7 +1306,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                 || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
-                || body.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction / fear-price hire callers)";
                 return false;
@@ -1492,7 +1493,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || body.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
-                || body.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -1920,7 +1921,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
-                || body.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels / fear-price hire members";
                 return false;
@@ -1946,13 +1947,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
                 return false;
             }
-            // tip: grudge-legend-cs0103 — Tab 9/10 profiles + Play Mode applier live in GameDataTypes.
+            // tip: architect-panel-design-sections — Tab 9/10 profiles + Play Mode applier live in GameDataTypes.
             if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0
+                || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0
                 || body.IndexOf("cornerLeftBottom", StringComparison.Ordinal) < 0
-                || body.IndexOf("HudLegendsTitle", StringComparison.Ordinal) < 0)
+                || body.IndexOf("HudLegendsTitle", StringComparison.Ordinal) < 0
+                || body.IndexOf("applyBackgroundColor", StringComparison.Ordinal) < 0
+                || body.IndexOf("SlotsPanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("LegendPanel", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing UiPanelDesignProfile / UiButtonDesignProfile / SomersetUiDesignApplier";
                 return false;
@@ -1965,7 +1969,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                 || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                || body.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
             {
                 why = "WarbandAutosave missing fearPriceSchema / wavesWonThisRun / pewUnrecruitedWaves";
                 return false;
@@ -2044,7 +2048,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("SomersetUiDesignApplier.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetUiDesignApplier thin partial missing";
                 return false;
@@ -2163,7 +2167,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("DrawHudButtonsTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("10 · HUD & Menu Buttons", StringComparison.Ordinal) < 0
                 || body.IndexOf("corner left-bottom", StringComparison.Ordinal) < 0
-                || body.IndexOf("Accepts png, jpeg, and jpg", StringComparison.Ordinal) < 0)
+                || body.IndexOf("Accepts png, jpeg, and jpg", StringComparison.Ordinal) < 0
+                || body.IndexOf("SomersetUiPanelPreviewWindow", StringComparison.Ordinal) < 0
+                || body.IndexOf("SlotsPanel", StringComparison.Ordinal) < 0)
             {
                 why = "Architect Tab 7/8/9/10 missing Combat Timeline, Playlist, UI Panels, or HUD buttons";
                 return false;
@@ -2675,7 +2681,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Persistence/GrudgeSaveManager.cs",
         "Assets/Scripts/Persistence/LegendUnlockManager.cs",
         "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
-        // tip: grudge-legend-cs0103 — AtomicCritical autosave fear-price fields with GameLoop restore.
+        // tip: architect-panel-design-sections — AtomicCritical autosave fear-price fields with GameLoop restore.
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         "Assets/Scripts/Systems/PerkDraftManager.cs",
         "Assets/Scripts/Systems/CardFusionSystem.cs",
@@ -3102,7 +3108,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
                         || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                         || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-                        || body.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0))
+                        || body.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed / fear-price hire members (" + source + ")");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
@@ -3659,7 +3665,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("MusicPlaylistProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase)) continue;
-                    // tip: grudge-legend-cs0103 — never wipe Tab 9/10 profiles or Play Mode applier.
+                    // tip: architect-panel-design-sections — never wipe Tab 9/10 profiles or Play Mode applier.
                     if (rel.EndsWith("UiPanelDesignProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("UiButtonDesignProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("SomersetUiDesignApplier.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -4200,7 +4206,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
                 || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-                || text.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0)
+                || text.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
                 throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/CharacterDatabase embed bad or missing fear-price hire members (" + source + ")");
             WriteReplacing(dest, text, deleteFirst: true);
             VerifyOnDisk(gdt, dest, relaxPackageId: true);
@@ -4283,7 +4289,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (g.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
             || g.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
             || g.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-            || g.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0)
+            || g.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0)
             errors?.Add("HardRestore: GameDataTypes missing fear-price hire members");
         if (okFiles != null && !okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
     }
@@ -4360,7 +4366,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                 || text.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
-                || text.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0
+                || text.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -4828,7 +4834,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                         || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                        || text.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0))
                     throw new Exception("WarbandAutosave missing unlockedDraftCap / fearPriceSchema / wavesWonThisRun");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
@@ -4844,7 +4850,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: grudge-legend-cs0103 — rewrite GameDataTypes hire members and WarbandAutosave fear-price
+    /// tip: architect-panel-design-sections — rewrite GameDataTypes hire members and WarbandAutosave fear-price
     /// fields with GameLoop / Church / PaperDoll / ThiefTax callers. Stale Force Sync can land
     /// newer callers against older type files (CS1061). SoftPromote Persist untouched.
     /// </summary>
@@ -4875,13 +4881,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                         || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
-                        || text.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing fear-price hire members");
                 if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                         || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                        || text.IndexOf("grudge-legend-cs0103", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("architect-panel-design-sections", StringComparison.Ordinal) < 0))
                     throw new Exception("WarbandAutosave missing fearPriceSchema / wavesWonThisRun");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
@@ -6353,7 +6359,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("pewUnrecruitedWaves")
                    && body.Contains("fearPriceSchema")
                    && body.Contains("wavesWonThisRun")
-                   && body.Contains("grudge-legend-cs0103")
+                   && body.Contains("architect-panel-design-sections")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] MARCH TO WAR")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] GameLoopManager.Awake");
         }
@@ -6500,7 +6506,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("pewUnrecruitedWaves")
                    && body.Contains("class PewHireCostBadge")
                    && body.Contains("church-panels-fear-price")
-                   && body.Contains("grudge-legend-cs0103");
+                   && body.Contains("architect-panel-design-sections");
         }
 
         if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
@@ -6844,7 +6850,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("VictoryPromotionPanel")
                    && body.Contains("survivors-promotions-scroll")
                    && body.Contains("PewHireCostBadge")
-                   && body.Contains("grudge-legend-cs0103")
+                   && body.Contains("architect-panel-design-sections")
                    && body.Contains("FavoriteHeartStrip") // destroy leftover strip from old Sync scenes
                    && !body.Contains("void RebuildFavoriteStrip(")
                    && !body.Contains("nextRunButtonWired")
@@ -7392,7 +7398,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("fearPriceSchema")
                    && body.Contains("wavesWonThisRun")
                    && body.Contains("pewUnrecruitedWaves")
-                   && body.Contains("grudge-legend-cs0103");
+                   && body.Contains("architect-panel-design-sections");
         }
 
         if (rel.EndsWith("GrudgeSaveManager.cs", StringComparison.OrdinalIgnoreCase))
@@ -7481,7 +7487,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: get-hit-slot — Tab 7 seeds Get Hit and tags it as the battle hit slot.
         if (!body.Contains("get_hit") || !body.Contains("Get Hit") || !body.Contains("battle Block"))
             return false;
-        // tip: grudge-legend-cs0103 — live tip window is 10-tab. Keep 8/7-tab enum strings in comments
+        // tip: architect-panel-design-sections — live tip window is 10-tab. Keep 8/7-tab enum strings in comments
         // so a stale Downloads Sync still finds CombatTimeline / MusicPlaylist tokens on first overwrite.
         bool tenTabArchitect = body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }");
         if (!tenTabArchitect)
@@ -7492,7 +7498,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             || !body.Contains("DrawUiPanelsTab")
             || !body.Contains("9 · UI Panels")
             || !body.Contains("DrawHudButtonsTab")
-            || !body.Contains("10 · HUD & Menu Buttons"))
+            || !body.Contains("10 · HUD & Menu Buttons")
+            || !body.Contains("SomersetUiPanelPreviewWindow")
+            || !body.Contains("SlotsPanel"))
             return false;
         if (!body.Contains("Sheet Splicer")) return false;
         if (!body.Contains("Manual Box Crop")) return false;
@@ -7720,6 +7728,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                           && body.Contains("DrawUiPanelsTab")
                           && body.Contains("10 · HUD & Menu Buttons")
                           && body.Contains("DrawHudButtonsTab")
+                          && body.Contains("SomersetUiPanelPreviewWindow")
                           && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }");
             bool ui = body.Contains("UiBuildId");
             bool remnant = body.Contains("Paper-Doll Unit Generator")

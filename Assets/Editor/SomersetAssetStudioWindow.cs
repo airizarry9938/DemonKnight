@@ -24,7 +24,9 @@ public class SomersetAssetStudioWindow : EditorWindow
         EditorGUILayout.LabelField("Last Knights of Somerset — Visual Database", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
             "UI panels and HUD / menu buttons are designed on Art & Stage Architect tabs 9 and 10.\n"
-            + "Somerset / UI Panel Designer · Somerset / HUD & Menu Button Designer.\n"
+            + "Tab 9 sections: Unit info, Quest / Legends, Warband, Save slots, Victory, Battle legend.\n"
+            + "Preview windows show unsaved changes. Save writes Play Mode.\n"
+            + "Somerset / UI Panel Designer · Somerset / HUD & Menu Button Designer · Somerset / UI Panel Preview.\n"
             + "HUD label stays Legends. Visual database fields below are unchanged.",
             MessageType.Info);
         EditorGUILayout.BeginHorizontal();
