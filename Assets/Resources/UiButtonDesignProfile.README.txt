@@ -1,4 +1,4 @@
-tip: architect-panel-design-sections
+tip: force-sync-cs0246-types
 UiButtonDesignProfile (Architect Tab 10)
 =======================================
 Live Play Mode path: Assets/Resources/UiButtonDesignProfile.asset

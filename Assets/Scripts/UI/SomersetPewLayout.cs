@@ -1,3 +1,4 @@
+// tip: force-sync-cs0246-types — Force Delete must never wipe SomersetPewLayout; Church and TownSplit CS0246 if this type file is gone.
 using System;
 using UnityEngine;
 using UnityEngine.UI;
