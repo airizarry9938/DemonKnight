@@ -1,3 +1,4 @@
+// tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
 // tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
@@ -2808,7 +2809,9 @@ namespace ArthurianAutobattler
             // Snapshot before March (pre-disband). Wave-end EnsureDisbanded overwrites this.
             AutosaveWarband();
             if (townCanvasObj != null) townCanvasObj.SetActive(false);
+            // tip: fight-video-after-march — arena and visualizer must exist before video Play and the first-frame wait.
             EnsureBattlefieldArenaActive();
+            battleEngine?.EnsureBattleHosts();
             DemonKnightCompatApi.PrepareBattlefield();
             try
             {
@@ -2831,15 +2834,19 @@ namespace ArthurianAutobattler
         void EnsureBattlefieldArenaActive()
         {
             if (battlefieldArenaObj == null)
-                battlefieldArenaObj = BattlefieldVisualizer.FindBattlefieldArenaIncludingInactive();
+                battlefieldArenaObj = BattlefieldVisualizer.EnsureBattlefieldArena();
             if (battlefieldArenaObj != null && !battlefieldArenaObj.activeSelf)
                 battlefieldArenaObj.SetActive(true);
         }
 
         System.Collections.IEnumerator StartBattleAfterVideoReady(List<RecruitInstance> party)
         {
+            EnsureBattlefieldArenaActive();
+            battleEngine?.EnsureBattleHosts();
             var viz = BattlefieldVisualizer.Instance
                       ?? FindFirstObjectByType<BattlefieldVisualizer>();
+            if (viz != null && !viz.BattleVideoWaitingForFirstFrame)
+                viz.ApplyVideoBackground();
             float waited = 0f;
             const float timeout = 2.5f;
             while (viz != null && viz.BattleVideoWaitingForFirstFrame && waited < timeout)

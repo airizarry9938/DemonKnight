@@ -1,3 +1,4 @@
+// tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
 // tip: battle-visualizer-cs0136 — BattlefieldVisualizer FitStillBackgroundToVideoPlane uses distinct videoNativeW/H locals so CS0136 does not block compile; fight video still copies onto a SpriteRenderer; SoftPromote Persist untouched.
 // tip: fight-background-video — battle video draws on a SpriteRenderer above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
@@ -237,11 +238,17 @@ namespace ArthurianAutobattler
                 arena = loop.battlefieldArenaObj.transform;
             if (arena == null)
             {
-                GameObject found = FindBattlefieldArenaIncludingInactive();
+                GameObject found = EnsureBattlefieldArena();
                 if (found != null) arena = found.transform;
             }
-            if (arena == null) return;
+            if (arena == null)
+            {
+                Debug.LogWarning("[DemonKnight] Battle video skipped — BattlefieldArena missing.");
+                return;
+            }
             arenaRoot = arena;
+            if (loop != null && loop.battlefieldArenaObj == null)
+                loop.battlefieldArenaObj = arena.gameObject;
             EnsureParallaxHost();
 
             if (battleBackground == null)
@@ -281,6 +288,40 @@ namespace ArthurianAutobattler
                 return t.gameObject;
             }
             return null;
+        }
+
+        /// <summary>
+        /// Downloads scenes often never ran the Arthurian scene build, so BattlefieldArena
+        /// is absent. March still starts combat on the slot grid, and ApplyVideoBackground
+        /// used to return before any battle-video log. Create the arena host when missing.
+        /// Leave a newly created arena inactive until March activates it.
+        /// tip: fight-video-after-march
+        /// </summary>
+        public static GameObject EnsureBattlefieldArena()
+        {
+            GameObject found = FindBattlefieldArenaIncludingInactive();
+            if (found != null) return found;
+
+            var arena = new GameObject("BattlefieldArena");
+            var bgGo = new GameObject("BattleBackground", typeof(SpriteRenderer));
+            bgGo.transform.SetParent(arena.transform, false);
+            bgGo.transform.localPosition = new Vector3(0f, 0f, 1.6f);
+            bgGo.transform.localScale = new Vector3(BattleVideoPlaneWidth, BattleVideoPlaneHeight, 1f);
+            var bgSr = bgGo.GetComponent<SpriteRenderer>();
+            bgSr.color = new Color(0.22f, 0.16f, 0.12f, 1f);
+            bgSr.sortingOrder = -20;
+
+            var playerSlotsRoot = new GameObject("PlayerSlots");
+            playerSlotsRoot.transform.SetParent(arena.transform, false);
+            var enemySlotsRoot = new GameObject("EnemySlots");
+            enemySlotsRoot.transform.SetParent(arena.transform, false);
+
+            arena.SetActive(false);
+            var loop = GameLoopManager.Instance;
+            if (loop != null && loop.battlefieldArenaObj == null)
+                loop.battlefieldArenaObj = arena;
+            Debug.Log("[DemonKnight] BattlefieldArena missing — created a runtime arena for the fight video.");
+            return arena;
         }
 
         /// <summary>True while a clip was asked to play and no video frame has been copied yet.</summary>
@@ -451,7 +492,11 @@ namespace ArthurianAutobattler
             if (arenaRoot == null)
             {
                 ResolveArenaBindings();
-                if (arenaRoot == null) return;
+                if (arenaRoot == null)
+                {
+                    Debug.LogWarning("[DemonKnight] Battle video skipped — BattlefieldArena missing.");
+                    return;
+                }
             }
 
             EnsureVideoSurface(arenaRoot);

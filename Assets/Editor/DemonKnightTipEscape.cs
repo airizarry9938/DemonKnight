@@ -1,3 +1,4 @@
+// tip: fight-video-after-march — March binds or creates BattlefieldArena before the fight video; a missing arena no longer skips Play with no log; SoftPromote Persist untouched.
 // tip: enemy-stun — enemy d6 face 6 is Stun; a landed stun skips the targeted player unit's next dice roll turn; SoftPromote Persist untouched.
 // tip: pew-change-exclamation — ! above a changed pew sprite until LMB select; SoftPromote Persist untouched.
 // tip: fight-video-start-order — March waits for the first copied battle video frame before combat; SoftPromote Persist untouched.
@@ -155,7 +156,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "enemy-stun";
+    public const string TipPackageId = "fight-video-after-march";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1400,6 +1401,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1439,6 +1441,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1635,6 +1638,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("GetEntityId", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
@@ -1753,7 +1757,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "06f9796a74607b8c763015178634f2f45f791f8f"; // HardTip SHA fallback → enemy-stun feature 06f9796
+            hard = "b09f52ff29785dca8ab7ac8d595a0e63aaa567f0"; // HardTip SHA fallback → fight-video-after-march feature b09f52f
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1843,7 +1847,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (enemy-stun)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (fight-video-after-march)", false, 0)]
     
     public static void EscapeMenu()
     {
@@ -3014,6 +3018,7 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("unity-slow-open", StringComparison.Ordinal) < 0
                 || body.IndexOf("safe-mode-ignore", StringComparison.Ordinal) < 0
                 || body.IndexOf("enemy-stun", StringComparison.Ordinal) < 0
+                || body.IndexOf("fight-video-after-march", StringComparison.Ordinal) < 0
                 || body.IndexOf("pew-change-exclamation", StringComparison.Ordinal) < 0
                 || body.IndexOf("fight-video-start-order", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-visualizer-cs0136", StringComparison.Ordinal) < 0
