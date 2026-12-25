@@ -1562,6 +1562,8 @@ public static class ArthurianMenuBootstrap
                     || body.TrimStart().StartsWith("404", StringComparison.OrdinalIgnoreCase)
                     || body.TrimStart().StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase))
                     throw new Exception("empty/404");
+                if (body.IndexOf(DiagnoseExpectedPackageId, StringComparison.Ordinal) < 0)
+                    throw new Exception("stale Diagnose body missing " + DiagnoseExpectedPackageId);
                 return body;
             }
             catch (Exception ex)

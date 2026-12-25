@@ -3750,9 +3750,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: overhaul-autobattler-cs0246 — API rate-limit still prefers github.com commits/main over keyboard-selector cache or HardTip.
             string mainWhileLimited = TryResolveMainShaFromGithubPage(now);
             if (!string.IsNullOrEmpty(mainWhileLimited)) return mainWhileLimited;
-            if (!string.IsNullOrEmpty(cached) && cached.Length == 40)
+            if (!string.IsNullOrEmpty(cached) && cached.Length == 40 && CachedMainShaStillCurrent(cached))
             {
-                Debug.LogWarning("[DemonKnight] ResolveMainSha still rate-limited — using stale cache " + cached);
+                Debug.LogWarning("[DemonKnight] ResolveMainSha still rate-limited — using cache " + cached);
                 return cached;
             }
             Debug.LogWarning("[DemonKnight] ResolveMainSha rate-limited — HardTipCommitSha (no thrash)");
@@ -3809,7 +3809,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: overhaul-autobattler-cs0246 — commits/main on github.com is not api.github.com; use it before cache or HardTip.
         string mainPage = TryResolveMainShaFromGithubPage(now);
         if (!string.IsNullOrEmpty(mainPage)) return mainPage;
-        if (!string.IsNullOrEmpty(cached) && cached.Length == 40) return cached;
+        if (!string.IsNullOrEmpty(cached) && cached.Length == 40 && CachedMainShaStillCurrent(cached)) return cached;
         return HardTipCommitSha;
     }
 

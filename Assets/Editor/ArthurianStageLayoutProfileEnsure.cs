@@ -2244,7 +2244,7 @@ if (n > 0)
     {
         try
         {
-            using var wc = new WebClient();
+            using var wc = new EscapeTimeoutWebClient();
             wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
             wc.Headers.Add("User-Agent", "DemonKnight-EscapeBreakglass/" + TipPackageId);
             wc.Headers.Add("Accept", "application/vnd.github.v3+json");
@@ -2266,34 +2266,66 @@ if (n > 0)
         return null;
     }
 
+    sealed class EscapeTimeoutWebClient : WebClient
+    {
+        const int TimeoutMs = 20000;
+
+        protected override WebRequest GetWebRequest(Uri address)
+        {
+            WebRequest request = base.GetWebRequest(address);
+            request.Timeout = TimeoutMs;
+            if (request is HttpWebRequest http)
+                http.ReadWriteTimeout = TimeoutMs;
+            return request;
+        }
+    }
+
     static string DownloadMainFirst(string rel, string tip)
     {
-        string bust = "t=" + DateTime.UtcNow.Ticks;
-        // Tip + main ONLY — never HardTip (that re-lands breakglass).
-        string[] shas = { tip, "main" };
-        Exception last = null;
-        foreach (string sha in shas)
+        try
         {
-            if (string.IsNullOrEmpty(sha)) continue;
-            string[] urls =
+            if (ArthurianSyncFromGitHub.TryGetForceSyncCachedBody(rel, out string cached)
+                && !LooksTiny404(cached) && cached.Length > 80)
+                return cached;
+        }
+        catch { /* Sync host missing mid-upgrade */ }
+
+        string sha = tip;
+        try
+        {
+            string runSha = ArthurianSyncFromGitHub.ResolveMainSha();
+            if (!string.IsNullOrEmpty(runSha) && runSha.Length >= 7) sha = runSha;
+        }
+        catch { /* Sync host missing */ }
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        Exception last = null;
+        for (int i = 0; i < refs.Length; i++)
+        {
+            string url = RawBase + refs[i] + "/" + rel;
+            try
             {
-                RawBase + sha + "/" + rel + "?" + bust,
-                RawBase + sha + "/" + rel,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
-            };
-            foreach (string url in urls)
-            {
-                try
+                using var wc = new EscapeTimeoutWebClient();
+                wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                wc.Headers.Add("User-Agent", "DemonKnight-EscapeBreakglass/" + TipPackageId);
+                wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                string body = wc.DownloadString(url);
+                if (!LooksTiny404(body) && body.Length > 80)
                 {
-                    using var wc = new WebClient();
-                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
-                    wc.Headers.Add("User-Agent", "DemonKnight-EscapeBreakglass/" + TipPackageId);
-                    wc.Headers.Add("Cache-Control", "no-cache, no-store");
-                    string body = wc.DownloadString(url);
-                    if (!LooksTiny404(body) && body.Length > 80) return body;
-                    last = new Exception("tiny/404 " + url);
+                    try { ArthurianSyncFromGitHub.RememberForceSyncBody(rel, body); } catch { /* ignore */ }
+                    return body;
                 }
-                catch (Exception ex) { last = ex; }
+                last = new Exception("tiny/404 " + url);
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                string msg = ex.Message ?? "";
+                if (ex is WebException web && web.Status == WebExceptionStatus.Timeout
+                    || msg.IndexOf("timed out", StringComparison.OrdinalIgnoreCase) >= 0)
+                    throw new Exception("download timed out for " + rel + ": " + msg);
             }
         }
         throw last ?? new Exception("download failed " + rel);

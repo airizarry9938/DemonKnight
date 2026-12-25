@@ -853,66 +853,69 @@ public static class DemonKnightTipEscape
     /// tip: fix-enter-church-full-hosts — HardTip FIRST then main then tip; reject until EnsureExists markers land.
     /// Fixes silent-boot CDN tip SHA returning body without EnsureExists (HardWrite threw, disk stuck).
     /// </summary>
-    static string DownloadEnsureExistsHostRaw(string rel, string tip, System.Func<string, bool> ok)
+    static string DownloadTipEscapeOnce(string rel, string preferredSha, System.Func<string, string> reject)
     {
-        if (TryCachedForceSyncBody(rel, out string cachedEnsure) && ok(cachedEnsure))
-            return cachedEnsure;
-        Exception last = null;
-        string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
-        var shas = new System.Collections.Generic.List<string>();
-        // HardTip FIRST for EnsureExists hosts — tip/main CDN can lag on silent-boot.
+        if (TryCachedForceSyncBody(rel, out string cached))
+        {
+            string cachedWhy = reject != null ? reject(cached) : null;
+            if (string.IsNullOrEmpty(cachedWhy))
+                return cached;
+        }
+        string sha = preferredSha;
         try
         {
-            string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
-            if (!string.IsNullOrEmpty(hard) && hard.Length >= 7) shas.Add(hard);
+            string runSha = ArthurianSyncFromGitHub.ResolveMainSha();
+            if (!string.IsNullOrEmpty(runSha) && runSha.Length >= 7)
+                sha = runSha;
         }
-        catch { /* ignore */ }
-        shas.Add("main");
-        if (!string.IsNullOrEmpty(tip) && tip.Length >= 7
-            && !shas.Exists(s => string.Equals(s, tip, StringComparison.OrdinalIgnoreCase)))
-            shas.Add(tip);
-        // Previous ensure-loop feature SHA (merged #111) — known good EnsureExists bodies.
-        const string ensureLoopFeature = "90466581f389a356aa80dda6b912006b737309ed";
-        if (!shas.Exists(s => string.Equals(s, ensureLoopFeature, StringComparison.OrdinalIgnoreCase)))
-            shas.Add(ensureLoopFeature);
-
-        foreach (string sha in shas)
+        catch { /* Sync host missing mid-upgrade */ }
+        if (string.IsNullOrEmpty(sha) || sha.Length < 7)
+            sha = "main";
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        Exception last = null;
+        for (int i = 0; i < refs.Length; i++)
         {
-            // tip: mainmenuui-full-host — raw FIRST (jsDelivr@main MainMenuUI was ~34KB partial).
-            string[] urls =
+            string url = RawBase + refs[i] + "/" + rel;
+            try
             {
-                RawBase + sha + "/" + rel + "?" + bust,
-                RawBase + sha + "/" + rel,
-                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
-            };
-            foreach (string url in urls)
+                string body = DownloadTipEscapeString(url);
+                string why = reject != null ? reject(body) : null;
+                if (!string.IsNullOrEmpty(why))
+                    throw new Exception(why);
+                RememberForceSyncBody(rel, body);
+                return body;
+            }
+            catch (Exception ex)
             {
-                try
-                {
-                    string body = DownloadTipEscapeString(url);
-                    if (LooksTiny404(body) || body.Length <= 80)
-                    {
-                        last = new Exception("tiny/404 via " + url);
-                        continue;
-                    }
-                    if (!ok(body))
-                    {
-                        last = new Exception("stale body missing EnsureExists via " + url);
-                        continue;
-                    }
-                    Debug.Log("[DemonKnight] EnsureExists host download OK " + rel + " via " + url);
-                    return body;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                    if (IsDownloadTimeout(ex)) throw;
-                }
+                last = ex;
+                if (IsDownloadTimeout(ex))
+                    throw new Exception("download timed out for " + rel + " via raw@" + refs[i] + ": " + ex.Message);
             }
         }
-        throw last ?? new Exception("EnsureExists host download failed for " + rel);
+        throw last ?? new Exception("download failed for " + rel);
+    }
+
+    static string TipLadderDownloadReject(string rel, string body)
+    {
+        if (LooksTiny404(body) || string.IsNullOrEmpty(body) || body.Length <= 80)
+            return "tiny/404";
+        if (!TipLadderBodyOkLocal(rel, body, out string why))
+            return why ?? "stale TipLadder body";
+        return null;
+    }
+
+    static string DownloadEnsureExistsHostRaw(string rel, string tip, System.Func<string, bool> ok)
+    {
+        return DownloadTipEscapeOnce(rel, tip, body =>
+        {
+            if (LooksTiny404(body) || string.IsNullOrEmpty(body) || body.Length <= 80)
+                return "tiny/404";
+            if (ok != null && !ok(body))
+                return "stale body missing EnsureExists";
+            return null;
+        });
     }
 
     public static int HardWriteTipLadderFromMainLocal(System.Collections.Generic.List<string> errors = null)
@@ -1071,50 +1074,7 @@ public static class DemonKnightTipEscape
     /// </summary>
     static string DownloadHardTipPinnedActorLocal(string rel)
     {
-        if (TryCachedForceSyncBody(rel, out string cachedPin))
-            return cachedPin;
-        string hard;
-        try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
-        catch { hard = null; }
-        if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            throw new Exception("HardTipCommitSha unset for TipEscape HardTip-pin " + rel);
-        Exception last = null;
-        for (int attempt = 0; attempt < 4; attempt++)
-        {
-            string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N") + "&a=" + attempt;
-            string[] urls =
-            {
-                RawBase + hard + "/" + rel + "?" + bust,
-                RawBase + hard + "/" + rel,
-                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + hard,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel + "?" + bust,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + hard + "/" + rel,
-            };
-            foreach (string url in urls)
-            {
-                try
-                {
-                    string body = DownloadTipEscapeString(url);
-                    if (LooksTiny404(body) || body.Length <= 80)
-                    {
-                        last = new Exception("tiny/404 HardTip");
-                        continue;
-                    }
-                    if (!TipLadderBodyOkLocal(rel, body, out string why))
-                    {
-                        last = new Exception("HardTip body rejected: " + why);
-                        continue;
-                    }
-                    return body;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                    if (IsDownloadTimeout(ex)) throw;
-                }
-            }
-        }
-        throw last ?? new Exception("HardTip-pin download failed " + rel);
+        return DownloadTipEscapeOnce(rel, null, body => TipLadderDownloadReject(rel, body));
     }
 
     /// <summary>
@@ -1124,164 +1084,7 @@ public static class DemonKnightTipEscape
     /// </summary>
     static string DownloadTipLadderRawMainLocal(string rel, string tip)
     {
-        if (TryCachedForceSyncBody(rel, out string cachedLadder))
-            return cachedLadder;
-        Exception last = null;
-        string bust = "t=" + DateTime.UtcNow.Ticks + "&r=" + Guid.NewGuid().ToString("N");
-        var shas = new System.Collections.Generic.List<string>();
-        bool pinFirst = IsTipEscapeHardTipFirstPath(rel);
-        // tip: tipladder-church-lambda-pin — HardTip FIRST for GameLoop/UVA/VSB/Church.
-        if (pinFirst)
-        {
-            try
-            {
-                string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
-                if (!string.IsNullOrEmpty(hard) && hard.Length >= 7)
-                    shas.Add(hard);
-            }
-            catch { /* ignore */ }
-        }
-        // tip: tab7-battle-custom-frames — player prefers raw@main so a cached #190 SHA cannot restale CS0103.
-        if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
-            && !shas.Exists(s => string.Equals(s, "main", StringComparison.OrdinalIgnoreCase)))
-            shas.Add("main");
-        if (!string.IsNullOrEmpty(tip) && tip.Length >= 7
-            && !shas.Exists(s => string.Equals(s, tip, StringComparison.OrdinalIgnoreCase)))
-            shas.Add(tip);
-        // tip: force-pair-method-def-live — raw@main TipEscape CDN lagged (#105); prefer tip SHA + jsDelivr before raw@main.
-        if (!shas.Exists(s => string.Equals(s, "main", StringComparison.OrdinalIgnoreCase)))
-            shas.Add("main");
-        // tip: fix-enter-church-full-hosts — HardTip AFTER tip/main for non-pin hosts.
-        if (!pinFirst)
-        {
-            try
-            {
-                string hard = ArthurianSyncFromGitHub.HardTipCommitSha;
-                if (!string.IsNullOrEmpty(hard) && hard.Length >= 7
-                    && !shas.Exists(s => string.Equals(s, hard, StringComparison.OrdinalIgnoreCase)))
-                    shas.Add(hard);
-            }
-            catch { /* ignore */ }
-        }
-        foreach (string sha in shas)
-        {
-            // tip: mainmenuui-full-host — raw FIRST for MainMenuUI/Sync (jsDelivr@main served ~34KB MainMenu partial).
-            // TipEscape still tries jsDelivr after raw (historical call-sites-only raw lag).
-            string[] urls =
-            {
-                RawBase + sha + "/" + rel + "?" + bust,
-                RawBase + sha + "/" + rel,
-                "https://api.github.com/repos/" + Repo + "/contents/" + rel + "?ref=" + sha,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel + "?" + bust,
-                "https://cdn.jsdelivr.net/gh/" + Repo + "@" + sha + "/" + rel,
-            };
-            foreach (string url in urls)
-            {
-                try
-                {
-                    string body = DownloadTipEscapeString(url);
-                    if (LooksTiny404(body) || body.Length <= 80)
-                    {
-                        last = new Exception("tiny/404");
-                        continue;
-                    }
-                    // Reject call-sites-only TipEscape from stale raw@main CDN before write.
-                    if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
-                            || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
-                            || body.IndexOf("public static int HardWriteMenuRecoveryCoreFromMainLocal", StringComparison.Ordinal) < 0
-                            || body.IndexOf("DownloadEnsureExistsHostRaw", StringComparison.Ordinal) < 0
-                            || body.IndexOf("PreferDeleteExtraMainMenuAndGameLoopHosts", StringComparison.Ordinal) < 0
-                            || body.IndexOf("MainMenuFullHostOk", StringComparison.Ordinal) < 0
-                            || body.IndexOf("GameLoopFullHostOk", StringComparison.Ordinal) < 0
-                            || body.IndexOf("TipEscapeHardTipFirstPaths", StringComparison.Ordinal) < 0
-                            || body.IndexOf("DownloadHardTipPinnedActorLocal", StringComparison.Ordinal) < 0))
-                    {
-                        last = new Exception("stale TipEscape missing MenuRecovery/HardTip-pin FIRST via " + url);
-                        continue;
-                    }
-                    if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase)
-                        && !MenuLessBootstrapSyntaxOkLocal(body, TipPackageId))
-                    {
-                        last = new Exception("stale/mangled MenuLessBootstrap (CS1525 belt) via " + url);
-                        continue;
-                    }
-                    if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
-                        && body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
-                    {
-                        last = new Exception("stale Ensure missing RunQuietRemapSynchronous via " + url);
-                        continue;
-                    }
-                    if (rel.EndsWith("DemonKnightPackageVersion.cs", StringComparison.OrdinalIgnoreCase)
-                        && body.IndexOf("Id = \"" + TipPackageId + "\"", StringComparison.Ordinal) < 0)
-                    {
-                        last = new Exception("stale PackageVersion tip Id via " + url);
-                        continue;
-                    }
-                    if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
-                        && !MainMenuFullHostOk(body))
-                    {
-                        last = new Exception("stale/truncated MainMenuUI via " + url);
-                        continue;
-                    }
-                    if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
-                        && !GameLoopFullHostOk(body))
-                    {
-                        last = new Exception("stale/truncated GameLoop via " + url);
-                        continue;
-                    }
-                    // tip: mainmenuui-full-host — never accept short Sync stub (~12KB) mid-download.
-                    if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
-                        && !SyncFullHostOk(body))
-                    {
-                        last = new Exception("stale/truncated Sync via " + url);
-                        continue;
-                    }
-                    // tip: tab7-battle-custom-frames — reject CS0103 CombatPresentationPlayer mid-download.
-                    if (rel.EndsWith("CombatPresentationPlayer.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.IndexOf("using System;", StringComparison.Ordinal) < 0
-                            || body.IndexOf("System.StringComparison", StringComparison.Ordinal) < 0
-                            || body.IndexOf(", StringComparison.OrdinalIgnoreCase", StringComparison.Ordinal) >= 0))
-                    {
-                        last = new Exception("stale CombatPresentationPlayer CS0103 via " + url);
-                        continue;
-                    }
-                    // tip: sync-pin-hardtip-actors — reject wrong-SHA actor CDN mid-download.
-                    if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.IndexOf("SyncFacingFromProfile", StringComparison.Ordinal) < 0
-                            || body.IndexOf("FlipGoodFacing", StringComparison.Ordinal) < 0
-                            || body.IndexOf("FlipEvilFacing", StringComparison.Ordinal) < 0
-                            || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0
-                            || body.IndexOf("AttackLeapOutSec", StringComparison.Ordinal) < 0))
-                    {
-                        last = new Exception("stale UnitVisualActor missing facing APIs / attack leap via " + url);
-                        continue;
-                    }
-                    if (rel.EndsWith("VictoryStarBadge.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.IndexOf("SetSuppressedForTownModals", StringComparison.Ordinal) < 0
-                            || body.IndexOf("sortingOrder = 40", StringComparison.Ordinal) >= 0))
-                    {
-                        last = new Exception("stale VictoryStarBadge missing SetSuppressed via " + url);
-                        continue;
-                    }
-                    if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
-                        && (body.IndexOf("UnityEngine.Events.UnityAction onClick", StringComparison.Ordinal) < 0
-                            || body.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
-                            || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))
-                    {
-                        last = new Exception("stale SomersetChurchUI missing UnityAction wrap/TryBlock via " + url);
-                        continue;
-                    }
-                    return body;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                    if (IsDownloadTimeout(ex)) throw;
-                }
-            }
-        }
-        throw last ?? new Exception("TipLadder tip/main/HardTip download failed " + rel);
+        return DownloadTipEscapeOnce(rel, tip, body => TipLadderDownloadReject(rel, body));
     }
 
     /// <summary>
