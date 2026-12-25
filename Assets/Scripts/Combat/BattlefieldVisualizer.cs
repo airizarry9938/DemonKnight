@@ -1,3 +1,4 @@
+// tip: fight-background-video — battle video draws on a URP 2D unlit quad above the still and behind units; Play starts immediately; SoftPromote Persist untouched.
 // tip: pew-bookmark — unit panel Negotiate becomes Bookmark; green pew circle marks important recruits; SoftPromote Persist untouched.
 // tip: battle-video-display — battle RenderTexture draws on a world RawImage above the still and behind units; Prepare then Play; SoftPromote Persist untouched.
 // tip: fast-force-delete — Force Delete and Diagnose download each script once from the current main SHA, with a short timeout; Diagnose reports first and downloads only when disk is stale; SoftPromote Persist untouched.
@@ -57,7 +58,7 @@ namespace ArthurianAutobattler
     /// Hierarchy expected (scene builder creates this):
     ///   BattlefieldArena (toggled on March)
     ///     BattleBackground      ← SpriteRenderer (still art / tint fallback)
-    ///     BattleVideoBackground ← world RawImage + VideoPlayer → RenderTexture (optional)
+    ///     BattleVideoBackground ← URP 2D unlit MeshRenderer + VideoPlayer → RenderTexture (optional)
     ///     PlayerSlots/Slot_0..N
     ///     EnemySlots/Slot_0..N
     ///   Managers/BattlefieldVisualizer  ← this component (prefabs + sprite / video refs)
@@ -164,11 +165,12 @@ namespace ArthurianAutobattler
         private Transform[] resolvedPlayerSlots;
         private Transform[] resolvedEnemySlots;
         private VideoPlayer videoPlayer;
-        private RawImage battleVideoRaw;
+        private MeshRenderer battleVideoRenderer;
+        private Material battleVideoMaterial;
         private Transform arenaRoot;
-        private string preparingVideoKey;
         private string playingVideoKey;
         private bool battleVideoEventsHooked;
+        private bool battleVideoLoggedPlay;
         bool battleCameraHeld;
         bool townCameraCaptured;
         float townOrthoSize = 5f;
@@ -192,6 +194,11 @@ namespace ArthurianAutobattler
         private void OnDestroy()
         {
             UnhookBattleVideoEvents();
+            if (battleVideoMaterial != null)
+            {
+                Destroy(battleVideoMaterial);
+                battleVideoMaterial = null;
+            }
             if (_instance == this)
                 _instance = null;
             activeActors.Clear();
@@ -361,19 +368,8 @@ namespace ArthurianAutobattler
             if (battleBackground != null)
                 battleBackground.sortingOrder = stillOrder;
 
-            if (battleVideoRaw != null)
-            {
-                Canvas canvas = battleVideoRaw.GetComponent<Canvas>();
-                if (canvas == null)
-                    canvas = battleVideoRaw.GetComponentInParent<Canvas>();
-                if (canvas != null)
-                {
-                    canvas.overrideSorting = true;
-                    canvas.sortingOrder = videoOrder;
-                    if (canvas.worldCamera == null)
-                        canvas.worldCamera = Camera.main;
-                }
-            }
+            if (battleVideoRenderer != null)
+                battleVideoRenderer.sortingOrder = videoOrder;
         }
 
         /// <summary>
@@ -408,9 +404,10 @@ namespace ArthurianAutobattler
         }
 
         /// <summary>
-        /// Start looping fight-scene video into a RenderTexture on a world RawImage.
-        /// Prepare first, then Play on prepareCompleted. No clip? Hide the plane and log the drop path.
-        /// tip: battle-video-display — 2D URP RawImage, not Built-in Unlit/Texture.
+        /// Start looping fight-scene video into a RenderTexture on a URP 2D unlit quad.
+        /// Play immediately, same as menu/church. No clip? Hide the plane and log the drop path.
+        /// tip: fight-background-video — world RawImage RT stays black in this 2D URP battle view.
+        /// CameraFarPlane is a Built-in GL path and does not draw under URP.
         /// </summary>
         public void ApplyVideoBackground()
         {
@@ -437,16 +434,11 @@ namespace ArthurianAutobattler
                     + "or assign BattlefieldVisualizer.battleBackgroundVideo. "
                     + "Still background / tint remains active.");
                 HideBattleVideoSurface();
-                preparingVideoKey = null;
                 playingVideoKey = null;
                 return;
             }
 
-            if (battleVideoRT == null)
-            {
-                battleVideoRT = new RenderTexture(Mathf.Max(640, videoRTWidth), Mathf.Max(360, videoRTHeight), 0);
-                battleVideoRT.name = "BattleVideoRT";
-            }
+            EnsureBattleVideoRenderTexture();
 
             if (videoPlayer == null)
             {
@@ -460,6 +452,7 @@ namespace ArthurianAutobattler
             videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             videoPlayer.targetTexture = battleVideoRT;
             videoPlayer.skipOnDrop = true;
+            videoPlayer.waitForFirstFrame = true;
             HookBattleVideoEvents();
 
             bool sameClip = clip != null && videoPlayer.clip == clip;
@@ -467,12 +460,10 @@ namespace ArthurianAutobattler
             if ((sameClip || sameUrl) && playingVideoKey == videoKey && videoPlayer.isPlaying)
             {
                 BindBattleVideoTexture();
+                DimStillBehindVideo();
                 SortBattleBackgroundPlanes();
                 return;
             }
-
-            if ((sameClip || sameUrl) && preparingVideoKey == videoKey)
-                return;
 
             if (clip != null)
             {
@@ -487,20 +478,26 @@ namespace ArthurianAutobattler
                 videoPlayer.url = streamingUrl;
             }
 
-            if (videoPlayer.isPlaying)
-                videoPlayer.Stop();
-
-            preparingVideoKey = videoKey;
-            playingVideoKey = null;
-            videoPlayer.Prepare();
+            BindBattleVideoTexture();
+            playingVideoKey = videoKey;
+            if (!videoPlayer.isPlaying)
+                videoPlayer.Play();
+            DimStillBehindVideo();
+            SortBattleBackgroundPlanes();
+            if (!battleVideoLoggedPlay)
+            {
+                battleVideoLoggedPlay = true;
+                Debug.Log("[DemonKnight] Battle video playing: " + videoKey);
+            }
         }
 
         public void StopBattleVideo()
         {
-            preparingVideoKey = null;
             playingVideoKey = null;
+            battleVideoLoggedPlay = false;
             if (videoPlayer != null && (videoPlayer.isPlaying || videoPlayer.isPrepared))
                 videoPlayer.Stop();
+            HideBattleVideoSurface();
         }
 
         void HookBattleVideoEvents()
@@ -522,11 +519,9 @@ namespace ArthurianAutobattler
         void OnBattleVideoPrepared(VideoPlayer vp)
         {
             if (vp == null || vp != videoPlayer) return;
-            preparingVideoKey = null;
             playingVideoKey = vp.clip != null ? "clip:" + vp.clip.name : "url:" + vp.url;
             BindBattleVideoTexture();
-            if (battleBackground != null)
-                battleBackground.color = new Color(0.15f, 0.12f, 0.10f, 0.35f);
+            DimStillBehindVideo();
             SortBattleBackgroundPlanes();
             if (!vp.isPlaying)
                 vp.Play();
@@ -534,23 +529,106 @@ namespace ArthurianAutobattler
 
         void OnBattleVideoError(VideoPlayer vp, string message)
         {
-            preparingVideoKey = null;
+            playingVideoKey = null;
             Debug.LogWarning("[DemonKnight] Battle video error: " + message);
+            HideBattleVideoSurface();
+            ApplyBackgroundArt();
+        }
+
+        void EnsureBattleVideoRenderTexture()
+        {
+            int w = Mathf.Max(640, videoRTWidth);
+            int h = Mathf.Max(360, videoRTHeight);
+            if (battleVideoRT != null && battleVideoRT.width == w && battleVideoRT.height == h)
+            {
+                if (!battleVideoRT.IsCreated())
+                    battleVideoRT.Create();
+                return;
+            }
+
+            if (battleVideoRT != null)
+            {
+                battleVideoRT.Release();
+                Destroy(battleVideoRT);
+            }
+
+            battleVideoRT = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32)
+            {
+                name = "BattleVideoRT",
+                antiAliasing = 1,
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            battleVideoRT.Create();
         }
 
         void BindBattleVideoTexture()
         {
-            if (battleVideoRaw == null) return;
-            battleVideoRaw.gameObject.SetActive(true);
-            battleVideoRaw.texture = battleVideoRT;
-            battleVideoRaw.color = Color.white;
-            battleVideoRaw.raycastTarget = false;
+            if (battleVideoRenderer == null) return;
+            battleVideoRenderer.gameObject.SetActive(true);
+            battleVideoRenderer.enabled = true;
+            if (battleVideoMaterial == null)
+                battleVideoMaterial = CreateBattleVideoMaterial();
+            BindTextureToBattleVideoMaterial(battleVideoMaterial, battleVideoRT);
+            battleVideoRenderer.sharedMaterial = battleVideoMaterial;
         }
 
         void HideBattleVideoSurface()
         {
-            if (battleVideoRaw != null)
-                battleVideoRaw.gameObject.SetActive(false);
+            if (battleVideoRenderer != null)
+                battleVideoRenderer.gameObject.SetActive(false);
+        }
+
+        void DimStillBehindVideo()
+        {
+            if (battleBackground != null)
+                battleBackground.color = new Color(0.15f, 0.12f, 0.10f, 0.35f);
+        }
+
+        static Shader FindBattleVideoShader()
+        {
+            // Never pick Built-in Unlit/Texture — 2D URP does not draw that mesh.
+            string[] names =
+            {
+                "Universal Render Pipeline/Unlit",
+                "Universal Render Pipeline/2D/Mesh2D-Unlit-Default",
+                "Sprites/Default",
+                "UI/Default"
+            };
+            for (int i = 0; i < names.Length; i++)
+            {
+                Shader shader = Shader.Find(names[i]);
+                if (shader != null) return shader;
+            }
+            return null;
+        }
+
+        static Material CreateBattleVideoMaterial()
+        {
+            Shader shader = FindBattleVideoShader();
+            if (shader == null)
+            {
+                Debug.LogWarning("[DemonKnight] Battle video shader missing — still background stays.");
+                return null;
+            }
+
+            var mat = new Material(shader) { name = "BattleVideoUnlit" };
+            if (mat.HasProperty("_BaseColor"))
+                mat.SetColor("_BaseColor", Color.white);
+            if (mat.HasProperty("_Color"))
+                mat.SetColor("_Color", Color.white);
+            mat.color = Color.white;
+            return mat;
+        }
+
+        static void BindTextureToBattleVideoMaterial(Material mat, Texture tex)
+        {
+            if (mat == null || tex == null) return;
+            if (mat.HasProperty("_BaseMap"))
+                mat.SetTexture("_BaseMap", tex);
+            if (mat.HasProperty("_MainTex"))
+                mat.SetTexture("_MainTex", tex);
+            mat.mainTexture = tex;
         }
 
         private VideoClip ResolveVideoClip()
@@ -586,8 +664,11 @@ namespace ArthurianAutobattler
         {
             Transform existing = arena.Find("BattleVideoBackground");
             GameObject surfaceGo;
-            if (existing != null && existing.GetComponent<RectTransform>() != null
-                && existing.GetComponent<RawImage>() != null)
+            if (existing != null
+                && existing.GetComponent<MeshFilter>() != null
+                && existing.GetComponent<MeshRenderer>() != null
+                && existing.GetComponent<Canvas>() == null
+                && existing.GetComponent<RawImage>() == null)
             {
                 surfaceGo = existing.gameObject;
             }
@@ -600,34 +681,28 @@ namespace ArthurianAutobattler
                     Destroy(existing.gameObject);
                 }
 
-                // tip: battle-video-display — world RawImage matches menu/church UI video and draws in 2D URP.
-                surfaceGo = new GameObject(
-                    "BattleVideoBackground",
-                    typeof(RectTransform),
-                    typeof(Canvas),
-                    typeof(CanvasRenderer),
-                    typeof(RawImage));
+                // tip: fight-background-video — MeshRenderer quad with a 2D URP unlit shader.
+                // Quad faces +Z; camera looks +Z from z=-10, so yaw 180 so the front face is visible.
+                surfaceGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                surfaceGo.name = "BattleVideoBackground";
                 surfaceGo.transform.SetParent(arena, false);
                 surfaceGo.transform.localPosition = new Vector3(0f, 0.2f, 1.5f);
-                surfaceGo.transform.localRotation = Quaternion.identity;
+                var col = surfaceGo.GetComponent<Collider>();
+                if (col != null) Destroy(col);
                 surfaceGo.SetActive(false);
             }
 
-            var rect = surfaceGo.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = Vector2.one;
-            rect.localRotation = Quaternion.identity;
+            surfaceGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
-            var canvas = surfaceGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.overrideSorting = true;
-            canvas.worldCamera = Camera.main;
-
-            battleVideoRaw = surfaceGo.GetComponent<RawImage>();
-            battleVideoRaw.raycastTarget = false;
-            battleVideoRaw.color = Color.white;
+            battleVideoRenderer = surfaceGo.GetComponent<MeshRenderer>();
+            battleVideoRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            battleVideoRenderer.receiveShadows = false;
+            battleVideoRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            battleVideoRenderer.sortingOrder = -19;
+            if (battleVideoMaterial == null)
+                battleVideoMaterial = CreateBattleVideoMaterial();
+            if (battleVideoMaterial != null)
+                battleVideoRenderer.sharedMaterial = battleVideoMaterial;
 
             // tip: battle-bg-fullscreen — seed design 14×8; FitStillBackgroundToVideoPlane cover-scales to camera.
             ResolveCoverPlaneSize(out float seedW, out float seedH);
