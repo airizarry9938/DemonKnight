@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — Force Sync lands 10-tab Architect with Tab 9 UI Panels and Tab 10 HUD buttons; SoftPromote Persist untouched.
+// tip: force-sync-cs0103-types — Force Delete never wipes SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, or ChurchPewLayout; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -180,10 +180,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "ca5d8b89b5c1144d64d25c7954e6ab86149f243b"; // pin → architect-art-suggested-dims feature ca5d8b8
+    public const string HardTipCommitSha = "ca5d8b89b5c1144d64d25c7954e6ab86149f243b"; // pin → force-sync-cs0103-types feature ca5d8b8
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "architect-art-suggested-dims";
+    private const string ExpectedPackageId = "force-sync-cs0103-types";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -535,7 +535,7 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
-        // tip: architect-art-suggested-dims — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
+        // tip: force-sync-cs0103-types — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         // tip: overhaul-autobattler-cs0246 — TipLadder overwrites AutoBattlerEngine immediately after GameLoop.
@@ -1308,7 +1308,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                 || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
             {
                 why = "GameLoop not FULL tip (runDifficulty / ThiefTaxSystem / TryBlockPausedTownAction / fear-price hire callers)";
                 return false;
@@ -1495,7 +1495,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || body.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -1923,7 +1923,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing RivalryEvaluator / FavoriteHeartBadge / victory-four-panels / fear-price hire members";
                 return false;
@@ -1949,11 +1949,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing SomersetAudioSettings / MusicPlaylistPlayer embed or unqualified Object";
                 return false;
             }
-            // tip: architect-art-suggested-dims — Tab 9/10 profiles + Play Mode applier live in GameDataTypes.
+            // tip: force-sync-cs0103-types — Tab 9/10 profiles + Play Mode applier live in GameDataTypes.
             if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0
+                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0
                 || body.IndexOf("cornerLeftBottom", StringComparison.Ordinal) < 0
                 || body.IndexOf("HudLegendsTitle", StringComparison.Ordinal) < 0
                 || body.IndexOf("applyBackgroundColor", StringComparison.Ordinal) < 0
@@ -1971,7 +1971,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                 || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
             {
                 why = "WarbandAutosave missing fearPriceSchema / wavesWonThisRun / pewUnrecruitedWaves";
                 return false;
@@ -2050,7 +2050,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("SomersetUiDesignApplier.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetUiDesignApplier thin partial missing";
                 return false;
@@ -2671,7 +2671,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/GameLoopManager.cs",
         // tip: overhaul-autobattler-cs0246 — AtomicCritical AutoBattlerEngine with GameLoop (CS0246).
         "Assets/Scripts/Combat/AutoBattlerEngine.cs",
-        // tip: architect-art-suggested-dims — type files Force Delete wiped while callers stayed.
+        // tip: force-sync-cs0103-types — type files Force Delete wiped while callers stayed.
         "Assets/Scripts/Combat/DemonHordeGenerator.cs",
         "Assets/Scripts/Combat/FloatingCombatText.cs",
         "Assets/Scripts/Data/TownsfolkAppearance.cs",
@@ -2688,10 +2688,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
         "Assets/Scripts/Combat/BattleBossDialogUI.cs",
+        // tip: force-sync-cs0103-types — manager/rune/church alias types Force Delete wiped while callers stayed.
+        "Assets/Scripts/Data/SomersetRunes.cs",
+        "Assets/Scripts/Data/SomersetVisualDatabase.cs",
+        "Assets/Scripts/Systems/DemonicPactManager.cs",
+        "Assets/Scripts/Systems/RelicManager.cs",
+        "Assets/Scripts/Systems/SinRuneManager.cs",
+        "Assets/Scripts/UI/ChurchPewLayout.cs",
         "Assets/Scripts/Persistence/GrudgeSaveManager.cs",
         "Assets/Scripts/Persistence/LegendUnlockManager.cs",
         "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
-        // tip: architect-art-suggested-dims — AtomicCritical autosave fear-price fields with GameLoop restore.
+        // tip: force-sync-cs0103-types — AtomicCritical autosave fear-price fields with GameLoop restore.
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
         "Assets/Scripts/Systems/PerkDraftManager.cs",
         "Assets/Scripts/Systems/CardFusionSystem.cs",
@@ -2756,7 +2763,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/GameLoopManager.cs",
         // tip: overhaul-autobattler-cs0246 — MustRestore AutoBattlerEngine with GameLoop so Force Delete cannot leave CS0246.
         "Assets/Scripts/Combat/AutoBattlerEngine.cs",
-        // tip: architect-art-suggested-dims — MustRestore type files whose callers survive Force Delete.
+        // tip: force-sync-cs0103-types — MustRestore type files whose callers survive Force Delete.
         "Assets/Scripts/Combat/DemonHordeGenerator.cs",
         "Assets/Scripts/Combat/FloatingCombatText.cs",
         "Assets/Scripts/Data/TownsfolkAppearance.cs",
@@ -2791,6 +2798,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: fix-characterdatabase-cs0246 — Force Delete + ValidateCritical tip-marker reject wiped DB → TownRNG CS0246.
         "Assets/Scripts/Data/Characters/CharacterDefinition.cs",
         "Assets/Scripts/Data/Characters/CharacterDatabase.cs",
+        // tip: force-sync-cs0103-types — MustRestore rune/perk/boss/church/manager types whose callers survive Force Delete.
+        "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
+        "Assets/Scripts/UI/ChurchStageUIController.cs",
+        "Assets/Scripts/UI/WaveBossHudView.cs",
+        "Assets/Scripts/Combat/BattleBossDialogUI.cs",
+        "Assets/Scripts/Data/SomersetRunes.cs",
+        "Assets/Scripts/Data/SomersetVisualDatabase.cs",
+        "Assets/Scripts/Systems/PerkDraftManager.cs",
+        "Assets/Scripts/Systems/DemonicPactManager.cs",
+        "Assets/Scripts/Systems/RelicManager.cs",
+        "Assets/Scripts/Systems/SinRuneManager.cs",
+        "Assets/Scripts/UI/ChurchPewLayout.cs",
     };
 
     /// <summary>Standalone Phase 2–5 paths — never download; delete if they redefine embeds.</summary>
@@ -3125,7 +3144,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
                         || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                         || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-                        || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0))
+                        || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed / fear-price hire members (" + source + ")");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
@@ -3682,7 +3701,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("MusicPlaylistProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("MusicPlaylistPlayer.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("SomersetAudioSettings.cs", StringComparison.OrdinalIgnoreCase)) continue;
-                    // tip: architect-art-suggested-dims — never wipe Tab 9/10 profiles or Play Mode applier.
+                    // tip: force-sync-cs0103-types — never wipe Tab 9/10 profiles or Play Mode applier.
                     if (rel.EndsWith("UiPanelDesignProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("UiButtonDesignProfile.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("SomersetUiDesignApplier.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -3706,13 +3725,25 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: seatview-flashthief-cs0103 — never wipe TownsfolkVisualApplier (EnsureModularLayers needs LayerSet).
                     if (rel.EndsWith("TownsfolkVisualApplier.cs", StringComparison.OrdinalIgnoreCase)) continue;
-                    // tip: architect-art-suggested-dims — never wipe caller type files. Force Delete left AutoBattler / GameDataTypes / Church / Visualizer / TownSplit / VisualApplier while these were gone → CS0246.
+                    // tip: force-sync-cs0103-types — never wipe caller type files. Force Delete left AutoBattler / GameDataTypes / Church / Visualizer / TownSplit / VisualApplier while these were gone → CS0246.
                     if (rel.EndsWith("DemonHordeGenerator.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("FloatingCombatText.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("TownsfolkAppearance.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("SomersetPewLayout.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("TownsfolkPortraitView.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: force-sync-cs0103-types — never wipe rune/perk/boss/church/manager type files. Callers stayed → CS0103/CS0246.
+                    if (rel.EndsWith("DemonKnightCompatApi.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("ChurchStageUIController.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("WaveBossHudView.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("BattleBossDialogUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("SomersetVisualDatabase.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("PerkDraftManager.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("DemonicPactManager.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("SinRuneManager.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("ChurchPewLayout.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // Never wipe ArchitectBuildPersist — ForceOverwrite host + Force Delete skip race → CS0103.
                     if (rel.EndsWith("ArthurianArchitectBuildPersist.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: fix-architect-layout-editor-gone — never wipe BattlefieldVisualizer (ValidateCritical tip-reject left hole → CS0103).
@@ -3806,7 +3837,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreFearPriceRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
-            // tip: architect-art-suggested-dims — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
+            // tip: force-sync-cs0103-types — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
             HardRestoreCs0246TypeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreChurchHudDockRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreBattlefieldVisualizer(projectRoot, sha, errors, okFiles);
@@ -4232,7 +4263,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
                 || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                 || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-                || text.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+                || text.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
                 throw new Exception("GameDataTypes Appliers/helpers/Profile SOs/CharacterDatabase embed bad or missing fear-price hire members (" + source + ")");
             WriteReplacing(dest, text, deleteFirst: true);
             VerifyOnDisk(gdt, dest, relaxPackageId: true);
@@ -4315,7 +4346,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (g.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
             || g.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
             || g.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-            || g.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+            || g.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
             errors?.Add("HardRestore: GameDataTypes missing fear-price hire members");
         if (okFiles != null && !okFiles.Contains(gdtRel)) okFiles.Add(gdtRel);
     }
@@ -4392,7 +4423,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("() => CloseFloatingModals()", StringComparison.Ordinal) < 0
                 || text.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
-                || text.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0
+                || text.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -4860,7 +4891,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                         || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                        || text.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0))
                     throw new Exception("WarbandAutosave missing unlockedDraftCap / fearPriceSchema / wavesWonThisRun");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
@@ -4876,7 +4907,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: architect-art-suggested-dims — rewrite GameDataTypes hire members and WarbandAutosave fear-price
+    /// tip: force-sync-cs0103-types — rewrite GameDataTypes hire members and WarbandAutosave fear-price
     /// fields with GameLoop / Church / PaperDoll / ThiefTax callers. Stale Force Sync can land
     /// newer callers against older type files (CS1061). SoftPromote Persist untouched.
     /// </summary>
@@ -4907,13 +4938,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                         || text.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-panels-fear-price", StringComparison.Ordinal) < 0
-                        || text.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0))
                     throw new Exception("GameDataTypes missing fear-price hire members");
                 if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                         || text.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                         || text.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                        || text.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0))
+                        || text.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0))
                     throw new Exception("WarbandAutosave missing fearPriceSchema / wavesWonThisRun");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
@@ -4990,7 +5021,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
-    /// tip: architect-art-suggested-dims — rewrite type files Force Delete wiped while callers stayed.
+    /// tip: force-sync-cs0103-types — rewrite type files Force Delete wiped while callers stayed.
     /// SoftPromote Persist untouched.
     /// </summary>
     public static void HardRestoreCs0246TypeScripts(
@@ -5007,6 +5038,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             "Assets/Scripts/UI/SomersetPewLayout.cs",
             "Assets/Scripts/UI/TownsfolkPortraitView.cs",
             "Assets/Editor/ArthurianSceneBuilder.cs",
+            "Assets/Scripts/Systems/DemonKnightCompatApi.cs",
+            "Assets/Scripts/UI/ChurchStageUIController.cs",
+            "Assets/Scripts/UI/WaveBossHudView.cs",
+            "Assets/Scripts/Combat/BattleBossDialogUI.cs",
+            "Assets/Scripts/Data/SomersetRunes.cs",
+            "Assets/Scripts/Data/SomersetVisualDatabase.cs",
+            "Assets/Scripts/Systems/PerkDraftManager.cs",
+            "Assets/Scripts/Systems/DemonicPactManager.cs",
+            "Assets/Scripts/Systems/RelicManager.cs",
+            "Assets/Scripts/Systems/SinRuneManager.cs",
+            "Assets/Scripts/UI/ChurchPewLayout.cs",
         };
         if (string.IsNullOrEmpty(sha)) sha = "main";
         foreach (string rel in rels)
@@ -5033,6 +5075,40 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("class ArthurianSceneBuilder", StringComparison.Ordinal) < 0)
                     throw new Exception("ArthurianSceneBuilder missing class");
+                if (rel.EndsWith("DemonKnightCompatApi.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class DemonKnightCompatApi", StringComparison.Ordinal) < 0)
+                    throw new Exception("DemonKnightCompatApi missing class");
+                if (rel.EndsWith("ChurchStageUIController.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class ChurchStageUIController", StringComparison.Ordinal) < 0)
+                    throw new Exception("ChurchStageUIController missing class");
+                if (rel.EndsWith("WaveBossHudView.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class WaveBossHudView", StringComparison.Ordinal) < 0)
+                    throw new Exception("WaveBossHudView missing class");
+                if (rel.EndsWith("BattleBossDialogUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class BattleBossDialogUI", StringComparison.Ordinal) < 0)
+                    throw new Exception("BattleBossDialogUI missing class");
+                if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class SomersetRunes", StringComparison.Ordinal) < 0)
+                    throw new Exception("SomersetRunes missing class");
+                if (rel.EndsWith("SomersetVisualDatabase.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class SomersetVisualDatabase", StringComparison.Ordinal) < 0)
+                    throw new Exception("SomersetVisualDatabase missing class");
+                if (rel.EndsWith("PerkDraftManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("class PerkDraftManager", StringComparison.Ordinal) < 0
+                        || text.IndexOf("enum RunPerkID", StringComparison.Ordinal) < 0))
+                    throw new Exception("PerkDraftManager missing class or RunPerkID");
+                if (rel.EndsWith("DemonicPactManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class DemonicPactManager", StringComparison.Ordinal) < 0)
+                    throw new Exception("DemonicPactManager missing class");
+                if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class RelicManager", StringComparison.Ordinal) < 0)
+                    throw new Exception("RelicManager missing class");
+                if (rel.EndsWith("SinRuneManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class SinRuneManager", StringComparison.Ordinal) < 0)
+                    throw new Exception("SinRuneManager missing class");
+                if (rel.EndsWith("ChurchPewLayout.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("class ChurchPewLayout", StringComparison.Ordinal) < 0)
+                    throw new Exception("ChurchPewLayout missing class");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
                 if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
@@ -6442,7 +6518,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("pewUnrecruitedWaves")
                    && body.Contains("fearPriceSchema")
                    && body.Contains("wavesWonThisRun")
-                   && body.Contains("architect-art-suggested-dims")
+                   && body.Contains("force-sync-cs0103-types")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] MARCH TO WAR")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] GameLoopManager.Awake");
         }
@@ -6589,7 +6665,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("pewUnrecruitedWaves")
                    && body.Contains("class PewHireCostBadge")
                    && body.Contains("church-panels-fear-price")
-                   && body.Contains("architect-art-suggested-dims");
+                   && body.Contains("force-sync-cs0103-types");
         }
 
         if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
@@ -6933,7 +7009,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("VictoryPromotionPanel")
                    && body.Contains("survivors-promotions-scroll")
                    && body.Contains("PewHireCostBadge")
-                   && body.Contains("architect-art-suggested-dims")
+                   && body.Contains("force-sync-cs0103-types")
                    && body.Contains("FavoriteHeartStrip") // destroy leftover strip from old Sync scenes
                    && !body.Contains("void RebuildFavoriteStrip(")
                    && !body.Contains("nextRunButtonWired")
@@ -7481,7 +7557,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("fearPriceSchema")
                    && body.Contains("wavesWonThisRun")
                    && body.Contains("pewUnrecruitedWaves")
-                   && body.Contains("architect-art-suggested-dims");
+                   && body.Contains("force-sync-cs0103-types");
         }
 
         if (rel.EndsWith("GrudgeSaveManager.cs", StringComparison.OrdinalIgnoreCase))
@@ -7507,6 +7583,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             return body.Contains("class TownsfolkPortraitView");
         if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase))
             return body.Contains("class ArthurianSceneBuilder");
+        if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase))
+            return body.Contains("class SomersetRunes");
+        if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase))
+            return body.Contains("class RelicManager");
+        if (rel.EndsWith("SinRuneManager.cs", StringComparison.OrdinalIgnoreCase))
+            return body.Contains("class SinRuneManager");
+        if (rel.EndsWith("DemonicPactManager.cs", StringComparison.OrdinalIgnoreCase))
+            return body.Contains("class DemonicPactManager");
+        if (rel.EndsWith("ChurchPewLayout.cs", StringComparison.OrdinalIgnoreCase))
+            return body.Contains("class ChurchPewLayout");
+        if (rel.EndsWith("SomersetVisualDatabase.cs", StringComparison.OrdinalIgnoreCase))
+            return body.Contains("class SomersetVisualDatabase");
 
         return true;
     }
@@ -7581,7 +7669,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: get-hit-slot — Tab 7 seeds Get Hit and tags it as the battle hit slot.
         if (!body.Contains("get_hit") || !body.Contains("Get Hit") || !body.Contains("battle Block"))
             return false;
-        // tip: architect-art-suggested-dims — live tip window is 10-tab. Keep 8/7-tab enum strings in comments
+        // tip: force-sync-cs0103-types — live tip window is 10-tab. Keep 8/7-tab enum strings in comments
         // so a stale Downloads Sync still finds CombatTimeline / MusicPlaylist tokens on first overwrite.
         bool tenTabArchitect = body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }");
         if (!tenTabArchitect)

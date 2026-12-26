@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
+// tip: force-sync-cs0103-types — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -9080,7 +9080,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
 
     // ===== Architect Tab 9 — UI panel slices (backpane / borders / corners) =====
-    // tip: architect-art-suggested-dims — SoftPromote Persist untouched.
+    // tip: force-sync-cs0103-types — SoftPromote Persist untouched.
 
     /// <summary>Nine-slice panel art. Each slice accepts png, jpeg, or jpg.</summary>
     [Serializable]

@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — Force Delete must never wipe FloatingCombatText; BattlefieldVisualizer CS0246 if this type file is gone.
+// tip: force-sync-cs0103-types — Force Delete must never wipe FloatingCombatText; BattlefieldVisualizer CS0246 if this type file is gone.
 using UnityEngine;
 using TMPro;
 

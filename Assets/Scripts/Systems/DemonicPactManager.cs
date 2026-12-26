@@ -1,3 +1,4 @@
+// tip: force-sync-cs0103-types — Force Delete must never wipe this type file; callers CS0103/CS0246 if it is gone.
 using UnityEngine;
 
 namespace ArthurianAutobattler

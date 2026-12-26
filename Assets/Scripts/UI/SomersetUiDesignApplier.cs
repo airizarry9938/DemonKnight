@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — thin partial. Full Play Mode applier lives in GameDataTypes.cs.
+// tip: force-sync-cs0103-types — thin partial. Full Play Mode applier lives in GameDataTypes.cs.
 // Unity MonoScript filename matches the class. SoftPromote Persist untouched.
 namespace ArthurianAutobattler
 {

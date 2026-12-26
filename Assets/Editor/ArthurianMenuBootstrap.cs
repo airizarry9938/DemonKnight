@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: force-sync-cs0103-types — Diagnose reports missing SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -1455,7 +1455,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "architect-art-suggested-dims";
+    const string DiagnoseExpectedPackageId = "force-sync-cs0103-types";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1522,6 +1522,14 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetPewLayout.cs", "class SomersetPewLayout", "TotalSeats = 48");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownsfolkPortraitView.cs", "class TownsfolkPortraitView", "TownsfolkPortraitView");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSceneBuilder.cs", "class ArthurianSceneBuilder", "ArthurianSceneBuilder");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/SomersetRunes.cs", "class SomersetRunes", "SomersetRunes");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/PerkDraftManager.cs", "class PerkDraftManager", "enum RunPerkID");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/BattleBossDialogUI.cs", "class BattleBossDialogUI", "ShowForBoss");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchStageUIController.cs", "class ChurchStageUIController", "SomersetChurchUI");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/RelicManager.cs", "class RelicManager", "RelicManager");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/SinRuneManager.cs", "class SinRuneManager", "SinRuneManager");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/DemonicPactManager.cs", "class DemonicPactManager", "DemonicPactManager");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchPewLayout.cs", "class ChurchPewLayout", "SomersetPewLayout");
         return missing;
     }
 
