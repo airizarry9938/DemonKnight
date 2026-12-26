@@ -3,14 +3,14 @@
 # Downloads path is not a git clone — this script writes tip files directly.
 param(
     [string]$ProjectRoot = "",
-    [string]$Ref = "ca5d8b89b5c1144d64d25c7954e6ab86149f243b"
+    [string]$Ref = "d6f6e82f340a19f7f16fea177167541bff80cf67"
 )
 
 $ErrorActionPreference = "Stop"
 Write-Host "Recover-DraftCapLand script 54"
 $TipId = "force-sync-cs0103-types"
 $FallbackRef = "cursor/force-sync-cs0103-types-6684"
-$MainSha = "ca5d8b89b5c1144d64d25c7954e6ab86149f243b"
+$MainSha = "d6f6e82f340a19f7f16fea177167541bff80cf67"
 $Repo = "airizarry9938/DemonKnight"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $DefaultProject = "C:\Users\airiz\Downloads\DemonKnight-main\DemonKnight-main"
