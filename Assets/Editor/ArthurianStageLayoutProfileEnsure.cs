@@ -1,4 +1,4 @@
-// tip: force-sync-cs0103-types — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -161,7 +161,7 @@ public static class ArthurianStageLayoutProfileEnsure
     // tip: hard-gdt-partial-seal — EscapeBreakglass must never overwrite GDT with non-partial (CS0260).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline Ensure; SoftPromote Persist untouched.
-    const string TipPackageId = "force-sync-cs0103-types";
+    const string TipPackageId = "architect-ui-playmode-apply";
     
     // tip: intel-unlock-stat-gates — TipLadder Ensure companion intel unlock stat gates; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -1380,6 +1380,9 @@ public static class ArthurianStageLayoutProfileEnsure
             ("Assets/Resources/LegendPewPortraitProfile.asset", typeof(LegendPewPortraitProfile)),
             ("Assets/Resources/BattleGoodEvilSpritePoolProfile.asset", typeof(BattleGoodEvilSpritePoolProfile)),
             ("Assets/Resources/UnitCombatPresentationProfile.asset", typeof(UnitCombatPresentationProfile)),
+            // tip: architect-ui-playmode-apply — Tab 9/10 Resources assets Missing Script → Play Mode stand-in, Architect edits never show.
+            ("Assets/Resources/UiPanelDesignProfile.asset", typeof(UiPanelDesignProfile)),
+            ("Assets/Resources/UiButtonDesignProfile.asset", typeof(UiButtonDesignProfile)),
             ("Assets/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
             ("Assets/Resources/Art/Modular/ModularSpriteLibrary.asset", typeof(ModularSpriteLibrary)),
             // tip: fix-church-blue-chardb — CharacterDatabase Missing Script after Force Sync → empty pews / blue church.
@@ -1482,8 +1485,41 @@ if (n > 0)
         // tip: architect-tab7-combat-timeline — optional until first Tab 7 Ensure/Save.
         string combatFull = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
             CombatPresentationAssetPath.Replace('/', Path.DirectorySeparatorChar));
-        if (!File.Exists(combatFull)) return true;
-        return TypedLoadOk(CombatPresentationAssetPath, typeof(UnitCombatPresentationProfile));
+        if (File.Exists(combatFull)
+            && !TypedLoadOk(CombatPresentationAssetPath, typeof(UnitCombatPresentationProfile)))
+            return false;
+        // tip: architect-ui-playmode-apply — Tab 9/10 assets must typed-load or Play Mode ignores saved designs.
+        string panelFull = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
+            "Assets/Resources/UiPanelDesignProfile.asset".Replace('/', Path.DirectorySeparatorChar));
+        if (File.Exists(panelFull) && !TypedLoadOk("Assets/Resources/UiPanelDesignProfile.asset", typeof(UiPanelDesignProfile)))
+            return false;
+        string buttonFull = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName,
+            "Assets/Resources/UiButtonDesignProfile.asset".Replace('/', Path.DirectorySeparatorChar));
+        if (File.Exists(buttonFull) && !TypedLoadOk("Assets/Resources/UiButtonDesignProfile.asset", typeof(UiButtonDesignProfile)))
+            return false;
+        return true;
+    }
+
+    /// <summary>
+    /// tip: architect-ui-playmode-apply — rebind Tab 9/10 profile assets when Force Sync left Missing Script.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static void EnsureUiDesignProfileScripts()
+    {
+        if (ScriptsBusy) return;
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        RemapUiDesignProfile(root, "Assets/Resources/UiPanelDesignProfile.asset", typeof(UiPanelDesignProfile));
+        RemapUiDesignProfile(root, "Assets/Resources/UiButtonDesignProfile.asset", typeof(UiButtonDesignProfile));
+    }
+
+    static void RemapUiDesignProfile(string root, string rel, Type soType)
+    {
+        string full = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(full) || TypedLoadOk(rel, soType)) return;
+        if (RemapProfileUntilTyped(full, rel, soType))
+        {
+            try { AssetDatabase.ImportAsset(rel); } catch { /* ignore */ }
+        }
     }
 
     static Type GuessPoolTypeFromPath(string fullPath)

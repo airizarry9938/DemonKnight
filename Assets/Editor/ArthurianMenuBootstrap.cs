@@ -1,4 +1,4 @@
-// tip: force-sync-cs0103-types — Diagnose reports missing SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout; SoftPromote Persist untouched.
+// tip: architect-ui-playmode-apply — Diagnose reports missing SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -1455,7 +1455,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "force-sync-cs0103-types";
+    const string DiagnoseExpectedPackageId = "architect-ui-playmode-apply";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
