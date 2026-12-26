@@ -1,4 +1,4 @@
-// tip: force-sync-cs0103-types — Escape HardRestores SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout after Force Delete; SoftPromote Persist untouched.
+// tip: architect-ui-playmode-apply — Escape HardRestores SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout after Force Delete; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -166,7 +166,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "force-sync-cs0103-types";
+    public const string TipPackageId = "architect-ui-playmode-apply";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -271,7 +271,7 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/TownsfolkAppearance.cs",
         "Assets/Scripts/UI/SomersetPewLayout.cs",
         "Assets/Scripts/UI/TownsfolkPortraitView.cs",
-        // tip: force-sync-cs0103-types — Escape restores rune/perk/boss/church/manager types Force Delete wiped.
+        // tip: architect-ui-playmode-apply — Escape restores rune/perk/boss/church/manager types Force Delete wiped.
         "Assets/Scripts/UI/ChurchStageUIController.cs",
         "Assets/Scripts/UI/WaveBossHudView.cs",
         "Assets/Scripts/Combat/BattleBossDialogUI.cs",
@@ -1624,7 +1624,7 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing Tab 9/10 UI design profiles";
                 return false;
@@ -1813,7 +1813,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "d6f6e82f340a19f7f16fea177167541bff80cf67"; // HardTip SHA fallback → force-sync-cs0103-types feature d6f6e82
+            hard = "2b1149f0884e4d7c8c49d1bbb956016ff2ef053c"; // HardTip SHA fallback → architect-ui-playmode-apply feature 2b1149f
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1903,7 +1903,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-cs0103-types)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (architect-ui-playmode-apply)", false, 0)]
     
     public static void EscapeMenu()
     {

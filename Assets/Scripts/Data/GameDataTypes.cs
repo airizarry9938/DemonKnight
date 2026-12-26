@@ -1,4 +1,4 @@
-// tip: force-sync-cs0103-types — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
+// tip: architect-ui-playmode-apply — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -9080,7 +9080,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
 
     // ===== Architect Tab 9 — UI panel slices (backpane / borders / corners) =====
-    // tip: force-sync-cs0103-types — SoftPromote Persist untouched.
+    // tip: architect-ui-playmode-apply — SoftPromote Persist untouched.
 
     /// <summary>Nine-slice panel art. Each slice accepts png, jpeg, or jpg.</summary>
     [Serializable]
@@ -9530,6 +9530,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             return LoadSpriteFromDisk(assetPath);
         }
 
+        static readonly System.Collections.Generic.Dictionary<string, TMP_FontAsset> RuntimeFonts =
+            new System.Collections.Generic.Dictionary<string, TMP_FontAsset>(StringComparer.OrdinalIgnoreCase);
+
         public static TMP_FontAsset LoadFont(TMP_FontAsset current, string assetPath)
         {
             if (current != null) return current;
@@ -9543,8 +9546,46 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             catch { /* importer missing */ }
 #endif
             string res = ToResourcesPath(assetPath);
-            if (string.IsNullOrEmpty(res)) return null;
-            return Resources.Load<TMP_FontAsset>(res);
+            if (!string.IsNullOrEmpty(res))
+            {
+                var loaded = Resources.Load<TMP_FontAsset>(res);
+                if (loaded != null) return loaded;
+            }
+            return LoadFontFromSourceFile(assetPath);
+        }
+
+        static TMP_FontAsset LoadFontFromSourceFile(string assetPath)
+        {
+            string ext = System.IO.Path.GetExtension(assetPath);
+            if (!string.Equals(ext, ".ttf", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(ext, ".otf", StringComparison.OrdinalIgnoreCase))
+                return null;
+            if (RuntimeFonts.TryGetValue(assetPath, out var cached) && cached != null)
+                return cached;
+            Font source = null;
+#if UNITY_EDITOR
+            try { source = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>(assetPath); }
+            catch { /* importer missing */ }
+#endif
+            if (source == null)
+            {
+                string res = ToResourcesPath(assetPath);
+                if (!string.IsNullOrEmpty(res))
+                    source = Resources.Load<Font>(res);
+            }
+            if (source == null) return null;
+            try
+            {
+                var created = TMP_FontAsset.CreateFontAsset(source);
+                if (created == null) return null;
+                created.name = System.IO.Path.GetFileNameWithoutExtension(assetPath) + " SDF";
+                RuntimeFonts[assetPath] = created;
+                return created;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         static Sprite LoadSpriteFromDisk(string assetPath)
@@ -9573,6 +9614,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
     /// Play Mode applier for Architect Tab 9 panels and Tab 10 HUD / menu buttons.
     /// HUD Legends label stays Legends.
     /// </summary>
+    [DefaultExecutionOrder(32000)]
     public partial class SomersetUiDesignApplier : MonoBehaviour
     {
         public static SomersetUiDesignApplier Instance;
@@ -9639,8 +9681,8 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
         void LateUpdate()
         {
-            if (Time.unscaledTime < nextApplyAt) return;
-            nextApplyAt = Time.unscaledTime + 0.35f;
+            // tip: architect-ui-playmode-apply — church HUD rewrites labels and colors in Update.
+            // Reapply every LateUpdate so saved Tab 9/10 designs stay visible.
             ApplyNow();
         }
 
@@ -9853,7 +9895,11 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             {
                 if (design.font != null) tmp.font = design.font;
                 if (design.applyFontStyle) tmp.fontStyle = design.ToTmpStyle();
-                if (design.applyFontSize && design.fontSize > 1f) tmp.fontSize = design.fontSize;
+                if (design.applyFontSize && design.fontSize > 1f)
+                {
+                    tmp.enableAutoSizing = false;
+                    tmp.fontSize = design.fontSize;
+                }
                 if (design.applyFontColor) tmp.color = design.fontColor;
                 if (design.applyTitle && !string.IsNullOrEmpty(design.title))
                     tmp.text = design.title;
