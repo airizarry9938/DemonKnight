@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — Force Delete must never wipe SomersetPewLayout; Church and TownSplit CS0246 if this type file is gone.
+// tip: force-sync-cs0103-types — Force Delete must never wipe SomersetPewLayout; Church and TownSplit CS0246 if this type file is gone.
 using System;
 using UnityEngine;
 using UnityEngine.UI;

@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
+// tip: force-sync-cs0103-types — Escape HardRestores SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout after Force Delete; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -166,7 +166,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "architect-art-suggested-dims";
+    public const string TipPackageId = "force-sync-cs0103-types";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -271,6 +271,17 @@ public static class DemonKnightTipEscape
         "Assets/Scripts/Data/TownsfolkAppearance.cs",
         "Assets/Scripts/UI/SomersetPewLayout.cs",
         "Assets/Scripts/UI/TownsfolkPortraitView.cs",
+        // tip: force-sync-cs0103-types — Escape restores rune/perk/boss/church/manager types Force Delete wiped.
+        "Assets/Scripts/UI/ChurchStageUIController.cs",
+        "Assets/Scripts/UI/WaveBossHudView.cs",
+        "Assets/Scripts/Combat/BattleBossDialogUI.cs",
+        "Assets/Scripts/Data/SomersetRunes.cs",
+        "Assets/Scripts/Data/SomersetVisualDatabase.cs",
+        "Assets/Scripts/Systems/PerkDraftManager.cs",
+        "Assets/Scripts/Systems/DemonicPactManager.cs",
+        "Assets/Scripts/Systems/RelicManager.cs",
+        "Assets/Scripts/Systems/SinRuneManager.cs",
+        "Assets/Scripts/UI/ChurchPewLayout.cs",
         "Assets/Scripts/Persistence/GrudgeSaveManager.cs",
         "Assets/Scripts/Persistence/LegendUnlockManager.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
@@ -1613,7 +1624,7 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-art-suggested-dims", StringComparison.Ordinal) < 0)
+                || body.IndexOf("force-sync-cs0103-types", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing Tab 9/10 UI design profiles";
                 return false;
@@ -1802,7 +1813,7 @@ public static class DemonKnightTipEscape
         try { hard = ArthurianSyncFromGitHub.HardTipCommitSha; }
         catch { hard = null; }
         if (string.IsNullOrEmpty(hard) || hard.Length < 7)
-            hard = "ca5d8b89b5c1144d64d25c7954e6ab86149f243b"; // HardTip SHA fallback → architect-art-suggested-dims feature ca5d8b8
+            hard = "d6f6e82f340a19f7f16fea177167541bff80cf67"; // HardTip SHA fallback → force-sync-cs0103-types feature d6f6e82
         log.AppendLine("HardTipCommitSha=" + hard);
         foreach (string rel in TipEscapeHardTipFirstPaths)
         {
@@ -1892,7 +1903,7 @@ public static class DemonKnightTipEscape
         throw last ?? new Exception("ForceWrite HardTip fallback failed " + rel);
     }
 
-    [MenuItem("Arthurian/!!! Escape to Tip (architect-art-suggested-dims)", false, 0)]
+    [MenuItem("Arthurian/!!! Escape to Tip (force-sync-cs0103-types)", false, 0)]
     
     public static void EscapeMenu()
     {

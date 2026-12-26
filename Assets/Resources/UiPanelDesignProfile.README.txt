@@ -1,4 +1,4 @@
-tip: architect-art-suggested-dims
+tip: force-sync-cs0103-types
 UiPanelDesignProfile (Architect Tab 9)
 =====================================
 Live Play Mode path: Assets/Resources/UiPanelDesignProfile.asset

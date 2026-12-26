@@ -1,4 +1,4 @@
-// tip: architect-art-suggested-dims — Tab 9 UI panels (png/jpeg/jpg slices) and Tab 10 HUD/menu button fonts; Tabs 1–8 stay; SoftPromote Persist untouched.
+// tip: force-sync-cs0103-types — Tab 9 UI panels (png/jpeg/jpg slices) and Tab 10 HUD/menu button fonts; Tabs 1–8 stay; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
 // tip: battle-churchyard-scale — fight units keep a readable churchyard fraction of the video; HP bars stay small above sprites; names on hover; SoftPromote Persist untouched.
@@ -120,7 +120,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "architect-art-suggested-dims";
+    public const string UiBuildId = "force-sync-cs0103-types";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -228,7 +228,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     // tip: battleground-yellow-boxes — SoftPromote Persist companion (yellow SoftQuad candle boxes gated off).
     static readonly Vector2 PlayPewBaseSize = new Vector2(64f, 84f); // tip: fix-architect-48-seat-preview
 
-    // tip: architect-art-suggested-dims — 10-tab toolbar. Legacy 8/7/6-tab enum strings kept in comments
+    // tip: force-sync-cs0103-types — 10-tab toolbar. Legacy 8/7/6-tab enum strings kept in comments
     // so a stale Downloads Sync IsTipArchitectBody still accepts this window on first Force Sync:
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil }
     // enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline }
@@ -342,7 +342,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     string musicPlaylistStatus = "";
 
     // ── Tab 9: UI Panels ───────────────────────────────────────────────────
-    // tip: architect-art-suggested-dims — nine-slice panel art; SoftPromote Persist untouched.
+    // tip: force-sync-cs0103-types — nine-slice panel art; SoftPromote Persist untouched.
     UiPanelDesignProfile uiPanelDesignProfile;
     Vector2 uiPanelScroll;
     int uiPanelSelected;
@@ -7737,7 +7737,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
 
     // ═══════════════════════════════════════════════════════════════════════
     // Tab 9 — UI Panels (backpane / borders / corners)
-    // tip: architect-art-suggested-dims — SoftPromote Persist class untouched.
+    // tip: force-sync-cs0103-types — SoftPromote Persist class untouched.
     // ═══════════════════════════════════════════════════════════════════════
 
     const string UiPanelProfileAssetPath = "Assets/Resources/UiPanelDesignProfile.asset";
@@ -7857,7 +7857,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         return string.IsNullOrEmpty(path) ? (keep ?? "") : path;
     }
 
-    // tip: architect-art-suggested-dims — suggested export sizes sit next to Architect art labels.
+    // tip: force-sync-cs0103-types — suggested export sizes sit next to Architect art labels.
     const float UiArtRefW = 1920f;
     const float UiArtRefH = 1080f;
 
