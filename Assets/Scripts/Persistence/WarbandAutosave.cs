@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -93,6 +94,8 @@ namespace ArthurianAutobattler
         public bool isHiddenThief;
         /// <summary>tip: thief-infection-cap — recruiter flag. Only three infectors per wave if possible.</summary>
         public bool isThiefInfector;
+        /// <summary>tip: thief-intel-stop — wave-victory returnee cannot become a thief.</summary>
+        public bool joinedFromWaveVictory;
         public int thiefGoldStolenThisNight;
         public bool sponsorsEdgeOffered;
         public bool hasSponsorsEdge;
@@ -167,6 +170,8 @@ namespace ArthurianAutobattler
         /// <summary>tip: church-panels-fear-price — 1 when wavesWonThisRun was written.</summary>
         public int fearPriceSchema;
         public int wavesWonThisRun;
+        /// <summary>tip: thief-intel-stop — infection-stopped notice already shown this run.</summary>
+        public bool thiefInfectionStoppedNotified;
         public int unlockedDraftCap = 10;
         public int bonusFrontlineSlots;
         public int freeDiceRollsRemaining;
@@ -219,6 +224,7 @@ namespace ArthurianAutobattler
                 draftCapSchema = 1,
                 fearPriceSchema = 1,
                 wavesWonThisRun = Mathf.Max(0, loop.wavesWonThisRun),
+                thiefInfectionStoppedNotified = loop.thiefInfectionStoppedNotified,
                 unlockedDraftCap = Mathf.Clamp(loop.unlockedDraftCap, 10, 48),
                 bonusFrontlineSlots = Mathf.Max(0, loop.bonusFrontlineSlots),
                 freeDiceRollsRemaining = Mathf.Max(0, loop.freeDiceRollsRemaining),
@@ -395,6 +401,7 @@ namespace ArthurianAutobattler
             dest.lastHirePaidGold = Mathf.Max(dest.lastHirePaidGold, src.lastHirePaidGold);
             dest.isHiddenThief = dest.isHiddenThief || src.isHiddenThief;
             dest.isThiefInfector = dest.isThiefInfector || src.isThiefInfector;
+            dest.joinedFromWaveVictory = dest.joinedFromWaveVictory || src.joinedFromWaveVictory;
             dest.thiefGoldStolenThisNight = Mathf.Max(dest.thiefGoldStolenThisNight, src.thiefGoldStolenThisNight);
             dest.sponsorsEdgeOffered = dest.sponsorsEdgeOffered || src.sponsorsEdgeOffered;
             dest.hasSponsorsEdge = dest.hasSponsorsEdge || src.hasSponsorsEdge;
@@ -556,6 +563,7 @@ namespace ArthurianAutobattler
                 lastHirePaidGold = r.lastHirePaidGold,
                 isHiddenThief = r.isHiddenThief,
                 isThiefInfector = r.isThiefInfector,
+                joinedFromWaveVictory = r.joinedFromWaveVictory,
                 thiefGoldStolenThisNight = r.thiefGoldStolenThisNight,
                 sponsorsEdgeOffered = r.sponsorsEdgeOffered,
                 hasSponsorsEdge = r.hasSponsorsEdge,
@@ -657,6 +665,7 @@ namespace ArthurianAutobattler
                 lastHirePaidGold = s.lastHirePaidGold,
                 isHiddenThief = s.isHiddenThief,
                 isThiefInfector = s.isThiefInfector,
+                joinedFromWaveVictory = s.joinedFromWaveVictory,
                 thiefGoldStolenThisNight = s.thiefGoldStolenThisNight,
                 sponsorsEdgeOffered = s.sponsorsEdgeOffered,
                 hasSponsorsEdge = s.hasSponsorsEdge,

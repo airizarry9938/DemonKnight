@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -3664,7 +3665,7 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Legacy click path — LMB selects the unit.</summary>
         private void OnSeatClicked(RecruitInstance recruit) => SelectChurchUnit(recruit);
 
-        void WriteStatusFeedback(string richText)
+        public void WriteStatusFeedback(string richText)
         {
             EnsurePanelStatusLine();
             if (dossierDialogue != null)
@@ -4173,7 +4174,9 @@ public class SomersetChurchUI : MonoBehaviour
 
             if (tier1Button != null)
             {
-                tier1Button.interactable = selected.intelTierUnlocked < 1;
+                bool scoutAgainBlocked = ThiefTaxSystem.BlocksRepeatPewScout(
+                    selected, GameLoopManager.Instance?.recruitedParty);
+                tier1Button.interactable = selected.intelTierUnlocked < 1 && !scoutAgainBlocked;
                 ApplyHudButtonLabel(tier1Button,
                     selected.intelTierUnlocked >= 1
                         ? "Scout done"
@@ -4403,6 +4406,12 @@ public class SomersetChurchUI : MonoBehaviour
                 && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
                 return;
             if (selected == null || Town == null) return;
+            // tip: thief-intel-stop — a scouted unrecruited unit cannot be scouted again.
+            if (tier == 1 && ThiefTaxSystem.BlocksRepeatPewScout(selected, GameLoopManager.Instance?.recruitedParty))
+            {
+                WriteStatusFeedback("<color=#FFAA66>Already scouted.</color> An unrecruited scouted unit cannot be scouted again.");
+                return;
+            }
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (Town.playerGold < cost || selected.intelTierUnlocked >= tier) return;
             Town.playerGold -= cost;
@@ -4428,7 +4437,10 @@ public class SomersetChurchUI : MonoBehaviour
                 if (selected == target) selected = null;
                 if (loop.currentTownPool != null) PopulatePews(loop.currentTownPool);
                 CloseAllModals();
+                return;
             }
+            // tip: thief-intel-stop — Scout, Investigate, and Full Report all block the thief trait.
+            ThiefTaxSystem.OnIntelReport(loop, target);
         }
 
         public void PlayThiefStealTell(List<RecruitInstance> thieves, int stolen)
@@ -4968,6 +4980,7 @@ public class SomersetChurchUI : MonoBehaviour
                 PlayHireRevealOnSeat(selected);
                 party.Add(selected);
                 GameLoopManager.Instance.currentTownPool?.Remove(selected);
+                ThiefTaxSystem.OnHired(GameLoopManager.Instance, selected);
                 Town.NotifyHiredFromChurch(selected);
                 CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);

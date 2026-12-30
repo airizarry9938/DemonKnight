@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Delete must never wipe FloatingCombatText; BattlefieldVisualizer CS0246 if this type file is gone.
 using UnityEngine;
 using TMPro;

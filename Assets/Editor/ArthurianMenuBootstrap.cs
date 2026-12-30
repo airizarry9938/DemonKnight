@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Diagnose reports missing SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -1455,7 +1456,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "architect-ui-playmode-apply";
+    const string DiagnoseExpectedPackageId = "thief-intel-stop";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1506,6 +1507,11 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "fearPriceSchema", "wavesWonThisRun");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "joinedFromWaveVictory", "thiefInfectionStoppedNotified");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "joinedFromWaveVictory", "HasAnyIntelReport");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "CannotBecomeThief", "NotifyIfInfectionStopped");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "thiefInfectionStoppedNotified", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "BlocksRepeatPewScout", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "9 · UI Panels", "10 · HUD & Menu Buttons");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "SomersetUiPanelPreviewWindow", "SlotsPanel");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "Suggested art", "1920×1080");

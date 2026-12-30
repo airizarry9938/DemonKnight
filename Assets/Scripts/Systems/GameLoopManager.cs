@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -349,6 +350,8 @@ namespace ArthurianAutobattler
         public bool parishSafeAtBattleStart;
         public float thiefStealFrozenUntilUnscaled;
         public float thiefStealAccum;
+        /// <summary>tip: thief-intel-stop — infection-stopped notice fires once per run.</summary>
+        public bool thiefInfectionStoppedNotified;
         public bool churchIntroOpen;
         public bool parishHelpOpen;
         public int campaignRunCount;
@@ -501,6 +504,7 @@ namespace ArthurianAutobattler
                 wavesWonThisRun = Mathf.Max(0, data.wavesWonThisRun);
             else if (data.battleNumber > 1)
                 wavesWonThisRun = Mathf.Max(wavesWonThisRun, data.battleNumber - 1);
+            thiefInfectionStoppedNotified = data.thiefInfectionStoppedNotified;
             if (data.draftCapSchema >= 1)
             {
                 unlockedDraftCap = Mathf.Clamp(data.unlockedDraftCap, DraftCapRewards.StartingDraftCap, DraftCapRewards.MaxDraftPool);
@@ -650,6 +654,7 @@ namespace ArthurianAutobattler
             WarbandAutosave.Clear();
             currentNight = 1;
             wavesWonThisRun = 0;
+            thiefInfectionStoppedNotified = false;
             pendingMidRunWaveVictory = false;
             campaignRunCount = PlayerPrefs.GetInt("SomersetCampaignRuns", 0) + 1;
             PlayerPrefs.SetInt("SomersetCampaignRuns", campaignRunCount);
@@ -744,6 +749,7 @@ namespace ArthurianAutobattler
             disableTownTimer = false;
             lastWaveWon = null;
             wavesWonThisRun = 0;
+            thiefInfectionStoppedNotified = false;
             mustDisbandPartyAfterCurrentWave = false;
             pendingMidRunWaveVictory = false;
             townSecondsSpentThisPhase = 0f;
@@ -1607,6 +1613,7 @@ namespace ArthurianAutobattler
             // tip: thief-infection-cap — keep three recruiters this wave if a recruit is still available.
             ThiefTaxSystem.EnsureRecruitersForWave(this);
             ApplyHiddenThiefHighClassHires();
+            ThiefTaxSystem.NotifyIfInfectionStopped(this);
             // tip: negotiate-bribe — freeBribeCharges persist across waves until spent or New Game.
             thiefStealAccum = 0f;
             thiefStealFrozenUntilUnscaled = 0f;
@@ -1893,9 +1900,13 @@ namespace ArthurianAutobattler
                 + $"party {before} → pews+={returned}, deadPruned={prunedDead}, heroesDropped={droppedHeroes}, hired={recruitedParty.Count} "
                 + $"tip pew-return-stars-night.");
             RefreshTownAfterDisband();
+            // tip: thief-intel-stop — wave-victory returnees cannot become thieves.
+            if (won)
+                ThiefTaxSystem.MarkWaveVictoryReturnees(this);
             // tip: thief-infection-cap — refill recruiter slots after combat deaths.
             ThiefTaxSystem.EnsureRecruitersForWave(this);
             ApplyHiddenThiefHighClassHires();
+            ThiefTaxSystem.NotifyIfInfectionStopped(this);
         }
 
         /// <summary>
@@ -1962,6 +1973,9 @@ namespace ArthurianAutobattler
 
             if (!currentTownPool.Contains(r))
                 currentTownPool.Add(r);
+            // tip: thief-intel-stop — units added from a wave victory cannot become thieves.
+            if (waveWon)
+                r.joinedFromWaveVictory = true;
             returned++;
         }
 
@@ -2214,6 +2228,7 @@ namespace ArthurianAutobattler
             // tip: thief-infection-cap — a killed recruiter passes the slot to a new hidden unit when a recruit is available.
             ThiefTaxSystem.EnsureRecruitersForWave(this);
             ApplyHiddenThiefHighClassHires();
+            ThiefTaxSystem.NotifyIfInfectionStopped(this);
             return pruned;
         }
 
@@ -2841,7 +2856,9 @@ namespace ArthurianAutobattler
             int thieves = ThiefTaxSystem.CountLivingThieves(currentTownPool, recruitedParty);
             int rate = ThiefTaxSystem.StealPerTickFor(runDifficulty);
             string thiefLine = thieves > 0
-                ? $"\nPickpockets active — {thieves} thief(ves) steal {rate}g every 20s. The red flash only shows where a thief is. Scout to arrest (+15g). A kill also removes that thief. After a steal, each remaining thief recruits one more."
+                ? (ThiefTaxSystem.CanInfectionMultiply(currentTownPool, recruitedParty)
+                    ? $"\nPickpockets active — {thieves} thief(ves) steal {rate}g every 20s. The red flash only shows where a thief is. Scout to arrest (+15g). A kill also removes that thief. After a steal, each remaining recruiter can still infect a new thief."
+                    : $"\nPickpockets active — {thieves} thief(ves) steal {rate}g every 20s. The thief infection has stopped. Remaining thieves still steal until they die.")
                 : "\nParish Safe (+25g at Wave Start).";
             return $"Night {night} · Wave {wave}\n"
                    + $"Your warband of {n} marches into the rainy churchyard.\n"

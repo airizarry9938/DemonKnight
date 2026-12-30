@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: seatview-sync-land — no r.isScouted self-assignment (CS1717); SoftPromote Persist untouched.
 // tip: somerset-gameplay-overhaul — Potential Tier + wave % growth; SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
@@ -242,6 +243,7 @@ namespace ArthurianAutobattler
             clone.hasAscended = canonical.hasAscended;
             clone.traitAwakened = canonical.traitAwakened;
             clone.isScouted = canonical.isScouted;
+            clone.joinedFromWaveVictory = canonical.joinedFromWaveVictory;
             clone.hasSponsorsEdge = canonical.hasSponsorsEdge;
             clone.veteranRank = canonical.EffectiveVeteranRank;
             clone.victoryStars = canonical.EffectiveVeteranRank;
