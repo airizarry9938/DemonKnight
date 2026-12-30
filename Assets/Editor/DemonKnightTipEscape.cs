@@ -1,3 +1,4 @@
+// tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
@@ -178,7 +179,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "warband-details-info";
+    public const string TipPackageId = "new-game-profile";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -2739,6 +2740,15 @@ public static class DemonKnightTipEscape
             catch (Exception ex) { log.AppendLine("Units-panel-close runtime restore: " + ex.Message); }
             try
             {
+                var warbandInfoErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreWarbandDetailsInfoRuntimeScripts(root, tip, warbandInfoErrors, null);
+                log.AppendLine("Warband-details-info runtime restore errors=" + warbandInfoErrors.Count);
+                if (warbandInfoErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", warbandInfoErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Warband-details-info runtime restore: " + ex.Message); }
+            try
+            {
                 var hpErrors = new System.Collections.Generic.List<string>();
                 ArthurianSyncFromGitHub.HardRestoreWarbandHpPersistRuntimeScripts(root, tip, hpErrors, null);
                 log.AppendLine("Warband-hp-persist runtime restore errors=" + hpErrors.Count);
@@ -2755,6 +2765,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", hardcoreErrors));
             }
             catch (Exception ex) { log.AppendLine("Hardcore-profile-story runtime restore: " + ex.Message); }
+            try
+            {
+                var namedProfileErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreNewGameProfileRuntimeScripts(root, tip, namedProfileErrors, null);
+                log.AppendLine("New-game-profile runtime restore errors=" + namedProfileErrors.Count);
+                if (namedProfileErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", namedProfileErrors));
+            }
+            catch (Exception ex) { log.AppendLine("New-game-profile runtime restore: " + ex.Message); }
             try
             {
                 var grudgeErrors = new System.Collections.Generic.List<string>();

@@ -1,3 +1,4 @@
+// tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
@@ -192,10 +193,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "72b683d179b0f43c19458c07cfa8b6c7045a791f"; // pin → warband-details-info feature 72b683d
+    public const string HardTipCommitSha = "72b683d179b0f43c19458c07cfa8b6c7045a791f"; // pin → warband-details-info until new-game-profile restack lands
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "warband-details-info";
+    private const string ExpectedPackageId = "new-game-profile";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1086,7 +1087,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     || body.IndexOf("GameLoopManager.EnsureExists", StringComparison.Ordinal) < 0
                     || body.IndexOf("public void HandleEscapeKey", StringComparison.Ordinal) < 0
                     || body.IndexOf("parchmentClosing", StringComparison.Ordinal) < 0
-                    || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0))
+                    || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0
+                    || body.IndexOf("ShowProfileSelect", StringComparison.Ordinal) < 0))
                 return "stale/truncated MainMenuUI (len=" + body.Length + ")";
             if (pinActors && !TipLadderBodyAcceptable(rel, body, out string actorWhy))
                 return "stale actor CDN: " + actorWhy;
@@ -1860,9 +1862,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0
                 || body.IndexOf("Sound: On", StringComparison.Ordinal) < 0
                 || body.IndexOf("Music: On", StringComparison.Ordinal) < 0
-                || body.IndexOf("IsMenuOrParchmentVisible", StringComparison.Ordinal) < 0)
+                || body.IndexOf("IsMenuOrParchmentVisible", StringComparison.Ordinal) < 0
+                || body.IndexOf("ShowProfileSelect", StringComparison.Ordinal) < 0
+                || body.IndexOf("new-game-profile", StringComparison.Ordinal) < 0)
             {
-                why = "MainMenuUI not FULL tip (EnsureEventSystem/HandleEscapeKey/ToggleMenu / Sound+Music toggles)";
+                why = "MainMenuUI not FULL tip (EnsureEventSystem/HandleEscapeKey/ToggleMenu / Sound+Music toggles / profile select)";
                 return false;
             }
             return true;
@@ -2031,9 +2035,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class WarbandGrade", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class ConquestWarbandExport", StringComparison.Ordinal) < 0
-                || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0)
+                || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryCreateNamedProfile", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class PlayerProfileSelectUI", StringComparison.Ordinal) < 0
+                || body.IndexOf("new-game-profile", StringComparison.Ordinal) < 0)
             {
-                why = "GameDataTypes missing profile type embeds";
+                why = "GameDataTypes missing profile type embeds or named-profile create/load";
                 return false;
             }
             // tip: areliverivals-compile — WarbandGrade in GameDataTypes must compile against RecruitInstance.
@@ -3976,6 +3983,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreWarbandDetailsInfoRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreWarbandHpPersistRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreHardcoreProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreNewGameProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5493,8 +5501,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("partial class WarbandGrade", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class ConquestWarbandExport", StringComparison.Ordinal) < 0
                         || text.IndexOf("areliverivals-compile", StringComparison.Ordinal) < 0
-                        || text.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing wave kill counters, profile type embeds, or AreLiveRivals");
+                        || text.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryCreateNamedProfile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class PlayerProfileSelectUI", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new-game-profile", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing wave kill counters, profile type embeds, AreLiveRivals, or named-profile create/load");
                 if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("runThiefGoldStolen", StringComparison.Ordinal) < 0)
                     throw new Exception("ThiefTaxSystem missing run thief gold tally");
@@ -5502,8 +5513,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && (text.IndexOf("HideHardcoreRemovedButtons", StringComparison.Ordinal) < 0
                         || text.IndexOf("Profile Bank", StringComparison.Ordinal) < 0
                         || text.IndexOf("Warband Gallery", StringComparison.Ordinal) < 0
-                        || text.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0))
-                    throw new Exception("MainMenuUI missing hardcore menu / Profile Bank / Gallery");
+                        || text.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ShowProfileSelect", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new-game-profile", StringComparison.Ordinal) < 0))
+                    throw new Exception("MainMenuUI missing hardcore menu / Profile Bank / Gallery / create-or-load profile");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("NoteGoldEarned", StringComparison.Ordinal) < 0
                         || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
@@ -5547,6 +5560,91 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (hardcore-profile-story runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore hardcore-profile-story runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+
+    /// <summary>
+    /// tip: new-game-profile — rewrite named-profile store, picker, menu, and GameLoop callers,
+    /// plus the warband list / details / Info files 277 restored. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreNewGameProfileRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/UI/MainMenuUI.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+            "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+            "Assets/Scripts/UI/WarbandGalleryUI.cs",
+            "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+            "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Editor/ArthurianSceneBuilder.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryCreateNamedProfile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryLoadNamedProfile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class PlayerProfileSelectUI", StringComparison.Ordinal) < 0
+                        || text.IndexOf("CREATE OR LOAD PROFILE", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new-game-profile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandCollectionCap", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing named-profile create/load or profile store");
+                if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("ShowProfileSelect", StringComparison.Ordinal) < 0
+                        || text.IndexOf("OnProfileReadyForNewGame", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new-game-profile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HideHardcoreRemovedButtons", StringComparison.Ordinal) < 0
+                        || text.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0))
+                    throw new Exception("MainMenuUI missing New Game profile select");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("HasActiveNamedProfile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new-game-profile", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing named-profile gate / draft-cap / pause guard");
+                if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryCreateNamedProfile", StringComparison.Ordinal) < 0))
+                    throw new Exception("PlayerProfileStore thin partial missing named-profile markers");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-details-info", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new-game-profile", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing warband details / Info / Legends");
+                if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new-game-profile", StringComparison.Ordinal) < 0))
+                    throw new Exception("ArthurianSceneBuilder missing warband details / Info / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore new-game-profile runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (new-game-profile runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore new-game-profile runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
