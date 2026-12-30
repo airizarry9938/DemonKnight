@@ -1,3 +1,4 @@
+// tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — profile bank buys runes, perks, relics, and bank upgrades; church loop stays purchase-free; SoftPromote Persist untouched.
