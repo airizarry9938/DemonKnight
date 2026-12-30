@@ -1,3 +1,4 @@
+// tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
@@ -1482,7 +1483,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "diagnose-stale-compile";
+    const string DiagnoseExpectedPackageId = "profile-compile-errors";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1607,7 +1608,8 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/PerkDraftManager.cs", "class PerkDraftManager", "enum RunPerkID");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/BattleBossDialogUI.cs", "class BattleBossDialogUI", "ShowForBoss");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchStageUIController.cs", "class ChurchStageUIController", "SomersetChurchUI");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/RelicManager.cs", "class RelicManager", "RelicManager");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/RelicManager.cs", "class RelicManager", "ApplyProfileRelics");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "legacyExtrasScroll", "profile-compile-errors");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/SinRuneManager.cs", "class SinRuneManager", "SinRuneManager");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/DemonicPactManager.cs", "class DemonicPactManager", "DemonicPactManager");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchPewLayout.cs", "class ChurchPewLayout", "SomersetPewLayout");

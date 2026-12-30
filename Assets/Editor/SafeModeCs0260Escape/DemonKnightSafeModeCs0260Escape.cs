@@ -1,3 +1,4 @@
+// tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
@@ -56,7 +57,7 @@ public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
     /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
-    public const string PackageTipId = "diagnose-stale-compile";
+    public const string PackageTipId = "profile-compile-errors";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
@@ -104,6 +105,25 @@ public static class DemonKnightSafeModeCs0260Escape
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
 
+    /// <summary>
+    /// tip: profile-compile-errors — Safe Mode writes profile type files whose callers already landed.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static readonly string[] RuntimeCompileTypePaths =
+    {
+        "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+        "Assets/Scripts/Systems/StoryModeRuntime.cs",
+        "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+        "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+        "Assets/Scripts/Systems/WarbandGrade.cs",
+        "Assets/Scripts/UI/WarbandGalleryUI.cs",
+        "Assets/Scripts/Systems/RelicManager.cs",
+        "Assets/Scripts/UI/SomersetChurchUI.cs",
+        "Assets/Scripts/Systems/GameLoopManager.cs",
+        "Assets/Scripts/UI/MainMenuUI.cs",
+    };
+
     static DemonKnightSafeModeCs0260Escape()
     {
         EditorApplication.delayCall += RunOnce;
@@ -114,6 +134,8 @@ public static class DemonKnightSafeModeCs0260Escape
     {
         SessionState.EraseBool(SessionGate);
         string report = HardWriteEditorTipHosts(force: true);
+        report += HardWriteRuntimeCompileTypes(out int typeWrote);
+        report += "\nRuntime compile types wrote=" + typeWrote;
         int n = EscapeCs0260Now(force: true);
         report += "\nCS0260Escape touched=" + n;
         EditorUtility.DisplayDialog(
@@ -149,7 +171,8 @@ public static class DemonKnightSafeModeCs0260Escape
         {
             bool needMenus = NeedsArthurianEditorRestore();
             bool needCs0260 = NeedsCs0260Escape();
-            if (!needMenus && !needCs0260)
+            bool needTypes = NeedsRuntimeCompileTypes();
+            if (!needMenus && !needCs0260 && !needTypes)
             {
                 Debug.Log("[DemonKnight] SafeModeArthurianRestore OnLoad skip — disk OK tip " + PackageTipId);
                 return;
@@ -159,6 +182,9 @@ public static class DemonKnightSafeModeCs0260Escape
             int wrote = 0;
             if (needMenus)
                 log.AppendLine(HardWriteEditorTipHosts(force: false, out wrote));
+            int typeWrote = 0;
+            if (needTypes)
+                log.AppendLine(HardWriteRuntimeCompileTypes(out typeWrote));
             int csTouched = 0;
             if (needCs0260)
             {
@@ -170,7 +196,7 @@ public static class DemonKnightSafeModeCs0260Escape
                 "[DemonKnight] SafeModeArthurianRestore OnLoad:\n" + log
                 + "\nExit Safe Mode → Arthurian menus should return. Diagnose: " + PackageTipId);
             // tip: unity-slow-open — Refresh only after a real disk write. A later package Id is not a restore.
-            if (wrote > 0 || csTouched > 0)
+            if (wrote > 0 || csTouched > 0 || typeWrote > 0)
                 AssetDatabase.Refresh();
         }
         catch (Exception ex)
@@ -196,6 +222,8 @@ public static class DemonKnightSafeModeCs0260Escape
 
         if (!File.Exists(tipEsc) || !File.Exists(sync) || !File.Exists(menuLess) || !File.Exists(pv)
             || !File.Exists(ensure) || !File.Exists(fixMissing) || !File.Exists(menuBoot) || !File.Exists(self))
+            return true;
+        if (NeedsRuntimeCompileTypes())
             return true;
 
         string tipBody = File.ReadAllText(tipEsc);
@@ -242,6 +270,68 @@ public static class DemonKnightSafeModeCs0260Escape
         int start = i + needle.Length;
         int end = pvBody.IndexOf('"', start);
         return end > start;
+    }
+
+    public static bool NeedsRuntimeCompileTypes()
+    {
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        foreach (string rel in RuntimeCompileTypePaths)
+        {
+            string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(dest) || new FileInfo(dest).Length < 80)
+                return true;
+        }
+        string relic = Path.Combine(root, "Assets", "Scripts", "Systems", "RelicManager.cs");
+        if (File.Exists(relic) && File.ReadAllText(relic).IndexOf("ownedRelics ??=", StringComparison.Ordinal) >= 0)
+            return true;
+        string church = Path.Combine(root, "Assets", "Scripts", "UI", "SomersetChurchUI.cs");
+        if (File.Exists(church) && File.ReadAllText(church).IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0)
+            return true;
+        return false;
+    }
+
+    public static string HardWriteRuntimeCompileTypes(out int wrote)
+    {
+        wrote = 0;
+        var log = new StringBuilder();
+        log.AppendLine("SafeMode runtime compile types → " + PackageTipId);
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string tip = TryResolveTipSha() ?? "main";
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        foreach (string rel in RuntimeCompileTypePaths)
+        {
+            try
+            {
+                string body = DownloadRaw(rel, tip);
+                if (string.IsNullOrEmpty(body) || LooksTiny404(body))
+                    throw new Exception("empty/404");
+                if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("class PlayerProfileStore", StringComparison.Ordinal) < 0)
+                    throw new Exception("PlayerProfileStore missing class");
+                if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("ownedRelics ??=", StringComparison.Ordinal) >= 0)
+                    throw new Exception("RelicManager still assigns readonly ownedRelics");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
+                        || body.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing extrasScroll CS0136 rename or Legends HUD");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing draft-cap callers");
+                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(dest, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                wrote++;
+                log.AppendLine("WROTE " + rel + " (" + body.Length + " B)");
+            }
+            catch (Exception ex)
+            {
+                log.AppendLine("FAIL  " + rel + ": " + ex.Message);
+            }
+        }
+        return log.ToString();
     }
 
     public static bool NeedsCs0260Escape()
