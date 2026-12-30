@@ -1,3 +1,4 @@
+// tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
 // tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
@@ -1489,7 +1490,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "warband-panel-freeze";
+    const string DiagnoseExpectedPackageId = "church-warband-info-split";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1616,6 +1617,8 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "HasActiveNamedProfile", "new-game-profile");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "TryCreateNamedProfile", "new-game-profile");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "LayoutWarbandBesideUnitInfo", "warband-panel-freeze");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "ShowWarbandInfoPreview", "church-warband-info-split");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PointerOverChurchStage", "church-warband-info-split");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PaperDollSeatView.cs", "scaleOnHover", "warband-panel-freeze");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "Great compounding", "Letter ceiling");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "WarbandGrade.FormatBreakdown", "Replace Oldest");
