@@ -1,3 +1,4 @@
+// tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
@@ -272,6 +273,15 @@ namespace ArthurianAutobattler
         public Sprite randomAvatar;
         public CombatRole assignedRole = CombatRole.Unassigned;
         public int maxHealth;
+        /// <summary>
+        /// tip: warband-hp-persist — remaining HP carried across waves. JsonUtility-safe.
+        /// hasPersistedHp false (new hire / old save / fully healed) means full HP.
+        /// </summary>
+        public int currentHealth;
+        /// <summary>tip: warband-hp-persist — true after a wave wrote remaining HP.</summary>
+        public bool hasPersistedHp;
+        /// <summary>tip: warband-hp-persist — combat max HP at the last writeback, for scaled church display.</summary>
+        public int persistedHpMax;
         public int attackDamage;
         public float attackSpeed;
         public int baseHireCost;
@@ -841,6 +851,7 @@ namespace ArthurianAutobattler
             {
                 case TrainStatKind.HP:
                     trainedHP += TrainStatBonus;
+                    ApplyMaxHpGainToCurrent(TrainStatBonus);
                     bonusLabel = $"+{TrainStatBonus} HP";
                     break;
                 case TrainStatKind.Attack:
@@ -904,6 +915,7 @@ namespace ArthurianAutobattler
             {
                 case 0:
                     trainedHP += 2;
+                    ApplyMaxHpGainToCurrent(2);
                     return "+2 HP";
                 case 1:
                     trainedATK += 2;
@@ -912,6 +924,86 @@ namespace ArthurianAutobattler
                     trainedSPD += 2;
                     return "+2 SPD";
             }
+        }
+
+        /// <summary>
+        /// tip: warband-hp-persist — living units with no persist flag start a wave at full HP.
+        /// Absolute remaining HP is clamped to the new combat max so morale/stars never refill wounds.
+        /// </summary>
+        public int GetBattleStartCurrentHealth(int combatMax)
+        {
+            combatMax = Mathf.Max(1, combatMax);
+            if (!hasPersistedHp || currentHealth <= 0) return combatMax;
+            return Mathf.Clamp(currentHealth, 1, combatMax);
+        }
+
+        /// <summary>tip: warband-hp-persist — write remaining battle HP onto the canonical warband unit.</summary>
+        public void PersistBattleHp(int remaining, int combatMax, bool alive)
+        {
+            combatMax = Mathf.Max(1, combatMax);
+            if (!alive || remaining <= 0)
+            {
+                currentHealth = 0;
+                hasPersistedHp = true;
+                persistedHpMax = combatMax;
+                return;
+            }
+            remaining = Mathf.Clamp(remaining, 1, combatMax);
+            if (remaining >= combatMax)
+            {
+                RestoreToFullHp();
+                return;
+            }
+            currentHealth = remaining;
+            persistedHpMax = combatMax;
+            hasPersistedHp = true;
+        }
+
+        public void RestoreToFullHp()
+        {
+            hasPersistedHp = false;
+            currentHealth = 0;
+            persistedHpMax = 0;
+        }
+
+        /// <summary>Train / stat-boost HP adds the same amount to remaining HP without filling old wounds.</summary>
+        public void ApplyMaxHpGainToCurrent(int gain)
+        {
+            if (gain == 0 || !hasPersistedHp || currentHealth <= 0) return;
+            currentHealth = Mathf.Max(1, currentHealth + gain);
+            if (persistedHpMax > 0) persistedHpMax = Mathf.Max(1, persistedHpMax + gain);
+            if (persistedHpMax > 0 && currentHealth >= persistedHpMax)
+                RestoreToFullHp();
+        }
+
+        public void ScalePersistedHp(float multiplier)
+        {
+            if (!hasPersistedHp || currentHealth <= 0 || multiplier <= 0.01f) return;
+            currentHealth = Mathf.Max(1, Mathf.RoundToInt(currentHealth * multiplier));
+            if (persistedHpMax > 0)
+                persistedHpMax = Mathf.Max(1, Mathf.RoundToInt(persistedHpMax * multiplier));
+            if (persistedHpMax > 0 && currentHealth >= persistedHpMax)
+                RestoreToFullHp();
+        }
+
+        /// <summary>Scout-safe current/max for church and warband rows.</summary>
+        public void GetDisplayHp(out int current, out int max)
+        {
+            GetScoutKnownSheet(out max, out _, out _);
+            max = Mathf.Max(1, max);
+            if (!hasPersistedHp || currentHealth <= 0)
+            {
+                current = max;
+                return;
+            }
+            int scaleMax = persistedHpMax > 0 ? persistedHpMax : max;
+            current = Mathf.Clamp(Mathf.RoundToInt(currentHealth * (max / (float)scaleMax)), 1, max);
+        }
+
+        public float WoundFraction()
+        {
+            GetDisplayHp(out int current, out int max);
+            return current / (float)Mathf.Max(1, max);
         }
 
         /// <summary>Effective combat HP after trained growth + star breakthrough % × death-morale.</summary>
@@ -974,6 +1066,9 @@ namespace ArthurianAutobattler
                 unitType = src.unitType,
                 assignedRole = src.assignedRole,
                 maxHealth = src.maxHealth + bonusHp,
+                currentHealth = src.currentHealth,
+                hasPersistedHp = src.hasPersistedHp,
+                persistedHpMax = src.persistedHpMax,
                 attackDamage = src.attackDamage + bonusAtk,
                 attackSpeed = src.attackSpeed + bonusSpd * 0.1f,
                 baseHireCost = src.baseHireCost,
@@ -1045,6 +1140,11 @@ namespace ArthurianAutobattler
                 copy.maxHealth = Mathf.Max(1, Mathf.RoundToInt(copy.maxHealth * morale));
                 copy.attackDamage = Mathf.Max(1, Mathf.RoundToInt(copy.attackDamage * morale));
             }
+            // tip: warband-hp-persist — clone keeps remaining HP; never refill on battle start.
+            // CombatUnit clamps to the Iron Lung / shield max after this clone is built.
+            copy.currentHealth = src.currentHealth;
+            copy.hasPersistedHp = src.hasPersistedHp;
+            copy.persistedHpMax = src.persistedHpMax;
             return copy;
         }
 
@@ -1125,8 +1225,9 @@ namespace ArthurianAutobattler
             // Never free-reveal; intel persists only when purchased (RememberIntel).
             if (HasScoutIntel)
             {
-                GetScoutKnownSheet(out int shownHp, out int shownAtk, out float shownSpd);
-                info += $"HP: {shownHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}\n";
+                GetDisplayHp(out int shownCurrentHp, out int shownMaxHp);
+                GetScoutKnownSheet(out int _, out int shownAtk, out float shownSpd);
+                info += $"HP: {shownCurrentHp}/{shownMaxHp} | ATK: {shownAtk} | SPD: {shownSpd:F1}\n";
                 if (isHiddenThief)
                     info += "<color=#FF6644><b>THIEF</b> — Scout arrests for +15g bounty. A kill also removes this thief. A scouted pew thief cannot recruit. An unscouted hire keeps stealing until killed. Put them FRONT so enemies hit them first.</color>\n";
                 else
@@ -6204,6 +6305,9 @@ namespace ArthurianAutobattler
                 randomAvatar = src.randomAvatar,
                 assignedRole = src.assignedRole,
                 maxHealth = src.maxHealth,
+                currentHealth = src.currentHealth,
+                hasPersistedHp = src.hasPersistedHp,
+                persistedHpMax = src.persistedHpMax,
                 attackDamage = src.attackDamage,
                 attackSpeed = src.attackSpeed,
                 baseHireCost = src.baseHireCost,
@@ -8339,7 +8443,10 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         DoubleGoldHarderWave = 9,
         SurviveAndEarn = 10,
         FrontlineShield = 11,
-        ThiefStatusRemoval = 12
+        ThiefStatusRemoval = 12,
+        HealSelectedUnit = 13,
+        HealTwoUnits = 14,
+        HealThreeUnits = 15
     }
 
     // ===== draft-cap-rewards — DraftCapRewards runtime lives in GameDataTypes =====
@@ -8478,6 +8585,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             loop.bountyTargetUnitId = "";
             loop.nextWaveFrontlineShieldActive = false;
             loop.victoryRewardPicked = false;
+            loop.pendingVictoryHealPick = false;
             loop.offeredVictoryReward0 = -1;
             loop.offeredVictoryReward1 = -1;
             loop.offeredVictoryReward2 = -1;
@@ -8514,6 +8622,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         {
             if (loop == null) return;
             loop.victoryRewardPicked = false;
+            loop.pendingVictoryHealPick = false;
             var pool = BuildOfferPool(loop, clearedWave);
             Shuffle(pool);
             loop.offeredVictoryReward0 = pool.Count > 0 ? (int)pool[0] : (int)VictoryWaveRewardId.GiftsFreeRolls;
@@ -8529,7 +8638,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             if (loop == null) return VictoryWaveRewardId.GiftsFreeRolls;
             if (index != 0 && index != 1) return VictoryWaveRewardId.GiftsFreeRolls;
             int raw = index == 0 ? loop.offeredVictoryReward0 : loop.offeredVictoryReward1;
-            if (raw < 0 || raw > 12) return VictoryWaveRewardId.GiftsFreeRolls;
+            if (raw < 0 || raw > 15) return VictoryWaveRewardId.GiftsFreeRolls;
             return (VictoryWaveRewardId)raw;
         }
 
@@ -8550,6 +8659,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 case VictoryWaveRewardId.SurviveAndEarn: return "Survive & Earn (+100g)";
                 case VictoryWaveRewardId.FrontlineShield: return "Frontline Shield";
                 case VictoryWaveRewardId.ThiefStatusRemoval: return "Thief Status Removal";
+                case VictoryWaveRewardId.HealSelectedUnit: return "Heal a Selected Unit";
+                case VictoryWaveRewardId.HealTwoUnits: return "Heal 2 Units";
+                case VictoryWaveRewardId.HealThreeUnits: return "Rare: Heal 3 Units";
                 default: return id.ToString();
             }
         }
@@ -8584,6 +8696,12 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                     return "Next battle: player FRONT gains +20 temp HP, then the shield ends.";
                 case VictoryWaveRewardId.ThiefStatusRemoval:
                     return "Clear thief status on one active thief. If no thief is active, this card clears nobody.";
+                case VictoryWaveRewardId.HealSelectedUnit:
+                    return "Restore one living warband unit you choose to full HP. Pick the unit after taking this card.";
+                case VictoryWaveRewardId.HealTwoUnits:
+                    return "Restore the 2 most wounded living warband units to full HP.";
+                case VictoryWaveRewardId.HealThreeUnits:
+                    return "Rare. Restore the 3 most wounded living warband units to full HP.";
                 default: return "";
             }
         }
@@ -8597,14 +8715,70 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 message = "Reward already chosen.";
                 return false;
             }
+            if (loop.pendingVictoryHealPick)
+            {
+                message = "Pick a living warband unit to heal.";
+                return false;
+            }
             if (index != 0 && index != 1)
             {
                 message = "Pick one of the two cards.";
                 return false;
             }
             var id = OfferedAt(loop, index);
+            if (id == VictoryWaveRewardId.HealSelectedUnit)
+            {
+                var living = CollectLivingWarband(loop);
+                if (living.Count == 0)
+                {
+                    message = "Heal a Selected Unit — no living warband unit.";
+                    loop.victoryRewardPicked = true;
+                    RefreshTownHud();
+                    return true;
+                }
+                loop.pendingVictoryHealPick = true;
+                message = "Heal a Selected Unit — pick one living warband unit.";
+                RefreshTownHud();
+                return true;
+            }
             ApplyReward(loop, id, out message);
             loop.victoryRewardPicked = true;
+            RefreshTownHud();
+            return true;
+        }
+
+        public static bool TryCompleteVictoryHealPick(GameLoopManager loop, string unitId, out string message)
+        {
+            message = "";
+            if (loop == null) { message = "No run."; return false; }
+            if (loop.victoryRewardPicked)
+            {
+                message = "Reward already chosen.";
+                return false;
+            }
+            if (!loop.pendingVictoryHealPick)
+            {
+                message = "No heal pick is waiting.";
+                return false;
+            }
+            var unit = loop.FindCanonicalRecruit(unitId);
+            if (unit == null)
+            {
+                message = "That unit is not in the living warband.";
+                return false;
+            }
+            var living = CollectLivingWarband(loop);
+            if (!living.Contains(unit))
+            {
+                message = "Pick a living warband unit.";
+                return false;
+            }
+            unit.RestoreToFullHp();
+            loop.pendingVictoryHealPick = false;
+            loop.victoryRewardPicked = true;
+            unit.GetDisplayHp(out int hp, out int max);
+            message = $"Heal a Selected Unit — {unit.characterName} restored to {hp}/{max} HP.";
+            Debug.Log("[DemonKnight] Victory reward: " + message);
             RefreshTownHud();
             return true;
         }
@@ -8667,6 +8841,15 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                     else
                         message = "Thief Status Removal — no active thief to clear.";
                     break;
+                case VictoryWaveRewardId.HealSelectedUnit:
+                    message = "Heal a Selected Unit — pick one living warband unit.";
+                    break;
+                case VictoryWaveRewardId.HealTwoUnits:
+                    message = ApplyWarbandHeal(loop, 2, "Heal 2 Units");
+                    break;
+                case VictoryWaveRewardId.HealThreeUnits:
+                    message = ApplyWarbandHeal(loop, 3, "Rare: Heal 3 Units");
+                    break;
             }
             Debug.Log("[DemonKnight] Victory reward: " + message);
         }
@@ -8723,6 +8906,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                     if (r == null) continue;
                     if (r.assignedRole == CombatRole.BacklineRanged) continue;
                     r.maxHealth = Mathf.Max(1, r.maxHealth + FrontlineShieldHp);
+                    // Temp FRONT HP is extra, not a wound refill. Full units stay full via hasPersistedHp false.
+                    if (r.hasPersistedHp && r.currentHealth > 0)
+                        r.currentHealth = Mathf.Min(r.maxHealth, r.currentHealth + FrontlineShieldHp);
                 }
                 loop.nextWaveFrontlineShieldActive = false;
                 Debug.Log("[DemonKnight] Frontline Shield applied (+20 HP FRONT).");
@@ -8810,12 +8996,17 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 VictoryWaveRewardId.DoubleGoldHarderWave,
                 VictoryWaveRewardId.SurviveAndEarn,
                 VictoryWaveRewardId.FrontlineShield,
-                VictoryWaveRewardId.ThiefStatusRemoval
+                VictoryWaveRewardId.ThiefStatusRemoval,
+                VictoryWaveRewardId.HealSelectedUnit,
+                VictoryWaveRewardId.HealTwoUnits
             };
             // tip: thief-intel-stop — Free Intel stays in the shuffle only on waves 1–3.
             // Later evolution into an extra-rune card waits until main gameplay is finished.
             if (clearedWave >= 1 && clearedWave <= 3)
                 pool.Add(VictoryWaveRewardId.FreeIntel);
+            // Rare heal-3 enters the shuffle about one wave in four.
+            if (UnityEngine.Random.value < 0.25f)
+                pool.Add(VictoryWaveRewardId.HealThreeUnits);
             return pool;
         }
 
@@ -8835,9 +9026,58 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 var r = picks[i];
                 bool atk = UnityEngine.Random.value < 0.5f;
                 if (atk) r.attackDamage = Mathf.Max(1, r.attackDamage + FreeStatBoostAmount);
-                else r.maxHealth = Mathf.Max(1, r.maxHealth + FreeStatBoostAmount);
+                else
+                {
+                    r.maxHealth = Mathf.Max(1, r.maxHealth + FreeStatBoostAmount);
+                    r.ApplyMaxHpGainToCurrent(FreeStatBoostAmount);
+                }
                 if (i > 0) sb.Append("; ");
                 sb.Append(r.characterName).Append(atk ? " +20 ATK" : " +20 HP");
+            }
+            sb.Append('.');
+            return sb.ToString();
+        }
+
+        public static List<RecruitInstance> CollectLivingWarband(GameLoopManager loop)
+        {
+            var list = new List<RecruitInstance>();
+            if (loop == null) return list;
+            void Add(RecruitInstance r)
+            {
+                if (r == null || string.IsNullOrEmpty(r.unitID)) return;
+                if (loop.lastWaveDeadUnitIds != null && loop.lastWaveDeadUnitIds.Contains(r.unitID)) return;
+                if (list.Contains(r)) return;
+                list.Add(r);
+            }
+            if (loop.lastWaveSurvivors != null)
+            {
+                for (int i = 0; i < loop.lastWaveSurvivors.Count; i++)
+                    Add(FindSurvivorCanonical(loop, loop.lastWaveSurvivors[i]));
+            }
+            if (loop.recruitedParty != null)
+            {
+                for (int i = 0; i < loop.recruitedParty.Count; i++)
+                    Add(loop.recruitedParty[i]);
+            }
+            return list;
+        }
+
+        static string ApplyWarbandHeal(GameLoopManager loop, int want, string title)
+        {
+            var living = CollectLivingWarband(loop);
+            if (living.Count == 0) return $"{title} — no living warband unit.";
+            living.Sort((a, b) => a.WoundFraction().CompareTo(b.WoundFraction()));
+            var sb = new System.Text.StringBuilder(title).Append(" — ");
+            int healed = 0;
+            for (int i = 0; i < living.Count && healed < want; i++)
+            {
+                var r = living[i];
+                r.GetDisplayHp(out int before, out int max);
+                r.RestoreToFullHp();
+                r.GetDisplayHp(out int after, out int _);
+                if (healed > 0) sb.Append("; ");
+                sb.Append(r.characterName).Append(' ').Append(before).Append("→").Append(after).Append('/').Append(max);
+                healed++;
             }
             sb.Append('.');
             return sb.ToString();
