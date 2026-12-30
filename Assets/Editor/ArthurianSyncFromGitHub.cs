@@ -186,7 +186,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "71972a53f1a9686916dd09f73623b6e0252ae69b"; // pin → warband-gallery-grades feature 71972a5
+    public const string HardTipCommitSha = "6677ebaa965a471342d6db53e39a326e847510c7"; // pin → warband-grade-ceiling feature 6677eba
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     private const string ExpectedPackageId = "warband-grade-ceiling";
