@@ -1,3 +1,4 @@
+// tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
@@ -10241,6 +10242,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
 
     // ===== missing-profile-types — profile runtime lives in GameDataTypes =====
+    // tip: new-game-profile — New Game creates or loads a named profile before the church run.
     // tip: missing-profile-types — stale thief-intel-stop Force Sync already downloads GameDataTypes.
     // Those hosts never listed PlayerProfileStore / StoryModeRuntime / HardcoreRunDirector /
     // PlayerProfileBankUI / WarbandGalleryUI / WarbandGrade / ConquestWarbandExport, so the types
@@ -10264,6 +10266,33 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public string archivePath;
     }
 
+    /// <summary>One finished hardcore run on a named profile. Viewing it never resumes a run.</summary>
+    [Serializable]
+    public class ProfileRunHistoryRecord
+    {
+        public string endedAtUtc;
+        public bool won;
+        public int wavesWon;
+        public int goldEarned;
+        public int goldBanked;
+    }
+
+    /// <summary>Index row for a named player profile.</summary>
+    [Serializable]
+    public class PlayerProfileIndexEntry
+    {
+        public string profileId;
+        public string profileName;
+    }
+
+    /// <summary>Named-profile catalog. Career files live beside this index.</summary>
+    [Serializable]
+    public class PlayerProfileIndexData
+    {
+        public List<PlayerProfileIndexEntry> profiles = new List<PlayerProfileIndexEntry>();
+        public string activeProfileId;
+    }
+
     /// <summary>
     /// Persistent player profile. This is career data, not a way to continue a run.
     /// JsonUtility-safe lists only.
@@ -10271,7 +10300,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
     [Serializable]
     public class PlayerProfileData
     {
-        public int schemaVersion = 1;
+        public int schemaVersion = 2;
+        public string profileId;
+        public string profileName;
         public int goldBank;
         public int runsStarted;
         public int runsWon;
@@ -10299,6 +10330,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public bool relicHorn;
         public bool relicCursedDice;
         public List<SavedWarbandRecord> savedWarbands = new List<SavedWarbandRecord>();
+        public List<ProfileRunHistoryRecord> runHistory = new List<ProfileRunHistoryRecord>();
     }
 
     /// <summary>
@@ -10307,16 +10339,32 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
     public static partial class PlayerProfileStore
     {
         public const string ProfileFileName = "somerset_player_profile.json";
+        public const string ProfilesFolderName = "somerset_player_profiles";
+        public const string ProfilesIndexFileName = "somerset_player_profiles_index.json";
         public const int WarbandCollectionCap = 25;
+        public const int ProfileNameMinLength = 1;
+        public const int ProfileNameMaxLength = 24;
         const string PrefsRunActive = "SomersetHardcoreRunActive";
         const string PrefsGoldEarned = "SomersetHardcoreGoldEarned";
         const string PrefsPurse = "SomersetHardcorePurse";
         const string PrefsWavesWon = "SomersetHardcoreWavesWon";
+        const string PrefsActiveProfileId = "SomersetActiveProfileId";
 
         static PlayerProfileData cached;
+        static PlayerProfileIndexData index;
 
+        /// <summary>Legacy single-file path. Named profiles keep this as the active career copy.</summary>
         public static string ProfilePath =>
             Path.Combine(Application.persistentDataPath, ProfileFileName);
+
+        public static string ProfilesFolder =>
+            Path.Combine(Application.persistentDataPath, ProfilesFolderName);
+
+        public static string ProfilesIndexPath =>
+            Path.Combine(Application.persistentDataPath, ProfilesIndexFileName);
+
+        public static string NamedProfilePath(string profileId) =>
+            Path.Combine(ProfilesFolder, "profile_" + SanitizeProfileId(profileId) + ".json");
 
         public static PlayerProfileData Current
         {
@@ -10327,12 +10375,51 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             }
         }
 
+        public static string ActiveProfileId
+        {
+            get
+            {
+                EnsureIndex();
+                string prefs = PlayerPrefs.GetString(PrefsActiveProfileId, "");
+                if (!string.IsNullOrEmpty(prefs) && FindIndexEntry(prefs) != null)
+                    return prefs;
+                if (index != null && !string.IsNullOrEmpty(index.activeProfileId)
+                    && FindIndexEntry(index.activeProfileId) != null)
+                    return index.activeProfileId;
+                return "";
+            }
+        }
+
+        public static string ActiveProfileName
+        {
+            get
+            {
+                var entry = FindIndexEntry(ActiveProfileId);
+                if (entry != null && !string.IsNullOrEmpty(entry.profileName))
+                    return entry.profileName;
+                var p = Current;
+                return p != null ? (p.profileName ?? "") : "";
+            }
+        }
+
+        public static bool HasActiveNamedProfile =>
+            !string.IsNullOrEmpty(ActiveProfileId) && FindIndexEntry(ActiveProfileId) != null;
+
         public static PlayerProfileData Load()
         {
+            EnsureIndex();
+            MigrateLegacyProfileIfNeeded();
             cached = new PlayerProfileData();
+            string id = ActiveProfileId;
             try
             {
-                if (File.Exists(ProfilePath))
+                string named = !string.IsNullOrEmpty(id) ? NamedProfilePath(id) : "";
+                if (!string.IsNullOrEmpty(named) && File.Exists(named))
+                {
+                    var data = JsonUtility.FromJson<PlayerProfileData>(File.ReadAllText(named));
+                    if (data != null) cached = data;
+                }
+                else if (File.Exists(ProfilePath) && HasActiveNamedProfile)
                 {
                     var data = JsonUtility.FromJson<PlayerProfileData>(File.ReadAllText(ProfilePath));
                     if (data != null) cached = data;
@@ -10342,24 +10429,258 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             {
                 Debug.LogWarning("[DemonKnight] Profile load failed: " + ex.Message);
             }
-            if (cached.savedWarbands == null)
-                cached.savedWarbands = new List<SavedWarbandRecord>();
-            cached.goldBank = Mathf.Max(0, cached.goldBank);
+            NormalizeCachedProfile();
             return cached;
         }
 
         public static void Save()
         {
             var data = Current;
+            NormalizeCachedProfile();
+            if (!HasActiveNamedProfile)
+            {
+                Debug.Log("[DemonKnight] Profile save skipped — no named profile is active.");
+                return;
+            }
             try
             {
-                File.WriteAllText(ProfilePath, JsonUtility.ToJson(data, true));
-                Debug.Log("[DemonKnight] Profile saved → " + ProfilePath
+                Directory.CreateDirectory(ProfilesFolder);
+                string named = NamedProfilePath(ActiveProfileId);
+                string json = JsonUtility.ToJson(data, true);
+                File.WriteAllText(named, json);
+                File.WriteAllText(ProfilePath, json);
+                Debug.Log("[DemonKnight] Profile saved → " + named
+                          + " name=" + data.profileName
                           + " bank=" + data.goldBank + "g warbands=" + data.savedWarbands.Count);
             }
             catch (Exception ex)
             {
                 Debug.LogError("[DemonKnight] Profile save failed: " + ex.Message);
+            }
+        }
+
+        public static List<PlayerProfileIndexEntry> ListNamedProfiles()
+        {
+            EnsureIndex();
+            MigrateLegacyProfileIfNeeded();
+            var list = new List<PlayerProfileIndexEntry>();
+            if (index?.profiles == null) return list;
+            for (int i = 0; i < index.profiles.Count; i++)
+            {
+                var e = index.profiles[i];
+                if (e == null || string.IsNullOrEmpty(e.profileId)) continue;
+                list.Add(e);
+            }
+            return list;
+        }
+
+        public static string NormalizeProfileName(string raw)
+        {
+            if (raw == null) return "";
+            string s = raw.Trim();
+            while (s.IndexOf("  ", StringComparison.Ordinal) >= 0)
+                s = s.Replace("  ", " ");
+            if (s.Length > ProfileNameMaxLength)
+                s = s.Substring(0, ProfileNameMaxLength);
+            return s;
+        }
+
+        public static bool IsProfileNameTaken(string raw)
+        {
+            string name = NormalizeProfileName(raw);
+            if (string.IsNullOrEmpty(name)) return false;
+            var list = ListNamedProfiles();
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (string.Equals(list[i].profileName, name, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        public static bool TryCreateNamedProfile(string raw, out string error)
+        {
+            error = "";
+            string name = NormalizeProfileName(raw);
+            if (name.Length < ProfileNameMinLength)
+            {
+                error = "Enter a profile name.";
+                return false;
+            }
+            if (IsProfileNameTaken(name))
+            {
+                error = "That profile name is already used.";
+                return false;
+            }
+            EnsureIndex();
+            string id = Guid.NewGuid().ToString("N");
+            var data = new PlayerProfileData
+            {
+                schemaVersion = 2,
+                profileId = id,
+                profileName = name,
+                savedWarbands = new List<SavedWarbandRecord>(),
+                runHistory = new List<ProfileRunHistoryRecord>()
+            };
+            if (index.profiles == null) index.profiles = new List<PlayerProfileIndexEntry>();
+            index.profiles.Add(new PlayerProfileIndexEntry { profileId = id, profileName = name });
+            SetActiveProfileId(id);
+            cached = data;
+            SaveIndex();
+            Save();
+            Debug.Log("[DemonKnight] Created profile " + name + " id=" + id);
+            return true;
+        }
+
+        public static bool TryLoadNamedProfile(string profileId, out string error)
+        {
+            error = "";
+            EnsureIndex();
+            var entry = FindIndexEntry(profileId);
+            if (entry == null)
+            {
+                error = "That profile is missing.";
+                return false;
+            }
+            SetActiveProfileId(entry.profileId);
+            Load();
+            if (cached != null)
+            {
+                cached.profileId = entry.profileId;
+                cached.profileName = entry.profileName;
+            }
+            Save();
+            Debug.Log("[DemonKnight] Loaded profile " + entry.profileName + " id=" + entry.profileId);
+            return true;
+        }
+
+        /// <summary>BootWithoutMenu fallback. Menu New Game still asks create or load.</summary>
+        public static void EnsureProfileForBootWithoutMenu()
+        {
+            Load();
+            if (HasActiveNamedProfile) return;
+            var list = ListNamedProfiles();
+            if (list.Count > 0)
+            {
+                TryLoadNamedProfile(list[0].profileId, out _);
+                return;
+            }
+            TryCreateNamedProfile("Somerset", out _);
+        }
+
+        static void NormalizeCachedProfile()
+        {
+            if (cached == null) cached = new PlayerProfileData();
+            if (cached.savedWarbands == null)
+                cached.savedWarbands = new List<SavedWarbandRecord>();
+            if (cached.runHistory == null)
+                cached.runHistory = new List<ProfileRunHistoryRecord>();
+            cached.goldBank = Mathf.Max(0, cached.goldBank);
+            var entry = FindIndexEntry(ActiveProfileId);
+            if (entry != null)
+            {
+                cached.profileId = entry.profileId;
+                if (string.IsNullOrEmpty(cached.profileName))
+                    cached.profileName = entry.profileName;
+            }
+        }
+
+        static void EnsureIndex()
+        {
+            if (index != null)
+            {
+                if (index.profiles == null) index.profiles = new List<PlayerProfileIndexEntry>();
+                return;
+            }
+            index = new PlayerProfileIndexData();
+            try
+            {
+                if (File.Exists(ProfilesIndexPath))
+                {
+                    var data = JsonUtility.FromJson<PlayerProfileIndexData>(File.ReadAllText(ProfilesIndexPath));
+                    if (data != null) index = data;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Profile index load failed: " + ex.Message);
+            }
+            if (index.profiles == null) index.profiles = new List<PlayerProfileIndexEntry>();
+        }
+
+        static void SaveIndex()
+        {
+            EnsureIndex();
+            try
+            {
+                File.WriteAllText(ProfilesIndexPath, JsonUtility.ToJson(index, true));
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[DemonKnight] Profile index save failed: " + ex.Message);
+            }
+        }
+
+        static void SetActiveProfileId(string profileId)
+        {
+            EnsureIndex();
+            index.activeProfileId = profileId ?? "";
+            PlayerPrefs.SetString(PrefsActiveProfileId, index.activeProfileId);
+            PlayerPrefs.Save();
+            SaveIndex();
+        }
+
+        static PlayerProfileIndexEntry FindIndexEntry(string profileId)
+        {
+            if (string.IsNullOrEmpty(profileId)) return null;
+            EnsureIndex();
+            for (int i = 0; i < index.profiles.Count; i++)
+            {
+                var e = index.profiles[i];
+                if (e != null && e.profileId == profileId) return e;
+            }
+            return null;
+        }
+
+        static string SanitizeProfileId(string profileId)
+        {
+            if (string.IsNullOrEmpty(profileId)) return "unknown";
+            var sb = new StringBuilder(profileId.Length);
+            for (int i = 0; i < profileId.Length; i++)
+            {
+                char c = profileId[i];
+                if (char.IsLetterOrDigit(c)) sb.Append(c);
+            }
+            return sb.Length > 0 ? sb.ToString() : "unknown";
+        }
+
+        static void MigrateLegacyProfileIfNeeded()
+        {
+            EnsureIndex();
+            if (index.profiles.Count > 0) return;
+            if (!File.Exists(ProfilePath)) return;
+            try
+            {
+                var data = JsonUtility.FromJson<PlayerProfileData>(File.ReadAllText(ProfilePath));
+                if (data == null) data = new PlayerProfileData();
+                string id = Guid.NewGuid().ToString("N");
+                string name = NormalizeProfileName(data.profileName);
+                if (string.IsNullOrEmpty(name)) name = "Somerset";
+                data.schemaVersion = 2;
+                data.profileId = id;
+                data.profileName = name;
+                if (data.savedWarbands == null) data.savedWarbands = new List<SavedWarbandRecord>();
+                if (data.runHistory == null) data.runHistory = new List<ProfileRunHistoryRecord>();
+                Directory.CreateDirectory(ProfilesFolder);
+                File.WriteAllText(NamedProfilePath(id), JsonUtility.ToJson(data, true));
+                index.profiles.Add(new PlayerProfileIndexEntry { profileId = id, profileName = name });
+                SetActiveProfileId(id);
+                cached = data;
+                Debug.Log("[DemonKnight] Migrated legacy profile → " + name);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Legacy profile migrate failed: " + ex.Message);
             }
         }
 
@@ -10370,6 +10691,11 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public static void BeginRun()
         {
             Load();
+            if (!HasActiveNamedProfile)
+            {
+                Debug.LogError("[DemonKnight] BeginRun blocked — create or load a named profile first.");
+                return;
+            }
             cached.runsStarted = Mathf.Max(0, cached.runsStarted) + 1;
             Save();
             PlayerPrefs.SetInt(PrefsRunActive, 1);
@@ -10415,9 +10741,22 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             int banked = Mathf.Min(Mathf.Max(0, leftoverPurse), earned);
             cached.goldBank += banked;
             cached.goldEarnedLifetime += earned;
-            cached.wavesWonLifetime += Mathf.Max(0, PlayerPrefs.GetInt(PrefsWavesWon, 0));
+            int wavesWon = Mathf.Max(0, PlayerPrefs.GetInt(PrefsWavesWon, 0));
+            cached.wavesWonLifetime += wavesWon;
             if (won) cached.runsWon++;
             else cached.runsAbandoned++;
+            if (cached.runHistory == null)
+                cached.runHistory = new List<ProfileRunHistoryRecord>();
+            cached.runHistory.Add(new ProfileRunHistoryRecord
+            {
+                endedAtUtc = DateTime.UtcNow.ToString("o"),
+                won = won,
+                wavesWon = wavesWon,
+                goldEarned = earned,
+                goldBanked = banked
+            });
+            while (cached.runHistory.Count > 50)
+                cached.runHistory.RemoveAt(0);
             Save();
             ClearRunLedger();
             Debug.Log("[DemonKnight] Hardcore settle banked " + banked + "g (earned "
@@ -10480,6 +10819,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public static bool TrySpend(int cost)
         {
             if (cost <= 0) return true;
+            if (!HasActiveNamedProfile) return false;
             var p = Current;
             if (p.goldBank < cost) return false;
             p.goldBank -= cost;
@@ -11756,10 +12096,14 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             var p = PlayerProfileStore.Current;
             bodyText.text =
                 "<b>PROFILE BANK</b>\n"
+                + "Profile: " + (string.IsNullOrEmpty(PlayerProfileStore.ActiveProfileName)
+                    ? "(none — New Game creates or loads one)"
+                    : PlayerProfileStore.ActiveProfileName) + "\n"
                 + "Gold: " + p.goldBank + "g\n"
                 + "Runs started " + p.runsStarted + "  ·  won " + p.runsWon
                 + "  ·  abandoned " + p.runsAbandoned + "\n"
                 + "Waves won " + p.wavesWonLifetime + "  ·  gold earned " + p.goldEarnedLifetime + "g\n"
+                + "Run history: " + (p.runHistory != null ? p.runHistory.Count : 0) + " recorded\n"
                 + "Saved warbands: " + p.savedWarbands.Count + "\n"
                 + "Runes G" + p.gossipRuneRank + "/Gm" + p.gamblerRuneRank
                 + "/B" + p.bloodOathRuneRank + "/C" + p.peasantsCrownRuneRank
@@ -12264,6 +12608,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             var list = SortedCopy();
             bodyText.text =
                 "<b>WARBAND GALLERY</b>\n"
+                + "Profile: " + (string.IsNullOrEmpty(PlayerProfileStore.ActiveProfileName)
+                    ? "(none)"
+                    : PlayerProfileStore.ActiveProfileName) + "\n"
                 + list.Count + " / " + PlayerProfileStore.WarbandCollectionCap
                 + " saved  ·  sort: " + SortLabel(sortMode) + "\n"
                 + "View and delete only. This gallery cannot continue a run or grant gold.";
@@ -12506,6 +12853,366 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
             rt.sizeDelta = new Vector2(220f, 48f);
+            rt.anchoredPosition = pos;
+            go.GetComponent<Image>().color = new Color(0.22f, 0.28f, 0.36f, 1f);
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+            Stretch(labelGo.GetComponent<RectTransform>());
+            var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.fontSize = 22f;
+            tmp.raycastTarget = false;
+            return go.GetComponent<Button>();
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+    }
+
+
+    /// <summary>
+    /// New Game create-or-load screen. Reuses PlayerProfileStore named profiles.
+    /// Loading a profile starts a fresh run with that career. It never replays waves.
+    /// </summary>
+    public partial class PlayerProfileSelectUI : MonoBehaviour
+    {
+        public static PlayerProfileSelectUI Instance;
+
+        GameObject root;
+        GameObject homePanel;
+        GameObject createPanel;
+        GameObject loadPanel;
+        TextMeshProUGUI statusText;
+        TMP_InputField nameField;
+        Transform loadListHost;
+        Action onReady;
+        Action onCancel;
+
+        public static PlayerProfileSelectUI EnsureExists()
+        {
+            if (Instance != null) return Instance;
+            var existing = FindFirstObjectByType<PlayerProfileSelectUI>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return existing;
+            }
+            var go = new GameObject("PlayerProfileSelectUI");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<PlayerProfileSelectUI>();
+        }
+
+        void Awake()
+        {
+            if (Instance == null) Instance = this;
+            else if (Instance != this) Destroy(gameObject);
+        }
+
+        public bool IsOpen => root != null && root.activeSelf;
+
+        public void ShowCreateOrLoad(Action ready, Action cancel)
+        {
+            onReady = ready;
+            onCancel = cancel;
+            EnsureUi();
+            root.SetActive(true);
+            ShowHome();
+        }
+
+        public void Hide()
+        {
+            if (root != null) root.SetActive(false);
+        }
+
+        void ShowHome()
+        {
+            if (homePanel != null) homePanel.SetActive(true);
+            if (createPanel != null) createPanel.SetActive(false);
+            if (loadPanel != null) loadPanel.SetActive(false);
+            int n = PlayerProfileStore.ListNamedProfiles().Count;
+            SetStatus(n == 0
+                ? "Create a new profile to start. Loading needs an existing profile."
+                : n + " saved profile" + (n == 1 ? "" : "s") + ". Create a new one, or load an existing profile.");
+        }
+
+        void ShowCreate()
+        {
+            if (homePanel != null) homePanel.SetActive(false);
+            if (createPanel != null) createPanel.SetActive(true);
+            if (loadPanel != null) loadPanel.SetActive(false);
+            if (nameField != null) nameField.text = "";
+            SetStatus("Enter a unique profile name.");
+        }
+
+        void ShowLoad()
+        {
+            if (homePanel != null) homePanel.SetActive(false);
+            if (createPanel != null) createPanel.SetActive(false);
+            if (loadPanel != null) loadPanel.SetActive(true);
+            RebuildLoadList();
+        }
+
+        void ConfirmCreate()
+        {
+            string raw = nameField != null ? nameField.text : "";
+            if (!PlayerProfileStore.TryCreateNamedProfile(raw, out string error))
+            {
+                SetStatus(error);
+                return;
+            }
+            FinishReady();
+        }
+
+        void ConfirmLoad(string profileId)
+        {
+            if (!PlayerProfileStore.TryLoadNamedProfile(profileId, out string error))
+            {
+                SetStatus(error);
+                return;
+            }
+            FinishReady();
+        }
+
+        void FinishReady()
+        {
+            Hide();
+            var ready = onReady;
+            onReady = null;
+            onCancel = null;
+            ready?.Invoke();
+        }
+
+        void Cancel()
+        {
+            Hide();
+            var cancel = onCancel;
+            onReady = null;
+            onCancel = null;
+            cancel?.Invoke();
+        }
+
+        void RebuildLoadList()
+        {
+            if (loadListHost == null) return;
+            for (int i = loadListHost.childCount - 1; i >= 0; i--)
+                Destroy(loadListHost.GetChild(i).gameObject);
+
+            var list = PlayerProfileStore.ListNamedProfiles();
+            float y = 0f;
+            if (list.Count == 0)
+            {
+                AddLoadRow("No saved profiles yet. Create a new profile.", null, ref y);
+                SetStatus("No profiles to load.");
+            }
+            else
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var e = list[i];
+                    string label = e.profileName ?? e.profileId;
+                    if (string.Equals(e.profileId, PlayerProfileStore.ActiveProfileId, StringComparison.Ordinal))
+                        label += "  [last used]";
+                    AddLoadRow(label, e.profileId, ref y);
+                }
+                SetStatus("Pick a profile. Loading starts a new run with that career. It cannot continue a wave.");
+            }
+            var hostRt = loadListHost.GetComponent<RectTransform>();
+            if (hostRt != null)
+                hostRt.sizeDelta = new Vector2(hostRt.sizeDelta.x, Mathf.Max(280f, -y + 16f));
+        }
+
+        void AddLoadRow(string label, string profileId, ref float y)
+        {
+            bool canPick = !string.IsNullOrEmpty(profileId);
+            var go = new GameObject(canPick ? profileId : "Empty", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(loadListHost, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(-12f, 52f);
+            rt.anchoredPosition = new Vector2(0f, y);
+            go.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.22f, 1f);
+            var tmpGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            tmpGo.transform.SetParent(go.transform, false);
+            Stretch(tmpGo.GetComponent<RectTransform>());
+            var tmp = tmpGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label ?? "";
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.fontSize = 22f;
+            tmp.color = Color.white;
+            tmp.raycastTarget = false;
+            tmp.margin = new Vector4(16f, 0f, 16f, 0f);
+            var btn = go.GetComponent<Button>();
+            btn.interactable = canPick;
+            if (canPick)
+            {
+                string id = profileId;
+                btn.onClick.AddListener(() => ConfirmLoad(id));
+            }
+            y -= 60f;
+        }
+
+        void SetStatus(string msg)
+        {
+            if (statusText != null) statusText.text = msg ?? "";
+        }
+
+        void EnsureUi()
+        {
+            if (root != null) return;
+
+            var canvasGo = new GameObject("PlayerProfileSelectCanvas", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 30000;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            root = new GameObject("Root", typeof(RectTransform), typeof(Image));
+            root.transform.SetParent(canvasGo.transform, false);
+            Stretch(root.GetComponent<RectTransform>());
+            root.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 0.96f);
+
+            var title = MakeTmp(root.transform, "Title", "CREATE OR LOAD PROFILE", 36f);
+            title.alignment = TextAlignmentOptions.Center;
+            title.color = new Color(0.92f, 0.86f, 0.7f);
+            var titleRt = title.rectTransform;
+            titleRt.anchorMin = titleRt.anchorMax = new Vector2(0.5f, 0.86f);
+            titleRt.sizeDelta = new Vector2(900f, 52f);
+
+            statusText = MakeTmp(root.transform, "Status", "", 20f);
+            statusText.alignment = TextAlignmentOptions.Center;
+            statusText.color = new Color(0.75f, 0.8f, 0.85f);
+            var st = statusText.rectTransform;
+            st.anchorMin = st.anchorMax = new Vector2(0.5f, 0.78f);
+            st.sizeDelta = new Vector2(980f, 56f);
+
+            homePanel = new GameObject("HomePanel", typeof(RectTransform));
+            homePanel.transform.SetParent(root.transform, false);
+            Stretch(homePanel.GetComponent<RectTransform>());
+            var createBtn = MakeButton(homePanel.transform, "CreateProfile", "Create New Profile", new Vector2(0f, 40f));
+            createBtn.onClick.AddListener(ShowCreate);
+            var loadBtn = MakeButton(homePanel.transform, "LoadProfile", "Load Existing Profile", new Vector2(0f, -30f));
+            loadBtn.onClick.AddListener(ShowLoad);
+            var homeBack = MakeButton(homePanel.transform, "HomeBack", "Back", new Vector2(0f, -110f));
+            homeBack.onClick.AddListener(Cancel);
+
+            createPanel = new GameObject("CreatePanel", typeof(RectTransform));
+            createPanel.transform.SetParent(root.transform, false);
+            Stretch(createPanel.GetComponent<RectTransform>());
+            nameField = MakeNameField(createPanel.transform);
+            var confirmCreate = MakeButton(createPanel.transform, "ConfirmCreate", "Create Profile", new Vector2(0f, -30f));
+            confirmCreate.onClick.AddListener(ConfirmCreate);
+            var createBack = MakeButton(createPanel.transform, "CreateBack", "Back", new Vector2(0f, -110f));
+            createBack.onClick.AddListener(ShowHome);
+
+            loadPanel = new GameObject("LoadPanel", typeof(RectTransform), typeof(Image));
+            loadPanel.transform.SetParent(root.transform, false);
+            var lrt = loadPanel.GetComponent<RectTransform>();
+            lrt.anchorMin = new Vector2(0.22f, 0.18f);
+            lrt.anchorMax = new Vector2(0.78f, 0.72f);
+            lrt.offsetMin = Vector2.zero;
+            lrt.offsetMax = Vector2.zero;
+            loadPanel.GetComponent<Image>().color = new Color(0.1f, 0.12f, 0.14f, 0.98f);
+
+            var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            scrollGo.transform.SetParent(loadPanel.transform, false);
+            var srt = scrollGo.GetComponent<RectTransform>();
+            srt.anchorMin = new Vector2(0.04f, 0.16f);
+            srt.anchorMax = new Vector2(0.96f, 0.96f);
+            srt.offsetMin = Vector2.zero;
+            srt.offsetMax = Vector2.zero;
+            scrollGo.GetComponent<Image>().color = new Color(0.08f, 0.09f, 0.11f, 1f);
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(scrollGo.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.02f);
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.transform.SetParent(viewport.transform, false);
+            var crt = content.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0f, 1f);
+            crt.anchorMax = new Vector2(1f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.sizeDelta = new Vector2(0f, 280f);
+            loadListHost = content.transform;
+            var scroll = scrollGo.GetComponent<ScrollRect>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.content = crt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            var loadBack = MakeButton(loadPanel.transform, "LoadBack", "Back", new Vector2(0f, 16f));
+            loadBack.onClick.AddListener(ShowHome);
+
+            root.SetActive(false);
+        }
+
+        static TMP_InputField MakeNameField(Transform parent)
+        {
+            var go = new GameObject("ProfileName", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(520f, 52f);
+            rt.anchoredPosition = new Vector2(0f, 50f);
+            go.GetComponent<Image>().color = new Color(0.12f, 0.14f, 0.18f, 1f);
+
+            var area = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
+            area.transform.SetParent(go.transform, false);
+            var art = area.GetComponent<RectTransform>();
+            art.anchorMin = Vector2.zero;
+            art.anchorMax = Vector2.one;
+            art.offsetMin = new Vector2(12f, 6f);
+            art.offsetMax = new Vector2(-12f, -6f);
+
+            var placeholder = MakeTmp(area.transform, "Placeholder", "Profile name", 22f);
+            placeholder.fontStyle = FontStyles.Italic;
+            placeholder.color = new Color(1f, 1f, 1f, 0.35f);
+            Stretch(placeholder.rectTransform);
+
+            var text = MakeTmp(area.transform, "Text", "", 22f);
+            text.color = Color.white;
+            Stretch(text.rectTransform);
+
+            var field = go.GetComponent<TMP_InputField>();
+            field.textViewport = art;
+            field.textComponent = text;
+            field.placeholder = placeholder;
+            field.characterLimit = PlayerProfileStore.ProfileNameMaxLength;
+            field.lineType = TMP_InputField.LineType.SingleLine;
+            return field;
+        }
+
+        static TextMeshProUGUI MakeTmp(Transform parent, string name, string text, float size)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            var tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.text = text;
+            tmp.fontSize = size;
+            tmp.color = Color.white;
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
+        static Button MakeButton(Transform parent, string name, string label, Vector2 pos)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(360f, 52f);
             rt.anchoredPosition = pos;
             go.GetComponent<Image>().color = new Color(0.22f, 0.28f, 0.36f, 1f);
             var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));

@@ -1,3 +1,4 @@
+// tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
@@ -61,7 +62,7 @@ public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
     /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
-    public const string PackageTipId = "warband-details-info";
+    public const string PackageTipId = "new-game-profile";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
@@ -72,7 +73,7 @@ public static class DemonKnightSafeModeCs0260Escape
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     /// <summary>Updated to this tip feature SHA after ship pin; raw@main still preferred first.</summary>
-    public const string HardTipSha = "72b683d179b0f43c19458c07cfa8b6c7045a791f";
+    public const string HardTipSha = "960bea80699e3f3347e18a3153fd3062282db223";
     const int DownloadTimeoutMs = 20000;
 
     const string SessionGate = "DemonKnight.SafeModeArthurianRestore.Done." + PackageTipId;
@@ -293,7 +294,9 @@ public static class DemonKnightSafeModeCs0260Escape
         string gdt = Path.Combine(root, "Assets", "Scripts", "Data", "GameDataTypes.cs");
         if (!File.Exists(gdt)
             || File.ReadAllText(gdt).IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
-            || File.ReadAllText(gdt).IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0)
+            || File.ReadAllText(gdt).IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
+            || File.ReadAllText(gdt).IndexOf("TryCreateNamedProfile", StringComparison.Ordinal) < 0
+            || File.ReadAllText(gdt).IndexOf("partial class PlayerProfileSelectUI", StringComparison.Ordinal) < 0)
             return true;
         string relic = Path.Combine(root, "Assets", "Scripts", "Systems", "RelicManager.cs");
         if (File.Exists(relic) && File.ReadAllText(relic).IndexOf("ownedRelics ??=", StringComparison.Ordinal) >= 0)
@@ -324,8 +327,10 @@ public static class DemonKnightSafeModeCs0260Escape
                         || body.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0
                         || body.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
                         || body.IndexOf("areliverivals-compile", StringComparison.Ordinal) < 0
-                        || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing profile type embeds or AreLiveRivals");
+                        || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0
+                        || body.IndexOf("TryCreateNamedProfile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class PlayerProfileSelectUI", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing profile type embeds, AreLiveRivals, or named-profile create/load");
                 if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0)
                     throw new Exception("PlayerProfileStore missing thin partial");
@@ -334,8 +339,10 @@ public static class DemonKnightSafeModeCs0260Escape
                     throw new Exception("RelicManager still assigns readonly ownedRelics");
                 if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
-                        || body.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
-                    throw new Exception("SomersetChurchUI missing extrasScroll CS0136 rename or Legends HUD");
+                        || body.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || body.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || body.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing extrasScroll CS0136 rename, Legends HUD, or warband Info");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
                         || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))

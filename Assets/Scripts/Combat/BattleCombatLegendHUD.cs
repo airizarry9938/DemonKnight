@@ -1,3 +1,4 @@
+// tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // Types live in GameDataTypes.cs (Force Sync embed — tip: force-fusion-legend-gdt-embed).
 // Standalone wiped/rejected under stale Sync → CS0103; embed host always ForceOverwrites.

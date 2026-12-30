@@ -1,10 +1,12 @@
+// tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: missing-profile-types — thin partial. Full PlayerProfileStore lives in GameDataTypes.cs.
 // A stale Force Sync that does not list this file still compiles callers from the GameDataTypes embed.
-// Diagnose markers: class PlayerProfileStore SettleRunGold somerset_player_profile.json WarbandCollectionCap DeleteSavedWarband
+// Diagnose markers: class PlayerProfileStore SettleRunGold somerset_player_profile.json WarbandCollectionCap DeleteSavedWarband TryCreateNamedProfile TryLoadNamedProfile
+// tip: new-game-profile — named profiles live in GameDataTypes; this file stays a thin partial.
 // SoftPromote Persist untouched.
 namespace ArthurianAutobattler
 {

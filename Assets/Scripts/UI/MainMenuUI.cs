@@ -1,3 +1,4 @@
+// tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
@@ -143,10 +144,11 @@ namespace ArthurianAutobattler
 
         private bool slotsAreLoadMode = true;
 
-        /// <summary>True while the boot/Esc menu or New Game parchment is showing.</summary>
+        /// <summary>True while the boot/Esc menu, profile picker, or New Game parchment is showing.</summary>
         public bool IsMenuOrParchmentVisible =>
             (menuRoot != null && menuRoot.activeSelf)
-            || (parchmentRoot != null && parchmentRoot.activeSelf);
+            || (parchmentRoot != null && parchmentRoot.activeSelf)
+            || (PlayerProfileSelectUI.Instance != null && PlayerProfileSelectUI.Instance.IsOpen);
 
         public const string PrologueCrawl =
             "LAST KNIGHTS OF SOMERSET\n\n"
@@ -207,6 +209,12 @@ namespace ArthurianAutobattler
         private void Update()
         {
             // tip: fix-enter-church-menu-loop — keyboard Enter Church; clear selection so Button submit cannot double-fire FinishParchment → ShowMenu.
+            if (PlayerProfileSelectUI.Instance != null && PlayerProfileSelectUI.Instance.IsOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape))
+                    CancelProfileSelect();
+                return;
+            }
             if (parchmentRoot != null && parchmentRoot.activeSelf && !parchmentClosing)
             {
                 if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
@@ -237,6 +245,12 @@ namespace ArthurianAutobattler
             if (loop != null && loop.currentPhase == GamePhase.AutoBattle)
             {
                 Debug.Log("[DemonKnight] Esc ignored during AutoBattle.");
+                return;
+            }
+
+            if (PlayerProfileSelectUI.Instance != null && PlayerProfileSelectUI.Instance.IsOpen)
+            {
+                CancelProfileSelect();
                 return;
             }
 
@@ -509,6 +523,7 @@ namespace ArthurianAutobattler
             ClearClickBlockersForMenu();
             ApplyArchitectMenuBackground();
             if (parchmentRoot != null) parchmentRoot.SetActive(false);
+            PlayerProfileSelectUI.Instance?.Hide();
             if (menuRoot != null)
             {
                 menuRoot.SetActive(true);
@@ -524,7 +539,7 @@ namespace ArthurianAutobattler
             RefreshAudioToggleLabels();
             MusicPlaylistPlayer.EnsureExists();
             SetStatus(boot
-                ? "Hardcore run. New Game starts fresh. Profile Bank keeps gold, runes, and saved warbands."
+                ? "Hardcore run. New Game asks you to create or load a profile. The profile keeps runs, runes, warbands, and bank."
                 : "Paused — hardcore run. No Save. Return to Church, or leave and lose this warband.");
             Debug.Log(
                 "[DemonKnight] MainMenuUI.ShowMenu visible=true boot=" + boot
@@ -790,7 +805,41 @@ namespace ArthurianAutobattler
             showMenuSuppressUntilFrame = -1;
             // tip: thief-infection — New Game does not ask Easy/Normal/Nightmare.
             HideDifficultyPanel();
+            // tip: new-game-profile — New Game opens create or load profile before the church run.
+            if (PlayerProfileStore.IsRunActive)
+                HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: false);
+            ShowProfileSelect();
+        }
+
+        void ShowProfileSelect()
+        {
+            EnsureBuilt();
+            if (menuRoot != null) menuRoot.SetActive(false);
+            if (parchmentRoot != null) parchmentRoot.SetActive(false);
+            PlayerProfileSelectUI.EnsureExists().ShowCreateOrLoad(
+                OnProfileReadyForNewGame,
+                CancelProfileSelect);
+            Debug.Log("[DemonKnight] New Game → create or load profile. tip new-game-profile");
+        }
+
+        void OnProfileReadyForNewGame()
+        {
+            if (!PlayerProfileStore.HasActiveNamedProfile)
+            {
+                ShowMenu(boot: true);
+                SetStatus("Create or load a profile before starting a run.");
+                return;
+            }
+            Debug.Log("[DemonKnight] Profile ready name=" + PlayerProfileStore.ActiveProfileName
+                      + " — parchment then church. tip new-game-profile");
             ShowParchment(startNewGameAfter: true);
+        }
+
+        void CancelProfileSelect()
+        {
+            PlayerProfileSelectUI.Instance?.Hide();
+            ShowMenu(boot: true);
+            SetStatus("New Game cancelled. Create or load a profile to start a run.");
         }
 
         void HideDifficultyPanel()
@@ -842,14 +891,14 @@ namespace ArthurianAutobattler
         {
             // tip: thief-infection — leftover callers skip the difficulty menu.
             HideDifficultyPanel();
-            ShowParchment(startNewGameAfter: true);
+            ShowProfileSelect();
         }
 
         void OnPickDifficulty(GameDifficulty d)
         {
             _ = d;
             HideDifficultyPanel();
-            ShowParchment(startNewGameAfter: true);
+            ShowProfileSelect();
         }
 
         private void OnStoryPrologue()
@@ -1056,6 +1105,15 @@ namespace ArthurianAutobattler
                 Debug.Log("[DemonKnight] BeginFreshCampaign step SetMustDisband+Clear party loop=" + loop.name);
                 DemonKnightCompatApi.SetMustDisband(loop, false);
                 loop.recruitedParty?.Clear();
+                if (!PlayerProfileStore.HasActiveNamedProfile)
+                {
+                    Debug.LogError("[DemonKnight] BeginFreshCampaign blocked — no named profile. tip new-game-profile");
+                    enteredCampaignFromParchment = false;
+                    parchmentClosing = false;
+                    showMenuSuppressUntilFrame = -1;
+                    ShowProfileSelect();
+                    return;
+                }
                 // tip: thief-infection — every run starts the same way, with 3 hidden thieves.
                 loop.runDifficulty = GameDifficulty.Nightmare;
                 Debug.Log(
@@ -1114,7 +1172,7 @@ namespace ArthurianAutobattler
             HideMenu();
             if (menuRoot != null) menuRoot.SetActive(false);
             SetStatus(
-                $"New Game — {GameLoopManager.StartingGold}g; "
+                $"New Game — profile {PlayerProfileStore.ActiveProfileName}; {GameLoopManager.StartingGold}g; "
                 + ThiefTaxSystem.Describe(GameDifficulty.Nightmare));
             var loopPhase = loop != null ? loop.currentPhase.ToString() : "null";
             Debug.Log(

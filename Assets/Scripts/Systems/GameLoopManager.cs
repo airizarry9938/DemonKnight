@@ -1,4 +1,5 @@
-// tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched. TryBlockPausedTownAction retained.
+// tip: new-game-profile — New Game requires a named profile before the church run; SoftPromote Persist untouched.
+// tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
@@ -653,6 +654,7 @@ namespace ArthurianAutobattler
         public void BootWithoutMenu()
         {
             PlayerProfileStore.SettleAbandonedLeftoverRun();
+            PlayerProfileStore.EnsureProfileForBootWithoutMenu();
             InitializeFreshCampaign();
         }
 
@@ -664,7 +666,13 @@ namespace ArthurianAutobattler
         {
             // tip: fix-enter-church-silent-boot — step logs (Andrew paste ended after BeginFreshCampaign ENTER).
             Debug.Log("[DemonKnight] InitializeFreshCampaign ENTER tip fix-enter-church-full-hosts");
-            Debug.Log("[DemonKnight] InitializeFreshCampaign step ResetEconomyForNewGame");
+            if (!PlayerProfileStore.HasActiveNamedProfile)
+            {
+                Debug.LogError("[DemonKnight] InitializeFreshCampaign blocked — create or load a named profile first. tip new-game-profile");
+                return;
+            }
+            Debug.Log("[DemonKnight] InitializeFreshCampaign step ResetEconomyForNewGame profile="
+                      + PlayerProfileStore.ActiveProfileName);
             ResetEconomyForNewGame();
             Debug.Log("[DemonKnight] InitializeFreshCampaign step Clear party/autosave");
             recruitedParty.Clear();
