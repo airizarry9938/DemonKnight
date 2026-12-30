@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -153,12 +154,30 @@ namespace ArthurianAutobattler
 
         public void PlaySlot(CombatPresentationSlot slot, Vector3? lungeTarget = null)
         {
-            if (slot == null || !gameObject.activeInHierarchy) return;
-            if (playRoutine != null) StopCoroutine(playRoutine);
+            if (slot == null) return;
+            if (!gameObject.activeSelf)
+                gameObject.SetActive(true);
+            if (!gameObject.activeInHierarchy) return;
+            StopPlaybackAndUnlock();
+            playRoutine = StartCoroutine(PlayRoutine(slot, lungeTarget));
+        }
+
+        /// <summary>
+        /// Stop a Tab 7 hold and unlock the body so the next wave / next slot can paint.
+        /// tip: battle-moves-after-wave1
+        /// </summary>
+        public void StopPlaybackAndUnlock()
+        {
+            if (playRoutine != null)
+            {
+                StopCoroutine(playRoutine);
+                playRoutine = null;
+            }
             holdDrive = false;
+            holdKey = null;
+            activePlaySlot = null;
             var anim = GetComponent<ModularSpriteAnimator>();
             anim?.LockBodySprite(false);
-            playRoutine = StartCoroutine(PlayRoutine(slot, lungeTarget));
         }
 
         IEnumerator PlayRoutine(CombatPresentationSlot slot, Vector3? lungeTarget)

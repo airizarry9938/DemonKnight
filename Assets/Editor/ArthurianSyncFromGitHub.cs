@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -193,7 +194,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "afee49c86df58d5683efe8a78224950d9b89bd5d"; // pin → drawstorymodetab-compile feature afee49c
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "drawstorymodetab-compile";
+    private const string ExpectedPackageId = "battle-moves-after-wave1";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1302,6 +1303,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HandleTownTimerExpired", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureBattleEngineReady", StringComparison.Ordinal) < 0
                 || body.IndexOf("StartBattleAfterVideoReady", StringComparison.Ordinal) < 0
+                || body.IndexOf("ArmBattleVideoStartGate", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureBattlefieldArena", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("hud-horizontal", StringComparison.Ordinal) < 0
@@ -1553,6 +1555,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("bool isGoodSide", StringComparison.Ordinal) < 0
                 || body.IndexOf("ConfigureBattleActor", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryPlaySlot", StringComparison.Ordinal) < 0
+                || body.IndexOf("ResetBattlePoseState", StringComparison.Ordinal) < 0
                 || body.IndexOf("basic_attack_1", StringComparison.Ordinal) < 0
                 || body.IndexOf("get_hit", StringComparison.Ordinal) < 0
                 || body.IndexOf("get-hit-slot", StringComparison.Ordinal) < 0
@@ -1695,6 +1698,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             // tip: rivalry-highlight — purple rival cover API must land with the seat view.
             if (body.IndexOf("SetRivalryCover", StringComparison.Ordinal) < 0
                 || body.IndexOf("BindRecruit", StringComparison.Ordinal) < 0
+                || body.IndexOf("ResetBattlePlayback", StringComparison.Ordinal) < 0
                 || body.IndexOf("rivalry-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("march-sprite-highlight", StringComparison.Ordinal) < 0
                 || body.IndexOf("sprite-hug-highlight", StringComparison.Ordinal) < 0
@@ -2065,6 +2069,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("tab7-battle-custom-frames", StringComparison.Ordinal) < 0
                 || body.IndexOf("battle-attack-leap", StringComparison.Ordinal) < 0
                 || body.IndexOf("LockBodySprite", StringComparison.Ordinal) < 0
+                || body.IndexOf("StopPlaybackAndUnlock", StringComparison.Ordinal) < 0
                 || body.IndexOf("using System;", StringComparison.Ordinal) < 0
                 || body.IndexOf("System.StringComparison", StringComparison.Ordinal) < 0
                 || body.IndexOf(", StringComparison.OrdinalIgnoreCase", StringComparison.Ordinal) >= 0)
@@ -6992,6 +6997,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("TryBlockPausedTownAction")
                    && body.Contains("EnsureBattleEngineReady")
                    && body.Contains("StartBattleAfterVideoReady")
+                   && body.Contains("ArmBattleVideoStartGate")
                    && body.Contains("RefreshPewVeteranBadges")
                    && body.Contains("unlockedDraftCap")
                    && body.Contains("EffectiveFrontlineSize")
@@ -7702,6 +7708,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("fight-video-screen-fit")
                    && body.Contains("pew-change-exclamation")
                    && body.Contains("fight-video-start-order")
+                   && body.Contains("ResetBattlePoseState")
+                   && body.Contains("battle-moves-after-wave1")
                    && body.Contains("battle-visualizer-cs0136")
                    && body.Contains("fight-background-video")
                    && body.Contains("pew-bookmark")
@@ -7852,6 +7860,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FitBattleCamera")
                    && body.Contains("battle-zoom-out")
                    && body.Contains("fight-video-start-order")
+                   && body.Contains("ArmBattleVideoStartGate")
+                   && body.Contains("battleVideoCombatUnlocked")
+                   && body.Contains("battle-moves-after-wave1")
                    && body.Contains("fight-video-after-march")
                    && body.Contains("fight-video-screen-fit")
                    && body.Contains("fight-layout-on-video")

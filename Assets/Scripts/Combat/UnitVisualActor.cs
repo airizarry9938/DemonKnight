@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -153,6 +154,8 @@ namespace ArthurianAutobattler
 
         public void Initialize(CombatUnit unit, Sprite artwork, Vector3 spawnPos, bool isGoodSide, float visualScale = 1f)
         {
+            // tip: battle-moves-after-wave1 — each wave spawn starts from a clean pose.
+            ResetBattlePoseState();
             boundUnit = unit;
             if (!IsFiniteWorld(spawnPos))
                 spawnPos = Vector3.zero;
@@ -503,8 +506,32 @@ namespace ArthurianAutobattler
 
         Coroutine attackLeapRoutine;
 
+        /// <summary>
+        /// Clear leftover death / lock / leap state so the next wave can play Tab 7 and Tab 6 moves.
+        /// tip: battle-moves-after-wave1
+        /// </summary>
+        public void ResetBattlePoseState()
+        {
+            deathAnimPlayed = false;
+            if (attackLeapRoutine != null)
+            {
+                StopCoroutine(attackLeapRoutine);
+                attackLeapRoutine = null;
+            }
+            var presenter = GetComponent<CombatPresentationPlayer>();
+            presenter?.StopPlaybackAndUnlock();
+            var anim = GetComponent<ModularSpriteAnimator>();
+            anim?.ResetBattlePlayback();
+            if (spriteRenderer != null)
+                spriteRenderer.color = Color.white;
+            if (blockRenderer != null)
+                blockRenderer.color = boundUnit != null ? ColorForUnit(boundUnit) : Color.white;
+        }
+
         public void PlayAttackLunge(Vector3 targetPos)
         {
+            if (!gameObject.activeSelf)
+                gameObject.SetActive(true);
             if (!gameObject.activeInHierarchy) return;
             // tip: battle-attack-leap — always leap toward the directed unit. Tab 7 / Tab 6 attack frames play during the leap.
             BeginAttackLeap(targetPos);
