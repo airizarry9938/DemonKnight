@@ -1,3 +1,4 @@
+// tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Play Mode applies saved Tab 9 panel slices and Tab 10 button fonts after profile script remap; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
@@ -184,7 +185,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "a53938eec27e6104d3404364dbe076caa0bac230"; // pin → thief-intel-stop feature a53938e
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "thief-intel-stop";
+    private const string ExpectedPackageId = "units-panel-close";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1497,7 +1498,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || body.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0
+                || body.IndexOf("units-panel-close", StringComparison.Ordinal) < 0
+                || body.IndexOf("ToggleWarbandExtrasPanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitsListButton", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitsCloseX", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -3838,6 +3843,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreDraftCapRewardsRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreFearPriceRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreThiefIntelStopRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreUnitsPanelCloseRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5046,6 +5052,68 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (thief-intel-stop runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore thief-intel-stop runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: units-panel-close — rewrite church unit/formation/units-popup callers with GameLoop.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreUnitsPanelCloseRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/UI/TownSplitUIController.cs",
+            "Assets/Scripts/UI/PaperDollSeatView.cs",
+            "Assets/Editor/ArthurianSceneBuilder.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("units-panel-close", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / units-panel-close");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("ToggleWarbandExtrasPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnitsListButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnitsCloseX", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("units-panel-close", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing units-panel-close / Legends");
+                if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("units-panel-close", StringComparison.Ordinal) < 0)
+                    throw new Exception("TownSplitUIController missing units-panel-close");
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("units-panel-close", StringComparison.Ordinal) < 0
+                        || text.IndexOf("boundRecruit", StringComparison.Ordinal) < 0))
+                    throw new Exception("PaperDollSeatView missing units-panel-close / boundRecruit");
+                if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("UnitsListButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Panel_WarbandExtras", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unitsPanel.SetActive(false)", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("ArthurianSceneBuilder missing units popup close / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore units-panel-close runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (units-panel-close runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore units-panel-close runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
