@@ -1,3 +1,4 @@
+// tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
@@ -7867,8 +7868,8 @@ public class SomersetChurchUI : MonoBehaviour
             Transform bodyTf = warbandExtrasPanel.transform.Find("Body");
             if (bodyTf == null)
             {
-                var extrasScroll = warbandExtrasPanel.transform.Find("ExtrasScroll");
-                if (extrasScroll != null) bodyTf = extrasScroll.Find("Body");
+                var legacyExtrasScroll = warbandExtrasPanel.transform.Find("ExtrasScroll");
+                if (legacyExtrasScroll != null) bodyTf = legacyExtrasScroll.Find("Body");
             }
             if (bodyTf == null)
             {

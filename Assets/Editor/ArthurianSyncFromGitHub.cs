@@ -1,3 +1,4 @@
+// tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
@@ -187,10 +188,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "9805757b00d7bd64a17f1b694e789168acc92d36"; // pin → diagnose-stale-compile feature 9805757
+    public const string HardTipCommitSha = "496553d3c2b9b138023e43c2766ee0546ba91009"; // pin → profile-compile-errors feature 496553d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "diagnose-stale-compile";
+    private const string ExpectedPackageId = "profile-compile-errors";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -466,6 +467,15 @@ public static class ArthurianSyncFromGitHub
         "Assets/Editor/DemonKnightMenuLessBootstrap.cs",
         // tip: fix-menu-eventsystem-raycast — GameLoop + Ensure + PaperDoll FIRST after Sync (kill OnLoad Profile DELETE).
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: profile-compile-errors — profile types ForceOverwrite with GameLoop callers.
+        "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+        "Assets/Scripts/Systems/StoryModeRuntime.cs",
+        "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+        "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+        "Assets/Scripts/Systems/WarbandGrade.cs",
+        "Assets/Scripts/UI/WarbandGalleryUI.cs",
+        "Assets/Scripts/Systems/RelicManager.cs",
         // tip: overhaul-autobattler-cs0246 — AutoBattlerEngine must overwrite with GameLoop (CS0246 if GameLoop lands alone).
         "Assets/Scripts/Combat/AutoBattlerEngine.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
@@ -543,6 +553,15 @@ public static class ArthurianSyncFromGitHub
         // tip: fix-enter-church-silent-boot — MainMenuUI + GameLoop FIRST (Downloads GameLoop tip lag).
         "Assets/Scripts/UI/MainMenuUI.cs",
         "Assets/Scripts/Systems/GameLoopManager.cs",
+        // tip: profile-compile-errors — TipLadder lands profile types with GameLoop/MainMenu callers (CS0103).
+        "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+        "Assets/Scripts/Systems/StoryModeRuntime.cs",
+        "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+        "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+        "Assets/Scripts/Systems/WarbandGrade.cs",
+        "Assets/Scripts/UI/WarbandGalleryUI.cs",
+        "Assets/Scripts/Systems/RelicManager.cs",
         // tip: architect-ui-playmode-apply — GameDataTypes + WarbandAutosave land with GameLoop callers (CS1061 hire members).
         "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Persistence/WarbandAutosave.cs",
@@ -1511,7 +1530,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("UnitsListButton", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitsCloseX", StringComparison.Ordinal) < 0
                 || body.IndexOf("GetDisplayHp", StringComparison.Ordinal) < 0
-                || body.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0)
+                || body.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0
+                || body.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
+                || body.IndexOf("profile-compile-errors", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -4151,6 +4172,37 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
+    /// tip: profile-compile-errors — peek live main SHA without treating a newer PackageVersion
+    /// Id as a stale cache. Does not write the cache.
+    /// </summary>
+    static string TryPeekLiveMainSha()
+    {
+        try
+        {
+            string json = DownloadString("https://api.github.com/repos/" + Repo + "/commits/main");
+            if (!string.IsNullOrEmpty(json))
+            {
+                var m = Regex.Match(json, "\"sha\"\\s*:\\s*\"([0-9a-f]{40})\"");
+                if (m.Success) return m.Groups[1].Value;
+            }
+        }
+        catch { /* API miss — try the public commits page */ }
+        try
+        {
+            string atom = DownloadString("https://github.com/" + Repo + "/commits/main.atom");
+            if (string.IsNullOrEmpty(atom)) return null;
+            var m = Regex.Match(atom, @"Commit/([0-9a-f]{40})");
+            if (!m.Success)
+                m = Regex.Match(atom, @"/commit/([0-9a-f]{40})");
+            return m.Success ? m.Groups[1].Value : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// tip: overhaul-autobattler-cs0246 — resolve main SHA from the public commits/main atom feed.
     /// Returns null when the feed is unreachable so ResolveMainSha can fall back.
     /// </summary>
@@ -4488,6 +4540,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("FlashThiefGlint", StringComparison.Ordinal) < 0
                 || text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
                 || text.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0
+                || text.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
+                || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-architect-48-seat-preview", StringComparison.Ordinal) < 0))
@@ -4663,9 +4717,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             if (LooksLikeHttpFailureBody(version)) return false;
             string gotId = TryParsePackageId(version);
-            if (!string.Equals(gotId, ExpectedPackageId, StringComparison.Ordinal))
-                return false;
-            return true;
+            if (string.Equals(gotId, ExpectedPackageId, StringComparison.Ordinal))
+                return true;
+            // tip: profile-compile-errors — a compiled host older than main must not reject
+            // the live main SHA just because PackageVersion Id moved past this assembly.
+            string live = TryPeekLiveMainSha();
+            if (!string.IsNullOrEmpty(live) && live.Length == 40)
+                return string.Equals(live, sha, StringComparison.OrdinalIgnoreCase);
+            return false;
         }
         catch (Exception ex)
         {
@@ -5271,6 +5330,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             "Assets/Scripts/Persistence/WarbandAutosave.cs",
             "Assets/Scripts/Combat/AutoBattlerEngine.cs",
             "Assets/Scripts/Data/SomersetRunes.cs",
+            "Assets/Scripts/Systems/RelicManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
             "Assets/Editor/ArthurianArtArchitectWindow.cs",
         };
         if (string.IsNullOrEmpty(sha)) sha = "main";
@@ -5326,8 +5387,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("NoteGoldEarned", StringComparison.Ordinal) < 0
                         || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
-                        || text.IndexOf("SettleAbandonedLeftoverRun", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameLoopManager missing hardcore gold / leftover settle");
+                        || text.IndexOf("SettleAbandonedLeftoverRun", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("victoryRewardPicked", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing hardcore gold / leftover settle / draft-cap callers");
                 if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("ApplyProfileBankToRun", StringComparison.Ordinal) < 0)
                     throw new Exception("Merlin missing ApplyProfileBankToRun");
@@ -5341,6 +5405,15 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("PlayerProfileStore.GetRuneRank", StringComparison.Ordinal) < 0)
                     throw new Exception("SomersetRunes missing profile rune ranks");
+                if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("class RelicManager", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ApplyProfileRelics", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ownedRelics ??=", StringComparison.Ordinal) >= 0))
+                    throw new Exception("RelicManager missing ApplyProfileRelics or still assigns the readonly relic set");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing extrasScroll CS0136 rename or Legends HUD");
                 if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("11 · Story Mode", StringComparison.Ordinal) < 0
                         || text.IndexOf("DrawStoryModeTab", StringComparison.Ordinal) < 0))
@@ -5482,8 +5555,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && text.IndexOf("class DemonicPactManager", StringComparison.Ordinal) < 0)
                     throw new Exception("DemonicPactManager missing class");
                 if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("class RelicManager", StringComparison.Ordinal) < 0)
-                    throw new Exception("RelicManager missing class");
+                    && (text.IndexOf("class RelicManager", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ApplyProfileRelics", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ownedRelics ??=", StringComparison.Ordinal) >= 0))
+                    throw new Exception("RelicManager missing ApplyProfileRelics or still assigns the readonly relic set");
                 if (rel.EndsWith("SinRuneManager.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("class SinRuneManager", StringComparison.Ordinal) < 0)
                     throw new Exception("SinRuneManager missing class");
@@ -7969,7 +8044,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase))
             return body.Contains("class SomersetRunes");
         if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase))
-            return body.Contains("class RelicManager");
+            return body.Contains("class RelicManager")
+                   && body.Contains("ApplyProfileRelics")
+                   && !body.Contains("ownedRelics ??=");
         if (rel.EndsWith("SinRuneManager.cs", StringComparison.OrdinalIgnoreCase))
             return body.Contains("class SinRuneManager");
         if (rel.EndsWith("DemonicPactManager.cs", StringComparison.OrdinalIgnoreCase))
