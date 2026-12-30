@@ -1,3 +1,4 @@
+// tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
 // tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
@@ -198,7 +199,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "1d69b5c98e662543b8fa3990b86a5f1587f55e69"; // pin → church-warband-info-split 1d69b5c
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "church-warband-info-split";
+    private const string ExpectedPackageId = "church-pew-hover-only";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -3988,6 +3989,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreNewGameProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreWarbandPanelFreezeRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreChurchWarbandInfoSplitRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreChurchPewHoverOnlyRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5757,6 +5759,53 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (church-warband-info-split runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore church-warband-info-split runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: church-pew-hover-only — church pew hover shows unit info; warband hover does not
+    /// open, close, or relayout panels. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreChurchPewHoverOnlyRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-pew-hover-only", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / church-pew-hover-only");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("UpdateChurchHoverDock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-pew-hover-only", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing church-only hover / Info / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore church-pew-hover-only runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (church-pew-hover-only runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore church-pew-hover-only runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
