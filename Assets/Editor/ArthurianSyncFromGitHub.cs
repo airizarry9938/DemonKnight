@@ -1,3 +1,4 @@
+// tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
 // tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
@@ -200,7 +201,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "c210ac99b066b713fae80e40ece64173e233efc5"; // pin → hub-menu-pew-size c210ac9
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "hub-menu-pew-size";
+    private const string ExpectedPackageId = "pew-exit-size";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -3992,6 +3993,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreChurchWarbandInfoSplitRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreChurchPewHoverOnlyRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreHubMenuPewSizeRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestorePewExitSizeRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5857,6 +5859,55 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (hub-menu-pew-size runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore hub-menu-pew-size runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: pew-exit-size — leaving the pew area must not grow, shrink, or relayout
+    /// ChurchBackground or the pews. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestorePewExitSizeRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-exit-size", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / pew-exit-size");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("pew-exit-size", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PointerOverHubMenu", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HubKeepsChurchPewSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UpdateChurchHoverDock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing pew-exit size freeze / Info / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore pew-exit-size runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (pew-exit-size runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore pew-exit-size runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
