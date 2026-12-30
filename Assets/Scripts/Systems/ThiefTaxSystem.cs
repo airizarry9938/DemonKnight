@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -16,14 +17,18 @@ using UnityEngine;
 namespace ArthurianAutobattler
 {
     /// <summary>
-    /// tip: thief-infection-cap — every run starts with 3 hidden infectors.
+    /// tip: thief-intel-stop — every run starts with 3 hidden infectors.
     /// Only those recruiters can convert a new hidden thief after a gold steal.
     /// Recruited thieves steal until dead or Thief Status Removal, but they do not recruit.
+    /// Scout, Investigate, or Full Report blocks a unit from taking on the thief trait.
+    /// A scouted unit that has not been recruited cannot be scouted again.
+    /// Wave-victory returnees cannot become thieves.
     /// Scout or a kill still clears that thief. A scouted pew thief cannot recruit.
-    /// A hired unscouted thief keeps stealing until killed.
+    /// A hired unscouted thief keeps stealing until killed. A dead thief stops stealing.
     /// At 0g, thieves stop recruiting and stop pickpocketing.
-    /// If a recruiter is caught or killed and a recruit is still available, a new hidden unit becomes the infector.
+    /// If a recruiter is caught or killed and an eligible recruit is still available, a new hidden unit becomes the infector.
     /// Recruiter count stays at three if possible.
+    /// When no remaining thief can multiply, the player is notified once that the infection has stopped.
     /// The red flash only shows where a thief is.
     /// Tavern Round freezes steal ticks for 60s. Caps are per thief per night.
     /// SoftPromote Persist untouched.
@@ -129,7 +134,7 @@ namespace ArthurianAutobattler
             var thieves = CollectLivingThieves(townPool, party);
             for (int i = 0; i < thieves.Count; i++)
             {
-                if (CanRecruit(thieves[i])) n++;
+                if (CanRecruit(thieves[i], townPool, party)) n++;
             }
             return n;
         }
@@ -174,8 +179,10 @@ namespace ArthurianAutobattler
             {
                 var t = thieves[i];
                 if (t == null) continue;
-                // A scouted pew thief cannot recruit.
-                if (IsPewThief(t, townPool, party) && t.isScouted)
+                // A scouted pew thief cannot recruit. Recruited thieves steal but do not recruit.
+                if (IsPewThief(t, townPool, party) && HasIntelReport(t))
+                    t.isThiefInfector = false;
+                if (!IsPewThief(t, townPool, party))
                     t.isThiefInfector = false;
                 if (!t.isHiddenThief)
                     t.isThiefInfector = false;
@@ -190,14 +197,20 @@ namespace ArthurianAutobattler
             }
 
             int filled = 0;
-            while (recruiters.Count + filled < MaxRecruitersPerWave)
+            // Do not restart infection from zero living thieves.
+            while (CountLivingThieves(townPool, party) > 0
+                   && recruiters.Count + filled < MaxRecruitersPerWave)
             {
                 var candidates = CollectInfectCandidates(townPool, party);
                 if (candidates.Count == 0) break;
                 int pick = Random.Range(0, candidates.Count);
+                var chosen = candidates[pick];
                 // A new hidden unit becomes the infector when a recruiter slot is open.
-                MarkAsThief(candidates[pick], infector: true);
-                filled++;
+                MarkAsThief(chosen, infector: true);
+                if (chosen != null && chosen.isHiddenThief)
+                    filled++;
+                else
+                    break;
             }
 
             recruiters = CollectLivingRecruiters(townPool, party);
@@ -209,7 +222,8 @@ namespace ArthurianAutobattler
                 for (int i = 0; i < promote; i++)
                 {
                     if (thieves[i] == null) continue;
-                    if (IsPewThief(thieves[i], townPool, party) && thieves[i].isScouted) continue;
+                    if (!IsPewThief(thieves[i], townPool, party)) continue;
+                    if (HasIntelReport(thieves[i])) continue;
                     thieves[i].isThiefInfector = true;
                 }
             }
@@ -218,8 +232,15 @@ namespace ArthurianAutobattler
             if (filled > 0)
             {
                 Debug.Log(
-                    $"[DemonKnight] Recruiter slots filled +{filled} → {now}/{MaxRecruitersPerWave} tip thief-infection-cap");
+                    $"[DemonKnight] Recruiter slots filled +{filled} → {now}/{MaxRecruitersPerWave} tip thief-intel-stop");
             }
+            return now;
+        }
+
+        public static int EnsureRecruitersForWaveAndNotify(GameLoopManager loop)
+        {
+            int now = EnsureRecruitersForWave(loop);
+            NotifyIfInfectionStopped(loop);
             return now;
         }
 
@@ -293,12 +314,13 @@ namespace ArthurianAutobattler
                 int recruiters = CountLivingRecruiters(loop.currentTownPool, loop.recruitedParty);
                 int infected = InfectAfterSteal(loop, recruiters);
                 Debug.Log(
-                    $"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves); infection +{infected} recruiters={CountLivingRecruiters(loop.currentTownPool, loop.recruitedParty)} thieves={CountLivingThieves(loop.currentTownPool, loop.recruitedParty)} tip thief-infection-cap");
+                    $"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves); infection +{infected} recruiters={CountLivingRecruiters(loop.currentTownPool, loop.recruitedParty)} thieves={CountLivingThieves(loop.currentTownPool, loop.recruitedParty)} tip thief-intel-stop");
             }
             else
             {
-                Debug.Log($"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves) tip thief-infection-cap");
+                Debug.Log($"[DemonKnight] Thief tick −{stolen}g ({stolenSeats.Count} thieves) tip thief-intel-stop");
             }
+            NotifyIfInfectionStopped(loop);
             return stolen;
         }
 
@@ -345,6 +367,7 @@ namespace ArthurianAutobattler
             Debug.Log($"[DemonKnight] Victory card cleared thief status on {clearedName}. tip thief-infection-cap");
             if (wasInfector)
                 EnsureRecruitersForWave(loop);
+            NotifyIfInfectionStopped(loop);
             return true;
         }
 
@@ -384,6 +407,7 @@ namespace ArthurianAutobattler
             Debug.Log($"[DemonKnight] Scout arrested {target.characterName} +{ScoutArrestBountyGold}g bounty.");
             if (wasInfector)
                 EnsureRecruitersForWave(loop);
+            NotifyIfInfectionStopped(loop);
             return true;
         }
 
@@ -400,11 +424,48 @@ namespace ArthurianAutobattler
             return 0;
         }
 
-        static bool CanRecruit(RecruitInstance r)
+        static bool CanRecruit(RecruitInstance r, List<RecruitInstance> townPool, List<RecruitInstance> party)
         {
             if (r == null || !r.isHiddenThief || !r.isThiefInfector) return false;
-            // Scout or a kill clears. A scouted unit that is still marked cannot recruit.
-            if (r.isScouted) return false;
+            // Any intel report or a kill clears recruiting. Recruited thieves steal but do not recruit.
+            if (HasIntelReport(r)) return false;
+            if (townPool != null || party != null)
+            {
+                if (!IsPewThief(r, townPool, party)) return false;
+            }
+            return true;
+        }
+
+        public static bool HasIntelReport(RecruitInstance r)
+        {
+            return r != null && (r.HasAnyIntelReport || r.isScouted || r.intelTierUnlocked >= 1);
+        }
+
+        /// <summary>
+        /// tip: thief-intel-stop — scouted / reported units and wave-victory returnees cannot take on the thief trait.
+        /// </summary>
+        public static bool CannotBecomeThief(RecruitInstance r)
+        {
+            if (r == null) return true;
+            if (HasIntelReport(r)) return true;
+            if (r.joinedFromWaveVictory) return true;
+            return false;
+        }
+
+        /// <summary>Unrecruited scouted units cannot be scouted again.</summary>
+        public static bool BlocksRepeatPewScout(RecruitInstance r, List<RecruitInstance> party)
+        {
+            if (r == null || !HasIntelReport(r)) return false;
+            if (party != null)
+            {
+                for (int i = 0; i < party.Count; i++)
+                {
+                    var m = party[i];
+                    if (m == null) continue;
+                    if (ReferenceEquals(m, r)) return false;
+                    if (!string.IsNullOrEmpty(r.unitID) && m.unitID == r.unitID) return false;
+                }
+            }
             return true;
         }
 
@@ -438,7 +499,7 @@ namespace ArthurianAutobattler
             var thieves = CollectLivingThieves(townPool, party);
             for (int i = 0; i < thieves.Count; i++)
             {
-                if (CanRecruit(thieves[i]))
+                if (CanRecruit(thieves[i], townPool, party))
                     list.Add(thieves[i]);
             }
             return list;
@@ -472,6 +533,7 @@ namespace ArthurianAutobattler
             void Consider(RecruitInstance r)
             {
                 if (r == null || r.isHiddenThief) return;
+                if (CannotBecomeThief(r)) return;
                 if (RecruitInstance.IsLegendUnit(r.unitType)) return;
                 if (r.unitType != UnitType.Peasant
                     && r.unitType != UnitType.Warrior
@@ -484,21 +546,116 @@ namespace ArthurianAutobattler
             {
                 for (int i = 0; i < townPool.Count; i++) Consider(townPool[i]);
             }
-            if (party != null)
-            {
-                for (int i = 0; i < party.Count; i++) Consider(party[i]);
-            }
+            // Recruited units are not infection targets. Pew units only.
+            _ = party;
             return candidates;
         }
 
         static void MarkAsThief(RecruitInstance r, bool infector)
         {
-            if (r == null) return;
+            if (r == null || CannotBecomeThief(r)) return;
             r.isHiddenThief = true;
             r.isThiefInfector = infector;
             r.thiefGoldStolenThisNight = 0;
             // tip: church-panels-fear-price — hidden thieves can land at the high class hire.
             r.ApplyHiddenThiefHighClassHire();
+        }
+
+        /// <summary>
+        /// After a won wave, living returnees sit on pews. Those units cannot become thieves.
+        /// </summary>
+        public static void MarkWaveVictoryReturnees(GameLoopManager loop)
+        {
+            if (loop == null) return;
+            void Mark(RecruitInstance r)
+            {
+                if (r == null) return;
+                r.joinedFromWaveVictory = true;
+            }
+            if (loop.currentTownPool != null)
+            {
+                for (int i = 0; i < loop.currentTownPool.Count; i++)
+                {
+                    var r = loop.currentTownPool[i];
+                    if (r == null) continue;
+                    // Units added back from a wave victory cannot become thieves.
+                    if (r.joinedFromWaveVictory || r.wavesSurvived > 0 || r.EffectiveVeteranRank > 0)
+                        Mark(r);
+                }
+            }
+            if (loop.recruitedParty != null)
+            {
+                for (int i = 0; i < loop.recruitedParty.Count; i++)
+                {
+                    var r = loop.recruitedParty[i];
+                    if (r == null) continue;
+                    if (r.joinedFromWaveVictory || r.wavesSurvived > 0 || r.EffectiveVeteranRank > 0)
+                        Mark(r);
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when a remaining thief can still infect or a recruiter slot can still convert a new thief.
+        /// </summary>
+        public static bool CanInfectionMultiply(List<RecruitInstance> townPool, List<RecruitInstance> party)
+        {
+            var candidates = CollectInfectCandidates(townPool, party);
+            if (candidates.Count <= 0) return false;
+            int living = CountLivingThieves(townPool, party);
+            if (living <= 0) return false;
+            int recruiters = CountLivingRecruiters(townPool, party);
+            if (recruiters > 0) return true;
+            // Empty recruiter slots can still convert an eligible hidden unit while a thief remains.
+            return recruiters < MaxRecruitersPerWave;
+        }
+
+        public const string InfectionStoppedNotice = "You have stopped the thief infection.";
+
+        /// <summary>
+        /// Notify once, the first time no remaining thief can multiply.
+        /// Remaining pew or recruited thieves still steal until they die.
+        /// </summary>
+        public static void NotifyIfInfectionStopped(GameLoopManager loop)
+        {
+            if (loop == null || loop.thiefInfectionStoppedNotified) return;
+            if (CanInfectionMultiply(loop.currentTownPool, loop.recruitedParty)) return;
+            loop.thiefInfectionStoppedNotified = true;
+            Debug.Log("[DemonKnight] " + InfectionStoppedNotice + " tip thief-intel-stop");
+            var church = loop.ResolveChurchUI() ?? Object.FindFirstObjectByType<SomersetChurchUI>();
+            try
+            {
+                church?.WriteStatusFeedback("<color=#7CFF9A>" + InfectionStoppedNotice + "</color>");
+            }
+            catch { /* church may be closed during battle */ }
+        }
+
+        /// <summary>
+        /// Hire: recruited thieves keep stealing until killed, but they do not recruit.
+        /// </summary>
+        public static void OnHired(GameLoopManager loop, RecruitInstance hired)
+        {
+            if (hired != null && hired.isHiddenThief)
+                hired.isThiefInfector = false;
+            if (loop == null) return;
+            EnsureRecruitersForWave(loop);
+            NotifyIfInfectionStopped(loop);
+        }
+
+        /// <summary>
+        /// After Scout / Investigate / Full Report: that unit cannot become a thief.
+        /// A scouted pew thief cannot recruit.
+        /// </summary>
+        public static void OnIntelReport(GameLoopManager loop, RecruitInstance target)
+        {
+            if (target != null && HasIntelReport(target))
+            {
+                if (target.isHiddenThief)
+                    target.isThiefInfector = false;
+            }
+            if (loop == null) return;
+            EnsureRecruitersForWave(loop);
+            NotifyIfInfectionStopped(loop);
         }
     }
 }

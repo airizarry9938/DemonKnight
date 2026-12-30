@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -633,6 +634,15 @@ namespace ArthurianAutobattler
                 && GameLoopManager.Instance.TryBlockPausedTownAction("Intel"))
                 return;
             if (selectedRecruit == null || selectedRecruit.intelTierUnlocked >= tier) return;
+            // tip: thief-intel-stop — a scouted unrecruited unit cannot be scouted again.
+            if (tier == 1 && ThiefTaxSystem.BlocksRepeatPewScout(
+                    selectedRecruit, GameLoopManager.Instance?.recruitedParty))
+            {
+                if (characterDialogueText != null)
+                    characterDialogueText.text =
+                        "<color=#FFAA66>Already scouted.</color> An unrecruited scouted unit cannot be scouted again.";
+                return;
+            }
 
             int cost = RecruitInstance.IntelCostForTier(tier);
             if (playerGold < cost)
@@ -646,6 +656,8 @@ namespace ArthurianAutobattler
             IntelGossip.ApplyIntelPurchase(selectedRecruit, tier, pool);
             var churchIntel = FindFirstObjectByType<SomersetChurchUI>();
             churchIntel?.HandleIntelAftermath(selectedRecruit, tier);
+            if (churchIntel == null)
+                ThiefTaxSystem.OnIntelReport(GameLoopManager.Instance, selectedRecruit);
             UpdateHUD();
             RefreshDossierUI(GrudgeSaveManager.Instance != null
                 ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selectedRecruit.unitID)
@@ -865,7 +877,9 @@ namespace ArthurianAutobattler
 
             if (tier1RevealButton != null)
             {
-                tier1RevealButton.interactable = selectedRecruit.intelTierUnlocked < 1;
+                bool scoutAgainBlocked = ThiefTaxSystem.BlocksRepeatPewScout(
+                    selectedRecruit, GameLoopManager.Instance?.recruitedParty);
+                tier1RevealButton.interactable = selectedRecruit.intelTierUnlocked < 1 && !scoutAgainBlocked;
                 SetButtonLabel(tier1RevealButton,
                     selectedRecruit.intelTierUnlocked >= 1
                         ? "Scout done"

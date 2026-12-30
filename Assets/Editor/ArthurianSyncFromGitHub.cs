@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Play Mode applies saved Tab 9 panel slices and Tab 10 button fonts after profile script remap; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -180,10 +181,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "2b1149f0884e4d7c8c49d1bbb956016ff2ef053c"; // pin → architect-ui-playmode-apply feature 2b1149f
+    public const string HardTipCommitSha = "a53938eec27e6104d3404364dbe076caa0bac230"; // pin → thief-intel-stop feature a53938e
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "architect-ui-playmode-apply";
+    private const string ExpectedPackageId = "thief-intel-stop";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -209,6 +210,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "architect-ui-playmode-apply",
             "force-sync-cs0246-types",
             "architect-panel-design-sections",
             "grudge-legend-cs0103",
@@ -3835,6 +3837,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreFavoriteHeartRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreDraftCapRewardsRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreFearPriceRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreThiefIntelStopRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -4973,6 +4976,76 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (fear-price runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore fear-price runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: thief-intel-stop — rewrite thief / intel / victory-reward callers with GameDataTypes
+    /// and WarbandAutosave fields. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreThiefIntelStopRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/Persistence/WarbandAutosave.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/Systems/ThiefTaxSystem.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/UI/TownSplitUIController.cs",
+            "Assets/Scripts/Combat/AutoBattlerEngine.cs",
+            "Assets/Scripts/Data/DraftCapRewards.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("joinedFromWaveVictory", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HasAnyIntelReport", StringComparison.Ordinal) < 0
+                        || text.IndexOf("thief-intel-stop", StringComparison.Ordinal) < 0
+                        || text.IndexOf("OfferTwo", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing thief-intel-stop fields");
+                if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("joinedFromWaveVictory", StringComparison.Ordinal) < 0
+                        || text.IndexOf("thiefInfectionStoppedNotified", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandAutosave missing joinedFromWaveVictory / thiefInfectionStoppedNotified");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("thiefInfectionStoppedNotified", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing thiefInfectionStoppedNotified");
+                if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("CannotBecomeThief", StringComparison.Ordinal) < 0
+                        || text.IndexOf("NotifyIfInfectionStopped", StringComparison.Ordinal) < 0
+                        || text.IndexOf("BlocksRepeatPewScout", StringComparison.Ordinal) < 0))
+                    throw new Exception("ThiefTaxSystem missing thief-intel-stop APIs");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("BlocksRepeatPewScout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing BlocksRepeatPewScout or Legends");
+                if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("BlocksRepeatPewScout", StringComparison.Ordinal) < 0)
+                    throw new Exception("TownSplitUIController missing BlocksRepeatPewScout");
+                if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("OfferTwo(loop, clearedWave)", StringComparison.Ordinal) < 0)
+                    throw new Exception("AutoBattlerEngine missing OfferTwo clearedWave");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore thief-intel-stop runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (thief-intel-stop runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore thief-intel-stop runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }

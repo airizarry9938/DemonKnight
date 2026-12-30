@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Escape HardRestores SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout after Force Delete; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -166,7 +167,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "architect-ui-playmode-apply";
+    public const string TipPackageId = "thief-intel-stop";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -2707,6 +2708,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", fearErrors));
             }
             catch (Exception ex) { log.AppendLine("Fear-price runtime restore: " + ex.Message); }
+            try
+            {
+                var intelErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreThiefIntelStopRuntimeScripts(root, tip, intelErrors, null);
+                log.AppendLine("Thief-intel-stop runtime restore errors=" + intelErrors.Count);
+                if (intelErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", intelErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Thief-intel-stop runtime restore: " + ex.Message); }
             try
             {
                 var grudgeErrors = new System.Collections.Generic.List<string>();

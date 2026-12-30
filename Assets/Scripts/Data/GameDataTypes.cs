@@ -1,3 +1,4 @@
+// tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Architect Tab 9 UI panels and Tab 10 HUD/menu buttons; Play Mode applies saved slices and fonts; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
 // tip: church-panels-fear-price — docked unit info stays off pews/HUD/marks; Awards X and Esc close; pew hire prices move with wait, rivalries, and friends; SoftPromote Persist untouched.
@@ -322,6 +323,11 @@ namespace ArthurianAutobattler
         /// </summary>
         public bool isThiefInfector;
 
+        /// <summary>
+        /// tip: thief-intel-stop — survivors who returned after a wave victory cannot take on the thief trait.
+        /// </summary>
+        public bool joinedFromWaveVictory;
+
         /// <summary>tip: somerset-gameplay-overhaul — gold this thief already stole this night (cap per difficulty).</summary>
         public int thiefGoldStolenThisNight;
 
@@ -375,6 +381,11 @@ namespace ArthurianAutobattler
 
         /// <summary>True after Scout purchase (or MarkScouted) — gates Train + HP/ATK/SPD + Thief flag.</summary>
         public bool HasScoutIntel => isScouted || intelTierUnlocked >= 1;
+
+        /// <summary>
+        /// tip: thief-intel-stop — Scout, Investigate, or Full Report. Any report blocks the thief trait.
+        /// </summary>
+        public bool HasAnyIntelReport => HasScoutIntel || intelTierUnlocked >= 2 || intelTierUnlocked >= 3;
 
         /// <summary>
         /// Investigate (20g) unlocks Traits, Rivalries, and Potential Tier (Low / Avg / High).
@@ -983,6 +994,7 @@ namespace ArthurianAutobattler
                 lastHirePaidGold = src.lastHirePaidGold,
                 isHiddenThief = src.isHiddenThief,
                 isThiefInfector = src.isThiefInfector,
+                joinedFromWaveVictory = src.joinedFromWaveVictory,
                 thiefGoldStolenThisNight = src.thiefGoldStolenThisNight,
                 sponsorsEdgeOffered = src.sponsorsEdgeOffered,
                 hasSponsorsEdge = src.hasSponsorsEdge,
@@ -6218,6 +6230,7 @@ namespace ArthurianAutobattler
                 isScouted = src.isScouted,
                 isHiddenThief = src.isHiddenThief,
                 isThiefInfector = src.isThiefInfector,
+                joinedFromWaveVictory = src.joinedFromWaveVictory,
                 lastHirePaidGold = src.lastHirePaidGold,
                 mediateCostReduction = src.mediateCostReduction,
                 isBribedThisWave = src.isBribedThisWave,
@@ -8485,12 +8498,25 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
         public static void OfferTwo(GameLoopManager loop)
         {
+            int cleared = 1;
+            if (loop != null)
+            {
+                // Victory increments currentBattleNumber before OfferTwo. Prefer waves won this run.
+                cleared = loop.wavesWonThisRun > 0
+                    ? loop.wavesWonThisRun
+                    : Mathf.Max(1, loop.CurrentWaveNumber() - 1);
+            }
+            OfferTwo(loop, cleared);
+        }
+
+        public static void OfferTwo(GameLoopManager loop, int clearedWave)
+        {
             if (loop == null) return;
             loop.victoryRewardPicked = false;
-            var pool = BuildOfferPool(loop);
+            var pool = BuildOfferPool(loop, clearedWave);
             Shuffle(pool);
             loop.offeredVictoryReward0 = pool.Count > 0 ? (int)pool[0] : (int)VictoryWaveRewardId.GiftsFreeRolls;
-            loop.offeredVictoryReward1 = pool.Count > 1 ? (int)pool[1] : (int)VictoryWaveRewardId.FreeIntel;
+            loop.offeredVictoryReward1 = pool.Count > 1 ? (int)pool[1] : (int)VictoryWaveRewardId.GiftsFreeRolls;
             // Stale three-card hosts still read this field. Leave it empty so they cannot offer a third pick.
             loop.offeredVictoryReward2 = -1;
         }
@@ -8538,7 +8564,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 case VictoryWaveRewardId.GiftsFreeRolls:
                     return "Five free jackpot spins. Dice spends these before gold.";
                 case VictoryWaveRewardId.FreeIntel:
-                    return "Scout 3 random unscouted pew units.";
+                    return "Scout 3 random unscouted pew units. Offered only after waves 1–3.";
                 case VictoryWaveRewardId.RecruitDiscount:
                     return "Next town: −15g hire, floor 5g. Stacks with ★ and Tavern.";
                 case VictoryWaveRewardId.PeaceTreaty:
@@ -8767,15 +8793,14 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
         // tip: thief-infection — every wave still offers exactly 2 cards, shuffled from the full pool including Thief Status Removal.
         // tip: victory-two-cards — every wave shuffles the full 12-type pool. No eligibility subset.
-        static List<VictoryWaveRewardId> BuildOfferPool(GameLoopManager loop)
+        static List<VictoryWaveRewardId> BuildOfferPool(GameLoopManager loop, int clearedWave)
         {
             _ = loop;
-            return new List<VictoryWaveRewardId>
+            var pool = new List<VictoryWaveRewardId>
             {
                 VictoryWaveRewardId.UnlockRecruits,
                 VictoryWaveRewardId.FrontlineSlots,
                 VictoryWaveRewardId.GiftsFreeRolls,
-                VictoryWaveRewardId.FreeIntel,
                 VictoryWaveRewardId.RecruitDiscount,
                 VictoryWaveRewardId.PeaceTreaty,
                 VictoryWaveRewardId.ExtraDraftTime,
@@ -8786,6 +8811,11 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 VictoryWaveRewardId.FrontlineShield,
                 VictoryWaveRewardId.ThiefStatusRemoval
             };
+            // tip: thief-intel-stop — Free Intel stays in the shuffle only on waves 1–3.
+            // Later evolution into an extra-rune card waits until main gameplay is finished.
+            if (clearedWave >= 1 && clearedWave <= 3)
+                pool.Add(VictoryWaveRewardId.FreeIntel);
+            return pool;
         }
 
         static RecruitInstance FindSurvivorCanonical(GameLoopManager loop, WaveCasualtyEntry entry)
@@ -8845,7 +8875,8 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             for (int i = 0; i < town.Count; i++)
             {
                 var r = town[i];
-                if (r == null || r.isScouted) continue;
+                // tip: thief-intel-stop — skip units already scouted; unrecruited scouted units cannot be scouted again.
+                if (r == null || r.isScouted || r.HasAnyIntelReport) continue;
                 pool.Add(r);
             }
             Shuffle(pool);
@@ -8857,8 +8888,11 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 // tip: thief-infection — Free Intel is still Scout. A scouted thief is arrested.
                 if (pool[i].isHiddenThief)
                     ThiefTaxSystem.TryArrestScoutedThief(loop, pool[i]);
+                else
+                    ThiefTaxSystem.OnIntelReport(loop, pool[i]);
                 n++;
             }
+            ThiefTaxSystem.NotifyIfInfectionStopped(loop);
             return n;
         }
 
