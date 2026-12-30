@@ -469,9 +469,11 @@ public static class ArthurianSyncFromGitHub
         "Assets/Scripts/Systems/GameLoopManager.cs",
         // tip: profile-compile-errors — profile types ForceOverwrite with GameLoop callers.
         "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
         "Assets/Scripts/Systems/StoryModeRuntime.cs",
         "Assets/Scripts/Systems/HardcoreRunDirector.cs",
         "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+        "Assets/Scripts/Systems/WarbandGrade.cs",
         "Assets/Scripts/UI/WarbandGalleryUI.cs",
         "Assets/Scripts/Systems/RelicManager.cs",
         // tip: overhaul-autobattler-cs0246 — AutoBattlerEngine must overwrite with GameLoop (CS0246 if GameLoop lands alone).
