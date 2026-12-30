@@ -1,3 +1,4 @@
+// tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
@@ -188,10 +189,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "496553d3c2b9b138023e43c2766ee0546ba91009"; // pin → profile-compile-errors feature 496553d
+    public const string HardTipCommitSha = "b4b391115b749e31512fe16bbffbbda7b865d3f0"; // pin → missing-profile-types feature b4b3911
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "profile-compile-errors";
+    private const string ExpectedPackageId = "missing-profile-types";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1532,7 +1533,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("GetDisplayHp", StringComparison.Ordinal) < 0
                 || body.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0
                 || body.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
-                || body.IndexOf("profile-compile-errors", StringComparison.Ordinal) < 0)
+                || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -2010,6 +2011,20 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing warband-hp-persist HP fields / heal cards";
                 return false;
             }
+            // tip: missing-profile-types — stale thief-intel-stop Sync still downloads GameDataTypes.
+            if (body.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+                || body.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class StoryModeRuntime", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class HardcoreRunDirector", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class PlayerProfileBankUI", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class WarbandGrade", StringComparison.Ordinal) < 0
+                || body.IndexOf("partial class ConquestWarbandExport", StringComparison.Ordinal) < 0
+                || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing profile type embeds";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase))
@@ -2137,6 +2152,24 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("draft-cap-rewards", StringComparison.Ordinal) < 0)
             {
                 why = "FavoriteHeartBadge thin partial missing";
+                return false;
+            }
+            return true;
+        }
+        if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("ConquestWarbandExport.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("StoryModeRuntime.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("HardcoreRunDirector.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("PlayerProfileBankUI.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("WarbandGrade.cs", StringComparison.OrdinalIgnoreCase)
+            || rel.EndsWith("WarbandGalleryUI.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            // tip: missing-profile-types — named files stay thin partials; bodies live in GameDataTypes.
+            if (body.IndexOf("partial class ", StringComparison.Ordinal) < 0
+                || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0
+                || body.IndexOf("lives in GameDataTypes.cs", StringComparison.Ordinal) < 0)
+            {
+                why = "profile type named file is not a thin GameDataTypes partial";
                 return false;
             }
             return true;
@@ -3217,8 +3250,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || body.IndexOf("ApplyHiddenThiefHighClassHire", StringComparison.Ordinal) < 0
                         || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
                         || body.IndexOf("class PewHireCostBadge", StringComparison.Ordinal) < 0
-                        || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed / fear-price hire members (" + source + ")");
+                        || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing Appliers / CharacterDatabase/CardFusion/BattleLegend embed / fear-price hire members / profile type embeds (" + source + ")");
                 if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)
                     || rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase))
                 {
@@ -5342,39 +5377,44 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
                 if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
-                    && (text.IndexOf("class PlayerProfileStore", StringComparison.Ordinal) < 0
-                        || text.IndexOf("somerset_player_profile.json", StringComparison.Ordinal) < 0
-                        || text.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0))
-                    throw new Exception("PlayerProfileStore missing profile bank / settle");
+                    && (text.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0))
+                    throw new Exception("PlayerProfileStore thin partial missing");
                 if (rel.EndsWith("ConquestWarbandExport.cs", StringComparison.OrdinalIgnoreCase)
-                    && (text.IndexOf("somerset-conquest-warband", StringComparison.Ordinal) < 0
-                        || text.IndexOf("somerset_conquest_warband.json", StringComparison.Ordinal) < 0))
-                    throw new Exception("ConquestWarbandExport missing format / path");
+                    && (text.IndexOf("partial class ConquestWarbandExport", StringComparison.Ordinal) < 0
+                        || text.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0))
+                    throw new Exception("ConquestWarbandExport thin partial missing");
                 if (rel.EndsWith("StoryModeRuntime.cs", StringComparison.OrdinalIgnoreCase)
-                    && (text.IndexOf("PlayOpening", StringComparison.Ordinal) < 0
-                        || text.IndexOf("PlayClosing", StringComparison.Ordinal) < 0
-                        || text.IndexOf("PlayCredits", StringComparison.Ordinal) < 0))
-                    throw new Exception("StoryModeRuntime missing opening / closing / credits");
+                    && (text.IndexOf("partial class StoryModeRuntime", StringComparison.Ordinal) < 0
+                        || text.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0))
+                    throw new Exception("StoryModeRuntime thin partial missing");
                 if (rel.EndsWith("HardcoreRunDirector.cs", StringComparison.OrdinalIgnoreCase)
-                    && (text.IndexOf("BeginWaveTenVictory", StringComparison.Ordinal) < 0
-                        || text.IndexOf("Save Warband", StringComparison.Ordinal) < 0
-                        || text.IndexOf("Replace Oldest", StringComparison.Ordinal) < 0))
-                    throw new Exception("HardcoreRunDirector missing wave-10 save question / grade");
+                    && (text.IndexOf("partial class HardcoreRunDirector", StringComparison.Ordinal) < 0
+                        || text.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0))
+                    throw new Exception("HardcoreRunDirector thin partial missing");
                 if (rel.EndsWith("PlayerProfileBankUI.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("PROFILE BANK", StringComparison.Ordinal) < 0)
-                    throw new Exception("PlayerProfileBankUI missing bank screen");
+                    && (text.IndexOf("partial class PlayerProfileBankUI", StringComparison.Ordinal) < 0
+                        || text.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0))
+                    throw new Exception("PlayerProfileBankUI thin partial missing");
                 if (rel.EndsWith("WarbandGrade.cs", StringComparison.OrdinalIgnoreCase)
-                    && (text.IndexOf("class WarbandGrade", StringComparison.Ordinal) < 0
-                        || text.IndexOf("BandS", StringComparison.Ordinal) < 0
-                        || text.IndexOf("Great compounding", StringComparison.Ordinal) < 0
-                        || text.IndexOf("Letter ceiling", StringComparison.Ordinal) < 0))
-                    throw new Exception("WarbandGrade missing letter bands / size-strength ceiling");
+                    && (text.IndexOf("partial class WarbandGrade", StringComparison.Ordinal) < 0
+                        || text.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandGrade thin partial missing");
                 if (rel.EndsWith("WarbandGalleryUI.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("WARBAND GALLERY", StringComparison.Ordinal) < 0)
-                    throw new Exception("WarbandGalleryUI missing gallery screen");
+                    && (text.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
+                        || text.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandGalleryUI thin partial missing");
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("waveKillCount", StringComparison.Ordinal) < 0)
-                    throw new Exception("GameDataTypes missing wave kill counters");
+                    && (text.IndexOf("waveKillCount", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class StoryModeRuntime", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class HardcoreRunDirector", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class PlayerProfileBankUI", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class WarbandGrade", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class ConquestWarbandExport", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing wave kill counters or profile type embeds");
                 if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("runThiefGoldStolen", StringComparison.Ordinal) < 0)
                     throw new Exception("ThiefTaxSystem missing run thief gold tally");
