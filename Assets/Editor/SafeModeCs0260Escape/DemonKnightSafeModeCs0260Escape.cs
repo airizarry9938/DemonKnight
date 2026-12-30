@@ -1,3 +1,4 @@
+// tip: areliverivals-compile — RecruitInstance.AreLiveRivals compiles from GameDataTypes so thief-intel-stop Force Sync can grade rivalries; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
@@ -58,7 +59,7 @@ public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
     /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
-    public const string PackageTipId = "missing-profile-types";
+    public const string PackageTipId = "areliverivals-compile";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
@@ -315,8 +316,10 @@ public static class DemonKnightSafeModeCs0260Escape
                 if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
                         || body.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0
-                        || body.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing profile type embeds");
+                        || body.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
+                        || body.IndexOf("areliverivals-compile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing profile type embeds or AreLiveRivals");
                 if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0)
                     throw new Exception("PlayerProfileStore missing thin partial");
