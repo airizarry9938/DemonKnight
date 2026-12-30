@@ -194,7 +194,7 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "960bea80699e3f3347e18a3153fd3062282db223"; // pin → new-game-profile restack 960bea8
+    public const string HardTipCommitSha = "41ab14ec029e3daeec7bea2f156cca7f25256831"; // pin → warband-panel-freeze 41ab14e
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
     private const string ExpectedPackageId = "warband-panel-freeze";
