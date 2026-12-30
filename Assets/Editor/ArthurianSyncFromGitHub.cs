@@ -1,3 +1,4 @@
+// tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
@@ -196,7 +197,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "960bea80699e3f3347e18a3153fd3062282db223"; // pin → new-game-profile restack 960bea8
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "new-game-profile";
+    private const string ExpectedPackageId = "warband-panel-freeze";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -3984,6 +3985,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreWarbandHpPersistRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreHardcoreProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreNewGameProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreWarbandPanelFreezeRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5645,6 +5647,66 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (new-game-profile runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore new-game-profile runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: warband-panel-freeze — rewrite the warband hover / details layout, pew size restore,
+    /// and seat highlight scale with GameLoop callers. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreWarbandPanelFreezeRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/UI/PaperDollSeatView.cs",
+            "Assets/Editor/ArthurianSceneBuilder.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-panel-freeze", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / warband-panel-freeze");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("LayoutWarbandBesideUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-panel-freeze", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing warband freeze layout / Info / Legends");
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("scaleOnHover", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-panel-freeze", StringComparison.Ordinal) < 0))
+                    throw new Exception("PaperDollSeatView missing hover scale guard");
+                if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-panel-freeze", StringComparison.Ordinal) < 0))
+                    throw new Exception("ArthurianSceneBuilder missing warband details / Info / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore warband-panel-freeze runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (warband-panel-freeze runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore warband-panel-freeze runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }

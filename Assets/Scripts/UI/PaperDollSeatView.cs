@@ -1,3 +1,4 @@
+// tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
@@ -492,25 +493,28 @@ namespace ArthurianAutobattler
         RecruitInstance boundRecruit;
         Action onHoverInfo;
         Action onRightClick;
+        bool hoverScales = true;
 
         public static PewSeatHoverHighlight Ensure(
             GameObject go,
             bool isOccupied,
             Action onHoverInfo = null,
-            Action onRightClick = null)
+            Action onRightClick = null,
+            bool scaleOnHover = true)
         {
             if (go == null) return null;
             var h = go.GetComponent<PewSeatHoverHighlight>();
             if (h == null) h = go.AddComponent<PewSeatHoverHighlight>();
-            h.Configure(isOccupied, onHoverInfo, onRightClick);
+            h.Configure(isOccupied, onHoverInfo, onRightClick, scaleOnHover);
             return h;
         }
 
-        public void Configure(bool isOccupied, Action onHoverInfo = null, Action onRightClick = null)
+        public void Configure(bool isOccupied, Action onHoverInfo = null, Action onRightClick = null, bool scaleOnHover = true)
         {
             occupied = isOccupied;
             this.onHoverInfo = onHoverInfo;
             this.onRightClick = onRightClick;
+            hoverScales = scaleOnHover;
             if (!hovering && !menuLocked && !keyboardFocused) baseScale = transform.localScale;
             EnsureRim();
             ApplyVisual();
@@ -730,7 +734,7 @@ namespace ArthurianAutobattler
                 if (boundRecruit != null && DraftCapRewards.IsBountySeat(boundRecruit))
                     rim.color = new Color(1f, 0.82f, 0.18f, 0.95f);
             }
-            transform.localScale = lit ? HoverScale : baseScale;
+            transform.localScale = (hoverScales && lit) ? HoverScale : baseScale;
             ApplyRivalryCover();
             ApplyFriendCover();
         }
