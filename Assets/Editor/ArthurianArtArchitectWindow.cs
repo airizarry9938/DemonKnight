@@ -1,3 +1,4 @@
+// tip: areliverivals-compile — RecruitInstance.AreLiveRivals compiles from GameDataTypes so thief-intel-stop Force Sync can grade rivalries; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
@@ -129,7 +130,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "missing-profile-types";
+    public const string UiBuildId = "areliverivals-compile";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.

@@ -1,3 +1,4 @@
+// tip: areliverivals-compile — RecruitInstance.AreLiveRivals compiles from GameDataTypes so thief-intel-stop Force Sync can grade rivalries; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
@@ -189,10 +190,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "b4b391115b749e31512fe16bbffbbda7b865d3f0"; // pin → missing-profile-types feature b4b3911
+    public const string HardTipCommitSha = "03e1718d7d0e5bc28fb646b40f87ed5653631986"; // pin → areliverivals-compile feature 03e1718
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "missing-profile-types";
+    private const string ExpectedPackageId = "areliverivals-compile";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -2023,6 +2024,14 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing profile type embeds";
+                return false;
+            }
+            // tip: areliverivals-compile — WarbandGrade in GameDataTypes must compile against RecruitInstance.
+            if (body.IndexOf("areliverivals-compile", StringComparison.Ordinal) < 0
+                || body.IndexOf("public static bool AreLiveRivals(RecruitInstance a, RecruitInstance b)", StringComparison.Ordinal) < 0
+                || body.IndexOf("RivalryEvaluator.AreLiveRivals(a, b)", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing RecruitInstance.AreLiveRivals / RivalryEvaluator grade call";
                 return false;
             }
             return true;
@@ -5413,8 +5422,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("partial class PlayerProfileBankUI", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0
                         || text.IndexOf("partial class WarbandGrade", StringComparison.Ordinal) < 0
-                        || text.IndexOf("partial class ConquestWarbandExport", StringComparison.Ordinal) < 0))
-                    throw new Exception("GameDataTypes missing wave kill counters or profile type embeds");
+                        || text.IndexOf("partial class ConquestWarbandExport", StringComparison.Ordinal) < 0
+                        || text.IndexOf("areliverivals-compile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("AreLiveRivals", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing wave kill counters, profile type embeds, or AreLiveRivals");
                 if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("runThiefGoldStolen", StringComparison.Ordinal) < 0)
                     throw new Exception("ThiefTaxSystem missing run thief gold tally");
