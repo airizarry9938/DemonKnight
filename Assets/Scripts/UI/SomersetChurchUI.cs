@@ -1,3 +1,4 @@
+// tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
 // tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
@@ -3218,10 +3219,11 @@ public class SomersetChurchUI : MonoBehaviour
             RefreshHUD();
             RefreshRivalryHighlights();
             pewsNeedDockRelayout = true;
-            // Rebuild seats into the current church dock. Do not let a warband info
-            // refresh squeeze or rescale the pews.
+            // Rebuild seats into the current church dock. Pew rebuild must not close panels.
             if (!WarbandPanelIsOpen() && !warbandInfoVisible)
                 ApplyUnitInfoDockLayout();
+            if (dossierModal != null && dossierModal.activeSelf)
+                dossierModal.SetActive(true);
             RestoreChurchSelectionAfterPewLayout();
             RefreshWarbandExtrasPanel();
         }
@@ -3688,6 +3690,7 @@ public class SomersetChurchUI : MonoBehaviour
             // Church hover only. Warband info must not enter this path or move pews.
             if (recruit == null) return;
             if (WarbandPanelIsOpen()) return;
+            if (diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen || warbandExtrasUserOpen) return;
             AutoWireDossierFromTownUI();
             HideBottomDialogueStrip();
             if (unitSelectionMenuOpen) return;
@@ -3714,8 +3717,8 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// Warband Info / click / hover. Shows the same unit report, but stays on the
-        /// warband panel and never squeezes, rescales, or reflows church pews.
+        /// Warband Info button, or a details click. Hover never opens this.
+        /// Stays on the warband panel and never squeezes, rescales, or reflows church pews.
         /// </summary>
         void ShowWarbandInfoPreview(RecruitInstance recruit)
         {
@@ -3778,34 +3781,19 @@ public class SomersetChurchUI : MonoBehaviour
                 canvas.sortingOrder = 240;
         }
 
-        void HideHoverUnitInfoIfIdle()
+        /// <summary>
+        /// Church hover docks info Left while the pointer is on the church or the info box.
+        /// Leaving the church restores full pew view. Hover and pointer exit never close panels.
+        /// </summary>
+        void UpdateChurchHoverDock()
         {
-            if (unitSelectionMenuOpen) return;
-            if (WarbandPanelIsOpen())
-            {
-                if (warbandInfoPinned) return;
-                if (AnyWarbandHoverActive()) return;
-                if (PointerOverUnitInfo()) return;
-                if (!warbandInfoVisible) return;
-                hoverPreviewRecruit = null;
-                warbandInfoVisible = false;
-                if (dossierModal != null && dossierModal.activeSelf)
-                    dossierModal.SetActive(false);
-                RestoreWarbandPanelAnchors();
-                return;
-            }
-
-            if (warbandInfoVisible) return;
-            if (AnyPewHoverActive()) return;
-            if (PointerOverUnitInfo()) return;
-            // Dock relayout moves the hovered pew. Keep church info up while the
-            // pointer is still on the church stage so full view and docked view do not flicker.
-            if (PointerOverChurchStage()) return;
-            hoverPreviewRecruit = null;
-            bool hidInfo = dossierModal != null && dossierModal.activeSelf;
-            if (hidInfo)
-                dossierModal.SetActive(false);
-            if (hidInfo) ApplyUnitInfoDockLayout();
+            // Warband and other panels ignore hover. Do not open, close, or relayout them here.
+            if (WarbandPanelIsOpen() || warbandInfoVisible) return;
+            if (diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen || warbandExtrasUserOpen) return;
+            bool infoOpen = dossierModal != null && dossierModal.activeInHierarchy;
+            bool wantSqueeze = infoOpen && (PointerOverChurchStage() || PointerOverUnitInfo());
+            if (wantSqueeze == lastChurchSqueezed && !pewsNeedDockRelayout) return;
+            ApplyUnitInfoDockLayout();
         }
 
         bool PointerOverChurchStage()
@@ -3887,44 +3875,11 @@ public class SomersetChurchUI : MonoBehaviour
                 rt.anchorMin = new Vector2(Mathf.Max(0.08f, reserve), 0.08f);
         }
 
-        bool AnyWarbandHoverActive()
-        {
-            if (warbandModal == null || !warbandModal.activeInHierarchy) return false;
-            var highlights = warbandModal.GetComponentsInChildren<PewSeatHoverHighlight>(true);
-            if (highlights == null) return false;
-            for (int i = 0; i < highlights.Length; i++)
-            {
-                if (highlights[i] != null && highlights[i].IsHovering) return true;
-            }
-            return false;
-        }
-
-        bool AnyPewHoverActive()
-        {
-            for (int i = 0; i < seats.Count; i++)
-            {
-                var v = seats[i];
-                if (v == null) continue;
-                var h = v.GetComponent<PewSeatHoverHighlight>();
-                if (h != null && h.IsHovering) return true;
-            }
-            return false;
-        }
-
         /// <summary>LMB selects the unit and opens the hire / train / intel card.</summary>
         public void SelectChurchUnit(RecruitInstance recruit) => OpenUnitSelectionOn(recruit);
 
         /// <summary>RMB deselects the unit and closes the stats card.</summary>
         public void DeselectChurchUnit() => CloseUnitSelectionMenu();
-
-        void CloseWarbandInfoOnly()
-        {
-            warbandInfoPinned = false;
-            warbandInfoVisible = false;
-            hoverPreviewRecruit = null;
-            if (dossierModal != null) dossierModal.SetActive(false);
-            RestoreWarbandPanelAnchors();
-        }
 
         /// <summary>
         /// Select the unit card (hire / train / intel / dismiss). LMB uses SelectChurchUnit.
@@ -4449,8 +4404,9 @@ public class SomersetChurchUI : MonoBehaviour
             var captured = member;
             var highlight = PewSeatHoverHighlight.Ensure(
                 host, true,
-                onHoverInfo: () => ShowWarbandInfoPreview(captured),
-                onRightClick: () => CloseWarbandInfoOnly());
+                onHoverInfo: null,
+                onRightClick: null,
+                scaleOnHover: false);
             highlight?.BindRecruit(captured);
             var img = host.GetComponent<Image>();
             if (img != null) img.raycastTarget = true;
@@ -4469,8 +4425,8 @@ public class SomersetChurchUI : MonoBehaviour
             var captured = member;
             var highlight = PewSeatHoverHighlight.Ensure(
                 host, true,
-                onHoverInfo: () => ShowWarbandInfoPreview(captured),
-                onRightClick: () => CloseWarbandInfoOnly(),
+                onHoverInfo: null,
+                onRightClick: null,
                 scaleOnHover: false);
             highlight?.BindRecruit(captured);
             var img = host.GetComponent<Image>();
@@ -4789,7 +4745,9 @@ public class SomersetChurchUI : MonoBehaviour
                     $"<color=#7CFF9A>Arrested {target.characterName}!</color> +{ThiefTaxSystem.ScoutArrestBountyGold}g bounty.");
                 if (selected == target) selected = null;
                 if (loop.currentTownPool != null) PopulatePews(loop.currentTownPool);
-                CloseAllModals();
+                // Scout arrest rebuilds pews. Open church, warband, and info panels stay open.
+                if (dossierModal != null && dossierModal.activeSelf && selected != null)
+                    RefreshDossier();
                 return;
             }
             // tip: thief-intel-stop — Scout, Investigate, and Full Report all block the thief trait.
@@ -5339,7 +5297,9 @@ public class SomersetChurchUI : MonoBehaviour
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);
                 RefreshPewVeteranBadges();
-                CloseAllModals();
+                // Hire rebuilds pews. Do not close the church unit panel, warband, or info.
+                if (dossierModal != null && dossierModal.activeSelf && selected != null)
+                    RefreshDossier();
                 RefreshHUD();
                 UpdateWarbandHudLabel();
                 if (warbandModal != null && warbandModal.activeSelf)
@@ -5446,7 +5406,9 @@ public class SomersetChurchUI : MonoBehaviour
             CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(party);
             DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
             PopulatePews(GameLoopManager.Instance.currentTownPool);
-            CloseAllModals();
+            // Sell rebuilds pews. Open panels stay until X, Esc, or the close control.
+            if (dossierModal != null && dossierModal.activeSelf && selected != null)
+                RefreshDossier();
             RefreshHUD();
             UpdateWarbandHudLabel();
             if (warbandModal != null && warbandModal.activeSelf)
@@ -6073,8 +6035,9 @@ public class SomersetChurchUI : MonoBehaviour
             var captured = member;
             var highlight = PewSeatHoverHighlight.Ensure(
                 host, true,
-                onHoverInfo: () => ShowWarbandInfoPreview(captured),
-                onRightClick: () => CloseWarbandInfoOnly());
+                onHoverInfo: null,
+                onRightClick: null,
+                scaleOnHover: false);
             highlight?.BindRecruit(captured);
             var img = host.GetComponent<Image>();
             if (img != null) img.raycastTarget = true;
@@ -7433,7 +7396,12 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 UnitInfoDock.Load();
                 bool infoVisible = dossierModal != null && dossierModal.activeInHierarchy;
-                bool squeezeChurch = infoVisible && !WarbandPanelIsOpen() && !warbandInfoVisible;
+                // Squeeze only while the pointer is on the church or the docked info box.
+                // The info panel can stay open after the pointer leaves; full pew view returns.
+                bool squeezeChurch = infoVisible
+                    && !WarbandPanelIsOpen()
+                    && !warbandInfoVisible
+                    && (PointerOverChurchStage() || PointerOverUnitInfo());
                 bool needSeatRelayout = pewsNeedDockRelayout
                     || lastChurchSqueezed != squeezeChurch
                     || !string.Equals(lastAppliedDockLayout, UnitInfoDock.Current, System.StringComparison.Ordinal);
@@ -8302,13 +8270,9 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
 
-            HideHoverUnitInfoIfIdle();
-            // RMB anywhere deselects the unit and closes hover / selection info.
-            if (dossierModal != null && dossierModal.activeSelf && Input.GetMouseButtonDown(1))
-            {
-                if (WarbandPanelIsOpen() || warbandInfoVisible) CloseWarbandInfoOnly();
-                else DeselectChurchUnit();
-            }
+            UpdateChurchHoverDock();
+            // Church pew RMB still deselects. Hover, pointer exit, and RMB elsewhere
+            // do not close the church unit panel, warband, or info panel.
 
             var loop = GameLoopManager.Instance;
             if (loop == null) return;
