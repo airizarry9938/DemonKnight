@@ -1,3 +1,4 @@
+// tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
@@ -60,7 +61,7 @@ public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
     /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
-    public const string PackageTipId = "battle-moves-after-wave1";
+    public const string PackageTipId = "warband-details-info";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.

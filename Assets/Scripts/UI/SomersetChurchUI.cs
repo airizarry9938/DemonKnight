@@ -1,3 +1,4 @@
+// tip: warband-details-info — warband list stays; select opens details / FRONT / BACK / Info; Info uses the pew Scout / Investigate / Full Report box; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
@@ -219,6 +220,14 @@ public class SomersetChurchUI : MonoBehaviour
         private bool warbandModalUserOpen;
         private bool awardsPanelUserOpen;
         private bool warbandExtrasUserOpen;
+        /// <summary>tip: warband-details-info — selected warband unit for the details / formation panel.</summary>
+        RecruitInstance warbandSelected;
+        bool warbandInfoPinned;
+        GameObject warbandDetailPanel;
+        TextMeshProUGUI warbandDetailBody;
+        Button warbandFrontButton;
+        Button warbandBackButton;
+        Button warbandInfoButton;
         private GameObject awardsPanel;
         private TextMeshProUGUI awardsPanelBody;
         /// <summary>tip: church-select-dock — LMB selects the unit. RMB deselects. Hover shows info without locking.</summary>
@@ -3676,17 +3685,53 @@ public class SomersetChurchUI : MonoBehaviour
             SetDossierActionButtonsVisible(false);
             ApplyUnitInfoDockLayout();
             RaiseHudAboveUnitInfoDock();
+            RaiseDossierAboveWarband();
             RefreshDossier();
             SetDossierActionButtonsVisible(false);
             ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
         }
 
+        /// <summary>
+        /// tip: warband-details-info — Info / click / hover on the selected warband unit
+        /// opens the same pew info box, with Scout / Investigate / Full Report gates unchanged.
+        /// </summary>
+        public void OpenWarbandUnitInfo(RecruitInstance recruit)
+        {
+            if (recruit == null) return;
+            warbandInfoPinned = true;
+            ShowHoverPreview(recruit);
+        }
+
+        void RaiseDossierAboveWarband()
+        {
+            if (dossierModal == null) return;
+            RaiseTownModalAboveStars(dossierModal);
+            var canvas = dossierModal.GetComponent<Canvas>();
+            if (canvas == null) return;
+            if (warbandModalUserOpen || (warbandModal != null && warbandModal.activeInHierarchy))
+                canvas.sortingOrder = 240;
+        }
+
         void HideHoverUnitInfoIfIdle()
         {
             if (unitSelectionMenuOpen) return;
+            if (warbandInfoPinned && warbandModalUserOpen) return;
             if (AnyPewHoverActive()) return;
+            if (AnyWarbandHoverActive()) return;
             if (dossierModal != null && dossierModal.activeSelf)
                 dossierModal.SetActive(false);
+        }
+
+        bool AnyWarbandHoverActive()
+        {
+            if (warbandModal == null || !warbandModal.activeInHierarchy) return false;
+            var highlights = warbandModal.GetComponentsInChildren<PewSeatHoverHighlight>(true);
+            if (highlights == null) return false;
+            for (int i = 0; i < highlights.Length; i++)
+            {
+                if (highlights[i] != null && highlights[i].IsHovering) return true;
+            }
+            return false;
         }
 
         bool AnyPewHoverActive()
@@ -3730,6 +3775,7 @@ public class SomersetChurchUI : MonoBehaviour
         {
             bool wasOpen = unitSelectionMenuOpen || (dossierModal != null && dossierModal.activeSelf);
             unitSelectionMenuOpen = false;
+            warbandInfoPinned = false;
             if (dossierModal != null) dossierModal.SetActive(false);
             ClearSeatMenuLocks();
             ClearRivalryHighlights();
@@ -4222,6 +4268,12 @@ public class SomersetChurchUI : MonoBehaviour
 
         void WireWarbandUnitSelect(GameObject host, RecruitInstance member)
         {
+            WireWarbandListSelect(host, member);
+        }
+
+        /// <summary>List click opens the details / formation panel. Hover shows the pew info box.</summary>
+        void WireWarbandListSelect(GameObject host, RecruitInstance member)
+        {
             if (host == null || member == null) return;
             var captured = member;
             var highlight = PewSeatHoverHighlight.Ensure(
@@ -4236,8 +4288,38 @@ public class SomersetChurchUI : MonoBehaviour
             btn.transition = Selectable.Transition.None;
             btn.interactable = true;
             btn.onClick = new Button.ButtonClickedEvent();
-            // LMB selects; RMB deselects. Church pews use the same rule.
-            btn.onClick.AddListener(() => SelectChurchUnit(captured));
+            btn.onClick.AddListener(() => SelectWarbandUnit(captured));
+        }
+
+        /// <summary>Details / formation unit: click or hover shows the same pew info box.</summary>
+        void WireWarbandDetailInspect(GameObject host, RecruitInstance member)
+        {
+            if (host == null || member == null) return;
+            var captured = member;
+            var highlight = PewSeatHoverHighlight.Ensure(
+                host, true,
+                onHoverInfo: () => ShowHoverPreview(captured),
+                onRightClick: () => CloseUnitSelectionMenu());
+            highlight?.BindRecruit(captured);
+            var img = host.GetComponent<Image>();
+            if (img != null) img.raycastTarget = true;
+            var btn = host.GetComponent<Button>();
+            if (btn == null) btn = host.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.interactable = true;
+            btn.onClick = new Button.ButtonClickedEvent();
+            btn.onClick.AddListener(() => OpenWarbandUnitInfo(captured));
+        }
+
+        void SelectWarbandUnit(RecruitInstance member)
+        {
+            if (member == null) return;
+            warbandSelected = member;
+            selected = member;
+            RefreshWarbandDetailPanel();
+            LockWarbandHighlight(warbandListContainer, member);
+            LockWarbandHighlight(formationDiagramRoot, member);
+            RefreshRivalryHighlights();
         }
 
         private void RefreshDossier()
@@ -5291,9 +5373,11 @@ public class SomersetChurchUI : MonoBehaviour
             var title = warbandModal.transform.Find("WarbandTitle");
             if (title != null) title.gameObject.SetActive(false);
 
-            EnsureFormationDiagram(warbandModal.transform);
+            EnsureWarbandDetailPanel(warbandModal.transform);
+            EnsureFormationDiagram(warbandDetailPanel != null ? warbandDetailPanel.transform : warbandModal.transform);
             EnsureWarbandSortBar();
             EnsureWarbandScrollViewport(warbandModal.transform);
+            EnsureWarbandFormationButtons();
             if (warbandListContainer == null)
             {
                 var list = warbandModal.transform.Find("WarbandScroll/WarbandList")
@@ -5315,6 +5399,208 @@ public class SomersetChurchUI : MonoBehaviour
 
             if (!warbandModalUserOpen) warbandModal.SetActive(false);
             RefreshWarbandRosterHeader();
+            RefreshWarbandDetailPanel();
+        }
+
+        void EnsureWarbandDetailPanel(Transform warbandRoot)
+        {
+            if (warbandRoot == null) return;
+            if (warbandDetailPanel == null)
+            {
+                var existing = warbandRoot.Find("WarbandDetailPanel");
+                if (existing != null) warbandDetailPanel = existing.gameObject;
+            }
+            if (warbandDetailPanel == null)
+            {
+                warbandDetailPanel = new GameObject("WarbandDetailPanel", typeof(RectTransform), typeof(Image));
+                warbandDetailPanel.transform.SetParent(warbandRoot, false);
+                warbandDetailPanel.GetComponent<Image>().color = new Color(0.09f, 0.11f, 0.12f, 0.96f);
+            }
+            else if (warbandDetailPanel.transform.parent != warbandRoot)
+            {
+                warbandDetailPanel.transform.SetParent(warbandRoot, false);
+            }
+
+            var rt = warbandDetailPanel.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.50f, 0.05f);
+            rt.anchorMax = new Vector2(0.97f, 0.90f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            Transform bodyTf = warbandDetailPanel.transform.Find("WarbandDetailBody");
+            if (bodyTf == null)
+            {
+                var bodyGo = new GameObject("WarbandDetailBody", typeof(RectTransform), typeof(TextMeshProUGUI));
+                bodyGo.transform.SetParent(warbandDetailPanel.transform, false);
+                bodyTf = bodyGo.transform;
+            }
+            warbandDetailBody = bodyTf.GetComponent<TextMeshProUGUI>();
+            warbandDetailBody.fontSize = 20f;
+            warbandDetailBody.alignment = TextAlignmentOptions.TopLeft;
+            warbandDetailBody.color = new Color(0.96f, 0.93f, 0.82f);
+            warbandDetailBody.richText = true;
+            warbandDetailBody.textWrappingMode = TextWrappingModes.Normal;
+            warbandDetailBody.raycastTarget = true;
+            EnsureTmpVerticalScroll(warbandDetailPanel.transform, "WarbandDetailBody", "WarbandDetailScroll",
+                Vector2.zero, Vector2.zero, stretch: true);
+            var detailScroll = warbandDetailPanel.transform.Find("WarbandDetailScroll") as RectTransform;
+            if (detailScroll != null)
+            {
+                detailScroll.anchorMin = new Vector2(0.04f, 0.16f);
+                detailScroll.anchorMax = new Vector2(0.96f, 0.60f);
+                detailScroll.offsetMin = Vector2.zero;
+                detailScroll.offsetMax = Vector2.zero;
+            }
+            if (warbandSelected != null)
+                WireWarbandDetailInspect(warbandDetailBody.gameObject, warbandSelected);
+        }
+
+        void EnsureWarbandFormationButtons()
+        {
+            if (warbandDetailPanel == null) return;
+            warbandFrontButton = EnsureWarbandDetailButton("WarbandFrontButton", "FRONT",
+                new Vector2(0.04f, 0.03f), new Vector2(0.32f, 0.13f), new Color(0.40f, 0.28f, 0.16f));
+            warbandBackButton = EnsureWarbandDetailButton("WarbandBackButton", "BACK",
+                new Vector2(0.36f, 0.03f), new Vector2(0.64f, 0.13f), new Color(0.18f, 0.28f, 0.40f));
+            warbandInfoButton = EnsureWarbandDetailButton("WarbandInfoButton", "Info",
+                new Vector2(0.68f, 0.03f), new Vector2(0.96f, 0.13f), new Color(0.28f, 0.32f, 0.22f));
+
+            if (warbandFrontButton != null)
+            {
+                warbandFrontButton.onClick = new Button.ButtonClickedEvent();
+                warbandFrontButton.onClick.AddListener(() => AssignSelectedWarbandRole(CombatRole.FrontlineTank));
+            }
+            if (warbandBackButton != null)
+            {
+                warbandBackButton.onClick = new Button.ButtonClickedEvent();
+                warbandBackButton.onClick.AddListener(() => AssignSelectedWarbandRole(CombatRole.BacklineRanged));
+            }
+            if (warbandInfoButton != null)
+            {
+                warbandInfoButton.onClick = new Button.ButtonClickedEvent();
+                warbandInfoButton.onClick.AddListener(() => OpenWarbandUnitInfo(warbandSelected));
+            }
+        }
+
+        Button EnsureWarbandDetailButton(string name, string label, Vector2 anchorMin, Vector2 anchorMax, Color color)
+        {
+            Transform tf = warbandDetailPanel.transform.Find(name);
+            GameObject go;
+            if (tf == null)
+            {
+                go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+                go.transform.SetParent(warbandDetailPanel.transform, false);
+                var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                labelGo.transform.SetParent(go.transform, false);
+                var lrt = labelGo.GetComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero;
+                lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = Vector2.zero;
+                lrt.offsetMax = Vector2.zero;
+            }
+            else go = tf.gameObject;
+
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.GetComponent<Image>().color = color;
+            var tmp = go.GetComponentInChildren<TextMeshProUGUI>();
+            if (tmp != null)
+            {
+                tmp.text = label;
+                tmp.fontSize = 22f;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = Color.white;
+                tmp.raycastTarget = false;
+            }
+            go.SetActive(true);
+            return go.GetComponent<Button>();
+        }
+
+        void AssignSelectedWarbandRole(CombatRole role)
+        {
+            var member = warbandSelected;
+            if (member == null) return;
+            if (role == CombatRole.FrontlineTank
+                && !DraftCapRewards.CanAssignFrontline(member, GameLoopManager.Instance?.recruitedParty))
+            {
+                WriteStatusFeedback($"<color=#FFAA66>FRONT full ({DraftCapRewards.CountFrontline(GameLoopManager.Instance?.recruitedParty)}/{DraftCapRewards.EffectiveFrontlineSize})</color>");
+                return;
+            }
+            member.SetFormationRole(role);
+            RefreshWarbandPanel();
+        }
+
+        void RefreshWarbandDetailPanel()
+        {
+            if (warbandModal == null) return;
+            EnsureWarbandDetailPanel(warbandModal.transform);
+            EnsureWarbandFormationButtons();
+            if (warbandDetailBody == null) return;
+
+            var party = GameLoopManager.Instance != null ? GameLoopManager.Instance.recruitedParty : null;
+            if (warbandSelected != null && party != null && !party.Contains(warbandSelected))
+                warbandSelected = null;
+            if (warbandSelected == null && party != null)
+            {
+                for (int i = 0; i < party.Count; i++)
+                {
+                    if (party[i] != null) { warbandSelected = party[i]; break; }
+                }
+            }
+
+            bool hasUnit = warbandSelected != null;
+            if (warbandFrontButton != null) warbandFrontButton.interactable = hasUnit;
+            if (warbandBackButton != null) warbandBackButton.interactable = hasUnit;
+            if (warbandInfoButton != null) warbandInfoButton.interactable = hasUnit;
+            if (hasUnit)
+            {
+                bool frontSelected = warbandSelected.assignedRole != CombatRole.BacklineRanged;
+                ApplyWarbandPositionOutline(warbandFrontButton, frontSelected);
+                ApplyWarbandPositionOutline(warbandBackButton, !frontSelected);
+                int unitNum = party != null ? party.IndexOf(warbandSelected) + 1 : 0;
+                warbandDetailBody.text = BuildCrowdMemberSummary(warbandSelected, party, unitNum);
+                WireWarbandDetailInspect(warbandDetailBody.gameObject, warbandSelected);
+                var scroll = warbandDetailPanel.transform.Find("WarbandDetailScroll");
+                if (scroll != null) WireWarbandDetailInspect(scroll.gameObject, warbandSelected);
+            }
+            else
+            {
+                warbandDetailBody.text = "<i>Select a warband unit.</i> Details and FRONT / BACK formation show here. Info opens the same unit report as the church pews.";
+            }
+            FitTmpScrollContent(warbandDetailBody);
+        }
+
+        static string BuildWarbandListSummary(RecruitInstance m, int unitNum)
+        {
+            if (m == null) return "";
+            string row = m.assignedRole == CombatRole.BacklineRanged ? "BACK" : "FRONT";
+            string numBit = unitNum > 0 ? $"#{unitNum}  " : "";
+            string stats;
+            if (m.HasScoutIntel)
+            {
+                m.GetDisplayHp(out int hpNow, out int hpMax);
+                m.GetScoutKnownSheet(out int _, out int atk, out float spd);
+                stats = $"HP {hpNow}/{hpMax}   ATK {atk}   SPD {spd:0}";
+            }
+            else
+            {
+                stats = $"HP ???   ATK ???   (Scout {RecruitInstance.IntelTier1Cost}g)";
+            }
+            return $"<size=24><b>{numBit}{m.characterName}</b></size>  ({m.unitType})  ·  <b>{row}</b>\n{stats}";
+        }
+
+        static void HideWarbandRowActionButtons(GameObject row)
+        {
+            if (row == null) return;
+            string[] names = { "TrainTank", "TrainRanged", "WarbandFrontButton", "WarbandBackButton" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var t = row.transform.Find(names[i]);
+                if (t != null) t.gameObject.SetActive(false);
+            }
         }
 
         void RefreshWarbandRosterHeader()
@@ -5352,6 +5638,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (formationDiagramRoot == null)
             {
                 var existing = warbandRoot.Find("FormationDiagram") as RectTransform;
+                if (existing == null && warbandModal != null)
+                    existing = warbandModal.transform.Find("FormationDiagram") as RectTransform;
                 if (existing != null) formationDiagramRoot = existing;
             }
 
@@ -5363,18 +5651,19 @@ public class SomersetChurchUI : MonoBehaviour
                 go.GetComponent<Image>().color = new Color(0.10f, 0.12f, 0.14f, 0.92f);
             }
 
-            // Below MenuSortBar (just under title at 0.91–0.965).
-            formationDiagramRoot.anchorMin = new Vector2(0.08f, 0.66f);
-            formationDiagramRoot.anchorMax = new Vector2(0.92f, 0.90f);
+            if (formationDiagramRoot.parent != warbandRoot)
+                formationDiagramRoot.SetParent(warbandRoot, false);
+            // Formation map sits in the details panel, above the selected unit copy.
+            formationDiagramRoot.anchorMin = new Vector2(0.04f, 0.62f);
+            formationDiagramRoot.anchorMax = new Vector2(0.96f, 0.98f);
             formationDiagramRoot.offsetMin = Vector2.zero;
             formationDiagramRoot.offsetMax = Vector2.zero;
-            formationDiagramRoot.SetSiblingIndex(1); // under title, above scroll
         }
 
         void EnsureWarbandSortBar()
         {
             if (warbandModal == null) return;
-            // Just under Warband title — above formation + list.
+            // Sort chips sit above the warband list on the left.
             MenuListSortBar.Ensure(
                 warbandModal.transform,
                 warbandSortMode,
@@ -5383,8 +5672,8 @@ public class SomersetChurchUI : MonoBehaviour
                     warbandSortMode = mode;
                     RefreshWarbandPanel();
                 },
-                new Vector2(0.08f, 0.91f),
-                new Vector2(0.92f, 0.965f));
+                new Vector2(0.04f, 0.90f),
+                new Vector2(0.48f, 0.965f));
         }
 
         /// <summary>Rebuild front/back boxes from current party roles.</summary>
@@ -5401,7 +5690,7 @@ public class SomersetChurchUI : MonoBehaviour
             string captionText = "BATTALION — every unit rolls · attacks leap toward the target · enemies hit FRONT first, then BACK";
             var caption = MakeFormationLabel(formationDiagramRoot, "Caption",
                 captionText,
-                new Vector2(0.5f, 0.92f), 14f,
+                new Vector2(0.5f, 0.92f), 16f,
                 new Color(0.85f, 0.82f, 0.72f));
             caption.alignment = TextAlignmentOptions.Center;
 
@@ -5423,9 +5712,9 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             MakeFormationLabel(formationDiagramRoot, "BackLabel", "BACK ROW — Attacks each volley • Melee Intercepts 25% Hits",
-                new Vector2(0.42f, 0.68f), 12f, new Color(0.55f, 0.75f, 0.95f));
+                new Vector2(0.42f, 0.68f), 16f, new Color(0.55f, 0.75f, 0.95f));
             MakeFormationLabel(formationDiagramRoot, "FrontLabel", "FRONT ROW — Defends • Does not attack",
-                new Vector2(0.42f, 0.28f), 12f, new Color(0.95f, 0.70f, 0.45f));
+                new Vector2(0.42f, 0.28f), 16f, new Color(0.95f, 0.70f, 0.45f));
 
             PlaceFormationBoxes(formationDiagramRoot, back, 0.52f, new Color(0.18f, 0.28f, 0.40f));
             PlaceFormationBoxes(formationDiagramRoot, front, 0.12f, new Color(0.40f, 0.28f, 0.16f));
@@ -5549,7 +5838,10 @@ public class SomersetChurchUI : MonoBehaviour
             tmp.richText = true;
             tmp.raycastTarget = false;
             if (member != null)
-                WireWarbandUnitSelect(rim, member);
+                WireWarbandDetailInspect(rim, member);
+                if (warbandSelected != null && (member == warbandSelected
+                    || (!string.IsNullOrEmpty(member.unitID) && member.unitID == warbandSelected.unitID)))
+                    rim.GetComponent<Image>().color = new Color(1f, 0.92f, 0.40f, 1f);
         }
 
         private static void EnsureWarbandScrollViewport(Transform warbandRoot)
@@ -5598,9 +5890,9 @@ public class SomersetChurchUI : MonoBehaviour
             var scrollRt = scrollHost as RectTransform;
             if (scrollRt != null)
             {
-                // Leave room above for sort chips + battalion formation diagram.
-                scrollRt.anchorMin = new Vector2(0.04f, 0.06f);
-                scrollRt.anchorMax = new Vector2(0.96f, 0.66f);
+                // Left column: readable warband list. Details / formation stay on the right.
+                scrollRt.anchorMin = new Vector2(0.03f, 0.05f);
+                scrollRt.anchorMax = new Vector2(0.48f, 0.89f);
                 scrollRt.offsetMin = Vector2.zero;
                 scrollRt.offsetMax = Vector2.zero;
             }
@@ -5645,18 +5937,26 @@ public class SomersetChurchUI : MonoBehaviour
             var party = GameLoopManager.Instance.recruitedParty;
             RefreshWarbandRosterHeader();
             RefreshFormationDiagram(party);
+            RefreshWarbandDetailPanel();
             var display = MenuListSortBar.SortedParty(party, warbandSortMode);
 
             if (display == null || display.Count == 0)
             {
+                warbandSelected = null;
+                RefreshWarbandDetailPanel();
                 BuildWarbandFallbackRow(warbandListContainer,
                     "<i>No recruits yet.</i> Hire townsfolk from the pews — they appear here. "
-                    + "Tank / Ranged moves their box on the battalion map above.");
+                    + "Select a unit to set FRONT / BACK and open Info.");
                 Canvas.ForceUpdateCanvases();
                 LayoutRebuilder.ForceRebuildLayoutImmediate(warbandListContainer as RectTransform);
                 RefreshRivalryHighlights();
                 return;
             }
+
+            if (warbandSelected != null && (party == null || !party.Contains(warbandSelected)))
+                warbandSelected = display[0];
+            if (warbandSelected == null)
+                warbandSelected = display[0];
 
             for (int i = 0; i < display.Count; i++)
             {
@@ -5664,7 +5964,7 @@ public class SomersetChurchUI : MonoBehaviour
                 if (m == null) continue;
                 int unitNum = (party != null ? party.IndexOf(m) : i) + 1;
                 if (unitNum <= 0) unitNum = i + 1;
-                string body = BuildCrowdMemberSummary(m, party, unitNum);
+                string body = BuildWarbandListSummary(m, unitNum);
                 GameObject row;
                 if (warbandRowPrefab != null)
                 {
@@ -5674,43 +5974,26 @@ public class SomersetChurchUI : MonoBehaviour
                     if (label != null)
                     {
                         label.text = body;
-                        label.fontSize = 18f;
+                        label.fontSize = 22f;
+                        label.color = new Color(0.96f, 0.93f, 0.82f);
                         label.textWrappingMode = TextWrappingModes.Normal;
                     }
-                    var buttons = row.GetComponentsInChildren<Button>();
-                    if (buttons.Length >= 2)
-                    {
-                        var captured = m;
-                        buttons[0].onClick.RemoveAllListeners();
-                        buttons[1].onClick.RemoveAllListeners();
-                        // Formation seats only — no Train Ranged kit / canAttackFromBack.
-                        buttons[0].onClick.AddListener(() =>
-                        {
-                            if (!DraftCapRewards.CanAssignFrontline(captured, GameLoopManager.Instance?.recruitedParty))
-                            {
-                                WriteStatusFeedback($"<color=#FFAA66>FRONT full ({DraftCapRewards.CountFrontline(GameLoopManager.Instance?.recruitedParty)}/{DraftCapRewards.EffectiveFrontlineSize})</color>");
-                                return;
-                            }
-                            captured.SetFormationRole(CombatRole.FrontlineTank);
-                            RefreshWarbandPanel();
-                        });
-                        buttons[1].onClick.AddListener(() => { captured.SetFormationRole(CombatRole.BacklineRanged); RefreshWarbandPanel(); });
-                        // tip: pause-dice-mediate-warband-priests — outline selected FRONT/BACK position.
-                        bool frontSelected = m.assignedRole != CombatRole.BacklineRanged;
-                        ApplyWarbandPositionOutline(buttons[0], frontSelected);
-                        ApplyWarbandPositionOutline(buttons[1], !frontSelected);
-                    }
+                    HideWarbandRowActionButtons(row);
                     AddSellButtonToWarbandRow(row, m);
                     FavoriteHeartBadge.BindToggle(row.transform, m, RefreshWarbandPanel);
-                    WireWarbandUnitSelect(row, m);
+                    WireWarbandListSelect(row, m);
                 }
                 else
                 {
                     row = BuildWarbandFallbackRow(warbandListContainer, body);
-                    AddTrainButtonsToRow(row, m);
                     AddSellButtonToWarbandRow(row, m);
                     FavoriteHeartBadge.BindToggle(row.transform, m, RefreshWarbandPanel);
-                    WireWarbandUnitSelect(row, m);
+                    WireWarbandListSelect(row, m);
+                }
+                if (warbandSelected == m)
+                {
+                    var img = row.GetComponent<Image>();
+                    if (img != null) img.color = new Color(0.22f, 0.24f, 0.16f, 0.98f);
                 }
             }
 
@@ -5774,8 +6057,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (row == null) return;
             var le = row.GetComponent<LayoutElement>();
             if (le == null) le = row.AddComponent<LayoutElement>();
-            le.minHeight = 120f;
-            le.preferredHeight = 132f;
+            le.minHeight = 84f;
+            le.preferredHeight = 92f;
             le.flexibleHeight = 0f;
             var rt = row.transform as RectTransform;
             if (rt != null)
@@ -5912,8 +6195,8 @@ public class SomersetChurchUI : MonoBehaviour
             go.transform.SetParent(parent, false);
             go.GetComponent<Image>().color = new Color(0.12f, 0.14f, 0.13f, 0.95f);
             var le = go.GetComponent<LayoutElement>();
-            le.minHeight = 120f;
-            le.preferredHeight = 132f;
+            le.minHeight = 84f;
+            le.preferredHeight = 92f;
             le.flexibleHeight = 0f;
 
             var tGo = new GameObject("Summary", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -5921,12 +6204,12 @@ public class SomersetChurchUI : MonoBehaviour
             var trt = tGo.GetComponent<RectTransform>();
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(12f, 8f);
-            trt.offsetMax = new Vector2(-120f, -8f);
+            trt.offsetMin = new Vector2(14f, 8f);
+            trt.offsetMax = new Vector2(-44f, -8f);
             var tmp = tGo.GetComponent<TextMeshProUGUI>();
             tmp.text = text;
-            tmp.fontSize = 17f;
-            tmp.color = new Color(0.92f, 0.88f, 0.78f);
+            tmp.fontSize = 22f;
+            tmp.color = new Color(0.96f, 0.93f, 0.82f);
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.richText = true;
             return go;
@@ -6120,6 +6403,8 @@ public class SomersetChurchUI : MonoBehaviour
             awardsPanelUserOpen = false;
             warbandExtrasUserOpen = false;
             unitSelectionMenuOpen = false;
+            warbandSelected = null;
+            warbandInfoPinned = false;
             HideNegotiateOverlay();
             if (awardsPanel != null) awardsPanel.SetActive(false);
             ForceHideWarbandExtrasPanel();

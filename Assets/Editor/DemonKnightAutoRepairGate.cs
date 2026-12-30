@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+// tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // TYPE DELETED — tip: fix-menu-eventsystem-raycast / force-strip-hosts-once.
 // Callers use local ScriptsCompiling/ScriptsBusy.
 // This stub overwrites any leftover full copy so we never get CS0101 / CS0103.
