@@ -1,3 +1,4 @@
+// tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — scene rebuild keeps the warband list and the details / FRONT / BACK / Info panel; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
@@ -481,6 +482,7 @@ public static class ArthurianSceneBuilder
         warbandScroll.transform.SetParent(warbandPanel.transform, false);
         var warbandScrollRt = warbandScroll.GetComponent<RectTransform>();
         // tip: warband-details-info — list stays left; details / FRONT / BACK / Info stay right.
+        // tip: warband-panel-freeze — keep list and details readable; runtime layout sits Info beside the pew box.
         warbandScrollRt.anchorMin = new Vector2(0.03f, 0.05f);
         warbandScrollRt.anchorMax = new Vector2(0.48f, 0.89f);
         warbandScrollRt.offsetMin = Vector2.zero;

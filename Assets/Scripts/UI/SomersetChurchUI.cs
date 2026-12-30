@@ -1,3 +1,4 @@
+// tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; select opens details / FRONT / BACK / Info; Info uses the pew Scout / Investigate / Full Report box; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
@@ -237,6 +238,10 @@ public class SomersetChurchUI : MonoBehaviour
         bool applyingDockLayout;
         string lastAppliedDockLayout;
         bool pewsNeedDockRelayout = true;
+        bool lastChurchSqueezed;
+        bool refreshingWarband;
+        bool ensuringWarbandModal;
+        RecruitInstance hoverPreviewRecruit;
         MenuListSortMode warbandSortMode = MenuListSortMode.LowestHp;
         private List<GameObject> cachedDicePanels;
         private float nextDicePanelRescan;
@@ -3678,18 +3683,35 @@ public class SomersetChurchUI : MonoBehaviour
             AutoWireDossierFromTownUI();
             HideBottomDialogueStrip();
             if (unitSelectionMenuOpen) return;
+            bool warbandOpen = WarbandPanelIsOpen();
+            bool sameHover = dossierModal != null && dossierModal.activeSelf
+                             && hoverPreviewRecruit == recruit && selected == recruit;
             selected = recruit;
+            hoverPreviewRecruit = recruit;
             if (dossierModal == null) return;
             dossierModal.SetActive(true);
             dossierModal.transform.SetAsLastSibling();
-            CompactUnitStatsPanel();
-            SetDossierActionButtonsVisible(false);
-            ApplyUnitInfoDockLayout();
-            RaiseHudAboveUnitInfoDock();
-            RaiseDossierAboveWarband();
-            RefreshDossier();
-            SetDossierActionButtonsVisible(false);
-            ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
+            if (!sameHover)
+            {
+                CompactUnitStatsPanel();
+                SetDossierActionButtonsVisible(false);
+                // Warband is nearly fullscreen. Docking the pew info box must not squeeze
+                // church pews, and the box must sit beside the warband instead of covering it.
+                if (warbandOpen)
+                    PlaceUnitInfoWithoutChurchSqueeze();
+                else
+                    ApplyUnitInfoDockLayout();
+                RaiseHudAboveUnitInfoDock();
+                RaiseDossierAboveWarband();
+                RefreshDossier();
+                SetDossierActionButtonsVisible(false);
+                ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
+            }
+            else
+            {
+                RaiseDossierAboveWarband();
+            }
+            if (warbandOpen) LayoutWarbandBesideUnitInfo();
         }
 
         /// <summary>
@@ -3719,8 +3741,84 @@ public class SomersetChurchUI : MonoBehaviour
             if (warbandInfoPinned && warbandModalUserOpen) return;
             if (AnyPewHoverActive()) return;
             if (AnyWarbandHoverActive()) return;
-            if (dossierModal != null && dossierModal.activeSelf)
+            if (PointerOverUnitInfo()) return;
+            hoverPreviewRecruit = null;
+            bool hidInfo = dossierModal != null && dossierModal.activeSelf;
+            if (hidInfo)
                 dossierModal.SetActive(false);
+            if (WarbandPanelIsOpen()) RestoreWarbandPanelAnchors();
+            else if (hidInfo) ApplyUnitInfoDockLayout();
+        }
+
+        bool WarbandPanelIsOpen()
+        {
+            return warbandModalUserOpen && warbandModal != null && warbandModal.activeInHierarchy;
+        }
+
+        bool PointerOverUnitInfo()
+        {
+            if (dossierModal == null || !dossierModal.activeInHierarchy) return false;
+            return PointerOverRect(dossierModal.transform as RectTransform);
+        }
+
+        static bool PointerOverRect(RectTransform rt)
+        {
+            if (rt == null || !rt.gameObject.activeInHierarchy) return false;
+            Camera cam = null;
+            var canvas = rt.GetComponentInParent<Canvas>();
+            if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                cam = canvas.worldCamera;
+            return RectTransformUtility.RectangleContainsScreenPoint(rt, Input.mousePosition, cam);
+        }
+
+        void PlaceUnitInfoWithoutChurchSqueeze()
+        {
+            UnitInfoDock.Load();
+            if (dossierModal == null) return;
+            const float pad = 8f;
+            const float hudClear = 162f;
+            PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), DossierPanelW, DossierPanelH, pad, hudClear);
+            LayoutDossierInfoScrolls(dossierModal.transform);
+            RaiseHudAboveUnitInfoDock();
+            RaiseParishStripAboveUnitInfoDock();
+        }
+
+        void RestoreWarbandPanelAnchors()
+        {
+            if (warbandModal == null) return;
+            var rt = warbandModal.GetComponent<RectTransform>();
+            if (rt == null) return;
+            rt.anchorMin = new Vector2(0.08f, 0.08f);
+            rt.anchorMax = new Vector2(0.92f, 0.92f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        void LayoutWarbandBesideUnitInfo()
+        {
+            if (!WarbandPanelIsOpen()) return;
+            if (dossierModal == null || !dossierModal.activeInHierarchy)
+            {
+                RestoreWarbandPanelAnchors();
+                return;
+            }
+
+            var rt = warbandModal.GetComponent<RectTransform>();
+            var parentRt = rt != null ? rt.parent as RectTransform : null;
+            if (rt == null) return;
+            float canvasW = parentRt != null ? parentRt.rect.width : 0f;
+            if (canvasW < 64f) canvasW = Screen.width;
+            const float pad = 8f;
+            float reserve = Mathf.Clamp01((DossierPanelW + pad * 2f) / Mathf.Max(1f, canvasW));
+            string dock = UnitInfoDock.Current;
+            rt.anchorMin = new Vector2(0.08f, 0.08f);
+            rt.anchorMax = new Vector2(0.92f, 0.92f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            if (dock == UnitInfoDock.Right)
+                rt.anchorMax = new Vector2(Mathf.Min(0.92f, 1f - reserve), 0.92f);
+            else
+                rt.anchorMin = new Vector2(Mathf.Max(0.08f, reserve), 0.08f);
         }
 
         bool AnyWarbandHoverActive()
@@ -3777,7 +3875,10 @@ public class SomersetChurchUI : MonoBehaviour
             bool wasOpen = unitSelectionMenuOpen || (dossierModal != null && dossierModal.activeSelf);
             unitSelectionMenuOpen = false;
             warbandInfoPinned = false;
+            hoverPreviewRecruit = null;
             if (dossierModal != null) dossierModal.SetActive(false);
+            if (WarbandPanelIsOpen()) RestoreWarbandPanelAnchors();
+            else ApplyUnitInfoDockLayout();
             ClearSeatMenuLocks();
             ClearRivalryHighlights();
             // tip: keyboard-selector — keep seat focus rim after menu close so WASD can continue.
@@ -4300,7 +4401,8 @@ public class SomersetChurchUI : MonoBehaviour
             var highlight = PewSeatHoverHighlight.Ensure(
                 host, true,
                 onHoverInfo: () => ShowHoverPreview(captured),
-                onRightClick: () => CloseUnitSelectionMenu());
+                onRightClick: () => CloseUnitSelectionMenu(),
+                scaleOnHover: false);
             highlight?.BindRecruit(captured);
             var img = host.GetComponent<Image>();
             if (img != null) img.raycastTarget = true;
@@ -5330,6 +5432,20 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Ensure Camelot Crowd (Warband) modal exists, scrolls, and starts closed.</summary>
         public void EnsureWarbandModal()
         {
+            if (ensuringWarbandModal) return;
+            ensuringWarbandModal = true;
+            try
+            {
+                EnsureWarbandModalBody();
+            }
+            finally
+            {
+                ensuringWarbandModal = false;
+            }
+        }
+
+        void EnsureWarbandModalBody()
+        {
             if (warbandModal == null)
             {
                 var found = GameObject.Find("WarbandPanel")
@@ -5399,6 +5515,8 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             if (!warbandModalUserOpen) warbandModal.SetActive(false);
+            else if (dossierModal != null && dossierModal.activeInHierarchy)
+                LayoutWarbandBesideUnitInfo();
             RefreshWarbandRosterHeader();
             RefreshWarbandDetailPanel();
         }
@@ -5428,13 +5546,14 @@ public class SomersetChurchUI : MonoBehaviour
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
 
-            Transform bodyTf = warbandDetailPanel.transform.Find("WarbandDetailBody");
+            Transform bodyTf = FindWarbandDetailBody(warbandDetailPanel.transform);
             if (bodyTf == null)
             {
                 var bodyGo = new GameObject("WarbandDetailBody", typeof(RectTransform), typeof(TextMeshProUGUI));
                 bodyGo.transform.SetParent(warbandDetailPanel.transform, false);
                 bodyTf = bodyGo.transform;
             }
+            CullDuplicateWarbandDetailBodies(warbandDetailPanel.transform, bodyTf);
             warbandDetailBody = bodyTf.GetComponent<TextMeshProUGUI>();
             warbandDetailBody.fontSize = 20f;
             warbandDetailBody.alignment = TextAlignmentOptions.TopLeft;
@@ -5448,12 +5567,45 @@ public class SomersetChurchUI : MonoBehaviour
             if (detailScroll != null)
             {
                 detailScroll.anchorMin = new Vector2(0.04f, 0.16f);
-                detailScroll.anchorMax = new Vector2(0.96f, 0.60f);
+                detailScroll.anchorMax = new Vector2(0.96f, 0.56f);
                 detailScroll.offsetMin = Vector2.zero;
                 detailScroll.offsetMax = Vector2.zero;
             }
-            if (warbandSelected != null)
+            if (warbandSelected != null && warbandDetailBody != null)
                 WireWarbandDetailInspect(warbandDetailBody.gameObject, warbandSelected);
+        }
+
+        static Transform FindWarbandDetailBody(Transform detail)
+        {
+            if (detail == null) return null;
+            var direct = detail.Find("WarbandDetailBody");
+            if (direct != null) return direct;
+            var scroll = detail.Find("WarbandDetailScroll");
+            if (scroll != null)
+            {
+                var nested = scroll.Find("WarbandDetailBody");
+                if (nested != null) return nested;
+            }
+            return null;
+        }
+
+        static void CullDuplicateWarbandDetailBodies(Transform detail, Transform keep)
+        {
+            if (detail == null || keep == null) return;
+            for (int i = detail.childCount - 1; i >= 0; i--)
+            {
+                var child = detail.GetChild(i);
+                if (child != null && child != keep && child.name == "WarbandDetailBody")
+                    UnityEngine.Object.Destroy(child.gameObject);
+            }
+            var scroll = detail.Find("WarbandDetailScroll");
+            if (scroll == null) return;
+            for (int i = scroll.childCount - 1; i >= 0; i--)
+            {
+                var child = scroll.GetChild(i);
+                if (child != null && child != keep && child.name == "WarbandDetailBody")
+                    UnityEngine.Object.Destroy(child.gameObject);
+            }
         }
 
         void EnsureWarbandFormationButtons()
@@ -5564,8 +5716,8 @@ public class SomersetChurchUI : MonoBehaviour
                 int unitNum = party != null ? party.IndexOf(warbandSelected) + 1 : 0;
                 warbandDetailBody.text = BuildCrowdMemberSummary(warbandSelected, party, unitNum);
                 WireWarbandDetailInspect(warbandDetailBody.gameObject, warbandSelected);
-                var scroll = warbandDetailPanel.transform.Find("WarbandDetailScroll");
-                if (scroll != null) WireWarbandDetailInspect(scroll.gameObject, warbandSelected);
+                // Keep inspect on the details copy. Wiring the whole scroll scaled that
+                // panel and covered FRONT / BACK / Info.
             }
             else
             {
@@ -5637,12 +5789,7 @@ public class SomersetChurchUI : MonoBehaviour
         {
             if (warbandRoot == null) return;
             if (formationDiagramRoot == null)
-            {
-                var existing = warbandRoot.Find("FormationDiagram") as RectTransform;
-                if (existing == null && warbandModal != null)
-                    existing = warbandModal.transform.Find("FormationDiagram") as RectTransform;
-                if (existing != null) formationDiagramRoot = existing;
-            }
+                formationDiagramRoot = FindFormationDiagram(warbandRoot);
 
             if (formationDiagramRoot == null)
             {
@@ -5655,7 +5802,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (formationDiagramRoot.parent != warbandRoot)
                 formationDiagramRoot.SetParent(warbandRoot, false);
             // Formation map sits in the details panel, above the selected unit copy.
-            formationDiagramRoot.anchorMin = new Vector2(0.04f, 0.62f);
+            formationDiagramRoot.anchorMin = new Vector2(0.04f, 0.58f);
             formationDiagramRoot.anchorMax = new Vector2(0.96f, 0.98f);
             formationDiagramRoot.offsetMin = Vector2.zero;
             formationDiagramRoot.offsetMax = Vector2.zero;
@@ -5680,9 +5827,10 @@ public class SomersetChurchUI : MonoBehaviour
         /// <summary>Rebuild front/back boxes from current party roles.</summary>
         private void RefreshFormationDiagram(List<RecruitInstance> party)
         {
-            EnsureWarbandModal();
-            if (formationDiagramRoot == null && warbandModal != null)
-                EnsureFormationDiagram(warbandModal.transform);
+            Transform host = warbandDetailPanel != null
+                ? warbandDetailPanel.transform
+                : (warbandModal != null ? warbandModal.transform : null);
+            if (host != null) EnsureFormationDiagram(host);
             if (formationDiagramRoot == null) return;
 
             foreach (Transform c in formationDiagramRoot)
@@ -5743,23 +5891,24 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
 
-            const float boxW = 0.09f;
-            const int perRow = 8;
-            int rows = Mathf.Max(1, Mathf.CeilToInt(units.Count / (float)perRow));
+            const float boxPx = 64f;
+            const float gapPx = 8f;
+            const int perRow = 6;
+            var parentRt = parent as RectTransform;
+            float parentW = parentRt != null && parentRt.rect.width > 32f ? parentRt.rect.width : 420f;
             for (int i = 0; i < units.Count; i++)
             {
                 var (num, r) = units[i];
                 int row = i / perRow;
                 int col = i % perRow;
                 int colsThisRow = Mathf.Min(perRow, units.Count - row * perRow);
-                float total = colsThisRow * boxW + (colsThisRow - 1) * 0.015f;
-                float startX = Mathf.Clamp(0.55f - total * 0.5f, 0.22f, 0.85f);
-                float rowY = anchorY - row * 0.10f;
-                if (rows > 2) rowY = anchorY - row * 0.08f;
+                float totalPx = colsThisRow * boxPx + (colsThisRow - 1) * gapPx;
+                float startPx = Mathf.Max(8f, parentW - totalPx - 12f);
+                float rowY = anchorY - row * 0.18f;
                 string typeLetter = r.unitType.ToString().Length > 0
                     ? r.unitType.ToString().Substring(0, 1)
                     : "?";
-                float x = startX + col * (boxW + 0.015f);
+                float x = (startPx + col * (boxPx + gapPx)) / Mathf.Max(1f, parentW);
                 bool meleeBack = r.IsMeleeStuckInBackRow;
                 // tip: warband-intel-thief — revealed thieves mark on battalion map so player can FRONT them to die.
                 bool revealedThief = r.HasFullReportIntel && r.isHiddenThief;
@@ -5781,15 +5930,17 @@ public class SomersetChurchUI : MonoBehaviour
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = anchor;
+            rt.anchorMin = new Vector2(0.03f, anchor.y);
+            rt.anchorMax = new Vector2(0.97f, anchor.y);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(420f, 22f);
+            rt.sizeDelta = new Vector2(0f, 28f);
             var tmp = go.GetComponent<TextMeshProUGUI>();
             tmp.text = text;
             tmp.fontSize = size;
             tmp.color = color;
             tmp.raycastTarget = false;
-            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
             return tmp;
         }
 
@@ -5801,10 +5952,10 @@ public class SomersetChurchUI : MonoBehaviour
             var rim = new GameObject($"UnitBox_{numLabel}", typeof(RectTransform), typeof(Image));
             rim.transform.SetParent(parent, false);
             var rrt = rim.GetComponent<RectTransform>();
-            rrt.anchorMin = new Vector2(anchorX, anchorY);
-            rrt.anchorMax = new Vector2(anchorX + 0.10f, anchorY + 0.28f);
-            rrt.offsetMin = Vector2.zero;
-            rrt.offsetMax = Vector2.zero;
+            rrt.anchorMin = rrt.anchorMax = new Vector2(anchorX, anchorY);
+            rrt.pivot = new Vector2(0f, 0f);
+            rrt.sizeDelta = new Vector2(64f, 72f);
+            rrt.anchoredPosition = Vector2.zero;
             rim.GetComponent<Image>().color = dim
                 ? new Color(0.35f, 0.35f, 0.35f, 0.55f)
                 : new Color(0.92f, 0.86f, 0.55f, 0.95f);
@@ -5839,10 +5990,59 @@ public class SomersetChurchUI : MonoBehaviour
             tmp.richText = true;
             tmp.raycastTarget = false;
             if (member != null)
-                WireWarbandDetailInspect(rim, member);
+            {
+                WireWarbandFormationBox(rim, member);
                 if (warbandSelected != null && (member == warbandSelected
                     || (!string.IsNullOrEmpty(member.unitID) && member.unitID == warbandSelected.unitID)))
                     rim.GetComponent<Image>().color = new Color(1f, 0.92f, 0.40f, 1f);
+            }
+        }
+
+        void WireWarbandFormationBox(GameObject host, RecruitInstance member)
+        {
+            if (host == null || member == null) return;
+            var captured = member;
+            var highlight = PewSeatHoverHighlight.Ensure(
+                host, true,
+                onHoverInfo: () => ShowHoverPreview(captured),
+                onRightClick: () => CloseUnitSelectionMenu());
+            highlight?.BindRecruit(captured);
+            var img = host.GetComponent<Image>();
+            if (img != null) img.raycastTarget = true;
+            var btn = host.GetComponent<Button>();
+            if (btn == null) btn = host.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.interactable = true;
+            btn.onClick = new Button.ButtonClickedEvent();
+            btn.onClick.AddListener(() =>
+            {
+                SelectWarbandUnit(captured);
+                OpenWarbandUnitInfo(captured);
+            });
+        }
+
+        RectTransform FindFormationDiagram(Transform warbandRoot)
+        {
+            if (formationDiagramRoot != null) return formationDiagramRoot;
+            if (warbandRoot != null)
+            {
+                var direct = warbandRoot.Find("FormationDiagram") as RectTransform;
+                if (direct != null) return direct;
+            }
+            if (warbandDetailPanel != null)
+            {
+                var nested = warbandDetailPanel.transform.Find("FormationDiagram") as RectTransform;
+                if (nested != null) return nested;
+            }
+            if (warbandModal != null)
+            {
+                var onModal = warbandModal.transform.Find("FormationDiagram") as RectTransform;
+                if (onModal != null) return onModal;
+                var detail = warbandModal.transform.Find("WarbandDetailPanel");
+                if (detail != null)
+                    return detail.Find("FormationDiagram") as RectTransform;
+            }
+            return null;
         }
 
         private static void EnsureWarbandScrollViewport(Transform warbandRoot)
@@ -5919,6 +6119,20 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         public void RefreshWarbandPanel()
+        {
+            if (refreshingWarband) return;
+            refreshingWarband = true;
+            try
+            {
+                RefreshWarbandPanelBody();
+            }
+            finally
+            {
+                refreshingWarband = false;
+            }
+        }
+
+        void RefreshWarbandPanelBody()
         {
             EnsureWarbandModal();
             if (warbandListContainer == null)
@@ -6406,6 +6620,8 @@ public class SomersetChurchUI : MonoBehaviour
             unitSelectionMenuOpen = false;
             warbandSelected = null;
             warbandInfoPinned = false;
+            hoverPreviewRecruit = null;
+            RestoreWarbandPanelAnchors();
             HideNegotiateOverlay();
             if (awardsPanel != null) awardsPanel.SetActive(false);
             ForceHideWarbandExtrasPanel();
@@ -6415,6 +6631,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (codexModal != null) codexModal.SetActive(false);
             if (warbandModal != null) warbandModal.SetActive(false);
             if (dossierModal != null) dossierModal.SetActive(false);
+            ApplyUnitInfoDockLayout();
             ClearSeatMenuLocks();
             ClearRivalryHighlights();
 
@@ -7145,7 +7362,10 @@ public class SomersetChurchUI : MonoBehaviour
             try
             {
                 UnitInfoDock.Load();
+                bool infoVisible = dossierModal != null && dossierModal.activeInHierarchy;
+                bool squeezeChurch = infoVisible && !WarbandPanelIsOpen();
                 bool needSeatRelayout = pewsNeedDockRelayout
+                    || lastChurchSqueezed != squeezeChurch
                     || !string.Equals(lastAppliedDockLayout, UnitInfoDock.Current, System.StringComparison.Ordinal);
                 RectTransform bg = null;
                 if (churchBackgroundImage != null) bg = churchBackgroundImage.rectTransform;
@@ -7175,8 +7395,12 @@ public class SomersetChurchUI : MonoBehaviour
                     Vector2 min = Vector2.zero;
                     Vector2 max = new Vector2(0f, -hudClear);
                     string dock = UnitInfoDock.Current;
-                    if (dock == UnitInfoDock.Right) max.x = -(panelW + pad * 2f);
-                    else min.x = panelW + pad * 2f;
+                    // Keep pews full size until the unit info box is actually open.
+                    if (squeezeChurch)
+                    {
+                        if (dock == UnitInfoDock.Right) max.x = -(panelW + pad * 2f);
+                        else min.x = panelW + pad * 2f;
+                    }
                     bg.offsetMin = min;
                     bg.offsetMax = max;
                 }
@@ -7205,6 +7429,7 @@ public class SomersetChurchUI : MonoBehaviour
                     RelayoutChurchSeatsAfterDock();
                     RefreshWarbandExtrasPanel();
                     lastAppliedDockLayout = UnitInfoDock.Current;
+                    lastChurchSqueezed = squeezeChurch;
                     pewsNeedDockRelayout = false;
                 }
             }
@@ -7270,6 +7495,9 @@ public class SomersetChurchUI : MonoBehaviour
                 : SomersetPewLayout.DefaultHitboxSize;
             float seatGap = layoutPrefs != null ? layoutPrefs.ResolveChurchSeatGap() : 0.008f;
             float spreadMul = layoutPrefs != null ? layoutPrefs.ResolveChurchSeatSpreadMul() : 1f;
+            float spriteScale = layoutPrefs != null
+                ? layoutPrefs.ResolveChurchSpriteScale()
+                : SomersetPewLayout.DefaultSpriteScale;
             if (baseSeatSize.x > 96f || baseSeatSize.y > 120f
                 || baseSeatSize.x < 20f || baseSeatSize.y < 24f)
                 baseSeatSize = hitbox;
@@ -7305,6 +7533,10 @@ public class SomersetChurchUI : MonoBehaviour
                     pewLayout.ApplyNormalizedSeatTransform(
                         rt, norm, baseSeatSize, rowScale, jitterX);
                 }
+                if (!SomersetPewLayout.SeatShowsSprite(seatIndex))
+                    HidePewSeatVisual(child.gameObject);
+                else
+                    ApplySeatSpriteVisualScale(child.gameObject, spriteScale);
             }
         }
 
