@@ -1,4 +1,4 @@
-// tip: areliverivals-compile — RecruitInstance.AreLiveRivals compiles from GameDataTypes so thief-intel-stop Force Sync can grade rivalries; SoftPromote Persist untouched.
+// tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
@@ -130,7 +130,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "areliverivals-compile";
+    public const string UiBuildId = "drawstorymodetab-compile";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -8503,6 +8503,144 @@ public class ArthurianArtArchitectWindow : EditorWindow
         AssetDatabase.SaveAssets();
         return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(destAsset) ?? created;
     }
+
+    // tip: drawstorymodetab-compile — DrawStoryModeTab is a member of ArthurianArtArchitectWindow, before the BuildPersist embed.
+    // tip: hardcore-profile-story — Tab 11 authors opening and closing story as video or scripted unit events.
+    StoryModeData storyModeData;
+    int storyEditWhich;
+    Vector2 storyEventScroll;
+    int storyPreviewEvent;
+
+    void DrawStoryModeTab()
+    {
+        EditorGUILayout.LabelField("11 · Story Mode", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Author the opening story and the closing story. Each can be a video or scripted unit events. "
+            + "Preview Opening Story and Preview Closing Story play in Play Mode. SoftPromote Persist untouched.",
+            MessageType.Info);
+
+        if (storyModeData == null)
+            storyModeData = StoryModeRuntime.Load();
+        storyModeData.opening ??= new StorySequenceData();
+        storyModeData.closing ??= new StorySequenceData();
+        storyModeData.opening.events ??= new System.Collections.Generic.List<StoryUnitEvent>();
+        storyModeData.closing.events ??= new System.Collections.Generic.List<StoryUnitEvent>();
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Toggle(storyEditWhich == 0, "Opening Story", EditorStyles.toolbarButton))
+            storyEditWhich = 0;
+        if (GUILayout.Toggle(storyEditWhich == 1, "Closing Story", EditorStyles.toolbarButton))
+            storyEditWhich = 1;
+        EditorGUILayout.EndHorizontal();
+
+        var seq = storyEditWhich == 0 ? storyModeData.opening : storyModeData.closing;
+        seq.mode = EditorGUILayout.Popup("Playback", seq.mode, new[] { "Video", "Scripted unit events" });
+        if (seq.mode == (int)StoryPlaybackMode.Video)
+        {
+            seq.videoAssetPath = EditorGUILayout.TextField("Video asset path", seq.videoAssetPath ?? "");
+            var clip = string.IsNullOrEmpty(seq.videoAssetPath)
+                ? null
+                : AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(seq.videoAssetPath);
+            var picked = (UnityEngine.Video.VideoClip)EditorGUILayout.ObjectField("VideoClip", clip, typeof(UnityEngine.Video.VideoClip), false);
+            if (picked != null)
+                seq.videoAssetPath = AssetDatabase.GetAssetPath(picked);
+        }
+        else
+        {
+            EditorGUILayout.LabelField("Scripted unit events", EditorStyles.boldLabel);
+            storyEventScroll = EditorGUILayout.BeginScrollView(storyEventScroll, GUILayout.MinHeight(220f));
+            for (int i = 0; i < seq.events.Count; i++)
+            {
+                var ev = seq.events[i] ?? new StoryUnitEvent();
+                seq.events[i] = ev;
+                EditorGUILayout.BeginVertical("box");
+                EditorGUILayout.LabelField("Event " + (i + 1), EditorStyles.miniBoldLabel);
+                ev.speakerName = EditorGUILayout.TextField("Speaker", ev.speakerName ?? "");
+                ev.unitType = EditorGUILayout.TextField("Unit type", ev.unitType ?? "Peasant");
+                ev.pewSeatIndex = EditorGUILayout.IntSlider("Pew seat", ev.pewSeatIndex, 0, 47);
+                ev.action = EditorGUILayout.TextField("Action", ev.action ?? "speak");
+                ev.line = EditorGUILayout.TextField("Line", ev.line ?? "");
+                ev.durationSec = EditorGUILayout.Slider("Seconds", ev.durationSec <= 0f ? 3f : ev.durationSec, 0.6f, 12f);
+                if (GUILayout.Button("Remove event"))
+                {
+                    seq.events.RemoveAt(i);
+                    break;
+                }
+                EditorGUILayout.EndVertical();
+            }
+            EditorGUILayout.EndScrollView();
+            if (GUILayout.Button("Add unit event"))
+                seq.events.Add(new StoryUnitEvent());
+        }
+
+        storyModeData.creditsText = EditorGUILayout.TextField("Credits", storyModeData.creditsText ?? StoryModeRuntime.DefaultCredits);
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Save Story Mode"))
+        {
+            StoryModeRuntime.Save(storyModeData);
+            AssetDatabase.Refresh();
+            EditorUtility.DisplayDialog("Story Mode", "Saved opening and closing story.", "OK");
+        }
+        if (GUILayout.Button("Reload Story Mode"))
+            storyModeData = StoryModeRuntime.Load();
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Preview", EditorStyles.boldLabel);
+        DrawStoryPreview(seq);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Preview Opening Story"))
+            PreviewStoryInPlayMode("opening");
+        if (GUILayout.Button("Preview Closing Story"))
+            PreviewStoryInPlayMode("closing");
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.HelpBox(
+            "Editor preview steps through the authored events below. Play Mode preview uses StoryModeRuntime on the boot scene.",
+            MessageType.None);
+    }
+
+    void DrawStoryPreview(StorySequenceData seq)
+    {
+        if (seq == null) return;
+        if (seq.mode == (int)StoryPlaybackMode.Video)
+        {
+            EditorGUILayout.LabelField("Video preview path: " + (string.IsNullOrEmpty(seq.videoAssetPath) ? "(none)" : seq.videoAssetPath));
+            return;
+        }
+        if (seq.events == null || seq.events.Count == 0)
+        {
+            EditorGUILayout.LabelField("No events to preview.");
+            return;
+        }
+        storyPreviewEvent = Mathf.Clamp(storyPreviewEvent, 0, seq.events.Count - 1);
+        var ev = seq.events[storyPreviewEvent] ?? new StoryUnitEvent();
+        EditorGUILayout.HelpBox(
+            (storyEditWhich == 0 ? "OPENING" : "CLOSING") + "  " + (storyPreviewEvent + 1) + "/" + seq.events.Count
+            + "\n" + (ev.speakerName ?? "") + " · " + (ev.unitType ?? "") + " · pew " + ev.pewSeatIndex
+            + " · " + (ev.action ?? "") + "\n" + (ev.line ?? ""),
+            MessageType.None);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Prev event") && storyPreviewEvent > 0) storyPreviewEvent--;
+        if (GUILayout.Button("Next event") && storyPreviewEvent < seq.events.Count - 1) storyPreviewEvent++;
+        EditorGUILayout.EndHorizontal();
+    }
+
+    void PreviewStoryInPlayMode(string which)
+    {
+        if (storyModeData != null) StoryModeRuntime.Save(storyModeData);
+        StoryModeRuntime.PreviewWhich = which;
+        if (!EditorApplication.isPlaying)
+        {
+            EditorApplication.isPlaying = true;
+            return;
+        }
+        var runtime = StoryModeRuntime.EnsureExists();
+        if (string.Equals(which, "closing", System.StringComparison.OrdinalIgnoreCase))
+            runtime.PlayClosing(null);
+        else
+            runtime.PlayOpening(null);
+    }
 }
 
 /// <summary>Unsaved Tab 9 panel preview. Save UI Panels writes the design.</summary>
@@ -9523,141 +9661,5 @@ public class ArthurianArchitectBuildPersist : IPreprocessBuildWithReport
         return Path.Combine(root, assetPath.Replace('/', Path.DirectorySeparatorChar));
     }
 
-    // tip: hardcore-profile-story — Tab 11 authors opening and closing story as video or scripted unit events.
-    StoryModeData storyModeData;
-    int storyEditWhich;
-    Vector2 storyEventScroll;
-    int storyPreviewEvent;
-
-    void DrawStoryModeTab()
-    {
-        EditorGUILayout.LabelField("11 · Story Mode", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox(
-            "Author the opening story and the closing story. Each can be a video or scripted unit events. "
-            + "Preview Opening Story and Preview Closing Story play in Play Mode. SoftPromote Persist untouched.",
-            MessageType.Info);
-
-        if (storyModeData == null)
-            storyModeData = StoryModeRuntime.Load();
-        storyModeData.opening ??= new StorySequenceData();
-        storyModeData.closing ??= new StorySequenceData();
-        storyModeData.opening.events ??= new System.Collections.Generic.List<StoryUnitEvent>();
-        storyModeData.closing.events ??= new System.Collections.Generic.List<StoryUnitEvent>();
-
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Toggle(storyEditWhich == 0, "Opening Story", EditorStyles.toolbarButton))
-            storyEditWhich = 0;
-        if (GUILayout.Toggle(storyEditWhich == 1, "Closing Story", EditorStyles.toolbarButton))
-            storyEditWhich = 1;
-        EditorGUILayout.EndHorizontal();
-
-        var seq = storyEditWhich == 0 ? storyModeData.opening : storyModeData.closing;
-        seq.mode = EditorGUILayout.Popup("Playback", seq.mode, new[] { "Video", "Scripted unit events" });
-        if (seq.mode == (int)StoryPlaybackMode.Video)
-        {
-            seq.videoAssetPath = EditorGUILayout.TextField("Video asset path", seq.videoAssetPath ?? "");
-            var clip = string.IsNullOrEmpty(seq.videoAssetPath)
-                ? null
-                : AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(seq.videoAssetPath);
-            var picked = (UnityEngine.Video.VideoClip)EditorGUILayout.ObjectField("VideoClip", clip, typeof(UnityEngine.Video.VideoClip), false);
-            if (picked != null)
-                seq.videoAssetPath = AssetDatabase.GetAssetPath(picked);
-        }
-        else
-        {
-            EditorGUILayout.LabelField("Scripted unit events", EditorStyles.boldLabel);
-            storyEventScroll = EditorGUILayout.BeginScrollView(storyEventScroll, GUILayout.MinHeight(220f));
-            for (int i = 0; i < seq.events.Count; i++)
-            {
-                var ev = seq.events[i] ?? new StoryUnitEvent();
-                seq.events[i] = ev;
-                EditorGUILayout.BeginVertical("box");
-                EditorGUILayout.LabelField("Event " + (i + 1), EditorStyles.miniBoldLabel);
-                ev.speakerName = EditorGUILayout.TextField("Speaker", ev.speakerName ?? "");
-                ev.unitType = EditorGUILayout.TextField("Unit type", ev.unitType ?? "Peasant");
-                ev.pewSeatIndex = EditorGUILayout.IntSlider("Pew seat", ev.pewSeatIndex, 0, 47);
-                ev.action = EditorGUILayout.TextField("Action", ev.action ?? "speak");
-                ev.line = EditorGUILayout.TextField("Line", ev.line ?? "");
-                ev.durationSec = EditorGUILayout.Slider("Seconds", ev.durationSec <= 0f ? 3f : ev.durationSec, 0.6f, 12f);
-                if (GUILayout.Button("Remove event"))
-                {
-                    seq.events.RemoveAt(i);
-                    break;
-                }
-                EditorGUILayout.EndVertical();
-            }
-            EditorGUILayout.EndScrollView();
-            if (GUILayout.Button("Add unit event"))
-                seq.events.Add(new StoryUnitEvent());
-        }
-
-        storyModeData.creditsText = EditorGUILayout.TextField("Credits", storyModeData.creditsText ?? StoryModeRuntime.DefaultCredits);
-
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Save Story Mode"))
-        {
-            StoryModeRuntime.Save(storyModeData);
-            AssetDatabase.Refresh();
-            EditorUtility.DisplayDialog("Story Mode", "Saved opening and closing story.", "OK");
-        }
-        if (GUILayout.Button("Reload Story Mode"))
-            storyModeData = StoryModeRuntime.Load();
-        EditorGUILayout.EndHorizontal();
-
-        EditorGUILayout.Space();
-        EditorGUILayout.LabelField("Preview", EditorStyles.boldLabel);
-        DrawStoryPreview(seq);
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Preview Opening Story"))
-            PreviewStoryInPlayMode("opening");
-        if (GUILayout.Button("Preview Closing Story"))
-            PreviewStoryInPlayMode("closing");
-        EditorGUILayout.EndHorizontal();
-        EditorGUILayout.HelpBox(
-            "Editor preview steps through the authored events below. Play Mode preview uses StoryModeRuntime on the boot scene.",
-            MessageType.None);
-    }
-
-    void DrawStoryPreview(StorySequenceData seq)
-    {
-        if (seq == null) return;
-        if (seq.mode == (int)StoryPlaybackMode.Video)
-        {
-            EditorGUILayout.LabelField("Video preview path: " + (string.IsNullOrEmpty(seq.videoAssetPath) ? "(none)" : seq.videoAssetPath));
-            return;
-        }
-        if (seq.events == null || seq.events.Count == 0)
-        {
-            EditorGUILayout.LabelField("No events to preview.");
-            return;
-        }
-        storyPreviewEvent = Mathf.Clamp(storyPreviewEvent, 0, seq.events.Count - 1);
-        var ev = seq.events[storyPreviewEvent] ?? new StoryUnitEvent();
-        EditorGUILayout.HelpBox(
-            (storyEditWhich == 0 ? "OPENING" : "CLOSING") + "  " + (storyPreviewEvent + 1) + "/" + seq.events.Count
-            + "\n" + (ev.speakerName ?? "") + " · " + (ev.unitType ?? "") + " · pew " + ev.pewSeatIndex
-            + " · " + (ev.action ?? "") + "\n" + (ev.line ?? ""),
-            MessageType.None);
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Prev event") && storyPreviewEvent > 0) storyPreviewEvent--;
-        if (GUILayout.Button("Next event") && storyPreviewEvent < seq.events.Count - 1) storyPreviewEvent++;
-        EditorGUILayout.EndHorizontal();
-    }
-
-    void PreviewStoryInPlayMode(string which)
-    {
-        if (storyModeData != null) StoryModeRuntime.Save(storyModeData);
-        StoryModeRuntime.PreviewWhich = which;
-        if (!EditorApplication.isPlaying)
-        {
-            EditorApplication.isPlaying = true;
-            return;
-        }
-        var runtime = StoryModeRuntime.EnsureExists();
-        if (string.Equals(which, "closing", System.StringComparison.OrdinalIgnoreCase))
-            runtime.PlayClosing(null);
-        else
-            runtime.PlayOpening(null);
-    }
 }
 #endif
