@@ -1,3 +1,4 @@
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: architect-tab7-combat-timeline — Classic Unity MonoScript filename for ScriptableObject m_Script.
 // Full members live as `partial` in GameDataTypes.cs (ForceOverwrite / MustRestore host).
 // SoftPromote Persist path unchanged — do not stub-delete this file (CS0101 only if non-partial duplicate).

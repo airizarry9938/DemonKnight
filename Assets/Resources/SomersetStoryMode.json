@@ -1,0 +1,57 @@
+{
+    "format": "somerset-story-mode",
+    "schemaVersion": 1,
+    "opening": {
+        "mode": 1,
+        "videoAssetPath": "",
+        "events": [
+            {
+                "speakerName": "Arch-Priest",
+                "unitType": "Priest",
+                "pewSeatIndex": 0,
+                "action": "speak",
+                "line": "Rain drums the Somerset church. Count the pews. Hold the tax meeting.",
+                "durationSec": 3.5
+            },
+            {
+                "speakerName": "Cumberland Exile",
+                "unitType": "Warrior",
+                "pewSeatIndex": 4,
+                "action": "enter",
+                "line": "Demons broke Cumberland. Britain still burns beyond these walls.",
+                "durationSec": 3.5
+            },
+            {
+                "speakerName": "King Arthur",
+                "unitType": "Knight",
+                "pewSeatIndex": 8,
+                "action": "speak",
+                "line": "Merlin is missing. Rally the pews. Hold the churchyard.",
+                "durationSec": 3.5
+            }
+        ]
+    },
+    "closing": {
+        "mode": 1,
+        "videoAssetPath": "",
+        "events": [
+            {
+                "speakerName": "Merlin",
+                "unitType": "Merlin",
+                "pewSeatIndex": 0,
+                "action": "speak",
+                "line": "Somerset held. Camelot still bleeds. The reconquest war begins.",
+                "durationSec": 3.5
+            },
+            {
+                "speakerName": "Warband",
+                "unitType": "Knight",
+                "pewSeatIndex": 12,
+                "action": "rally",
+                "line": "The last knights keep their names, their scars, and the road ahead.",
+                "durationSec": 3.5
+            }
+        ]
+    },
+    "creditsText": "LAST KNIGHTS OF SOMERSET\n\nA Somerset church vigil.\nWarband, pews, and rain.\n\nThank you for holding the churchyard."
+}

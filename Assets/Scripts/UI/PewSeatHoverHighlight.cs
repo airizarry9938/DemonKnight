@@ -1,3 +1,4 @@
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: fix-church-missing-scripts — Classic Unity MonoScript filename for MonoBehaviour m_Script.
 // Full members live as `partial` in PaperDollSeatView.cs (ForceOverwrite / MustRestore host).
 // SoftPromote Persist path unchanged — do not stub-delete this file (empty stub → Missing Script on Behaviour).

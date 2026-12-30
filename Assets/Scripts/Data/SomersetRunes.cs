@@ -1,3 +1,4 @@
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -16,11 +17,13 @@ namespace ArthurianAutobattler
     /// </summary>
     public static class SomersetRunes
     {
-        /// <summary>Perks/runes disabled pending redesign — all bank rune ranks read as 0.</summary>
-        public static bool RunesEnabled => false;
+        /// <summary>Profile bank purchases apply during a run. Church loop has no rune menus.</summary>
+        public static bool RunesEnabled => true;
 
         public static int GetRank(BankRuneID id)
         {
+            int profileRank = PlayerProfileStore.GetRuneRank(id);
+            if (profileRank > 0) return profileRank;
             if (!RunesEnabled) return 0;
             var merlin = MerlinResurrectionManager.Instance;
             if (merlin == null) return 0;
@@ -49,7 +52,8 @@ namespace ArthurianAutobattler
 
         public static bool IsSinActive(SinRuneID id)
         {
-            // Sin runes gated with bank runes until the redesign lands.
+            if (id == SinRuneID.Jealousy && PlayerProfileStore.Current.jealousyOwned) return true;
+            if (id == SinRuneID.Lust && PlayerProfileStore.Current.lustOwned) return true;
             if (!RunesEnabled) return false;
             object instance = GetManagerInstance("ArthurianAutobattler.SinRuneManager");
             if (instance == null) return false;

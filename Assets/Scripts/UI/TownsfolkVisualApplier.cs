@@ -1,3 +1,4 @@
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — LayerSet stays with PaperDollSeatView.EnsureModularLayers; SoftPromote Persist untouched.
 using UnityEngine;
 using UnityEngine.UI;

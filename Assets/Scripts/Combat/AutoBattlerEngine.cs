@@ -1,3 +1,4 @@
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -1482,6 +1483,7 @@ namespace ArthurianAutobattler
                 if (town != null)
                 {
                     town.playerGold += 5;
+                    GameLoopManager.Instance?.NoteGoldEarned(5);
                     BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "+5g TITHE", new Color(1f, 0.85f, 0.3f));
                 }
             }
@@ -1734,6 +1736,7 @@ namespace ArthurianAutobattler
             else if (uiGold != null)
             {
                 uiGold.playerGold += goldEarned;
+                loop?.NoteGoldEarned(goldEarned);
                 Debug.Log(
                     $"[DemonKnight] Wave gold +{goldEarned}g (won={playerWon}, base={netBase}, upkeep={flockUpkeep}, survivors={survivors}, bounty={bounty}) → purse {uiGold.playerGold}g."
                     + (string.IsNullOrEmpty(flockBreakdown) ? "" : " " + flockBreakdown));
@@ -1772,12 +1775,8 @@ namespace ArthurianAutobattler
                     ? GrudgeSaveManager.Instance.CountPositiveStagedGrudges()
                     : 0;
                 LegendUnlockManager.Ensure()?.NotifyRunEnded(endGrudges);
-                MerlinResurrectionManager.Instance?.TriggerEndOfRunResurrection(
-                    currentBattleNumber, true,
-                    $"VICTORY — Nimue falls on Wave {currentBattleNumber}. (+{goldEarned}g)\n\n"
-                    + "From rain and mist Merlin emerges — gaunt, late, and grave.\n"
-                    + "Somerset held. While you stood the churchyard, the Demon Enchantress army overran Camelot and Britain.\n"
-                    + "The reconquest war begins.");
+                GrudgeSaveManager.Instance?.CommitStagedGrudgesToDisk();
+                HardcoreRunDirector.EnsureExists().BeginWaveTenVictory(currentBattleNumber, goldEarned);
             }
             else if (!playerWon)
             {

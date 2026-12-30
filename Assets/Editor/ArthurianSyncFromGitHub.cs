@@ -1,3 +1,4 @@
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -186,7 +187,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "e8416051e7b37386520fa1e537e4d3618effe05b"; // pin → warband-hp-persist feature e841605
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "warband-hp-persist";
+    private const string ExpectedPackageId = "hardcore-profile-story";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -2192,6 +2193,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("9 · UI Panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("DrawHudButtonsTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("10 · HUD & Menu Buttons", StringComparison.Ordinal) < 0
+                || body.IndexOf("11 · Story Mode", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawStoryModeTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("corner left-bottom", StringComparison.Ordinal) < 0
                 || body.IndexOf("Accepts png, jpeg, and jpg", StringComparison.Ordinal) < 0
                 || body.IndexOf("SomersetUiPanelPreviewWindow", StringComparison.Ordinal) < 0
@@ -2627,6 +2630,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/UI/SomersetPewLayout.cs",
         "Assets/Scripts/UI/ChurchPewLayout.cs",
         "Assets/Scripts/UI/MainMenuUI.cs",
+        // tip: hardcore-profile-story — profile, conquest export, story runtime, bank UI.
+        "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+        "Assets/Scripts/Systems/StoryModeRuntime.cs",
+        "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+        "Assets/Scripts/UI/PlayerProfileBankUI.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownsfolkPortraitView.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
@@ -2708,6 +2717,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/UI/WaveBossHudView.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+        "Assets/Scripts/Systems/StoryModeRuntime.cs",
+        "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+        "Assets/Scripts/UI/PlayerProfileBankUI.cs",
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
@@ -2804,6 +2818,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/HiddenPotentialSystem.cs",
         "Assets/Scripts/Systems/TownRNGGenerator.cs",
         "Assets/Scripts/UI/MainMenuUI.cs",
+        "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+        "Assets/Scripts/Systems/StoryModeRuntime.cs",
+        "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+        "Assets/Scripts/UI/PlayerProfileBankUI.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/MenuListSortBar.cs",
@@ -3745,6 +3764,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("HiddenPotentialSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("TownSplitUIController.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: hardcore-profile-story — never wipe profile / conquest / story types (callers CS0246).
+                    if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("ConquestWarbandExport.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("StoryModeRuntime.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("HardcoreRunDirector.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("PlayerProfileBankUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: seatview-flashthief-cs0103 — never wipe TownsfolkVisualApplier (EnsureModularLayers needs LayerSet).
@@ -3862,6 +3887,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreThiefIntelStopRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreUnitsPanelCloseRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreWarbandHpPersistRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreHardcoreProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5203,6 +5229,98 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (warband-hp-persist runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore warband-hp-persist runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: hardcore-profile-story — rewrite profile, conquest export, story runtime, bank UI,
+    /// and the menu / GameLoop / Merlin / AutoBattler callers. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreHardcoreProfileRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+            "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
+            "Assets/Scripts/Systems/StoryModeRuntime.cs",
+            "Assets/Scripts/Systems/HardcoreRunDirector.cs",
+            "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+            "Assets/Scripts/UI/MainMenuUI.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+            "Assets/Scripts/Persistence/WarbandAutosave.cs",
+            "Assets/Scripts/Combat/AutoBattlerEngine.cs",
+            "Assets/Scripts/Data/SomersetRunes.cs",
+            "Assets/Editor/ArthurianArtArchitectWindow.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("class PlayerProfileStore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("somerset_player_profile.json", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0))
+                    throw new Exception("PlayerProfileStore missing profile bank / settle");
+                if (rel.EndsWith("ConquestWarbandExport.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("somerset-conquest-warband", StringComparison.Ordinal) < 0
+                        || text.IndexOf("somerset_conquest_warband.json", StringComparison.Ordinal) < 0))
+                    throw new Exception("ConquestWarbandExport missing format / path");
+                if (rel.EndsWith("StoryModeRuntime.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("PlayOpening", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PlayClosing", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PlayCredits", StringComparison.Ordinal) < 0))
+                    throw new Exception("StoryModeRuntime missing opening / closing / credits");
+                if (rel.EndsWith("HardcoreRunDirector.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("BeginWaveTenVictory", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Save Warband", StringComparison.Ordinal) < 0))
+                    throw new Exception("HardcoreRunDirector missing wave-10 save question");
+                if (rel.EndsWith("PlayerProfileBankUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("PROFILE BANK", StringComparison.Ordinal) < 0)
+                    throw new Exception("PlayerProfileBankUI missing bank screen");
+                if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("HideHardcoreRemovedButtons", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Profile Bank", StringComparison.Ordinal) < 0
+                        || text.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0))
+                    throw new Exception("MainMenuUI missing hardcore menu / Profile Bank");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("NoteGoldEarned", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SettleAbandonedLeftoverRun", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing hardcore gold / leftover settle");
+                if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("ApplyProfileBankToRun", StringComparison.Ordinal) < 0)
+                    throw new Exception("Merlin missing ApplyProfileBankToRun");
+                if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("ClearAllRunFiles", StringComparison.Ordinal) < 0)
+                    throw new Exception("WarbandAutosave missing ClearAllRunFiles");
+                if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("BeginWaveTenVictory", StringComparison.Ordinal) < 0)
+                    throw new Exception("AutoBattlerEngine missing wave-10 hardcore end");
+                if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("PlayerProfileStore.GetRuneRank", StringComparison.Ordinal) < 0)
+                    throw new Exception("SomersetRunes missing profile rune ranks");
+                if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("11 · Story Mode", StringComparison.Ordinal) < 0
+                        || text.IndexOf("DrawStoryModeTab", StringComparison.Ordinal) < 0))
+                    throw new Exception("Architect missing Story Mode tab");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore hardcore-profile-story runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (hardcore-profile-story runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore hardcore-profile-story runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
@@ -7904,8 +8022,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         // tip: architect-ui-playmode-apply — live tip window is 10-tab. Keep 8/7-tab enum strings in comments
         // so a stale Downloads Sync still finds CombatTimeline / MusicPlaylist tokens on first overwrite.
         bool tenTabArchitect = body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }");
-        if (!tenTabArchitect)
+        bool elevenTabArchitect = body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons, StoryMode }");
+        if (!elevenTabArchitect)
             return false;
+        _ = tenTabArchitect;
         if (!body.Contains("MusicPlaylist")
             || !body.Contains("DrawMusicPlaylistTab")
             || !body.Contains("8 · Playlist")
@@ -7913,6 +8033,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             || !body.Contains("9 · UI Panels")
             || !body.Contains("DrawHudButtonsTab")
             || !body.Contains("10 · HUD & Menu Buttons")
+            || !body.Contains("11 · Story Mode")
+            || !body.Contains("DrawStoryModeTab")
+            || !body.Contains("Preview Opening Story")
+            || !body.Contains("Preview Closing Story")
             || !body.Contains("SomersetUiPanelPreviewWindow")
             || !body.Contains("SlotsPanel")
             || !body.Contains("Suggested art"))
@@ -8143,8 +8267,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                           && body.Contains("DrawUiPanelsTab")
                           && body.Contains("10 · HUD & Menu Buttons")
                           && body.Contains("DrawHudButtonsTab")
+                          && body.Contains("11 · Story Mode")
+                          && body.Contains("DrawStoryModeTab")
                           && body.Contains("SomersetUiPanelPreviewWindow")
-                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons }");
+                          && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons, StoryMode }");
             bool ui = body.Contains("UiBuildId");
             bool remnant = body.Contains("Paper-Doll Unit Generator")
                            || body.Contains("enum SheetCategory")

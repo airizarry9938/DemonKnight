@@ -1,3 +1,4 @@
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: grudge-legend-cs0103 — Force Delete must never wipe GrudgeSaveManager; callers CS0103 if this type file is gone.
 using System;
 using System.Collections.Generic;
