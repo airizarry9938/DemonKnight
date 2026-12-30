@@ -1,3 +1,4 @@
+// tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
@@ -95,6 +96,9 @@ using UnityEngine.UI;
 using UnityEngine.Video;
 using UnityEngine.SceneManagement;
 using System.Linq;
+using System.Collections;
+using System.IO;
+using System.Text;
 using TMPro;
 
 namespace ArthurianAutobattler
@@ -10218,5 +10222,2294 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         }
     }
 
+
+
+    // ===== missing-profile-types — profile runtime lives in GameDataTypes =====
+    // tip: missing-profile-types — stale thief-intel-stop Force Sync already downloads GameDataTypes.
+    // Those hosts never listed PlayerProfileStore / StoryModeRuntime / HardcoreRunDirector /
+    // PlayerProfileBankUI / WarbandGalleryUI / WarbandGrade / ConquestWarbandExport, so the types
+    // must compile from this MustRestore host. Named files stay thin partials.
+    // SoftPromote Persist untouched.
+
+
+    [Serializable]
+    public class SavedWarbandRecord
+    {
+        public string warbandId;
+        public string savedAtUtc;
+        public string exportPath;
+        public int unitCount;
+        public string rosterSummary;
+        public int wavesWon;
+        public string gradeLetter;
+        public int gradeScore;
+        public int goldEarned;
+        public string gradeBreakdown;
+        public string archivePath;
+    }
+
+    /// <summary>
+    /// Persistent player profile. This is career data, not a way to continue a run.
+    /// JsonUtility-safe lists only.
+    /// </summary>
+    [Serializable]
+    public class PlayerProfileData
+    {
+        public int schemaVersion = 1;
+        public int goldBank;
+        public int runsStarted;
+        public int runsWon;
+        public int runsAbandoned;
+        public int wavesWonLifetime;
+        public int goldEarnedLifetime;
+        public int warbandsSaved;
+        public int gossipRuneRank;
+        public int gamblerRuneRank;
+        public int bloodOathRuneRank;
+        public int peasantsCrownRuneRank;
+        public bool jealousyOwned;
+        public bool lustOwned;
+        public int treasuryLevel;
+        public int writLevel;
+        public int rationsLevel;
+        public bool perkPitchforkMilitia;
+        public bool perkArthursTaxation;
+        public bool perkRoyalScoutingDecree;
+        public bool perkHasteOfCamelot;
+        public bool perkTavernRiggedDice;
+        public bool relicScabbard;
+        public bool relicChalice;
+        public bool relicBlackMirror;
+        public bool relicHorn;
+        public bool relicCursedDice;
+        public List<SavedWarbandRecord> savedWarbands = new List<SavedWarbandRecord>();
+    }
+
+    /// <summary>
+    /// Profile + hardcore run ledger. Autosave / slots / Merlin cannot resume a run.
+    /// </summary>
+    public static partial class PlayerProfileStore
+    {
+        public const string ProfileFileName = "somerset_player_profile.json";
+        public const int WarbandCollectionCap = 25;
+        const string PrefsRunActive = "SomersetHardcoreRunActive";
+        const string PrefsGoldEarned = "SomersetHardcoreGoldEarned";
+        const string PrefsPurse = "SomersetHardcorePurse";
+        const string PrefsWavesWon = "SomersetHardcoreWavesWon";
+
+        static PlayerProfileData cached;
+
+        public static string ProfilePath =>
+            Path.Combine(Application.persistentDataPath, ProfileFileName);
+
+        public static PlayerProfileData Current
+        {
+            get
+            {
+                if (cached == null) Load();
+                return cached;
+            }
+        }
+
+        public static PlayerProfileData Load()
+        {
+            cached = new PlayerProfileData();
+            try
+            {
+                if (File.Exists(ProfilePath))
+                {
+                    var data = JsonUtility.FromJson<PlayerProfileData>(File.ReadAllText(ProfilePath));
+                    if (data != null) cached = data;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Profile load failed: " + ex.Message);
+            }
+            if (cached.savedWarbands == null)
+                cached.savedWarbands = new List<SavedWarbandRecord>();
+            cached.goldBank = Mathf.Max(0, cached.goldBank);
+            return cached;
+        }
+
+        public static void Save()
+        {
+            var data = Current;
+            try
+            {
+                File.WriteAllText(ProfilePath, JsonUtility.ToJson(data, true));
+                Debug.Log("[DemonKnight] Profile saved → " + ProfilePath
+                          + " bank=" + data.goldBank + "g warbands=" + data.savedWarbands.Count);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[DemonKnight] Profile save failed: " + ex.Message);
+            }
+        }
+
+        public static bool IsRunActive => PlayerPrefs.GetInt(PrefsRunActive, 0) == 1;
+
+        public static int GoldEarnedThisRun => Mathf.Max(0, PlayerPrefs.GetInt(PrefsGoldEarned, 0));
+
+        public static void BeginRun()
+        {
+            Load();
+            cached.runsStarted = Mathf.Max(0, cached.runsStarted) + 1;
+            Save();
+            PlayerPrefs.SetInt(PrefsRunActive, 1);
+            PlayerPrefs.SetInt(PrefsGoldEarned, 0);
+            PlayerPrefs.SetInt(PrefsPurse, GameLoopManager.StartingGold);
+            PlayerPrefs.SetInt(PrefsWavesWon, 0);
+            PlayerPrefs.Save();
+        }
+
+        public static void NoteGoldEarned(int amount)
+        {
+            if (amount <= 0) return;
+            if (!IsRunActive) return;
+            int next = GoldEarnedThisRun + amount;
+            PlayerPrefs.SetInt(PrefsGoldEarned, next);
+            PlayerPrefs.Save();
+            var loop = GameLoopManager.Instance;
+            if (loop != null) loop.goldEarnedThisRun = next;
+        }
+
+        public static void NotePurse(int purse)
+        {
+            if (!IsRunActive) return;
+            PlayerPrefs.SetInt(PrefsPurse, Mathf.Max(0, purse));
+            PlayerPrefs.Save();
+        }
+
+        public static void NoteWaveWon(int wavesWonThisRun)
+        {
+            if (!IsRunActive) return;
+            PlayerPrefs.SetInt(PrefsWavesWon, Mathf.Max(0, wavesWonThisRun));
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// Bank only gold that was earned this run and is still in the purse.
+        /// Starting 240g is not career gold.
+        /// </summary>
+        public static int SettleRunGold(int leftoverPurse, bool won)
+        {
+            Load();
+            int earned = GoldEarnedThisRun;
+            int banked = Mathf.Min(Mathf.Max(0, leftoverPurse), earned);
+            cached.goldBank += banked;
+            cached.goldEarnedLifetime += earned;
+            cached.wavesWonLifetime += Mathf.Max(0, PlayerPrefs.GetInt(PrefsWavesWon, 0));
+            if (won) cached.runsWon++;
+            else cached.runsAbandoned++;
+            Save();
+            ClearRunLedger();
+            Debug.Log("[DemonKnight] Hardcore settle banked " + banked + "g (earned "
+                      + earned + "g, leftover " + leftoverPurse + "g) won=" + won
+                      + " profileBank=" + cached.goldBank + "g");
+            return banked;
+        }
+
+        /// <summary>Boot / quit leftover run: bank earned leftover, wipe run, lose warband.</summary>
+        public static void SettleAbandonedLeftoverRun()
+        {
+            if (!IsRunActive && !WarbandAutosave.HasLegacyRunFiles())
+            {
+                WarbandAutosave.ClearAllRunFiles();
+                return;
+            }
+
+            int purse = PlayerPrefs.GetInt(PrefsPurse, 0);
+            var data = WarbandAutosave.Load();
+            if (data != null) purse = Mathf.Max(purse, data.playerGold);
+            SettleRunGold(purse, won: false);
+            WarbandAutosave.ClearAllRunFiles();
+            GrudgeSaveManager.Instance?.CommitStagedGrudgesToDisk();
+            Debug.Log("[DemonKnight] Abandoned leftover hardcore run — profile kept, warband lost.");
+        }
+
+        public static void ClearRunLedger()
+        {
+            PlayerPrefs.SetInt(PrefsRunActive, 0);
+            PlayerPrefs.SetInt(PrefsGoldEarned, 0);
+            PlayerPrefs.SetInt(PrefsPurse, 0);
+            PlayerPrefs.SetInt(PrefsWavesWon, 0);
+            PlayerPrefs.Save();
+        }
+
+        public static int GetRuneRank(BankRuneID id)
+        {
+            var p = Current;
+            switch (id)
+            {
+                case BankRuneID.Gossip: return Mathf.Clamp(p.gossipRuneRank, 0, 3);
+                case BankRuneID.Gambler: return Mathf.Clamp(p.gamblerRuneRank, 0, 3);
+                case BankRuneID.BloodOath: return Mathf.Clamp(p.bloodOathRuneRank, 0, 3);
+                case BankRuneID.PeasantsCrown: return Mathf.Clamp(p.peasantsCrownRuneRank, 0, 3);
+                default: return 0;
+            }
+        }
+
+        public static bool HasAnyPurchasedModifier()
+        {
+            var p = Current;
+            return p.gossipRuneRank + p.gamblerRuneRank + p.bloodOathRuneRank + p.peasantsCrownRuneRank > 0
+                   || p.jealousyOwned || p.lustOwned
+                   || p.treasuryLevel + p.writLevel + p.rationsLevel > 0
+                   || p.perkPitchforkMilitia || p.perkArthursTaxation || p.perkRoyalScoutingDecree
+                   || p.perkHasteOfCamelot || p.perkTavernRiggedDice
+                   || p.relicScabbard || p.relicChalice || p.relicBlackMirror || p.relicHorn || p.relicCursedDice;
+        }
+
+        public static bool TrySpend(int cost)
+        {
+            if (cost <= 0) return true;
+            var p = Current;
+            if (p.goldBank < cost) return false;
+            p.goldBank -= cost;
+            Save();
+            return true;
+        }
+
+        public static int NextRuneCost(int currentRank)
+        {
+            if (currentRank >= 3) return 0;
+            return 80 + currentRank * 80;
+        }
+
+        public static bool TryBuyRune(BankRuneID id)
+        {
+            var p = Current;
+            int rank = GetRuneRank(id);
+            if (rank >= 3) return false;
+            if (!TrySpend(NextRuneCost(rank))) return false;
+            switch (id)
+            {
+                case BankRuneID.Gossip: p.gossipRuneRank = rank + 1; break;
+                case BankRuneID.Gambler: p.gamblerRuneRank = rank + 1; break;
+                case BankRuneID.BloodOath: p.bloodOathRuneRank = rank + 1; break;
+                case BankRuneID.PeasantsCrown: p.peasantsCrownRuneRank = rank + 1; break;
+            }
+            Save();
+            return true;
+        }
+
+        public static bool TryBuySin(SinRuneID id)
+        {
+            var p = Current;
+            if (id == SinRuneID.Jealousy)
+            {
+                if (p.jealousyOwned) return false;
+                if (!TrySpend(200)) return false;
+                p.jealousyOwned = true;
+            }
+            else if (id == SinRuneID.Lust)
+            {
+                if (p.lustOwned) return false;
+                if (!TrySpend(250)) return false;
+                p.lustOwned = true;
+            }
+            else return false;
+            Save();
+            return true;
+        }
+
+        public static bool TryBuyBankUpgrade(string which)
+        {
+            var p = Current;
+            int level;
+            if (which == "treasury") level = p.treasuryLevel;
+            else if (which == "writ") level = p.writLevel;
+            else if (which == "rations") level = p.rationsLevel;
+            else return false;
+            int cost = 50 + level * 25;
+            if (!TrySpend(cost)) return false;
+            if (which == "treasury") p.treasuryLevel = level + 1;
+            else if (which == "writ") p.writLevel = level + 1;
+            else p.rationsLevel = level + 1;
+            Save();
+            return true;
+        }
+
+        public static bool TryBuyPerk(RunPerkID id)
+        {
+            var p = Current;
+            if (HasPerk(id)) return false;
+            if (!TrySpend(100)) return false;
+            switch (id)
+            {
+                case RunPerkID.PitchforkMilitia: p.perkPitchforkMilitia = true; break;
+                case RunPerkID.ArthursTaxation: p.perkArthursTaxation = true; break;
+                case RunPerkID.RoyalScoutingDecree: p.perkRoyalScoutingDecree = true; break;
+                case RunPerkID.HasteOfCamelot: p.perkHasteOfCamelot = true; break;
+                case RunPerkID.TavernRiggedDice: p.perkTavernRiggedDice = true; break;
+            }
+            Save();
+            return true;
+        }
+
+        public static bool HasPerk(RunPerkID id)
+        {
+            var p = Current;
+            switch (id)
+            {
+                case RunPerkID.PitchforkMilitia: return p.perkPitchforkMilitia;
+                case RunPerkID.ArthursTaxation: return p.perkArthursTaxation;
+                case RunPerkID.RoyalScoutingDecree: return p.perkRoyalScoutingDecree;
+                case RunPerkID.HasteOfCamelot: return p.perkHasteOfCamelot;
+                case RunPerkID.TavernRiggedDice: return p.perkTavernRiggedDice;
+                default: return false;
+            }
+        }
+
+        public static bool TryBuyRelic(RelicID id)
+        {
+            var p = Current;
+            if (HasRelic(id)) return false;
+            if (!TrySpend(120)) return false;
+            switch (id)
+            {
+                case RelicID.ScabbardOfExcalibur: p.relicScabbard = true; break;
+                case RelicID.ChaliceOfTheGrail: p.relicChalice = true; break;
+                case RelicID.MorganasBlackMirror: p.relicBlackMirror = true; break;
+                case RelicID.HornOfCamelot: p.relicHorn = true; break;
+                case RelicID.CursedDiceOfCaerleon: p.relicCursedDice = true; break;
+                default: return false;
+            }
+            Save();
+            return true;
+        }
+
+        public static bool HasRelic(RelicID id)
+        {
+            var p = Current;
+            switch (id)
+            {
+                case RelicID.ScabbardOfExcalibur: return p.relicScabbard;
+                case RelicID.ChaliceOfTheGrail: return p.relicChalice;
+                case RelicID.MorganasBlackMirror: return p.relicBlackMirror;
+                case RelicID.HornOfCamelot: return p.relicHorn;
+                case RelicID.CursedDiceOfCaerleon: return p.relicCursedDice;
+                default: return false;
+            }
+        }
+
+        public static int SavedWarbandCount
+        {
+            get
+            {
+                var p = Current;
+                return p.savedWarbands != null ? p.savedWarbands.Count : 0;
+            }
+        }
+
+        public static bool CollectionIsFull => SavedWarbandCount >= WarbandCollectionCap;
+
+        public static SavedWarbandRecord FindSavedWarband(string warbandId)
+        {
+            if (string.IsNullOrEmpty(warbandId)) return null;
+            var list = Current.savedWarbands;
+            if (list == null) return null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] != null && list[i].warbandId == warbandId)
+                    return list[i];
+            }
+            return null;
+        }
+
+        public static SavedWarbandRecord OldestSavedWarband()
+        {
+            var list = Current.savedWarbands;
+            if (list == null || list.Count == 0) return null;
+            SavedWarbandRecord oldest = null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var rec = list[i];
+                if (rec == null) continue;
+                if (oldest == null
+                    || string.CompareOrdinal(rec.savedAtUtc ?? "", oldest.savedAtUtc ?? "") < 0)
+                    oldest = rec;
+            }
+            return oldest;
+        }
+
+        public static bool RememberSavedWarband(SavedWarbandRecord rec, bool replaceOldestIfFull)
+        {
+            if (rec == null) return false;
+            var p = Current;
+            if (p.savedWarbands.Count >= WarbandCollectionCap)
+            {
+                if (!replaceOldestIfFull) return false;
+                var oldest = OldestSavedWarband();
+                if (oldest != null) DeleteSavedWarband(oldest.warbandId);
+            }
+            if (p.savedWarbands.Count >= WarbandCollectionCap) return false;
+            p.savedWarbands.Add(rec);
+            p.warbandsSaved = p.savedWarbands.Count;
+            Save();
+            return true;
+        }
+
+        /// <summary>Gallery delete only. Does not resume a run or grant gold.</summary>
+        public static bool DeleteSavedWarband(string warbandId)
+        {
+            if (string.IsNullOrEmpty(warbandId)) return false;
+            var p = Current;
+            int idx = -1;
+            SavedWarbandRecord rec = null;
+            for (int i = 0; i < p.savedWarbands.Count; i++)
+            {
+                if (p.savedWarbands[i] != null && p.savedWarbands[i].warbandId == warbandId)
+                {
+                    idx = i;
+                    rec = p.savedWarbands[i];
+                    break;
+                }
+            }
+            if (idx < 0) return false;
+            p.savedWarbands.RemoveAt(idx);
+            p.warbandsSaved = p.savedWarbands.Count;
+            Save();
+            TryDeleteArchive(rec);
+            return true;
+        }
+
+        static void TryDeleteArchive(SavedWarbandRecord rec)
+        {
+            if (rec == null) return;
+            string path = !string.IsNullOrEmpty(rec.archivePath) ? rec.archivePath : rec.exportPath;
+            if (string.IsNullOrEmpty(path)) return;
+            try
+            {
+                if (System.IO.File.Exists(path)
+                    && path.IndexOf("somerset_conquest_warbands", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    System.IO.File.Delete(path);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Gallery archive delete: " + ex.Message);
+            }
+        }
+
+        /// <summary>Copy purchased profile modifiers onto the fresh run. Church loop stays perk/rune menu free.</summary>
+        public static void ApplyPurchasesToNewRun()
+        {
+            Load();
+            var merlin = MerlinResurrectionManager.Instance
+                         ?? UnityEngine.Object.FindFirstObjectByType<MerlinResurrectionManager>();
+            merlin?.ApplyProfileBankToRun();
+
+            var sins = UnityEngine.Object.FindObjectsByType<SinRuneManager>(FindObjectsSortMode.None);
+            if (sins != null)
+            {
+                foreach (var s in sins)
+                {
+                    if (s == null) continue;
+                    s.SetSinRune(SinRuneID.Jealousy, Current.jealousyOwned);
+                    s.SetSinRune(SinRuneID.Lust, Current.lustOwned);
+                }
+            }
+
+            var perks = PerkDraftManager.Instance
+                        ?? UnityEngine.Object.FindFirstObjectByType<PerkDraftManager>();
+            if (perks != null)
+            {
+                perks.unlockedPerks ??= new HashSet<RunPerkID>();
+                perks.unlockedPerks.Clear();
+                foreach (RunPerkID id in Enum.GetValues(typeof(RunPerkID)))
+                {
+                    if (HasPerk(id)) perks.unlockedPerks.Add(id);
+                }
+                PerkDraftManager.SuppressAllPerkUi();
+            }
+
+            var relics = RelicManager.Instance
+                         ?? UnityEngine.Object.FindFirstObjectByType<RelicManager>();
+            relics?.ApplyProfileRelics();
+        }
+    }
+
+
+    [Serializable]
+    public class ConquestWarbandUnit
+    {
+        public string unitID;
+        public string characterName;
+        public string unitType;
+        public int unitTypeId;
+        public string assignedRole;
+        public int maxHealth;
+        public int currentHealth;
+        public int attackDamage;
+        public float attackSpeed;
+        public int veteranRank;
+        public int wavesSurvived;
+        public int trainedHP;
+        public int trainedATK;
+        public int trainedSPD;
+        public string primaryTrait;
+        public string hatedTrait;
+        public string lovedTrait;
+        public string hiddenTraitId;
+        public int secretArchetype;
+        public float potentialMultiplier;
+        public bool traitAwakened;
+        public bool hasAscended;
+        public bool isDraftHero;
+        public bool persistsUntilKilled;
+        public bool hasSponsorsEdge;
+        public bool canAttackFromBack;
+        public bool isSirenEnchantress;
+        public int pewSeatIndex;
+        public int battleSlotIndex;
+        public string modularPoseId;
+        public string modularOutfitId;
+        public string modularHeadId;
+        public string modularWeaponId;
+        public float skinTintR, skinTintG, skinTintB, skinTintA;
+        public float hairTintR, hairTintG, hairTintB, hairTintA;
+        public float armorTintR, armorTintG, armorTintB, armorTintA;
+    }
+
+    [Serializable]
+    public class ConquestWarbandFile
+    {
+        public string format = ConquestWarbandExport.FormatId;
+        public int schemaVersion = 1;
+        public string exportedAtUtc;
+        public string sourceGame = "Last Knights of Somerset";
+        public int wavesWon;
+        public int goldEarnedThisRun;
+        public int unitCount;
+        public string gradeLetter;
+        public int gradeScore;
+        public List<ConquestWarbandUnit> units = new List<ConquestWarbandUnit>();
+    }
+
+    /// <summary>
+    /// Conquest-game import file. Canonical latest copy plus a timestamped archive.
+    /// </summary>
+    public static partial class ConquestWarbandExport
+    {
+        public const string FormatId = "somerset-conquest-warband";
+        public const string LatestFileName = "somerset_conquest_warband.json";
+
+        public static string LatestPath =>
+            Path.Combine(Application.persistentDataPath, LatestFileName);
+
+        public static string ArchiveFolder =>
+            Path.Combine(Application.persistentDataPath, "somerset_conquest_warbands");
+
+        public static bool IsRunWarbandMember(RecruitInstance r)
+        {
+            if (r == null || string.IsNullOrEmpty(r.unitID)) return false;
+            if (r.currentHealth <= 0 && r.hasPersistedHp) return false;
+            if (r.lastHirePaidGold > 0) return true;
+            if (r.wavesSurvived > 0) return true;
+            if (r.isDraftHero || r.persistsUntilKilled) return true;
+            if (RecruitInstance.IsLegendUnit(r.unitType)) return true;
+            return false;
+        }
+
+        public static List<RecruitInstance> CollectLivingWarband(GameLoopManager loop)
+        {
+            var list = new List<RecruitInstance>();
+            var seen = new HashSet<string>();
+            void Take(RecruitInstance r)
+            {
+                if (!IsRunWarbandMember(r)) return;
+                if (!seen.Add(r.unitID)) return;
+                list.Add(r);
+            }
+            if (loop?.recruitedParty != null)
+            {
+                foreach (var r in loop.recruitedParty) Take(r);
+            }
+            if (loop?.currentTownPool != null)
+            {
+                foreach (var r in loop.currentTownPool) Take(r);
+            }
+            return list;
+        }
+
+        public static ConquestWarbandUnit ToUnit(RecruitInstance r)
+        {
+            r.SyncModularIdsFromAppearance();
+            var skin = r.skinTint.a > 0.01f ? r.skinTint : Color.clear;
+            var hair = r.hairTint.a > 0.01f ? r.hairTint : Color.clear;
+            var armor = r.armorTint.a > 0.01f ? r.armorTint : Color.clear;
+            int hp = r.hasPersistedHp ? r.currentHealth : r.maxHealth;
+            return new ConquestWarbandUnit
+            {
+                unitID = r.unitID,
+                characterName = r.characterName,
+                unitType = r.unitType.ToString(),
+                unitTypeId = (int)r.unitType,
+                assignedRole = r.assignedRole.ToString(),
+                maxHealth = r.maxHealth,
+                currentHealth = Mathf.Max(0, hp),
+                attackDamage = r.attackDamage,
+                attackSpeed = r.attackSpeed,
+                veteranRank = r.EffectiveVeteranRank,
+                wavesSurvived = r.wavesSurvived,
+                trainedHP = r.trainedHP,
+                trainedATK = r.trainedATK,
+                trainedSPD = r.trainedSPD,
+                primaryTrait = r.primaryTrait.ToString(),
+                hatedTrait = r.hatedTrait.ToString(),
+                lovedTrait = r.lovedTrait.ToString(),
+                hiddenTraitId = r.hiddenTraitId ?? "",
+                secretArchetype = (int)r.secretArchetype,
+                potentialMultiplier = r.potentialMultiplier,
+                traitAwakened = r.traitAwakened,
+                hasAscended = r.hasAscended,
+                isDraftHero = r.isDraftHero,
+                persistsUntilKilled = r.persistsUntilKilled,
+                hasSponsorsEdge = r.hasSponsorsEdge,
+                canAttackFromBack = r.canAttackFromBack,
+                isSirenEnchantress = r.isSirenEnchantress,
+                pewSeatIndex = r.pewSeatIndex,
+                battleSlotIndex = r.battleSlotIndex,
+                modularPoseId = r.modularPoseId ?? "",
+                modularOutfitId = r.modularOutfitId ?? "",
+                modularHeadId = r.modularHeadId ?? "",
+                modularWeaponId = r.modularWeaponId ?? "",
+                skinTintR = skin.r, skinTintG = skin.g, skinTintB = skin.b, skinTintA = skin.a,
+                hairTintR = hair.r, hairTintG = hair.g, hairTintB = hair.b, hairTintA = hair.a,
+                armorTintR = armor.r, armorTintG = armor.g, armorTintB = armor.b, armorTintA = armor.a
+            };
+        }
+
+        public static bool TrySaveWarband(GameLoopManager loop, out string writtenPath, out int unitCount)
+        {
+            return TrySaveWarband(loop, null, replaceOldestIfFull: false, out writtenPath, out unitCount);
+        }
+
+        public static bool TrySaveWarband(
+            GameLoopManager loop,
+            WarbandGradeResult grade,
+            bool replaceOldestIfFull,
+            out string writtenPath,
+            out int unitCount)
+        {
+            writtenPath = LatestPath;
+            unitCount = 0;
+            if (PlayerProfileStore.CollectionIsFull && !replaceOldestIfFull)
+            {
+                Debug.LogWarning("[DemonKnight] Warband collection full — save refused until a slot is freed or replaced.");
+                return false;
+            }
+            var members = CollectLivingWarband(loop);
+            var file = new ConquestWarbandFile
+            {
+                format = FormatId,
+                schemaVersion = 1,
+                exportedAtUtc = DateTime.UtcNow.ToString("o"),
+                sourceGame = "Last Knights of Somerset",
+                wavesWon = loop != null ? Mathf.Max(0, loop.wavesWonThisRun) : 10,
+                goldEarnedThisRun = PlayerProfileStore.GoldEarnedThisRun,
+                gradeLetter = grade != null ? grade.letter : "",
+                gradeScore = grade != null ? grade.score : 0,
+                units = new List<ConquestWarbandUnit>()
+            };
+            var names = new StringBuilder();
+            foreach (var m in members)
+            {
+                file.units.Add(ToUnit(m));
+                if (names.Length > 0) names.Append(", ");
+                names.Append(m.characterName);
+            }
+            file.unitCount = file.units.Count;
+            unitCount = file.unitCount;
+            try
+            {
+                Directory.CreateDirectory(ArchiveFolder);
+                string json = JsonUtility.ToJson(file, true);
+                File.WriteAllText(LatestPath, json);
+                string stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+                string archive = Path.Combine(ArchiveFolder, "warband_" + stamp + ".json");
+                File.WriteAllText(archive, json);
+                writtenPath = LatestPath;
+                if (!PlayerProfileStore.RememberSavedWarband(new SavedWarbandRecord
+                {
+                    warbandId = stamp,
+                    savedAtUtc = file.exportedAtUtc,
+                    exportPath = LatestPath,
+                    archivePath = archive,
+                    unitCount = unitCount,
+                    rosterSummary = names.ToString(),
+                    wavesWon = file.wavesWon,
+                    gradeLetter = file.gradeLetter,
+                    gradeScore = file.gradeScore,
+                    goldEarned = file.goldEarnedThisRun,
+                    gradeBreakdown = WarbandGrade.FormatBreakdown(grade)
+                }, replaceOldestIfFull))
+                {
+                    Debug.LogWarning("[DemonKnight] Profile collection refused this warband save.");
+                    return false;
+                }
+                Debug.Log("[DemonKnight] Conquest warband saved (" + unitCount + ") → " + LatestPath
+                          + " archive=" + archive);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[DemonKnight] Conquest warband export failed: " + ex.Message);
+                return false;
+            }
+        }
+    }
+
+
+    public enum StoryPlaybackMode
+    {
+        Video = 0,
+        ScriptedEvents = 1
+    }
+
+    [Serializable]
+    public class StoryUnitEvent
+    {
+        public string speakerName = "Townsfolk";
+        public string unitType = "Peasant";
+        public int pewSeatIndex;
+        public string action = "speak";
+        public string line = "";
+        public float durationSec = 3f;
+    }
+
+    [Serializable]
+    public class StorySequenceData
+    {
+        public int mode;
+        public string videoAssetPath = "";
+        public List<StoryUnitEvent> events = new List<StoryUnitEvent>();
+    }
+
+    [Serializable]
+    public class StoryModeData
+    {
+        public string format = "somerset-story-mode";
+        public int schemaVersion = 1;
+        public StorySequenceData opening = new StorySequenceData();
+        public StorySequenceData closing = new StorySequenceData();
+        public string creditsText = StoryModeRuntime.DefaultCredits;
+    }
+
+    /// <summary>
+    /// Loads Architect-authored story JSON and plays opening / closing sequences.
+    /// </summary>
+    public partial class StoryModeRuntime : MonoBehaviour
+    {
+        public const string ResourcesName = "SomersetStoryMode";
+        public const string FileName = "SomersetStoryMode.json";
+        public const string DefaultCredits =
+            "LAST KNIGHTS OF SOMERSET\n\n"
+            + "A Somerset church vigil.\n"
+            + "Warband, pews, and rain.\n\n"
+            + "Thank you for holding the churchyard.";
+
+        public static StoryModeRuntime Instance;
+        public static string PreviewWhich
+        {
+            get => PlayerPrefs.GetString("SomersetStoryPreview", "");
+            set
+            {
+                PlayerPrefs.SetString("SomersetStoryPreview", value ?? "");
+                PlayerPrefs.Save();
+            }
+        }
+
+        GameObject root;
+        RawImage videoImage;
+        TextMeshProUGUI bodyText;
+        Button skipButton;
+        VideoPlayer videoPlayer;
+        RenderTexture videoRt;
+        Action onFinished;
+        bool playing;
+        bool skipRequested;
+
+        public static string PersistentPath =>
+            Path.Combine(Application.persistentDataPath, FileName);
+
+        public static string EditorResourcesPath =>
+            Path.Combine(Application.dataPath, "Resources", FileName);
+
+        public static StoryModeData Load()
+        {
+            try
+            {
+                if (File.Exists(PersistentPath))
+                {
+                    var fromDisk = JsonUtility.FromJson<StoryModeData>(File.ReadAllText(PersistentPath));
+                    if (fromDisk != null) return Ensure(fromDisk);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Story persistent load: " + ex.Message);
+            }
+
+            var ta = Resources.Load<TextAsset>(ResourcesName);
+            if (ta != null && !string.IsNullOrEmpty(ta.text))
+            {
+                try
+                {
+                    var fromRes = JsonUtility.FromJson<StoryModeData>(ta.text);
+                    if (fromRes != null) return Ensure(fromRes);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[DemonKnight] Story Resources load: " + ex.Message);
+                }
+            }
+            return Ensure(DefaultStory());
+        }
+
+        public static void Save(StoryModeData data)
+        {
+            data = Ensure(data);
+            string json = JsonUtility.ToJson(data, true);
+            try { File.WriteAllText(PersistentPath, json); }
+            catch (Exception ex) { Debug.LogWarning("[DemonKnight] Story persistent save: " + ex.Message); }
+#if UNITY_EDITOR
+            try
+            {
+                string dir = Path.Combine(Application.dataPath, "Resources");
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, FileName), json);
+            }
+            catch (Exception ex) { Debug.LogWarning("[DemonKnight] Story Resources save: " + ex.Message); }
+#endif
+        }
+
+        static StoryModeData Ensure(StoryModeData data)
+        {
+            data ??= DefaultStory();
+            data.opening ??= new StorySequenceData();
+            data.closing ??= new StorySequenceData();
+            data.opening.events ??= new List<StoryUnitEvent>();
+            data.closing.events ??= new List<StoryUnitEvent>();
+            if (string.IsNullOrEmpty(data.creditsText)) data.creditsText = DefaultCredits;
+            if (data.opening.events.Count == 0 && data.opening.mode == (int)StoryPlaybackMode.ScriptedEvents)
+                data.opening = DefaultStory().opening;
+            if (data.closing.events.Count == 0 && data.closing.mode == (int)StoryPlaybackMode.ScriptedEvents)
+                data.closing = DefaultStory().closing;
+            return data;
+        }
+
+        public static StoryModeData DefaultStory()
+        {
+            return new StoryModeData
+            {
+                opening = new StorySequenceData
+                {
+                    mode = (int)StoryPlaybackMode.ScriptedEvents,
+                    events = new List<StoryUnitEvent>
+                    {
+                        new StoryUnitEvent { speakerName = "Arch-Priest", unitType = "Priest", pewSeatIndex = 0, action = "speak", line = "Rain drums the Somerset church. Count the pews. Hold the tax meeting.", durationSec = 3.5f },
+                        new StoryUnitEvent { speakerName = "Cumberland Exile", unitType = "Warrior", pewSeatIndex = 4, action = "enter", line = "Demons broke Cumberland. Britain still burns beyond these walls.", durationSec = 3.5f },
+                        new StoryUnitEvent { speakerName = "King Arthur", unitType = "Knight", pewSeatIndex = 8, action = "speak", line = "Merlin is missing. Rally the pews. Hold the churchyard.", durationSec = 3.5f }
+                    }
+                },
+                closing = new StorySequenceData
+                {
+                    mode = (int)StoryPlaybackMode.ScriptedEvents,
+                    events = new List<StoryUnitEvent>
+                    {
+                        new StoryUnitEvent { speakerName = "Merlin", unitType = "Merlin", pewSeatIndex = 0, action = "speak", line = "Somerset held. Camelot still bleeds. The reconquest war begins.", durationSec = 3.5f },
+                        new StoryUnitEvent { speakerName = "Warband", unitType = "Knight", pewSeatIndex = 12, action = "rally", line = "The last knights keep their names, their scars, and the road ahead.", durationSec = 3.5f }
+                    }
+                },
+                creditsText = DefaultCredits
+            };
+        }
+
+        public static StoryModeRuntime EnsureExists()
+        {
+            if (Instance != null) return Instance;
+            var existing = FindFirstObjectByType<StoryModeRuntime>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return existing;
+            }
+            var go = new GameObject("StoryModeRuntime");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<StoryModeRuntime>();
+        }
+
+        void Awake()
+        {
+            if (Instance == null) Instance = this;
+            else if (Instance != this) { Destroy(gameObject); return; }
+        }
+
+        void Start()
+        {
+            if (!string.IsNullOrEmpty(PreviewWhich))
+            {
+                string which = PreviewWhich;
+                PreviewWhich = "";
+                if (string.Equals(which, "closing", StringComparison.OrdinalIgnoreCase))
+                    PlayClosing(null);
+                else
+                    PlayOpening(null);
+            }
+        }
+
+        public bool IsPlaying => playing;
+
+        public void PlayOpening(Action finished) => PlaySequence(Load().opening, "OPENING", finished);
+
+        public void PlayClosing(Action finished) => PlaySequence(Load().closing, "CLOSING", finished);
+
+        public void PlayCredits(Action finished)
+        {
+            EnsureUi();
+            StopVideo();
+            playing = true;
+            skipRequested = false;
+            onFinished = finished;
+            if (videoImage != null) videoImage.gameObject.SetActive(false);
+            if (bodyText != null)
+            {
+                bodyText.gameObject.SetActive(true);
+                bodyText.text = Load().creditsText;
+            }
+            root.SetActive(true);
+            StopAllCoroutines();
+            StartCoroutine(HoldThenFinish(6f));
+        }
+
+        void PlaySequence(StorySequenceData seq, string title, Action finished)
+        {
+            EnsureUi();
+            seq ??= new StorySequenceData();
+            playing = true;
+            skipRequested = false;
+            onFinished = finished;
+            root.SetActive(true);
+            StopAllCoroutines();
+            if (seq.mode == (int)StoryPlaybackMode.Video && !string.IsNullOrEmpty(seq.videoAssetPath))
+                StartCoroutine(PlayVideo(seq.videoAssetPath, title));
+            else
+                StartCoroutine(PlayEvents(seq, title));
+        }
+
+        IEnumerator PlayVideo(string assetPath, string title)
+        {
+            if (bodyText != null)
+            {
+                bodyText.gameObject.SetActive(true);
+                bodyText.text = title;
+            }
+            VideoClip clip = ResolveClip(assetPath);
+            if (clip == null)
+            {
+                if (bodyText != null)
+                    bodyText.text = title + "\n\nVideo missing:\n" + assetPath + "\n\nEsc / Skip to continue.";
+                yield return HoldThenFinish(3f);
+                yield break;
+            }
+            if (videoImage != null) videoImage.gameObject.SetActive(true);
+            EnsureVideoPlayer();
+            videoPlayer.clip = clip;
+            videoPlayer.Play();
+            float guard = 0f;
+            while (!skipRequested && videoPlayer != null && (videoPlayer.isPlaying || guard < 0.4f))
+            {
+                guard += Time.unscaledDeltaTime;
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space))
+                    skipRequested = true;
+                yield return null;
+            }
+            StopVideo();
+            Finish();
+        }
+
+        IEnumerator PlayEvents(StorySequenceData seq, string title)
+        {
+            if (videoImage != null) videoImage.gameObject.SetActive(false);
+            var events = seq.events ?? new List<StoryUnitEvent>();
+            if (events.Count == 0)
+            {
+                if (bodyText != null) bodyText.text = title + "\n\n(No story events authored.)";
+                yield return HoldThenFinish(2f);
+                yield break;
+            }
+            for (int i = 0; i < events.Count; i++)
+            {
+                if (skipRequested) break;
+                var ev = events[i] ?? new StoryUnitEvent();
+                if (bodyText != null)
+                {
+                    bodyText.gameObject.SetActive(true);
+                    bodyText.text = title + "  ·  " + (i + 1) + "/" + events.Count
+                                    + "\n\n<b>" + (ev.speakerName ?? "Unit") + "</b>  ("
+                                    + (ev.unitType ?? "") + " · pew " + ev.pewSeatIndex
+                                    + " · " + (ev.action ?? "speak") + ")\n\n"
+                                    + (ev.line ?? "");
+                }
+                float wait = Mathf.Clamp(ev.durationSec, 0.6f, 12f);
+                float t = 0f;
+                while (t < wait && !skipRequested)
+                {
+                    t += Time.unscaledDeltaTime;
+                    if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space))
+                        skipRequested = true;
+                    yield return null;
+                }
+            }
+            Finish();
+        }
+
+        IEnumerator HoldThenFinish(float seconds)
+        {
+            float t = 0f;
+            while (t < seconds && !skipRequested)
+            {
+                t += Time.unscaledDeltaTime;
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space))
+                    skipRequested = true;
+                yield return null;
+            }
+            Finish();
+        }
+
+        void Finish()
+        {
+            playing = false;
+            StopVideo();
+            if (root != null) root.SetActive(false);
+            var cb = onFinished;
+            onFinished = null;
+            cb?.Invoke();
+        }
+
+        void EnsureUi()
+        {
+            if (root != null) return;
+            root = new GameObject("StoryModeCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            DontDestroyOnLoad(root);
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 31000;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            var dim = new GameObject("Dim", typeof(RectTransform), typeof(Image));
+            dim.transform.SetParent(root.transform, false);
+            Stretch(dim.GetComponent<RectTransform>());
+            dim.GetComponent<Image>().color = new Color(0.04f, 0.03f, 0.05f, 0.96f);
+
+            var videoGo = new GameObject("StoryVideo", typeof(RectTransform), typeof(RawImage));
+            videoGo.transform.SetParent(root.transform, false);
+            Stretch(videoGo.GetComponent<RectTransform>());
+            videoImage = videoGo.GetComponent<RawImage>();
+            videoImage.raycastTarget = false;
+            videoGo.SetActive(false);
+
+            var textGo = new GameObject("StoryText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(root.transform, false);
+            var trt = textGo.GetComponent<RectTransform>();
+            trt.anchorMin = new Vector2(0.12f, 0.18f);
+            trt.anchorMax = new Vector2(0.88f, 0.88f);
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            bodyText = textGo.GetComponent<TextMeshProUGUI>();
+            bodyText.fontSize = 32f;
+            bodyText.alignment = TextAlignmentOptions.TopJustified;
+            bodyText.color = new Color(0.93f, 0.88f, 0.72f);
+            bodyText.textWrappingMode = TextWrappingModes.Normal;
+            bodyText.raycastTarget = false;
+
+            var skipGo = new GameObject("SkipStory", typeof(RectTransform), typeof(Image), typeof(Button));
+            skipGo.transform.SetParent(root.transform, false);
+            var srt = skipGo.GetComponent<RectTransform>();
+            srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0f);
+            srt.pivot = new Vector2(0.5f, 0f);
+            srt.sizeDelta = new Vector2(200f, 48f);
+            srt.anchoredPosition = new Vector2(0f, 28f);
+            skipGo.GetComponent<Image>().color = new Color(0.28f, 0.22f, 0.14f, 1f);
+            skipButton = skipGo.GetComponent<Button>();
+            var skipLabelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            skipLabelGo.transform.SetParent(skipGo.transform, false);
+            Stretch(skipLabelGo.GetComponent<RectTransform>());
+            var skipTmp = skipLabelGo.GetComponent<TextMeshProUGUI>();
+            skipTmp.text = "Skip";
+            skipTmp.alignment = TextAlignmentOptions.Center;
+            skipTmp.fontSize = 22f;
+            skipTmp.raycastTarget = false;
+            skipButton.onClick.AddListener(() => skipRequested = true);
+            root.SetActive(false);
+        }
+
+        void EnsureVideoPlayer()
+        {
+            if (videoPlayer == null)
+            {
+                videoPlayer = gameObject.GetComponent<VideoPlayer>() ?? gameObject.AddComponent<VideoPlayer>();
+                videoPlayer.playOnAwake = false;
+                videoPlayer.isLooping = false;
+                videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+                videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+            }
+            if (videoRt == null)
+                videoRt = new RenderTexture(1920, 1080, 0);
+            videoPlayer.targetTexture = videoRt;
+            if (videoImage != null) videoImage.texture = videoRt;
+        }
+
+        void StopVideo()
+        {
+            if (videoPlayer != null && videoPlayer.isPlaying) videoPlayer.Stop();
+        }
+
+        static VideoClip ResolveClip(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath)) return null;
+            var clip = Resources.Load<VideoClip>(Path.GetFileNameWithoutExtension(assetPath));
+            if (clip != null) return clip;
+#if UNITY_EDITOR
+            clip = UnityEditor.AssetDatabase.LoadAssetAtPath<VideoClip>(assetPath);
+            if (clip != null) return clip;
+#endif
+            return null;
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+    }
+
+
+    /// <summary>
+    /// Hardcore run end. A successful 10th wave asks whether to save the warband.
+    /// Unsaved warbands are lost. Then win screen → closing story → credits.
+    /// </summary>
+    public partial class HardcoreRunDirector : MonoBehaviour
+    {
+        public static HardcoreRunDirector Instance;
+
+        GameObject root;
+        TextMeshProUGUI bodyText;
+        Button yesButton;
+        Button noButton;
+        Button continueButton;
+        Button replaceButton;
+        Button refuseButton;
+        Action pendingChoice;
+        bool busy;
+        int pendingWaves;
+        int pendingWaveGold;
+        WarbandGradeResult pendingGrade;
+
+        public static HardcoreRunDirector EnsureExists()
+        {
+            if (Instance != null) return Instance;
+            var existing = FindFirstObjectByType<HardcoreRunDirector>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return existing;
+            }
+            var go = new GameObject("HardcoreRunDirector");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<HardcoreRunDirector>();
+        }
+
+        void Awake()
+        {
+            if (Instance == null) Instance = this;
+            else if (Instance != this) { Destroy(gameObject); return; }
+        }
+
+        void OnApplicationQuit()
+        {
+            if (PlayerProfileStore.IsRunActive)
+                SettleLossOrAbandon(showMenu: false);
+        }
+
+        public void BeginWaveTenVictory(int wavesCleared, int goldEarned)
+        {
+            if (busy) return;
+            busy = true;
+            EnsureUi();
+            pendingWaves = wavesCleared;
+            pendingWaveGold = goldEarned;
+            var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            pendingGrade = WarbandGrade.GradeRun(loop);
+            ShowSaveQuestion(wavesCleared, goldEarned);
+        }
+
+        public void SettleLossOrAbandon(bool showMenu)
+        {
+            var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            int purse = loop?.townUI != null ? loop.townUI.playerGold : PlayerPrefs.GetInt("SomersetHardcorePurse", 0);
+            if (PlayerProfileStore.IsRunActive)
+                PlayerProfileStore.SettleRunGold(purse, won: false);
+            WarbandAutosave.ClearAllRunFiles();
+            loop?.recruitedParty?.Clear();
+            if (showMenu)
+            {
+                var menu = MainMenuUI.EnsureExists();
+                menu?.ShowMenu(boot: true);
+            }
+        }
+
+        void ShowSaveQuestion(int wavesCleared, int goldEarned)
+        {
+            EnsureUi();
+            root.SetActive(true);
+            var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            int living = ConquestWarbandExport.CollectLivingWarband(loop).Count;
+            bodyText.text =
+                "<b>SOMERSET HELD</b>\n\n"
+                + "Wave " + wavesCleared + " is won. This hardcore run is over.\n"
+                + "Living warband: " + living + ".\n\n"
+                + WarbandGrade.FormatBreakdown(pendingGrade) + "\n\n"
+                + "Save this warband for the conquest game?\n"
+                + "If you finish without saving, this warband is lost forever.";
+            SetButtons(saveAsk: true, continueLabel: null, replaceAsk: false);
+            yesButton.onClick.RemoveAllListeners();
+            noButton.onClick.RemoveAllListeners();
+            yesButton.onClick.AddListener(() => OnSaveChoice(true, wavesCleared, goldEarned));
+            noButton.onClick.AddListener(() => OnSaveChoice(false, wavesCleared, goldEarned));
+        }
+
+        void OnSaveChoice(bool save, int wavesCleared, int goldEarned)
+        {
+            string extra = "";
+            if (save && PlayerProfileStore.CollectionIsFull)
+            {
+                ShowReplaceQuestion();
+                return;
+            }
+            if (save)
+            {
+                var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+                if (ConquestWarbandExport.TrySaveWarband(loop, pendingGrade, false, out string path, out int n))
+                    extra = "Warband saved (" + n + " units, grade " + pendingGrade.letter + ").\n" + path;
+                else
+                    extra = "Warband save failed. The warband is lost.";
+            }
+            else
+            {
+                extra = "Warband not saved. Those knights are lost forever.";
+            }
+
+            var loopEnd = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            int purse = loopEnd?.townUI != null ? loopEnd.townUI.playerGold : 0;
+            int banked = PlayerProfileStore.IsRunActive
+                ? PlayerProfileStore.SettleRunGold(purse, won: true)
+                : 0;
+            WarbandAutosave.ClearAllRunFiles();
+            ShowWinScreen(wavesCleared, goldEarned, banked, extra);
+        }
+
+        void ShowReplaceQuestion()
+        {
+            EnsureUi();
+            root.SetActive(true);
+            var oldest = PlayerProfileStore.OldestSavedWarband();
+            string oldestLine = oldest != null
+                ? (oldest.gradeLetter ?? "—") + " · " + oldest.unitCount + " units · " + (oldest.rosterSummary ?? "")
+                : "(unknown)";
+            bodyText.text =
+                "<b>GALLERY FULL</b>\n\n"
+                + "The warband collection holds " + PlayerProfileStore.WarbandCollectionCap + " saved warbands.\n"
+                + "Replace the oldest saved warband?\n\n"
+                + "Oldest: " + oldestLine + "\n\n"
+                + "If you refuse, this new warband is lost forever.\n"
+                + "Gallery viewing and delete cannot continue a run.";
+            SetButtons(saveAsk: false, continueLabel: null, replaceAsk: true);
+            replaceButton.onClick.RemoveAllListeners();
+            refuseButton.onClick.RemoveAllListeners();
+            replaceButton.onClick.AddListener(() => FinishSaveAfterReplace(true));
+            refuseButton.onClick.AddListener(() => FinishSaveAfterReplace(false));
+        }
+
+        void FinishSaveAfterReplace(bool replace)
+        {
+            string extra;
+            if (replace)
+            {
+                var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+                if (ConquestWarbandExport.TrySaveWarband(loop, pendingGrade, true, out string path, out int n))
+                    extra = "Oldest warband replaced. Saved " + n + " units, grade " + pendingGrade.letter + ".\n" + path;
+                else
+                    extra = "Replace failed. The warband is lost.";
+            }
+            else
+            {
+                extra = "Collection full. This warband was not saved and is lost forever.";
+            }
+            var loopEnd = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            int purse = loopEnd?.townUI != null ? loopEnd.townUI.playerGold : 0;
+            int banked = PlayerProfileStore.IsRunActive
+                ? PlayerProfileStore.SettleRunGold(purse, won: true)
+                : 0;
+            WarbandAutosave.ClearAllRunFiles();
+            ShowWinScreen(pendingWaves, pendingWaveGold, banked, extra);
+        }
+
+        void ShowWinScreen(int wavesCleared, int goldEarned, int banked, string extra)
+        {
+            EnsureUi();
+            root.SetActive(true);
+            var p = PlayerProfileStore.Current;
+            bodyText.text =
+                "<b>VICTORY — THE 10th WAVE</b>\n\n"
+                + WarbandGrade.FormatBreakdown(pendingGrade) + "\n\n"
+                + extra + "\n\n"
+                + "Wave gold this fight: +" + goldEarned + "g\n"
+                + "Earned gold banked to profile: +" + banked + "g\n"
+                + "Profile bank: " + p.goldBank + "g\n"
+                + "Runs won: " + p.runsWon + "\n\n"
+                + "The winning vigil ends. Closing story follows.";
+            SetButtons(saveAsk: false, continueLabel: "Continue", replaceAsk: false);
+            continueButton.onClick.RemoveAllListeners();
+            continueButton.onClick.AddListener(PlayClosingThenCredits);
+        }
+
+        void PlayClosingThenCredits()
+        {
+            if (root != null) root.SetActive(false);
+            StoryModeRuntime.EnsureExists().PlayClosing(() =>
+            {
+                StoryModeRuntime.EnsureExists().PlayCredits(FinishToMenu);
+            });
+        }
+
+        void FinishToMenu()
+        {
+            busy = false;
+            if (root != null) root.SetActive(false);
+            var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            if (loop != null)
+            {
+                loop.pendingMidRunWaveVictory = false;
+                loop.recruitedParty?.Clear();
+                if (loop.battlefieldArenaObj != null) loop.battlefieldArenaObj.SetActive(false);
+                if (loop.townCanvasObj != null) loop.townCanvasObj.SetActive(true);
+            }
+            MerlinResurrectionManager.Instance?.HideVictoryOverlayForHardcoreEnd();
+            var menu = MainMenuUI.EnsureExists();
+            menu?.ShowMenu(boot: true);
+            Debug.Log("[DemonKnight] Hardcore wave-10 end → credits → menu.");
+        }
+
+        void EnsureUi()
+        {
+            if (root != null) return;
+            root = new GameObject("HardcoreRunEndCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            DontDestroyOnLoad(root);
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 30500;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            var dim = new GameObject("Dim", typeof(RectTransform), typeof(Image));
+            dim.transform.SetParent(root.transform, false);
+            Stretch(dim.GetComponent<RectTransform>());
+            dim.GetComponent<Image>().color = new Color(0.05f, 0.04f, 0.06f, 0.96f);
+
+            var textGo = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(root.transform, false);
+            var trt = textGo.GetComponent<RectTransform>();
+            trt.anchorMin = new Vector2(0.16f, 0.28f);
+            trt.anchorMax = new Vector2(0.84f, 0.86f);
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            bodyText = textGo.GetComponent<TextMeshProUGUI>();
+            bodyText.fontSize = 30f;
+            bodyText.alignment = TextAlignmentOptions.Top;
+            bodyText.color = new Color(0.94f, 0.88f, 0.7f);
+            bodyText.textWrappingMode = TextWrappingModes.Normal;
+            bodyText.raycastTarget = false;
+
+            yesButton = MakeButton(root.transform, "SaveWarbandYes", "Save Warband", new Vector2(-160f, 80f));
+            noButton = MakeButton(root.transform, "SaveWarbandNo", "Do Not Save", new Vector2(160f, 80f));
+            continueButton = MakeButton(root.transform, "WinContinue", "Continue", new Vector2(0f, 80f));
+            replaceButton = MakeButton(root.transform, "ReplaceOldest", "Replace Oldest", new Vector2(-160f, 80f));
+            refuseButton = MakeButton(root.transform, "RefuseSave", "Refuse Save", new Vector2(160f, 80f));
+            root.SetActive(false);
+        }
+
+        void SetButtons(bool saveAsk, string continueLabel, bool replaceAsk)
+        {
+            if (yesButton != null) yesButton.gameObject.SetActive(saveAsk);
+            if (noButton != null) noButton.gameObject.SetActive(saveAsk);
+            if (replaceButton != null) replaceButton.gameObject.SetActive(replaceAsk);
+            if (refuseButton != null) refuseButton.gameObject.SetActive(replaceAsk);
+            if (continueButton != null)
+            {
+                continueButton.gameObject.SetActive(!saveAsk && !replaceAsk);
+                var tmp = continueButton.GetComponentInChildren<TextMeshProUGUI>();
+                if (tmp != null && !string.IsNullOrEmpty(continueLabel)) tmp.text = continueLabel;
+            }
+        }
+
+        static Button MakeButton(Transform parent, string name, string label, Vector2 pos)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(260f, 52f);
+            rt.anchoredPosition = pos;
+            go.GetComponent<Image>().color = new Color(0.24f, 0.3f, 0.22f, 1f);
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+            Stretch(labelGo.GetComponent<RectTransform>());
+            var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.fontSize = 22f;
+            tmp.raycastTarget = false;
+            return go.GetComponent<Button>();
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+    }
+
+
+    /// <summary>Profile bank screen. Purchases live here, not in the church wave loop.</summary>
+    public partial class PlayerProfileBankUI : MonoBehaviour
+    {
+        public static PlayerProfileBankUI Instance;
+
+        GameObject root;
+        TextMeshProUGUI bodyText;
+        Transform buttonHost;
+
+        public static PlayerProfileBankUI EnsureExists()
+        {
+            if (Instance != null) return Instance;
+            var existing = FindFirstObjectByType<PlayerProfileBankUI>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return existing;
+            }
+            var go = new GameObject("PlayerProfileBankUI");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<PlayerProfileBankUI>();
+        }
+
+        void Awake()
+        {
+            if (Instance == null) Instance = this;
+            else if (Instance != this) Destroy(gameObject);
+        }
+
+        public void Show()
+        {
+            EnsureUi();
+            root.SetActive(true);
+            Refresh();
+        }
+
+        public void Hide()
+        {
+            if (root != null) root.SetActive(false);
+        }
+
+        public bool IsOpen => root != null && root.activeSelf;
+
+        void Refresh()
+        {
+            PlayerProfileStore.Load();
+            var p = PlayerProfileStore.Current;
+            bodyText.text =
+                "<b>PROFILE BANK</b>\n"
+                + "Gold: " + p.goldBank + "g\n"
+                + "Runs started " + p.runsStarted + "  ·  won " + p.runsWon
+                + "  ·  abandoned " + p.runsAbandoned + "\n"
+                + "Waves won " + p.wavesWonLifetime + "  ·  gold earned " + p.goldEarnedLifetime + "g\n"
+                + "Saved warbands: " + p.savedWarbands.Count + "\n"
+                + "Runes G" + p.gossipRuneRank + "/Gm" + p.gamblerRuneRank
+                + "/B" + p.bloodOathRuneRank + "/C" + p.peasantsCrownRuneRank
+                + "  Treasury " + p.treasuryLevel + "  Writ " + p.writLevel
+                + "  Rations " + p.rationsLevel + "\n"
+                + "Buy here. Church waves do not sell runes or perks.";
+            RebuildButtons();
+        }
+
+        void RebuildButtons()
+        {
+            if (buttonHost == null) return;
+            for (int i = buttonHost.childCount - 1; i >= 0; i--)
+                Destroy(buttonHost.GetChild(i).gameObject);
+
+            float y = 0f;
+            AddBuy("Gossip R" + (PlayerProfileStore.GetRuneRank(BankRuneID.Gossip) + 1),
+                () => Buy(() => PlayerProfileStore.TryBuyRune(BankRuneID.Gossip)), ref y);
+            AddBuy("Gambler R" + (PlayerProfileStore.GetRuneRank(BankRuneID.Gambler) + 1),
+                () => Buy(() => PlayerProfileStore.TryBuyRune(BankRuneID.Gambler)), ref y);
+            AddBuy("Blood-Oath R" + (PlayerProfileStore.GetRuneRank(BankRuneID.BloodOath) + 1),
+                () => Buy(() => PlayerProfileStore.TryBuyRune(BankRuneID.BloodOath)), ref y);
+            AddBuy("Peasant's Crown R" + (PlayerProfileStore.GetRuneRank(BankRuneID.PeasantsCrown) + 1),
+                () => Buy(() => PlayerProfileStore.TryBuyRune(BankRuneID.PeasantsCrown)), ref y);
+            AddBuy("Jealousy (200g)", () => Buy(() => PlayerProfileStore.TryBuySin(SinRuneID.Jealousy)), ref y);
+            AddBuy("Lust (250g)", () => Buy(() => PlayerProfileStore.TryBuySin(SinRuneID.Lust)), ref y);
+            AddBuy("Treasury +15g start", () => Buy(() => PlayerProfileStore.TryBuyBankUpgrade("treasury")), ref y);
+            AddBuy("Writ hire discount", () => Buy(() => PlayerProfileStore.TryBuyBankUpgrade("writ")), ref y);
+            AddBuy("Rations +HP", () => Buy(() => PlayerProfileStore.TryBuyBankUpgrade("rations")), ref y);
+            AddBuy("Pitchfork Militia (100g)", () => Buy(() => PlayerProfileStore.TryBuyPerk(RunPerkID.PitchforkMilitia)), ref y);
+            AddBuy("Arthur's Taxation (100g)", () => Buy(() => PlayerProfileStore.TryBuyPerk(RunPerkID.ArthursTaxation)), ref y);
+            AddBuy("Royal Scouting (100g)", () => Buy(() => PlayerProfileStore.TryBuyPerk(RunPerkID.RoyalScoutingDecree)), ref y);
+            AddBuy("Haste of Camelot (100g)", () => Buy(() => PlayerProfileStore.TryBuyPerk(RunPerkID.HasteOfCamelot)), ref y);
+            AddBuy("Loaded Tavern Dice (100g)", () => Buy(() => PlayerProfileStore.TryBuyPerk(RunPerkID.TavernRiggedDice)), ref y);
+            AddBuy("Scabbard (120g)", () => Buy(() => PlayerProfileStore.TryBuyRelic(RelicID.ScabbardOfExcalibur)), ref y);
+            AddBuy("Chalice (120g)", () => Buy(() => PlayerProfileStore.TryBuyRelic(RelicID.ChaliceOfTheGrail)), ref y);
+            AddBuy("Black Mirror (120g)", () => Buy(() => PlayerProfileStore.TryBuyRelic(RelicID.MorganasBlackMirror)), ref y);
+            AddBuy("Horn (120g)", () => Buy(() => PlayerProfileStore.TryBuyRelic(RelicID.HornOfCamelot)), ref y);
+            AddBuy("Cursed Dice (120g)", () => Buy(() => PlayerProfileStore.TryBuyRelic(RelicID.CursedDiceOfCaerleon)), ref y);
+        }
+
+        void Buy(System.Func<bool> purchase)
+        {
+            if (purchase != null && purchase())
+                Refresh();
+            else
+                Refresh();
+        }
+
+        void AddBuy(string label, UnityEngine.Events.UnityAction click, ref float y)
+        {
+            var go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(buttonHost, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(-12f, 36f);
+            rt.anchoredPosition = new Vector2(0f, y);
+            go.GetComponent<Image>().color = new Color(0.2f, 0.24f, 0.3f, 1f);
+            var tmpGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            tmpGo.transform.SetParent(go.transform, false);
+            var trt = tmpGo.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            var tmp = tmpGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.fontSize = 18f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.raycastTarget = false;
+            go.GetComponent<Button>().onClick.AddListener(click);
+            y -= 40f;
+            var hostRt = buttonHost.GetComponent<RectTransform>();
+            if (hostRt != null)
+                hostRt.sizeDelta = new Vector2(hostRt.sizeDelta.x, Mathf.Max(400f, -y + 20f));
+        }
+
+        void EnsureUi()
+        {
+            if (root != null) return;
+            root = new GameObject("ProfileBankCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            DontDestroyOnLoad(root);
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 30000;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            var dim = new GameObject("Dim", typeof(RectTransform), typeof(Image));
+            dim.transform.SetParent(root.transform, false);
+            Stretch(dim.GetComponent<RectTransform>());
+            dim.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 0.96f);
+
+            var textGo = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(root.transform, false);
+            var trt = textGo.GetComponent<RectTransform>();
+            trt.anchorMin = new Vector2(0.06f, 0.62f);
+            trt.anchorMax = new Vector2(0.94f, 0.94f);
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            bodyText = textGo.GetComponent<TextMeshProUGUI>();
+            bodyText.fontSize = 24f;
+            bodyText.alignment = TextAlignmentOptions.TopLeft;
+            bodyText.color = new Color(0.92f, 0.86f, 0.7f);
+            bodyText.textWrappingMode = TextWrappingModes.Normal;
+            bodyText.raycastTarget = false;
+
+            var scrollGo = new GameObject("BuyScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            scrollGo.transform.SetParent(root.transform, false);
+            var srt = scrollGo.GetComponent<RectTransform>();
+            srt.anchorMin = new Vector2(0.18f, 0.12f);
+            srt.anchorMax = new Vector2(0.82f, 0.60f);
+            srt.offsetMin = Vector2.zero;
+            srt.offsetMax = Vector2.zero;
+            scrollGo.GetComponent<Image>().color = new Color(0.08f, 0.09f, 0.11f, 0.95f);
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(scrollGo.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.02f);
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.transform.SetParent(viewport.transform, false);
+            var crt = content.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0f, 1f);
+            crt.anchorMax = new Vector2(1f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.sizeDelta = new Vector2(0f, 800f);
+            buttonHost = content.transform;
+            var scroll = scrollGo.GetComponent<ScrollRect>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.content = crt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+
+            var close = MakeButton(root.transform, "CloseBank", "Back to Menu", new Vector2(0f, 36f));
+            close.onClick.AddListener(Hide);
+            root.SetActive(false);
+        }
+
+        static Button MakeButton(Transform parent, string name, string label, Vector2 pos)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(240f, 48f);
+            rt.anchoredPosition = pos;
+            go.GetComponent<Image>().color = new Color(0.22f, 0.28f, 0.36f, 1f);
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+            Stretch(labelGo.GetComponent<RectTransform>());
+            var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.fontSize = 22f;
+            tmp.raycastTarget = false;
+            return go.GetComponent<Button>();
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+    }
+
+
+    /// <summary>
+    /// Wave-10 warband grade. Score is 0–100. Letter bands and weights are named
+    /// constants so a later pass can retune them without rewriting the gallery.
+    /// </summary>
+    public static partial class WarbandGrade
+    {
+        public const int WeightMythic = 10;
+        public const int CapMythic = 20;
+        public const int GoldPerPoint = 80;
+        public const int CapGold = 15;
+        public const int WeightValor = 5;
+        public const int CapValor = 10;
+        public const int LoyaltyDivisor = 4;
+        public const int CapLoyalty = 12;
+        public const int WeightNoThievery = 10;
+        public const int ThiefUnitPenalty = 4;
+        public const int StolenGoldPerPenalty = 20;
+        public const float WeightKill = 0.4f;
+        public const int CapKills = 12;
+        public const float WeightDefend = 0.25f;
+        public const int CapDefends = 8;
+        public const float WeightMiss = 0.2f;
+        public const int CapMissPenalty = 8;
+        public const float WeightAttack = 0.08f;
+        public const int CapAttacks = 8;
+        public const int WeightRivalry = 3;
+        public const int CapRivalryPenalty = 10;
+
+        public const int BandS = 90;
+        public const int BandA = 82;
+        public const int BandAMinus = 75;
+        public const int BandB = 68;
+        public const int BandBMinus = 60;
+        public const int BandC = 52;
+        public const int BandCMinus = 44;
+        public const int BandD = 30;
+
+        /// <summary>TownRNG starting midpoints: Peasant HP 18 + ATK 2.5, Warrior 55 + 8.5, Knight 130 + 16.5.</summary>
+        public const float PeasantStartMid = 20.5f;
+        public const float WarriorStartMid = 63.5f;
+        public const float KnightStartMid = 146.5f;
+        public const float StrengthOrdinary = 1.15f;
+        public const float StrengthStrong = 1.50f;
+        public const float StrengthGreat = 2.00f;
+
+        public static WarbandGradeResult GradeRun(GameLoopManager loop)
+        {
+            var members = ConquestWarbandExport.CollectLivingWarband(loop);
+            int mythic = 0;
+            int valor = 0;
+            int loyalty = 0;
+            int thieves = 0;
+            float ratioSum = 0f;
+            int ratioCount = 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                var r = members[i];
+                if (r == null) continue;
+                if (r.secretArchetype == SecretArchetype.MythicVessel && r.hasAscended)
+                    mythic++;
+                if (r.hasSponsorsEdge) valor++;
+                loyalty += Mathf.Max(0, r.wavesSurvived);
+                if (r.earnedPartyRespect) loyalty += 2;
+                if (r.respectedUnitIds != null) loyalty += r.respectedUnitIds.Count;
+                if (r.isHiddenThief) thieves++;
+                ratioSum += StrengthRatio(r);
+                ratioCount++;
+            }
+
+            int rivalries = CountUnresolvedRivalries(members);
+            int gold = PlayerProfileStore.GoldEarnedThisRun;
+            int stolen = loop != null ? Mathf.Max(0, loop.runThiefGoldStolen) : 0;
+            int kills = loop != null ? Mathf.Max(0, loop.runKillCount) : 0;
+            int defends = loop != null ? Mathf.Max(0, loop.runDefendCount) : 0;
+            int misses = loop != null ? Mathf.Max(0, loop.runMissCount) : 0;
+            int attacks = loop != null ? Mathf.Max(0, loop.runAttackCount) : 0;
+
+            float score = 0f;
+            score += Mathf.Min(CapMythic, mythic * WeightMythic);
+            score += Mathf.Min(CapGold, gold / (float)GoldPerPoint);
+            score += Mathf.Min(CapValor, valor * WeightValor);
+            score += Mathf.Min(CapLoyalty, loyalty / (float)LoyaltyDivisor);
+            bool clean = thieves == 0 && stolen == 0;
+            if (clean) score += WeightNoThievery;
+            else score += Mathf.Max(0f, WeightNoThievery - thieves * ThiefUnitPenalty - stolen / (float)StolenGoldPerPenalty);
+            score += Mathf.Min(CapKills, kills * WeightKill);
+            score += Mathf.Min(CapDefends, defends * WeightDefend);
+            score -= Mathf.Min(CapMissPenalty, misses * WeightMiss);
+            score += Mathf.Min(CapAttacks, attacks * WeightAttack);
+            score -= Mathf.Min(CapRivalryPenalty, rivalries * WeightRivalry);
+
+            int rounded = Mathf.Clamp(Mathf.RoundToInt(score), 0, 100);
+            float partyStrength = ratioCount > 0 ? ratioSum / ratioCount : 0f;
+            string sizeBand = SizeBandFor(members.Count);
+            string strengthBand = StrengthBandFor(partyStrength);
+            string ceiling = CeilingFor(sizeBand, strengthBand);
+            string rawLetter = LetterFor(rounded);
+            string letter = LetterRank(rawLetter) > LetterRank(ceiling) ? ceiling : rawLetter;
+            return new WarbandGradeResult
+            {
+                letter = letter,
+                score = rounded,
+                rawLetter = rawLetter,
+                sizeBand = sizeBand,
+                strengthBand = strengthBand,
+                letterCeiling = ceiling,
+                partyStrength = partyStrength,
+                mythicUnits = mythic,
+                goldEarned = gold,
+                knightsValor = valor,
+                loyalty = loyalty,
+                thiefUnits = thieves,
+                thiefGoldStolen = stolen,
+                kills = kills,
+                defends = defends,
+                misses = misses,
+                attacks = attacks,
+                rivalries = rivalries,
+                unitCount = members.Count
+            };
+        }
+
+        public static string LetterFor(int score)
+        {
+            if (score >= BandS) return "S";
+            if (score >= BandA) return "A";
+            if (score >= BandAMinus) return "A-";
+            if (score >= BandB) return "B";
+            if (score >= BandBMinus) return "B-";
+            if (score >= BandC) return "C";
+            if (score >= BandCMinus) return "C-";
+            if (score >= BandD) return "D";
+            return "F";
+        }
+
+        public static int LetterRank(string letter)
+        {
+            switch (letter)
+            {
+                case "S": return 9;
+                case "A": return 8;
+                case "A-": return 7;
+                case "B": return 6;
+                case "B-": return 5;
+                case "C": return 4;
+                case "C-": return 3;
+                case "D": return 2;
+                case "F": return 1;
+                default: return 0;
+            }
+        }
+
+        public static string FormatBreakdown(WarbandGradeResult g)
+        {
+            if (g == null) return "";
+            return "Grade " + g.letter + "  (" + g.score + "/100)\n"
+                   + "Size " + (g.sizeBand ?? "") + "  ·  Strength " + (g.strengthBand ?? "")
+                   + "  ·  Ceiling " + (g.letterCeiling ?? "") + "\n"
+                   + "Party strength " + g.partyStrength.ToString("0.00")
+                   + "  ·  Living " + g.unitCount + "\n"
+                   + "Mythic " + g.mythicUnits
+                   + "  ·  Gold " + g.goldEarned + "g"
+                   + "  ·  Knight's Valor " + g.knightsValor + "\n"
+                   + "Loyalty " + g.loyalty
+                   + "  ·  Thieves " + g.thiefUnits
+                   + "  ·  Stolen " + g.thiefGoldStolen + "g\n"
+                   + "Kills " + g.kills
+                   + "  ·  Defends " + g.defends
+                   + "  ·  Misses " + g.misses
+                   + "  ·  Attacks " + g.attacks
+                   + "  ·  Rivalries " + g.rivalries;
+        }
+
+        public static string SizeBandFor(int living)
+        {
+            if (living < 10) return "Tiny";
+            if (living <= 15) return "Small";
+            if (living <= 21) return "Solid";
+            if (living <= 29) return "Wide";
+            return "Large";
+        }
+
+        public static string StrengthBandFor(float averageRatio)
+        {
+            if (averageRatio < StrengthOrdinary) return "Weak";
+            if (averageRatio < StrengthStrong) return "Ordinary";
+            if (averageRatio < StrengthGreat) return "Strong";
+            return "Great compounding";
+        }
+
+        /// <summary>Letter ceiling from size and strength. Other inputs can lower the letter, never raise it.</summary>
+        public static string CeilingFor(string sizeBand, string strengthBand)
+        {
+            bool tiny = sizeBand == "Tiny";
+            bool small = sizeBand == "Small";
+            bool solid = sizeBand == "Solid";
+            bool wide = sizeBand == "Wide";
+            bool large = sizeBand == "Large";
+            bool weak = strengthBand == "Weak";
+            bool ordinary = strengthBand == "Ordinary";
+            bool strong = strengthBand == "Strong";
+            bool great = strengthBand == "Great compounding";
+
+            if (large && great) return "S";
+            if ((large && strong) || (wide && great)) return "A";
+            if ((wide && strong) || (solid && great)) return "A-";
+            if ((solid && strong) || (large && ordinary) || (small && great)) return "B";
+            if ((solid && ordinary) || (small && strong) || (wide && ordinary)) return "B-";
+            if ((small && ordinary) || (tiny && great)) return "C";
+            if ((tiny && strong) || (small && weak)) return "C-";
+            if ((tiny && ordinary) || (solid && weak)) return "D";
+            if (tiny && weak) return "F";
+            // Wide or Large with Weak is not in the named table. Weak units cannot clear D.
+            if (weak && (wide || large)) return "D";
+            return "F";
+        }
+
+        static float StrengthRatio(RecruitInstance r)
+        {
+            r.GetDisplayHp(out int currentHp, out _);
+            int atk = r.GetEffectiveAttackDamage();
+            float start = ClassStartMid(r.unitType);
+            if (start <= 0.01f) start = PeasantStartMid;
+            return (Mathf.Max(0, atk) + Mathf.Max(0, currentHp)) / start;
+        }
+
+        static float ClassStartMid(UnitType type)
+        {
+            if (type == UnitType.Peasant) return PeasantStartMid;
+            if (type == UnitType.Warrior) return WarriorStartMid;
+            if (type == UnitType.Knight) return KnightStartMid;
+            if (type == UnitType.Priest || type == UnitType.Captain) return WarriorStartMid;
+            return KnightStartMid;
+        }
+
+        static int CountUnresolvedRivalries(List<RecruitInstance> members)
+        {
+            int n = 0;
+            if (members == null) return 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                var a = members[i];
+                if (a == null) continue;
+                for (int j = i + 1; j < members.Count; j++)
+                {
+                    var b = members[j];
+                    if (b == null) continue;
+                    if (RecruitInstance.AreLiveRivals(a, b)) n++;
+                }
+            }
+            return n;
+        }
+    }
+
+    public class WarbandGradeResult
+    {
+        public string letter = "F";
+        public int score;
+        public string rawLetter = "F";
+        public string sizeBand = "Tiny";
+        public string strengthBand = "Weak";
+        public string letterCeiling = "F";
+        public float partyStrength;
+        public int mythicUnits;
+        public int goldEarned;
+        public int knightsValor;
+        public int loyalty;
+        public int thiefUnits;
+        public int thiefGoldStolen;
+        public int kills;
+        public int defends;
+        public int misses;
+        public int attacks;
+        public int rivalries;
+        public int unitCount;
+    }
+
+
+    /// <summary>
+    /// Career gallery. Viewing or deleting a saved warband never resumes a run,
+    /// replays a wave, or grants gold or rewards.
+    /// </summary>
+    public partial class WarbandGalleryUI : MonoBehaviour
+    {
+        public static WarbandGalleryUI Instance;
+
+        GameObject root;
+        TextMeshProUGUI bodyText;
+        Transform listHost;
+        string sortMode = "newest";
+        string selectedId;
+
+        public static WarbandGalleryUI EnsureExists()
+        {
+            if (Instance != null) return Instance;
+            var existing = FindFirstObjectByType<WarbandGalleryUI>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return existing;
+            }
+            var go = new GameObject("WarbandGalleryUI");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<WarbandGalleryUI>();
+        }
+
+        void Awake()
+        {
+            if (Instance == null) Instance = this;
+            else if (Instance != this) Destroy(gameObject);
+        }
+
+        public void Show()
+        {
+            EnsureUi();
+            root.SetActive(true);
+            selectedId = null;
+            Refresh();
+        }
+
+        public void Hide()
+        {
+            if (root != null) root.SetActive(false);
+        }
+
+        void Refresh()
+        {
+            PlayerProfileStore.Load();
+            var list = SortedCopy();
+            bodyText.text =
+                "<b>WARBAND GALLERY</b>\n"
+                + list.Count + " / " + PlayerProfileStore.WarbandCollectionCap
+                + " saved  ·  sort: " + SortLabel(sortMode) + "\n"
+                + "View and delete only. This gallery cannot continue a run or grant gold.";
+            RebuildList(list);
+        }
+
+        List<SavedWarbandRecord> SortedCopy()
+        {
+            var src = PlayerProfileStore.Current.savedWarbands;
+            var list = new List<SavedWarbandRecord>();
+            if (src != null)
+            {
+                for (int i = 0; i < src.Count; i++)
+                    if (src[i] != null) list.Add(src[i]);
+            }
+            list.Sort(CompareRecords);
+            return list;
+        }
+
+        int CompareRecords(SavedWarbandRecord a, SavedWarbandRecord b)
+        {
+            switch (sortMode)
+            {
+                case "oldest":
+                    return string.CompareOrdinal(a.savedAtUtc ?? "", b.savedAtUtc ?? "");
+                case "grade-high":
+                    int gh = WarbandGrade.LetterRank(b.gradeLetter).CompareTo(WarbandGrade.LetterRank(a.gradeLetter));
+                    return gh != 0 ? gh : b.gradeScore.CompareTo(a.gradeScore);
+                case "grade-low":
+                    int gl = WarbandGrade.LetterRank(a.gradeLetter).CompareTo(WarbandGrade.LetterRank(b.gradeLetter));
+                    return gl != 0 ? gl : a.gradeScore.CompareTo(b.gradeScore);
+                case "gold":
+                    return b.goldEarned.CompareTo(a.goldEarned);
+                case "name":
+                    return string.Compare(a.rosterSummary ?? "", b.rosterSummary ?? "", System.StringComparison.OrdinalIgnoreCase);
+                default:
+                    return string.CompareOrdinal(b.savedAtUtc ?? "", a.savedAtUtc ?? "");
+            }
+        }
+
+        static string SortLabel(string mode)
+        {
+            switch (mode)
+            {
+                case "oldest": return "Oldest";
+                case "grade-high": return "Grade high";
+                case "grade-low": return "Grade low";
+                case "gold": return "Gold earned";
+                case "name": return "Roster name";
+                default: return "Newest";
+            }
+        }
+
+        void RebuildList(List<SavedWarbandRecord> list)
+        {
+            if (listHost == null) return;
+            for (int i = listHost.childCount - 1; i >= 0; i--)
+                Destroy(listHost.GetChild(i).gameObject);
+
+            float y = 0f;
+            if (list.Count == 0)
+            {
+                AddRow("No saved warbands yet.", null, ref y);
+            }
+            else
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var rec = list[i];
+                    string grade = string.IsNullOrEmpty(rec.gradeLetter) ? "—" : rec.gradeLetter;
+                    string label = grade + "  ·  " + rec.unitCount + " units  ·  "
+                                   + rec.goldEarned + "g  ·  " + ShortDate(rec.savedAtUtc)
+                                   + "\n" + (rec.rosterSummary ?? "");
+                    AddRow(label, rec.warbandId, ref y);
+                }
+            }
+            var hostRt = listHost.GetComponent<RectTransform>();
+            if (hostRt != null)
+                hostRt.sizeDelta = new Vector2(hostRt.sizeDelta.x, Mathf.Max(400f, -y + 20f));
+        }
+
+        static string ShortDate(string utc)
+        {
+            if (string.IsNullOrEmpty(utc) || utc.Length < 10) return utc ?? "";
+            return utc.Substring(0, 10);
+        }
+
+        void AddRow(string label, string id, ref float y)
+        {
+            var go = new GameObject(string.IsNullOrEmpty(id) ? "Empty" : id, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(listHost, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(-12f, 64f);
+            rt.anchoredPosition = new Vector2(0f, y);
+            bool selected = !string.IsNullOrEmpty(id) && id == selectedId;
+            go.GetComponent<Image>().color = selected
+                ? new Color(0.28f, 0.34f, 0.22f, 1f)
+                : new Color(0.18f, 0.2f, 0.26f, 1f);
+            var tmpGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            tmpGo.transform.SetParent(go.transform, false);
+            var trt = tmpGo.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(8f, 4f);
+            trt.offsetMax = new Vector2(-8f, -4f);
+            var tmp = tmpGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.fontSize = 18f;
+            tmp.alignment = TextAlignmentOptions.Left;
+            tmp.raycastTarget = false;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            if (!string.IsNullOrEmpty(id))
+            {
+                string captured = id;
+                go.GetComponent<Button>().onClick.AddListener(() =>
+                {
+                    selectedId = captured;
+                    ShowSelected(captured);
+                    Refresh();
+                });
+            }
+            y -= 70f;
+        }
+
+        void ShowSelected(string id)
+        {
+            var rec = PlayerProfileStore.FindSavedWarband(id);
+            if (rec == null) return;
+            bodyText.text =
+                "<b>WARBAND GALLERY</b>\n"
+                + "Grade " + (string.IsNullOrEmpty(rec.gradeLetter) ? "—" : rec.gradeLetter)
+                + "  (" + rec.gradeScore + "/100)\n"
+                + rec.unitCount + " units  ·  " + rec.goldEarned + "g earned  ·  wave " + rec.wavesWon + "\n"
+                + (rec.rosterSummary ?? "") + "\n"
+                + (rec.gradeBreakdown ?? "") + "\n"
+                + "Delete removes this saved warband. It does not replay the run.";
+        }
+
+        void CycleSort()
+        {
+            switch (sortMode)
+            {
+                case "newest": sortMode = "oldest"; break;
+                case "oldest": sortMode = "grade-high"; break;
+                case "grade-high": sortMode = "grade-low"; break;
+                case "grade-low": sortMode = "gold"; break;
+                case "gold": sortMode = "name"; break;
+                default: sortMode = "newest"; break;
+            }
+            Refresh();
+        }
+
+        void DeleteSelected()
+        {
+            if (string.IsNullOrEmpty(selectedId))
+            {
+                bodyText.text = "<b>WARBAND GALLERY</b>\nSelect a saved warband, then Delete.";
+                return;
+            }
+            PlayerProfileStore.DeleteSavedWarband(selectedId);
+            selectedId = null;
+            Refresh();
+        }
+
+        void EnsureUi()
+        {
+            if (root != null) return;
+            root = new GameObject("WarbandGalleryCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            DontDestroyOnLoad(root);
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 30010;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            var dim = new GameObject("Dim", typeof(RectTransform), typeof(Image));
+            dim.transform.SetParent(root.transform, false);
+            Stretch(dim.GetComponent<RectTransform>());
+            dim.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 0.96f);
+
+            var textGo = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(root.transform, false);
+            var trt = textGo.GetComponent<RectTransform>();
+            trt.anchorMin = new Vector2(0.08f, 0.68f);
+            trt.anchorMax = new Vector2(0.92f, 0.96f);
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            bodyText = textGo.GetComponent<TextMeshProUGUI>();
+            bodyText.fontSize = 22f;
+            bodyText.alignment = TextAlignmentOptions.TopLeft;
+            bodyText.color = new Color(0.92f, 0.86f, 0.7f);
+            bodyText.textWrappingMode = TextWrappingModes.Normal;
+            bodyText.raycastTarget = false;
+
+            var scrollGo = new GameObject("GalleryScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            scrollGo.transform.SetParent(root.transform, false);
+            var srt = scrollGo.GetComponent<RectTransform>();
+            srt.anchorMin = new Vector2(0.12f, 0.16f);
+            srt.anchorMax = new Vector2(0.88f, 0.66f);
+            srt.offsetMin = Vector2.zero;
+            srt.offsetMax = Vector2.zero;
+            scrollGo.GetComponent<Image>().color = new Color(0.08f, 0.09f, 0.11f, 0.95f);
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(scrollGo.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.02f);
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.transform.SetParent(viewport.transform, false);
+            var crt = content.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0f, 1f);
+            crt.anchorMax = new Vector2(1f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.sizeDelta = new Vector2(0f, 800f);
+            listHost = content.transform;
+            var scroll = scrollGo.GetComponent<ScrollRect>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.content = crt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+
+            var sort = MakeButton(root.transform, "SortGallery", "Sort", new Vector2(-280f, 36f));
+            sort.onClick.AddListener(CycleSort);
+            var del = MakeButton(root.transform, "DeleteGallery", "Delete", new Vector2(0f, 36f));
+            del.onClick.AddListener(DeleteSelected);
+            var close = MakeButton(root.transform, "CloseGallery", "Back to Menu", new Vector2(280f, 36f));
+            close.onClick.AddListener(Hide);
+            root.SetActive(false);
+        }
+
+        static Button MakeButton(Transform parent, string name, string label, Vector2 pos)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(220f, 48f);
+            rt.anchoredPosition = pos;
+            go.GetComponent<Image>().color = new Color(0.22f, 0.28f, 0.36f, 1f);
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+            Stretch(labelGo.GetComponent<RectTransform>());
+            var tmp = labelGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.fontSize = 22f;
+            tmp.raycastTarget = false;
+            return go.GetComponent<Button>();
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+    }
 
 }

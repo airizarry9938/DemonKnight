@@ -1,3 +1,4 @@
+// tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
@@ -57,7 +58,7 @@ public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
     /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
-    public const string PackageTipId = "profile-compile-errors";
+    public const string PackageTipId = "missing-profile-types";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
@@ -111,6 +112,7 @@ public static class DemonKnightSafeModeCs0260Escape
     /// </summary>
     public static readonly string[] RuntimeCompileTypePaths =
     {
+        "Assets/Scripts/Data/GameDataTypes.cs",
         "Assets/Scripts/Persistence/PlayerProfileStore.cs",
         "Assets/Scripts/Persistence/ConquestWarbandExport.cs",
         "Assets/Scripts/Systems/StoryModeRuntime.cs",
@@ -281,6 +283,11 @@ public static class DemonKnightSafeModeCs0260Escape
             if (!File.Exists(dest) || new FileInfo(dest).Length < 80)
                 return true;
         }
+        string gdt = Path.Combine(root, "Assets", "Scripts", "Data", "GameDataTypes.cs");
+        if (!File.Exists(gdt)
+            || File.ReadAllText(gdt).IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+            || File.ReadAllText(gdt).IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0)
+            return true;
         string relic = Path.Combine(root, "Assets", "Scripts", "Systems", "RelicManager.cs");
         if (File.Exists(relic) && File.ReadAllText(relic).IndexOf("ownedRelics ??=", StringComparison.Ordinal) >= 0)
             return true;
@@ -305,9 +312,14 @@ public static class DemonKnightSafeModeCs0260Escape
                 string body = DownloadRaw(rel, tip);
                 if (string.IsNullOrEmpty(body) || LooksTiny404(body))
                     throw new Exception("empty/404");
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (body.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0
+                        || body.IndexOf("SettleRunGold", StringComparison.Ordinal) < 0
+                        || body.IndexOf("partial class WarbandGalleryUI", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing profile type embeds");
                 if (rel.EndsWith("PlayerProfileStore.cs", StringComparison.OrdinalIgnoreCase)
-                    && body.IndexOf("class PlayerProfileStore", StringComparison.Ordinal) < 0)
-                    throw new Exception("PlayerProfileStore missing class");
+                    && body.IndexOf("partial class PlayerProfileStore", StringComparison.Ordinal) < 0)
+                    throw new Exception("PlayerProfileStore missing thin partial");
                 if (rel.EndsWith("RelicManager.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("ownedRelics ??=", StringComparison.Ordinal) >= 0)
                     throw new Exception("RelicManager still assigns readonly ownedRelics");

@@ -1,3 +1,4 @@
+// tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
@@ -1483,7 +1484,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "profile-compile-errors";
+    const string DiagnoseExpectedPackageId = "missing-profile-types";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1576,18 +1577,25 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "BlocksRepeatPewScout", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "9 · UI Panels", "10 · HUD & Menu Buttons");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "11 · Story Mode", "DrawStoryModeTab");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "class PlayerProfileStore", "SettleRunGold");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/ConquestWarbandExport.cs", "somerset-conquest-warband", "somerset_conquest_warband.json");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/StoryModeRuntime.cs", "PlayOpening", "PlayClosing");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "BeginWaveTenVictory", "Save Warband");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PlayerProfileBankUI.cs", "class PlayerProfileBankUI", "PROFILE BANK");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class PlayerProfileStore", "SettleRunGold");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "partial class PlayerProfileStore", "missing-profile-types");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class ConquestWarbandExport", "somerset-conquest-warband");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/ConquestWarbandExport.cs", "partial class ConquestWarbandExport", "missing-profile-types");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class StoryModeRuntime", "PlayOpening");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/StoryModeRuntime.cs", "partial class StoryModeRuntime", "missing-profile-types");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class HardcoreRunDirector", "BeginWaveTenVictory");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "partial class HardcoreRunDirector", "missing-profile-types");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class PlayerProfileBankUI", "PROFILE BANK");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PlayerProfileBankUI.cs", "partial class PlayerProfileBankUI", "missing-profile-types");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "HideHardcoreRemovedButtons", "Profile Bank");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "Warband Gallery", "EnsureWarbandGalleryButton");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/WarbandGalleryUI.cs", "class WarbandGalleryUI", "WARBAND GALLERY");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/WarbandGrade.cs", "class WarbandGrade", "BandS");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/WarbandGrade.cs", "Great compounding", "Letter ceiling");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "WarbandGrade.FormatBreakdown", "Replace Oldest");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "WarbandCollectionCap", "DeleteSavedWarband");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class WarbandGalleryUI", "WARBAND GALLERY");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/WarbandGalleryUI.cs", "partial class WarbandGalleryUI", "missing-profile-types");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class WarbandGrade", "BandS");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/WarbandGrade.cs", "partial class WarbandGrade", "missing-profile-types");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "Great compounding", "Letter ceiling");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "WarbandGrade.FormatBreakdown", "Replace Oldest");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "WarbandCollectionCap", "DeleteSavedWarband");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "NoteGoldEarned", "SettleAbandonedLeftoverRun");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "SomersetUiPanelPreviewWindow", "SlotsPanel");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "Suggested art", "1920×1080");
@@ -1609,7 +1617,7 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/BattleBossDialogUI.cs", "class BattleBossDialogUI", "ShowForBoss");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchStageUIController.cs", "class ChurchStageUIController", "SomersetChurchUI");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/RelicManager.cs", "class RelicManager", "ApplyProfileRelics");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "legacyExtrasScroll", "profile-compile-errors");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "legacyExtrasScroll", "missing-profile-types");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/SinRuneManager.cs", "class SinRuneManager", "SinRuneManager");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/DemonicPactManager.cs", "class DemonicPactManager", "DemonicPactManager");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchPewLayout.cs", "class ChurchPewLayout", "SomersetPewLayout");
