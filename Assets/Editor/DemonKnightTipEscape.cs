@@ -1,3 +1,4 @@
+// tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Escape HardRestores SomersetRunes, PerkDraftManager, BattleBossDialogUI, ChurchStage, Relic, Sin, Pact, and ChurchPewLayout after Force Delete; SoftPromote Persist untouched.
@@ -168,7 +169,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "units-panel-close";
+    public const string TipPackageId = "warband-hp-persist";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -2727,6 +2728,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", unitsErrors));
             }
             catch (Exception ex) { log.AppendLine("Units-panel-close runtime restore: " + ex.Message); }
+            try
+            {
+                var hpErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreWarbandHpPersistRuntimeScripts(root, tip, hpErrors, null);
+                log.AppendLine("Warband-hp-persist runtime restore errors=" + hpErrors.Count);
+                if (hpErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", hpErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Warband-hp-persist runtime restore: " + ex.Message); }
             try
             {
                 var grudgeErrors = new System.Collections.Generic.List<string>();

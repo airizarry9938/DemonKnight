@@ -1,3 +1,4 @@
+// tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
@@ -213,6 +214,8 @@ namespace ArthurianAutobattler
         public string bountyTargetUnitId = "";
         public bool nextWaveFrontlineShieldActive;
         public bool victoryRewardPicked;
+        /// <summary>tip: warband-hp-persist — Heal a Selected Unit waits for a living warband pick.</summary>
+        public bool pendingVictoryHealPick;
         public int offeredVictoryReward0 = -1;
         public int offeredVictoryReward1 = -1;
         public int offeredVictoryReward2 = -1;
@@ -1133,6 +1136,26 @@ namespace ArthurianAutobattler
                     if (r != null && r.unitID == unitId) return r;
             }
             return null;
+        }
+
+        /// <summary>
+        /// tip: warband-hp-persist — write remaining battle HP onto the canonical warband / pew unit.
+        /// Dead units stay dead. Priest heals during battle are already in currentHealth.
+        /// </summary>
+        public void PersistWarbandHpFromBattle(
+            System.Collections.Generic.IEnumerable<CombatUnit> playerArmy,
+            HashSet<string> deadIds)
+        {
+            if (playerArmy == null) return;
+            var dead = deadIds ?? new HashSet<string>();
+            foreach (var u in playerArmy)
+            {
+                if (u == null || u.isDemon || string.IsNullOrEmpty(u.unitID)) continue;
+                RecruitInstance canonical = FindCanonicalRecruit(u.unitID);
+                if (canonical == null) continue;
+                bool died = !u.IsAlive || dead.Contains(u.unitID);
+                canonical.PersistBattleHp(u.currentHealth, u.maxHealth, !died);
+            }
         }
 
         /// <summary>tip: hearts-inline-lists — Deaths column header only (names live in UnitRosterList).</summary>

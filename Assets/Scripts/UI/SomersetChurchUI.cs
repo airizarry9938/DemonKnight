@@ -1,3 +1,4 @@
+// tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; unit panel and formation hide it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
@@ -4298,9 +4299,14 @@ public class SomersetChurchUI : MonoBehaviour
                                && ((Town != null && Town.playerGold >= trainCostLive)
                                    || (loopTrain != null && loopTrain.trainingVouchers > 0));
             // tip: train-live-refresh — button labels show live scout-safe totals (ATK 12 → ATK 30).
-            int liveHp = 0, liveAtk = 0;
+            int liveAtk = 0;
             float liveSpd = 0f;
-            if (scouted) selected.GetScoutKnownSheet(out liveHp, out liveAtk, out liveSpd);
+            int liveHpNow = 0, liveHpMax = 0;
+            if (scouted)
+            {
+                selected.GetDisplayHp(out liveHpNow, out liveHpMax);
+                selected.GetScoutKnownSheet(out int _, out liveAtk, out liveSpd);
+            }
             string trainLbl(string stat, string liveValue)
             {
                 if (!scouted) return $"{stat} (Scout)";
@@ -4316,7 +4322,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (trainTankButton != null)
             {
                 trainTankButton.interactable = canTrainPay;
-                ApplyHudButtonLabel(trainTankButton, trainLbl("HP", scouted ? liveHp.ToString() : ""));
+                ApplyHudButtonLabel(trainTankButton, trainLbl("HP", scouted ? $"{liveHpNow}/{liveHpMax}" : ""));
             }
             if (trainSpeedButton != null)
             {
@@ -4474,7 +4480,8 @@ public class SomersetChurchUI : MonoBehaviour
                 else
                 {
                     string loyal = n.primaryTrait == TraitTag.Loyalist ? " ★LOYALIST" : "";
-                    lines.Add($"{n.characterName}: {n.primaryTrait} HP {n.maxHealth} ATK {n.attackDamage}{loyal}");
+                    n.GetDisplayHp(out int nHp, out int nMax);
+                    lines.Add($"{n.characterName}: {n.primaryTrait} HP {nHp}/{nMax} ATK {n.attackDamage}{loyal}");
                 }
             }
 
@@ -5799,8 +5806,9 @@ public class SomersetChurchUI : MonoBehaviour
             if (m.HasScoutIntel)
             {
                 // tip: train-live-refresh — scout-safe base+Train/★ (no ×potential leak via GetEffective*).
-                m.GetScoutKnownSheet(out int hp, out int atk, out float _);
-                statsLine = $"HP {hp}  |  ATK {atk}";
+                m.GetDisplayHp(out int hpNow, out int hpMax);
+                m.GetScoutKnownSheet(out int _, out int atk, out float _);
+                statsLine = $"HP {hpNow}/{hpMax}  |  ATK {atk}";
                 growth = (m.trainedHP + m.trainedATK + m.trainedSPD) > 0
                                 || m.EffectiveVeteranRank > 0
                     ? $"\n<color=#B8E986>Trained HP+{m.trainedHP} ATK+{m.trainedATK} SPD+{m.trainedSPD}"
@@ -7197,6 +7205,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (recruit == null || !recruit.sponsorsEdgeOffered || recruit.hasSponsorsEdge) return;
             recruit.hasSponsorsEdge = true;
             recruit.maxHealth = Mathf.Max(1, Mathf.RoundToInt(recruit.maxHealth * 1.15f));
+            recruit.ScalePersistedHp(1.15f);
             recruit.attackDamage = Mathf.Max(1, Mathf.RoundToInt(recruit.attackDamage * 1.15f));
             if (Town != null)
             {

@@ -1,3 +1,4 @@
+// tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Play Mode applies saved Tab 9 panel slices and Tab 10 button fonts after profile script remap; SoftPromote Persist untouched.
@@ -185,7 +186,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "6ea54fe663443f7c8339e47af69d3149af25a7b8"; // pin → units-panel-close feature 6ea54fe
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "units-panel-close";
+    private const string ExpectedPackageId = "warband-hp-persist";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1260,6 +1261,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("offeredVictoryReward0", StringComparison.Ordinal) < 0
                 || body.IndexOf("offeredVictoryReward1", StringComparison.Ordinal) < 0
                 || body.IndexOf("offeredVictoryReward2", StringComparison.Ordinal) < 0
+                || body.IndexOf("pendingVictoryHealPick", StringComparison.Ordinal) < 0
+                || body.IndexOf("PersistWarbandHpFromBattle", StringComparison.Ordinal) < 0
                 || body.IndexOf("EffectiveFrontlineSize", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatVictoryGoldLedgerHeader", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatDeathsColumnHeader", StringComparison.Ordinal) < 0
@@ -1502,7 +1505,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("units-panel-close", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleWarbandExtrasPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitsListButton", StringComparison.Ordinal) < 0
-                || body.IndexOf("UnitsCloseX", StringComparison.Ordinal) < 0)
+                || body.IndexOf("UnitsCloseX", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetDisplayHp", StringComparison.Ordinal) < 0
+                || body.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -1970,6 +1975,16 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "GameDataTypes missing UiPanelDesignProfile / UiButtonDesignProfile / SomersetUiDesignApplier";
                 return false;
             }
+            // tip: warband-hp-persist — remaining HP fields + heal cards live in GameDataTypes.
+            if (body.IndexOf("hasPersistedHp", StringComparison.Ordinal) < 0
+                || body.IndexOf("GetBattleStartCurrentHealth", StringComparison.Ordinal) < 0
+                || body.IndexOf("HealSelectedUnit", StringComparison.Ordinal) < 0
+                || body.IndexOf("TryCompleteVictoryHealPick", StringComparison.Ordinal) < 0
+                || body.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing warband-hp-persist HP fields / heal cards";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase))
@@ -1978,9 +1993,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("fearPriceSchema", StringComparison.Ordinal) < 0
                 || body.IndexOf("wavesWonThisRun", StringComparison.Ordinal) < 0
                 || body.IndexOf("pewUnrecruitedWaves", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0
+                || body.IndexOf("hpPersistSchema", StringComparison.Ordinal) < 0
+                || body.IndexOf("hasPersistedHp", StringComparison.Ordinal) < 0)
             {
-                why = "WarbandAutosave missing fearPriceSchema / wavesWonThisRun / pewUnrecruitedWaves";
+                why = "WarbandAutosave missing fearPriceSchema / wavesWonThisRun / pewUnrecruitedWaves / hpPersistSchema";
                 return false;
             }
             return true;
@@ -3844,6 +3861,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreFearPriceRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreThiefIntelStopRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreUnitsPanelCloseRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreWarbandHpPersistRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5114,6 +5132,77 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (units-panel-close runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore units-panel-close runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: warband-hp-persist — rewrite remaining-HP fields, battle writeback, church HP display,
+    /// and victory heal cards with GameLoop callers. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreWarbandHpPersistRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/Persistence/WarbandAutosave.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/Combat/AutoBattlerEngine.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
+            "Assets/Scripts/Data/DraftCapRewards.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("hasPersistedHp", StringComparison.Ordinal) < 0
+                        || text.IndexOf("GetBattleStartCurrentHealth", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HealSelectedUnit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryCompleteVictoryHealPick", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing warband-hp-persist fields / heal cards");
+                if (rel.EndsWith("WarbandAutosave.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("hpPersistSchema", StringComparison.Ordinal) < 0
+                        || text.IndexOf("hasPersistedHp", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandAutosave missing hpPersistSchema / hasPersistedHp");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("pendingVictoryHealPick", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PersistWarbandHpFromBattle", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing pendingVictoryHealPick / PersistWarbandHpFromBattle");
+                if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("GetBattleStartCurrentHealth", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PersistWarbandHpFromBattle", StringComparison.Ordinal) < 0))
+                    throw new Exception("AutoBattlerEngine missing persisted HP start / writeback");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("GetDisplayHp", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing GetDisplayHp or Legends");
+                if (rel.EndsWith("MerlinResurrectionManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryCompleteVictoryHealPick", StringComparison.Ordinal) < 0
+                        || text.IndexOf("VictoryHealPickPanel", StringComparison.Ordinal) < 0))
+                    throw new Exception("Merlin missing victory heal pick");
+                if (rel.EndsWith("DraftCapRewards.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0)
+                    throw new Exception("DraftCapRewards missing warband-hp-persist tip");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore warband-hp-persist runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (warband-hp-persist runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore warband-hp-persist runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
@@ -7018,6 +7107,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    // tip: overhaul-autobattler-cs0246 — overhaul victory ledger no longer calls FlockEconomy.
                    // Accept the live BuildVictoryLedger body, or the retained FlockEconomy token for older tips.
                    && body.Contains("class AutoBattlerEngine")
+                   && body.Contains("GetBattleStartCurrentHealth")
+                   && body.Contains("PersistWarbandHpFromBattle")
                    && body.Contains("EnsureExists")
                    && body.Contains("BattleVideoWaitingForFirstFrame")
                    && body.Contains("march-sprite-highlight")

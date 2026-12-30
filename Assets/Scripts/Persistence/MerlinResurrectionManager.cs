@@ -1,3 +1,4 @@
+// tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
@@ -35,6 +36,7 @@
 // tip: draft-cap-rewards — draft cap 10/48, Units n/cap HUD, post-wave victory rewards; SoftPromote Persist untouched.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -2085,6 +2087,14 @@ namespace ArthurianAutobattler
                 Debug.LogWarning("[DemonKnight] StartNextTimelineRun ignored — night advance already in progress (duplicate click/listener).");
                 return;
             }
+            var pendingLoop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            if (pendingLoop != null && pendingLoop.pendingVictoryHealPick)
+            {
+                if (victoryRewardStatus != null)
+                    victoryRewardStatus.text = "Heal a Selected Unit — pick one living warband unit";
+                RefreshVictoryHealPick(pendingLoop);
+                return;
+            }
             advancingNight = true;
             try
             {
@@ -2266,6 +2276,9 @@ namespace ArthurianAutobattler
         TextMeshProUGUI[] victoryRewardHelps;
         Button[] victoryRewardButtons;
         TextMeshProUGUI victoryRewardStatus;
+        GameObject victoryHealPickPanel;
+        Transform victoryHealPickList;
+        readonly List<GameObject> victoryHealPickRows = new List<GameObject>();
 
         void EnsureKingsDraftButtons()
         {
@@ -2530,11 +2543,14 @@ namespace ArthurianAutobattler
             EnsureVictoryRewardCards();
             var loop = GameLoopManager.Instance;
             bool picked = loop != null && loop.victoryRewardPicked;
+            bool healPick = loop != null && loop.pendingVictoryHealPick;
             if (victoryRewardStatus != null)
             {
-                victoryRewardStatus.text = picked
-                    ? "Victory Reward taken. King's Draft still below."
-                    : "VICTORY REWARD — pick one card";
+                victoryRewardStatus.text = healPick
+                    ? "Heal a Selected Unit — pick one living warband unit"
+                    : picked
+                        ? "Victory Reward taken. King's Draft still below."
+                        : "VICTORY REWARD — pick one card";
             }
             for (int i = 0; i < DraftCapRewards.VictoryOfferCount; i++)
             {
@@ -2545,9 +2561,10 @@ namespace ArthurianAutobattler
                     FitCardHelpScroll(victoryRewardHelps[i]);
                 }
                 if (victoryRewardButtons != null && victoryRewardButtons[i] != null)
-                    victoryRewardButtons[i].interactable = !picked;
+                    victoryRewardButtons[i].interactable = !picked && !healPick;
             }
             HideLegacyThirdVictoryRewardCard(GetVictoryPanelHost());
+            RefreshVictoryHealPick(loop);
         }
 
         void OnPickVictoryReward(int index)
@@ -2588,6 +2605,122 @@ namespace ArthurianAutobattler
                 if (victoryRewardHelps != null) FitCardHelpScroll(victoryRewardHelps[i]);
             }
             HideLegacyThirdVictoryRewardCard(GetVictoryPanelHost());
+            var loop = GameLoopManager.Instance;
+            RefreshVictoryHealPick(loop);
+        }
+
+        void RefreshVictoryHealPick(GameLoopManager loop)
+        {
+            bool show = loop != null && loop.pendingVictoryHealPick && !loop.victoryRewardPicked;
+            Transform host = GetVictoryPanelHost();
+            if (host == null) return;
+            if (victoryHealPickPanel == null)
+            {
+                Transform existing = host.Find("VictoryHealPickPanel");
+                victoryHealPickPanel = existing != null
+                    ? existing.gameObject
+                    : new GameObject("VictoryHealPickPanel", typeof(RectTransform), typeof(Image));
+                if (existing == null) victoryHealPickPanel.transform.SetParent(host, false);
+                var img = victoryHealPickPanel.GetComponent<Image>();
+                if (img == null) img = victoryHealPickPanel.AddComponent<Image>();
+                img.color = new Color(0.08f, 0.07f, 0.04f, 0.94f);
+                img.raycastTarget = true;
+            }
+            if (victoryHealPickList == null && victoryHealPickPanel != null)
+            {
+                Transform found = victoryHealPickPanel.transform.Find("VictoryHealPickScroll/Viewport/VictoryHealPickList");
+                if (found != null) victoryHealPickList = found;
+            }
+            if (victoryHealPickList == null && victoryHealPickPanel != null)
+            {
+                var scrollGo = new GameObject("VictoryHealPickScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+                scrollGo.transform.SetParent(victoryHealPickPanel.transform, false);
+                var srt = scrollGo.GetComponent<RectTransform>();
+                srt.anchorMin = new Vector2(0.04f, 0.06f);
+                srt.anchorMax = new Vector2(0.96f, 0.94f);
+                srt.offsetMin = Vector2.zero;
+                srt.offsetMax = Vector2.zero;
+                scrollGo.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.03f, 0.4f);
+                var viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+                viewportGo.transform.SetParent(scrollGo.transform, false);
+                var vrt = viewportGo.GetComponent<RectTransform>();
+                vrt.anchorMin = Vector2.zero;
+                vrt.anchorMax = Vector2.one;
+                vrt.offsetMin = Vector2.zero;
+                vrt.offsetMax = Vector2.zero;
+                viewportGo.GetComponent<Image>().color = Color.white;
+                viewportGo.GetComponent<Mask>().showMaskGraphic = false;
+                var listGo = new GameObject("VictoryHealPickList", typeof(RectTransform));
+                listGo.transform.SetParent(viewportGo.transform, false);
+                victoryHealPickList = listGo.transform;
+                var lrt = listGo.GetComponent<RectTransform>();
+                lrt.anchorMin = new Vector2(0f, 1f);
+                lrt.anchorMax = new Vector2(1f, 1f);
+                lrt.pivot = new Vector2(0.5f, 1f);
+                lrt.offsetMin = Vector2.zero;
+                lrt.offsetMax = Vector2.zero;
+                var scroll = scrollGo.GetComponent<ScrollRect>();
+                scroll.viewport = vrt;
+                scroll.content = lrt;
+                scroll.horizontal = false;
+                scroll.vertical = true;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+            }
+            PlaceBand(victoryHealPickPanel.GetComponent<RectTransform>(), 0.14f, 0.86f, 0.264f, 0.430f);
+            victoryHealPickPanel.SetActive(show);
+            if (!show) return;
+            victoryHealPickPanel.transform.SetAsLastSibling();
+            var living = DraftCapRewards.CollectLivingWarband(loop);
+            int n = living.Count;
+            if (victoryHealPickList is RectTransform contentRt)
+            {
+                float h = Mathf.Max(120f, n * 36f);
+                contentRt.sizeDelta = new Vector2(0f, h);
+            }
+            while (victoryHealPickRows.Count < n)
+            {
+                int idx = victoryHealPickRows.Count;
+                var btn = EnsureDraftButton(
+                    victoryHealPickList, "VictoryHealPick_" + idx,
+                    "Heal",
+                    () => { });
+                victoryHealPickRows.Add(btn.gameObject);
+            }
+            for (int i = 0; i < victoryHealPickRows.Count; i++)
+            {
+                var row = victoryHealPickRows[i];
+                if (row == null) continue;
+                bool on = i < n;
+                row.SetActive(on);
+                if (!on) continue;
+                var unit = living[i];
+                unit.GetDisplayHp(out int hp, out int max);
+                string capturedId = unit.unitID;
+                var btn = row.GetComponent<Button>();
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                    btn.onClick.AddListener(() => OnPickVictoryHealUnit(capturedId));
+                }
+                var label = row.transform.Find("L")?.GetComponent<TextMeshProUGUI>();
+                if (label != null) label.text = $"{unit.characterName}  {hp}/{max}";
+                var rt = row.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.sizeDelta = new Vector2(-8f, 32f);
+                rt.anchoredPosition = new Vector2(0f, -4f - i * 36f);
+            }
+        }
+
+        void OnPickVictoryHealUnit(string unitId)
+        {
+            var loop = GameLoopManager.Instance;
+            if (DraftCapRewards.TryCompleteVictoryHealPick(loop, unitId, out string msg) && victoryRewardStatus != null)
+                victoryRewardStatus.text = msg;
+            RefreshVictoryRewardCards();
+            loop?.ResolveChurchUI()?.UpdateWarbandHudLabel();
+            loop?.AutosaveWarband();
         }
 
         static void HideLegacyThirdVictoryRewardCard(Transform host)
@@ -2608,6 +2741,7 @@ namespace ArthurianAutobattler
                     victoryRewardButtons[i].gameObject.SetActive(false);
             }
             HideLegacyThirdVictoryRewardCard(GetVictoryPanelHost());
+            if (victoryHealPickPanel != null) victoryHealPickPanel.SetActive(false);
         }
 
         void RefreshKingsDraftCard()
