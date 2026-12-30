@@ -204,7 +204,7 @@ public static class DemonKnightPackageVersion
 
     /// <summary>Fallback only — OnLoad prefers API tip + raw@main (never re-land breakglass).</summary>
     /// HardTip pin → panel-cutoff-slowdown feature d153dee. SoftPromote Persist untouched.
-    public const string HardTipSha = "ccff7930d014466bf6726e49c78efb7ef7db1b34";
+    public const string HardTipSha = "b4b391115b749e31512fe16bbffbbda7b865d3f0";
 
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
