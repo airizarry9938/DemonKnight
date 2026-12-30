@@ -1,4 +1,4 @@
-// tip: areliverivals-compile — RecruitInstance.AreLiveRivals compiles from GameDataTypes so thief-intel-stop Force Sync can grade rivalries; SoftPromote Persist untouched.
+// tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
@@ -190,10 +190,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "03e1718d7d0e5bc28fb646b40f87ed5653631986"; // pin → areliverivals-compile feature 03e1718
+    public const string HardTipCommitSha = "afee49c86df58d5683efe8a78224950d9b89bd5d"; // pin → drawstorymodetab-compile feature afee49c
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "areliverivals-compile";
+    private const string ExpectedPackageId = "drawstorymodetab-compile";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -219,6 +219,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "areliverivals-compile",
             "architect-ui-playmode-apply",
             "force-sync-cs0246-types",
             "architect-panel-design-sections",
@@ -2260,7 +2261,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("DrawHudButtonsTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("10 · HUD & Menu Buttons", StringComparison.Ordinal) < 0
                 || body.IndexOf("11 · Story Mode", StringComparison.Ordinal) < 0
-                || body.IndexOf("DrawStoryModeTab", StringComparison.Ordinal) < 0
+                || !StoryModeTabLivesOnArchitectWindow(body)
                 || body.IndexOf("corner left-bottom", StringComparison.Ordinal) < 0
                 || body.IndexOf("Accepts png, jpeg, and jpg", StringComparison.Ordinal) < 0
                 || body.IndexOf("SomersetUiPanelPreviewWindow", StringComparison.Ordinal) < 0
@@ -5467,8 +5468,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     throw new Exception("SomersetChurchUI missing extrasScroll CS0136 rename or Legends HUD");
                 if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("11 · Story Mode", StringComparison.Ordinal) < 0
-                        || text.IndexOf("DrawStoryModeTab", StringComparison.Ordinal) < 0))
-                    throw new Exception("Architect missing Story Mode tab");
+                        || !StoryModeTabLivesOnArchitectWindow(text)))
+                    throw new Exception("Architect missing Story Mode tab method on the window class");
                 WriteReplacing(dest, text, deleteFirst: true);
                 VerifyOnDisk(rel, dest, relaxPackageId: true);
                 if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
@@ -6628,6 +6629,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || archBody.IndexOf("PromoteSpriteCombatAnims", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("FlushDeferredSoftPromoteImports", StringComparison.Ordinal) < 0
                 || archBody.IndexOf("AdoptTypedProfilesFromDisk", StringComparison.Ordinal) < 0
+                || !StoryModeTabLivesOnArchitectWindow(archBody)
                 || (archBody.IndexOf("force-fusion-legend-gdt-embed", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("force-chardb-gdt-embed", StringComparison.Ordinal) < 0
                     && archBody.IndexOf("tab6-battle-combat-legend", StringComparison.Ordinal) < 0
@@ -8158,6 +8160,21 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         }
     }
 
+    /// <summary>
+    /// tip: drawstorymodetab-compile — Tab 11 method must live on the Architect window.
+    /// The OnGUI call alone is not enough: a body that appends DrawStoryModeTab after
+    /// the window class closes leaves CS0103. SoftPromote Persist untouched.
+    /// </summary>
+    public static bool StoryModeTabLivesOnArchitectWindow(string body)
+    {
+        if (string.IsNullOrEmpty(body)) return false;
+        int window = body.IndexOf("class ArthurianArtArchitectWindow", StringComparison.Ordinal);
+        int method = body.IndexOf("void DrawStoryModeTab", StringComparison.Ordinal);
+        int persist = body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal);
+        if (window < 0 || method < 0 || persist < 0) return false;
+        return window < method && method < persist;
+    }
+
     /// <summary>Tip Architect = single Sprite category, no paperdoll tab/generator.</summary>
     public static bool IsTipArchitectBody(string body)
     {
@@ -8195,7 +8212,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             || !body.Contains("DrawHudButtonsTab")
             || !body.Contains("10 · HUD & Menu Buttons")
             || !body.Contains("11 · Story Mode")
-            || !body.Contains("DrawStoryModeTab")
+            || !StoryModeTabLivesOnArchitectWindow(body)
             || !body.Contains("Preview Opening Story")
             || !body.Contains("Preview Closing Story")
             || !body.Contains("SomersetUiPanelPreviewWindow")
@@ -8429,7 +8446,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                           && body.Contains("10 · HUD & Menu Buttons")
                           && body.Contains("DrawHudButtonsTab")
                           && body.Contains("11 · Story Mode")
-                          && body.Contains("DrawStoryModeTab")
+                          && StoryModeTabLivesOnArchitectWindow(body)
                           && body.Contains("SomersetUiPanelPreviewWindow")
                           && body.Contains("enum ArchitectTab { Splicer, StagePlacer, SceneBackgrounds, ClassSprites, LegendPewPortraits, BattleGoodEvil, CombatTimeline, MusicPlaylist, UiPanels, HudButtons, StoryMode }");
             bool ui = body.Contains("UiBuildId");

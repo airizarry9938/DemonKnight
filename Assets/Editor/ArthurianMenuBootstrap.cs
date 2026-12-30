@@ -1,4 +1,4 @@
-// tip: areliverivals-compile — RecruitInstance.AreLiveRivals compiles from GameDataTypes so thief-intel-stop Force Sync can grade rivalries; SoftPromote Persist untouched.
+// tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
@@ -1485,7 +1485,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "areliverivals-compile";
+    const string DiagnoseExpectedPackageId = "drawstorymodetab-compile";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1577,7 +1577,8 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "thiefInfectionStoppedNotified", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "BlocksRepeatPewScout", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "9 · UI Panels", "10 · HUD & Menu Buttons");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "11 · Story Mode", "DrawStoryModeTab");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "11 · Story Mode", "void DrawStoryModeTab");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "DrawStoryModeTab is a member of ArthurianArtArchitectWindow", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class PlayerProfileStore", "SettleRunGold");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "partial class PlayerProfileStore", "missing-profile-types");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "partial class ConquestWarbandExport", "somerset-conquest-warband");

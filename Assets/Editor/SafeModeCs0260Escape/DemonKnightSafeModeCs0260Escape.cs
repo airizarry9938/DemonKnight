@@ -1,4 +1,4 @@
-// tip: areliverivals-compile — RecruitInstance.AreLiveRivals compiles from GameDataTypes so thief-intel-stop Force Sync can grade rivalries; SoftPromote Persist untouched.
+// tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
 // tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
@@ -59,7 +59,7 @@ public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
     /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
-    public const string PackageTipId = "areliverivals-compile";
+    public const string PackageTipId = "drawstorymodetab-compile";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
@@ -70,7 +70,7 @@ public static class DemonKnightSafeModeCs0260Escape
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     /// <summary>Updated to this tip feature SHA after ship pin; raw@main still preferred first.</summary>
-    public const string HardTipSha = "b4b391115b749e31512fe16bbffbbda7b865d3f0";
+    public const string HardTipSha = "afee49c86df58d5683efe8a78224950d9b89bd5d";
     const int DownloadTimeoutMs = 20000;
 
     const string SessionGate = "DemonKnight.SafeModeArthurianRestore.Done." + PackageTipId;
@@ -222,9 +222,13 @@ public static class DemonKnightSafeModeCs0260Escape
         string fixMissing = Path.Combine(root, "Assets", "Editor", "ArthurianFixMissingScripts.cs");
         string menuBoot = Path.Combine(root, "Assets", "Editor", "ArthurianMenuBootstrap.cs");
         string self = Path.Combine(root, "Assets", "Editor", "SafeModeCs0260Escape", "DemonKnightSafeModeCs0260Escape.cs");
+        string arch = Path.Combine(root, "Assets", "Editor", "ArthurianArtArchitectWindow.cs");
 
         if (!File.Exists(tipEsc) || !File.Exists(sync) || !File.Exists(menuLess) || !File.Exists(pv)
-            || !File.Exists(ensure) || !File.Exists(fixMissing) || !File.Exists(menuBoot) || !File.Exists(self))
+            || !File.Exists(ensure) || !File.Exists(fixMissing) || !File.Exists(menuBoot) || !File.Exists(self)
+            || !File.Exists(arch))
+            return true;
+        if (!StoryModeTabLivesOnArchitectWindow(File.ReadAllText(arch)))
             return true;
         if (NeedsRuntimeCompileTypes())
             return true;
@@ -557,6 +561,16 @@ public static class DemonKnightSafeModeCs0260Escape
             }
             return true;
         }
+        if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (body.IndexOf("11 · Story Mode", StringComparison.Ordinal) < 0
+                || !StoryModeTabLivesOnArchitectWindow(body))
+            {
+                why = "Architect missing Story Mode tab method on the window class";
+                return false;
+            }
+            return true;
+        }
         // Other Editor hosts: non-empty non-404 is enough (paired TipLadder set).
         if (body.Length < 40)
         {
@@ -564,6 +578,16 @@ public static class DemonKnightSafeModeCs0260Escape
             return false;
         }
         return true;
+    }
+
+    static bool StoryModeTabLivesOnArchitectWindow(string body)
+    {
+        if (string.IsNullOrEmpty(body)) return false;
+        int window = body.IndexOf("class ArthurianArtArchitectWindow", StringComparison.Ordinal);
+        int method = body.IndexOf("void DrawStoryModeTab", StringComparison.Ordinal);
+        int persist = body.IndexOf("class ArthurianArchitectBuildPersist", StringComparison.Ordinal);
+        if (window < 0 || method < 0 || persist < 0) return false;
+        return window < method && method < persist;
     }
 
     static bool MenuLessSyntaxOk(string body)
