@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -1485,7 +1486,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "drawstorymodetab-compile";
+    const string DiagnoseExpectedPackageId = "battle-moves-after-wave1";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1566,6 +1567,13 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "TryBlockPausedTownAction", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "ApplyHiddenThiefHighClassHire", "pewUnrecruitedWaves");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/BattlefieldVisualizer.cs", "ArmBattleVideoStartGate", "battleVideoCombatUnlocked");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/UnitVisualActor.cs", "ResetBattlePoseState", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/CombatPresentationPlayer.cs", "StopPlaybackAndUnlock", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PaperDollSeatView.cs", "ResetBattlePlayback", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "ArmBattleVideoStartGate", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/AutoBattlerEngine.cs", "ShowForBattle", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "battle-moves-after-wave1", "this runner stays active");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PewHireCostBadge", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "ApplyHiddenThiefHighClassHire", "PewHireCostBadge");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "pewUnrecruitedWaves", expectedTip);

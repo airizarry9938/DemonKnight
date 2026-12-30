@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -211,6 +212,12 @@ namespace ArthurianAutobattler
         private bool battleVideoLoggedFirstFrame;
         private bool battleVideoFrameReady;
         private bool battleVideoPlayRequested;
+        /// <summary>
+        /// After March releases the first-frame gate, combat must not freeze again
+        /// if ResolveArenaBindings restarts the video between waves.
+        /// tip: battle-moves-after-wave1
+        /// </summary>
+        bool battleVideoCombatUnlocked;
         bool battleCameraHeld;
         bool townCameraCaptured;
         float townOrthoSize = 5f;
@@ -359,7 +366,7 @@ namespace ArthurianAutobattler
 
         /// <summary>True while a clip was asked to play and no video frame has been copied yet.</summary>
         public bool BattleVideoWaitingForFirstFrame =>
-            battleVideoPlayRequested && !battleVideoFrameReady;
+            !battleVideoCombatUnlocked && battleVideoPlayRequested && !battleVideoFrameReady;
 
         private static Transform[] CollectSlots(Transform parent)
         {
@@ -832,6 +839,7 @@ namespace ArthurianAutobattler
                 playingVideoKey = null;
                 battleVideoPlayRequested = false;
                 battleVideoFrameReady = false;
+                battleVideoCombatUnlocked = true;
                 return;
             }
 
@@ -857,11 +865,20 @@ namespace ArthurianAutobattler
             if ((sameClip || sameUrl) && playingVideoKey == videoKey && videoPlayer.isPlaying)
             {
                 BindBattleVideoTexture();
-                if (battleVideoFrameReady) DimStillBehindVideo();
+                if (battleVideoFrameReady)
+                {
+                    DimStillBehindVideo();
+                    battleVideoCombatUnlocked = true;
+                }
                 SortBattleBackgroundPlanes();
                 return;
             }
 
+            // tip: battle-moves-after-wave1 — after EndBattle Stop(), Play() alone can stay
+            // paused. Prepare then Play so wave 2+ copies a first frame again.
+            bool needsPrepare = !videoPlayer.isPrepared
+                                || !(sameClip || sameUrl)
+                                || playingVideoKey != videoKey;
             if (clip != null)
             {
                 videoPlayer.source = VideoSource.VideoClip;
@@ -880,7 +897,9 @@ namespace ArthurianAutobattler
             battleVideoPlayRequested = true;
             battleVideoFrameReady = false;
             battleVideoLoggedFirstFrame = false;
-            if (!videoPlayer.isPlaying)
+            if (needsPrepare)
+                videoPlayer.Prepare();
+            else if (!videoPlayer.isPlaying)
                 videoPlayer.Play();
             // Keep the still fully visible until the first copied frame. Combat waits on that frame.
             SortBattleBackgroundPlanes();
@@ -898,6 +917,7 @@ namespace ArthurianAutobattler
             battleVideoLoggedFirstFrame = false;
             battleVideoFrameReady = false;
             battleVideoPlayRequested = false;
+            battleVideoCombatUnlocked = false;
             if (videoPlayer != null && (videoPlayer.isPlaying || videoPlayer.isPrepared))
                 videoPlayer.Stop();
             HideBattleVideoSurface();
@@ -935,6 +955,7 @@ namespace ArthurianAutobattler
             playingVideoKey = null;
             battleVideoPlayRequested = false;
             battleVideoFrameReady = false;
+            battleVideoCombatUnlocked = true;
             Debug.LogWarning("[DemonKnight] Battle video error: " + message);
             HideBattleVideoSurface();
             ApplyBackgroundArt();
@@ -1019,7 +1040,14 @@ namespace ArthurianAutobattler
             if (videoPlayer == null || battleVideoRT == null || battleVideoFrame == null) return;
             // Copy only while playing. isPrepared can be true before the first decoded frame,
             // and an empty RenderTexture would paint over the still.
-            if (!videoPlayer.isPlaying) return;
+            // tip: battle-moves-after-wave1 — a prepared player that stayed paused after Stop/Play
+            // still needs Play() before the next wave can copy a frame.
+            if (!videoPlayer.isPlaying)
+            {
+                if (battleVideoPlayRequested && videoPlayer.isPrepared)
+                    videoPlayer.Play();
+                return;
+            }
             if (!battleVideoRT.IsCreated()) return;
             if (battleVideoFrame.width != battleVideoRT.width || battleVideoFrame.height != battleVideoRT.height)
                 return;
@@ -1042,6 +1070,7 @@ namespace ArthurianAutobattler
             if (!battleVideoFrameReady && videoPlayer.isPlaying)
             {
                 battleVideoFrameReady = true;
+                battleVideoCombatUnlocked = true;
                 DimStillBehindVideo();
                 if (!battleVideoLoggedFirstFrame)
                 {
@@ -1055,6 +1084,17 @@ namespace ArthurianAutobattler
         public void ReleaseBattleVideoStartGate()
         {
             battleVideoPlayRequested = false;
+            battleVideoCombatUnlocked = true;
+        }
+
+        /// <summary>
+        /// Next March must wait for a fresh first frame. Combat stays unlocked only after
+        /// that wait finishes or times out.
+        /// tip: battle-moves-after-wave1
+        /// </summary>
+        public void ArmBattleVideoStartGate()
+        {
+            battleVideoCombatUnlocked = false;
         }
 
         void BindBattleVideoTexture()
@@ -1279,13 +1319,15 @@ namespace ArthurianAutobattler
         /// </summary>
         public void TriggerAttackLeap(CombatUnit attacker, CombatUnit target)
         {
-            if (this == null || !isActiveAndEnabled || attacker == null || target == null) return;
-            if (activeActors.TryGetValue(attacker.unitID, out var atk)
-                && activeActors.TryGetValue(target.unitID, out var def)
-                && atk != null && def != null)
-            {
+            if (this == null || attacker == null || target == null) return;
+            // tip: battle-moves-after-wave1 — later waves still leap even if a stale
+            // visualizer enable flag lagged behind the reactivated arena.
+            if (!isActiveAndEnabled)
+                gameObject.SetActive(true);
+            var atk = ResolveActor(attacker);
+            var def = ResolveActor(target);
+            if (atk != null && def != null)
                 atk.PlayAttackLunge(def.transform.position);
-            }
         }
 
         /// <summary>Hit flash / Tab 7 Get Hit on the unit that was struck. Empty Get Hit falls back to Defend.</summary>
@@ -1338,16 +1380,22 @@ namespace ArthurianAutobattler
         /// <summary>Miss face beat. Combat does not wait on this flash.</summary>
         public void TriggerMissVisual(CombatUnit actorUnit)
         {
-            if (this == null || !isActiveAndEnabled || actorUnit == null) return;
-            if (activeActors.TryGetValue(actorUnit.unitID, out var actor) && actor != null)
+            if (this == null || actorUnit == null) return;
+            if (!isActiveAndEnabled)
+                gameObject.SetActive(true);
+            var actor = ResolveActor(actorUnit);
+            if (actor != null)
                 actor.PlayMissBeat();
         }
 
         /// <summary>Heal face beat. Tab 7 heal slot if authored; popup still shows +N.</summary>
         public void TriggerHealVisual(CombatUnit healer)
         {
-            if (this == null || !isActiveAndEnabled || healer == null) return;
-            if (activeActors.TryGetValue(healer.unitID, out var actor) && actor != null)
+            if (this == null || healer == null) return;
+            if (!isActiveAndEnabled)
+                gameObject.SetActive(true);
+            var actor = ResolveActor(healer);
+            if (actor != null)
                 actor.PlayHealBeat();
         }
 

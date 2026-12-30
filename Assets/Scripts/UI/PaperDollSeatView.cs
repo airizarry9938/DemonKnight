@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -1185,6 +1186,32 @@ namespace ArthurianAutobattler
 
         public void LockBodySprite(bool locked) => lockBodySprite = locked;
 
+        /// <summary>
+        /// Battle spawn / next wave: drop Tab 7 lock, restore idle pose, keep facing scale.
+        /// tip: battle-moves-after-wave1
+        /// </summary>
+        public void ResetBattlePlayback()
+        {
+            lockBodySprite = false;
+            playingReveal = false;
+            if (proceduralRoutine != null)
+            {
+                StopCoroutine(proceduralRoutine);
+                proceduralRoutine = null;
+            }
+            state = AnimState.Idle;
+            stateTime = 0f;
+            if (homeBodySprite != null && !poseMulti)
+                SetLayerSprite(0, homeBodySprite);
+            if (baseCaptured)
+            {
+                transform.localScale = baseScale;
+                transform.localPosition = baseLocalPos;
+                transform.localRotation = Quaternion.identity;
+            }
+            enabled = true;
+        }
+
         /// <summary>Pew assign-only: breath bob OK, no library clip frames on body.</summary>
         public void ConfigureAssignedOnlyPaperDoll(PaperDollSeatView seat, RecruitInstance recruit)
         {
@@ -1236,6 +1263,7 @@ namespace ArthurianAutobattler
         public void ConfigureBattleActor(UnitVisualActor actor)
         {
             if (actor == null) return;
+            ResetBattlePlayback();
             uiMode = false;
             boundRecruit = null;
             // tip: tab6-battle-token-lock — NEVER load ModularSpriteLibrary for battle tokens.

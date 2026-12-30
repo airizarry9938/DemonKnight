@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -6948,7 +6949,8 @@ namespace ArthurianAutobattler
                 return existing;
             }
 
-            var go = new GameObject("BattleCombatLegendHUD", typeof(RectTransform));
+            var go = new GameObject("BattleCombatLegendHUD");
+            DontDestroyOnLoad(go);
             var hud = go.AddComponent<BattleCombatLegendHUD>();
             Instance = hud;
             hud.BuildUi();
@@ -6963,6 +6965,7 @@ namespace ArthurianAutobattler
                 return;
             }
             Instance = this;
+            DontDestroyOnLoad(gameObject);
             if (rootCanvas == null) BuildUi();
         }
 
@@ -6974,6 +6977,8 @@ namespace ArthurianAutobattler
         void Update()
         {
             var engine = FindFirstObjectByType<AutoBattlerEngine>();
+            // tip: battle-moves-after-wave1 — this runner stays active while the canvas hides,
+            // so wave 2 can show the legend again when isBattling becomes true.
             bool battling = engine != null && engine.isBattling;
             if (battling != visible)
             {
@@ -7189,9 +7194,13 @@ namespace ArthurianAutobattler
 
         void BuildUi()
         {
+            if (rootCanvas != null) return;
             var canvasGo = new GameObject("BattleCombatLegendCanvas",
                 typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            DontDestroyOnLoad(canvasGo);
+            // tip: battle-moves-after-wave1 — keep this HUD runner active while the canvas hides.
+            // Parenting the runner under the canvas made HideAfterBattle kill Update, so wave 2
+            // never brought the legend back after the first-frame wait.
+            canvasGo.transform.SetParent(transform, false);
             rootCanvas = canvasGo.GetComponent<Canvas>();
             rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             rootCanvas.sortingOrder = 320;
@@ -7199,8 +7208,6 @@ namespace ArthurianAutobattler
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
-
-            transform.SetParent(canvasGo.transform, false);
 
             // Toggle chip — bottom-left, always visible while battling.
             var toggleGo = new GameObject("LegendToggle", typeof(RectTransform), typeof(Image), typeof(Button));

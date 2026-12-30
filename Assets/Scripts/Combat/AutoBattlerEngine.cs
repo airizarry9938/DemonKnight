@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -329,7 +330,14 @@ namespace ArthurianAutobattler
             _phaseQueue = null;
             _phaseIndex = 0;
             _watchedBeatTimer = 0f;
+            _postAttackPauseTimer = 0f;
             isBattling = true;
+            // tip: battle-moves-after-wave1 — legend must come back after the video wait,
+            // and Tab 7 profiles must reload for the new wave's actors.
+            try { CombatPresentationPlayer.InvalidateCache(); }
+            catch { /* soft */ }
+            try { BattleCombatLegendHUD.Ensure()?.ShowForBattle(); }
+            catch { /* soft */ }
             // tip: negotiate-bribe — defer tags until visualizer has spawned actors.
             _pendingNegotiateLinkRoster = combatRoster;
             BattlefieldVisualizer.Instance?.EnsureParallaxHost();

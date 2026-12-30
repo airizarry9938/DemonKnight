@@ -1,3 +1,4 @@
+// tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
 // tip: profile-compile-errors — restore missing profile types through Force Sync; RelicManager keeps the readonly relic set; units extrasScroll locals stay unique; ResolveMainSha keeps a live main SHA; SoftPromote Persist untouched.
@@ -2982,8 +2983,10 @@ namespace ArthurianAutobattler
             battleEngine?.EnsureBattleHosts();
             var viz = BattlefieldVisualizer.Instance
                       ?? FindFirstObjectByType<BattlefieldVisualizer>();
-            if (viz != null && !viz.BattleVideoWaitingForFirstFrame)
-                viz.ApplyVideoBackground();
+            // tip: battle-moves-after-wave1 — wave 2+ must wait on a fresh first frame,
+            // then unlock combat even if ResolveArenaBindings restarts the player.
+            viz?.ArmBattleVideoStartGate();
+            viz?.ApplyVideoBackground();
             float waited = 0f;
             const float timeout = 2.5f;
             while (viz != null && viz.BattleVideoWaitingForFirstFrame && waited < timeout)
