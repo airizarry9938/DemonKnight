@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
@@ -124,7 +125,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     /// <summary>Visible in window title/header — must match DemonKnightPackageVersion.Id tip.</summary>
     // tip: architect-tab7-combat-timeline — Tab 7 combat timeline; SoftPromote Persist never edit.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string UiBuildId = "hardcore-profile-story";
+    public const string UiBuildId = "warband-gallery-grades";
     
     // tip: intel-unlock-stat-gates — SoftPromote Persist strings untouched (Id bumps only); intel unlock stat gates.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.

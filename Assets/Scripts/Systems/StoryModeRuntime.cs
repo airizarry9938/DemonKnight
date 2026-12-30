@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — opening and closing story as video or scripted unit events; SoftPromote Persist untouched.
 using System;
 using System.Collections;

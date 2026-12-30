@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
@@ -187,7 +188,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "993dc0d4927980955dd6b6d4a8bb5f54802df473"; // pin → hardcore-profile-story feature 993dc0d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "hardcore-profile-story";
+    private const string ExpectedPackageId = "warband-gallery-grades";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -2636,6 +2637,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/StoryModeRuntime.cs",
         "Assets/Scripts/Systems/HardcoreRunDirector.cs",
         "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+        "Assets/Scripts/Systems/WarbandGrade.cs",
+        "Assets/Scripts/UI/WarbandGalleryUI.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/TownsfolkPortraitView.cs",
         "Assets/Scripts/UI/VictoryStarBadge.cs",
@@ -2722,6 +2725,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/StoryModeRuntime.cs",
         "Assets/Scripts/Systems/HardcoreRunDirector.cs",
         "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+        "Assets/Scripts/Systems/WarbandGrade.cs",
+        "Assets/Scripts/UI/WarbandGalleryUI.cs",
         "Assets/Scripts/Combat/BattlefieldVisualizer.cs",
         "Assets/Scripts/Combat/BattleCombatLegendHUD.cs",
         "Assets/Scripts/Combat/UnitVisualActor.cs",
@@ -2823,6 +2828,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/Systems/StoryModeRuntime.cs",
         "Assets/Scripts/Systems/HardcoreRunDirector.cs",
         "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+        "Assets/Scripts/Systems/WarbandGrade.cs",
+        "Assets/Scripts/UI/WarbandGalleryUI.cs",
         "Assets/Scripts/UI/TownSplitUIController.cs",
         "Assets/Scripts/UI/LegendCodexUI.cs",
         "Assets/Scripts/UI/MenuListSortBar.cs",
@@ -3770,6 +3777,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (rel.EndsWith("StoryModeRuntime.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("HardcoreRunDirector.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("PlayerProfileBankUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("WarbandGrade.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (rel.EndsWith("WarbandGalleryUI.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("TownRNGGenerator.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: seatview-flashthief-cs0103 — never wipe TownsfolkVisualApplier (EnsureModularLayers needs LayerSet).
@@ -5250,7 +5259,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             "Assets/Scripts/Systems/StoryModeRuntime.cs",
             "Assets/Scripts/Systems/HardcoreRunDirector.cs",
             "Assets/Scripts/UI/PlayerProfileBankUI.cs",
+            "Assets/Scripts/Systems/WarbandGrade.cs",
+            "Assets/Scripts/UI/WarbandGalleryUI.cs",
             "Assets/Scripts/UI/MainMenuUI.cs",
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/Systems/ThiefTaxSystem.cs",
             "Assets/Scripts/Systems/GameLoopManager.cs",
             "Assets/Scripts/Persistence/MerlinResurrectionManager.cs",
             "Assets/Scripts/Persistence/WarbandAutosave.cs",
@@ -5281,16 +5294,31 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     throw new Exception("StoryModeRuntime missing opening / closing / credits");
                 if (rel.EndsWith("HardcoreRunDirector.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("BeginWaveTenVictory", StringComparison.Ordinal) < 0
-                        || text.IndexOf("Save Warband", StringComparison.Ordinal) < 0))
-                    throw new Exception("HardcoreRunDirector missing wave-10 save question");
+                        || text.IndexOf("Save Warband", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Replace Oldest", StringComparison.Ordinal) < 0))
+                    throw new Exception("HardcoreRunDirector missing wave-10 save question / grade");
                 if (rel.EndsWith("PlayerProfileBankUI.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("PROFILE BANK", StringComparison.Ordinal) < 0)
                     throw new Exception("PlayerProfileBankUI missing bank screen");
+                if (rel.EndsWith("WarbandGrade.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("class WarbandGrade", StringComparison.Ordinal) < 0
+                        || text.IndexOf("BandS", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandGrade missing letter bands");
+                if (rel.EndsWith("WarbandGalleryUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("WARBAND GALLERY", StringComparison.Ordinal) < 0)
+                    throw new Exception("WarbandGalleryUI missing gallery screen");
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("waveKillCount", StringComparison.Ordinal) < 0)
+                    throw new Exception("GameDataTypes missing wave kill counters");
+                if (rel.EndsWith("ThiefTaxSystem.cs", StringComparison.OrdinalIgnoreCase)
+                    && text.IndexOf("runThiefGoldStolen", StringComparison.Ordinal) < 0)
+                    throw new Exception("ThiefTaxSystem missing run thief gold tally");
                 if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("HideHardcoreRemovedButtons", StringComparison.Ordinal) < 0
                         || text.IndexOf("Profile Bank", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Warband Gallery", StringComparison.Ordinal) < 0
                         || text.IndexOf("EnsureEventSystem", StringComparison.Ordinal) < 0))
-                    throw new Exception("MainMenuUI missing hardcore menu / Profile Bank");
+                    throw new Exception("MainMenuUI missing hardcore menu / Profile Bank / Gallery");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("NoteGoldEarned", StringComparison.Ordinal) < 0
                         || text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
@@ -5303,8 +5331,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && text.IndexOf("ClearAllRunFiles", StringComparison.Ordinal) < 0)
                     throw new Exception("WarbandAutosave missing ClearAllRunFiles");
                 if (rel.EndsWith("AutoBattlerEngine.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("BeginWaveTenVictory", StringComparison.Ordinal) < 0)
-                    throw new Exception("AutoBattlerEngine missing wave-10 hardcore end");
+                    && (text.IndexOf("BeginWaveTenVictory", StringComparison.Ordinal) < 0
+                        || text.IndexOf("waveKillCount", StringComparison.Ordinal) < 0))
+                    throw new Exception("AutoBattlerEngine missing wave-10 hardcore end / kill tally");
                 if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("PlayerProfileStore.GetRuneRank", StringComparison.Ordinal) < 0)
                     throw new Exception("SomersetRunes missing profile rune ranks");

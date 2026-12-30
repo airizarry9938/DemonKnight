@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — player profile persists stats, banked gold, runes, and saved warbands; runs stay hardcore; SoftPromote Persist untouched.
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,11 @@ namespace ArthurianAutobattler
         public int unitCount;
         public string rosterSummary;
         public int wavesWon;
+        public string gradeLetter;
+        public int gradeScore;
+        public int goldEarned;
+        public string gradeBreakdown;
+        public string archivePath;
     }
 
     /// <summary>
@@ -60,6 +66,7 @@ namespace ArthurianAutobattler
     public static class PlayerProfileStore
     {
         public const string ProfileFileName = "somerset_player_profile.json";
+        public const int WarbandCollectionCap = 25;
         const string PrefsRunActive = "SomersetHardcoreRunActive";
         const string PrefsGoldEarned = "SomersetHardcoreGoldEarned";
         const string PrefsPurse = "SomersetHardcorePurse";
@@ -362,13 +369,102 @@ namespace ArthurianAutobattler
             }
         }
 
-        public static void RememberSavedWarband(SavedWarbandRecord rec)
+        public static int SavedWarbandCount
         {
-            if (rec == null) return;
+            get
+            {
+                var p = Current;
+                return p.savedWarbands != null ? p.savedWarbands.Count : 0;
+            }
+        }
+
+        public static bool CollectionIsFull => SavedWarbandCount >= WarbandCollectionCap;
+
+        public static SavedWarbandRecord FindSavedWarband(string warbandId)
+        {
+            if (string.IsNullOrEmpty(warbandId)) return null;
+            var list = Current.savedWarbands;
+            if (list == null) return null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] != null && list[i].warbandId == warbandId)
+                    return list[i];
+            }
+            return null;
+        }
+
+        public static SavedWarbandRecord OldestSavedWarband()
+        {
+            var list = Current.savedWarbands;
+            if (list == null || list.Count == 0) return null;
+            SavedWarbandRecord oldest = null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var rec = list[i];
+                if (rec == null) continue;
+                if (oldest == null
+                    || string.CompareOrdinal(rec.savedAtUtc ?? "", oldest.savedAtUtc ?? "") < 0)
+                    oldest = rec;
+            }
+            return oldest;
+        }
+
+        public static bool RememberSavedWarband(SavedWarbandRecord rec, bool replaceOldestIfFull)
+        {
+            if (rec == null) return false;
             var p = Current;
+            if (p.savedWarbands.Count >= WarbandCollectionCap)
+            {
+                if (!replaceOldestIfFull) return false;
+                var oldest = OldestSavedWarband();
+                if (oldest != null) DeleteSavedWarband(oldest.warbandId);
+            }
+            if (p.savedWarbands.Count >= WarbandCollectionCap) return false;
             p.savedWarbands.Add(rec);
             p.warbandsSaved = p.savedWarbands.Count;
             Save();
+            return true;
+        }
+
+        /// <summary>Gallery delete only. Does not resume a run or grant gold.</summary>
+        public static bool DeleteSavedWarband(string warbandId)
+        {
+            if (string.IsNullOrEmpty(warbandId)) return false;
+            var p = Current;
+            int idx = -1;
+            SavedWarbandRecord rec = null;
+            for (int i = 0; i < p.savedWarbands.Count; i++)
+            {
+                if (p.savedWarbands[i] != null && p.savedWarbands[i].warbandId == warbandId)
+                {
+                    idx = i;
+                    rec = p.savedWarbands[i];
+                    break;
+                }
+            }
+            if (idx < 0) return false;
+            p.savedWarbands.RemoveAt(idx);
+            p.warbandsSaved = p.savedWarbands.Count;
+            Save();
+            TryDeleteArchive(rec);
+            return true;
+        }
+
+        static void TryDeleteArchive(SavedWarbandRecord rec)
+        {
+            if (rec == null) return;
+            string path = !string.IsNullOrEmpty(rec.archivePath) ? rec.archivePath : rec.exportPath;
+            if (string.IsNullOrEmpty(path)) return;
+            try
+            {
+                if (System.IO.File.Exists(path)
+                    && path.IndexOf("somerset_conquest_warbands", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    System.IO.File.Delete(path);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[DemonKnight] Gallery archive delete: " + ex.Message);
+            }
         }
 
         /// <summary>Copy purchased profile modifiers onto the fresh run. Church loop stays perk/rune menu free.</summary>

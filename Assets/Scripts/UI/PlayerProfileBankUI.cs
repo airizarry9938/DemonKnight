@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — profile bank buys runes, perks, relics, and bank upgrades; church loop stays purchase-free; SoftPromote Persist untouched.
 using UnityEngine;
 using UnityEngine.UI;

@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — write a conquest-import warband JSON after a saved 10th-wave win; SoftPromote Persist untouched.
 using System;
 using System.Collections.Generic;
@@ -58,6 +59,8 @@ namespace ArthurianAutobattler
         public int wavesWon;
         public int goldEarnedThisRun;
         public int unitCount;
+        public string gradeLetter;
+        public int gradeScore;
         public List<ConquestWarbandUnit> units = new List<ConquestWarbandUnit>();
     }
 
@@ -157,8 +160,23 @@ namespace ArthurianAutobattler
 
         public static bool TrySaveWarband(GameLoopManager loop, out string writtenPath, out int unitCount)
         {
+            return TrySaveWarband(loop, null, replaceOldestIfFull: false, out writtenPath, out unitCount);
+        }
+
+        public static bool TrySaveWarband(
+            GameLoopManager loop,
+            WarbandGradeResult grade,
+            bool replaceOldestIfFull,
+            out string writtenPath,
+            out int unitCount)
+        {
             writtenPath = LatestPath;
             unitCount = 0;
+            if (PlayerProfileStore.CollectionIsFull && !replaceOldestIfFull)
+            {
+                Debug.LogWarning("[DemonKnight] Warband collection full — save refused until a slot is freed or replaced.");
+                return false;
+            }
             var members = CollectLivingWarband(loop);
             var file = new ConquestWarbandFile
             {
@@ -168,6 +186,8 @@ namespace ArthurianAutobattler
                 sourceGame = "Last Knights of Somerset",
                 wavesWon = loop != null ? Mathf.Max(0, loop.wavesWonThisRun) : 10,
                 goldEarnedThisRun = PlayerProfileStore.GoldEarnedThisRun,
+                gradeLetter = grade != null ? grade.letter : "",
+                gradeScore = grade != null ? grade.score : 0,
                 units = new List<ConquestWarbandUnit>()
             };
             var names = new StringBuilder();
@@ -188,15 +208,24 @@ namespace ArthurianAutobattler
                 string archive = Path.Combine(ArchiveFolder, "warband_" + stamp + ".json");
                 File.WriteAllText(archive, json);
                 writtenPath = LatestPath;
-                PlayerProfileStore.RememberSavedWarband(new SavedWarbandRecord
+                if (!PlayerProfileStore.RememberSavedWarband(new SavedWarbandRecord
                 {
                     warbandId = stamp,
                     savedAtUtc = file.exportedAtUtc,
                     exportPath = LatestPath,
+                    archivePath = archive,
                     unitCount = unitCount,
                     rosterSummary = names.ToString(),
-                    wavesWon = file.wavesWon
-                });
+                    wavesWon = file.wavesWon,
+                    gradeLetter = file.gradeLetter,
+                    gradeScore = file.gradeScore,
+                    goldEarned = file.goldEarnedThisRun,
+                    gradeBreakdown = WarbandGrade.FormatBreakdown(grade)
+                }, replaceOldestIfFull))
+                {
+                    Debug.LogWarning("[DemonKnight] Profile collection refused this warband save.");
+                    return false;
+                }
                 Debug.Log("[DemonKnight] Conquest warband saved (" + unitCount + ") → " + LatestPath
                           + " archive=" + archive);
                 return true;

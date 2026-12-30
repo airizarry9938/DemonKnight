@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: seatview-flashthief-cs0103 — LayerSet stays with PaperDollSeatView.EnsureModularLayers; SoftPromote Persist untouched.
 using UnityEngine;

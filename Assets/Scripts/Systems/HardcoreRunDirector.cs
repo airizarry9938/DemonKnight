@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — wave 10 asks to save the warband, then win screen, closing story, credits; SoftPromote Persist untouched.
 using System;
 using UnityEngine;
@@ -19,8 +20,13 @@ namespace ArthurianAutobattler
         Button yesButton;
         Button noButton;
         Button continueButton;
+        Button replaceButton;
+        Button refuseButton;
         Action pendingChoice;
         bool busy;
+        int pendingWaves;
+        int pendingWaveGold;
+        WarbandGradeResult pendingGrade;
 
         public static HardcoreRunDirector EnsureExists()
         {
@@ -53,6 +59,10 @@ namespace ArthurianAutobattler
             if (busy) return;
             busy = true;
             EnsureUi();
+            pendingWaves = wavesCleared;
+            pendingWaveGold = goldEarned;
+            var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            pendingGrade = WarbandGrade.GradeRun(loop);
             ShowSaveQuestion(wavesCleared, goldEarned);
         }
 
@@ -81,9 +91,10 @@ namespace ArthurianAutobattler
                 "<b>SOMERSET HELD</b>\n\n"
                 + "Wave " + wavesCleared + " is won. This hardcore run is over.\n"
                 + "Living warband: " + living + ".\n\n"
+                + WarbandGrade.FormatBreakdown(pendingGrade) + "\n\n"
                 + "Save this warband for the conquest game?\n"
                 + "If you finish without saving, this warband is lost forever.";
-            SetButtons(saveAsk: true, continueLabel: null);
+            SetButtons(saveAsk: true, continueLabel: null, replaceAsk: false);
             yesButton.onClick.RemoveAllListeners();
             noButton.onClick.RemoveAllListeners();
             yesButton.onClick.AddListener(() => OnSaveChoice(true, wavesCleared, goldEarned));
@@ -93,11 +104,16 @@ namespace ArthurianAutobattler
         void OnSaveChoice(bool save, int wavesCleared, int goldEarned)
         {
             string extra = "";
+            if (save && PlayerProfileStore.CollectionIsFull)
+            {
+                ShowReplaceQuestion();
+                return;
+            }
             if (save)
             {
                 var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
-                if (ConquestWarbandExport.TrySaveWarband(loop, out string path, out int n))
-                    extra = "Warband saved (" + n + " units).\n" + path;
+                if (ConquestWarbandExport.TrySaveWarband(loop, pendingGrade, false, out string path, out int n))
+                    extra = "Warband saved (" + n + " units, grade " + pendingGrade.letter + ").\n" + path;
                 else
                     extra = "Warband save failed. The warband is lost.";
             }
@@ -115,6 +131,52 @@ namespace ArthurianAutobattler
             ShowWinScreen(wavesCleared, goldEarned, banked, extra);
         }
 
+        void ShowReplaceQuestion()
+        {
+            EnsureUi();
+            root.SetActive(true);
+            var oldest = PlayerProfileStore.OldestSavedWarband();
+            string oldestLine = oldest != null
+                ? (oldest.gradeLetter ?? "—") + " · " + oldest.unitCount + " units · " + (oldest.rosterSummary ?? "")
+                : "(unknown)";
+            bodyText.text =
+                "<b>GALLERY FULL</b>\n\n"
+                + "The warband collection holds " + PlayerProfileStore.WarbandCollectionCap + " saved warbands.\n"
+                + "Replace the oldest saved warband?\n\n"
+                + "Oldest: " + oldestLine + "\n\n"
+                + "If you refuse, this new warband is lost forever.\n"
+                + "Gallery viewing and delete cannot continue a run.";
+            SetButtons(saveAsk: false, continueLabel: null, replaceAsk: true);
+            replaceButton.onClick.RemoveAllListeners();
+            refuseButton.onClick.RemoveAllListeners();
+            replaceButton.onClick.AddListener(() => FinishSaveAfterReplace(true));
+            refuseButton.onClick.AddListener(() => FinishSaveAfterReplace(false));
+        }
+
+        void FinishSaveAfterReplace(bool replace)
+        {
+            string extra;
+            if (replace)
+            {
+                var loop = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+                if (ConquestWarbandExport.TrySaveWarband(loop, pendingGrade, true, out string path, out int n))
+                    extra = "Oldest warband replaced. Saved " + n + " units, grade " + pendingGrade.letter + ".\n" + path;
+                else
+                    extra = "Replace failed. The warband is lost.";
+            }
+            else
+            {
+                extra = "Collection full. This warband was not saved and is lost forever.";
+            }
+            var loopEnd = GameLoopManager.Instance ?? FindFirstObjectByType<GameLoopManager>();
+            int purse = loopEnd?.townUI != null ? loopEnd.townUI.playerGold : 0;
+            int banked = PlayerProfileStore.IsRunActive
+                ? PlayerProfileStore.SettleRunGold(purse, won: true)
+                : 0;
+            WarbandAutosave.ClearAllRunFiles();
+            ShowWinScreen(pendingWaves, pendingWaveGold, banked, extra);
+        }
+
         void ShowWinScreen(int wavesCleared, int goldEarned, int banked, string extra)
         {
             EnsureUi();
@@ -122,13 +184,14 @@ namespace ArthurianAutobattler
             var p = PlayerProfileStore.Current;
             bodyText.text =
                 "<b>VICTORY — THE 10th WAVE</b>\n\n"
+                + WarbandGrade.FormatBreakdown(pendingGrade) + "\n\n"
                 + extra + "\n\n"
                 + "Wave gold this fight: +" + goldEarned + "g\n"
                 + "Earned gold banked to profile: +" + banked + "g\n"
                 + "Profile bank: " + p.goldBank + "g\n"
                 + "Runs won: " + p.runsWon + "\n\n"
                 + "The winning vigil ends. Closing story follows.";
-            SetButtons(saveAsk: false, continueLabel: "Continue");
+            SetButtons(saveAsk: false, continueLabel: "Continue", replaceAsk: false);
             continueButton.onClick.RemoveAllListeners();
             continueButton.onClick.AddListener(PlayClosingThenCredits);
         }
@@ -194,16 +257,20 @@ namespace ArthurianAutobattler
             yesButton = MakeButton(root.transform, "SaveWarbandYes", "Save Warband", new Vector2(-160f, 80f));
             noButton = MakeButton(root.transform, "SaveWarbandNo", "Do Not Save", new Vector2(160f, 80f));
             continueButton = MakeButton(root.transform, "WinContinue", "Continue", new Vector2(0f, 80f));
+            replaceButton = MakeButton(root.transform, "ReplaceOldest", "Replace Oldest", new Vector2(-160f, 80f));
+            refuseButton = MakeButton(root.transform, "RefuseSave", "Refuse Save", new Vector2(160f, 80f));
             root.SetActive(false);
         }
 
-        void SetButtons(bool saveAsk, string continueLabel)
+        void SetButtons(bool saveAsk, string continueLabel, bool replaceAsk)
         {
             if (yesButton != null) yesButton.gameObject.SetActive(saveAsk);
             if (noButton != null) noButton.gameObject.SetActive(saveAsk);
+            if (replaceButton != null) replaceButton.gameObject.SetActive(replaceAsk);
+            if (refuseButton != null) refuseButton.gameObject.SetActive(replaceAsk);
             if (continueButton != null)
             {
-                continueButton.gameObject.SetActive(!saveAsk);
+                continueButton.gameObject.SetActive(!saveAsk && !replaceAsk);
                 var tmp = continueButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (tmp != null && !string.IsNullOrEmpty(continueLabel)) tmp.text = continueLabel;
             }

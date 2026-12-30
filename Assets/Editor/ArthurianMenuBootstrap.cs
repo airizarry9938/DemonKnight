@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
@@ -1459,7 +1460,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "hardcore-profile-story";
+    const string DiagnoseExpectedPackageId = "warband-gallery-grades";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1523,6 +1524,11 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "BeginWaveTenVictory", "Save Warband");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PlayerProfileBankUI.cs", "class PlayerProfileBankUI", "PROFILE BANK");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "HideHardcoreRemovedButtons", "Profile Bank");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "Warband Gallery", "EnsureWarbandGalleryButton");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/WarbandGalleryUI.cs", "class WarbandGalleryUI", "WARBAND GALLERY");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/WarbandGrade.cs", "class WarbandGrade", "BandS");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "WarbandGrade.FormatBreakdown", "Replace Oldest");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "WarbandCollectionCap", "DeleteSavedWarband");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "NoteGoldEarned", "SettleAbandonedLeftoverRun");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "SomersetUiPanelPreviewWindow", "SlotsPanel");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "Suggested art", "1920×1080");

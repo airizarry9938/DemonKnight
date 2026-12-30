@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
@@ -306,6 +307,7 @@ namespace ArthurianAutobattler
             int before = town.playerGold;
             town.playerGold = Mathf.Max(0, before - total);
             int stolen = before - town.playerGold;
+            if (stolen > 0) loop.runThiefGoldStolen += stolen;
             try { town.UpdateHUD(); } catch { /* soft */ }
 
             var church = loop.ResolveChurchUI() ?? Object.FindFirstObjectByType<SomersetChurchUI>();

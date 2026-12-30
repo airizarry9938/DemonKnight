@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
@@ -232,6 +233,12 @@ namespace ArthurianAutobattler
         public int wavesWonThisRun;
         /// <summary>tip: hardcore-profile-story — gold actually awarded this run (not starting 240g).</summary>
         public int goldEarnedThisRun;
+        /// <summary>tip: warband-gallery-grades — run combat and thievery tallies for the wave-10 grade.</summary>
+        public int runAttackCount;
+        public int runDefendCount;
+        public int runMissCount;
+        public int runKillCount;
+        public int runThiefGoldStolen;
 
         /// <summary>
         /// Set true when a March/AutoBattle wave starts. Cleared only after
@@ -658,6 +665,11 @@ namespace ArthurianAutobattler
             currentNight = 1;
             wavesWonThisRun = 0;
             goldEarnedThisRun = 0;
+            runAttackCount = 0;
+            runDefendCount = 0;
+            runMissCount = 0;
+            runKillCount = 0;
+            runThiefGoldStolen = 0;
             PlayerProfileStore.BeginRun();
             PlayerProfileStore.ApplyPurchasesToNewRun();
             thiefInfectionStoppedNotified = false;
@@ -1103,6 +1115,11 @@ namespace ArthurianAutobattler
                     if (string.IsNullOrEmpty(entry.characterName))
                         entry.characterName = canonical.characterName;
                 }
+
+                runAttackCount += Mathf.Max(0, u.waveAttackCount);
+                runDefendCount += Mathf.Max(0, u.waveDefendCount);
+                runMissCount += Mathf.Max(0, u.waveMissCount);
+                runKillCount += Mathf.Max(0, u.waveKillCount);
 
                 if (died)
                 {

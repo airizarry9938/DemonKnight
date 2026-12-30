@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
@@ -354,6 +355,7 @@ namespace ArthurianAutobattler
             HideDifficultyPanel();
             HideHardcoreRemovedButtons();
             EnsureProfileBankButton();
+            EnsureWarbandGalleryButton();
             EnsureParchmentBuilt();
             EnsureAudioTogglesBuilt();
             EnsureUnitInfoDockBuilt();
@@ -436,6 +438,7 @@ namespace ArthurianAutobattler
             saveGameButton?.onClick.AddListener(() => OpenSlots(loadMode: false));
             HideHardcoreRemovedButtons();
             EnsureProfileBankButton();
+            EnsureWarbandGalleryButton();
             restartButton?.onClick.RemoveAllListeners();
             restartButton?.onClick.AddListener(OnRestart);
             quitButton?.onClick.RemoveAllListeners();
@@ -707,6 +710,7 @@ namespace ArthurianAutobattler
         }
 
         Button profileBankButton;
+        Button warbandGalleryButton;
 
         void EnsureProfileBankButton()
         {
@@ -724,6 +728,25 @@ namespace ArthurianAutobattler
             {
                 PlayerProfileBankUI.EnsureExists().Show();
                 SetStatus("Profile Bank — buy runes and items with banked gold.");
+            });
+        }
+
+        void EnsureWarbandGalleryButton()
+        {
+            if (menuRoot == null) return;
+            if (warbandGalleryButton == null)
+            {
+                var existing = menuRoot.transform.Find("WarbandGallery");
+                if (existing != null) warbandGalleryButton = existing.GetComponent<Button>();
+            }
+            if (warbandGalleryButton == null)
+                warbandGalleryButton = MakeButton(menuRoot.transform, "WarbandGallery", "Warband Gallery", new Vector2(0f, -250f));
+            warbandGalleryButton.gameObject.SetActive(true);
+            warbandGalleryButton.onClick.RemoveAllListeners();
+            warbandGalleryButton.onClick.AddListener(() =>
+            {
+                WarbandGalleryUI.EnsureExists().Show();
+                SetStatus("Warband Gallery — view, sort, or delete saved warbands. No run continue.");
             });
         }
 

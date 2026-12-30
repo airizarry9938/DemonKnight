@@ -1,3 +1,4 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
@@ -899,6 +900,12 @@ namespace ArthurianAutobattler
         void ResolveDiceTurn(CombatUnit actor, List<CombatUnit> allies, List<CombatUnit> enemies)
         {
             BattleDiceFace face = RollActionDie(actor);
+            if (actor != null && !actor.isDemon)
+            {
+                if (face == BattleDiceFace.Block) actor.waveDefendCount++;
+                else if (face == BattleDiceFace.Miss) actor.waveMissCount++;
+                else if (face == BattleDiceFace.Attack) actor.waveAttackCount++;
+            }
             switch (face)
             {
                 case BattleDiceFace.Block:
@@ -1472,6 +1479,8 @@ namespace ArthurianAutobattler
             }
 
             bool killed = target.currentHealth <= 0;
+            if (killed && attacker != null && !attacker.isDemon && target != null && target.isDemon)
+                attacker.waveKillCount++;
             if (killed) HandleUnitDeath(target);
 
             // TitheBearer: +5g on demon kill.
