@@ -1,3 +1,4 @@
+// tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — wave 10 asks to save the warband, then win screen, closing story, credits; SoftPromote Persist untouched.
 using System;

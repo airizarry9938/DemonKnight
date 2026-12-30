@@ -1,3 +1,4 @@
+// tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: force-ensure-quiet-remap-api / force-church-enter-hardwrite / force-sync-tip-latch / fix-church-enter-remap-reload / fix-church-stagelayout-remap / force-profile-monoscript-remap — Classic Unity MonoScript filename for ScriptableObject m_Script.

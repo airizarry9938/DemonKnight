@@ -1,3 +1,4 @@
+// tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
@@ -1460,7 +1461,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "warband-gallery-grades";
+    const string DiagnoseExpectedPackageId = "warband-grade-ceiling";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1527,6 +1528,7 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "Warband Gallery", "EnsureWarbandGalleryButton");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/WarbandGalleryUI.cs", "class WarbandGalleryUI", "WARBAND GALLERY");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/WarbandGrade.cs", "class WarbandGrade", "BandS");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/WarbandGrade.cs", "Great compounding", "Letter ceiling");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "WarbandGrade.FormatBreakdown", "Replace Oldest");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "WarbandCollectionCap", "DeleteSavedWarband");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "NoteGoldEarned", "SettleAbandonedLeftoverRun");
