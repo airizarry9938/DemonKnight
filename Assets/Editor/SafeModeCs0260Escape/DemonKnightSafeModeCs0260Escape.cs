@@ -1,3 +1,4 @@
+// tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
 // tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
@@ -66,7 +67,7 @@ public static class DemonKnightSafeModeCs0260Escape
 {
     public const string TipId = "fix-gameloop-exception-cs0246";
     /// <summary>Current Force Sync package. Disk health must not require the stale TipId above.</summary>
-    public const string PackageTipId = "hub-menu-pew-size";
+    public const string PackageTipId = "pew-exit-size";
     // tip: fix-church-backdrop-seats — TipId + HardWrite Editor tip set; SoftPromote Persist untouched.
     // tip: safe-mode-arthurian-menu-restore — FULL Editor tip HardWrite from SafeMode asmdef; SoftPromote Persist untouched.
     // tip: safe-mode-cs0260-escape — prior Character* / GDT CS0260-only escape; SoftPromote Persist untouched.
@@ -77,7 +78,7 @@ public static class DemonKnightSafeModeCs0260Escape
     const string Repo = "airizarry9938/DemonKnight";
     const string RawBase = "https://raw.githubusercontent.com/" + Repo + "/";
     /// <summary>Updated to this tip feature SHA after ship pin; raw@main still preferred first.</summary>
-    public const string HardTipSha = "c210ac99b066b713fae80e40ece64173e233efc5";
+    public const string HardTipSha = "8942f751890163928a17d9868c7187a1112bbb0d";
     const int DownloadTimeoutMs = 20000;
 
     const string SessionGate = "DemonKnight.SafeModeArthurianRestore.Done." + PackageTipId;

@@ -1,3 +1,4 @@
+// tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
 // tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
@@ -1492,7 +1493,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "hub-menu-pew-size";
+    const string DiagnoseExpectedPackageId = "pew-exit-size";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1623,6 +1624,7 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PointerOverChurchStage", "church-warband-info-split");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "UpdateChurchHoverDock", "church-pew-hover-only");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PointerOverHubMenu", "hub-menu-pew-size");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "pew-exit-size", "pew-exit-size");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PaperDollSeatView.cs", "scaleOnHover", "warband-panel-freeze");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "Great compounding", "Letter ceiling");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "WarbandGrade.FormatBreakdown", "Replace Oldest");

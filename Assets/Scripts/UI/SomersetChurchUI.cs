@@ -1,3 +1,4 @@
+// tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
 // tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
@@ -3786,9 +3787,10 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// Church hover docks info Left while the pointer is on the church or the info box.
+        /// Church hover docks info Left. Leaving the pew area must not restore or relayout pews.
         /// Hub menu hover and hub menu selection leave the pew scene at its current size.
         /// Hover and pointer exit never close panels.
+        /// tip: pew-exit-size — pointer exit from pews keeps ChurchBackground and pew size.
         /// </summary>
         void UpdateChurchHoverDock()
         {
@@ -3798,7 +3800,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (WarbandPanelIsOpen() || warbandInfoVisible) return;
             if (diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen || warbandExtrasUserOpen) return;
             bool infoOpen = dossierModal != null && dossierModal.activeInHierarchy;
-            bool wantSqueeze = infoOpen && (PointerOverChurchStage() || PointerOverUnitInfo());
+            // Keep squeeze while church info stays open. Pointer exit from pews must not grow the stage.
+            bool wantSqueeze = infoOpen;
             if (wantSqueeze == lastChurchSqueezed && !pewsNeedDockRelayout) return;
             ApplyUnitInfoDockLayout();
         }
@@ -7444,13 +7447,12 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 UnitInfoDock.Load();
                 bool infoVisible = dossierModal != null && dossierModal.activeInHierarchy;
-                // Squeeze only while the pointer is on the church or the docked info box.
+                // Squeeze while church info is open. Leaving pews must not unsqueeze or relayout.
                 // Hub menu hover / selection never changes this squeeze.
                 bool squeezeChurch = infoVisible
                     && !WarbandPanelIsOpen()
                     && !warbandInfoVisible
-                    && !HubKeepsChurchPewSize()
-                    && (PointerOverChurchStage() || PointerOverUnitInfo());
+                    && !HubKeepsChurchPewSize();
                 bool needSeatRelayout = pewsNeedDockRelayout
                     || lastChurchSqueezed != squeezeChurch
                     || !string.Equals(lastAppliedDockLayout, UnitInfoDock.Current, System.StringComparison.Ordinal);
