@@ -1,3 +1,4 @@
+// tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
 // tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
@@ -198,10 +199,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "8942f751890163928a17d9868c7187a1112bbb0d"; // pin → pew-exit-size 8942f75
+    public const string HardTipCommitSha = "779718258d3dbce153cf220c43eb3dbfa02f3e25"; // pin → panel-pew-info-toggle 7797182
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "pew-exit-size";
+    private const string ExpectedPackageId = "panel-pew-info-toggle";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -3994,6 +3995,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreChurchPewHoverOnlyRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreHubMenuPewSizeRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestorePewExitSizeRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestorePanelPewInfoToggleRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5908,6 +5910,58 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (pew-exit-size runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore pew-exit-size runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: panel-pew-info-toggle — panel open/close/switch must not change church pew size.
+    /// Warband Info toggles selected unit info. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestorePanelPewInfoToggleRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("panel-pew-info-toggle", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / panel-pew-info-toggle");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("panel-pew-info-toggle", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PointerOverHubMenu", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HubKeepsChurchPewSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PanelFlowKeepsChurchPewSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UpdateChurchHoverDock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ToggleWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("pew-exit-size", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing panel pew freeze / Info toggle / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore panel-pew-info-toggle runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (panel-pew-info-toggle runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore panel-pew-info-toggle runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
