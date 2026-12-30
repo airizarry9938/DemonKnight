@@ -1,3 +1,4 @@
+// tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
 // tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
 // tip: new-game-profile — New Game creates or loads a named profile before the church run; SoftPromote Persist untouched.
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
@@ -194,10 +195,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "41ab14ec029e3daeec7bea2f156cca7f25256831"; // pin → warband-panel-freeze 41ab14e
+    public const string HardTipCommitSha = "1d69b5c98e662543b8fa3990b86a5f1587f55e69"; // pin → church-warband-info-split 1d69b5c
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "warband-panel-freeze";
+    private const string ExpectedPackageId = "church-warband-info-split";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -3986,6 +3987,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreHardcoreProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreNewGameProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreWarbandPanelFreezeRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreChurchWarbandInfoSplitRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5707,6 +5709,54 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (warband-panel-freeze runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore warband-panel-freeze runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: church-warband-info-split — rewrite church hover dock and warband-only info
+    /// so the two panels no longer share layout. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreChurchWarbandInfoSplitRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-warband-info-split", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / church-warband-info-split");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("ShowWarbandInfoPreview", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PointerOverChurchStage", StringComparison.Ordinal) < 0
+                        || text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-warband-info-split", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing church/warband info split / Info / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore church-warband-info-split runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (church-warband-info-split runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore church-warband-info-split runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
