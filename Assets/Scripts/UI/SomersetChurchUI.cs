@@ -1,3 +1,4 @@
+// tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
 // tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
 // tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
@@ -241,6 +242,7 @@ public class SomersetChurchUI : MonoBehaviour
         string lastAppliedDockLayout;
         bool pewsNeedDockRelayout = true;
         bool lastChurchSqueezed;
+        bool churchPewLayoutApplied;
         bool refreshingWarband;
         bool ensuringWarbandModal;
         RecruitInstance hoverPreviewRecruit;
@@ -702,7 +704,7 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
 
-            CloseFloatingModals(restoreStars: false);
+            CloseFloatingModals(restoreStars: false, relayoutChurch: false);
             EnsureWarbandExtrasPanel();
             if (warbandExtrasPanel == null) return;
             warbandExtrasUserOpen = true;
@@ -2455,7 +2457,7 @@ public class SomersetChurchUI : MonoBehaviour
                 return;
             }
 
-            CloseFloatingModals(restoreStars: false);
+            CloseFloatingModals(restoreStars: false, relayoutChurch: false);
             EnsureAwardsPanel();
             if (awardsPanel == null) return;
             awardsPanelUserOpen = true;
@@ -3688,7 +3690,9 @@ public class SomersetChurchUI : MonoBehaviour
         public void ShowHoverPreview(RecruitInstance recruit)
         {
             // Church hover only. Warband info must not enter this path or move pews.
+            // Hub menu hover / selection must not open church info or relayout pews.
             if (recruit == null) return;
+            if (PointerOverHubMenu() || HubOverlayOpen()) return;
             if (WarbandPanelIsOpen()) return;
             if (diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen || warbandExtrasUserOpen) return;
             AutoWireDossierFromTownUI();
@@ -3783,10 +3787,13 @@ public class SomersetChurchUI : MonoBehaviour
 
         /// <summary>
         /// Church hover docks info Left while the pointer is on the church or the info box.
-        /// Leaving the church restores full pew view. Hover and pointer exit never close panels.
+        /// Hub menu hover and hub menu selection leave the pew scene at its current size.
+        /// Hover and pointer exit never close panels.
         /// </summary>
         void UpdateChurchHoverDock()
         {
+            // Hub hover / hub panels must not squeeze, expand, or relayout the pew scene.
+            if (HubKeepsChurchPewSize()) return;
             // Warband and other panels ignore hover. Do not open, close, or relayout them here.
             if (WarbandPanelIsOpen() || warbandInfoVisible) return;
             if (diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen || warbandExtrasUserOpen) return;
@@ -3798,10 +3805,42 @@ public class SomersetChurchUI : MonoBehaviour
 
         bool PointerOverChurchStage()
         {
+            if (PointerOverHubMenu()) return false;
             RectTransform stage = null;
             if (churchBackgroundImage != null) stage = churchBackgroundImage.rectTransform;
             if (stage == null && pewSeatLayer != null) stage = pewSeatLayer;
             return PointerOverRect(stage);
+        }
+
+        /// <summary>
+        /// tip: hub-menu-pew-size — hovering or selecting the top hub must not change pew size.
+        /// </summary>
+        bool HubKeepsChurchPewSize()
+        {
+            return PointerOverHubMenu() || HubOverlayOpen();
+        }
+
+        bool HubOverlayOpen()
+        {
+            if (WarbandPanelIsOpen() || warbandInfoVisible) return true;
+            if (diceModalUserOpen && diceModal != null && diceModal.activeInHierarchy) return true;
+            if (codexModalUserOpen && codexModal != null && codexModal.activeInHierarchy) return true;
+            if (awardsPanelUserOpen && awardsPanel != null && awardsPanel.activeInHierarchy) return true;
+            if (warbandExtrasUserOpen && warbandExtrasPanel != null && warbandExtrasPanel.activeInHierarchy) return true;
+            if (parishHelpModal != null && parishHelpModal.activeInHierarchy) return true;
+            var menu = FindFirstObjectByType<MainMenuUI>();
+            return menu != null && menu.IsMenuOpen;
+        }
+
+        bool PointerOverHubMenu()
+        {
+            if (PointerOverRect(FindHudBar() as RectTransform)) return true;
+            Transform canvas = FindTownCanvasTransform();
+            if (canvas != null && PointerOverRect(canvas.Find("ParishHudStrip") as RectTransform))
+                return true;
+            if (parishHelpModal != null && PointerOverRect(parishHelpModal.transform as RectTransform))
+                return true;
+            return false;
         }
 
         bool WarbandPanelIsOpen()
@@ -6559,7 +6598,7 @@ public class SomersetChurchUI : MonoBehaviour
         {
             if (modal == null) return;
             // tip: fix-stars-bleed-panels — keep ★ suppressed across modal swaps (no flicker redraw).
-            CloseFloatingModals(restoreStars: false);
+            CloseFloatingModals(restoreStars: false, relayoutChurch: false);
 
             bool isDice = modal == diceModal
                           || modal.name == "Panel_TavernDice"
@@ -6642,7 +6681,7 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>Close floating overlays only — keep the bottom dialogue strip visible.</summary>
-        public void CloseFloatingModals(bool restoreStars = true)
+        public void CloseFloatingModals(bool restoreStars = true, bool relayoutChurch = true)
         {
             diceModalUserOpen = false;
             codexModalUserOpen = false;
@@ -6664,7 +6703,9 @@ public class SomersetChurchUI : MonoBehaviour
             if (codexModal != null) codexModal.SetActive(false);
             if (warbandModal != null) warbandModal.SetActive(false);
             if (dossierModal != null) dossierModal.SetActive(false);
-            ApplyUnitInfoDockLayout();
+            // Opening a hub menu closes other overlays but must not resize the pew scene.
+            if (relayoutChurch)
+                ApplyUnitInfoDockLayout();
             ClearSeatMenuLocks();
             ClearRivalryHighlights();
 
@@ -7388,6 +7429,13 @@ public class SomersetChurchUI : MonoBehaviour
         public void ApplyUnitInfoDockLayout()
         {
             if (applyingDockLayout) return;
+            // Hub hover / hub selection: keep the current pew scene size.
+            if (churchPewLayoutApplied && !pewsNeedDockRelayout && HubKeepsChurchPewSize())
+            {
+                RaiseHudAboveUnitInfoDock();
+                RaiseParishStripAboveUnitInfoDock();
+                return;
+            }
             applyingDockLayout = true;
             RecruitInstance keepSelected = selected;
             bool keepMenu = unitSelectionMenuOpen;
@@ -7397,10 +7445,11 @@ public class SomersetChurchUI : MonoBehaviour
                 UnitInfoDock.Load();
                 bool infoVisible = dossierModal != null && dossierModal.activeInHierarchy;
                 // Squeeze only while the pointer is on the church or the docked info box.
-                // The info panel can stay open after the pointer leaves; full pew view returns.
+                // Hub menu hover / selection never changes this squeeze.
                 bool squeezeChurch = infoVisible
                     && !WarbandPanelIsOpen()
                     && !warbandInfoVisible
+                    && !HubKeepsChurchPewSize()
                     && (PointerOverChurchStage() || PointerOverUnitInfo());
                 bool needSeatRelayout = pewsNeedDockRelayout
                     || lastChurchSqueezed != squeezeChurch
@@ -7470,6 +7519,7 @@ public class SomersetChurchUI : MonoBehaviour
                     lastChurchSqueezed = squeezeChurch;
                     pewsNeedDockRelayout = false;
                 }
+                churchPewLayoutApplied = true;
             }
             finally
             {
