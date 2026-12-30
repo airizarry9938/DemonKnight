@@ -1,3 +1,4 @@
+// tip: diagnose-stale-compile — Diagnose waits for compile when disk already matches GitHub main; Sync AutoRepairGate probes stay split; SoftPromote Persist untouched.
 // tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
@@ -306,9 +307,18 @@ public static class ArthurianMenuBootstrap
 
         string compiledIdEarly = ReadCompiledPackageId();
         string diskIdEarly = ReadPackageIdFromDisk() ?? "(missing DemonKnightPackageVersion.cs on disk)";
-        var missingMarkers = CollectDiagnoseMissingMarkers(diskIdEarly);
-        bool diskStale = missingMarkers.Count > 0
-                         || !string.Equals(diskIdEarly, DiagnoseExpectedPackageId, StringComparison.Ordinal);
+        string githubIdEarly = TryReadGitHubMainPackageId();
+        bool diskCoherentEarly = DiskTipIsCoherent(diskIdEarly);
+        bool compileLag = diskCoherentEarly
+                          && !string.Equals(compiledIdEarly, diskIdEarly, StringComparison.Ordinal)
+                          && (string.IsNullOrEmpty(githubIdEarly)
+                              || string.Equals(diskIdEarly, githubIdEarly, StringComparison.Ordinal));
+        var missingMarkers = compileLag
+            ? CollectDiagnoseMissingMarkers(diskIdEarly, diskIdEarly)
+            : CollectDiagnoseMissingMarkers(diskIdEarly);
+        bool diskStale = !compileLag
+                         && (missingMarkers.Count > 0
+                             || !string.Equals(diskIdEarly, DiagnoseExpectedPackageId, StringComparison.Ordinal));
         string diagnoseLead =
             "Package (compiled): " + compiledIdEarly + "\n"
             + "Package Id on disk: " + diskIdEarly + "\n"
@@ -320,9 +330,18 @@ public static class ArthurianMenuBootstrap
                 bool wrote = DownloadDiagnoseStaleHosts(missingMarkers);
                 if (wrote) AssetDatabase.Refresh();
                 diskIdEarly = ReadPackageIdFromDisk() ?? diskIdEarly;
-                missingMarkers = CollectDiagnoseMissingMarkers(diskIdEarly);
-                diskStale = missingMarkers.Count > 0
-                            || !string.Equals(diskIdEarly, DiagnoseExpectedPackageId, StringComparison.Ordinal);
+                githubIdEarly = TryReadGitHubMainPackageId();
+                diskCoherentEarly = DiskTipIsCoherent(diskIdEarly);
+                compileLag = diskCoherentEarly
+                             && !string.Equals(compiledIdEarly, diskIdEarly, StringComparison.Ordinal)
+                             && (string.IsNullOrEmpty(githubIdEarly)
+                                 || string.Equals(diskIdEarly, githubIdEarly, StringComparison.Ordinal));
+                missingMarkers = compileLag
+                    ? CollectDiagnoseMissingMarkers(diskIdEarly, diskIdEarly)
+                    : CollectDiagnoseMissingMarkers(diskIdEarly);
+                diskStale = !compileLag
+                            && (missingMarkers.Count > 0
+                                || !string.Equals(diskIdEarly, DiagnoseExpectedPackageId, StringComparison.Ordinal));
                 diagnoseLead =
                     "Package (compiled): " + compiledIdEarly + "\n"
                     + "Package Id on disk: " + diskIdEarly + "\n"
@@ -336,7 +355,7 @@ public static class ArthurianMenuBootstrap
             if (diskStale)
                 diagnoseLead += "Disk is still stale. Run Arthurian → Force Delete+Sync ALL Scripts from GitHub main.\n";
         }
-        else if (!string.Equals(compiledIdEarly, diskIdEarly, StringComparison.Ordinal))
+        if (compileLag)
         {
             diagnoseLead += "Disk tip is current. Wait for compile to finish. Do not Force Sync just because compile has not finished.\n";
         }
@@ -439,7 +458,9 @@ public static class ArthurianMenuBootstrap
             $"Package (compiled): {packageId} ({packageGit})\n" +
             $"Package Id on disk: {packageIdOnDisk}"
             + (packageStale
-                ? (string.Equals(packageIdOnDisk, DiagnoseExpectedPackageId, StringComparison.Ordinal)
+                ? ((DiskTipIsCoherent(packageIdOnDisk)
+                    && (string.IsNullOrEmpty(githubIdEarly)
+                        || string.Equals(packageIdOnDisk, githubIdEarly, StringComparison.Ordinal)))
                     ? "\nDisk tip is current. Wait for compile to finish."
                     : "\nDisk tip is stale. Run Arthurian → Force Delete+Sync ALL Scripts from GitHub main, then wait for compile.")
                 : "") + "\n" +
@@ -1461,7 +1482,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "warband-grade-ceiling";
+    const string DiagnoseExpectedPackageId = "diagnose-stale-compile";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1496,27 +1517,62 @@ public static class ArthurianMenuBootstrap
         return verType.GetField("Id")?.GetValue(null) as string ?? "(no version stamp — old first build)";
     }
 
+    static bool DiskTipIsCoherent(string diskId)
+    {
+        if (string.IsNullOrEmpty(diskId) || diskId.StartsWith("(", StringComparison.Ordinal))
+            return false;
+        return CollectDiagnoseMissingMarkers(diskId, diskId).Count == 0;
+    }
+
+    static string TryReadGitHubMainPackageId()
+    {
+        try
+        {
+            using var wc = new DiagnoseTimeoutWebClient();
+            wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+            wc.Headers.Add("User-Agent", "DemonKnight-Diagnose/" + DiagnoseExpectedPackageId);
+            wc.Headers.Add("Cache-Control", "no-cache, no-store");
+            string body = wc.DownloadString(
+                "https://raw.githubusercontent.com/airizarry9938/DemonKnight/main/Assets/Editor/DemonKnightPackageVersion.cs");
+            if (string.IsNullOrEmpty(body) || body.Length < 80) return null;
+            int i = body.IndexOf("public const string Id", StringComparison.Ordinal);
+            if (i < 0) return null;
+            int q1 = body.IndexOf('"', i);
+            int q2 = q1 >= 0 ? body.IndexOf('"', q1 + 1) : -1;
+            return (q1 >= 0 && q2 > q1) ? body.Substring(q1 + 1, q2 - q1 - 1) : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     static List<string> CollectDiagnoseMissingMarkers(string diskId)
     {
+        return CollectDiagnoseMissingMarkers(diskId, DiagnoseExpectedPackageId);
+    }
+
+    static List<string> CollectDiagnoseMissingMarkers(string diskId, string expectedTip)
+    {
         var missing = new List<string>();
-        if (!string.Equals(diskId, DiagnoseExpectedPackageId, StringComparison.Ordinal))
+        if (!string.Equals(diskId, expectedTip, StringComparison.Ordinal))
             missing.Add("disk id");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", DiagnoseExpectedPackageId, "ForceDeleteSyncAll");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "Diagnose Project", DiagnoseExpectedPackageId);
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "TipPackageId", DiagnoseExpectedPackageId);
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "TryBlockPausedTownAction", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", expectedTip, "ForceDeleteSyncAll");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "Diagnose Project", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "TipPackageId", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "TryBlockPausedTownAction", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "ApplyHiddenThiefHighClassHire", "pewUnrecruitedWaves");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", DiagnoseExpectedPackageId);
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PewHireCostBadge", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PewHireCostBadge", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "ApplyHiddenThiefHighClassHire", "PewHireCostBadge");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "pewUnrecruitedWaves", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "fearPriceSchema", "wavesWonThisRun");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "pewUnrecruitedWaves", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "pewUnrecruitedWaves", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/WarbandAutosave.cs", "joinedFromWaveVictory", "thiefInfectionStoppedNotified");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "joinedFromWaveVictory", "HasAnyIntelReport");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "CannotBecomeThief", "NotifyIfInfectionStopped");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "thiefInfectionStoppedNotified", DiagnoseExpectedPackageId);
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "BlocksRepeatPewScout", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "thiefInfectionStoppedNotified", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "BlocksRepeatPewScout", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "9 · UI Panels", "10 · HUD & Menu Buttons");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "11 · Story Mode", "DrawStoryModeTab");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "class PlayerProfileStore", "SettleRunGold");
@@ -1536,9 +1592,9 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "Suggested art", "1920×1080");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "class UiPanelDesignProfile", "class UiButtonDesignProfile");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "applyBackgroundColor", "LegendPanel");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/UiPanelDesignProfile.cs", "partial class UiPanelDesignProfile", DiagnoseExpectedPackageId);
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/UiButtonDesignProfile.cs", "partial class UiButtonDesignProfile", DiagnoseExpectedPackageId);
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetUiDesignApplier.cs", "partial class SomersetUiDesignApplier", DiagnoseExpectedPackageId);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/UiPanelDesignProfile.cs", "partial class UiPanelDesignProfile", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/UiButtonDesignProfile.cs", "partial class UiButtonDesignProfile", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetUiDesignApplier.cs", "partial class SomersetUiDesignApplier", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/GrudgeSaveManager.cs", "class GrudgeSaveManager", "RememberIntel");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/LegendUnlockManager.cs", "class LegendUnlockManager", "StarterLegendIds");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/DemonHordeGenerator.cs", "class DemonHordeGenerator", "DemonHordeGenerator");
