@@ -1,3 +1,4 @@
+// tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; unit panel and formation hide it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
@@ -141,6 +142,7 @@ public class SomersetChurchUI : MonoBehaviour
         public Button codexButton;
         public Button awardsButton;
         public Button warbandButton;
+        public Button unitsListButton;
         public Button buyRoundButton;
         public Button menuButton;
 
@@ -207,6 +209,7 @@ public class SomersetChurchUI : MonoBehaviour
         public bool IsCodexModalUserOpen => codexModalUserOpen;
         private bool warbandModalUserOpen;
         private bool awardsPanelUserOpen;
+        private bool warbandExtrasUserOpen;
         private GameObject awardsPanel;
         private TextMeshProUGUI awardsPanelBody;
         /// <summary>tip: church-select-dock — LMB selects the unit. RMB deselects. Hover shows info without locking.</summary>
@@ -263,6 +266,7 @@ public class SomersetChurchUI : MonoBehaviour
             WireHudButtonsOnce();
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
+            RewireUnitsListToggleButton();
             RewireLegendsToggleButton();
             ApplyArchitectChurchBackground();
             // Perks/runes offline — kill any scene PerkDraftPanel left active after Sync.
@@ -277,6 +281,7 @@ public class SomersetChurchUI : MonoBehaviour
             // Bottom NPC quote strip removed (Andrew church UX).
             diceModalUserOpen = false;
             warbandModalUserOpen = false;
+            warbandExtrasUserOpen = false;
             CloseFloatingModals();
             ForceNamedTavernDicePanelsInactive();
             HideAllDicePanelsHard();
@@ -303,6 +308,7 @@ public class SomersetChurchUI : MonoBehaviour
             ChurchStarGlyphs.ApplyUnder(transform);
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
+            RewireUnitsListToggleButton();
             RewireLegendsToggleButton();
             RewireAwardsToggleButton();
             RewireMarchButton();
@@ -316,6 +322,7 @@ public class SomersetChurchUI : MonoBehaviour
             yield return null;
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
+            RewireUnitsListToggleButton();
             RewireLegendsToggleButton();
             RewireAwardsToggleButton();
             RewireMarchButton();
@@ -350,6 +357,10 @@ public class SomersetChurchUI : MonoBehaviour
                 if (codexModal != null && !codexModal.activeSelf)
                     codexModal.SetActive(true);
             }
+
+            // tip: units-panel-close — leftover scene extras must not sit as a popup over unit/formation.
+            if (!warbandExtrasUserOpen)
+                ForceHideWarbandExtrasPanel();
         }
 
         /// <summary>
@@ -621,6 +632,60 @@ public class SomersetChurchUI : MonoBehaviour
 
             OpenModal(warbandModal);
             RefreshWarbandPanel();
+            SyncWarbandExtrasVisibility();
+        }
+
+        /// <summary>tip: units-panel-close — HUD Units in the middle of the church row opens the units window.</summary>
+        private void RewireUnitsListToggleButton()
+        {
+            Transform hud = EnsureHudBar();
+            EnsureUnitsListHudButton(hud);
+            if (unitsListButton == null) return;
+            unitsListButton.onClick = new Button.ButtonClickedEvent();
+            unitsListButton.onClick.AddListener(ToggleWarbandExtrasPanel);
+            ApplyHudButtonLabel(unitsListButton, "Units");
+            unitsListButton.gameObject.SetActive(true);
+            unitsListButton.interactable = true;
+        }
+
+        void EnsureUnitsListHudButton(Transform hud)
+        {
+            if (hud == null) hud = EnsureHudBar();
+            if (unitsListButton == null && hud != null)
+            {
+                Transform t = hud.Find("UnitsListButton");
+                if (t != null) unitsListButton = t.GetComponent<Button>();
+            }
+            if (unitsListButton == null && hud != null)
+            {
+                unitsListButton = CreateHudButton(hud, "UnitsListButton", "Units",
+                    new Color(0.20f, 0.26f, 0.22f));
+            }
+        }
+
+        public void ToggleWarbandExtrasPanel()
+        {
+            EnsureWarbandExtrasPanel();
+            if (warbandExtrasPanel == null) return;
+            bool open = warbandExtrasUserOpen && warbandExtrasPanel.activeInHierarchy;
+            if (open)
+            {
+                CloseFloatingModals();
+                Debug.Log("[DemonKnight] ToggleWarbandExtrasPanel → CLOSE");
+                return;
+            }
+
+            CloseFloatingModals(restoreStars: false);
+            EnsureWarbandExtrasPanel();
+            if (warbandExtrasPanel == null) return;
+            warbandExtrasUserOpen = true;
+            RefreshWarbandExtrasPanel();
+            warbandExtrasPanel.SetActive(true);
+            warbandExtrasPanel.transform.SetAsLastSibling();
+            RaiseTownModalAboveStars(warbandExtrasPanel);
+            RaiseHudAboveUnitInfoDock();
+            VictoryStarBadge.SetSuppressedForTownModals(true);
+            Debug.Log("[DemonKnight] ToggleWarbandExtrasPanel → OPEN");
         }
 
         /// <summary>
@@ -1656,6 +1721,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureLegendsHudButton();
             RewireDiceToggleButton();
             RewireWarbandToggleButton();
+            RewireUnitsListToggleButton();
             RewireLegendsToggleButton();
             RewireAwardsToggleButton();
             RewireMarchButton();
@@ -1700,6 +1766,7 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureMenuHudButton(hud);
 
             ApplyHudButtonLabel(tavernDiceButton, "Dice");
+            ApplyHudButtonLabel(unitsListButton, "Units");
             ApplyHudButtonLabel(codexButton, "Legends");
             RefreshAwardsHudLabel();
             ApplyHudButtonLabel(goToWarButton, "MARCH TO WAR");
@@ -1762,6 +1829,9 @@ public class SomersetChurchUI : MonoBehaviour
                 slots.Add((HudSlotRoot(timerText.transform, hud), HudTimerWidth, 380f, 1.45f));
             if (goldText != null)
                 slots.Add((HudSlotRoot(goldText.transform, hud), HudGoldWidth, 160f, 0.45f));
+            EnsureUnitsListHudButton(hud);
+            if (unitsListButton != null)
+                slots.Add((HudSlotRoot(unitsListButton.transform, hud), HudUnitsListWidth, 96f, 0.2f));
             if (awardsButton != null)
                 slots.Add((HudSlotRoot(awardsButton.transform, hud), HudAwardsWidth, 112f, 0.25f));
             if (tavernDiceButton != null)
@@ -1865,6 +1935,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (nightText != null) slots.Add(HudSlotRoot(nightText.transform, hud));
             if (timerText != null) slots.Add(HudSlotRoot(timerText.transform, hud));
             if (goldText != null) slots.Add(HudSlotRoot(goldText.transform, hud));
+            EnsureUnitsListHudButton(hud);
+            if (unitsListButton != null) slots.Add(HudSlotRoot(unitsListButton.transform, hud));
             if (awardsButton != null) slots.Add(HudSlotRoot(awardsButton.transform, hud));
             if (tavernDiceButton != null) slots.Add(HudSlotRoot(tavernDiceButton.transform, hud));
             if (codex != null) slots.Add(HudSlotRoot(codex.transform, hud));
@@ -1939,6 +2011,7 @@ public class SomersetChurchUI : MonoBehaviour
         const float HudNightWidth = 340f;
         const float HudTimerWidth = 450f;
         const float HudGoldWidth = 180f;
+        const float HudUnitsListWidth = 108f;
         const float HudAwardsWidth = 128f;
         const float HudDiceWidth = 108f;
         const float HudLegendsWidth = 128f;
@@ -2320,10 +2393,12 @@ public class SomersetChurchUI : MonoBehaviour
             if (codexModalUserOpen) return true;
             if (warbandModalUserOpen) return true;
             if (awardsPanelUserOpen) return true;
+            if (warbandExtrasUserOpen) return true;
             if (diceModal != null && diceModal.activeSelf) return true;
             if (codexModal != null && codexModal.activeSelf) return true;
             if (warbandModal != null && warbandModal.activeSelf) return true;
             if (awardsPanel != null && awardsPanel.activeSelf) return true;
+            if (warbandExtrasPanel != null && warbandExtrasPanel.activeSelf) return true;
             if (dossierModal != null && dossierModal.activeSelf) return true;
             var codexUi = FindFirstObjectByType<LegendCodexUI>();
             if (codexUi != null && codexUi.codexPanel != null && codexUi.codexPanel.activeSelf) return true;
@@ -2690,7 +2765,7 @@ public class SomersetChurchUI : MonoBehaviour
             var mainMenu = FindFirstObjectByType<MainMenuUI>();
             if (mainMenu != null && mainMenu.IsMenuOpen) return;
             // Block while Dice / Legends / Warband steal focus — unit dossier stays keyboard-navigable.
-            if (diceModalUserOpen || codexModalUserOpen || warbandModalUserOpen || awardsPanelUserOpen) return;
+            if (diceModalUserOpen || codexModalUserOpen || warbandModalUserOpen || awardsPanelUserOpen || warbandExtrasUserOpen) return;
 
             int dx = 0;
             int dy = 0;
@@ -2855,6 +2930,15 @@ public class SomersetChurchUI : MonoBehaviour
             HideBottomDialogueStrip();
             CompactUnitStatsPanel();
             RewireDossierActionButtons();
+
+            // tip: units-panel-close — unit panel and units popup stay mutually exclusive.
+            if (warbandExtrasUserOpen || (warbandExtrasPanel != null && warbandExtrasPanel.activeSelf))
+            {
+                warbandExtrasUserOpen = false;
+                if (warbandExtrasPanel != null) warbandExtrasPanel.SetActive(false);
+            }
+            if (warbandModalUserOpen || diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen)
+                CloseFloatingModals(restoreStars: false);
 
             selected = recruit;
             unitSelectionMenuOpen = true;
@@ -5940,7 +6024,7 @@ public class SomersetChurchUI : MonoBehaviour
                              || modal.name == "WarbandPanel"
                              || modal.name == "Panel_Warband"
                              || modal.name == "Panel_CamelotCrowd"
-                             || modal.name.Contains("Warband")
+                             || (modal.name.Contains("Warband") && modal.name.IndexOf("Extras", System.StringComparison.OrdinalIgnoreCase) < 0)
                              || modal.name.Contains("CamelotCrowd");
             diceModalUserOpen = isDice;
             codexModalUserOpen = isCodex;
@@ -6006,6 +6090,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (codexModalUserOpen && codexModal != null && codexModal.activeInHierarchy) return true;
             if (warbandModalUserOpen && warbandModal != null && warbandModal.activeInHierarchy) return true;
             if (awardsPanelUserOpen && awardsPanel != null && awardsPanel.activeInHierarchy) return true;
+            if (warbandExtrasUserOpen && warbandExtrasPanel != null && warbandExtrasPanel.activeInHierarchy) return true;
             if (dossierModal != null && dossierModal.activeInHierarchy) return true;
             return false;
         }
@@ -6017,9 +6102,11 @@ public class SomersetChurchUI : MonoBehaviour
             codexModalUserOpen = false;
             warbandModalUserOpen = false;
             awardsPanelUserOpen = false;
+            warbandExtrasUserOpen = false;
             unitSelectionMenuOpen = false;
             HideNegotiateOverlay();
             if (awardsPanel != null) awardsPanel.SetActive(false);
+            ForceHideWarbandExtrasPanel();
             ForceNamedTavernDicePanelsInactive();
             HideAllDicePanelsHard();
             if (diceModal != null) diceModal.SetActive(false);
@@ -7627,6 +7714,20 @@ public class SomersetChurchUI : MonoBehaviour
             }
         }
 
+        void ForceHideWarbandExtrasPanel()
+        {
+            if (warbandExtrasPanel == null)
+            {
+                Transform parent = FindTownCanvasTransform();
+                if (parent != null)
+                {
+                    var existing = parent.Find("Panel_WarbandExtras");
+                    if (existing != null) warbandExtrasPanel = existing.gameObject;
+                }
+            }
+            if (warbandExtrasPanel != null) warbandExtrasPanel.SetActive(false);
+        }
+
         GameObject warbandExtrasPanel;
         TextMeshProUGUI warbandExtrasBody;
         string _warbandExtrasCache;
@@ -7707,17 +7808,23 @@ public class SomersetChurchUI : MonoBehaviour
         {
             if (warbandExtrasPanel == null)
             {
-                RefreshWarbandExtrasPanel();
+                EnsureWarbandExtrasPanel();
                 return;
             }
             bool town = true;
             var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
             if (loop != null && loop.battlefieldArenaObj != null && loop.battlefieldArenaObj.activeInHierarchy)
                 town = false;
-            if (warbandModalUserOpen || diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen)
+            bool unitPanelOpen = unitSelectionMenuOpen || (dossierModal != null && dossierModal.activeSelf);
+            bool formationOpen = warbandModalUserOpen || (warbandModal != null && warbandModal.activeSelf);
+            if (unitPanelOpen || formationOpen || diceModalUserOpen || codexModalUserOpen || awardsPanelUserOpen)
+            {
+                warbandExtrasUserOpen = false;
                 town = false;
-            if (warbandExtrasPanel.activeSelf != town)
-                warbandExtrasPanel.SetActive(town);
+            }
+            bool show = town && warbandExtrasUserOpen;
+            if (warbandExtrasPanel.activeSelf != show)
+                warbandExtrasPanel.SetActive(show);
         }
 
         void EnsureWarbandExtrasPanel()
@@ -7738,17 +7845,11 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             var rt = warbandExtrasPanel.GetComponent<RectTransform>();
-            // Keep the lower-left pew chair (seat 0) visible. Park this list on the
-            // church side opposite the unit-info dock, in the empty strip under the front pews.
-            UnitInfoDock.Load();
-            bool dockLeft = UnitInfoDock.Current != UnitInfoDock.Right;
-            rt.anchorMin = rt.anchorMax = dockLeft ? new Vector2(1f, 0f) : new Vector2(0f, 0f);
-            rt.pivot = dockLeft ? new Vector2(1f, 0f) : new Vector2(0f, 0f);
-            rt.anchoredPosition = dockLeft ? new Vector2(-12f, 12f) : new Vector2(12f, 12f);
-            var parentRt = rt.parent as RectTransform;
-            float canvasH = parentRt != null ? parentRt.rect.height : 720f;
-            float panelH = Mathf.Clamp(canvasH * 0.20f, 120f, 168f);
-            rt.sizeDelta = new Vector2(268f, panelH);
+            // tip: units-panel-close — centered closable window, not a corner popup over pews.
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(560f, 420f);
 
             Transform bodyTf = warbandExtrasPanel.transform.Find("Body");
             if (bodyTf == null)
@@ -7771,6 +7872,26 @@ public class SomersetChurchUI : MonoBehaviour
             warbandExtrasBody.raycastTarget = false;
             EnsureTmpVerticalScroll(warbandExtrasPanel.transform, "Body", "ExtrasScroll",
                 Vector2.zero, Vector2.zero, stretch: true);
+            EnsureModalChromeButton(warbandExtrasPanel.transform, "UnitsCloseX", "X",
+                new Vector2(0f, 0f), new Vector2(44f, 44f),
+                new Color(0.45f, 0.12f, 0.12f), () => CloseFloatingModals());
+            var closeTf = warbandExtrasPanel.transform.Find("UnitsCloseX") as RectTransform;
+            if (closeTf != null)
+            {
+                closeTf.anchorMin = closeTf.anchorMax = new Vector2(1f, 1f);
+                closeTf.pivot = new Vector2(1f, 1f);
+                closeTf.anchoredPosition = new Vector2(-10f, -10f);
+                closeTf.sizeDelta = new Vector2(44f, 44f);
+                closeTf.SetAsLastSibling();
+            }
+            var extrasScroll = warbandExtrasPanel.transform.Find("ExtrasScroll") as RectTransform;
+            if (extrasScroll != null)
+            {
+                extrasScroll.anchorMin = new Vector2(0.04f, 0.06f);
+                extrasScroll.anchorMax = new Vector2(0.96f, 0.86f);
+                extrasScroll.offsetMin = Vector2.zero;
+                extrasScroll.offsetMax = Vector2.zero;
+            }
             SyncWarbandExtrasVisibility();
             if (warbandExtrasPanel.activeSelf)
             {

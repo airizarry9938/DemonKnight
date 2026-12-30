@@ -1,3 +1,4 @@
+// tip: units-panel-close — scene rebuild keeps the units popup closed, with a middle HUD Units button and an X; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
 // tip: architect-ui-playmode-apply — Force Sync HardRestores GameDataTypes hire members and WarbandAutosave fear-price fields with GameLoop and Church callers; SoftPromote Persist untouched.
 // tip: survivors-promotions-scroll — later-wave Survivors lists stay inside the panel; WARBAND PROMOTIONS scrolls in its own panel; SoftPromote Persist untouched.
@@ -264,6 +265,11 @@ public static class ArthurianSceneBuilder
             Vector2.zero, new Vector2(180f, 40f));
         AddHudLayoutElement(townUI.goldText.gameObject, 180f, 60f);
 
+        var unitsListBtn = CreateButton(hud.transform, "UnitsListButton", "Units",
+            Vector2.zero, new Vector2(108f, 60f), new Color(0.20f, 0.26f, 0.22f));
+        AddHudLayoutElement(unitsListBtn.gameObject, 108f, 60f);
+        churchUI.unitsListButton = unitsListBtn;
+
         var awardsHudBtn = CreateButton(hud.transform, "AwardsButton", "Awards 0",
             Vector2.zero, new Vector2(128f, 60f), new Color(0.28f, 0.24f, 0.12f));
         AddHudLayoutElement(awardsHudBtn.gameObject, 128f, 60f);
@@ -437,16 +443,17 @@ public static class ArthurianSceneBuilder
         codex.toggleCodexButton = CreateButton(hud.transform, "CodexToggle", "Legends",
             Vector2.zero, new Vector2(128f, 60f), new Color(0.20f, 0.25f, 0.40f));
         AddHudLayoutElement(codex.toggleCodexButton.gameObject, 128f, 60f);
-        // Sibling order: Menu | Night | Timer | Gold | Awards | Dice | Legends | Warband | March
+        // Sibling order: Menu | Night | Timer | Gold | Units | Awards | Dice | Legends | Warband | March
         menuHudBtn.transform.SetSiblingIndex(0);
         nightHud.transform.SetSiblingIndex(1);
         townUI.timerText.transform.SetSiblingIndex(2);
         townUI.goldText.transform.SetSiblingIndex(3);
-        awardsHudBtn.transform.SetSiblingIndex(4);
-        diceHudBtn.transform.SetSiblingIndex(5);
-        codex.toggleCodexButton.transform.SetSiblingIndex(6);
-        warbandBtn.transform.SetSiblingIndex(7);
-        townUI.goToWarButton.transform.SetSiblingIndex(8);
+        unitsListBtn.transform.SetSiblingIndex(4);
+        awardsHudBtn.transform.SetSiblingIndex(5);
+        diceHudBtn.transform.SetSiblingIndex(6);
+        codex.toggleCodexButton.transform.SetSiblingIndex(7);
+        warbandBtn.transform.SetSiblingIndex(8);
+        townUI.goToWarButton.transform.SetSiblingIndex(9);
         SeedDefaultRecipes(codex);
 
         // Warband formation modal (opened from the evenly-spaced Warband HUD button)
@@ -488,6 +495,16 @@ public static class ArthurianSceneBuilder
         warbandScrollRect.viewport = warbandScrollRt;
         warbandScrollRect.horizontal = false;
         warbandScrollRect.vertical = true;
+
+        // Units / pews window stays closed until the middle HUD Units button opens it.
+        GameObject unitsPanel = CreatePanel(townCanvasObj.transform, "Panel_WarbandExtras",
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 420f),
+            new Color(0.07f, 0.06f, 0.05f, 0.96f));
+        CreateTMP(unitsPanel.transform, "Body", "WARBAND / PEWS", 16, TextAlignmentOptions.TopLeft,
+            Vector2.zero, new Vector2(520f, 340f));
+        CreateButton(unitsPanel.transform, "UnitsCloseX", "X",
+            new Vector2(248f, 178f), new Vector2(44f, 44f), new Color(0.45f, 0.12f, 0.12f));
+        unitsPanel.SetActive(false);
 
         // Perk draft UI removed till further notice — leave manager stub with no panel.
         perks.perkDraftPanel = null;
@@ -544,6 +561,7 @@ public static class ArthurianSceneBuilder
         churchUI.goToWarButton = townUI.goToWarButton;
         churchUI.codexButton = codex.toggleCodexButton;
         churchUI.warbandButton = warbandBtn;
+        churchUI.unitsListButton = unitsListBtn;
         churchUI.tavernDiceButton = diceHudBtn;
         churchUI.buyRoundButton = townUI.tavernRoundButton;
         churchUI.diceModal = dicePanel;
