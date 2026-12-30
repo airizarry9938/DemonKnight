@@ -1,3 +1,4 @@
+// tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
@@ -191,10 +192,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "29d3f2b759b4f485a36a2b846402fc4376d0388a"; // pin → battle-moves-after-wave1 feature 29d3f2b
+    public const string HardTipCommitSha = "72b683d179b0f43c19458c07cfa8b6c7045a791f"; // pin → warband-details-info feature 72b683d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-moves-after-wave1";
+    private const string ExpectedPackageId = "warband-details-info";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1537,7 +1538,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("GetDisplayHp", StringComparison.Ordinal) < 0
                 || body.IndexOf("warband-hp-persist", StringComparison.Ordinal) < 0
                 || body.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
-                || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0)
+                || body.IndexOf("missing-profile-types", StringComparison.Ordinal) < 0
+                || body.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                || body.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                || body.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("warband-details-info", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing Negotiate overlay / lambda CloseFloatingModals wraps (reject bare method-group CS1503) / PewHireCostBadge";
                 return false;
@@ -3968,6 +3973,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreFearPriceRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreThiefIntelStopRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreUnitsPanelCloseRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreWarbandDetailsInfoRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreWarbandHpPersistRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreHardcoreProfileRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
@@ -4591,6 +4597,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("PewHireCostBadge", StringComparison.Ordinal) < 0
                 || text.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0
                 || text.IndexOf("legacyExtrasScroll", StringComparison.Ordinal) < 0
+                || text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                || text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                || text.IndexOf("warband-details-info", StringComparison.Ordinal) < 0
                 || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
@@ -5278,6 +5288,59 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (units-panel-close runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore units-panel-close runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: warband-details-info — rewrite the warband list, details / formation panel,
+    /// and Info button with GameLoop callers. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreWarbandDetailsInfoRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Editor/ArthurianSceneBuilder.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-details-info", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / warband-details-info");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("OpenWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("warband-details-info", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing warband details / Info / Legends");
+                if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("ArthurianSceneBuilder missing warband details / Info / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore warband-details-info runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (warband-details-info runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore warband-details-info runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
@@ -7362,6 +7425,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ApplyReadableHudText")
                    && body.Contains("SelectChurchUnit")
                    && body.Contains("DeselectChurchUnit")
+                   && body.Contains("OpenWarbandUnitInfo")
+                   && body.Contains("WarbandInfoButton")
+                   && body.Contains("WarbandDetailPanel")
+                   && body.Contains("warband-details-info")
                    && body.Contains("RelayoutChurchSeatsAfterDock")
                    && body.Contains("EnsureRuntimeTavernDicePanel")
                    && body.Contains("ApplyUnitInfoDockLayout")

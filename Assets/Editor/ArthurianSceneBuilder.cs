@@ -1,3 +1,4 @@
+// tip: warband-details-info — scene rebuild keeps the warband list and the details / FRONT / BACK / Info panel; SoftPromote Persist untouched.
 // tip: battle-moves-after-wave1 — wave 2+ battle legend and unit moves keep playing after the first fight; SoftPromote Persist untouched.
 // tip: drawstorymodetab-compile — Story Mode tab 11 DrawStoryModeTab compiles on ArthurianArtArchitectWindow; SoftPromote Persist untouched.
 // tip: missing-profile-types — profile types compile from GameDataTypes so the thief-intel-stop Force Sync host can restore CS0103; SoftPromote Persist untouched.
@@ -478,8 +479,9 @@ public static class ArthurianSceneBuilder
         GameObject warbandScroll = new GameObject("WarbandScroll", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
         warbandScroll.transform.SetParent(warbandPanel.transform, false);
         var warbandScrollRt = warbandScroll.GetComponent<RectTransform>();
-        warbandScrollRt.anchorMin = new Vector2(0.04f, 0.06f);
-        warbandScrollRt.anchorMax = new Vector2(0.96f, 0.86f);
+        // tip: warband-details-info — list stays left; details / FRONT / BACK / Info stay right.
+        warbandScrollRt.anchorMin = new Vector2(0.03f, 0.05f);
+        warbandScrollRt.anchorMax = new Vector2(0.48f, 0.89f);
         warbandScrollRt.offsetMin = Vector2.zero;
         warbandScrollRt.offsetMax = Vector2.zero;
         warbandScroll.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.15f);
@@ -504,6 +506,20 @@ public static class ArthurianSceneBuilder
         warbandScrollRect.viewport = warbandScrollRt;
         warbandScrollRect.horizontal = false;
         warbandScrollRect.vertical = true;
+        GameObject warbandDetail = CreatePanel(warbandPanel.transform, "WarbandDetailPanel",
+            new Vector2(0.50f, 0.05f), new Vector2(0.97f, 0.90f), Vector2.zero, Vector2.zero,
+            new Color(0.09f, 0.11f, 0.12f, 0.96f));
+        var warbandDetailRt = warbandDetail.GetComponent<RectTransform>();
+        warbandDetailRt.offsetMin = Vector2.zero;
+        warbandDetailRt.offsetMax = Vector2.zero;
+        CreateTMP(warbandDetail.transform, "WarbandDetailBody", "Select a warband unit.", 20, TextAlignmentOptions.TopLeft,
+            Vector2.zero, new Vector2(360f, 220f));
+        CreateButton(warbandDetail.transform, "WarbandFrontButton", "FRONT",
+            new Vector2(-120f, -170f), new Vector2(110f, 40f), new Color(0.40f, 0.28f, 0.16f));
+        CreateButton(warbandDetail.transform, "WarbandBackButton", "BACK",
+            new Vector2(0f, -170f), new Vector2(110f, 40f), new Color(0.18f, 0.28f, 0.40f));
+        CreateButton(warbandDetail.transform, "WarbandInfoButton", "Info",
+            new Vector2(120f, -170f), new Vector2(110f, 40f), new Color(0.28f, 0.32f, 0.22f));
 
         // Units / pews window stays closed until the middle HUD Units button opens it.
         GameObject unitsPanel = CreatePanel(townCanvasObj.transform, "Panel_WarbandExtras",

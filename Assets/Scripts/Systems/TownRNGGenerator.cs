@@ -1,3 +1,4 @@
+// tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 using System;
 using System.Collections.Generic;
 using UnityEngine;

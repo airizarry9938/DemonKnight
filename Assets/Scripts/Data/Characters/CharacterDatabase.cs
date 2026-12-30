@@ -1,3 +1,4 @@
+// tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 // Types live in GameDataTypes.cs (Force Sync embed — tip: force-chardb-gdt-embed).
 // Named MonoScript for .asset m_Script is Assets/Scripts/Data/CharacterDatabase.cs (thin partial — tip: fix-church-blue-chardb).
 // This Characters/ stub overwrites leftover full copies so we never get CS0101 duplicates.
