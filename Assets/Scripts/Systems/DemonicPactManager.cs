@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -52,6 +54,7 @@ namespace ArthurianAutobattler
             {
                 case DemonicPactID.SilverTongue:
                     if (townUI != null) townUI.playerGold += 120;
+                    GameLoopManager.Instance?.NoteGoldEarned(120);
                     if (GameLoopManager.Instance != null)
                     {
                         foreach (var c in GameLoopManager.Instance.currentTownPool)

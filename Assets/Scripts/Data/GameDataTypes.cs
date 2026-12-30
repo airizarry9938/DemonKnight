@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -1411,6 +1413,14 @@ namespace ArthurianAutobattler
         public int waveDamageDealt;
         /// <summary>tip: victory-battle-layout — HP lost this wave.</summary>
         public int waveDamageTaken;
+        /// <summary>tip: warband-gallery-grades — attack faces this wave.</summary>
+        public int waveAttackCount;
+        /// <summary>tip: warband-gallery-grades — Block / Defend faces this wave.</summary>
+        public int waveDefendCount;
+        /// <summary>tip: warband-gallery-grades — Miss faces this wave.</summary>
+        public int waveMissCount;
+        /// <summary>tip: warband-gallery-grades — demons this unit killed this wave.</summary>
+        public int waveKillCount;
 
         public bool IsAlive => currentHealth > 0;
 
@@ -9169,6 +9179,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             if (town != null)
             {
                 town.playerGold += amount;
+                loop?.NoteGoldEarned(amount);
                 town.UpdateHUD();
             }
             loop?.ResolveChurchUI()?.SyncGoldFromTownUI();

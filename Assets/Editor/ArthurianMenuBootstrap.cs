@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -1458,7 +1460,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "warband-hp-persist";
+    const string DiagnoseExpectedPackageId = "warband-gallery-grades";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1515,6 +1517,19 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "thiefInfectionStoppedNotified", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/ThiefTaxSystem.cs", "BlocksRepeatPewScout", DiagnoseExpectedPackageId);
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "9 · UI Panels", "10 · HUD & Menu Buttons");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "11 · Story Mode", "DrawStoryModeTab");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "class PlayerProfileStore", "SettleRunGold");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/ConquestWarbandExport.cs", "somerset-conquest-warband", "somerset_conquest_warband.json");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/StoryModeRuntime.cs", "PlayOpening", "PlayClosing");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "BeginWaveTenVictory", "Save Warband");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PlayerProfileBankUI.cs", "class PlayerProfileBankUI", "PROFILE BANK");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "HideHardcoreRemovedButtons", "Profile Bank");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "Warband Gallery", "EnsureWarbandGalleryButton");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/WarbandGalleryUI.cs", "class WarbandGalleryUI", "WARBAND GALLERY");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/WarbandGrade.cs", "class WarbandGrade", "BandS");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/HardcoreRunDirector.cs", "WarbandGrade.FormatBreakdown", "Replace Oldest");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/PlayerProfileStore.cs", "WarbandCollectionCap", "DeleteSavedWarband");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "NoteGoldEarned", "SettleAbandonedLeftoverRun");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "SomersetUiPanelPreviewWindow", "SlotsPanel");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "Suggested art", "1920×1080");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "class UiPanelDesignProfile", "class UiButtonDesignProfile");

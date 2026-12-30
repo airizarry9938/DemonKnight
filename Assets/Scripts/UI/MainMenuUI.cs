@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -319,9 +321,10 @@ namespace ArthurianAutobattler
                 continueButton = MakeButton(menuRoot.transform, "Continue", "Continue", new Vector2(0f, 10f));
                 loadGameButton = MakeButton(menuRoot.transform, "LoadGame", "Load Game (slots)", new Vector2(0f, -55f));
                 saveGameButton = MakeButton(menuRoot.transform, "SaveGame", "Save Game (slots)", new Vector2(0f, -120f));
-                restartButton = MakeButton(menuRoot.transform, "Restart", "Restart Scene", new Vector2(0f, -185f));
-                quitButton = MakeButton(menuRoot.transform, "Quit", "Quit", new Vector2(0f, -250f));
-                closeMenuButton = MakeButton(menuRoot.transform, "Close", "Return to Church", new Vector2(0f, -315f));
+                restartButton = MakeButton(menuRoot.transform, "Restart", "Restart Scene", new Vector2(0f, -55f));
+                quitButton = MakeButton(menuRoot.transform, "Quit", "Quit", new Vector2(0f, -120f));
+                closeMenuButton = MakeButton(menuRoot.transform, "Close", "Return to Church", new Vector2(0f, -185f));
+                HideHardcoreRemovedButtons();
 
                 slotsPanel = new GameObject("SlotsPanel", typeof(RectTransform), typeof(Image));
                 slotsPanel.transform.SetParent(menuRoot.transform, false);
@@ -350,6 +353,9 @@ namespace ArthurianAutobattler
             }
 
             HideDifficultyPanel();
+            HideHardcoreRemovedButtons();
+            EnsureProfileBankButton();
+            EnsureWarbandGalleryButton();
             EnsureParchmentBuilt();
             EnsureAudioTogglesBuilt();
             EnsureUnitInfoDockBuilt();
@@ -430,6 +436,9 @@ namespace ArthurianAutobattler
             loadGameButton?.onClick.AddListener(() => OpenSlots(loadMode: true));
             saveGameButton?.onClick.RemoveAllListeners();
             saveGameButton?.onClick.AddListener(() => OpenSlots(loadMode: false));
+            HideHardcoreRemovedButtons();
+            EnsureProfileBankButton();
+            EnsureWarbandGalleryButton();
             restartButton?.onClick.RemoveAllListeners();
             restartButton?.onClick.AddListener(OnRestart);
             quitButton?.onClick.RemoveAllListeners();
@@ -508,8 +517,8 @@ namespace ArthurianAutobattler
             RefreshAudioToggleLabels();
             MusicPlaylistPlayer.EnsureExists();
             SetStatus(boot
-                ? "NEW GAME clears stale party. Esc = this menu (Quit / Restart / New / Load)."
-                : "Paused — Quit / Restart / New / Load / Save, or Return to Church.");
+                ? "Hardcore run. New Game starts fresh. Profile Bank keeps gold, runes, and saved warbands."
+                : "Paused — hardcore run. No Save. Return to Church, or leave and lose this warband.");
             Debug.Log(
                 "[DemonKnight] MainMenuUI.ShowMenu visible=true boot=" + boot
                 + " sort=" + MenuCanvasSortOrder
@@ -678,14 +687,67 @@ namespace ArthurianAutobattler
 
         private void RefreshMainButtons()
         {
-            bool hasAuto = WarbandAutosave.HasAutosave();
-            if (continueButton != null) continueButton.interactable = hasAuto;
-            if (saveGameButton != null)
-            {
-                var loop = DemonKnightCompatApi.ResolveLoop();
-                saveGameButton.interactable = loop != null && loop.currentPhase != GamePhase.AutoBattle;
-            }
+            HideHardcoreRemovedButtons();
+            if (continueButton != null) continueButton.interactable = false;
+            if (saveGameButton != null) saveGameButton.interactable = false;
+            if (loadGameButton != null) loadGameButton.interactable = false;
             RefreshSlotLabels();
+        }
+
+        void HideHardcoreRemovedButtons()
+        {
+            if (saveGameButton != null) saveGameButton.gameObject.SetActive(false);
+            if (loadGameButton != null) loadGameButton.gameObject.SetActive(false);
+            if (continueButton != null) continueButton.gameObject.SetActive(false);
+            if (slotsPanel != null) slotsPanel.SetActive(false);
+            if (menuRoot == null) return;
+            string[] hide = { "SaveGame", "LoadGame", "Continue" };
+            for (int i = 0; i < hide.Length; i++)
+            {
+                var t = menuRoot.transform.Find(hide[i]);
+                if (t != null) t.gameObject.SetActive(false);
+            }
+        }
+
+        Button profileBankButton;
+        Button warbandGalleryButton;
+
+        void EnsureProfileBankButton()
+        {
+            if (menuRoot == null) return;
+            if (profileBankButton == null)
+            {
+                var existing = menuRoot.transform.Find("ProfileBank");
+                if (existing != null) profileBankButton = existing.GetComponent<Button>();
+            }
+            if (profileBankButton == null)
+                profileBankButton = MakeButton(menuRoot.transform, "ProfileBank", "Profile Bank", new Vector2(0f, 10f));
+            profileBankButton.gameObject.SetActive(true);
+            profileBankButton.onClick.RemoveAllListeners();
+            profileBankButton.onClick.AddListener(() =>
+            {
+                PlayerProfileBankUI.EnsureExists().Show();
+                SetStatus("Profile Bank — buy runes and items with banked gold.");
+            });
+        }
+
+        void EnsureWarbandGalleryButton()
+        {
+            if (menuRoot == null) return;
+            if (warbandGalleryButton == null)
+            {
+                var existing = menuRoot.transform.Find("WarbandGallery");
+                if (existing != null) warbandGalleryButton = existing.GetComponent<Button>();
+            }
+            if (warbandGalleryButton == null)
+                warbandGalleryButton = MakeButton(menuRoot.transform, "WarbandGallery", "Warband Gallery", new Vector2(0f, -250f));
+            warbandGalleryButton.gameObject.SetActive(true);
+            warbandGalleryButton.onClick.RemoveAllListeners();
+            warbandGalleryButton.onClick.AddListener(() =>
+            {
+                WarbandGalleryUI.EnsureExists().Show();
+                SetStatus("Warband Gallery — view, sort, or delete saved warbands. No run continue.");
+            });
         }
 
         private void OpenSlots(bool loadMode)
@@ -785,7 +847,12 @@ namespace ArthurianAutobattler
 
         private void OnStoryPrologue()
         {
-            ShowParchment(startNewGameAfter: false);
+            HideMenu();
+            StoryModeRuntime.EnsureExists().PlayOpening(() =>
+            {
+                ShowMenu(boot: true);
+                SetStatus("Opening story closed.");
+            });
         }
 
         void ShowParchment(bool startNewGameAfter)
@@ -906,7 +973,7 @@ namespace ArthurianAutobattler
                     Debug.Log("[DemonKnight] FinishParchment EnsureEventSystem OK tip=" + TipEnterChurchFullHosts);
                     ClearClickBlockersForMenu();
                     ClearClickBlockersForParchment();
-                    BeginFreshCampaign();
+                    StoryModeRuntime.EnsureExists().PlayOpening(BeginFreshCampaign);
                 }
                 catch (System.Exception ex)
                 {
@@ -1052,56 +1119,25 @@ namespace ArthurianAutobattler
 
         private void OnContinue()
         {
-            var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
-            if (loop == null || !WarbandAutosave.HasAutosave())
-            {
-                SetStatus("No autosave to continue.");
-                return;
-            }
-            loop.ContinueTimelineFromAutosave();
-            DemonKnightCompatApi.EnsureDisbandedAfterWave(loop);
-            HideMenu();
-            SetStatus("Continued from autosave (party forced empty for rehire).");
+            SetStatus("Hardcore runs cannot continue from a save.");
         }
 
         private void OnLoadSlot(int slot)
         {
-            var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
-            if (loop == null || !WarbandAutosave.HasSlot(slot))
-            {
-                SetStatus($"Slot {slot} is empty.");
-                return;
-            }
-            if (!WarbandAutosave.LoadSlotIntoAutosave(slot))
-            {
-                SetStatus($"Failed to load slot {slot}.");
-                return;
-            }
-            loop.ContinueTimelineFromAutosave();
-            DemonKnightCompatApi.EnsureDisbandedAfterWave(loop);
-            HideMenu();
-            SetStatus($"Loaded slot {slot}.");
+            _ = slot;
+            SetStatus("Hardcore runs cannot load a slot or reclaim rewards.");
         }
 
         private void OnSaveSlot(int slot)
         {
-            var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
-            if (loop == null)
-            {
-                SetStatus("Nothing to save.");
-                return;
-            }
-            DemonKnightCompatApi.AutosaveWarband(loop);
-            if (WarbandAutosave.CopyAutosaveToSlot(slot))
-            {
-                RefreshSlotLabels();
-                SetStatus($"Saved to slot {slot}.");
-            }
-            else SetStatus($"Failed to save slot {slot}.");
+            _ = slot;
+            SetStatus("Hardcore runs have no Save button.");
         }
 
         private void OnRestart()
         {
+            if (PlayerProfileStore.IsRunActive)
+                HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: false);
             Debug.Log("[DemonKnight] === MAIN MENU RESTART SCENE ===");
             var scene = SceneManager.GetActiveScene();
             if (scene.buildIndex >= 0)
@@ -1112,6 +1148,8 @@ namespace ArthurianAutobattler
 
         private void OnQuit()
         {
+            if (PlayerProfileStore.IsRunActive)
+                HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: false);
             Debug.Log("[DemonKnight] === MAIN MENU QUIT ===");
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

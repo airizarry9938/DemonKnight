@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -28,7 +30,19 @@ namespace ArthurianAutobattler
             if (Instance == null) Instance = this;
         }
 
-        public bool Has(RelicID id) => ownedRelics.Contains(id);
+        public bool Has(RelicID id) => ownedRelics.Contains(id) || PlayerProfileStore.HasRelic(id);
+
+        /// <summary>Copy profile-bank relics onto this run. Wave drops still apply.</summary>
+        public void ApplyProfileRelics()
+        {
+            ownedRelics ??= new HashSet<RelicID>();
+            foreach (RelicID id in System.Enum.GetValues(typeof(RelicID)))
+            {
+                if (id == RelicID.None) continue;
+                if (PlayerProfileStore.HasRelic(id))
+                    ownedRelics.Add(id);
+            }
+        }
 
         /// <summary>New Game — drop all run relics.</summary>
         public void ClearAllRelics()

@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -169,7 +171,7 @@ public static class DemonKnightTipEscape
     // tip: force-compile-thrash-kill — DELETED OnLoad TipEscape auto path (Diagnose / Escape menu only).
     // tip: force-compile-loop-halt — write-only-when-broken; typed-Load idle short-circuit (insufficient).
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "warband-hp-persist";
+    public const string TipPackageId = "warband-gallery-grades";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -2737,6 +2739,15 @@ public static class DemonKnightTipEscape
                     log.AppendLine(string.Join(" | ", hpErrors));
             }
             catch (Exception ex) { log.AppendLine("Warband-hp-persist runtime restore: " + ex.Message); }
+            try
+            {
+                var hardcoreErrors = new System.Collections.Generic.List<string>();
+                ArthurianSyncFromGitHub.HardRestoreHardcoreProfileRuntimeScripts(root, tip, hardcoreErrors, null);
+                log.AppendLine("Hardcore-profile-story runtime restore errors=" + hardcoreErrors.Count);
+                if (hardcoreErrors.Count > 0)
+                    log.AppendLine(string.Join(" | ", hardcoreErrors));
+            }
+            catch (Exception ex) { log.AppendLine("Hardcore-profile-story runtime restore: " + ex.Message); }
             try
             {
                 var grudgeErrors = new System.Collections.Generic.List<string>();

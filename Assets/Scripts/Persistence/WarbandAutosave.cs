@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -207,9 +209,40 @@ namespace ArthurianAutobattler
         private const string PrefsHasWarband = "SomersetHasWarbandAutosave";
         private const int MaxFusionDepth = 8;
 
+        /// <summary>
+        /// tip: hardcore-profile-story — player Continue is disabled. In-session wave
+        /// continuity still uses Load(); leftover files are abandoned on boot.
+        /// </summary>
         public static bool HasAutosave()
         {
-            return File.Exists(FilePath) && PlayerPrefs.GetInt(PrefsHasWarband, 0) == 1;
+            return false;
+        }
+
+        public static bool HasLegacyRunFiles()
+        {
+            if (File.Exists(FilePath) && PlayerPrefs.GetInt(PrefsHasWarband, 0) == 1)
+                return true;
+            for (int slot = 1; slot <= 3; slot++)
+            {
+                if (File.Exists(SlotPath(slot)) && PlayerPrefs.GetInt(SlotPrefsKey(slot), 0) == 1)
+                    return true;
+            }
+            return false;
+        }
+
+        public static void ClearAllRunFiles()
+        {
+            Clear();
+            for (int slot = 1; slot <= 3; slot++)
+            {
+                try
+                {
+                    if (File.Exists(SlotPath(slot))) File.Delete(SlotPath(slot));
+                }
+                catch { /* ignore */ }
+                PlayerPrefs.SetInt(SlotPrefsKey(slot), 0);
+            }
+            PlayerPrefs.Save();
         }
 
         public static void SaveFromLoop(GameLoopManager loop, int playerGold)
@@ -286,6 +319,8 @@ namespace ArthurianAutobattler
                 PlayerPrefs.SetInt(PrefsNight, data.night);
                 PlayerPrefs.SetInt(PrefsHasWarband, 1);
                 PlayerPrefs.Save();
+                PlayerProfileStore.NotePurse(data.playerGold);
+                PlayerProfileStore.NoteWaveWon(data.wavesWonThisRun);
                 Debug.Log(
                     $"[DemonKnight] Autosaved night {data.night}: party {data.survivors.Count}, veterans {data.veterans.Count}, fusionParts {data.fusionParts.Count} → {FilePath}");
             }
@@ -475,8 +510,8 @@ namespace ArthurianAutobattler
 
         public static bool HasSlot(int slot)
         {
-            slot = Mathf.Clamp(slot, 1, 3);
-            return File.Exists(SlotPath(slot)) && PlayerPrefs.GetInt(SlotPrefsKey(slot), 0) == 1;
+            _ = slot;
+            return false;
         }
 
         public static string DescribeSlot(int slot)
@@ -499,38 +534,16 @@ namespace ArthurianAutobattler
 
         public static bool CopyAutosaveToSlot(int slot)
         {
-            slot = Mathf.Clamp(slot, 1, 3);
-            if (!File.Exists(FilePath)) return false;
-            try
-            {
-                File.Copy(FilePath, SlotPath(slot), overwrite: true);
-                PlayerPrefs.SetInt(SlotPrefsKey(slot), 1);
-                PlayerPrefs.Save();
-                return true;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[DemonKnight] Save slot {slot} failed: {e.Message}");
-                return false;
-            }
+            _ = slot;
+            Debug.LogWarning("[DemonKnight] Hardcore run — save slots cannot store a replayable wave.");
+            return false;
         }
 
         public static bool LoadSlotIntoAutosave(int slot)
         {
-            slot = Mathf.Clamp(slot, 1, 3);
-            if (!HasSlot(slot)) return false;
-            try
-            {
-                File.Copy(SlotPath(slot), FilePath, overwrite: true);
-                PlayerPrefs.SetInt(PrefsHasWarband, 1);
-                PlayerPrefs.Save();
-                return true;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[DemonKnight] Load slot {slot} failed: {e.Message}");
-                return false;
-            }
+            _ = slot;
+            Debug.LogWarning("[DemonKnight] Hardcore run — load slots cannot resume a wave or reclaim rewards.");
+            return false;
         }
 
         /// <summary>Scalar snapshot only — never nests List&lt;WarbandMemberSave&gt;.</summary>

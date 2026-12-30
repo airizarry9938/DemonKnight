@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -82,7 +84,6 @@ namespace ArthurianAutobattler
         {
             if (Instance == null) Instance = this;
             unlockedPerks ??= new HashSet<RunPerkID>();
-            unlockedPerks.Clear();
             SuppressAllPerkUi();
         }
 
@@ -123,7 +124,6 @@ namespace ArthurianAutobattler
             {
                 if (p == null) continue;
                 p.unlockedPerks ??= new HashSet<RunPerkID>();
-                p.unlockedPerks.Clear();
                 if (p.perkDraftPanel != null)
                     p.perkDraftPanel.SetActive(false);
             }
@@ -139,7 +139,6 @@ namespace ArthurianAutobattler
             SuppressAllPerkUi();
             var loopEarly = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
             DemonKnightCompatApi.EnsureDisbandedAfterWave(loopEarly, null, true);
-            unlockedPerks?.Clear();
             Debug.LogWarning(
                 $"[DemonKnight] Perk draft disabled (wave {waveCleared}, +{goldEarned}g) — returning to town.");
             FallbackToTown();
@@ -332,6 +331,7 @@ namespace ArthurianAutobattler
             {
                 var ui = FindFirstObjectByType<TownSplitUIController>();
                 if (ui != null) ui.playerGold += TaxationImmediateGold;
+                GameLoopManager.Instance?.NoteGoldEarned(TaxationImmediateGold);
             }
 
             var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();

@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -1942,6 +1944,7 @@ namespace ArthurianAutobattler
 
             ZeroRuneRanks();
             SaveBankData();
+            HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: false);
 
             var loop = DemonKnightCompatApi.ResolveLoop() ?? FindFirstObjectByType<GameLoopManager>();
             if (loop != null)
@@ -1991,6 +1994,7 @@ namespace ArthurianAutobattler
             if (defeatedNimue)
                 LegendUnlockManager.Ensure()?.NotifyFullRunVictory();
             GrudgeSaveManager.Instance?.CommitStagedGrudgesToDisk();
+            HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: false);
             if (resurrectionSequenceRoutine != null)
                 StopCoroutine(resurrectionSequenceRoutine);
             resurrectionSequenceRoutine = StartCoroutine(PlayResurrectionSequence(earnedPoints, defeatedNimue, customReason));
@@ -2041,7 +2045,7 @@ namespace ArthurianAutobattler
                     + (defeatedNimue
                         ? "Merlin's news stands: Britain bleeds while Somerset held.\n"
                         : "Merlin is still missing. Grudge Memory endures.\n")
-                    + "Press <b>Next Night</b> to continue, or <b>End Run</b> for the Main Menu.";
+                    + "This hardcore run is over. Press <b>End Run</b> for the Main Menu. The warband is lost.";
                 FitVictoryNewsScroll(loreNarrativeText);
             }
             HideLegacyBankPanel();
@@ -2109,6 +2113,12 @@ namespace ArthurianAutobattler
                         loop.ContinueAfterWaveVictory();
                         return;
                     }
+                    if (!PlayerProfileStore.IsRunActive)
+                    {
+                        Debug.LogWarning("[DemonKnight] Hardcore run — Next Night cannot resume a finished or abandoned run.");
+                        HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: true);
+                        return;
+                    }
                     loop.AdvanceNightAndRestart();
                     return;
                 }
@@ -2153,6 +2163,7 @@ namespace ArthurianAutobattler
             bloodOathRuneRank = 0;
             peasantsCrownRuneRank = 0;
             WipeBankPlayerPrefs();
+            ApplyProfileBankToRun();
             SaveBankData();
             if (resurrectionCanvas != null) resurrectionCanvas.SetActive(false);
             if (legacyBankPanel != null) legacyBankPanel.SetActive(false);
@@ -2185,7 +2196,25 @@ namespace ArthurianAutobattler
             && bloodOathRuneRank == 0
             && peasantsCrownRuneRank == 0;
 
-        public int GetRuneRank(BankRuneID id) => 0;
+        public int GetRuneRank(BankRuneID id) => PlayerProfileStore.GetRuneRank(id);
+
+        public void ApplyProfileBankToRun()
+        {
+            var p = PlayerProfileStore.Current;
+            startingGoldBankLevel = Mathf.Max(0, p.treasuryLevel);
+            recruitmentDiscountLevel = Mathf.Max(0, p.writLevel);
+            startingSupplyRationsLevel = Mathf.Max(0, p.rationsLevel);
+            gossipRuneRank = PlayerProfileStore.GetRuneRank(BankRuneID.Gossip);
+            gamblerRuneRank = PlayerProfileStore.GetRuneRank(BankRuneID.Gambler);
+            bloodOathRuneRank = PlayerProfileStore.GetRuneRank(BankRuneID.BloodOath);
+            peasantsCrownRuneRank = PlayerProfileStore.GetRuneRank(BankRuneID.PeasantsCrown);
+        }
+
+        public void HideVictoryOverlayForHardcoreEnd()
+        {
+            if (resurrectionCanvas != null) resurrectionCanvas.SetActive(false);
+            if (legacyBankPanel != null) legacyBankPanel.SetActive(false);
+        }
 
         private void RefreshBankUI()
         {
@@ -2255,11 +2284,7 @@ namespace ArthurianAutobattler
             startingGoldBankLevel = PlayerPrefs.GetInt("BankGoldLvl", 0);
             recruitmentDiscountLevel = PlayerPrefs.GetInt("BankDiscountLvl", 0);
             startingSupplyRationsLevel = PlayerPrefs.GetInt("BankRationsLvl", 0);
-            // Runes offline — ignore saved ranks so old prefs cannot re-enable them.
-            gossipRuneRank = 0;
-            gamblerRuneRank = 0;
-            bloodOathRuneRank = 0;
-            peasantsCrownRuneRank = 0;
+            ApplyProfileBankToRun();
         }
 
         Button kingsDraftOpenBtn;

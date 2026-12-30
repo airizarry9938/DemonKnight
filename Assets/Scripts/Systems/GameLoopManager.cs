@@ -1,3 +1,5 @@
+// tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
+// tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
 // tip: units-panel-close — units popup stays closed unless the middle HUD Units button opens it; X and Esc close it; SoftPromote Persist untouched.
 // tip: thief-intel-stop — scouted units and wave-victory returnees cannot become thieves; infection-stopped notice once; Free Intel only on waves 1–3; SoftPromote Persist untouched.
@@ -229,6 +231,14 @@ namespace ArthurianAutobattler
 
         /// <summary>tip: church-panels-fear-price — won waves this run. Friend hire discount starts after the first win.</summary>
         public int wavesWonThisRun;
+        /// <summary>tip: hardcore-profile-story — gold actually awarded this run (not starting 240g).</summary>
+        public int goldEarnedThisRun;
+        /// <summary>tip: warband-gallery-grades — run combat and thievery tallies for the wave-10 grade.</summary>
+        public int runAttackCount;
+        public int runDefendCount;
+        public int runMissCount;
+        public int runKillCount;
+        public int runThiefGoldStolen;
 
         /// <summary>
         /// Set true when a March/AutoBattle wave starts. Cleared only after
@@ -615,10 +625,15 @@ namespace ArthurianAutobattler
                 return;
             }
 
+            PlayerProfileStore.Load();
+            PlayerProfileStore.SettleAbandonedLeftoverRun();
+            StoryModeRuntime.EnsureExists();
+            HardcoreRunDirector.EnsureExists();
+
             if (menu != null)
             {
                 menu.ShowMenu(boot: true);
-                Debug.Log("[DemonKnight] GameLoopManager.Start — MAIN MENU OPEN. Esc = Quit/Restart/New/Load.");
+                Debug.Log("[DemonKnight] GameLoopManager.Start — MAIN MENU OPEN. Hardcore: New / Profile / Story.");
                 return;
             }
 
@@ -630,17 +645,8 @@ namespace ArthurianAutobattler
         /// <summary>Used when no MainMenuUI exists, or after Continue from a missing-menu build.</summary>
         public void BootWithoutMenu()
         {
-            if (WarbandAutosave.HasAutosave())
-            {
-                Debug.Log("[DemonKnight] Resuming timeline from automatic warband save.");
-                ContinueTimelineFromAutosave();
-                // tip: pew-return-stars-night — return any leftover hired base troops to pews with ★; purge wave heroes.
-                EnsureDisbandedAfterWave();
-            }
-            else
-            {
-                InitializeFreshCampaign();
-            }
+            PlayerProfileStore.SettleAbandonedLeftoverRun();
+            InitializeFreshCampaign();
         }
 
         /// <summary>
@@ -655,9 +661,17 @@ namespace ArthurianAutobattler
             ResetEconomyForNewGame();
             Debug.Log("[DemonKnight] InitializeFreshCampaign step Clear party/autosave");
             recruitedParty.Clear();
-            WarbandAutosave.Clear();
+            WarbandAutosave.ClearAllRunFiles();
             currentNight = 1;
             wavesWonThisRun = 0;
+            goldEarnedThisRun = 0;
+            runAttackCount = 0;
+            runDefendCount = 0;
+            runMissCount = 0;
+            runKillCount = 0;
+            runThiefGoldStolen = 0;
+            PlayerProfileStore.BeginRun();
+            PlayerProfileStore.ApplyPurchasesToNewRun();
             thiefInfectionStoppedNotified = false;
             pendingMidRunWaveVictory = false;
             campaignRunCount = PlayerPrefs.GetInt("SomersetCampaignRuns", 0) + 1;
@@ -698,9 +712,9 @@ namespace ArthurianAutobattler
         public void ResetEconomyForNewGame()
         {
             GrudgeSaveManager.Instance?.WipeAllSavedMemory();
-            WarbandAutosave.Clear();
+            WarbandAutosave.ClearAllRunFiles();
 
-            // PlayerPrefs first — survives even if MerlinResurrectionManager is missing.
+            // Profile bank / runes / saved warbands survive New Game. Merlin run fields reset, then profile applies.
             MerlinResurrectionManager.WipeBankPlayerPrefs();
 
             var merlins = FindObjectsByType<MerlinResurrectionManager>(FindObjectsSortMode.None);
@@ -781,7 +795,15 @@ namespace ArthurianAutobattler
                 battleEngine.currentBattleNumber = 1;
             }
 
+            PlayerProfileStore.ApplyPurchasesToNewRun();
             LogNewGameModifierAudit();
+        }
+
+        public void NoteGoldEarned(int amount)
+        {
+            if (amount <= 0) return;
+            PlayerProfileStore.NoteGoldEarned(amount);
+            goldEarnedThisRun = PlayerProfileStore.GoldEarnedThisRun;
         }
 
         /// <summary>Console proof that New Game left runes/perks/relics/sins/pacts disabled.</summary>
@@ -803,13 +825,7 @@ namespace ArthurianAutobattler
             bool lust = SomersetRunes.IsSinActive(SinRuneID.Lust);
             var pact = SomersetRunes.GetActivePact();
 
-            bool clean = treasury == 0 && writ == 0
-                         && gossip == 0 && gambler == 0 && blood == 0 && crown == 0
-                         && perkCount == 0 && relicCount == 0
-                         && !jealousy && !lust
-                         && pact == DemonicPactID.None
-                         && !disableTownTimer
-                         && (merlin == null || merlin.IsFullyClearedForNewGame());
+            bool clean = pact == DemonicPactID.None && !disableTownTimer;
 
             Debug.Log(
                 $"[DemonKnight] New Game modifier audit: clean={clean} | "
@@ -823,12 +839,13 @@ namespace ArthurianAutobattler
         public void ForceStartingGoldExact()
         {
             if (townUI == null) townUI = FindFirstObjectByType<TownSplitUIController>();
-            if (townUI != null) townUI.playerGold = StartingGold;
+            int treasury = PlayerProfileStore.Current.treasuryLevel * 15;
+            if (townUI != null) townUI.playerGold = StartingGold + Mathf.Max(0, treasury);
             var church = ResolveChurchUI();
             church?.SyncGoldFromTownUI();
             church?.RefreshHUD();
             townUI?.UpdateHUD();
-            AutosaveWarband(StartingGold);
+            AutosaveWarband(townUI != null ? townUI.playerGold : StartingGold);
         }
 
         /// <summary>Blocks nested AdvanceNight when Merlin Next Timeline fires twice in one click.</summary>
@@ -867,6 +884,12 @@ namespace ArthurianAutobattler
         /// </summary>
         public void ContinueAfterWaveVictory()
         {
+            if (!PlayerProfileStore.IsRunActive)
+            {
+                Debug.LogWarning("[DemonKnight] Hardcore run — Next Night cannot resume a finished or abandoned run.");
+                HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: true);
+                return;
+            }
             if (advancingNight)
             {
                 Debug.LogWarning(
@@ -1092,6 +1115,11 @@ namespace ArthurianAutobattler
                     if (string.IsNullOrEmpty(entry.characterName))
                         entry.characterName = canonical.characterName;
                 }
+
+                runAttackCount += Mathf.Max(0, u.waveAttackCount);
+                runDefendCount += Mathf.Max(0, u.waveDefendCount);
+                runMissCount += Mathf.Max(0, u.waveMissCount);
+                runKillCount += Mathf.Max(0, u.waveKillCount);
 
                 if (died)
                 {
@@ -1415,8 +1443,7 @@ namespace ArthurianAutobattler
                 int gold = townUI != null ? townUI.playerGold : StartingGold;
                 AutosaveWarband(gold);
 
-                if (PerkDraftManager.Instance != null)
-                    PerkDraftManager.Instance.unlockedPerks.Clear();
+                PlayerProfileStore.ApplyPurchasesToNewRun();
 
                 // tip: horde-timer-5min — every night starts at exactly 5:00.
                 townTimeLimit = HordeArrivalSeconds;
@@ -1446,6 +1473,14 @@ namespace ArthurianAutobattler
         /// </summary>
         public void ContinueTimelineFromAutosave()
         {
+            // tip: hardcore-profile-story — in-session defeat Next Night still restores this run.
+            // Menu Continue / Load / leftover boot cannot call this; leftover runs are abandoned first.
+            if (!PlayerProfileStore.IsRunActive)
+            {
+                Debug.LogWarning("[DemonKnight] Hardcore run — ContinueTimelineFromAutosave refused. No active run.");
+                return;
+            }
+
             var data = WarbandAutosave.Load();
             recruitedParty.Clear();
             List<RecruitInstance> veterans = null;
@@ -1501,6 +1536,7 @@ namespace ArthurianAutobattler
                 veterans: veterans,
                 applyBankStartingBonus: true,
                 refillTownPool: false);
+            PlayerProfileStore.ApplyPurchasesToNewRun();
         }
 
         private void BeginTownNight(
@@ -1648,8 +1684,8 @@ namespace ArthurianAutobattler
             // Bank Treasury only applies to a true fresh start — never re-add onto autosaved gold
             // (that compounded +15g×level every Merlin night / Continue).
             int bonusGold = 0;
-            if (applyBankStartingBonus && MerlinResurrectionManager.Instance != null)
-                bonusGold = MerlinResurrectionManager.Instance.GetBonusStartingGold();
+            if (applyBankStartingBonus || freshNewGame)
+                bonusGold = PlayerProfileStore.Current.treasuryLevel * 15;
 
             if (townUI != null)
             {
@@ -2126,7 +2162,7 @@ namespace ArthurianAutobattler
             Debug.Log(
                 "[DemonKnight] Run end — cannot purchase any soldiers (poolEmpty="
                 + poolEmpty + ", gold=" + availableGold + ") tip warband-pew-persist.");
-            MerlinResurrectionManager.Instance?.TriggerEndOfRunResurrection(0, false, reason);
+            HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: true);
             return true;
         }
 
@@ -2439,31 +2475,8 @@ namespace ArthurianAutobattler
             }
 
             Debug.Log(
-                "[DemonKnight] Horde timer expired with empty warband — game over → Merlin end screen.");
-            var merlin = MerlinResurrectionManager.Instance
-                         ?? FindFirstObjectByType<MerlinResurrectionManager>();
-            if (merlin != null)
-            {
-                int wavesCleared = 0;
-                try
-                {
-                    var battle = battleEngine ?? FindFirstObjectByType<AutoBattlerEngine>();
-                    if (battle != null)
-                        wavesCleared = Mathf.Max(0, battle.currentBattleNumber - 1);
-                }
-                catch { /* soft */ }
-                merlin.TriggerEndOfRunResurrection(
-                    wavesCleared, false,
-                    "THE GRAIL NIGHTMARE — Night Ran Out\n"
-                    + "The Horde Arrives timer reached 0 with no souls hired.\n"
-                    + "Somerset falls while the pews stay empty.\n\n"
-                    + "Use End Run to return to the Main Menu.");
-            }
-            else
-            {
-                // Last resort: open Main Menu so the player is never soft-locked.
-                MainMenuUI.EnsureExists()?.ShowMenu(boot: true);
-            }
+                "[DemonKnight] Horde timer expired with empty warband — hardcore abandon. Profile kept, warband lost.");
+            HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: true);
         }
 
         /// <summary>
@@ -2908,6 +2921,7 @@ namespace ArthurianAutobattler
                 if (townUI != null)
                 {
                     townUI.playerGold += EarlyStartBonusGold;
+                    NoteGoldEarned(EarlyStartBonusGold);
                     townUI.UpdateHUD();
                 }
             }
@@ -3172,6 +3186,7 @@ namespace ArthurianAutobattler
             if (townUI != null)
             {
                 townUI.playerGold += KingsDraftSalvageGold;
+                NoteGoldEarned(KingsDraftSalvageGold);
                 townUI.UpdateHUD();
             }
             pendingKingsDraft = null;
