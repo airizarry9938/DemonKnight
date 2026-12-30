@@ -1,3 +1,4 @@
+// tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — letter grade after wave 10; weights live here so they can be changed; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using UnityEngine;
@@ -41,6 +42,14 @@ namespace ArthurianAutobattler
         public const int BandCMinus = 44;
         public const int BandD = 30;
 
+        /// <summary>TownRNG starting midpoints: Peasant HP 18 + ATK 2.5, Warrior 55 + 8.5, Knight 130 + 16.5.</summary>
+        public const float PeasantStartMid = 20.5f;
+        public const float WarriorStartMid = 63.5f;
+        public const float KnightStartMid = 146.5f;
+        public const float StrengthOrdinary = 1.15f;
+        public const float StrengthStrong = 1.50f;
+        public const float StrengthGreat = 2.00f;
+
         public static WarbandGradeResult GradeRun(GameLoopManager loop)
         {
             var members = ConquestWarbandExport.CollectLivingWarband(loop);
@@ -48,6 +57,8 @@ namespace ArthurianAutobattler
             int valor = 0;
             int loyalty = 0;
             int thieves = 0;
+            float ratioSum = 0f;
+            int ratioCount = 0;
             for (int i = 0; i < members.Count; i++)
             {
                 var r = members[i];
@@ -59,6 +70,8 @@ namespace ArthurianAutobattler
                 if (r.earnedPartyRespect) loyalty += 2;
                 if (r.respectedUnitIds != null) loyalty += r.respectedUnitIds.Count;
                 if (r.isHiddenThief) thieves++;
+                ratioSum += StrengthRatio(r);
+                ratioCount++;
             }
 
             int rivalries = CountUnresolvedRivalries(members);
@@ -84,10 +97,21 @@ namespace ArthurianAutobattler
             score -= Mathf.Min(CapRivalryPenalty, rivalries * WeightRivalry);
 
             int rounded = Mathf.Clamp(Mathf.RoundToInt(score), 0, 100);
+            float partyStrength = ratioCount > 0 ? ratioSum / ratioCount : 0f;
+            string sizeBand = SizeBandFor(members.Count);
+            string strengthBand = StrengthBandFor(partyStrength);
+            string ceiling = CeilingFor(sizeBand, strengthBand);
+            string rawLetter = LetterFor(rounded);
+            string letter = LetterRank(rawLetter) > LetterRank(ceiling) ? ceiling : rawLetter;
             return new WarbandGradeResult
             {
-                letter = LetterFor(rounded),
+                letter = letter,
                 score = rounded,
+                rawLetter = rawLetter,
+                sizeBand = sizeBand,
+                strengthBand = strengthBand,
+                letterCeiling = ceiling,
+                partyStrength = partyStrength,
                 mythicUnits = mythic,
                 goldEarned = gold,
                 knightsValor = valor,
@@ -137,6 +161,10 @@ namespace ArthurianAutobattler
         {
             if (g == null) return "";
             return "Grade " + g.letter + "  (" + g.score + "/100)\n"
+                   + "Size " + (g.sizeBand ?? "") + "  ·  Strength " + (g.strengthBand ?? "")
+                   + "  ·  Ceiling " + (g.letterCeiling ?? "") + "\n"
+                   + "Party strength " + g.partyStrength.ToString("0.00")
+                   + "  ·  Living " + g.unitCount + "\n"
                    + "Mythic " + g.mythicUnits
                    + "  ·  Gold " + g.goldEarned + "g"
                    + "  ·  Knight's Valor " + g.knightsValor + "\n"
@@ -148,6 +176,68 @@ namespace ArthurianAutobattler
                    + "  ·  Misses " + g.misses
                    + "  ·  Attacks " + g.attacks
                    + "  ·  Rivalries " + g.rivalries;
+        }
+
+        public static string SizeBandFor(int living)
+        {
+            if (living < 10) return "Tiny";
+            if (living <= 15) return "Small";
+            if (living <= 21) return "Solid";
+            if (living <= 29) return "Wide";
+            return "Large";
+        }
+
+        public static string StrengthBandFor(float averageRatio)
+        {
+            if (averageRatio < StrengthOrdinary) return "Weak";
+            if (averageRatio < StrengthStrong) return "Ordinary";
+            if (averageRatio < StrengthGreat) return "Strong";
+            return "Great compounding";
+        }
+
+        /// <summary>Letter ceiling from size and strength. Other inputs can lower the letter, never raise it.</summary>
+        public static string CeilingFor(string sizeBand, string strengthBand)
+        {
+            bool tiny = sizeBand == "Tiny";
+            bool small = sizeBand == "Small";
+            bool solid = sizeBand == "Solid";
+            bool wide = sizeBand == "Wide";
+            bool large = sizeBand == "Large";
+            bool weak = strengthBand == "Weak";
+            bool ordinary = strengthBand == "Ordinary";
+            bool strong = strengthBand == "Strong";
+            bool great = strengthBand == "Great compounding";
+
+            if (large && great) return "S";
+            if ((large && strong) || (wide && great)) return "A";
+            if ((wide && strong) || (solid && great)) return "A-";
+            if ((solid && strong) || (large && ordinary) || (small && great)) return "B";
+            if ((solid && ordinary) || (small && strong) || (wide && ordinary)) return "B-";
+            if ((small && ordinary) || (tiny && great)) return "C";
+            if ((tiny && strong) || (small && weak)) return "C-";
+            if ((tiny && ordinary) || (solid && weak)) return "D";
+            if (tiny && weak) return "F";
+            // Wide or Large with Weak is not in the named table. Weak units cannot clear D.
+            if (weak && (wide || large)) return "D";
+            return "F";
+        }
+
+        static float StrengthRatio(RecruitInstance r)
+        {
+            r.GetDisplayHp(out int currentHp, out _);
+            int atk = r.GetEffectiveAttackDamage();
+            float start = ClassStartMid(r.unitType);
+            if (start <= 0.01f) start = PeasantStartMid;
+            return (Mathf.Max(0, atk) + Mathf.Max(0, currentHp)) / start;
+        }
+
+        static float ClassStartMid(UnitType type)
+        {
+            if (type == UnitType.Peasant) return PeasantStartMid;
+            if (type == UnitType.Warrior) return WarriorStartMid;
+            if (type == UnitType.Knight) return KnightStartMid;
+            if (type == UnitType.Priest || type == UnitType.Captain) return WarriorStartMid;
+            return KnightStartMid;
         }
 
         static int CountUnresolvedRivalries(List<RecruitInstance> members)
@@ -173,6 +263,11 @@ namespace ArthurianAutobattler
     {
         public string letter = "F";
         public int score;
+        public string rawLetter = "F";
+        public string sizeBand = "Tiny";
+        public string strengthBand = "Weak";
+        public string letterCeiling = "F";
+        public float partyStrength;
         public int mythicUnits;
         public int goldEarned;
         public int knightsValor;

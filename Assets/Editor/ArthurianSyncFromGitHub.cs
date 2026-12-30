@@ -1,3 +1,4 @@
+// tip: warband-grade-ceiling — size and strength set the wave-10 letter ceiling; SoftPromote Persist untouched.
 // tip: warband-gallery-grades — warband gallery, 25-save cap, wave-10 letter grade; SoftPromote Persist untouched.
 // tip: hardcore-profile-story — hardcore profile, conquest warband export, Story Mode tab; SoftPromote Persist untouched.
 // tip: warband-hp-persist — recruited warband units keep remaining HP across waves; priest and victory-card heals carry forward; SoftPromote Persist untouched.
@@ -188,7 +189,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "71972a53f1a9686916dd09f73623b6e0252ae69b"; // pin → warband-gallery-grades feature 71972a5
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "warband-gallery-grades";
+    private const string ExpectedPackageId = "warband-grade-ceiling";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -5302,8 +5303,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     throw new Exception("PlayerProfileBankUI missing bank screen");
                 if (rel.EndsWith("WarbandGrade.cs", StringComparison.OrdinalIgnoreCase)
                     && (text.IndexOf("class WarbandGrade", StringComparison.Ordinal) < 0
-                        || text.IndexOf("BandS", StringComparison.Ordinal) < 0))
-                    throw new Exception("WarbandGrade missing letter bands");
+                        || text.IndexOf("BandS", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Great compounding", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Letter ceiling", StringComparison.Ordinal) < 0))
+                    throw new Exception("WarbandGrade missing letter bands / size-strength ceiling");
                 if (rel.EndsWith("WarbandGalleryUI.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("WARBAND GALLERY", StringComparison.Ordinal) < 0)
                     throw new Exception("WarbandGalleryUI missing gallery screen");
