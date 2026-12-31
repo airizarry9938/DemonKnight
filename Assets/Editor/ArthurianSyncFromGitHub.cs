@@ -1,3 +1,4 @@
+// tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
@@ -206,7 +207,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "f9b30c17d28fafefd1fe3e4c03b3fdab4c897dfa"; // pin → victory-screen-layout f9b30c1
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "victory-screen-layout";
+    private const string ExpectedPackageId = "battle-action-hud";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -232,6 +233,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "victory-screen-layout",
             "church-caption-bar",
             "areliverivals-compile",
             "architect-ui-playmode-apply",
@@ -4007,6 +4009,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreMainMenuObjectCs0104RuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreChurchCaptionBarRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreVictoryScreenLayoutRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreBattleActionHudRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -6194,6 +6197,41 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
+    /// tip: battle-action-hud — rewrite GameDataTypes so the top-left legend and top-right action feed land after Force Delete.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreBattleActionHudRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string rel = "Assets/Scripts/Data/GameDataTypes.cs";
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+        try
+        {
+            string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+            if (text.IndexOf("battle-action-hud", StringComparison.Ordinal) < 0
+                || text.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                || text.IndexOf("ActionPanel", StringComparison.Ordinal) < 0
+                || text.IndexOf("ActionFeedFont", StringComparison.Ordinal) < 0
+                || text.IndexOf("LegendPanel", StringComparison.Ordinal) < 0
+                || text.IndexOf("ShowForBattle", StringComparison.Ordinal) < 0)
+                throw new Exception("GameDataTypes missing battle-action-hud legend / action panel markers");
+            WriteReplacing(dest, text, deleteFirst: true);
+            VerifyOnDisk(rel, dest, relaxPackageId: true);
+            if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+            Debug.Log("[DemonKnight] HardRestore battle-action-hud runtime " + rel + " via " + source + " @ " + sha);
+        }
+        catch (Exception ex)
+        {
+            errors?.Add(rel + " (battle-action-hud runtime restore): " + ex.Message);
+            Debug.LogError("[DemonKnight] HardRestore battle-action-hud runtime FAILED " + rel + ": " + ex.Message);
+        }
+    }
+
+    /// <summary>
     /// tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager and LegendUnlockManager after Force Delete.
     /// Callers stay on disk while these type files were wiped → CS0103. SoftPromote Persist untouched.
     /// </summary>
@@ -7885,7 +7923,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("pewUnrecruitedWaves")
                    && body.Contains("class PewHireCostBadge")
                    && body.Contains("church-panels-fear-price")
-                   && body.Contains("architect-ui-playmode-apply");
+                   && body.Contains("architect-ui-playmode-apply")
+                   && body.Contains("battle-action-hud")
+                   && body.Contains("ActionPanel")
+                   && body.Contains("ActionFeedFont");
         }
 
         if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
@@ -8235,6 +8276,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("VictoryPromotionPanel")
                    && body.Contains("survivors-promotions-scroll")
                    && body.Contains("victory-screen-layout")
+                   && body.Contains("battle-action-hud")
                    && body.Contains("VictoryInfoTitle")
                    && body.Contains("VICTORY INFORMATION")
                    && body.Contains("VICTORY REWARDS")
