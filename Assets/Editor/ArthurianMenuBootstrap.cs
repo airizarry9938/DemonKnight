@@ -1,3 +1,4 @@
+// tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
@@ -1497,7 +1498,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "church-caption-bar";
+    const string DiagnoseExpectedPackageId = "victory-screen-layout";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1641,6 +1642,9 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "CoinClinkCaption", "church-caption-bar");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "ParishCaptionBarClear", "PlaceParishHudStrip");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", "church-caption-bar");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/MerlinResurrectionManager.cs", "VictoryInfoTitle", "victory-screen-layout");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/MerlinResurrectionManager.cs", "VICTORY INFORMATION", "VICTORY REWARDS");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/MerlinResurrectionManager.cs", "KING'S DRAFT", "Next Night");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "unlockedDraftCap", "TryBlockPausedTownAction");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PaperDollSeatView.cs", "scaleOnHover", "warband-panel-freeze");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "Great compounding", "Letter ceiling");

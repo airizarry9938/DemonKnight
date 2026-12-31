@@ -1,3 +1,4 @@
+// tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
@@ -1232,7 +1233,7 @@ namespace ArthurianAutobattler
         /// <summary>tip: victory-four-panels — gold ledger panel header (payout lines live in the scroll body).</summary>
         public string FormatVictoryGoldLedgerHeader()
         {
-            return "<color=#FFD700><b>VICTORY GOLD LEDGER</b></color>";
+            return "<color=#FFD700><b>VICTORY GOLD</b></color>";
         }
 
         /// <summary>tip: victory-battle-layout — wave totals for damage dealt to enemies and damage taken.</summary>
