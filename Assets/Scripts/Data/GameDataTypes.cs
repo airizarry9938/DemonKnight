@@ -1,3 +1,4 @@
+// tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
@@ -13238,6 +13239,257 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
+        }
+    }
+
+    /// <summary>
+    /// tip: main-menu-options — persisted sound lives in SomersetAudioSettings.
+    /// Screen mode and church hotkeys persist here. SoftPromote Persist untouched.
+    /// </summary>
+    public enum SomersetHotkeyAction
+    {
+        Recruit = 0,
+        UpgradeAttack = 1,
+        UpgradeHp = 2,
+        Deselect = 3,
+        Sell = 4,
+        UpgradeSpeed = 5,
+        SelectClick = 6,
+        DeselectMouse = 7,
+        NextTopUnit = 8
+    }
+
+    [Serializable]
+    public struct SomersetHotkeyBind
+    {
+        public bool mouse;
+        public int mouseButton;
+        public KeyCode key;
+    }
+
+    public static class SomersetControlSettings
+    {
+        public const int ActionCount = 9;
+        const string PrefsFullscreen = "SomersetScreenFullscreen";
+        const string PrefsWidth = "SomersetScreenWidth";
+        const string PrefsHeight = "SomersetScreenHeight";
+        const string PrefsHotkeyPrefix = "SomersetHotkey_";
+
+        static SomersetHotkeyBind[] binds;
+        static bool loaded;
+        public static bool Fullscreen { get; private set; } = true;
+        public static int ScreenWidth { get; private set; } = 1920;
+        public static int ScreenHeight { get; private set; } = 1080;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            Load();
+            ApplyScreen();
+        }
+
+        public static void EnsureLoaded()
+        {
+            if (!loaded) Load();
+        }
+
+        public static void Load()
+        {
+            SomersetAudioSettings.EnsureLoaded();
+            Fullscreen = PlayerPrefs.GetInt(PrefsFullscreen, 1) != 0;
+            ScreenWidth = Mathf.Max(640, PlayerPrefs.GetInt(PrefsWidth, Screen.currentResolution.width > 0 ? Screen.currentResolution.width : 1920));
+            ScreenHeight = Mathf.Max(480, PlayerPrefs.GetInt(PrefsHeight, Screen.currentResolution.height > 0 ? Screen.currentResolution.height : 1080));
+            binds = DefaultBinds();
+            for (int i = 0; i < ActionCount; i++)
+            {
+                string raw = PlayerPrefs.GetString(PrefsHotkeyPrefix + ((SomersetHotkeyAction)i), "");
+                if (!string.IsNullOrEmpty(raw))
+                    binds[i] = Parse(raw, binds[i]);
+            }
+            loaded = true;
+        }
+
+        static SomersetHotkeyBind[] DefaultBinds()
+        {
+            return new[]
+            {
+                Key(KeyCode.R),
+                Key(KeyCode.Q),
+                Key(KeyCode.E),
+                Key(KeyCode.F),
+                Key(KeyCode.C),
+                Key(KeyCode.X),
+                Mouse(0),
+                Mouse(1),
+                Key(KeyCode.Space)
+            };
+        }
+
+        public static SomersetHotkeyBind DefaultBind(SomersetHotkeyAction action)
+        {
+            var defaults = DefaultBinds();
+            int i = (int)action;
+            return i >= 0 && i < defaults.Length ? defaults[i] : Key(KeyCode.None);
+        }
+
+        public static SomersetHotkeyBind Get(SomersetHotkeyAction action)
+        {
+            EnsureLoaded();
+            int i = (int)action;
+            if (binds == null || i < 0 || i >= binds.Length) return DefaultBind(action);
+            return binds[i];
+        }
+
+        public static bool TrySet(SomersetHotkeyAction action, SomersetHotkeyBind bind, out string error)
+        {
+            EnsureLoaded();
+            error = null;
+            if (!bind.mouse && (bind.key == KeyCode.None || bind.key == KeyCode.Escape))
+            {
+                error = "Pick a key or mouse button. Esc cancels.";
+                return false;
+            }
+            for (int i = 0; i < ActionCount; i++)
+            {
+                if (i == (int)action) continue;
+                if (Same(binds[i], bind))
+                {
+                    error = ActionLabel((SomersetHotkeyAction)i) + " already uses " + Format(bind) + ".";
+                    return false;
+                }
+            }
+            binds[(int)action] = bind;
+            PlayerPrefs.SetString(PrefsHotkeyPrefix + action, Serialize(bind));
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        public static void ResetHotkeys()
+        {
+            binds = DefaultBinds();
+            for (int i = 0; i < ActionCount; i++)
+                PlayerPrefs.DeleteKey(PrefsHotkeyPrefix + ((SomersetHotkeyAction)i));
+            PlayerPrefs.Save();
+            loaded = true;
+        }
+
+        public static bool WasPressed(SomersetHotkeyAction action)
+        {
+            var bind = Get(action);
+            if (bind.mouse) return Input.GetMouseButtonDown(Mathf.Clamp(bind.mouseButton, 0, 2));
+            return bind.key != KeyCode.None && Input.GetKeyDown(bind.key);
+        }
+
+        public static bool MatchesMouse(SomersetHotkeyAction action, int button)
+        {
+            var bind = Get(action);
+            return bind.mouse && bind.mouseButton == button;
+        }
+
+        public static string Format(SomersetHotkeyAction action) => Format(Get(action));
+
+        public static string Format(SomersetHotkeyBind bind)
+        {
+            if (bind.mouse)
+            {
+                if (bind.mouseButton == 0) return "Left Mouse";
+                if (bind.mouseButton == 1) return "Right Mouse";
+                if (bind.mouseButton == 2) return "Middle Mouse";
+                return "Mouse " + bind.mouseButton;
+            }
+            if (bind.key == KeyCode.Space) return "Space";
+            return bind.key.ToString();
+        }
+
+        public static string ActionLabel(SomersetHotkeyAction action)
+        {
+            switch (action)
+            {
+                case SomersetHotkeyAction.Recruit: return "Recruit";
+                case SomersetHotkeyAction.UpgradeAttack: return "Upgrade Attack";
+                case SomersetHotkeyAction.UpgradeHp: return "Upgrade HP";
+                case SomersetHotkeyAction.Deselect: return "Deselect Unit";
+                case SomersetHotkeyAction.Sell: return "Sell";
+                case SomersetHotkeyAction.UpgradeSpeed: return "Upgrade Speed";
+                case SomersetHotkeyAction.SelectClick: return "Select / Click";
+                case SomersetHotkeyAction.DeselectMouse: return "Deselect Unit (mouse)";
+                case SomersetHotkeyAction.NextTopUnit: return "Next Best Experienced Unit";
+                default: return action.ToString();
+            }
+        }
+
+        public static void SetFullscreen(bool on)
+        {
+            EnsureLoaded();
+            Fullscreen = on;
+            PlayerPrefs.SetInt(PrefsFullscreen, on ? 1 : 0);
+            PlayerPrefs.Save();
+            ApplyScreen();
+        }
+
+        public static void CycleResolution()
+        {
+            EnsureLoaded();
+            int[,] presets =
+            {
+                { 1280, 720 },
+                { 1600, 900 },
+                { 1920, 1080 },
+                { 2560, 1440 }
+            };
+            int next = 0;
+            for (int i = 0; i < presets.GetLength(0); i++)
+            {
+                if (presets[i, 0] == ScreenWidth && presets[i, 1] == ScreenHeight)
+                {
+                    next = (i + 1) % presets.GetLength(0);
+                    break;
+                }
+            }
+            ScreenWidth = presets[next, 0];
+            ScreenHeight = presets[next, 1];
+            PlayerPrefs.SetInt(PrefsWidth, ScreenWidth);
+            PlayerPrefs.SetInt(PrefsHeight, ScreenHeight);
+            PlayerPrefs.Save();
+            ApplyScreen();
+        }
+
+        public static string ScreenLabel()
+        {
+            EnsureLoaded();
+            return (Fullscreen ? "Fullscreen" : "Windowed") + "  " + ScreenWidth + "x" + ScreenHeight;
+        }
+
+        public static void ApplyScreen()
+        {
+            EnsureLoaded();
+            var mode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+            Screen.SetResolution(ScreenWidth, ScreenHeight, mode);
+        }
+
+        static SomersetHotkeyBind Key(KeyCode key) => new SomersetHotkeyBind { mouse = false, mouseButton = 0, key = key };
+        static SomersetHotkeyBind Mouse(int button) => new SomersetHotkeyBind { mouse = true, mouseButton = button, key = KeyCode.None };
+
+        static bool Same(SomersetHotkeyBind a, SomersetHotkeyBind b)
+        {
+            if (a.mouse != b.mouse) return false;
+            return a.mouse ? a.mouseButton == b.mouseButton : a.key == b.key;
+        }
+
+        static string Serialize(SomersetHotkeyBind bind) =>
+            bind.mouse ? "Mouse:" + bind.mouseButton : "Key:" + bind.key;
+
+        static SomersetHotkeyBind Parse(string raw, SomersetHotkeyBind fallback)
+        {
+            if (string.IsNullOrEmpty(raw)) return fallback;
+            if (raw.StartsWith("Mouse:", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(raw.Substring(6), out int button))
+                return Mouse(Mathf.Clamp(button, 0, 2));
+            if (raw.StartsWith("Key:", StringComparison.OrdinalIgnoreCase)
+                && Enum.TryParse(raw.Substring(4), out KeyCode key)
+                && key != KeyCode.None)
+                return Key(key);
+            return fallback;
         }
     }
 

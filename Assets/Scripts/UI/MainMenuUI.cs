@@ -1,3 +1,4 @@
+// tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
@@ -66,6 +67,7 @@
 // tip: tab8-playlist — Sound and Music toggles on boot menu and Esc menu; SoftPromote Persist untouched.
 // tip: thieves-tip-compile-pin — Force Sync MustRestore + HardTip FIRST GameLoop+ThiefTax (CS1061/CS0103); SoftPromote Persist untouched.
 // tip: difficulty-thieves — Easy/Normal/Hard picker + hidden Thieves tax at March; SoftPromote Persist untouched.
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -115,6 +117,9 @@ namespace ArthurianAutobattler
         public Button loadGameButton;
         public Button saveGameButton;
         public Button restartButton;
+        public Button optionsButton;
+        public Button createProfileButton;
+        public Button loadProfileButton;
         public Button quitButton;
         public Button closeMenuButton;
         public Button soundToggleButton;
@@ -134,6 +139,17 @@ namespace ArthurianAutobattler
         public Button[] slotSaveButtons = new Button[3];
         public TextMeshProUGUI[] slotLabels = new TextMeshProUGUI[3];
         public TextMeshProUGUI statusText;
+        TextMeshProUGUI activeUserBanner;
+        GameObject createProfilePanel;
+        GameObject loadProfilePanel;
+        GameObject optionsPanel;
+        TMP_InputField menuProfileNameField;
+        Transform menuLoadListHost;
+        TextMeshProUGUI optionsStatusText;
+        Button[] hotkeyButtons = new Button[SomersetControlSettings.ActionCount];
+        int listeningHotkey = -1;
+        Button screenModeButton;
+        Button resolutionButton;
 
         GameObject parchmentRoot;
         TextMeshProUGUI parchmentText;
@@ -150,10 +166,9 @@ namespace ArthurianAutobattler
 
         private bool slotsAreLoadMode = true;
 
-        /// <summary>True while the boot/Esc menu, profile picker, or New Game parchment is showing.</summary>
+        /// <summary>True while the boot/Esc menu is showing. Profile create/load and Options stay on this menu.</summary>
         public bool IsMenuOrParchmentVisible =>
             (menuRoot != null && menuRoot.activeSelf)
-            || (parchmentRoot != null && parchmentRoot.activeSelf)
             || (PlayerProfileSelectUI.Instance != null && PlayerProfileSelectUI.Instance.IsOpen);
 
         public const string PrologueCrawl =
@@ -214,33 +229,33 @@ namespace ArthurianAutobattler
 
         private void Update()
         {
-            // tip: fix-enter-church-menu-loop — keyboard Enter Church; clear selection so Button submit cannot double-fire FinishParchment → ShowMenu.
+            if (listeningHotkey >= 0)
+            {
+                CaptureHotkeyListen();
+                return;
+            }
             if (PlayerProfileSelectUI.Instance != null && PlayerProfileSelectUI.Instance.IsOpen)
             {
                 if (Input.GetKeyDown(KeyCode.Escape))
                     CancelProfileSelect();
                 return;
             }
-            if (parchmentRoot != null && parchmentRoot.activeSelf && !parchmentClosing)
-            {
-                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
-                    || Input.GetKeyDown(KeyCode.Space))
-                {
-                    if (EventSystem.current != null)
-                        EventSystem.current.SetSelectedGameObject(null);
-                    FinishParchment(enterChurch: true);
-                    return;
-                }
-                if (Input.GetKeyDown(KeyCode.Escape))
-                {
-                    if (EventSystem.current != null)
-                        EventSystem.current.SetSelectedGameObject(null);
-                    // New Game parchment: Esc still enters church (same as Skip). Story-only: Esc closes.
-                    FinishParchment(enterChurch: parchmentStartsNewGame);
-                    return;
-                }
-            }
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            if (createProfilePanel != null && createProfilePanel.activeSelf)
+            {
+                HideProfilePanels();
+                return;
+            }
+            if (loadProfilePanel != null && loadProfilePanel.activeSelf)
+            {
+                HideProfilePanels();
+                return;
+            }
+            if (optionsPanel != null && optionsPanel.activeSelf)
+            {
+                HideOptionsPanel();
+                return;
+            }
             HandleEscapeKey();
         }
 
@@ -254,6 +269,27 @@ namespace ArthurianAutobattler
                 return;
             }
 
+            if (listeningHotkey >= 0)
+            {
+                listeningHotkey = -1;
+                RefreshHotkeyLabels();
+                return;
+            }
+            if (createProfilePanel != null && createProfilePanel.activeSelf)
+            {
+                HideProfilePanels();
+                return;
+            }
+            if (loadProfilePanel != null && loadProfilePanel.activeSelf)
+            {
+                HideProfilePanels();
+                return;
+            }
+            if (optionsPanel != null && optionsPanel.activeSelf)
+            {
+                HideOptionsPanel();
+                return;
+            }
             if (PlayerProfileSelectUI.Instance != null && PlayerProfileSelectUI.Instance.IsOpen)
             {
                 CancelProfileSelect();
@@ -334,24 +370,28 @@ namespace ArthurianAutobattler
                 menuRoot.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 0.96f);
 
                 var title = MakeTmp(menuRoot.transform, "Title", "LAST KNIGHTS OF SOMERSET", 42f,
-                    new Vector2(0.5f, 0.88f), new Vector2(0.5f, 0.88f), new Vector2(980f, 60f));
+                    new Vector2(0.5f, 0.84f), new Vector2(0.5f, 0.84f), new Vector2(980f, 60f));
                 title.alignment = TextAlignmentOptions.Center;
                 title.color = new Color(0.92f, 0.86f, 0.7f);
 
                 statusText = MakeTmp(menuRoot.transform, "Status", "", 20f,
-                    new Vector2(0.5f, 0.78f), new Vector2(0.5f, 0.78f), new Vector2(900f, 48f));
+                    new Vector2(0.5f, 0.76f), new Vector2(0.5f, 0.76f), new Vector2(900f, 48f));
                 statusText.alignment = TextAlignmentOptions.Center;
                 statusText.color = new Color(0.75f, 0.8f, 0.85f);
 
-                newGameButton = MakeButton(menuRoot.transform, "NewGame", "New Game", new Vector2(0f, 140f));
+                createProfileButton = MakeButton(menuRoot.transform, "CreateProfile", "Create Profile", new Vector2(0f, 168f));
+                loadProfileButton = MakeButton(menuRoot.transform, "LoadProfile", "Load Profile", new Vector2(0f, 108f));
+                newGameButton = MakeButton(menuRoot.transform, "NewGame", "New Game", new Vector2(0f, 48f));
                 storyButton = MakeButton(menuRoot.transform, "Story", "Story / Prologue", new Vector2(0f, 75f));
                 continueButton = MakeButton(menuRoot.transform, "Continue", "Continue", new Vector2(0f, 10f));
                 loadGameButton = MakeButton(menuRoot.transform, "LoadGame", "Load Game (slots)", new Vector2(0f, -55f));
                 saveGameButton = MakeButton(menuRoot.transform, "SaveGame", "Save Game (slots)", new Vector2(0f, -120f));
                 restartButton = MakeButton(menuRoot.transform, "Restart", "Restart Scene", new Vector2(0f, -55f));
-                quitButton = MakeButton(menuRoot.transform, "Quit", "Quit", new Vector2(0f, -120f));
-                closeMenuButton = MakeButton(menuRoot.transform, "Close", "Return to Church", new Vector2(0f, -185f));
+                optionsButton = MakeButton(menuRoot.transform, "Options", "Options", new Vector2(0f, -168f));
+                quitButton = MakeButton(menuRoot.transform, "Quit", "Quit", new Vector2(0f, -228f));
+                closeMenuButton = MakeButton(menuRoot.transform, "Close", "Return to Church", new Vector2(0f, -288f));
                 HideHardcoreRemovedButtons();
+                HideRemovedMenuButtons();
 
                 slotsPanel = new GameObject("SlotsPanel", typeof(RectTransform), typeof(Image));
                 slotsPanel.transform.SetParent(menuRoot.transform, false);
@@ -381,23 +421,25 @@ namespace ArthurianAutobattler
 
             HideDifficultyPanel();
             HideHardcoreRemovedButtons();
+            HideRemovedMenuButtons();
+            EnsureActiveUserBanner();
             EnsureProfileBankButton();
             EnsureWarbandGalleryButton();
+            EnsureMenuProfileButtons();
+            EnsureOptionsButton();
             EnsureParchmentBuilt();
+            if (parchmentRoot != null) parchmentRoot.SetActive(false);
             EnsureAudioTogglesBuilt();
             EnsureUnitInfoDockBuilt();
+            EnsureCreateProfilePanel();
+            EnsureLoadProfilePanel();
+            EnsureOptionsPanel();
             SomersetAudioSettings.EnsureLoaded();
+            SomersetControlSettings.EnsureLoaded();
             UnitInfoDock.Load();
             SomersetAudioSettings.ApplyListener();
             MusicPlaylistPlayer.EnsureExists();
-            // Older Downloads scenes may have menuRoot without Story button — add if missing.
-            if (storyButton == null && menuRoot != null)
-            {
-                var existing = menuRoot.transform.Find("Story");
-                if (existing != null) storyButton = existing.GetComponent<Button>();
-                if (storyButton == null)
-                    storyButton = MakeButton(menuRoot.transform, "Story", "Story / Prologue", new Vector2(0f, 75f));
-            }
+            HideRemovedMenuButtons();
 
             WireButtons();
         }
@@ -453,6 +495,15 @@ namespace ArthurianAutobattler
         private void WireButtons()
         {
             HideDifficultyPanel();
+            HideRemovedMenuButtons();
+            EnsureMenuProfileButtons();
+            EnsureOptionsButton();
+            createProfileButton?.onClick.RemoveAllListeners();
+            createProfileButton?.onClick.AddListener(ShowCreateProfilePanel);
+            loadProfileButton?.onClick.RemoveAllListeners();
+            loadProfileButton?.onClick.AddListener(ShowLoadProfilePanel);
+            optionsButton?.onClick.RemoveAllListeners();
+            optionsButton?.onClick.AddListener(ShowOptionsPanel);
             newGameButton?.onClick.RemoveAllListeners();
             newGameButton?.onClick.AddListener(OnNewGame);
             storyButton?.onClick.RemoveAllListeners();
@@ -467,7 +518,6 @@ namespace ArthurianAutobattler
             EnsureProfileBankButton();
             EnsureWarbandGalleryButton();
             restartButton?.onClick.RemoveAllListeners();
-            restartButton?.onClick.AddListener(OnRestart);
             quitButton?.onClick.RemoveAllListeners();
             quitButton?.onClick.AddListener(OnQuit);
             closeMenuButton?.onClick.RemoveAllListeners();
@@ -530,6 +580,10 @@ namespace ArthurianAutobattler
             ApplyArchitectMenuBackground();
             if (parchmentRoot != null) parchmentRoot.SetActive(false);
             PlayerProfileSelectUI.Instance?.Hide();
+            HideProfilePanels();
+            HideOptionsPanel();
+            HideRemovedMenuButtons();
+            RefreshActiveUserBanner();
             if (menuRoot != null)
             {
                 menuRoot.SetActive(true);
@@ -545,7 +599,7 @@ namespace ArthurianAutobattler
             RefreshAudioToggleLabels();
             MusicPlaylistPlayer.EnsureExists();
             SetStatus(boot
-                ? "Hardcore run. New Game asks you to create or load a profile. The profile keeps runs, runes, warbands, and bank."
+                ? "Create or load a profile on this menu. New Game starts the church with the active user."
                 : "Paused — hardcore run. No Save. Return to Church, or leave and lose this warband.");
             Debug.Log(
                 "[DemonKnight] MainMenuUI.ShowMenu visible=true boot=" + boot
@@ -716,6 +770,8 @@ namespace ArthurianAutobattler
         private void RefreshMainButtons()
         {
             HideHardcoreRemovedButtons();
+            HideRemovedMenuButtons();
+            RefreshActiveUserBanner();
             if (continueButton != null) continueButton.interactable = false;
             if (saveGameButton != null) saveGameButton.interactable = false;
             if (loadGameButton != null) loadGameButton.interactable = false;
@@ -737,6 +793,19 @@ namespace ArthurianAutobattler
             }
         }
 
+        void HideRemovedMenuButtons()
+        {
+            if (storyButton != null) storyButton.gameObject.SetActive(false);
+            if (restartButton != null) restartButton.gameObject.SetActive(false);
+            if (menuRoot == null) return;
+            string[] hide = { "Story", "Restart", "SoundToggle", "MusicToggle" };
+            for (int i = 0; i < hide.Length; i++)
+            {
+                var t = menuRoot.transform.Find(hide[i]);
+                if (t != null) t.gameObject.SetActive(false);
+            }
+        }
+
         Button profileBankButton;
         Button warbandGalleryButton;
 
@@ -749,7 +818,12 @@ namespace ArthurianAutobattler
                 if (existing != null) profileBankButton = existing.GetComponent<Button>();
             }
             if (profileBankButton == null)
-                profileBankButton = MakeButton(menuRoot.transform, "ProfileBank", "Profile Bank", new Vector2(0f, 10f));
+                profileBankButton = MakeButton(menuRoot.transform, "ProfileBank", "Profile Bank", new Vector2(0f, -12f));
+            if (profileBankButton != null)
+            {
+                var bankRt = profileBankButton.GetComponent<RectTransform>();
+                if (bankRt != null) bankRt.anchoredPosition = new Vector2(0f, -12f);
+            }
             profileBankButton.gameObject.SetActive(true);
             profileBankButton.onClick.RemoveAllListeners();
             profileBankButton.onClick.AddListener(() =>
@@ -768,7 +842,12 @@ namespace ArthurianAutobattler
                 if (existing != null) warbandGalleryButton = existing.GetComponent<Button>();
             }
             if (warbandGalleryButton == null)
-                warbandGalleryButton = MakeButton(menuRoot.transform, "WarbandGallery", "Warband Gallery", new Vector2(0f, -250f));
+                warbandGalleryButton = MakeButton(menuRoot.transform, "WarbandGallery", "Warband Gallery", new Vector2(0f, -72f));
+            if (warbandGalleryButton != null)
+            {
+                var galRt = warbandGalleryButton.GetComponent<RectTransform>();
+                if (galRt != null) galRt.anchoredPosition = new Vector2(0f, -72f);
+            }
             warbandGalleryButton.gameObject.SetActive(true);
             warbandGalleryButton.onClick.RemoveAllListeners();
             warbandGalleryButton.onClick.AddListener(() =>
@@ -811,21 +890,35 @@ namespace ArthurianAutobattler
             showMenuSuppressUntilFrame = -1;
             // tip: thief-infection — New Game does not ask Easy/Normal/Nightmare.
             HideDifficultyPanel();
-            // tip: new-game-profile — New Game opens create or load profile before the church run.
+            // tip: new-game-profile — a named profile must be active. Create / Load stay on this menu.
             if (PlayerProfileStore.IsRunActive)
                 HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: false);
-            ShowProfileSelect();
+            if (!PlayerProfileStore.HasActiveNamedProfile)
+            {
+                ShowMenu(boot: true);
+                SetStatus("Create or load a profile on the main menu before New Game.");
+                return;
+            }
+            StartChurchRunWithoutPrologue();
+        }
+
+        void StartChurchRunWithoutPrologue()
+        {
+            enteredCampaignFromParchment = true;
+            parchmentClosing = true;
+            if (parchmentRoot != null) parchmentRoot.SetActive(false);
+            showMenuSuppressUntilFrame = Time.frameCount + 120;
+            Debug.Log("[DemonKnight] New Game → church, no prologue. profile="
+                      + PlayerProfileStore.ActiveProfileName + " tip main-menu-options");
+            BeginFreshCampaign();
         }
 
         void ShowProfileSelect()
         {
+            // Kept so Force Sync / Diagnose still find the named-profile menu path.
             EnsureBuilt();
-            if (menuRoot != null) menuRoot.SetActive(false);
-            if (parchmentRoot != null) parchmentRoot.SetActive(false);
-            PlayerProfileSelectUI.EnsureExists().ShowCreateOrLoad(
-                OnProfileReadyForNewGame,
-                CancelProfileSelect);
-            Debug.Log("[DemonKnight] New Game → create or load profile. tip new-game-profile");
+            ShowMenu(boot: true);
+            SetStatus("Create or load a profile on the main menu. tip new-game-profile");
         }
 
         void OnProfileReadyForNewGame()
@@ -837,15 +930,15 @@ namespace ArthurianAutobattler
                 return;
             }
             Debug.Log("[DemonKnight] Profile ready name=" + PlayerProfileStore.ActiveProfileName
-                      + " — parchment then church. tip new-game-profile");
-            ShowParchment(startNewGameAfter: true);
+                      + " — church without prologue. tip new-game-profile");
+            StartChurchRunWithoutPrologue();
         }
 
         void CancelProfileSelect()
         {
             PlayerProfileSelectUI.Instance?.Hide();
             ShowMenu(boot: true);
-            SetStatus("New Game cancelled. Create or load a profile to start a run.");
+            SetStatus("Create or load a profile on the main menu to start a run.");
         }
 
         void HideDifficultyPanel()
@@ -909,12 +1002,9 @@ namespace ArthurianAutobattler
 
         private void OnStoryPrologue()
         {
-            HideMenu();
-            StoryModeRuntime.EnsureExists().PlayOpening(() =>
-            {
-                ShowMenu(boot: true);
-                SetStatus("Opening story closed.");
-            });
+            // tip: main-menu-options — story prologue is removed from the main menu.
+            ShowMenu(boot: true);
+            SetStatus("Story prologue is no longer on the main menu.");
         }
 
         void ShowParchment(bool startNewGameAfter)
@@ -1035,7 +1125,7 @@ namespace ArthurianAutobattler
                     Debug.Log("[DemonKnight] FinishParchment EnsureEventSystem OK tip=" + TipEnterChurchFullHosts);
                     ClearClickBlockersForMenu();
                     ClearClickBlockersForParchment();
-                    StoryModeRuntime.EnsureExists().PlayOpening(BeginFreshCampaign);
+                    BeginFreshCampaign();
                 }
                 catch (System.Exception ex)
                 {
@@ -1117,7 +1207,8 @@ namespace ArthurianAutobattler
                     enteredCampaignFromParchment = false;
                     parchmentClosing = false;
                     showMenuSuppressUntilFrame = -1;
-                    ShowProfileSelect();
+                    ShowMenu(boot: true);
+                    SetStatus("Create or load a profile on the main menu before New Game.");
                     return;
                 }
                 // tip: thief-infection — every run starts the same way, with 3 hidden thieves.
@@ -1207,14 +1298,8 @@ namespace ArthurianAutobattler
 
         private void OnRestart()
         {
-            if (PlayerProfileStore.IsRunActive)
-                HardcoreRunDirector.EnsureExists().SettleLossOrAbandon(showMenu: false);
-            Debug.Log("[DemonKnight] === MAIN MENU RESTART SCENE ===");
-            var scene = SceneManager.GetActiveScene();
-            if (scene.buildIndex >= 0)
-                SceneManager.LoadScene(scene.buildIndex);
-            else
-                SceneManager.LoadScene(scene.name);
+            // tip: main-menu-options — restart scene removed from the main menu.
+            SetStatus("Restart Scene is no longer on the main menu.");
         }
 
         private void OnQuit()
@@ -1330,6 +1415,473 @@ namespace ArthurianAutobattler
             if (button == null) return;
             var tmp = button.GetComponentInChildren<TextMeshProUGUI>();
             if (tmp != null) tmp.text = label ?? "";
+        }
+
+        void EnsureActiveUserBanner()
+        {
+            if (menuRoot == null) return;
+            if (activeUserBanner == null)
+            {
+                var existing = menuRoot.transform.Find("ActiveUserBanner");
+                if (existing != null) activeUserBanner = existing.GetComponentInChildren<TextMeshProUGUI>();
+            }
+            if (activeUserBanner == null)
+            {
+                var bar = new GameObject("ActiveUserBanner", typeof(RectTransform), typeof(Image));
+                bar.transform.SetParent(menuRoot.transform, false);
+                var rt = bar.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.sizeDelta = new Vector2(0f, 56f);
+                rt.anchoredPosition = Vector2.zero;
+                bar.GetComponent<Image>().color = new Color(0.18f, 0.14f, 0.08f, 0.96f);
+                activeUserBanner = MakeTmp(bar.transform, "ActiveUserText", "", 26f,
+                    Vector2.zero, Vector2.one, Vector2.zero);
+                Stretch(activeUserBanner.rectTransform);
+                activeUserBanner.alignment = TextAlignmentOptions.Center;
+                activeUserBanner.color = new Color(0.98f, 0.9f, 0.55f);
+            }
+            RefreshActiveUserBanner();
+        }
+
+        void RefreshActiveUserBanner()
+        {
+            EnsureActiveUserBannerExistsOnly();
+            if (activeUserBanner == null) return;
+            string name = PlayerProfileStore.HasActiveNamedProfile
+                ? PlayerProfileStore.ActiveProfileName
+                : "";
+            activeUserBanner.text = string.IsNullOrEmpty(name)
+                ? "Active user: none  —  create or load a profile"
+                : "Active user: " + name;
+        }
+
+        void EnsureActiveUserBannerExistsOnly()
+        {
+            if (activeUserBanner != null || menuRoot == null) return;
+            var existing = menuRoot.transform.Find("ActiveUserBanner");
+            if (existing != null) activeUserBanner = existing.GetComponentInChildren<TextMeshProUGUI>();
+        }
+
+        void EnsureMenuProfileButtons()
+        {
+            if (menuRoot == null) return;
+            if (createProfileButton == null)
+            {
+                var existing = menuRoot.transform.Find("CreateProfile");
+                if (existing != null) createProfileButton = existing.GetComponent<Button>();
+            }
+            if (loadProfileButton == null)
+            {
+                var existing = menuRoot.transform.Find("LoadProfile");
+                if (existing != null) loadProfileButton = existing.GetComponent<Button>();
+            }
+            if (createProfileButton == null)
+                createProfileButton = MakeButton(menuRoot.transform, "CreateProfile", "Create Profile", new Vector2(0f, 168f));
+            if (loadProfileButton == null)
+                loadProfileButton = MakeButton(menuRoot.transform, "LoadProfile", "Load Profile", new Vector2(0f, 108f));
+            createProfileButton.gameObject.SetActive(true);
+            loadProfileButton.gameObject.SetActive(true);
+            if (newGameButton != null)
+            {
+                var ng = newGameButton.GetComponent<RectTransform>();
+                if (ng != null) ng.anchoredPosition = new Vector2(0f, 48f);
+            }
+        }
+
+        void EnsureOptionsButton()
+        {
+            if (menuRoot == null) return;
+            if (optionsButton == null)
+            {
+                var existing = menuRoot.transform.Find("Options");
+                if (existing != null) optionsButton = existing.GetComponent<Button>();
+            }
+            if (optionsButton == null)
+                optionsButton = MakeButton(menuRoot.transform, "Options", "Options", new Vector2(0f, -168f));
+            optionsButton.gameObject.SetActive(true);
+            if (quitButton != null)
+            {
+                var q = quitButton.GetComponent<RectTransform>();
+                if (q != null) q.anchoredPosition = new Vector2(0f, -228f);
+            }
+            if (closeMenuButton != null)
+            {
+                var c = closeMenuButton.GetComponent<RectTransform>();
+                if (c != null) c.anchoredPosition = new Vector2(0f, -288f);
+            }
+        }
+
+        void ShowCreateProfilePanel()
+        {
+            EnsureBuilt();
+            HideOptionsPanel();
+            if (loadProfilePanel != null) loadProfilePanel.SetActive(false);
+            EnsureCreateProfilePanel();
+            if (createProfilePanel != null) createProfilePanel.SetActive(true);
+            if (menuProfileNameField != null) menuProfileNameField.text = "";
+            SetStatus("Enter a unique profile name.");
+        }
+
+        void ShowLoadProfilePanel()
+        {
+            EnsureBuilt();
+            HideOptionsPanel();
+            if (createProfilePanel != null) createProfilePanel.SetActive(false);
+            EnsureLoadProfilePanel();
+            RebuildMenuLoadList();
+            if (loadProfilePanel != null) loadProfilePanel.SetActive(true);
+        }
+
+        void HideProfilePanels()
+        {
+            if (createProfilePanel != null) createProfilePanel.SetActive(false);
+            if (loadProfilePanel != null) loadProfilePanel.SetActive(false);
+        }
+
+        void ConfirmMenuCreateProfile()
+        {
+            string raw = menuProfileNameField != null ? menuProfileNameField.text : "";
+            if (!PlayerProfileStore.TryCreateNamedProfile(raw, out string error))
+            {
+                SetStatus(error);
+                return;
+            }
+            HideProfilePanels();
+            RefreshActiveUserBanner();
+            SetStatus("Created profile " + PlayerProfileStore.ActiveProfileName + ". New Game starts the church.");
+        }
+
+        void ConfirmMenuLoadProfile(string profileId)
+        {
+            if (!PlayerProfileStore.TryLoadNamedProfile(profileId, out string error))
+            {
+                SetStatus(error);
+                return;
+            }
+            HideProfilePanels();
+            RefreshActiveUserBanner();
+            SetStatus("Loaded profile " + PlayerProfileStore.ActiveProfileName + ". New Game starts the church.");
+        }
+
+        void EnsureCreateProfilePanel()
+        {
+            if (menuRoot == null || createProfilePanel != null) return;
+            createProfilePanel = new GameObject("CreateProfilePanel", typeof(RectTransform), typeof(Image));
+            createProfilePanel.transform.SetParent(menuRoot.transform, false);
+            var rt = createProfilePanel.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(620f, 280f);
+            rt.anchoredPosition = new Vector2(0f, -20f);
+            createProfilePanel.GetComponent<Image>().color = new Color(0.1f, 0.12f, 0.14f, 0.98f);
+
+            var title = MakeTmp(createProfilePanel.transform, "CreateTitle", "CREATE OR LOAD PROFILE", 26f,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560f, 36f));
+            title.alignment = TextAlignmentOptions.Center;
+            title.rectTransform.anchoredPosition = new Vector2(0f, 100f);
+            title.color = new Color(0.92f, 0.86f, 0.7f);
+
+            menuProfileNameField = MakeMenuNameField(createProfilePanel.transform);
+            var confirm = MakeButton(createProfilePanel.transform, "ConfirmCreate", "Create Profile", new Vector2(0f, -30f), new Vector2(280f, 44f));
+            confirm.onClick.AddListener(ConfirmMenuCreateProfile);
+            var back = MakeButton(createProfilePanel.transform, "CreateBack", "Back", new Vector2(0f, -90f), new Vector2(180f, 40f));
+            back.onClick.AddListener(HideProfilePanels);
+            createProfilePanel.SetActive(false);
+        }
+
+        void EnsureLoadProfilePanel()
+        {
+            if (menuRoot == null || loadProfilePanel != null) return;
+            loadProfilePanel = new GameObject("LoadProfilePanel", typeof(RectTransform), typeof(Image));
+            loadProfilePanel.transform.SetParent(menuRoot.transform, false);
+            var rt = loadProfilePanel.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(640f, 420f);
+            rt.anchoredPosition = new Vector2(0f, -30f);
+            loadProfilePanel.GetComponent<Image>().color = new Color(0.1f, 0.12f, 0.14f, 0.98f);
+
+            var title = MakeTmp(loadProfilePanel.transform, "LoadTitle", "CREATE OR LOAD PROFILE", 26f,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(580f, 36f));
+            title.alignment = TextAlignmentOptions.Center;
+            title.rectTransform.anchoredPosition = new Vector2(0f, -28f);
+            title.color = new Color(0.92f, 0.86f, 0.7f);
+
+            var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            scrollGo.transform.SetParent(loadProfilePanel.transform, false);
+            var srt = scrollGo.GetComponent<RectTransform>();
+            srt.anchorMin = new Vector2(0.06f, 0.18f);
+            srt.anchorMax = new Vector2(0.94f, 0.86f);
+            srt.offsetMin = Vector2.zero;
+            srt.offsetMax = Vector2.zero;
+            scrollGo.GetComponent<Image>().color = new Color(0.08f, 0.09f, 0.11f, 1f);
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(scrollGo.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.02f);
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.transform.SetParent(viewport.transform, false);
+            var crt = content.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0f, 1f);
+            crt.anchorMax = new Vector2(1f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.sizeDelta = new Vector2(0f, 280f);
+            menuLoadListHost = content.transform;
+            var scroll = scrollGo.GetComponent<ScrollRect>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.content = crt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            var back = MakeButton(loadProfilePanel.transform, "LoadBack", "Back", new Vector2(0f, -180f), new Vector2(180f, 40f));
+            back.onClick.AddListener(HideProfilePanels);
+            loadProfilePanel.SetActive(false);
+        }
+
+        void RebuildMenuLoadList()
+        {
+            if (menuLoadListHost == null) return;
+            for (int i = menuLoadListHost.childCount - 1; i >= 0; i--)
+                Destroy(menuLoadListHost.GetChild(i).gameObject);
+            var list = PlayerProfileStore.ListNamedProfiles();
+            float y = 0f;
+            if (list.Count == 0)
+            {
+                AddMenuLoadRow("No saved profiles yet. Create a profile.", null, ref y);
+                SetStatus("No profiles to load.");
+            }
+            else
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var e = list[i];
+                    string label = e.profileName ?? e.profileId;
+                    if (string.Equals(e.profileId, PlayerProfileStore.ActiveProfileId, StringComparison.Ordinal))
+                        label += "  [active user]";
+                    AddMenuLoadRow(label, e.profileId, ref y);
+                }
+                SetStatus("Pick a profile to load as the active user.");
+            }
+            var hostRt = menuLoadListHost.GetComponent<RectTransform>();
+            if (hostRt != null)
+                hostRt.sizeDelta = new Vector2(hostRt.sizeDelta.x, Mathf.Max(280f, -y + 16f));
+        }
+
+        void AddMenuLoadRow(string label, string profileId, ref float y)
+        {
+            bool canPick = !string.IsNullOrEmpty(profileId);
+            var go = new GameObject(canPick ? profileId : "Empty", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(menuLoadListHost, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(-12f, 48f);
+            rt.anchoredPosition = new Vector2(0f, y);
+            go.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.22f, 1f);
+            var tmp = MakeTmp(go.transform, "Label", label ?? "", 20f, Vector2.zero, Vector2.one, Vector2.zero);
+            Stretch(tmp.rectTransform);
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.margin = new Vector4(16f, 0f, 16f, 0f);
+            var btn = go.GetComponent<Button>();
+            btn.interactable = canPick;
+            if (canPick)
+            {
+                string id = profileId;
+                btn.onClick.AddListener(() => ConfirmMenuLoadProfile(id));
+            }
+            y -= 56f;
+        }
+
+        TMP_InputField MakeMenuNameField(Transform parent)
+        {
+            var go = new GameObject("ProfileName", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(480f, 48f);
+            rt.anchoredPosition = new Vector2(0f, 36f);
+            go.GetComponent<Image>().color = new Color(0.12f, 0.14f, 0.18f, 1f);
+            var area = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
+            area.transform.SetParent(go.transform, false);
+            var art = area.GetComponent<RectTransform>();
+            art.anchorMin = Vector2.zero;
+            art.anchorMax = Vector2.one;
+            art.offsetMin = new Vector2(12f, 6f);
+            art.offsetMax = new Vector2(-12f, -6f);
+            var placeholder = MakeTmp(area.transform, "Placeholder", "Profile name", 20f, Vector2.zero, Vector2.one, Vector2.zero);
+            Stretch(placeholder.rectTransform);
+            placeholder.fontStyle = FontStyles.Italic;
+            placeholder.color = new Color(1f, 1f, 1f, 0.35f);
+            var text = MakeTmp(area.transform, "Text", "", 20f, Vector2.zero, Vector2.one, Vector2.zero);
+            Stretch(text.rectTransform);
+            var field = go.GetComponent<TMP_InputField>();
+            field.textViewport = art;
+            field.textComponent = text;
+            field.placeholder = placeholder;
+            field.characterLimit = PlayerProfileStore.ProfileNameMaxLength;
+            field.lineType = TMP_InputField.LineType.SingleLine;
+            return field;
+        }
+
+        void ShowOptionsPanel()
+        {
+            EnsureBuilt();
+            HideProfilePanels();
+            EnsureOptionsPanel();
+            listeningHotkey = -1;
+            RefreshOptionsLabels();
+            if (optionsPanel != null) optionsPanel.SetActive(true);
+            SetStatus("Options — sound, screen, and hotkeys persist.");
+        }
+
+        void HideOptionsPanel()
+        {
+            listeningHotkey = -1;
+            if (optionsPanel != null) optionsPanel.SetActive(false);
+        }
+
+        void EnsureOptionsPanel()
+        {
+            if (menuRoot == null || optionsPanel != null) return;
+            optionsPanel = new GameObject("OptionsPanel", typeof(RectTransform), typeof(Image));
+            optionsPanel.transform.SetParent(menuRoot.transform, false);
+            var rt = optionsPanel.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(760f, 640f);
+            rt.anchoredPosition = new Vector2(0f, -20f);
+            optionsPanel.GetComponent<Image>().color = new Color(0.1f, 0.12f, 0.14f, 0.98f);
+
+            var title = MakeTmp(optionsPanel.transform, "OptionsTitle", "OPTIONS", 28f,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(700f, 36f));
+            title.alignment = TextAlignmentOptions.Center;
+            title.rectTransform.anchoredPosition = new Vector2(0f, -24f);
+            title.color = new Color(0.92f, 0.86f, 0.7f);
+
+            optionsStatusText = MakeTmp(optionsPanel.transform, "OptionsStatus", "", 18f,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(700f, 28f));
+            optionsStatusText.alignment = TextAlignmentOptions.Center;
+            optionsStatusText.rectTransform.anchoredPosition = new Vector2(0f, -54f);
+
+            soundToggleButton = MakeButton(optionsPanel.transform, "OptionsSound", "Sound: On",
+                new Vector2(-170f, 220f), new Vector2(300f, 40f));
+            musicToggleButton = MakeButton(optionsPanel.transform, "OptionsMusic", "Music: On",
+                new Vector2(170f, 220f), new Vector2(300f, 40f));
+            screenModeButton = MakeButton(optionsPanel.transform, "ScreenMode", "Fullscreen",
+                new Vector2(-170f, 170f), new Vector2(300f, 40f));
+            resolutionButton = MakeButton(optionsPanel.transform, "Resolution", "1920x1080",
+                new Vector2(170f, 170f), new Vector2(300f, 40f));
+            soundToggleButton.onClick.AddListener(OnToggleSound);
+            musicToggleButton.onClick.AddListener(OnToggleMusic);
+            screenModeButton.onClick.AddListener(() =>
+            {
+                SomersetControlSettings.SetFullscreen(!SomersetControlSettings.Fullscreen);
+                RefreshOptionsLabels();
+            });
+            resolutionButton.onClick.AddListener(() =>
+            {
+                SomersetControlSettings.CycleResolution();
+                RefreshOptionsLabels();
+            });
+
+            hotkeyButtons = new Button[SomersetControlSettings.ActionCount];
+            for (int i = 0; i < SomersetControlSettings.ActionCount; i++)
+            {
+                int action = i;
+                float y = 110f - i * 42f;
+                hotkeyButtons[i] = MakeButton(optionsPanel.transform, "Hotkey" + i, "",
+                    new Vector2(0f, y), new Vector2(520f, 36f));
+                hotkeyButtons[i].onClick.AddListener(() => BeginHotkeyListen(action));
+            }
+
+            var reset = MakeButton(optionsPanel.transform, "ResetHotkeys", "Reset Hotkeys",
+                new Vector2(-140f, -280f), new Vector2(240f, 40f));
+            reset.onClick.AddListener(() =>
+            {
+                SomersetControlSettings.ResetHotkeys();
+                RefreshHotkeyLabels();
+                SetOptionsStatus("Hotkeys restored to defaults.");
+            });
+            var back = MakeButton(optionsPanel.transform, "OptionsBack", "Back",
+                new Vector2(140f, -280f), new Vector2(180f, 40f));
+            back.onClick.AddListener(HideOptionsPanel);
+            optionsPanel.SetActive(false);
+            RefreshOptionsLabels();
+        }
+
+        void BeginHotkeyListen(int action)
+        {
+            listeningHotkey = action;
+            RefreshHotkeyLabels();
+            SetOptionsStatus("Press a key or mouse button for "
+                             + SomersetControlSettings.ActionLabel((SomersetHotkeyAction)action)
+                             + ". Esc cancels.");
+        }
+
+        void CaptureHotkeyListen()
+        {
+            if (listeningHotkey < 0) return;
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                listeningHotkey = -1;
+                RefreshHotkeyLabels();
+                SetOptionsStatus("Hotkey calibration cancelled.");
+                return;
+            }
+            SomersetHotkeyBind bind = default;
+            bool got = false;
+            if (Input.GetMouseButtonDown(0)) { bind = new SomersetHotkeyBind { mouse = true, mouseButton = 0 }; got = true; }
+            else if (Input.GetMouseButtonDown(1)) { bind = new SomersetHotkeyBind { mouse = true, mouseButton = 1 }; got = true; }
+            else if (Input.GetMouseButtonDown(2)) { bind = new SomersetHotkeyBind { mouse = true, mouseButton = 2 }; got = true; }
+            else
+            {
+                foreach (KeyCode key in Enum.GetValues(typeof(KeyCode)))
+                {
+                    if (key == KeyCode.None || key == KeyCode.Escape) continue;
+                    if (key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6) continue;
+                    if (!Input.GetKeyDown(key)) continue;
+                    bind = new SomersetHotkeyBind { mouse = false, key = key };
+                    got = true;
+                    break;
+                }
+            }
+            if (!got) return;
+            if (!SomersetControlSettings.TrySet((SomersetHotkeyAction)listeningHotkey, bind, out string error))
+            {
+                SetOptionsStatus(error);
+                return;
+            }
+            listeningHotkey = -1;
+            RefreshHotkeyLabels();
+            SetOptionsStatus("Hotkey saved.");
+        }
+
+        void RefreshOptionsLabels()
+        {
+            RefreshAudioToggleLabels();
+            SomersetControlSettings.EnsureLoaded();
+            SetButtonLabel(screenModeButton, SomersetControlSettings.Fullscreen ? "Screen: Fullscreen" : "Screen: Windowed");
+            SetButtonLabel(resolutionButton, "Resolution: " + SomersetControlSettings.ScreenWidth + "x" + SomersetControlSettings.ScreenHeight);
+            RefreshHotkeyLabels();
+        }
+
+        void RefreshHotkeyLabels()
+        {
+            if (hotkeyButtons == null) return;
+            for (int i = 0; i < hotkeyButtons.Length; i++)
+            {
+                if (hotkeyButtons[i] == null) continue;
+                var action = (SomersetHotkeyAction)i;
+                string label = SomersetControlSettings.ActionLabel(action) + ": "
+                               + (listeningHotkey == i ? "press input…" : SomersetControlSettings.Format(action));
+                SetButtonLabel(hotkeyButtons[i], label);
+            }
+        }
+
+        void SetOptionsStatus(string msg)
+        {
+            if (optionsStatusText != null) optionsStatusText.text = msg ?? "";
+            SetStatus(msg);
         }
 
         private void SetStatus(string msg)

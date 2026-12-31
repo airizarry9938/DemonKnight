@@ -1,3 +1,4 @@
+// tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
@@ -107,8 +108,24 @@ namespace ArthurianAutobattler
         public RecruitInstance Bound { get; private set; }
         // tip: draft-cap-hire — boundRecruit stays declared on PaperDollSeatView. PewSeatHoverHighlight.boundRecruit is a different class. Seats are never locked by draft cap.
         RecruitInstance boundRecruit;
+        System.Action boundSelectClick;
+        System.Action boundDeselectClick;
         /// <summary>tip: church-select-dock — pew index kept so dock reflow never rebuilds seats.</summary>
         public int SeatIndex { get; private set; } = -1;
+
+        /// <summary>Mouse click on this pew uses saved select / deselect bindings.</summary>
+        public void HandleSeatPointer(int mouseButton)
+        {
+            SomersetControlSettings.EnsureLoaded();
+            if (SomersetControlSettings.MatchesMouse(SomersetHotkeyAction.SelectClick, mouseButton))
+            {
+                boundSelectClick?.Invoke();
+                return;
+            }
+            if (SomersetControlSettings.MatchesMouse(SomersetHotkeyAction.DeselectMouse, mouseButton)
+                || SomersetControlSettings.MatchesMouse(SomersetHotkeyAction.Deselect, mouseButton))
+                boundDeselectClick?.Invoke();
+        }
 
         static bool _loggedFirstBind;
 
@@ -226,15 +243,16 @@ namespace ArthurianAutobattler
                 seatButton.targetGraphic = layers.body;
             // No ColorTint wash — PewSeatHoverHighlight draws an outline so art stays readable.
             seatButton.transition = Selectable.Transition.None;
+            boundSelectClick = onLeftClick;
+            boundDeselectClick = onRightClick;
             seatButton.onClick.RemoveAllListeners();
-            if (onLeftClick != null)
-                seatButton.onClick.AddListener(() => onLeftClick());
+            seatButton.onClick.AddListener(() => HandleSeatPointer(0));
 
             PewSeatHoverHighlight.Ensure(
                 gameObject,
                 recruit != null,
                 onHoverInfo: onHover,
-                onRightClick: onRightClick);
+                onRightClick: () => HandleSeatPointer(1));
             GetComponent<PewSeatHoverHighlight>()?.BindRecruit(recruit);
             VictoryStarBadge.Apply(transform, recruit);
             FavoriteHeartBadge.Apply(transform, recruit);
@@ -711,9 +729,16 @@ namespace ArthurianAutobattler
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (!occupied) return;
-            if (eventData != null && eventData.button == PointerEventData.InputButton.Right)
-                onRightClick?.Invoke();
+            if (!occupied || eventData == null) return;
+            int button = 1;
+            if (eventData.button == PointerEventData.InputButton.Left) button = 0;
+            else if (eventData.button == PointerEventData.InputButton.Middle) button = 2;
+            else if (eventData.button != PointerEventData.InputButton.Right) return;
+            // Left mouse is owned by the seat Button so LMB does not fire twice.
+            if (button == 0) return;
+            var seat = GetComponent<PaperDollSeatView>();
+            if (seat != null) seat.HandleSeatPointer(button);
+            else onRightClick?.Invoke();
         }
 
         void OnDisable()

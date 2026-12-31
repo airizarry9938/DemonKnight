@@ -1,3 +1,4 @@
+// tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
@@ -202,7 +203,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "779718258d3dbce153cf220c43eb3dbfa02f3e25"; // pin → panel-pew-info-toggle 7797182
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "panel-pew-info-toggle";
+    private const string ExpectedPackageId = "main-menu-options";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -3996,6 +3997,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreHubMenuPewSizeRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestorePewExitSizeRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestorePanelPewInfoToggleRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreMainMenuOptionsRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -5962,6 +5964,80 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (panel-pew-info-toggle runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore panel-pew-info-toggle runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: main-menu-options — Load/Create profile and Options live on the main menu.
+    /// Church actions use saved hotkeys. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreMainMenuOptionsRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Data/GameDataTypes.cs",
+            "Assets/Scripts/UI/MainMenuUI.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+            "Assets/Scripts/UI/PaperDollSeatView.cs",
+            "Assets/Scripts/Persistence/PlayerProfileStore.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameDataTypes.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("SomersetControlSettings", StringComparison.Ordinal) < 0
+                        || text.IndexOf("TryCreateNamedProfile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("partial class PlayerProfileSelectUI", StringComparison.Ordinal) < 0
+                        || text.IndexOf("CREATE OR LOAD PROFILE", StringComparison.Ordinal) < 0
+                        || text.IndexOf("main-menu-options", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameDataTypes missing menu options / named profiles");
+                if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("Create Profile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Load Profile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ShowOptionsPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Active user:", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ShowProfileSelect", StringComparison.Ordinal) < 0
+                        || text.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
+                        || text.IndexOf("main-menu-options", StringComparison.Ordinal) < 0))
+                    throw new Exception("MainMenuUI missing profile buttons / Options / active user banner");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HasActiveNamedProfile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("main-menu-options", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / main-menu-options");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("SomersetControlSettings", StringComparison.Ordinal) < 0
+                        || text.IndexOf("SelectNextExperiencedPewUnit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ToggleWarbandUnitInfo", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PanelFlowKeepsChurchPewSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
+                        || text.IndexOf("main-menu-options", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing saved hotkeys / Info toggle / Legends");
+                if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("HandleSeatPointer", StringComparison.Ordinal) < 0
+                        || text.IndexOf("scaleOnHover", StringComparison.Ordinal) < 0
+                        || text.IndexOf("main-menu-options", StringComparison.Ordinal) < 0))
+                    throw new Exception("PaperDollSeatView missing saved mouse bindings");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore main-menu-options runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (main-menu-options runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore main-menu-options runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
