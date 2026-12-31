@@ -830,7 +830,7 @@ public static class ArthurianSceneBuilder
     {
         codex.allRecipes = new List<CodexRecipeEntry>
         {
-            new CodexRecipeEntry { heroName = "Town Priest", resultingType = UnitType.Priest, ingredientFormula = "2 Peasants", combatPerkSummary = "Heals lowest ally, else weak attack" },
+            new CodexRecipeEntry { heroName = "Town Priest", resultingType = UnitType.Priest, ingredientFormula = "8 Peasants", combatPerkSummary = "Heals lowest ally (+3 on heal roll), else weak attack" },
             new CodexRecipeEntry { heroName = "Vanguard Captain", resultingType = UnitType.Captain, ingredientFormula = "2 Warriors", combatPerkSummary = "+0.25 APS to whole army" },
             new CodexRecipeEntry { heroName = "Sir Kay", resultingType = UnitType.SirKay, ingredientFormula = "1 Warrior + 2 Peasants", combatPerkSummary = "Early bridge tank" },
             new CodexRecipeEntry { heroName = "Sir Bedivere", resultingType = UnitType.SirBedivere, ingredientFormula = "1 Knight + 1 Warrior", combatPerkSummary = "Loyalist frontline" },

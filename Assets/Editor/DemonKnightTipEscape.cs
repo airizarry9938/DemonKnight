@@ -2167,6 +2167,7 @@ public static class DemonKnightTipEscape
             "tab6-battle-combat-legend",
             "fix-characterdatabase-cs0246",
             "fix-intel-selected-only",
+            "legend-unlock-scout-gates",
             "intel-reveal-tiers",
             "warband-hero-unlocks",
         };

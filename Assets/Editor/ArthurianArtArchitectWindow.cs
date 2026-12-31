@@ -8211,7 +8211,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (id.StartsWith("unit-info", StringComparison.OrdinalIgnoreCase) || id == "unit-info")
             return "UNIT INFO\nPeasant  HP 22  ATK 8  SPD 11\nHire  Negotiate  Train  Bookmark";
         if (string.Equals(panel.section, "quest", StringComparison.OrdinalIgnoreCase))
-            return "QUEST / LEGENDS\nNeed: 2 Peasants\nSir Kay  locked";
+            return "QUEST / LEGENDS\nNeed: 8 Peasants\nSir Kay  locked";
         if (string.Equals(panel.section, "warband", StringComparison.OrdinalIgnoreCase))
             return "WARBAND\nUnits: 10/10\nFront  Back  extras";
         if (string.Equals(panel.section, "slots", StringComparison.OrdinalIgnoreCase))

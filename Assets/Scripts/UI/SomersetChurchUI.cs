@@ -82,6 +82,7 @@
 // tip: tab8-playlist-land — GameDataTypes carries SomersetAudioSettings and MusicPlaylistPlayer so stale Force Sync still compiles; SoftPromote Persist untouched.
 // tip: tab8-playlist — church pews play the Tab 8 playlist; Legends HUD label stays; SoftPromote Persist untouched.
 // tip: upgrade-hud-stack — HUD Awards count + toggle panel; purple rivalry covers stay; SoftPromote Persist untouched.
+// tip: legend-unlock-scout-gates — hire closes dossier; intel purchase re-evaluates legend unlocks; SoftPromote Persist untouched.
 // tip: fix-gamedatatypes-else — GameDataTypes recruit-card else CS8641; SoftPromote Persist untouched.
 // tip: seatview-sync-land — Force Sync writes this Church with the in-class seat FlashThiefGlint; SoftPromote Persist untouched.
 // tip: victory-leaderboard — church font floors skip the victory canvas so leaderboard / roster type stays readable; SoftPromote Persist untouched.
@@ -4046,6 +4047,13 @@ public class SomersetChurchUI : MonoBehaviour
             SelectChurchUnit(recruit);
         }
 
+        /// <summary>tip: legend-unlock-scout-gates — pew hire or Legends recruit closes dossier and clears selection.</summary>
+        public void CloseUnitInfoAfterRecruit()
+        {
+            CloseUnitSelectionMenu();
+            selected = null;
+        }
+
         /// <summary>RMB: deselect and close the unit stats menu; clear pew highlight lock.</summary>
         public void CloseUnitSelectionMenu()
         {
@@ -4889,8 +4897,11 @@ public class SomersetChurchUI : MonoBehaviour
             IntelGossip.ApplyIntelPurchase(selected, tier, pool);
             HandleIntelAftermath(selected, tier);
             if (pool != null) PopulatePews(pool);
+            CardFusionSystem.Ensure()?.EvaluateWarbandUnlocks(GameLoopManager.Instance?.recruitedParty);
             RefreshDossier();
             RefreshHUD();
+            var codex = FindFirstObjectByType<LegendCodexUI>();
+            codex?.RefreshCodexList();
         }
 
         /// <summary>tip: somerset-gameplay-overhaul — Scout arrests a revealed thief (+15g).</summary>
@@ -5446,6 +5457,7 @@ public class SomersetChurchUI : MonoBehaviour
                 }
                 DraftCapRewards.ClampHireRole(selected, party);
 
+                string hiredName = selected.characterName;
                 int cost = Mathf.Max(0, hireCostOverride);
                 Town.playerGold -= cost;
                 selected.lastHirePaidGold = cost;
@@ -5461,16 +5473,15 @@ public class SomersetChurchUI : MonoBehaviour
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);
                 RefreshPewVeteranBadges();
-                // Hire rebuilds pews. Do not close the church unit panel, warband, or info.
-                if (dossierModal != null && dossierModal.activeSelf && selected != null)
-                    RefreshDossier();
+                Debug.Log(
+                    $"[DemonKnight] Hired {hiredName} for {cost}g "
+                    + $"(bribed={bribed}, markup={markupPaid}, party={party.Count}) tip negotiate-bribe.");
+                // Hire rebuilds pews — close unit info so the player sees the draft landed.
+                CloseUnitInfoAfterRecruit();
                 RefreshHUD();
                 UpdateWarbandHudLabel();
                 if (warbandModal != null && warbandModal.activeSelf)
                     RefreshWarbandPanel();
-                Debug.Log(
-                    $"[DemonKnight] Hired {selected.characterName} for {cost}g "
-                    + $"(bribed={bribed}, markup={markupPaid}, party={party.Count}) tip negotiate-bribe.");
             }
             finally
             {

@@ -262,6 +262,7 @@ namespace ArthurianAutobattler
                 UnitType heroType = CardFusionSystem.NormalizeHeroType(entry.resultingType);
                 // tip: scout-sell-battle-pews — evil heroes cannot be recruited from Legends.
                 bool evilBlocked = CardFusionSystem.IsEvilHeroBlockedFromRecruit(heroType);
+                // tip: legend-unlock-scout-gates — refresh after intel/hire; always use concrete Need: copy.
                 // tip: fix-intel-selected-only — always use concrete Need: copy (ignore stale SO fuse text).
                 string reqLine = CardFusionSystem.FormatLegacyRequirementLine(heroType);
                 string needLine = CardFusionSystem.FormatNeedLine(heroType);
@@ -927,6 +928,7 @@ namespace ArthurianAutobattler
                 FindFirstObjectByType<TownSplitUIController>()?.UpdateHUD();
                 var church = FindFirstObjectByType<SomersetChurchUI>()
                              ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
+                church?.CloseUnitInfoAfterRecruit();
                 church?.RefreshHUD();
                 DemonKnightCompatApi.UpdateWarbandHudLabel(church);
             }

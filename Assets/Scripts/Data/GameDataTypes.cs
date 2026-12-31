@@ -5986,6 +5986,7 @@ namespace ArthurianAutobattler
     // tip: tab6-battle-combat-legend — warband gate + wave-only heroes (no fuse consume).
     // tip: horde-timer-5min
 
+    // tip: legend-unlock-scout-gates — trait/hidden legend gates require intel that reveals that ingredient; class counts stay hire-based.
     /// <summary>
     /// tip: fix-intel-selected-only — Heroes unlock from warband requirements (no fuse/consume).
     /// Unlocked for the current wave only; hero units never carry into the next night.
@@ -6085,11 +6086,11 @@ namespace ArthurianAutobattler
         /// <summary>Player-facing requirement text without the "Need:" prefix.</summary>
         public string FormatRequirementLine(UnitType type) => FormatLegacyRequirementLine(type);
 
-        /// <summary>Always-readable panel line, e.g. Need: 2 Peasants.</summary>
+        /// <summary>Always-readable panel line, e.g. Need: 8 Peasants.</summary>
         public static string FormatNeedLine(UnitType type)
         {
             // Sync / tip marker — Priest default copy must stay literal for Force Sync.
-            const string priestNeed = "Need: 2 Peasants";
+            const string priestNeed = "Need: 8 Peasants";
             if (NormalizeHeroType(type) == UnitType.ArchPriestOfGlastonbury
                 || type == UnitType.Priest)
                 return priestNeed;
@@ -6440,14 +6441,15 @@ namespace ArthurianAutobattler
         // —— Concrete warband requirements (designer-friendly; fine-tune later) ——
 
         /// <summary>
-        /// tip: fix-intel-selected-only — CountType(p, UnitType.Peasant) &gt;= 2 is the Arch-Priest / Priest default.
-        /// Other heroes gate on trait / secret labels (Coward, Darkhorse, Noble, …).
+        /// tip: legend-unlock-scout-gates — CountType(p, UnitType.Peasant) &gt;= 8 is the Arch-Priest / Priest default.
+        /// Trait gates use HasInvestigateIntel (intelTierUnlocked &gt;= 2); hidden labels use HasFullReportIntel (&gt;= 3).
+        /// Class-count gates (Peasant / Warrior / Knight) count hired warband units (class visible on pew).
         /// </summary>
         bool MeetsLegacyRequirements(UnitType type, List<RecruitInstance> p) => NormalizeHeroType(type) switch
         {
-            // Andrew: Priest unlocks with two Peasants.
-            UnitType.Priest => CountType(p, UnitType.Peasant) >= 2,
-            UnitType.ArchPriestOfGlastonbury => CountType(p, UnitType.Peasant) >= 2,
+            // Andrew: Priest unlocks with eight Peasants.
+            UnitType.Priest => CountType(p, UnitType.Peasant) >= 8,
+            UnitType.ArchPriestOfGlastonbury => CountType(p, UnitType.Peasant) >= 8,
             UnitType.Captain => CountType(p, UnitType.Warrior) >= 2,
             UnitType.SirKay => HasPrimaryTrait(p, TraitTag.Coward),
             UnitType.SirBedivere => HasPrimaryTrait(p, TraitTag.Loyalist),
@@ -6456,7 +6458,7 @@ namespace ArthurianAutobattler
             UnitType.SirGawain => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Warrior) >= 1,
             UnitType.SirTristan => HasPrimaryTrait(p, TraitTag.Outlaw) || HasPrimaryTrait(p, TraitTag.Noble),
             UnitType.SirLancelot => HasPrimaryTrait(p, TraitTag.Noble) && CountType(p, UnitType.Knight) >= 1,
-            UnitType.KingArthur => HasPrimaryTrait(p, TraitTag.Loyalist) && CountType(p, UnitType.Knight) >= 2,
+            UnitType.KingArthur => CountType(p, UnitType.Knight) >= 10,
             UnitType.SirGalahad => HasPrimaryTrait(p, TraitTag.Crusader),
             UnitType.SirPercival => HasDarkhorseLabel(p),
             UnitType.Nimue => HasHiddenOrArchetypeLabel(p, HiddenPotentialSystem.TraitGrailTouched)
@@ -6479,8 +6481,8 @@ namespace ArthurianAutobattler
         /// </summary>
         public static string FormatLegacyRequirementLine(UnitType type) => NormalizeHeroType(type) switch
         {
-            UnitType.ArchPriestOfGlastonbury => "2 Peasants",
-            UnitType.Priest => "2 Peasants",
+            UnitType.ArchPriestOfGlastonbury => "8 Peasants",
+            UnitType.Priest => "8 Peasants",
             UnitType.Captain => "2 Warriors",
             UnitType.SirKay => "Coward",
             UnitType.SirBedivere => "Loyalist",
@@ -6489,7 +6491,7 @@ namespace ArthurianAutobattler
             UnitType.SirGawain => "Loyalist + Warrior",
             UnitType.SirTristan => "Outlaw or Noble",
             UnitType.SirLancelot => "Noble Knight",
-            UnitType.KingArthur => "Loyalist + 2 Knights",
+            UnitType.KingArthur => "10 Knights",
             UnitType.SirGalahad => "Crusader",
             UnitType.SirPercival => "Darkhorse",
             UnitType.Nimue => "Grail-Touched / Mythic",
@@ -6501,15 +6503,19 @@ namespace ArthurianAutobattler
             _ => "(no requirements)"
         };
 
+        static bool TraitRevealedForLegendUnlock(RecruitInstance r) =>
+            r != null && !RecruitInstance.IsLegendUnit(r.unitType) && r.HasInvestigateIntel;
+
+        static bool HiddenLabelRevealedForLegendUnlock(RecruitInstance r) =>
+            r != null && !RecruitInstance.IsLegendUnit(r.unitType) && r.HasFullReportIntel;
+
         static bool HasPrimaryTrait(List<RecruitInstance> p, TraitTag trait) =>
-            CountWhere(p, r => r != null
-                               && !RecruitInstance.IsLegendUnit(r.unitType)
-                               && r.primaryTrait == trait) >= 1;
+            CountWhere(p, r => TraitRevealedForLegendUnlock(r) && r.primaryTrait == trait) >= 1;
 
         static bool HasSecretArchetype(List<RecruitInstance> p, SecretArchetype arch) =>
             CountWhere(p, r =>
             {
-                if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) return false;
+                if (!HiddenLabelRevealedForLegendUnlock(r)) return false;
                 HiddenPotentialSystem.MigrateLegacySpark(r);
                 return r.secretArchetype == arch;
             }) >= 1;
@@ -6517,7 +6523,7 @@ namespace ArthurianAutobattler
         static bool HasDarkhorseLabel(List<RecruitInstance> p) =>
             CountWhere(p, r =>
             {
-                if (r == null || RecruitInstance.IsLegendUnit(r.unitType)) return false;
+                if (!HiddenLabelRevealedForLegendUnlock(r)) return false;
                 HiddenPotentialSystem.MigrateLegacySpark(r);
                 if (r.secretArchetype == SecretArchetype.Darkhorse) return true;
                 return string.Equals(r.hiddenTraitId, RecruitInstance.DarkhorseId, StringComparison.Ordinal)
@@ -6527,7 +6533,7 @@ namespace ArthurianAutobattler
         static bool HasHiddenOrArchetypeLabel(List<RecruitInstance> p, string label) =>
             CountWhere(p, r =>
             {
-                if (r == null || RecruitInstance.IsLegendUnit(r.unitType) || string.IsNullOrEmpty(label))
+                if (!HiddenLabelRevealedForLegendUnlock(r) || string.IsNullOrEmpty(label))
                     return false;
                 HiddenPotentialSystem.MigrateLegacySpark(r);
                 return string.Equals(r.hiddenTraitId, label, StringComparison.OrdinalIgnoreCase);
