@@ -1,3 +1,4 @@
+// tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
@@ -175,7 +176,8 @@ namespace ArthurianAutobattler
             homePosition = spawnPos;
             transform.position = spawnPos;
             // tip: fix-manual-facing-buttons — battle sprites authored facing RIGHT (east).
-            // Independent statics: designer Flip Good / Flip Evil; SoftPromote Persist untouched.
+            // Independent statics: automatic good/evil facing from profile; SoftPromote Persist untouched.
+            // tip: battle-flip-removal — no player Flip Good / Flip Evil HUD; Initialize still uses isGoodSide.
             // Do NOT use SpriteRenderer.flipX — scale.x is the reliable SoftQuad signal.
             goodSide = isGoodSide;
             facingScaleXSign = isGoodSide ? GoodFacingScaleX : EvilFacingScaleX;

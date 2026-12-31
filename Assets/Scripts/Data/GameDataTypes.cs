@@ -1,3 +1,4 @@
+// tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
@@ -5978,6 +5979,7 @@ namespace ArthurianAutobattler
     // tip: force-chardb-gdt-embed — companion CharacterDatabase GDT embed pattern.
     // tip: tab6-battle-combat-legend — BattleCombatLegendHUD origin tip.
     // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left.
+    // tip: battle-flip-removal — battle HUD has no Flip Good / Flip Evil player buttons.
 
     // tip: force-fusion-legend-gdt-embed — ForceOverwrite GameDataTypes embed (CS0103 wipe belt).
     // tip: fix-characterdatabase-cs0246 — Force Sync AtomicCritical tip marker (CharacterDatabase belt).
@@ -7229,6 +7231,8 @@ namespace ArthurianAutobattler
             scaler.matchWidthOrHeight = 0.5f;
 
             // tip: battle-action-hud — combat legend sits top-left; unit battle actions sit far top-right.
+            // tip: battle-flip-removal — player-facing Flip Good / Flip Evil battle buttons are gone.
+            // Automatic SyncFacingFromProfile still orients good east and evil west.
             // Toggle chip — top-left, always visible while battling.
             var toggleGo = new GameObject("LegendToggle", typeof(RectTransform), typeof(Image), typeof(Button));
             toggleGo.transform.SetParent(canvasGo.transform, false);
@@ -7303,44 +7307,8 @@ namespace ArthurianAutobattler
             feedRt.offsetMin = new Vector2(12f, 8f);
             feedRt.offsetMax = new Vector2(-12f, -32f);
 
-            // tip: fix-manual-facing-buttons — battle HUD Designer Flip Good / Flip Evil (independent).
-            BuildFacingDesignerButtons(canvasGo.transform);
-
             rootCanvas.gameObject.SetActive(false);
             RefreshTexts();
-        }
-
-        /// <summary>
-        /// Designer Flip Good / Flip Evil beside legend toggle (Play Mode March).
-        /// tip: fix-manual-facing-buttons — SoftPromote Persist untouched.
-        /// </summary>
-        void BuildFacingDesignerButtons(Transform canvasTf)
-        {
-            CreateFacingButton(canvasTf, "FlipGoodBtn", "Flip Good", new Vector2(148f, 16f),
-                () => UnitVisualActor.FlipGoodFacing());
-            CreateFacingButton(canvasTf, "FlipEvilBtn", "Flip Evil", new Vector2(268f, 16f),
-                () => UnitVisualActor.FlipEvilFacing());
-        }
-
-        static void CreateFacingButton(Transform parent, string name, string label, Vector2 anchored,
-            UnityEngine.Events.UnityAction onClick)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(0f, 0f);
-            rt.pivot = new Vector2(0f, 0f);
-            rt.anchoredPosition = anchored;
-            rt.sizeDelta = new Vector2(112f, 36f);
-            go.GetComponent<Image>().color = new Color(0.12f, 0.10f, 0.08f, 0.88f);
-            var btn = go.GetComponent<Button>();
-            btn.onClick.AddListener(onClick);
-            var tmp = CreateTmp(go.transform, "Label", 14, TextAlignmentOptions.Center,
-                new Color(0.92f, 0.88f, 0.78f));
-            StretchFull((RectTransform)tmp.transform);
-            tmp.text = label;
-            tmp.raycastTarget = false;
         }
 
         static TextMeshProUGUI CreateTmp(Transform parent, string name, float size,
