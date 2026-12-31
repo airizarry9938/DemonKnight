@@ -1,3 +1,4 @@
+// tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
@@ -343,6 +344,7 @@ public static class ArthurianSceneBuilder
         // Larger unit stats panel (floats upper-right of selected pew at runtime).
         // tip: negotiate-stakes — 520×720 so rivalry stakes + Hire/Train/Intel/Negotiate fit.
         // No ChurchBottomDialogue — Andrew removed the bottom NPC quote bar.
+        // Parish captions (pickpockets, legend, coin clink, deployed, souls, ?) runtime-place on ParishHudStrip at bottom-left.
         GameObject dossier = CreatePanel(townCanvasObj.transform, "Panel_Dossier",
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(200f, 40f), new Vector2(520f, 720f),
             new Color(0.10f, 0.09f, 0.08f, 0.96f));
