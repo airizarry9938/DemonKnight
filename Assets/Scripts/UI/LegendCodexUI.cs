@@ -928,6 +928,7 @@ namespace ArthurianAutobattler
                 FindFirstObjectByType<TownSplitUIController>()?.UpdateHUD();
                 var church = FindFirstObjectByType<SomersetChurchUI>()
                              ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
+                church?.CloseUnitInfoAfterRecruit();
                 church?.RefreshHUD();
                 DemonKnightCompatApi.UpdateWarbandHudLabel(church);
             }

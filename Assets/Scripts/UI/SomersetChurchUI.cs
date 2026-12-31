@@ -4047,6 +4047,13 @@ public class SomersetChurchUI : MonoBehaviour
             SelectChurchUnit(recruit);
         }
 
+        /// <summary>tip: legend-unlock-scout-gates — pew hire or Legends recruit closes dossier and clears selection.</summary>
+        public void CloseUnitInfoAfterRecruit()
+        {
+            CloseUnitSelectionMenu();
+            selected = null;
+        }
+
         /// <summary>RMB: deselect and close the unit stats menu; clear pew highlight lock.</summary>
         public void CloseUnitSelectionMenu()
         {
@@ -5450,6 +5457,7 @@ public class SomersetChurchUI : MonoBehaviour
                 }
                 DraftCapRewards.ClampHireRole(selected, party);
 
+                string hiredName = selected.characterName;
                 int cost = Mathf.Max(0, hireCostOverride);
                 Town.playerGold -= cost;
                 selected.lastHirePaidGold = cost;
@@ -5465,16 +5473,15 @@ public class SomersetChurchUI : MonoBehaviour
                 DemonKnightCompatApi.AutosaveWarband(GameLoopManager.Instance, Town.playerGold);
                 PopulatePews(GameLoopManager.Instance.currentTownPool);
                 RefreshPewVeteranBadges();
+                Debug.Log(
+                    $"[DemonKnight] Hired {hiredName} for {cost}g "
+                    + $"(bribed={bribed}, markup={markupPaid}, party={party.Count}) tip negotiate-bribe.");
                 // Hire rebuilds pews — close unit info so the player sees the draft landed.
-                CloseUnitSelectionMenu();
-                selected = null;
+                CloseUnitInfoAfterRecruit();
                 RefreshHUD();
                 UpdateWarbandHudLabel();
                 if (warbandModal != null && warbandModal.activeSelf)
                     RefreshWarbandPanel();
-                Debug.Log(
-                    $"[DemonKnight] Hired {selected.characterName} for {cost}g "
-                    + $"(bribed={bribed}, markup={markupPaid}, party={party.Count}) tip negotiate-bribe.");
             }
             finally
             {
