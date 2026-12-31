@@ -1,3 +1,4 @@
+// tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
@@ -205,7 +206,7 @@ public static class ArthurianSyncFromGitHub
     public const string HardTipCommitSha = "d8d1547e95b90130de79100f4c9852bb63539743"; // pin → church-caption-bar d8d1547
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "church-caption-bar";
+    private const string ExpectedPackageId = "victory-screen-layout";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -231,6 +232,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "church-caption-bar",
             "areliverivals-compile",
             "architect-ui-playmode-apply",
             "force-sync-cs0246-types",
@@ -4004,6 +4006,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreMainMenuOptionsRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreMainMenuObjectCs0104RuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreChurchCaptionBarRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreVictoryScreenLayoutRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -6155,6 +6158,42 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
+    /// tip: victory-screen-layout — rewrite Merlin so the five-panel victory sketch lands after Force Delete.
+    /// SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreVictoryScreenLayoutRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string rel = "Assets/Scripts/Persistence/MerlinResurrectionManager.cs";
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+        try
+        {
+            string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+            if (text.IndexOf("victory-screen-layout", StringComparison.Ordinal) < 0
+                || text.IndexOf("VictoryInfoTitle", StringComparison.Ordinal) < 0
+                || text.IndexOf("VICTORY INFORMATION", StringComparison.Ordinal) < 0
+                || text.IndexOf("VICTORY REWARDS", StringComparison.Ordinal) < 0
+                || text.IndexOf("VictoryPromotionPanel", StringComparison.Ordinal) < 0
+                || text.IndexOf("Next Night", StringComparison.Ordinal) < 0
+                || text.IndexOf("LayoutVictoryReadability", StringComparison.Ordinal) < 0)
+                throw new Exception("Merlin missing victory-screen-layout sketch markers");
+            WriteReplacing(dest, text, deleteFirst: true);
+            VerifyOnDisk(rel, dest, relaxPackageId: true);
+            if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+            Debug.Log("[DemonKnight] HardRestore victory-screen-layout runtime " + rel + " via " + source + " @ " + sha);
+        }
+        catch (Exception ex)
+        {
+            errors?.Add(rel + " (victory-screen-layout runtime restore): " + ex.Message);
+            Debug.LogError("[DemonKnight] HardRestore victory-screen-layout runtime FAILED " + rel + ": " + ex.Message);
+        }
+    }
+
+    /// <summary>
     /// tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager and LegendUnlockManager after Force Delete.
     /// Callers stay on disk while these type files were wiped → CS0103. SoftPromote Persist untouched.
     /// </summary>
@@ -8195,6 +8234,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FitGoldLedgerPanel")
                    && body.Contains("VictoryPromotionPanel")
                    && body.Contains("survivors-promotions-scroll")
+                   && body.Contains("victory-screen-layout")
+                   && body.Contains("VictoryInfoTitle")
+                   && body.Contains("VICTORY INFORMATION")
+                   && body.Contains("VICTORY REWARDS")
                    && body.Contains("PewHireCostBadge")
                    && body.Contains("architect-ui-playmode-apply")
                    && body.Contains("FavoriteHeartStrip") // destroy leftover strip from old Sync scenes
