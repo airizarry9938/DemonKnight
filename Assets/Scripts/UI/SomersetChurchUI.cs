@@ -1,3 +1,4 @@
+// tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
 // tip: hub-menu-pew-size — hub menu hover and hub menu selection leave the church pew scene the same size; SoftPromote Persist untouched.
@@ -2778,13 +2779,74 @@ public class SomersetChurchUI : MonoBehaviour
         {
             // Esc is owned by MainMenuUI / GameLoop (toggle menu; close modals first).
             // Do NOT CloseAllModals here — that fought the Esc toggle.
+            var mainMenu = FindFirstObjectByType<MainMenuUI>();
+            if (mainMenu != null && (mainMenu.IsMenuOpen || mainMenu.IsMenuOrParchmentVisible))
+                return;
+            SomersetControlSettings.EnsureLoaded();
             if (Input.GetKeyDown(KeyCode.T)) ToggleDiceModal();
-            if (Input.GetKeyDown(KeyCode.C)) ToggleCodexModal();
-            if (Input.GetKeyDown(KeyCode.R)) ToggleWarbandModal();
             if (Input.GetKeyDown(KeyCode.U)) ToggleAwardsPanel();
             if (Input.GetKeyDown(KeyCode.B)) BuyTavernRound();
+            // tip: main-menu-options — church actions use saved Options hotkeys. Defaults: R recruit, Q ATK, E HP, F deselect, C sell, X SPD, Space next top unit.
+            if (SomersetControlSettings.WasPressed(SomersetHotkeyAction.Recruit)) HireSelected();
+            if (SomersetControlSettings.WasPressed(SomersetHotkeyAction.UpgradeAttack))
+                TrainStat(RecruitInstance.TrainStatKind.Attack);
+            if (SomersetControlSettings.WasPressed(SomersetHotkeyAction.UpgradeHp))
+                TrainStat(RecruitInstance.TrainStatKind.HP);
+            if (SomersetControlSettings.WasPressed(SomersetHotkeyAction.UpgradeSpeed))
+                TrainStat(RecruitInstance.TrainStatKind.Speed);
+            if (SomersetControlSettings.WasPressed(SomersetHotkeyAction.Sell)) SellSelected();
+            if (SomersetControlSettings.WasPressed(SomersetHotkeyAction.Deselect)
+                || SomersetControlSettings.WasPressed(SomersetHotkeyAction.DeselectMouse))
+                DeselectChurchUnit();
+            if (SomersetControlSettings.WasPressed(SomersetHotkeyAction.NextTopUnit))
+                SelectNextExperiencedPewUnit();
+            if (!SomersetControlSettings.Get(SomersetHotkeyAction.SelectClick).mouse
+                && SomersetControlSettings.WasPressed(SomersetHotkeyAction.SelectClick))
+            {
+                var pick = keyboardFocusSeat >= 0 ? FindRecruitAtSeat(keyboardFocusSeat) : selected;
+                if (pick != null) SelectChurchUnit(pick);
+            }
             // tip: keyboard-selector — WASD / arrows move pew/unit selector (mouse unchanged).
             HandleSelectorHotkeys();
+        }
+
+        /// <summary>
+        /// Spacebar default: cycle occupied pews from most experienced / strongest to next.
+        /// </summary>
+        void SelectNextExperiencedPewUnit()
+        {
+            var ranked = new List<RecruitInstance>();
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var v = seats[i];
+                if (v == null || v.Bound == null) continue;
+                ranked.Add(v.Bound);
+            }
+            if (ranked.Count == 0) return;
+            ranked.Sort((a, b) =>
+            {
+                int exp = b.EffectiveVeteranRank.CompareTo(a.EffectiveVeteranRank);
+                if (exp != 0) return exp;
+                float powerA = a.attackDamage + a.maxHealth;
+                float powerB = b.attackDamage + b.maxHealth;
+                int p = powerB.CompareTo(powerA);
+                if (p != 0) return p;
+                return a.pewSeatIndex.CompareTo(b.pewSeatIndex);
+            });
+            int idx = 0;
+            if (selected != null)
+            {
+                for (int i = 0; i < ranked.Count; i++)
+                {
+                    if (ranked[i] == selected
+                        || (!string.IsNullOrEmpty(selected.unitID) && ranked[i].unitID == selected.unitID))
+                    {
+                        idx = (i + 1) % ranked.Count;
+                        break;
+                    }
+                }
+            }
+            SelectChurchUnit(ranked[idx]);
         }
 
         /// <summary>
