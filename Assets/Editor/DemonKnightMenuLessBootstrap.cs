@@ -1,3 +1,4 @@
+// tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
@@ -146,7 +147,7 @@ public static class DemonKnightMenuLessBootstrap
     // tip: mainmenuui-full-host — HardWrite FULL Sync (~220KB) + MainMenuUI (~47KB); SoftPromote Persist untouched.
     // tip: full-script-tree-sync — MenuLess HardWrite FULL Scripts+Editor tree.
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    public const string TipPackageId = "mainmenu-object-cs0104";
+    public const string TipPackageId = "church-caption-bar";
     
     // tip: difficulty-thieves — Easy/Normal/Hard hidden Thieves tax at March; SoftPromote Persist untouched.
     // tip: tipladder-church-lambda-pin — TipEscape TipLadder FIRST HardTip-pin Church (lambda) then GameLoop/UVA/VSB; SoftPromote Persist never FORCE overwrite.
@@ -179,7 +180,7 @@ public static class DemonKnightMenuLessBootstrap
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>HardTip pin → panel-cutoff-slowdown feature d153dee. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "934f23d48e441d22d15b28f5a77aa1ecfe1655a1";
+    public const string HardTipSha = "d8d1547e95b90130de79100f4c9852bb63539743";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.

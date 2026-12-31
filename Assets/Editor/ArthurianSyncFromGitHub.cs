@@ -1,3 +1,4 @@
+// tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
@@ -201,10 +202,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "934f23d48e441d22d15b28f5a77aa1ecfe1655a1"; // pin → mainmenu-object-cs0104 934f23d
+    public const string HardTipCommitSha = "d8d1547e95b90130de79100f4c9852bb63539743"; // pin → church-caption-bar d8d1547
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "mainmenu-object-cs0104";
+    private const string ExpectedPackageId = "church-caption-bar";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1535,6 +1536,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("DossierPanelH", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureNegotiateStakesChild", StringComparison.Ordinal) < 0
                 || body.IndexOf("PlaceParishHudStrip", StringComparison.Ordinal) < 0
+                || body.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-caption-bar", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
@@ -4000,6 +4003,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestorePanelPewInfoToggleRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreMainMenuOptionsRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreMainMenuObjectCs0104RuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreChurchCaptionBarRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -4625,6 +4629,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("WarbandInfoButton", StringComparison.Ordinal) < 0
                 || text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
                 || text.IndexOf("warband-details-info", StringComparison.Ordinal) < 0
+                || text.IndexOf("church-caption-bar", StringComparison.Ordinal) < 0
+                || text.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
                 || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
                     && text.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
@@ -6094,6 +6100,56 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (mainmenu-object-cs0104 runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore mainmenu-object-cs0104 runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: church-caption-bar — parish captions sit on the bottom-left HUD bar.
+    /// GameLoop keeps unlockedDraftCap and TryBlockPausedTownAction. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreChurchCaptionBarRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+            "Assets/Scripts/UI/SomersetChurchUI.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-caption-bar", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / church-caption-bar");
+                if (rel.EndsWith("SomersetChurchUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("church-caption-bar", StringComparison.Ordinal) < 0
+                        || text.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PlaceParishHudStrip", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ParishCaptionBarClear", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HubKeepsChurchPewSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PanelFlowKeepsChurchPewSize", StringComparison.Ordinal) < 0
+                        || text.IndexOf("HideBottomDialogueStrip", StringComparison.Ordinal) < 0
+                        || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
+                    throw new Exception("SomersetChurchUI missing caption bar / pew freeze / Legends");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore church-caption-bar runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (church-caption-bar runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore church-caption-bar runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }

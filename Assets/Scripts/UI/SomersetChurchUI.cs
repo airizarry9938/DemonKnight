@@ -1,3 +1,4 @@
+// tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
@@ -800,6 +801,10 @@ public class SomersetChurchUI : MonoBehaviour
         // tip: negotiate-stakes — taller dossier so rivalry lines + Hire/Train/Intel/Negotiate fit.
         const float DossierPanelW = 520f;
         const float DossierPanelH = 720f;
+        const float ParishCaptionBarH = 84f;
+        const float ParishCaptionBarPad = 8f;
+        const float ParishCaptionBarW = 736f;
+        const float ParishCaptionBarClear = ParishCaptionBarH + ParishCaptionBarPad * 2f;
         // stale Force Sync marker kept for compiled hosts: 520f, 560f
 
         GameObject BuildRuntimeDossierPanel(Transform parent)
@@ -1550,7 +1555,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (rt != null)
             {
                 // Near full-screen centered modal (~92% of parent canvas).
-                rt.anchorMin = new Vector2(0.04f, 0.06f);
+                rt.anchorMin = new Vector2(0.04f, ParishPanelBottomAnchor(rt));
                 rt.anchorMax = new Vector2(0.96f, 0.94f);
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
@@ -3977,7 +3982,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (dossierModal == null) return;
             const float pad = 8f;
             const float hudClear = 162f;
-            PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), DossierPanelW, DossierPanelH, pad, hudClear);
+            PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), DossierPanelW, DossierPanelH, pad, hudClear, ParishCaptionBarClear);
             LayoutDossierInfoScrolls(dossierModal.transform);
             RaiseHudAboveUnitInfoDock();
             RaiseParishStripAboveUnitInfoDock();
@@ -3988,7 +3993,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (warbandModal == null) return;
             var rt = warbandModal.GetComponent<RectTransform>();
             if (rt == null) return;
-            rt.anchorMin = new Vector2(0.08f, 0.08f);
+            rt.anchorMin = new Vector2(0.08f, ParishPanelBottomAnchor(rt));
             rt.anchorMax = new Vector2(0.92f, 0.92f);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
@@ -4011,14 +4016,15 @@ public class SomersetChurchUI : MonoBehaviour
             const float pad = 8f;
             float reserve = Mathf.Clamp01((DossierPanelW + pad * 2f) / Mathf.Max(1f, canvasW));
             string dock = UnitInfoDock.Current;
-            rt.anchorMin = new Vector2(0.08f, 0.08f);
+            float bottom = ParishPanelBottomAnchor(rt);
+            rt.anchorMin = new Vector2(0.08f, bottom);
             rt.anchorMax = new Vector2(0.92f, 0.92f);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             if (dock == UnitInfoDock.Right)
                 rt.anchorMax = new Vector2(Mathf.Min(0.92f, 1f - reserve), 0.92f);
             else
-                rt.anchorMin = new Vector2(Mathf.Max(0.08f, reserve), 0.08f);
+                rt.anchorMin = new Vector2(Mathf.Max(0.08f, reserve), bottom);
         }
 
         /// <summary>LMB selects the unit and opens the hire / train / intel card.</summary>
@@ -4908,7 +4914,11 @@ public class SomersetChurchUI : MonoBehaviour
         public void PlayThiefStealTell(List<RecruitInstance> thieves, int stolen)
         {
             if (stolen > 0)
-                WriteStatusFeedback($"<color=#FF6644>Coin clink!</color> Pickpockets stole {stolen}g.");
+            {
+                lastCoinClinkText = $"<color=#FF6644>Coin clink!</color> Pickpockets stole {stolen}g.";
+                RefreshCoinClinkCaption();
+                WriteStatusFeedback(lastCoinClinkText);
+            }
             if (thieves == null || thieves.Count == 0) return;
 
             // tip: thief-infection — the red flash only shows where a thief is. It does not clear thief status.
@@ -5661,7 +5671,7 @@ public class SomersetChurchUI : MonoBehaviour
             var rt = warbandModal.GetComponent<RectTransform>();
             if (rt != null)
             {
-                rt.anchorMin = new Vector2(0.08f, 0.08f);
+                rt.anchorMin = new Vector2(0.08f, ParishPanelBottomAnchor(rt));
                 rt.anchorMax = new Vector2(0.92f, 0.92f);
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
@@ -7628,7 +7638,7 @@ public class SomersetChurchUI : MonoBehaviour
 
                 if (dossierModal != null)
                 {
-                    PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), panelW, panelH, pad, hudClear);
+                    PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), panelW, panelH, pad, hudClear, ParishCaptionBarClear);
                     LayoutDossierInfoScrolls(dossierModal.transform);
                 }
                 RaiseHudAboveUnitInfoDock();
@@ -7656,7 +7666,7 @@ public class SomersetChurchUI : MonoBehaviour
             RestoreChurchSelectionAfterPewLayout();
         }
 
-        void PlaceDockedDossier(RectTransform panelRt, float panelW, float panelH, float pad, float hudClear)
+        void PlaceDockedDossier(RectTransform panelRt, float panelW, float panelH, float pad, float hudClear, float bottomClear = 0f)
         {
             if (panelRt == null) return;
             Transform canvas = FindTownCanvasTransform();
@@ -7665,14 +7675,16 @@ public class SomersetChurchUI : MonoBehaviour
 
             var parentRt = panelRt.parent as RectTransform;
             float canvasH = parentRt != null ? parentRt.rect.height : 0f;
+            if (bottomClear < 1f) bottomClear = ParishCaptionBarClear;
             if (canvasH > 64f)
             {
-                float maxH = Mathf.Max(240f, canvasH - hudClear - pad * 2f);
+                float maxH = Mathf.Max(240f, canvasH - hudClear - bottomClear - pad * 2f);
                 if (panelH > maxH) panelH = maxH;
             }
 
             string dock = UnitInfoDock.Current;
-            float y = -hudClear * 0.5f;
+            // Keep the card between the top HUD and the bottom-left caption bar.
+            float y = (bottomClear - hudClear) * 0.5f;
             if (dock == UnitInfoDock.Right)
             {
                 panelRt.anchorMin = panelRt.anchorMax = new Vector2(1f, 0.5f);
@@ -7842,6 +7854,7 @@ public class SomersetChurchUI : MonoBehaviour
             RefreshAwardsHudLabel();
             if (awardsPanelUserOpen) RefreshAwardsPanelBody();
             RefreshParishStatusPills(loop);
+            RefreshCoinClinkCaption();
             TickParishOverlays(loop);
             UpdateWarbandHudLabel();
             RefreshShepherdsVowBadge(loop);
@@ -7957,6 +7970,8 @@ public class SomersetChurchUI : MonoBehaviour
         TextMeshProUGUI parishSecurityPill;
         TextMeshProUGUI frontlineCounterPill;
         TextMeshProUGUI allianceColorKey;
+        TextMeshProUGUI coinClinkCaption;
+        string lastCoinClinkText = "Coin clink: quiet";
         GameObject parishHelpModal;
         GameObject churchIntroModal;
         TextMeshProUGUI churchIntroBody;
@@ -8010,6 +8025,7 @@ public class SomersetChurchUI : MonoBehaviour
                 frontlineCounterPill = MakeHudPill(host, "FrontlineCounterPill");
             EnsureHelpButton(host);
             EnsureAllianceColorKey(strip);
+            EnsureCoinClinkCaption(strip);
             PlaceParishHudStrip();
         }
 
@@ -8062,8 +8078,8 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// tip: thief-hud-march — thief / parish readout lives on a strip under HUD_Bar,
-        /// never on the March to War hit box.
+        /// tip: church-caption-bar — pickpockets, legend, coin clink, deployed, souls, and ?
+        /// live on a compact bottom-left HUD bar. Overlay only: never resize ChurchBackground.
         /// </summary>
         Transform EnsureParishHudStrip()
         {
@@ -8078,16 +8094,27 @@ public class SomersetChurchUI : MonoBehaviour
             if (existing != null) go = existing.gameObject;
             else
             {
-                go = new GameObject("ParishHudStrip", typeof(RectTransform));
+                go = new GameObject("ParishHudStrip", typeof(RectTransform), typeof(Image));
                 go.transform.SetParent(canvas, false);
             }
 
+            var img = go.GetComponent<Image>();
+            if (img == null) img = go.AddComponent<Image>();
+            img.color = new Color(0.08f, 0.07f, 0.05f, 0.90f);
+            img.raycastTarget = true;
+
+            var canvasRt = canvas as RectTransform;
+            float canvasW = canvasRt != null ? canvasRt.rect.width : Screen.width;
+            float barW = ParishCaptionBarW;
+            if (canvasW > 64f)
+                barW = Mathf.Min(ParishCaptionBarW, Mathf.Max(420f, canvasW * 0.52f));
+
             var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.offsetMin = new Vector2(8f, -154f);
-            rt.offsetMax = new Vector2(-8f, -94f);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = new Vector2(ParishCaptionBarPad, ParishCaptionBarPad);
+            rt.sizeDelta = new Vector2(barW, ParishCaptionBarH);
             rt.SetAsLastSibling();
             if (hud != null) hud.SetAsLastSibling();
             return go.transform;
@@ -8097,6 +8124,8 @@ public class SomersetChurchUI : MonoBehaviour
         {
             Transform strip = EnsureParishHudStrip();
             if (strip == null) return;
+            SyncParishCaptionBarVisibility(strip);
+            if (!strip.gameObject.activeSelf) return;
 
             ReparentHudReadout(parishSecurityPill != null ? parishSecurityPill.transform : FindNamedHudReadout("ParishSecurityPill"), strip);
             ReparentHudReadout(frontlineCounterPill != null ? frontlineCounterPill.transform : FindNamedHudReadout("FrontlineCounterPill"), strip);
@@ -8104,28 +8133,94 @@ public class SomersetChurchUI : MonoBehaviour
             var help = FindNamedHudReadout("ParishHelpBtn");
             ReparentHudReadout(help, strip);
             EnsureAllianceColorKey(strip);
+            EnsureCoinClinkCaption(strip);
 
-            PlaceStripChildBand(strip.Find("ParishSecurityPill") as RectTransform, 0.00f, 0.36f, 0.48f, 1f);
-            PlaceStripChildBand(strip.Find("FrontlineCounterPill") as RectTransform, 0.36f, 0.70f, 0.48f, 1f);
-            PlaceStripChildBand(strip.Find("SoulsLostBadge") as RectTransform, 0.70f, 0.90f, 0.48f, 1f);
-            PlaceStripChildBand(strip.Find("ParishHelpBtn") as RectTransform, 0.92f, 0.99f, 0.48f, 1f);
-            PlaceStripChildBand(strip.Find("AllianceColorKey") as RectTransform, 0.00f, 0.99f, 0.00f, 0.46f);
+            PlaceStripChildBand(strip.Find("ParishSecurityPill") as RectTransform, 0.00f, 0.34f, 0.50f, 1f);
+            PlaceStripChildBand(strip.Find("FrontlineCounterPill") as RectTransform, 0.34f, 0.70f, 0.50f, 1f);
+            PlaceStripChildBand(strip.Find("SoulsLostBadge") as RectTransform, 0.70f, 0.88f, 0.50f, 1f);
+            PlaceStripChildBand(strip.Find("ParishHelpBtn") as RectTransform, 0.89f, 0.99f, 0.52f, 0.96f);
+            PlaceStripChildBand(strip.Find("AllianceColorKey") as RectTransform, 0.00f, 0.58f, 0.00f, 0.48f);
+            PlaceStripChildBand(strip.Find("CoinClinkCaption") as RectTransform, 0.58f, 0.99f, 0.00f, 0.48f);
 
             if (parishSecurityPill != null)
             {
                 parishSecurityPill.raycastTarget = false;
-                parishSecurityPill.fontSize = 15f;
+                parishSecurityPill.fontSize = 14f;
+                parishSecurityPill.alignment = TextAlignmentOptions.MidlineLeft;
                 parishSecurityPill.textWrappingMode = TextWrappingModes.Normal;
                 parishSecurityPill.overflowMode = TextOverflowModes.Overflow;
             }
             if (frontlineCounterPill != null)
             {
                 frontlineCounterPill.raycastTarget = false;
-                frontlineCounterPill.fontSize = 15f;
+                frontlineCounterPill.fontSize = 14f;
+                frontlineCounterPill.alignment = TextAlignmentOptions.MidlineLeft;
                 frontlineCounterPill.textWrappingMode = TextWrappingModes.Normal;
                 frontlineCounterPill.overflowMode = TextOverflowModes.Overflow;
             }
-            if (soulsLostHudText != null) soulsLostHudText.raycastTarget = false;
+            if (soulsLostHudText != null)
+            {
+                soulsLostHudText.raycastTarget = false;
+                soulsLostHudText.fontSize = 14f;
+                soulsLostHudText.alignment = TextAlignmentOptions.MidlineLeft;
+            }
+            RefreshCoinClinkCaption();
+        }
+
+        void SyncParishCaptionBarVisibility(Transform strip)
+        {
+            if (strip == null) return;
+            bool town = true;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            if (loop != null && loop.currentPhase != GamePhase.TownRecruit)
+                town = false;
+            if (loop != null && loop.battlefieldArenaObj != null && loop.battlefieldArenaObj.activeInHierarchy)
+                town = false;
+            if (strip.gameObject.activeSelf != town)
+                strip.gameObject.SetActive(town);
+        }
+
+        float ParishPanelBottomAnchor(RectTransform panelRt)
+        {
+            var parentRt = panelRt != null ? panelRt.parent as RectTransform : null;
+            float canvasH = parentRt != null ? parentRt.rect.height : 0f;
+            if (canvasH < 64f) canvasH = Screen.height;
+            if (canvasH < 64f) return 0.10f;
+            return Mathf.Clamp(ParishCaptionBarClear / canvasH + 0.012f, 0.08f, 0.16f);
+        }
+
+        void EnsureCoinClinkCaption(Transform strip)
+        {
+            if (strip == null) return;
+            if (coinClinkCaption == null)
+            {
+                var existing = strip.Find("CoinClinkCaption");
+                if (existing != null) coinClinkCaption = existing.GetComponent<TextMeshProUGUI>();
+            }
+            if (coinClinkCaption == null)
+            {
+                var go = new GameObject("CoinClinkCaption", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(strip, false);
+                coinClinkCaption = go.GetComponent<TextMeshProUGUI>();
+            }
+            else if (coinClinkCaption.transform.parent != strip)
+                coinClinkCaption.transform.SetParent(strip, false);
+
+            coinClinkCaption.raycastTarget = false;
+            coinClinkCaption.fontSize = 14f;
+            coinClinkCaption.alignment = TextAlignmentOptions.MidlineLeft;
+            coinClinkCaption.textWrappingMode = TextWrappingModes.Normal;
+            coinClinkCaption.overflowMode = TextOverflowModes.Overflow;
+            coinClinkCaption.color = new Color(0.96f, 0.82f, 0.55f, 1f);
+            RefreshCoinClinkCaption();
+        }
+
+        void RefreshCoinClinkCaption()
+        {
+            if (coinClinkCaption == null) return;
+            if (string.IsNullOrEmpty(lastCoinClinkText))
+                lastCoinClinkText = "Coin clink: quiet";
+            coinClinkCaption.text = lastCoinClinkText;
         }
 
         static void ReparentHudReadout(Transform readout, Transform strip)
@@ -8154,7 +8249,7 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// tip: church-alliances-dice — short color key under the HUD. Does not cover pews.
+        /// tip: church-alliances-dice — short color key on the caption bar. Does not cover pews.
         /// tip: clean-orange-highlight — key still reads Orange rim = friend.
         /// Purple = rivalry, orange = friend, red flash = thief.
         /// </summary>
@@ -8193,6 +8288,12 @@ public class SomersetChurchUI : MonoBehaviour
             if (existing != null)
             {
                 ReparentHudReadout(existing, host);
+                var existingBtn = existing.GetComponent<Button>();
+                if (existingBtn != null)
+                {
+                    existingBtn.onClick.RemoveAllListeners();
+                    existingBtn.onClick.AddListener(() => ToggleParishHelp());
+                }
                 return;
             }
             var go = new GameObject("ParishHelpBtn", typeof(RectTransform), typeof(Image), typeof(Button));
