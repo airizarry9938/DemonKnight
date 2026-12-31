@@ -1,3 +1,4 @@
+// tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
@@ -1499,7 +1500,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "battle-action-hud";
+    const string DiagnoseExpectedPackageId = "battle-flip-removal";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1649,6 +1650,10 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "battle-action-hud", "ActionPanel");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "ActionFeedFont", "top-left");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", "battle-action-hud");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "battle-flip-removal", "ActionPanel");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/UnitVisualActor.cs", "FlipGoodFacing", "FlipEvilFacing");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/UnitVisualActor.cs", "SyncFacingFromProfile", "battle-flip-removal");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", "battle-flip-removal");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "unlockedDraftCap", "TryBlockPausedTownAction");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PaperDollSeatView.cs", "scaleOnHover", "warband-panel-freeze");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "Great compounding", "Letter ceiling");

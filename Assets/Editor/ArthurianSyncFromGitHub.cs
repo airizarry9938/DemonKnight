@@ -1,3 +1,4 @@
+// tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
@@ -204,10 +205,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "09d58dbc6ad3ea5785ceff4e328109a59a878a61"; // pin → battle-action-hud 09d58db
+    public const string HardTipCommitSha = "230684064721f3ddf280f764c3ec5557e08d29be"; // pin → battle-flip-removal 2306840
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "battle-action-hud";
+    private const string ExpectedPackageId = "battle-flip-removal";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -233,6 +234,7 @@ public static class ArthurianSyncFromGitHub
     /// <summary>Package Ids that must never win FORCE host overwrite (always fall through to tip/main).</summary>
     public static readonly string[] StalePackageIds =
     {
+            "battle-action-hud",
             "victory-screen-layout",
             "church-caption-bar",
             "areliverivals-compile",
@@ -4010,6 +4012,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestoreChurchCaptionBarRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreVictoryScreenLayoutRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreBattleActionHudRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreBattleFlipRemovalRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -6232,6 +6235,45 @@ static string DownloadTipLadderRawMain(string rel, out string source)
     }
 
     /// <summary>
+    /// tip: battle-flip-removal — rewrite GameDataTypes so battle Flip Good / Flip Evil player buttons stay gone.
+    /// Automatic facing methods stay on UnitVisualActor. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreBattleFlipRemovalRuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string rel = "Assets/Scripts/Data/GameDataTypes.cs";
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+        try
+        {
+            string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+            if (text.IndexOf("battle-flip-removal", StringComparison.Ordinal) < 0
+                || text.IndexOf("battle-action-hud", StringComparison.Ordinal) < 0
+                || text.IndexOf("class BattleCombatLegendHUD", StringComparison.Ordinal) < 0
+                || text.IndexOf("ActionPanel", StringComparison.Ordinal) < 0
+                || text.IndexOf("ActionFeedFont", StringComparison.Ordinal) < 0
+                || text.IndexOf("LegendPanel", StringComparison.Ordinal) < 0
+                || text.IndexOf("ShowForBattle", StringComparison.Ordinal) < 0
+                || text.IndexOf("FlipGoodBtn", StringComparison.Ordinal) >= 0
+                || text.IndexOf("FlipEvilBtn", StringComparison.Ordinal) >= 0
+                || text.IndexOf("BuildFacingDesignerButtons", StringComparison.Ordinal) >= 0)
+                throw new Exception("GameDataTypes missing battle-flip-removal markers or still has battle Flip buttons");
+            WriteReplacing(dest, text, deleteFirst: true);
+            VerifyOnDisk(rel, dest, relaxPackageId: true);
+            if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+            Debug.Log("[DemonKnight] HardRestore battle-flip-removal runtime " + rel + " via " + source + " @ " + sha);
+        }
+        catch (Exception ex)
+        {
+            errors?.Add(rel + " (battle-flip-removal runtime restore): " + ex.Message);
+            Debug.LogError("[DemonKnight] HardRestore battle-flip-removal runtime FAILED " + rel + ": " + ex.Message);
+        }
+    }
+
+    /// <summary>
     /// tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager and LegendUnlockManager after Force Delete.
     /// Callers stay on disk while these type files were wiped → CS0103. SoftPromote Persist untouched.
     /// </summary>
@@ -7926,7 +7968,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("architect-ui-playmode-apply")
                    && body.Contains("battle-action-hud")
                    && body.Contains("ActionPanel")
-                   && body.Contains("ActionFeedFont");
+                   && body.Contains("ActionFeedFont")
+                   && body.Contains("battle-flip-removal")
+                   && !body.Contains("FlipGoodBtn")
+                   && !body.Contains("FlipEvilBtn")
+                   && !body.Contains("BuildFacingDesignerButtons");
         }
 
         if (rel.EndsWith("StageLayoutProfile.cs", StringComparison.OrdinalIgnoreCase)
@@ -8277,6 +8323,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("survivors-promotions-scroll")
                    && body.Contains("victory-screen-layout")
                    && body.Contains("battle-action-hud")
+                   && body.Contains("battle-flip-removal")
                    && body.Contains("VictoryInfoTitle")
                    && body.Contains("VICTORY INFORMATION")
                    && body.Contains("VICTORY REWARDS")
