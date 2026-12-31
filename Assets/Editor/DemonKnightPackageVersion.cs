@@ -450,6 +450,7 @@ public static class DemonKnightPackageVersion
             "battleground-yellow-boxes",
             "force-fusion-legend-gdt-embed",
             "fix-intel-selected-only",
+            "legend-unlock-scout-gates",
             "fix-townrng-name-pools",
             "fix-48-pew-seats",
             "architect-breakglass-hosts",

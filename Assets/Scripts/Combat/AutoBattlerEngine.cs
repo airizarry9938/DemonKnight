@@ -1,3 +1,4 @@
+// tip: legend-unlock-scout-gates — Priest / Arch-Priest successful Heal rolls add +3 HP on top of heal ATK; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -1171,7 +1172,7 @@ namespace ArthurianAutobattler
                         BattlefieldVisualizer.Instance?.TriggerHealVisual(attacker);
                         foreach (var injured in injuredList)
                         {
-                            int healAmt = Mathf.Max(1, dmg);
+                            int healAmt = Mathf.Max(1, dmg + 3);
                             injured.currentHealth = Mathf.Min(injured.maxHealth, injured.currentHealth + healAmt);
                             BattlefieldVisualizer.Instance?.SpawnPopup(injured, $"+{healAmt}", Color.green);
                         }

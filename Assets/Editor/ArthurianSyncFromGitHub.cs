@@ -404,6 +404,7 @@ public static class ArthurianSyncFromGitHub
         "fix-characterdatabase-cs0246",
         "tab6-battle-combat-legend",
         "fix-intel-selected-only",
+        "legend-unlock-scout-gates",
         "intel-reveal-tiers",
         "warband-hero-unlocks",
         "fix-townrng-name-pools",
@@ -8248,20 +8249,22 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return true;
             // Legacy full-file accept during mid-upgrade Force Sync (before stub lands).
             return body.Contains("CanFuseLegacy")
-                   && body.Contains("CountType(p, UnitType.Peasant) >= 2")
+                   && body.Contains("CountType(p, UnitType.Peasant) >= 8")
                    && body.Contains("public static void SanitizeBaseUnitFusionFlags")
                    && body.Contains("MeetsWarbandRequirements")
                    && body.Contains("TryRecruitHero")
                    && body.Contains("ResetWaveUnlocks")
                    && body.Contains("PurgeHeroesFromTownPool")
                    && body.Contains("FormatNeedLine")
-                   && body.Contains("Need: 2 Peasants")
+                   && body.Contains("Need: 8 Peasants")
                    && body.Contains("HasDarkhorseLabel")
+                   && body.Contains("TraitRevealedForLegendUnlock")
                    && (body.Contains("force-fusion-legend-gdt-embed")
                        || body.Contains("force-chardb-gdt-embed")
                        || body.Contains("fix-characterdatabase-cs0246")
                        || body.Contains("tab6-battle-combat-legend")
-                       || body.Contains("fix-intel-selected-only"))
+                       || body.Contains("fix-intel-selected-only")
+                       || body.Contains("legend-unlock-scout-gates"))
                    && !body.Contains("CharacterDatabase.SanitizeBaseUnitFusionFlags")
                    && !body.Contains("!HasType(p, UnitType.Priest)")
                    && !body.Contains("!HasType(p, UnitType.Merlin)");
