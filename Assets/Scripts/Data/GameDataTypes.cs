@@ -1,3 +1,4 @@
+// tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
 // tip: church-caption-bar — parish captions sit on a compact bottom-left HUD bar; SoftPromote Persist untouched.
 // tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
@@ -5976,6 +5977,7 @@ namespace ArthurianAutobattler
     // SoftPromote Persist path unchanged — SoftPromote-safe (no SoftPromote API).
     // tip: force-chardb-gdt-embed — companion CharacterDatabase GDT embed pattern.
     // tip: tab6-battle-combat-legend — BattleCombatLegendHUD origin tip.
+    // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left.
 
     // tip: force-fusion-legend-gdt-embed — ForceOverwrite GameDataTypes embed (CS0103 wipe belt).
     // tip: fix-characterdatabase-cs0246 — Force Sync AtomicCritical tip marker (CharacterDatabase belt).
@@ -6930,9 +6932,12 @@ namespace ArthurianAutobattler
 
         const int MaxFeed = 5;
         const float FlashSeconds = 1.35f;
+        // tip: battle-action-hud — action text was 13pt; +4pt so the far top-right feed is readable.
+        const float ActionFeedFont = 17f;
 
         Canvas rootCanvas;
         RectTransform panelRt;
+        RectTransform actionPanelRt;
         TextMeshProUGUI verbBody;
         TextMeshProUGUI relicBody;
         TextMeshProUGUI feedBody;
@@ -7157,13 +7162,15 @@ namespace ArthurianAutobattler
             if (feedBody != null)
             {
                 if (feed.Count == 0)
-                    feedBody.text = "<color=#888888>Powers / relics fire here…</color>";
+                    feedBody.text = "<color=#888888>Unit actions fire here…</color>";
                 else
                     feedBody.text = string.Join("\n", feed);
             }
 
             if (panelRt != null)
                 panelRt.gameObject.SetActive(expanded);
+            if (actionPanelRt != null)
+                actionPanelRt.gameObject.SetActive(true);
             if (toggleLabel != null)
                 toggleLabel.text = expanded ? "Legend ▾" : "Legend ▸";
         }
@@ -7221,14 +7228,15 @@ namespace ArthurianAutobattler
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
 
-            // Toggle chip — bottom-left, always visible while battling.
+            // tip: battle-action-hud — combat legend sits top-left; unit battle actions sit far top-right.
+            // Toggle chip — top-left, always visible while battling.
             var toggleGo = new GameObject("LegendToggle", typeof(RectTransform), typeof(Image), typeof(Button));
             toggleGo.transform.SetParent(canvasGo.transform, false);
             var toggleRt = toggleGo.GetComponent<RectTransform>();
-            toggleRt.anchorMin = new Vector2(0f, 0f);
-            toggleRt.anchorMax = new Vector2(0f, 0f);
-            toggleRt.pivot = new Vector2(0f, 0f);
-            toggleRt.anchoredPosition = new Vector2(16f, 16f);
+            toggleRt.anchorMin = new Vector2(0f, 1f);
+            toggleRt.anchorMax = new Vector2(0f, 1f);
+            toggleRt.pivot = new Vector2(0f, 1f);
+            toggleRt.anchoredPosition = new Vector2(16f, -16f);
             toggleRt.sizeDelta = new Vector2(120f, 36f);
             var toggleImg = toggleGo.GetComponent<Image>();
             toggleImg.color = new Color(0.08f, 0.07f, 0.06f, 0.82f);
@@ -7238,21 +7246,21 @@ namespace ArthurianAutobattler
                 new Color(0.92f, 0.88f, 0.78f));
             StretchFull((RectTransform)toggleLabel.transform);
 
-            // Panel
+            // Legend panel — top-left, verbs + relics only so the fight stays visible.
             var panelGo = new GameObject("LegendPanel", typeof(RectTransform), typeof(Image));
             panelGo.transform.SetParent(canvasGo.transform, false);
             panelRt = panelGo.GetComponent<RectTransform>();
-            panelRt.anchorMin = new Vector2(0f, 0f);
-            panelRt.anchorMax = new Vector2(0f, 0f);
-            panelRt.pivot = new Vector2(0f, 0f);
-            panelRt.anchoredPosition = new Vector2(16f, 58f);
-            panelRt.sizeDelta = new Vector2(420f, 268f);
+            panelRt.anchorMin = new Vector2(0f, 1f);
+            panelRt.anchorMax = new Vector2(0f, 1f);
+            panelRt.pivot = new Vector2(0f, 1f);
+            panelRt.anchoredPosition = new Vector2(16f, -58f);
+            panelRt.sizeDelta = new Vector2(400f, 214f);
             panelGo.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.05f, 0.78f);
 
             verbBody = CreateTmp(panelGo.transform, "Verbs", 15, TextAlignmentOptions.TopLeft,
                 new Color(0.92f, 0.9f, 0.85f));
             var verbRt = (RectTransform)verbBody.transform;
-            verbRt.anchorMin = new Vector2(0f, 0.42f);
+            verbRt.anchorMin = new Vector2(0f, 0.26f);
             verbRt.anchorMax = new Vector2(1f, 1f);
             verbRt.offsetMin = new Vector2(12f, 4f);
             verbRt.offsetMax = new Vector2(-12f, -10f);
@@ -7260,18 +7268,40 @@ namespace ArthurianAutobattler
             relicBody = CreateTmp(panelGo.transform, "Relics", 14, TextAlignmentOptions.TopLeft,
                 new Color(0.9f, 0.88f, 0.8f));
             var relicRt = (RectTransform)relicBody.transform;
-            relicRt.anchorMin = new Vector2(0f, 0.22f);
-            relicRt.anchorMax = new Vector2(1f, 0.42f);
-            relicRt.offsetMin = new Vector2(12f, 2f);
+            relicRt.anchorMin = new Vector2(0f, 0f);
+            relicRt.anchorMax = new Vector2(1f, 0.26f);
+            relicRt.offsetMin = new Vector2(12f, 8f);
             relicRt.offsetMax = new Vector2(-12f, -2f);
 
-            feedBody = CreateTmp(panelGo.transform, "Feed", 13, TextAlignmentOptions.TopLeft,
+            // Unit battle actions — far top-right, compact so they do not cover the fight.
+            var actionGo = new GameObject("ActionPanel", typeof(RectTransform), typeof(Image));
+            actionGo.transform.SetParent(canvasGo.transform, false);
+            actionPanelRt = actionGo.GetComponent<RectTransform>();
+            actionPanelRt.anchorMin = new Vector2(1f, 1f);
+            actionPanelRt.anchorMax = new Vector2(1f, 1f);
+            actionPanelRt.pivot = new Vector2(1f, 1f);
+            actionPanelRt.anchoredPosition = new Vector2(-16f, -16f);
+            actionPanelRt.sizeDelta = new Vector2(392f, 176f);
+            actionGo.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.05f, 0.78f);
+
+            var actionTitle = CreateTmp(actionGo.transform, "ActionTitle", 16, TextAlignmentOptions.TopRight,
+                new Color(0.92f, 0.88f, 0.78f));
+            var titleRt = (RectTransform)actionTitle.transform;
+            titleRt.anchorMin = new Vector2(0f, 1f);
+            titleRt.anchorMax = new Vector2(1f, 1f);
+            titleRt.pivot = new Vector2(1f, 1f);
+            titleRt.offsetMin = new Vector2(12f, -30f);
+            titleRt.offsetMax = new Vector2(-12f, -8f);
+            actionTitle.text = "Actions";
+            actionTitle.raycastTarget = false;
+
+            feedBody = CreateTmp(actionGo.transform, "Feed", ActionFeedFont, TextAlignmentOptions.TopRight,
                 new Color(0.85f, 0.85f, 0.8f));
             var feedRt = (RectTransform)feedBody.transform;
             feedRt.anchorMin = new Vector2(0f, 0f);
-            feedRt.anchorMax = new Vector2(1f, 0.22f);
+            feedRt.anchorMax = new Vector2(1f, 1f);
             feedRt.offsetMin = new Vector2(12f, 8f);
-            feedRt.offsetMax = new Vector2(-12f, -2f);
+            feedRt.offsetMax = new Vector2(-12f, -32f);
 
             // tip: fix-manual-facing-buttons — battle HUD Designer Flip Good / Flip Evil (independent).
             BuildFacingDesignerButtons(canvasGo.transform);
