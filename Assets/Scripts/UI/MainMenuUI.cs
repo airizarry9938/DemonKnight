@@ -1,3 +1,4 @@
+// tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
@@ -197,7 +198,7 @@ namespace ArthurianAutobattler
                 return Instance;
             }
 
-            var existing = Object.FindFirstObjectByType<MainMenuUI>();
+            var existing = UnityEngine.Object.FindFirstObjectByType<MainMenuUI>();
             if (existing != null)
             {
                 Instance = existing;
@@ -614,7 +615,7 @@ namespace ArthurianAutobattler
         /// </summary>
         public static void EnsureEventSystem()
         {
-            var all = Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var all = UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             EventSystem keep = null;
             if (all != null)
             {
@@ -660,8 +661,8 @@ namespace ArthurianAutobattler
                     {
                         if (all[i] == null || all[i] == keep) continue;
                         culled++;
-                        if (Application.isPlaying) Object.Destroy(all[i].gameObject);
-                        else Object.DestroyImmediate(all[i].gameObject);
+                        if (Application.isPlaying) UnityEngine.Object.Destroy(all[i].gameObject);
+                        else UnityEngine.Object.DestroyImmediate(all[i].gameObject);
                     }
                     if (culled > 0)
                         Debug.LogWarning($"[DemonKnight] MainMenuUI culled {culled} duplicate EventSystem(s).");
@@ -684,7 +685,7 @@ namespace ArthurianAutobattler
         {
             EnsureEventSystem();
 
-            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (canvases == null) return;
             for (int i = 0; i < canvases.Length; i++)
             {
@@ -721,7 +722,7 @@ namespace ArthurianAutobattler
         void ClearClickBlockersForParchment()
         {
             EnsureEventSystem();
-            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (canvases == null) return;
             for (int i = 0; i < canvases.Length; i++)
             {

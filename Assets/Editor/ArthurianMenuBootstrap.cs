@@ -1,3 +1,4 @@
+// tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
@@ -1495,7 +1496,7 @@ public static class ArthurianMenuBootstrap
                || t.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
     }
 
-    const string DiagnoseExpectedPackageId = "main-menu-options";
+    const string DiagnoseExpectedPackageId = "mainmenu-object-cs0104";
     const int DiagnoseDownloadTimeoutMs = 20000;
 
     sealed class DiagnoseTimeoutWebClient : WebClient
@@ -1631,6 +1632,8 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PanelFlowKeepsChurchPewSize", "panel-pew-info-toggle");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "Create Profile", "Load Profile");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "ShowOptionsPanel", "Active user:");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "UnityEngine.Object.FindFirstObjectByType", "mainmenu-object-cs0104");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "UnityEngine.Object.DestroyImmediate", "UnityEngine.Object.FindObjectsByType");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "SomersetControlSettings", "main-menu-options");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "SelectNextExperiencedPewUnit", "SomersetControlSettings");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PaperDollSeatView.cs", "HandleSeatPointer", "main-menu-options");
