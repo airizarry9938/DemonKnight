@@ -1,3 +1,4 @@
+// tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System (CS0104); profile, banner, Options, and hotkeys stay; SoftPromote Persist untouched.
 // tip: main-menu-options — Load/Create profile and Options live on the main menu; church actions use saved hotkeys; SoftPromote Persist untouched.
 // tip: panel-pew-info-toggle — panel open/close/switch keeps church pew size; Warband Info toggles selected unit info; SoftPromote Persist untouched.
 // tip: pew-exit-size — leaving the pew area keeps ChurchBackground and pew size; SoftPromote Persist untouched.
@@ -200,10 +201,10 @@ public static class ArthurianSyncFromGitHub
     /// Never let FORCE land a 381-byte pre-OnLoad PackageVersion (architect-force-tip-ui).
     /// Prefer API tip / raw@main BEFORE HardTip — HardTip-first re-stuck Downloads on old SHAs.
     /// </summary>
-    public const string HardTipCommitSha = "47b2733e51b90f3402694ef6bc6663a7272c24a1"; // pin → main-menu-options 47b2733
+    public const string HardTipCommitSha = "934f23d48e441d22d15b28f5a77aa1ecfe1655a1"; // pin → mainmenu-object-cs0104 934f23d
 
     // tip: tipladder-church-lambda-pin — embed Arthurian/!!! Force Write Tip Actors Only (HardTip-pin GameLoop+UVA+VSB+Church; no TipLadder Force Sync); SoftPromote Persist never edit.
-    private const string ExpectedPackageId = "main-menu-options";
+    private const string ExpectedPackageId = "mainmenu-object-cs0104";
     const int DownloadTimeoutMs = 20000;
     static readonly Dictionary<string, string> ForceSyncBodyCache =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -3998,6 +3999,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             HardRestorePewExitSizeRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestorePanelPewInfoToggleRuntimeScripts(projectRoot, sha, errors, okFiles);
             HardRestoreMainMenuOptionsRuntimeScripts(projectRoot, sha, errors, okFiles);
+            HardRestoreMainMenuObjectCs0104RuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: grudge-legend-cs0103 — rewrite GrudgeSaveManager + LegendUnlockManager after Force Delete.
             HardRestoreGrudgeLegendRuntimeScripts(projectRoot, sha, errors, okFiles);
             // tip: architect-ui-playmode-apply — rewrite horde / combat text / appearance / pew / portrait after Force Delete.
@@ -6008,6 +6010,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("Active user:", StringComparison.Ordinal) < 0
                         || text.IndexOf("ShowProfileSelect", StringComparison.Ordinal) < 0
                         || text.IndexOf("BeginFreshCampaign", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
                         || text.IndexOf("main-menu-options", StringComparison.Ordinal) < 0))
                     throw new Exception("MainMenuUI missing profile buttons / Options / active user banner");
                 if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
@@ -6038,6 +6041,59 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             {
                 errors?.Add(rel + " (main-menu-options runtime restore): " + ex.Message);
                 Debug.LogError("[DemonKnight] HardRestore main-menu-options runtime FAILED " + rel + ": " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// tip: mainmenu-object-cs0104 — MainMenuUI qualifies UnityEngine.Object beside using System.
+    /// GameLoop keeps unlockedDraftCap and TryBlockPausedTownAction. SoftPromote Persist untouched.
+    /// </summary>
+    public static void HardRestoreMainMenuObjectCs0104RuntimeScripts(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        string[] rels =
+        {
+            "Assets/Scripts/UI/MainMenuUI.cs",
+            "Assets/Scripts/Systems/GameLoopManager.cs",
+        };
+        if (string.IsNullOrEmpty(sha)) sha = "main";
+        foreach (string rel in rels)
+        {
+            string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+                if (rel.EndsWith("MainMenuUI.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("Create Profile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Load Profile", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ShowOptionsPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("Active user:", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnityEngine.Object.FindFirstObjectByType", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnityEngine.Object.FindObjectsByType", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnityEngine.Object.Destroy", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnityEngine.Object.DestroyImmediate", StringComparison.Ordinal) < 0
+                        || text.IndexOf(" Object.FindFirstObjectByType", StringComparison.Ordinal) >= 0
+                        || text.IndexOf(" Object.FindObjectsByType", StringComparison.Ordinal) >= 0
+                        || text.IndexOf("mainmenu-object-cs0104", StringComparison.Ordinal) < 0))
+                    throw new Exception("MainMenuUI missing UnityEngine.Object qualification / profile / Options");
+                if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase)
+                    && (text.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unlockedDraftCap", StringComparison.Ordinal) < 0
+                        || text.IndexOf("mainmenu-object-cs0104", StringComparison.Ordinal) < 0))
+                    throw new Exception("GameLoopManager missing TryBlockPausedTownAction / unlockedDraftCap / mainmenu-object-cs0104");
+                WriteReplacing(dest, text, deleteFirst: true);
+                VerifyOnDisk(rel, dest, relaxPackageId: true);
+                if (okFiles != null && !okFiles.Contains(rel)) okFiles.Add(rel);
+                Debug.Log("[DemonKnight] HardRestore mainmenu-object-cs0104 runtime " + rel + " via " + source + " @ " + sha);
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + " (mainmenu-object-cs0104 runtime restore): " + ex.Message);
+                Debug.LogError("[DemonKnight] HardRestore mainmenu-object-cs0104 runtime FAILED " + rel + ": " + ex.Message);
             }
         }
     }
