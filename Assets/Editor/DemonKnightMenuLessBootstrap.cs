@@ -179,7 +179,7 @@ public static class DemonKnightMenuLessBootstrap
     const string PrefsOkKey = "DemonKnight.MenuLess.LastOk." + TipPackageId;
     const string FullTreeSessionGate = "DemonKnight.MenuLess.FullTreeArmed." + TipPackageId;
     /// <summary>HardTip pin → panel-cutoff-slowdown feature d153dee. SoftPromote Persist untouched.</summary>
-    public const string HardTipSha = "47b2733e51b90f3402694ef6bc6663a7272c24a1";
+    public const string HardTipSha = "934f23d48e441d22d15b28f5a77aa1ecfe1655a1";
 
     /// <summary>
     /// Critical FULL hosts restored without needing Arthurian menu already present.
