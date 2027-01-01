@@ -1,3 +1,4 @@
+// tip: boss-heavy-hit-priest-heal — Force Sync lands boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -405,6 +406,7 @@ public static class ArthurianSyncFromGitHub
         "tab6-battle-combat-legend",
         "fix-intel-selected-only",
         "legend-unlock-scout-gates",
+        "boss-heavy-hit-priest-heal",
         "intel-reveal-tiers",
         "warband-hero-unlocks",
         "fix-townrng-name-pools",
@@ -7971,6 +7973,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ActionPanel")
                    && body.Contains("ActionFeedFont")
                    && body.Contains("battle-flip-removal")
+                   && body.Contains("boss-heavy-hit-priest-heal")
+                   && body.Contains("SMASH")
                    && !body.Contains("FlipGoodBtn")
                    && !body.Contains("FlipEvilBtn")
                    && !body.Contains("BuildFacingDesignerButtons");
@@ -8238,6 +8242,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("TriggerWaveDefeatContinueScreen")
                    && body.Contains("allyPoolForSupport")
                    && body.Contains("ArchPriestOfGlastonbury")
+                   && body.Contains("boss-heavy-hit-priest-heal")
+                   && body.Contains("BossDiceTable")
+                   && body.Contains("SMASH!")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND START")
                    && !body.Contains("Debug.LogError(\"[DemonKnight] === END BATTLE DISBAND DONE");
         }

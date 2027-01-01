@@ -1,3 +1,4 @@
+// tip: boss-heavy-hit-priest-heal — bosses roll Heavy 1/6 for 3× ATK SMASH; Priest / Arch-Priest heal exactly +3 HP on one wounded ally; SoftPromote Persist untouched.
 // tip: legend-unlock-scout-gates — Priest / Arch-Priest successful Heal rolls add +3 HP on top of heal ATK; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
@@ -672,7 +673,7 @@ namespace ArthurianAutobattler
         private int _phaseIndex;
         private float _watchedBeatTimer;
 
-        enum BattleDiceFace { Attack, Block, Miss, Heal, Betray, Stun }
+        enum BattleDiceFace { Attack, Block, Miss, Heal, Betray, Stun, Heavy }
 
         static readonly BattleDiceFace[] NormalDiceTable =
         {
@@ -687,6 +688,16 @@ namespace ArthurianAutobattler
         {
             BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss,
             BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Stun
+        };
+        /// <summary>
+        /// tip: boss-heavy-hit-priest-heal — UnitType names that start with Boss use this d6.
+        /// Attack, Block, Miss, Heavy, Block, Stun. Heavy is 1 in 6 and strikes one legal target
+        /// for 3× the boss’s current attack damage. Regular demons keep EnemyDiceTable.
+        /// </summary>
+        static readonly BattleDiceFace[] BossDiceTable =
+        {
+            BattleDiceFace.Attack, BattleDiceFace.Block, BattleDiceFace.Miss,
+            BattleDiceFace.Heavy, BattleDiceFace.Block, BattleDiceFace.Stun
         };
         static readonly BattleDiceFace[] HealerDiceTable =
         {
@@ -874,7 +885,7 @@ namespace ArthurianAutobattler
             if (actor == null || !actor.IsAlive || allDemons == null || allDemons.Count == 0)
                 return false;
             actor.battleElapsed += WatchedBeatCapSec;
-            // tip: pause-dice-mediate-warband-priests — pass full warband so Priests heal all allies.
+            // tip: boss-heavy-hit-priest-heal — pass the full warband so a Priest can pick one wounded ally.
             ResolveDiceTurn(actor, allHumans, allDemons);
             actor.ResetAttackCooldown();
             return true;
@@ -896,7 +907,9 @@ namespace ArthurianAutobattler
         {
             if (unit == null) return NormalDiceTable;
             // tip: enemy-stun — enemies no longer share the player Normal table.
-            if (unit.isDemon) return EnemyDiceTable;
+            // tip: boss-heavy-hit-priest-heal — only UnitType names that start with Boss use Heavy.
+            if (unit.isDemon)
+                return BattleBossDialogUI.IsBossType(unit.unitType) ? BossDiceTable : EnemyDiceTable;
             if (!unit.isDemon && (unit.unitType == UnitType.Priest
                                   || unit.unitType == UnitType.ArchPriestOfGlastonbury))
                 return HealerDiceTable;
@@ -954,10 +967,29 @@ namespace ArthurianAutobattler
                 case BattleDiceFace.Stun:
                     ResolveEnemyStun(actor, enemies);
                     return;
+                case BattleDiceFace.Heavy:
+                    ResolveBossHeavyHit(actor, allies, enemies);
+                    return;
                 default:
                     ExecuteUnitAction(actor, allies, enemies);
                     return;
             }
+        }
+
+        /// <summary>
+        /// tip: boss-heavy-hit-priest-heal — Heavy uses the same legal target pool as a boss attack.
+        /// FRONT until empty, Meleagant still prefers BACK. One unit, 3× current ATK, SMASH popup.
+        /// Existing boss specials still run because this is ExecuteUnitAction with a 3× damage scale.
+        /// </summary>
+        void ResolveBossHeavyHit(CombatUnit actor, List<CombatUnit> allies, List<CombatUnit> enemies)
+        {
+            if (actor == null || !actor.isDemon) return;
+            if (!BattleBossDialogUI.IsBossType(actor.unitType))
+            {
+                ExecuteUnitAction(actor, allies, enemies);
+                return;
+            }
+            ExecuteUnitAction(actor, allies, enemies, 3);
         }
 
         /// <summary>
@@ -1124,11 +1156,17 @@ namespace ArthurianAutobattler
             return anyStrike;
         }
 
-        private void ExecuteUnitAction(CombatUnit attacker, List<CombatUnit> allies, List<CombatUnit> enemies)
+        private void ExecuteUnitAction(CombatUnit attacker, List<CombatUnit> allies, List<CombatUnit> enemies, int damageScale = 1)
         {
             // Coward miss faces live on the Coward d6. The old 20% pre-swing skip is gone.
 
             int dmg = attacker.attackDamage;
+            // tip: boss-heavy-hit-priest-heal — Heavy is 3× the boss’s current attack damage.
+            if (damageScale > 1)
+            {
+                dmg = Mathf.Max(1, dmg * damageScale);
+                BattlefieldVisualizer.Instance?.SpawnPopup(attacker, "SMASH!", new Color(1f, 0.35f, 0.12f));
+            }
             if (!attacker.isDemon && attacker.critChance > 0f && Random.value < attacker.critChance)
             {
                 dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * 2f));
@@ -1155,8 +1193,9 @@ namespace ArthurianAutobattler
                 case UnitType.Priest:
                 case UnitType.ArchPriestOfGlastonbury:
                 {
-                    // tip: pause-dice-mediate-warband-priests — Priests heal the warband (full ally pool).
-                    int healTargets = SomersetRunes.HasRelic(RelicID.ChaliceOfTheGrail) ? 2 : 1;
+                    // tip: boss-heavy-hit-priest-heal — one wounded ally, exactly +3 HP. Chalice does not add a second Priest target.
+                    const int healTargets = 1;
+                    const int healAmt = 3;
                     var healPool = (allies != null && allies.Count > 0)
                         ? allies
                         : playerArmy;
@@ -1172,7 +1211,6 @@ namespace ArthurianAutobattler
                         BattlefieldVisualizer.Instance?.TriggerHealVisual(attacker);
                         foreach (var injured in injuredList)
                         {
-                            int healAmt = Mathf.Max(1, dmg + 3);
                             injured.currentHealth = Mathf.Min(injured.maxHealth, injured.currentHealth + healAmt);
                             BattlefieldVisualizer.Instance?.SpawnPopup(injured, $"+{healAmt}", Color.green);
                         }
