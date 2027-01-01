@@ -1,3 +1,4 @@
+// tip: boss-heavy-hit-priest-heal — Town Priest catalog copy is +3 HP on one wounded ally; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -38,7 +39,7 @@ public static class ArthurianCharacterCatalogSeeder
         // —— Legends / fusions ——
         SeedLegend("Priest", "unit_priest", "Town Priest", UnitType.Priest,
             CharacterCombatRole.Backline, TraitTag.Crusader, 40, 9, 1.4f, true, false,
-            CharacterPassiveType.None, 0f, "Backline support priest.",
+            CharacterPassiveType.None, 0f, "Heals one wounded ally for 3 HP, else weak attack.",
             Rule(UnitType.Peasant, 2));
 
         SeedLegend("Captain", "unit_captain", "Vanguard Captain", UnitType.Captain,

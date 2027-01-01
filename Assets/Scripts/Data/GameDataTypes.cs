@@ -1,3 +1,4 @@
+// tip: boss-heavy-hit-priest-heal — combat legend shows boss SMASH heavy hit and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -7097,7 +7098,8 @@ namespace ArthurianAutobattler
                      || upper.Contains("AWAKENED") || upper.Contains("REVIVED") || upper.Contains("CHARMED")
                      || upper.Contains("PETRIFIED") || upper.Contains("SEDUCED") || upper.Contains("TURNCOAT")
                      || upper.Contains("ENDURE") || upper.Contains("FEAR")
-                     || upper.Contains("PIERCE") || upper.Contains("TITHE") || upper.Contains("NO REACH"))
+                     || upper.Contains("PIERCE") || upper.Contains("TITHE") || upper.Contains("NO REACH")
+                     || upper.Contains("SMASH"))
                 FlashPower(Named(who, t), color);
             else if (t.StartsWith("-"))
                 PushFeed(Named(who, "Attack " + t), color);
@@ -7155,7 +7157,8 @@ namespace ArthurianAutobattler
                     + "<color=#E85A4F>● Attack</color>  strike / damage (red −N)\n"
                     + "<color=#F0C040>● Get Hit</color>  incoming hit · Tab 7 Get Hit (Defend frames if Get Hit is empty)\n"
                     + "<color=#F0C040>● Defend</color>  dice Block · Tab 7 Defend\n"
-                    + "<color=#4FD67A>● Heal</color>  Priest / Guinevere / Chalice / lifesteal\n"
+                    + "<color=#4FD67A>● Heal</color>  Priest +3 HP on one wounded ally; Lady Chalice / lifesteal\n"
+                    + "<color=#FF6A3D>● SMASH</color>  Boss Heavy — 3× ATK on one unit (1 in 6)\n"
                     + "<color=#B84DFF>● Hex</color>  Morgan — target APS ×0.5\n"
                     + "<color=#4EC8E8>● Shield</color>  absorbs damage before HP\n"
                     + (hellfireDrainLive
@@ -7264,7 +7267,7 @@ namespace ArthurianAutobattler
             panelRt.anchorMax = new Vector2(0f, 1f);
             panelRt.pivot = new Vector2(0f, 1f);
             panelRt.anchoredPosition = new Vector2(16f, -58f);
-            panelRt.sizeDelta = new Vector2(400f, 214f);
+            panelRt.sizeDelta = new Vector2(400f, 248f);
             panelGo.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.05f, 0.78f);
 
             verbBody = CreateTmp(panelGo.transform, "Verbs", 15, TextAlignmentOptions.TopLeft,

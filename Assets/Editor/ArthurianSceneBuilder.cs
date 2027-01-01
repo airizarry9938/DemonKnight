@@ -1,3 +1,4 @@
+// tip: boss-heavy-hit-priest-heal — Town Priest codex copy is +3 HP on one wounded ally; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -830,7 +831,7 @@ public static class ArthurianSceneBuilder
     {
         codex.allRecipes = new List<CodexRecipeEntry>
         {
-            new CodexRecipeEntry { heroName = "Town Priest", resultingType = UnitType.Priest, ingredientFormula = "8 Peasants", combatPerkSummary = "Heals lowest ally (+3 on heal roll), else weak attack" },
+            new CodexRecipeEntry { heroName = "Town Priest", resultingType = UnitType.Priest, ingredientFormula = "8 Peasants", combatPerkSummary = "Heals one wounded ally for 3 HP, else weak attack" },
             new CodexRecipeEntry { heroName = "Vanguard Captain", resultingType = UnitType.Captain, ingredientFormula = "2 Warriors", combatPerkSummary = "+0.25 APS to whole army" },
             new CodexRecipeEntry { heroName = "Sir Kay", resultingType = UnitType.SirKay, ingredientFormula = "1 Warrior + 2 Peasants", combatPerkSummary = "Early bridge tank" },
             new CodexRecipeEntry { heroName = "Sir Bedivere", resultingType = UnitType.SirBedivere, ingredientFormula = "1 Knight + 1 Warrior", combatPerkSummary = "Loyalist frontline" },

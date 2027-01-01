@@ -1,3 +1,4 @@
+// tip: boss-heavy-hit-priest-heal — Diagnose checks boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -1590,6 +1591,9 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/PaperDollSeatView.cs", "ResetBattlePlayback", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "ArmBattleVideoStartGate", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/AutoBattlerEngine.cs", "ShowForBattle", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/AutoBattlerEngine.cs", "boss-heavy-hit-priest-heal", "BossDiceTable");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/AutoBattlerEngine.cs", "SMASH!", "healAmt = 3");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "boss-heavy-hit-priest-heal", "SMASH");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "warband-details-info", "this runner stays active");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "PewHireCostBadge", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "ApplyHiddenThiefHighClassHire", "PewHireCostBadge");
@@ -1674,7 +1678,8 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/TownsfolkAppearance.cs", "class TownsfolkAppearance", "TownsfolkAppearance");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetPewLayout.cs", "class SomersetPewLayout", "TotalSeats = 48");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownsfolkPortraitView.cs", "class TownsfolkPortraitView", "TownsfolkPortraitView");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSceneBuilder.cs", "class ArthurianSceneBuilder", "ArthurianSceneBuilder");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSceneBuilder.cs", "class ArthurianSceneBuilder", "boss-heavy-hit-priest-heal");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSceneBuilder.cs", "Heals one wounded ally for 3 HP", "ArthurianSceneBuilder");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/SomersetRunes.cs", "class SomersetRunes", "SomersetRunes");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/PerkDraftManager.cs", "class PerkDraftManager", "enum RunPerkID");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Combat/BattleBossDialogUI.cs", "class BattleBossDialogUI", "ShowForBoss");
