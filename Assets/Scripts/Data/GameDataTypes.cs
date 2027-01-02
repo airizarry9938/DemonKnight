@@ -1,3 +1,4 @@
+// tip: church-panel-heart-clear — church favorite heart stays inside the unit panel below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — church unit info uses uniform labeled lines; hold 0.6s shows extra lines; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — combat legend shows boss SMASH heavy hit and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.

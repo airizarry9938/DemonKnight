@@ -1,3 +1,4 @@
+// tip: church-panel-heart-clear — Force Sync tip marker for unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Force Sync tip marker for church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Force Sync tip marker for boss Heavy SMASH and Priest +3 heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
@@ -1486,7 +1487,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("DeselectChurchUnit", StringComparison.Ordinal) < 0
                 || body.IndexOf("EnsureRuntimeTavernDicePanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("TryBlockPausedTownAction", StringComparison.Ordinal) < 0
-                || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0)
+                || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
+                || body.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
+                || body.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("ClampChurchUnitPanelBelowSecondaryBar", StringComparison.Ordinal) < 0)
             {
                 why = "SomersetChurchUI missing lambda CloseFloatingModals wraps / tip actors pin (reject bare method-group CS1503)";
                 return false;
@@ -3077,7 +3082,10 @@ public static class DemonKnightTipEscape
                             && body.IndexOf("force-autorepair-gate-inline", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-architect-layout-editor-gone", StringComparison.Ordinal) < 0
                             && body.IndexOf("fix-battle-ground-layout", StringComparison.Ordinal) < 0
-                            && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)))
+                            && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)
+                        || body.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
+                        || body.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
+                        || body.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0)))
                     throw new Exception("SomersetChurchUI missing tip church/HUD markers");
                 if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class BattlefieldVisualizer", StringComparison.Ordinal) < 0

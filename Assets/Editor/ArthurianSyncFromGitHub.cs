@@ -1,3 +1,4 @@
+// tip: church-panel-heart-clear — Force Sync lands unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Force Sync lands church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Force Sync lands boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
@@ -1554,6 +1555,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("UnitPanelButtonHint", StringComparison.Ordinal) < 0
                 || body.IndexOf("MeasureChurchMainViewTopClear", StringComparison.Ordinal) < 0
                 || body.IndexOf("SettleChurchUnitPanelUnderBars", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
+                || body.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
+                || body.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("ClampChurchUnitPanelBelowSecondaryBar", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
@@ -1890,6 +1895,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("Sound: On", StringComparison.Ordinal) < 0
                 || body.IndexOf("Music: On", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
                 || body.IndexOf("OptionsUnitPanelLeft", StringComparison.Ordinal) < 0
                 || body.IndexOf("OptionsUnitPanelRight", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsMenuOrParchmentVisible", StringComparison.Ordinal) < 0
@@ -1927,6 +1933,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("FormatUniformChurchUnitInfo", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing church-pew-mainview-layout uniform unit info";
+                return false;
+            }
+            if (body.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
+                || body.IndexOf("FavoriteHeartToggle", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing church-panel-heart-clear favorite heart";
                 return false;
             }
             // tip: somerset-gameplay-overhaul — CombatTimelineKeyframe lives in GameDataTypes; reject broken vfxLifetime-only body.
@@ -4661,6 +4673,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
                 || text.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
                 || text.IndexOf("MeasureChurchMainViewTopClear", StringComparison.Ordinal) < 0
+                || text.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
+                || text.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
+                || text.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0
+                || text.IndexOf("ClampChurchUnitPanelBelowSecondaryBar", StringComparison.Ordinal) < 0
                 || text.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
                 || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -6173,6 +6189,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
                         || text.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
                         || text.IndexOf("MeasureChurchMainViewTopClear", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
+                        || text.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
+                        || text.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ClampChurchUnitPanelBelowSecondaryBar", StringComparison.Ordinal) < 0
                         || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
                     throw new Exception("SomersetChurchUI missing caption bar / pew freeze / Legends");
                 WriteReplacing(dest, text, deleteFirst: true);
@@ -6391,7 +6411,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && text.IndexOf("class SomersetPewLayout", StringComparison.Ordinal) < 0)
                     throw new Exception("SomersetPewLayout missing class");
                 if (rel.EndsWith("TownsfolkPortraitView.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("class TownsfolkPortraitView", StringComparison.Ordinal) < 0)
+                    && (text.IndexOf("class TownsfolkPortraitView", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0))
                     throw new Exception("TownsfolkPortraitView missing class");
                 if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("class ArthurianSceneBuilder", StringComparison.Ordinal) < 0)
@@ -6400,7 +6421,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && text.IndexOf("class DemonKnightCompatApi", StringComparison.Ordinal) < 0)
                     throw new Exception("DemonKnightCompatApi missing class");
                 if (rel.EndsWith("ChurchStageUIController.cs", StringComparison.OrdinalIgnoreCase)
-                    && text.IndexOf("class ChurchStageUIController", StringComparison.Ordinal) < 0)
+                    && (text.IndexOf("class ChurchStageUIController", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0))
                     throw new Exception("ChurchStageUIController missing class");
                 if (rel.EndsWith("WaveBossHudView.cs", StringComparison.OrdinalIgnoreCase)
                     && text.IndexOf("class WaveBossHudView", StringComparison.Ordinal) < 0)
@@ -7997,6 +8019,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("battle-flip-removal")
                    && body.Contains("boss-heavy-hit-priest-heal")
                    && body.Contains("church-pew-mainview-layout")
+                   && body.Contains("church-panel-heart-clear")
                    && body.Contains("FormatUniformChurchUnitInfo")
                    && body.Contains("SMASH")
                    && !body.Contains("FlipGoodBtn")
@@ -8120,6 +8143,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("UnitPanelButtonHint")
                    && body.Contains("MeasureChurchMainViewTopClear")
                    && body.Contains("SettleChurchUnitPanelUnderBars")
+                   && body.Contains("church-panel-heart-clear")
+                   && body.Contains("KnownParishHudStripBottom")
+                   && body.Contains("KeepFavoriteHeartInsideUnitPanel")
+                   && body.Contains("ClampChurchUnitPanelBelowSecondaryBar")
                    && body.Contains("LegendPewPortraitApplier.ResolvePewVisual")
                    && body.Contains("ApplyFaceOverlay")
                    && body.Contains("ResolvePewFaceOverlay")
@@ -8204,6 +8231,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("ChurchStageUIController.cs", StringComparison.OrdinalIgnoreCase))
         {
             return Regex.IsMatch(body, @"class\s+ChurchStageUIController\s*:\s*SomersetChurchUI")
+                   && body.Contains("church-panel-heart-clear")
                    && !Regex.IsMatch(body, @"void\s+SetNight\s*\(\s*int");
         }
 
@@ -8676,6 +8704,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("Sound: On")
                    && body.Contains("Music: On")
                    && body.Contains("church-pew-mainview-layout")
+                   && body.Contains("church-panel-heart-clear")
                    && body.Contains("OptionsUnitPanelLeft");
         }
 
@@ -8946,7 +8975,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("TownsfolkAppearance.cs", StringComparison.OrdinalIgnoreCase))
             return body.Contains("class TownsfolkAppearance");
         if (rel.EndsWith("TownsfolkPortraitView.cs", StringComparison.OrdinalIgnoreCase))
-            return body.Contains("class TownsfolkPortraitView");
+            return body.Contains("class TownsfolkPortraitView")
+                   && body.Contains("church-panel-heart-clear");
         if (rel.EndsWith("ArthurianSceneBuilder.cs", StringComparison.OrdinalIgnoreCase))
             return body.Contains("class ArthurianSceneBuilder");
         if (rel.EndsWith("SomersetRunes.cs", StringComparison.OrdinalIgnoreCase))

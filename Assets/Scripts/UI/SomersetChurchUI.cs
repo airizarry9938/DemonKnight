@@ -1,3 +1,4 @@
+// tip: church-panel-heart-clear — unit panel, buttons, and FavoriteHeartToggle sit fully below the live secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — church pew main view: HUD, secondary bar, unit panel Left/Right, pew church, future dialog bar; hover/pin/RMB/hold/button strip; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
@@ -290,6 +291,7 @@ public class SomersetChurchUI : MonoBehaviour
             ForceNamedTavernDicePanelsInactive();
 
             AutoWireDossierFromTownUI();
+            ReparentTownDossierWidgetsIntoPanel();
             EnsureHudTimerLabel();
             EnsureHudGoldLabel();
             EnsureLegendsHudButton();
@@ -405,6 +407,10 @@ public class SomersetChurchUI : MonoBehaviour
             // tip: units-panel-close — leftover scene extras must not sit as a popup over unit/formation.
             if (!warbandExtrasUserOpen)
                 ForceHideWarbandExtrasPanel();
+
+            // tip: church-panel-heart-clear — other scripts can move Panel_Dossier after Update.
+            if (ChurchTownMainViewActive() && !WarbandPanelIsOpen() && !warbandInfoVisible)
+                KeepChurchUnitPanelBelowSecondaryBar();
         }
 
         /// <summary>
@@ -765,6 +771,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             WireDossierFieldsFromModalChildren();
+            ReparentTownDossierWidgetsIntoPanel();
             DestroyStrayStageModularPortraits();
         }
 
@@ -817,7 +824,10 @@ public class SomersetChurchUI : MonoBehaviour
         const float ParishCaptionBarClear = ParishCaptionBarH + ParishCaptionBarPad * 2f;
         const float ChurchHudBarClear = 98f;
         const float ChurchMainViewTopClear = ChurchHudBarClear + ParishCaptionBarClear;
+        const float KnownParishHudStripBottom = ChurchHudBarClear + ParishCaptionBarH;
         const float UnitPanelBelowBarGap = 8f;
+        const float FavoriteHeartTopInset = 12f;
+        const float FavoriteHeartSize = 32f;
         const float FutureUnitDialogBarH = 72f;
         const float FutureUnitDialogBarPad = 8f;
         const float FutureUnitDialogBarClear = FutureUnitDialogBarH + FutureUnitDialogBarPad * 2f;
@@ -4156,8 +4166,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (WarbandPanelIsOpen() || warbandInfoVisible) return;
             if (dossierModal != null && !dossierModal.activeSelf)
                 ShowEmptyChurchUnitPanel();
-            else if (ChurchUnitPanelNeedsTopInset())
-                PlaceChurchUnitPanelRect();
+            KeepChurchUnitPanelBelowSecondaryBar();
         }
 
         bool ChurchUnitPanelNeedsTopInset()
@@ -4166,7 +4175,23 @@ public class SomersetChurchUI : MonoBehaviour
             var rt = dossierModal.GetComponent<RectTransform>();
             if (rt == null) return true;
             if (rt.anchorMin.y > 0.01f || rt.anchorMax.y < 0.99f) return true;
-            return rt.offsetMax.y > -(ChurchMainViewTopClear - 0.5f);
+            float required = MeasureChurchMainViewTopClear();
+            if (rt.offsetMax.y > -(required - 0.5f)) return true;
+            return ChurchUnitPanelOrHeartOverlapsSecondaryBar();
+        }
+
+        void KeepChurchUnitPanelBelowSecondaryBar()
+        {
+            if (dossierModal == null) return;
+            if (WarbandPanelIsOpen() || warbandInfoVisible) return;
+            if (!dossierModal.activeSelf) return;
+            if (ChurchUnitPanelNeedsTopInset())
+                SettleChurchUnitPanelUnderBars();
+            else
+            {
+                ReparentTownDossierWidgetsIntoPanel();
+                KeepFavoriteHeartInsideUnitPanel();
+            }
         }
 
         void EnsureChurchMainViewChrome()
@@ -4186,6 +4211,8 @@ public class SomersetChurchUI : MonoBehaviour
                 CompactUnitStatsPanel();
                 ApplyUnitInfoDockLayout();
                 if (selected == null) ShowEmptyChurchUnitPanel();
+                else EnsureDossierFavoriteHeart();
+                SettleChurchUnitPanelUnderBars();
             }
         }
 
@@ -4200,6 +4227,7 @@ public class SomersetChurchUI : MonoBehaviour
             }
             dossierModal.SetActive(true);
             CompactUnitStatsPanel();
+            HideDossierFavoriteHeart();
             if (dossierStats != null)
             {
                 dossierStats.text = "Hover a pew unit to read them.\nLeft click pins that unit.\nRight click removes the info.";
@@ -4215,6 +4243,7 @@ public class SomersetChurchUI : MonoBehaviour
             SetDossierActionButtonsVisible(true);
             SetDossierActionButtonsInteractable(false);
             SetUnitPanelButtonHint("Hover a button for what it does.");
+            SettleChurchUnitPanelUnderBars();
         }
 
         void SetDossierActionButtonsInteractable(bool interactable)
@@ -4404,22 +4433,112 @@ public class SomersetChurchUI : MonoBehaviour
         void EnsureDossierFavoriteHeart()
         {
             if (dossierModal == null || selected == null) return;
+            DestroyStrayFavoriteHeartToggles();
             var btn = FavoriteHeartBadge.BindToggle(dossierModal.transform, selected, () =>
             {
                 RefreshDossier();
                 RefreshWarbandPanel();
             });
             if (btn == null) return;
-            var rt = btn.GetComponent<RectTransform>();
+            KeepFavoriteHeartInsideUnitPanel();
+        }
+
+        void KeepFavoriteHeartInsideUnitPanel()
+        {
+            if (dossierModal == null) return;
+            DestroyStrayFavoriteHeartToggles();
+            var heart = dossierModal.transform.Find(FavoriteHeartBadge.ToggleChildName);
+            if (heart == null) return;
+            if (heart.parent != dossierModal.transform)
+                heart.SetParent(dossierModal.transform, false);
+            var rt = heart.GetComponent<RectTransform>();
             if (rt != null)
             {
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(0f, 1f);
                 rt.pivot = new Vector2(0f, 1f);
-                rt.anchoredPosition = new Vector2(12f, -12f);
-                rt.sizeDelta = new Vector2(32f, 32f);
+                rt.anchoredPosition = new Vector2(FavoriteHeartTopInset, -FavoriteHeartTopInset);
+                rt.sizeDelta = new Vector2(FavoriteHeartSize, FavoriteHeartSize);
+                rt.localScale = Vector3.one;
             }
-            btn.transform.SetAsLastSibling();
+            heart.gameObject.SetActive(selected != null);
+            heart.SetAsLastSibling();
+        }
+
+        void HideDossierFavoriteHeart()
+        {
+            DestroyStrayFavoriteHeartToggles();
+            if (dossierModal == null) return;
+            var heart = dossierModal.transform.Find(FavoriteHeartBadge.ToggleChildName);
+            if (heart != null) heart.gameObject.SetActive(false);
+        }
+
+        void DestroyStrayFavoriteHeartToggles()
+        {
+            Transform canvas = FindTownCanvasTransform();
+            DestroyNamedIfNotUnderDossier(canvas, FavoriteHeartBadge.ToggleChildName);
+            DestroyNamedIfNotUnderDossier(canvas, FavoriteHeartBadge.ChildName);
+            Transform strip = canvas != null ? canvas.Find("ParishHudStrip") : null;
+            DestroyNamedIfNotUnderDossier(strip, FavoriteHeartBadge.ToggleChildName);
+            DestroyNamedIfNotUnderDossier(strip, FavoriteHeartBadge.ChildName);
+            Transform hud = FindHudBar();
+            DestroyNamedIfNotUnderDossier(hud, FavoriteHeartBadge.ToggleChildName);
+            DestroyNamedIfNotUnderDossier(hud, FavoriteHeartBadge.ChildName);
+        }
+
+        void DestroyNamedIfNotUnderDossier(Transform host, string childName)
+        {
+            if (host == null || string.IsNullOrEmpty(childName)) return;
+            var child = host.Find(childName);
+            if (child == null) return;
+            if (dossierModal != null && child.IsChildOf(dossierModal.transform)) return;
+            UnityEngine.Object.Destroy(child.gameObject);
+        }
+
+        void ReparentTownDossierWidgetsIntoPanel()
+        {
+            if (dossierModal == null) return;
+            Transform root = dossierModal.transform;
+            var town = Town;
+            ReparentIfOutsideDossier(dossierPortrait != null ? dossierPortrait.transform : null, root);
+            ReparentIfOutsideDossier(dossierStats != null ? dossierStats.transform : null, root);
+            ReparentIfOutsideDossier(dossierDialogue != null ? dossierDialogue.transform : null, root);
+            ReparentIfOutsideDossier(hireButton != null ? hireButton.transform : null, root);
+            ReparentIfOutsideDossier(tier1Button != null ? tier1Button.transform : null, root);
+            ReparentIfOutsideDossier(tier2Button != null ? tier2Button.transform : null, root);
+            ReparentIfOutsideDossier(tier3Button != null ? tier3Button.transform : null, root);
+            ReparentIfOutsideDossier(trainTankButton != null ? trainTankButton.transform : null, root);
+            ReparentIfOutsideDossier(trainRangedButton != null ? trainRangedButton.transform : null, root);
+            ReparentIfOutsideDossier(trainSpeedButton != null ? trainSpeedButton.transform : null, root);
+            ReparentIfOutsideDossier(mediateButton != null ? mediateButton.transform : null, root);
+            if (town == null) return;
+            ReparentIfOutsideDossier(town.selectedAvatarImage != null ? town.selectedAvatarImage.transform : null, root);
+            ReparentIfOutsideDossier(town.dossierStatsText != null ? town.dossierStatsText.transform : null, root);
+            ReparentIfOutsideDossier(town.characterDialogueText != null ? town.characterDialogueText.transform : null, root);
+            ReparentIfOutsideDossier(town.hireRecruitButton != null ? town.hireRecruitButton.transform : null, root);
+            ReparentIfOutsideDossier(town.tier1RevealButton != null ? town.tier1RevealButton.transform : null, root);
+            ReparentIfOutsideDossier(town.tier2RevealButton != null ? town.tier2RevealButton.transform : null, root);
+            ReparentIfOutsideDossier(town.tier3RevealButton != null ? town.tier3RevealButton.transform : null, root);
+            ReparentIfOutsideDossier(town.trainTankButton != null ? town.trainTankButton.transform : null, root);
+            ReparentIfOutsideDossier(town.trainRangedButton != null ? town.trainRangedButton.transform : null, root);
+            ReparentIfOutsideDossier(town.trainSpeedButton != null ? town.trainSpeedButton.transform : null, root);
+            ReparentIfOutsideDossier(town.mediateRivalryButton != null ? town.mediateRivalryButton.transform : null, root);
+        }
+
+        void ReparentIfOutsideDossier(Transform widget, Transform dossierRoot)
+        {
+            if (widget == null || dossierRoot == null) return;
+            if (widget == dossierRoot || widget.IsChildOf(dossierRoot)) return;
+            // Keep HUD / parish strip chrome on their bars.
+            if (widget.GetComponentInParent<Canvas>() != null)
+            {
+                Transform hud = FindHudBar();
+                if (hud != null && (widget == hud || widget.IsChildOf(hud))) return;
+                Transform canvas = FindTownCanvasTransform();
+                Transform strip = canvas != null ? canvas.Find("ParishHudStrip") : null;
+                if (strip != null && (widget == strip || widget.IsChildOf(strip))) return;
+            }
+            widget.SetParent(dossierRoot, false);
         }
 
         /// <summary>Larger stats panel — intel / hire / ATK·HP·SPD train evenly spaced.</summary>
@@ -4434,6 +4553,7 @@ public class SomersetChurchUI : MonoBehaviour
             // Dock layout owns anchors. Do not snap the panel to a vertical-center pivot;
             // that raises the unit info and buttons over the secondary bar.
 
+            ReparentTownDossierWidgetsIntoPanel();
             EnsureDossierCardChildren(dossierModal.transform);
             LayoutChurchUnitPanelChildren();
             LayoutDossierInfoScrolls(dossierModal.transform);
@@ -4442,6 +4562,7 @@ public class SomersetChurchUI : MonoBehaviour
             HideChild(dossierModal.transform, "DossierCloseX");
             HideChild(dossierModal.transform, "TrainTank");
             HideChild(dossierModal.transform, "TrainRanged");
+            KeepFavoriteHeartInsideUnitPanel();
             if (!applyingDockLayout)
                 ApplyUnitInfoDockLayout();
         }
@@ -4452,9 +4573,13 @@ public class SomersetChurchUI : MonoBehaviour
         void LayoutChurchUnitPanelChildren()
         {
             if (dossierModal == null) return;
+            Canvas.ForceUpdateCanvases();
             var panel = dossierModal.GetComponent<RectTransform>();
             float panelW = panel != null && panel.rect.width > 32f ? panel.rect.width : DossierPanelW;
             float panelH = panel != null && panel.rect.height > 32f ? panel.rect.height : DossierPanelH;
+            // Never layout children against the authored 720 card if the docked column is shorter.
+            if (panel != null && panel.rect.height > 32f)
+                panelH = panel.rect.height;
             const float pad = 16f;
             const float gap = 10f;
             float inner = Mathf.Max(160f, panelW - pad * 2f);
@@ -7930,6 +8055,8 @@ public class SomersetChurchUI : MonoBehaviour
             float canvasH = parentRt != null ? parentRt.rect.height : 0f;
             if (bottomClear < 1f) bottomClear = FutureUnitDialogBarClear;
             if (hudClear < 1f) hudClear = MeasureChurchMainViewTopClear();
+            float minTopClear = KnownParishHudStripBottom + UnitPanelBelowBarGap;
+            if (hudClear < minTopClear) hudClear = minTopClear;
             if (canvasH > 64f)
             {
                 float maxH = Mathf.Max(240f, canvasH - hudClear - bottomClear - pad);
@@ -7958,33 +8085,86 @@ public class SomersetChurchUI : MonoBehaviour
         }
 
         /// <summary>
-        /// tip: church-pew-mainview-layout — MeasureChurchMainViewTopClear sits the unit panel
-        /// fully below the live menu HUD and secondary parish/legend bar.
+        /// tip: church-panel-heart-clear — MeasureChurchMainViewTopClear sits the unit panel,
+        /// buttons, and FavoriteHeartToggle fully below the live menu HUD and secondary bar.
+        /// Live world-corner measure can miss ParishHudStrip; never sit higher than the known
+        /// secondary-bar bottom plus the gap.
         /// </summary>
         float MeasureChurchMainViewTopClear()
         {
             PlaceParishHudStrip();
+            Canvas.ForceUpdateCanvases();
             var canvas = FindTownCanvasTransform() as RectTransform;
-            float measured = 0f;
+            float hudBottom = 94f;
+            float stripBottom = KnownParishHudStripBottom;
             if (canvas != null)
             {
-                measured = Mathf.Max(
-                    RectBottomFromCanvasTop(canvas, FindHudBar() as RectTransform),
-                    RectBottomFromCanvasTop(canvas, EnsureParishHudStrip() as RectTransform));
+                hudBottom = Mathf.Max(hudBottom, RectBottomFromCanvasTop(canvas, FindHudBar() as RectTransform));
+                stripBottom = Mathf.Max(stripBottom, RectBottomFromCanvasTop(canvas, EnsureParishHudStrip() as RectTransform));
             }
-            float clear = measured > 1f ? measured : ChurchMainViewTopClear;
-            return clear + UnitPanelBelowBarGap;
+            float live = Mathf.Max(hudBottom, stripBottom, KnownParishHudStripBottom, ChurchHudBarClear);
+            return live + UnitPanelBelowBarGap;
         }
 
         static float RectBottomFromCanvasTop(RectTransform canvas, RectTransform rt)
         {
-            if (canvas == null || rt == null || !rt.gameObject.activeInHierarchy) return 0f;
+            if (rt == null) return 0f;
+            float fromOffsets = 0f;
+            // Top-stretched HUD_Bar / ParishHudStrip: offsetMin.y is the bottom edge from the parent top.
+            if (rt.anchorMin.y >= 0.99f && rt.anchorMax.y >= 0.99f && rt.offsetMin.y < -1f)
+                fromOffsets = -rt.offsetMin.y;
+            if (canvas == null || !rt.gameObject.activeInHierarchy) return fromOffsets;
             var corners = new Vector3[4];
             rt.GetWorldCorners(corners);
             float bottom = canvas.InverseTransformPoint(corners[0]).y;
             for (int i = 1; i < 4; i++)
                 bottom = Mathf.Min(bottom, canvas.InverseTransformPoint(corners[i]).y);
-            return canvas.rect.yMax - bottom;
+            float fromCorners = canvas.rect.yMax - bottom;
+            float canvasH = canvas.rect.height;
+            if (fromCorners < 1f || (canvasH > 64f && fromCorners > canvasH + 8f))
+                fromCorners = 0f;
+            return Mathf.Max(fromOffsets, fromCorners);
+        }
+
+        static float RectTopFromCanvasTop(RectTransform canvas, RectTransform rt)
+        {
+            if (canvas == null || rt == null || !rt.gameObject.activeInHierarchy) return 0f;
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            float top = canvas.InverseTransformPoint(corners[0]).y;
+            for (int i = 1; i < 4; i++)
+                top = Mathf.Max(top, canvas.InverseTransformPoint(corners[i]).y);
+            return canvas.rect.yMax - top;
+        }
+
+        bool ChurchUnitPanelOrHeartOverlapsSecondaryBar()
+        {
+            if (dossierModal == null || !dossierModal.activeSelf) return false;
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            var panel = dossierModal.GetComponent<RectTransform>();
+            if (canvas == null || panel == null) return true;
+            float required = MeasureChurchMainViewTopClear();
+            float panelTop = RectTopFromCanvasTop(canvas, panel);
+            if (panelTop > 0.5f && panelTop < required - 0.5f) return true;
+            var heart = dossierModal.transform.Find(FavoriteHeartBadge.ToggleChildName) as RectTransform;
+            if (heart != null && heart.gameObject.activeInHierarchy)
+            {
+                float heartTop = RectTopFromCanvasTop(canvas, heart);
+                if (heartTop > 0.5f && heartTop < required - 0.5f) return true;
+            }
+            string[] buttons =
+            {
+                "ScoutBtn", "InvestigateBtn", "FullReportBtn", "HireBtn",
+                "TrainATK", "TrainHP", "TrainSPD", "Bookmark", "Mediate", "DismissBtn", "SelectedAvatar"
+            };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var child = dossierModal.transform.Find(buttons[i]) as RectTransform;
+                if (child == null || !child.gameObject.activeInHierarchy) continue;
+                float childTop = RectTopFromCanvasTop(canvas, child);
+                if (childTop > 0.5f && childTop < required - 0.5f) return true;
+            }
+            return false;
         }
 
         void PlaceChurchUnitPanelRect()
@@ -7999,16 +8179,43 @@ public class SomersetChurchUI : MonoBehaviour
                 pad,
                 MeasureChurchMainViewTopClear(),
                 FutureUnitDialogBarClear);
+            ClampChurchUnitPanelBelowSecondaryBar();
+        }
+
+        void ClampChurchUnitPanelBelowSecondaryBar()
+        {
+            if (dossierModal == null) return;
+            var panel = dossierModal.GetComponent<RectTransform>();
+            if (panel == null) return;
+            float required = MeasureChurchMainViewTopClear();
+            if (panel.anchorMin.y > 0.01f || panel.anchorMax.y < 0.99f
+                || panel.offsetMax.y > -(required - 0.5f))
+            {
+                const float pad = 8f;
+                PlaceDockedDossier(panel, DossierPanelW, DossierPanelH, pad, required, FutureUnitDialogBarClear);
+            }
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            if (canvas == null) return;
+            Canvas.ForceUpdateCanvases();
+            float panelTop = RectTopFromCanvasTop(canvas, panel);
+            if (panelTop > 0.5f && panelTop < required - 0.5f)
+                panel.offsetMax = new Vector2(panel.offsetMax.x, -required);
         }
 
         void SettleChurchUnitPanelUnderBars()
         {
             Canvas.ForceUpdateCanvases();
+            ReparentTownDossierWidgetsIntoPanel();
             PlaceChurchUnitPanelRect();
+            Canvas.ForceUpdateCanvases();
             if (dossierModal != null && dossierModal.activeSelf && !WarbandPanelIsOpen() && !warbandInfoVisible)
             {
                 LayoutChurchUnitPanelChildren();
                 LayoutDossierInfoScrolls(dossierModal.transform);
+                if (selected != null) EnsureDossierFavoriteHeart();
+                else HideDossierFavoriteHeart();
+                KeepFavoriteHeartInsideUnitPanel();
+                ClampChurchUnitPanelBelowSecondaryBar();
             }
             // Last raise keeps the HUD and secondary bar drawn above the unit panel.
             RaiseHudAboveUnitInfoDock();

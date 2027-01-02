@@ -1,3 +1,4 @@
+// tip: church-panel-heart-clear — Options Left/Right keeps the unit panel and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Options chooses church unit panel Left or Right and persists with the other options; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
