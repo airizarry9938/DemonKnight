@@ -111,6 +111,7 @@
 // tip: dice-three-strike-bets — 3 busts lock ante per wave; bet steps 5/20/50g; SoftPromote Persist untouched.
 // tip: investigate-potential-band — Investigate=traits+Potential band; Full Report=exact Full Potential; SoftPromote Persist untouched.
 // tip: survive-wave-gold — wave survivors +20g each (was +10); SoftPromote Persist untouched.
+// tip: character-db-editor-cs0246 — StageLayoutProfileEnsure resolves ArthurianCharacterDatabaseEditor by name so a missing helper does not CS0246; SoftPromote Persist untouched.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -1266,7 +1267,7 @@ public static class ArthurianStageLayoutProfileEnsure
     /// <summary>
     /// tip: fix-church-stage-visuals — remap/create Resources/Data/CharacterDatabase.asset to GDT embed MonoScript
     /// (MD4 fileID). Named empty stub Data/CharacterDatabase.cs often yields "No script asset for CharacterDatabase".
-    /// SoftPromote Persist untouched. Uses ArthurianCharacterDatabaseEditor.EnsureDatabaseAsset when present.
+    /// SoftPromote Persist untouched. Resolves ArthurianCharacterDatabaseEditor by name at runtime when present.
     /// </summary>
     public static CharacterDatabase EnsureCharacterDatabaseAsset()
     {
@@ -1292,19 +1293,24 @@ public static class ArthurianStageLayoutProfileEnsure
 
         try
         {
-            var mi = typeof(ArthurianCharacterDatabaseEditor).GetMethod(
-                "EnsureDatabaseAsset", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            if (mi != null)
+            // tip: character-db-editor-cs0246 — no compile-time typeof. Missing helper falls through to asset create.
+            System.Type helperType = ResolveCharacterDatabaseEditorType();
+            if (helperType != null)
             {
-                var db = mi.Invoke(null, null) as CharacterDatabase;
-                if (db != null)
+                var mi = helperType.GetMethod(
+                    "EnsureDatabaseAsset", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (mi != null)
                 {
-                    // CreateAsset may bind named stub — rewrite to GDT MD4 immediately.
-                    if (File.Exists(full) && !TypedLoadOk(CharDbAssetPath, typeof(CharacterDatabase)))
-                        RemapProfileUntilTyped(full, CharDbAssetPath, typeof(CharacterDatabase));
-                    CharacterDatabase.InvalidateCache();
-                    Debug.Log("[DemonKnight] EnsureCharacterDatabaseAsset via Editor helper (tip " + TipPackageId + ")");
-                    return AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharDbAssetPath) ?? db;
+                    var db = mi.Invoke(null, null) as CharacterDatabase;
+                    if (db != null)
+                    {
+                        // CreateAsset may bind named stub — rewrite to GDT MD4 immediately.
+                        if (File.Exists(full) && !TypedLoadOk(CharDbAssetPath, typeof(CharacterDatabase)))
+                            RemapProfileUntilTyped(full, CharDbAssetPath, typeof(CharacterDatabase));
+                        CharacterDatabase.InvalidateCache();
+                        Debug.Log("[DemonKnight] EnsureCharacterDatabaseAsset via Editor helper (tip " + TipPackageId + ")");
+                        return AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharDbAssetPath) ?? db;
+                    }
                 }
             }
         }
@@ -1334,6 +1340,28 @@ public static class ArthurianStageLayoutProfileEnsure
             Debug.LogWarning("[DemonKnight] EnsureCharacterDatabaseAsset create soft-fail: " + ex.Message);
             return null;
         }
+    }
+
+    /// <summary>tip: character-db-editor-cs0246 — find the editor helper without a compile-time type reference.</summary>
+    static System.Type ResolveCharacterDatabaseEditorType()
+    {
+        System.Type helperType = System.Type.GetType("ArthurianCharacterDatabaseEditor")
+            ?? System.Type.GetType("ArthurianCharacterDatabaseEditor, Assembly-CSharp-Editor");
+        if (helperType != null) return helperType;
+        var asms = System.AppDomain.CurrentDomain.GetAssemblies();
+        for (int i = 0; i < asms.Length; i++)
+        {
+            try
+            {
+                helperType = asms[i].GetType("ArthurianCharacterDatabaseEditor");
+                if (helperType != null) return helperType;
+            }
+            catch
+            {
+                // Ignore assemblies that cannot be inspected.
+            }
+        }
+        return null;
     }
 
     /// <summary>

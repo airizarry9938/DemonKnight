@@ -10,6 +10,7 @@
 // tip: church-pew-hover-only — unit info hover works only on main church pews; open panels stay until X, Esc, or close; SoftPromote Persist untouched.
 // tip: church-warband-info-split — church hover keeps its own pew info dock; warband info stays on the warband panel; SoftPromote Persist untouched.
 // tip: warband-panel-freeze — warband Info sits beside the pew box; church pews and formation units stay readable; SoftPromote Persist untouched.
+// tip: character-db-editor-cs0246 — CharacterDatabase editor helper stays compilable (Register, InvalidateCache, CharacterDefinition); SoftPromote Persist untouched.
 #if UNITY_EDITOR
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 using System.Collections.Generic;

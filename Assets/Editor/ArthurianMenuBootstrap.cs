@@ -1,3 +1,4 @@
+// tip: character-db-editor-cs0246 — Diagnose rejects StageLayoutProfileEnsure that still contains typeof(ArthurianCharacterDatabaseEditor); SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — Diagnose rejects wide help anchors and a unit panel still docked to the screen edge; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — Diagnose checks ParishLedgerHelp override canvas above the HUD and Esc close; SoftPromote Persist untouched.
 // tip: menu-esc-church-panel — Diagnose rejects AnyFloatingModalOpen that treats the always-on church unit panel as a modal; SoftPromote Persist untouched.
@@ -1586,6 +1587,22 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "Diagnose Project", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "TipPackageId", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "tipescape-heart-clear-compile", "KeepFavoriteHeartInsideUnitPanel");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianCharacterDatabaseEditor.cs", "class ArthurianCharacterDatabaseEditor", "EnsureDatabaseAsset");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs", "ResolveCharacterDatabaseEditorType", "character-db-editor-cs0246");
+        // tip: character-db-editor-cs0246 — reject Ensure that still hard-references the optional helper type.
+        {
+            string ensurePath = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "Assets", "Editor", "ArthurianStageLayoutProfileEnsure.cs");
+            if (File.Exists(ensurePath))
+            {
+                string ensureBody = File.ReadAllText(ensurePath);
+                if (ensureBody.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+                    missing.Add("Assets/Editor/ArthurianStageLayoutProfileEnsure.cs");
+            }
+        }
         // tip: tipescape-heart-clear-compile — reject the #295 TipEscape body that left an extra ')'.
         {
             string tipEscapePath = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "Assets", "Editor", "DemonKnightTipEscape.cs");
