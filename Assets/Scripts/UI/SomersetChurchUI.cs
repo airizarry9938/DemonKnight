@@ -1,6 +1,4 @@
-// tip: unit-info-trim-after-front — church unit info and warband Info stop after the FRONT or BACK line; SoftPromote Persist untouched.
-// tip: unit-info-cost-block-fit — UnitInfoCostBlock is tall enough for Wallet and every bold cost line; SoftPromote Persist untouched.
-// tip: unit-info-cost-beside-portrait — unit picture sits left and wallet plus costs sit beside it in big bold letters; SoftPromote Persist untouched.
+// tip: unit-info-buttons-restore — sheet faces appear on church unit info buttons; portrait stays centered; costs stay on the info display above the buttons; SoftPromote Persist untouched.
 // tip: unit-info-button-art — church unit info buttons use the sliced sheet faces; live costs stay on the hint line; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — church unit info buttons keep saved Tab 9 fill, font, and label after live text rewrites; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — church and pews keep the pre-shrink side-column size; unit info content stays inside the panel border; SoftPromote Persist untouched.
@@ -2269,7 +2267,10 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 var profile = UiButtonDesignProfile.Load();
                 var design = profile != null ? profile.FindButtonByObjectName(button.gameObject.name) : null;
-                return UiButtonDesignProfile.IsDefaultUnitInfoFill(design);
+                if (!UiButtonDesignProfile.IsDefaultUnitInfoFill(design) || design.fillSprite == null)
+                    return false;
+                var img = button.GetComponent<Image>();
+                return img != null && img.sprite != null;
             }
             catch
             {
@@ -2324,7 +2325,7 @@ public class SomersetChurchUI : MonoBehaviour
             };
             for (int i = 0; i < names.Length; i++)
             {
-                var child = root.Find(names[i]);
+                var child = FindUnitInfoPanelNamed(root, names[i]);
                 if (child == null) continue;
                 var button = child.GetComponent<Button>();
                 if (button == null) continue;
@@ -2333,6 +2334,24 @@ public class SomersetChurchUI : MonoBehaviour
                 design.RematerializeFromPaths();
                 SomersetUiDesignApplier.ApplyButtonDesign(button, design);
             }
+        }
+
+        static Transform FindUnitInfoPanelNamed(Transform root, string name)
+        {
+            // tip: unit-info-buttons-restore — find church unit info buttons even when they are not direct children.
+            if (root == null || string.IsNullOrEmpty(name)) return null;
+            var direct = root.Find(name);
+            if (direct != null) return direct;
+            var all = root.GetComponentsInChildren<Transform>(true);
+            if (all == null) return null;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var t = all[i];
+                if (t == null || t == root) continue;
+                if (string.Equals(t.name, name, StringComparison.Ordinal))
+                    return t;
+            }
+            return null;
         }
 
         private RectTransform ResolveWarbandInfo(Transform hud)
@@ -4460,7 +4479,7 @@ public class SomersetChurchUI : MonoBehaviour
 
         void WireUnitPanelButtonHover(Transform root, string name, string hint)
         {
-            var t = root.Find(name);
+            var t = FindUnitInfoPanelNamed(root, name);
             if (t == null) return;
             var trigger = t.GetComponent<UnityEngine.EventSystems.EventTrigger>()
                           ?? t.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
@@ -4713,7 +4732,7 @@ public class SomersetChurchUI : MonoBehaviour
             float recruitH = Mathf.Clamp(inner * 100f / 832f, 44f, 60f);
             float trainH = Mathf.Clamp(third * 92f / 273f, 40f, 54f);
             float sellH = Mathf.Clamp(half * 133f / 425f, 52f, 74f);
-            float hintH = 36f;
+            float hintH = 52f;
             float y = pad;
             PlaceChild(dossierModal.transform, "StatusLineScroll", new Vector2(pad, y), new Vector2(inner, statusH));
             PlaceChild(dossierModal.transform, "StatusLine", new Vector2(pad, y + 4f), new Vector2(inner, statusH - 8f));
@@ -4736,34 +4755,14 @@ public class SomersetChurchUI : MonoBehaviour
             PlaceChild(dossierModal.transform, "UnitPanelButtonHint", new Vector2(pad, y), new Vector2(inner, hintH));
             y += hintH + gap;
 
-            // tip: unit-info-cost-beside-portrait — picture on the left, costs and wallet immediately to its right.
-            // tip: unit-info-cost-block-fit — seven bold lines: Wallet at 28, then six costs at 22. Line boxes 36 and 28, plus 8 pad. Portrait stays 112.
-            EnsureUnitInfoCostBlock();
-            float portraitY = panelH - pad - FavoriteHeartSize - 6f - portrait;
+            HideLeftoverUnitInfoCostBlock();
+            float portraitY = panelH - pad - portrait;
             PlaceChild(dossierModal.transform, "SelectedAvatar",
-                new Vector2(pad, portraitY),
+                new Vector2((panelW - portrait) * 0.5f, portraitY),
                 new Vector2(portrait, portrait));
-            float costX = pad + portrait + gap;
-            float costW = Mathf.Max(80f, inner - portrait - gap);
-            const int costLineCount = 7;
-            float costH = 36f + 28f * (costLineCount - 1) + 8f;
-            float portraitTop = portraitY + portrait;
-            float costTop = portraitTop;
-            float costFloor = y + gap;
-            // Stay inside the 28px inset. If the portrait-aligned block would reach the hint, raise it toward the top inset.
-            if (costTop - costH < costFloor)
-                costTop = Mathf.Min(panelH - pad, costFloor + costH);
-            if (costTop > panelH - pad)
-                costTop = panelH - pad;
-            if (costTop - costH < pad)
-                costH = Mathf.Max(portrait, costTop - pad);
-            float costY = costTop - costH;
-            PlaceChild(dossierModal.transform, "UnitInfoCostBlock",
-                new Vector2(costX, costY),
-                new Vector2(costW, costH));
 
-            float statsTop = Mathf.Min(portraitY, costY) - gap;
-            float statsH = Mathf.Max(0f, statsTop - y);
+            float statsTop = portraitY - gap;
+            float statsH = Mathf.Max(80f, statsTop - y);
             PlaceChild(dossierModal.transform, "DossierStatsScroll", new Vector2(pad, y), new Vector2(inner, statsH));
             PlaceChild(dossierModal.transform, "DossierStats", new Vector2(pad, y), new Vector2(inner, statsH));
             ClipUnitPanelContent();
@@ -4783,8 +4782,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (dossierModal == null) return;
             ClipUnitPanelTmp(FindDossierChild(dossierModal.transform, "DossierStats"));
             ClipUnitPanelTmp(FindDossierChild(dossierModal.transform, "StatusLine"));
-            ClipUnitPanelTmp(dossierModal.transform.Find("UnitPanelButtonHint"));
-            ClipUnitPanelTmp(dossierModal.transform.Find("UnitInfoCostBlock"));
+            ClipUnitPanelTmp(FindUnitInfoPanelNamed(dossierModal.transform, "UnitPanelButtonHint"));
             string[] buttons =
             {
                 "Mediate", "Negotiate", "Bookmark", "DismissBtn",
@@ -4792,7 +4790,7 @@ public class SomersetChurchUI : MonoBehaviour
                 "ScoutBtn", "InvestigateBtn", "FullReportBtn"
             };
             for (int i = 0; i < buttons.Length; i++)
-                ClipUnitPanelButtonLabel(dossierModal.transform.Find(buttons[i]));
+                ClipUnitPanelButtonLabel(FindUnitInfoPanelNamed(dossierModal.transform, buttons[i]));
         }
 
         static void ClipUnitPanelTmp(Transform t)
@@ -4907,7 +4905,7 @@ public class SomersetChurchUI : MonoBehaviour
         static void PlaceChild(Transform parent, string name, Vector2 anchored, Vector2 size)
         {
             if (parent == null) return;
-            var t = parent.Find(name);
+            var t = FindUnitInfoPanelNamed(parent, name);
             if (t == null) return;
             var rt = t as RectTransform;
             if (rt == null) return;
@@ -5334,38 +5332,19 @@ public class SomersetChurchUI : MonoBehaviour
 
         string unitInfoCostHint = "";
 
-        void EnsureUnitInfoCostBlock()
+        void HideLeftoverUnitInfoCostBlock()
         {
             if (dossierModal == null) return;
-            var existing = dossierModal.transform.Find("UnitInfoCostBlock");
-            if (existing == null)
-            {
-                var go = new GameObject("UnitInfoCostBlock", typeof(RectTransform), typeof(TextMeshProUGUI));
-                go.transform.SetParent(dossierModal.transform, false);
-                existing = go.transform;
-            }
-            var tmp = existing.GetComponent<TextMeshProUGUI>();
-            if (tmp == null) return;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.fontSize = 22f;
-            tmp.color = new Color(1f, 0.92f, 0.55f, 1f);
-            tmp.alignment = TextAlignmentOptions.TopLeft;
-            tmp.raycastTarget = false;
-            tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.overflowMode = TextOverflowModes.Masking;
-            tmp.enableAutoSizing = false;
-            tmp.lineSpacing = 0f;
+            var leftover = FindUnitInfoPanelNamed(dossierModal.transform, "UnitInfoCostBlock");
+            if (leftover != null) leftover.gameObject.SetActive(false);
         }
 
         void RefreshUnitInfoCostHint()
         {
-            EnsureUnitInfoCostBlock();
-            var block = dossierModal != null ? dossierModal.transform.Find("UnitInfoCostBlock") : null;
-            var costTmp = block != null ? block.GetComponent<TextMeshProUGUI>() : null;
+            HideLeftoverUnitInfoCostBlock();
             if (selected == null)
             {
                 unitInfoCostHint = "Hover a button for what it does.";
-                if (costTmp != null) costTmp.text = "";
                 SetUnitPanelButtonHint(unitInfoCostHint);
                 return;
             }
@@ -5384,15 +5363,9 @@ public class SomersetChurchUI : MonoBehaviour
             string train = !scouted
                 ? "Train after Scout"
                 : (trained ? "Trained" : $"Train {selected.TrainCostGold}g");
-            string sell = IsSelectedHired() ? $"\nSell {selected.SellRefundGold}g" : "";
-            unitInfoCostHint = "Hover a button for what it does.";
-            if (costTmp != null)
-            {
-                costTmp.fontStyle = FontStyles.Bold;
-                costTmp.fontSize = 22f;
-                costTmp.enableAutoSizing = false;
-                costTmp.text = $"<size=28><b>Wallet {purse}g</b></size>\nRecruit {hire}g\n{scout}\n{investigate}\n{report}\n{train}{sell}";
-            }
+            string sell = IsSelectedHired() ? $" · Sell {selected.SellRefundGold}g" : "";
+            // tip: unit-info-buttons-restore — live costs stay on the info display above the buttons.
+            unitInfoCostHint = $"Wallet {purse}g · Recruit {hire}g · {scout} · {investigate} · {report} · {train}{sell}";
             SetUnitPanelButtonHint(unitInfoCostHint);
         }
 

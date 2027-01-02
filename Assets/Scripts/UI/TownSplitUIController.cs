@@ -1,3 +1,4 @@
+// tip: unit-info-buttons-restore — warband Info keeps detailed unit lines and costs; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -889,7 +890,7 @@ namespace ArthurianAutobattler
 
             if (dossierStatsText != null)
             {
-                // tip: unit-info-trim-after-front — the shared church unit info box stops after FRONT or BACK.
+                // tip: unit-info-buttons-restore — shared unit info keeps the detailed labeled lines, including Scout and hire costs.
                 dossierStatsText.text = selectedRecruit.FormatUniformChurchUnitInfo(grudge, discount, false);
                 dossierStatsText.textWrappingMode = TextWrappingModes.Normal;
                 dossierStatsText.overflowMode = TextOverflowModes.Overflow;

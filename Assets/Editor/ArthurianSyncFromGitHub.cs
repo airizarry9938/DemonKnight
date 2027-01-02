@@ -1,6 +1,4 @@
-// tip: unit-info-trim-after-front — Force Sync trims church unit info and warband Info after the FRONT or BACK line; SoftPromote Persist untouched.
-// tip: unit-info-cost-block-fit — Force Sync gives UnitInfoCostBlock enough height for Wallet and every bold cost line; SoftPromote Persist untouched.
-// tip: unit-info-cost-beside-portrait — Force Sync moves the unit picture left and puts wallet and costs beside it in bold; SoftPromote Persist untouched.
+// tip: unit-info-buttons-restore — Force Sync writes the nine UnitInfo sheet PNGs and metas, restores centered portrait and info-display costs; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Force Sync lands the sliced Unit info button faces and keeps live costs on the hint line; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Force Sync lands Unit info button controls on Tab 9 with Panel_Dossier; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Force Sync restores the pre-shrink church side column and keeps unit info inside the panel border; SoftPromote Persist untouched.
@@ -562,6 +560,32 @@ public static class ArthurianSyncFromGitHub
     };
 
     /// <summary>
+    /// tip: unit-info-buttons-restore — Force Sync writes the nine church unit info sheet PNGs and metas.
+    /// Script-only overwrite left Andrew's buttons unchanged.
+    /// </summary>
+    public static readonly string[] UnitInfoButtonArtRestorePaths =
+    {
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoScout.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoScout.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoInvestigate.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoInvestigate.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoFullReport.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoFullReport.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoRecruit.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoRecruit.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoAttack.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoAttack.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoHp.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoHp.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSpeed.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSpeed.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoBookmark.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoBookmark.png.meta",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSell.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSell.png.meta",
+    };
+
+    /// <summary>
     /// tip: fix-menu-eventsystem-raycast — ForceOverwrite these THREE FIRST on Sync (after Sync host).
     /// Permanently empty DkDeleteDuplicatePhase25Standalones; PaperDoll TipEscape OnLoad silenced;
     /// Ensure ScheduleEnsureAfterCompile WaitGate QUIET REMAP (tip fix-church-stagelayout-remap). SoftPromote Persist untouched.
@@ -991,6 +1015,8 @@ public static class ArthurianSyncFromGitHub
         // tip: hard-gdt-partial-land — belt after full TipLadder (Character* already after GDT Ensure above).
         try { EnsureGdtCharacterPartialsOnDisk(projectRoot); }
         catch (Exception ex) { errors?.Add("EnsureGdtCharacterPartials after TipLadder: " + ex.Message); }
+        try { ForceOverwriteUnitInfoButtonArtFromMain(errors); }
+        catch (Exception exArt) { errors?.Add("Unit info button art TipLadder: " + exArt.Message); }
         if (ok > 0) MarkStripHostsHardWriteDone();
         return ok;
     }
@@ -1208,7 +1234,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                      && body.Contains("ArchitectTipMarkersReport")
                      && body.Contains("WriteTextIfChanged")
                      && body.Contains("SealGdtCharacterPartialsAfterSync")
-                     && body.Contains("GdtHasCharacterPartialsOnDisk")))
+                     && body.Contains("GdtHasCharacterPartialsOnDisk")
+                     && body.Contains("ForceOverwriteUnitInfoButtonArtFromMain")
+                     && body.Contains("UnitInfoButtonArtRestorePaths")))
             {
                 why = "Sync not FULL tip (~220KB + SealGdtCharacterPartialsAfterSync/HardTipCommitSha)";
                 return false;
@@ -1601,14 +1629,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                 || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
-                || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
-                || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
-                || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
-                || body.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
-                || body.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
-                || body.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
-                || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
-                || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
+                || body.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
+                || body.IndexOf("FindUnitInfoPanelNamed", StringComparison.Ordinal) < 0
+                || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) < 0
+                || (body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) >= 0 && body.IndexOf("HideLeftoverUnitInfoCostBlock", StringComparison.Ordinal) < 0)
+                || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) >= 0
+                || body.IndexOf("Scout {RecruitInstance.IntelTier1Cost}g", StringComparison.Ordinal) < 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -1998,10 +2024,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             }
             if (body.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatUniformChurchUnitInfo", StringComparison.Ordinal) < 0
-                || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
-                || body.IndexOf("<b>HP:</b>", StringComparison.Ordinal) >= 0
-                || body.IndexOf("<b>Hire:</b>", StringComparison.Ordinal) >= 0
-                || body.IndexOf("Hold the mouse on this unit", StringComparison.Ordinal) >= 0)
+                || body.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
+                || body.IndexOf("<b>HP:</b>", StringComparison.Ordinal) < 0
+                || body.IndexOf("<b>Hire:</b>", StringComparison.Ordinal) < 0
+                || body.IndexOf("Hold the mouse on this unit", StringComparison.Ordinal) < 0
+                || body.IndexOf("(Scout ", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing church-pew-mainview-layout uniform unit info";
                 return false;
@@ -2143,6 +2170,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HireBtn", StringComparison.Ordinal) < 0
                 || body.IndexOf("TrainSPD", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitInfoScout.png", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitInfoInvestigate.png", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitInfoFullReport.png", StringComparison.Ordinal) < 0
@@ -2369,6 +2397,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (!body.Contains("Diagnose Project")) { why = "MenuBootstrap missing Diagnose"; return false; }
+            if (!body.Contains("RestoreDiagnoseMissingUnitInfoSheetFaces") || !body.Contains("DownloadData"))
+            {
+                why = "MenuBootstrap missing Diagnose sheet-face restore";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
@@ -2528,6 +2561,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase)
                     && !body.Contains("Diagnose Project"))
                     throw new Exception("MenuBootstrap body missing Diagnose (" + source + ")");
+                if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase)
+                    && (!body.Contains("RestoreDiagnoseMissingUnitInfoSheetFaces") || !body.Contains("DownloadData")))
+                    throw new Exception("MenuBootstrap body missing Diagnose sheet-face restore (" + source + ")");
                 if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
                     && !IsTipArchitectBody(body))
                     throw new Exception("Architect body still paperdoll / missing Sprite category (" + source + ")");
@@ -3217,6 +3253,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             Debug.LogWarning("[DemonKnight] ForceDelete Seal LAST: " + ex.Message);
         }
+        try { ForceOverwriteUnitInfoButtonArtFromMain(); }
+        catch (Exception exArt)
+        {
+            Debug.LogWarning("[DemonKnight] ForceDelete unit info button art: " + exArt.Message);
+        }
         }
         finally
         {
@@ -3515,7 +3556,102 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 Debug.LogError($"[DemonKnight] FORCE host overwrite FAILED {rel}: {ex.Message}");
             }
         }
+        try { ForceOverwriteUnitInfoButtonArtFromMain(errors); }
+        catch (Exception exArt) { errors?.Add("Unit info button art host overwrite: " + exArt.Message); }
         return ok;
+    }
+
+    /// <summary>
+    /// tip: unit-info-buttons-restore — download PNG bytes and .meta text. DownloadString would corrupt the sheet faces.
+    /// </summary>
+    public static int ForceOverwriteUnitInfoButtonArtFromMain(List<string> errors = null)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+        string sha = EffectiveDownloadSha(null);
+        int ok = 0;
+        foreach (string rel in UnitInfoButtonArtRestorePaths)
+        {
+            try
+            {
+                string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+                bool png = rel.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+                if (png)
+                {
+                    byte[] bytes = DownloadUnitInfoArtBytes(rel, sha);
+                    if (bytes == null || bytes.Length < 64
+                        || bytes[0] != 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47)
+                        throw new Exception("not a PNG");
+                    if (File.Exists(dest))
+                    {
+                        byte[] have = File.ReadAllBytes(dest);
+                        if (have != null && have.Length == bytes.Length)
+                        {
+                            bool same = true;
+                            for (int i = 0; i < bytes.Length; i++)
+                                if (have[i] != bytes[i]) { same = false; break; }
+                            if (same) { ok++; continue; }
+                        }
+                    }
+                    File.WriteAllBytes(dest, bytes);
+                }
+                else
+                {
+                    string body = DownloadUnitInfoArtText(rel, sha);
+                    if (string.IsNullOrEmpty(body) || body.IndexOf("textureType: 8", StringComparison.Ordinal) < 0)
+                        throw new Exception("meta missing Sprite textureType");
+                    File.WriteAllText(dest, body);
+                }
+                NoteForceSyncWrite();
+                ok++;
+                Debug.Log("[DemonKnight] FORCE unit info button art " + rel + " tip unit-info-buttons-restore");
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+                Debug.LogError("[DemonKnight] FORCE unit info button art FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        return ok;
+    }
+
+    static byte[] DownloadUnitInfoArtBytes(string rel, string sha)
+    {
+        Exception last = null;
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        for (int i = 0; i < refs.Length; i++)
+        {
+            string url = RawBase + refs[i] + "/" + rel;
+            try
+            {
+                using var wc = new TimeoutWebClient { TimeoutMs = DownloadTimeoutMs };
+                wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                wc.Headers.Add("User-Agent", "DemonKnight-Unity-Sync/" + ExpectedPackageId);
+                wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                return wc.DownloadData(url);
+            }
+            catch (Exception ex) { last = ex; }
+        }
+        throw last ?? new Exception("download failed for " + rel);
+    }
+
+    static string DownloadUnitInfoArtText(string rel, string sha)
+    {
+        Exception last = null;
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        for (int i = 0; i < refs.Length; i++)
+        {
+            try { return DownloadString(RawBase + refs[i] + "/" + rel); }
+            catch (Exception ex) { last = ex; }
+        }
+        throw last ?? new Exception("download failed for " + rel);
     }
 
     /// <summary>
@@ -4195,6 +4331,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         CloseOpenArchitectWindows();
         // tip: hard-gdt-partial-seal — seal again before Refresh so compile never sees non-partial GDT.
         SealGdtCharacterPartialsAfterSync(projectRoot, errors);
+        try { ForceOverwriteUnitInfoButtonArtFromMain(errors); }
+        catch (Exception exArt) { errors.Add("Unit info button art after Sync: " + exArt.Message); }
         if (ForceSyncRunWrote)
             AssetDatabase.Refresh();
         else
@@ -4843,14 +4981,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || text.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                 || text.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
-                || text.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
-                || text.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
-                || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
-                || text.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
-                || text.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
-                || text.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
-                || text.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
-                || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
+                || text.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
+                || text.IndexOf("FindUnitInfoPanelNamed", StringComparison.Ordinal) < 0
+                || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) < 0
+                || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) >= 0
+                || text.IndexOf("Scout {RecruitInstance.IntelTier1Cost}g", StringComparison.Ordinal) < 0
                 || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -6386,14 +6521,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                         || text.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                         || text.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
-                        || text.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
-                        || text.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
-                        || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
-                        || text.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
-                        || text.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
-                        || text.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
-                        || text.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
-                        || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
+                        || text.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
+                        || text.IndexOf("FindUnitInfoPanelNamed", StringComparison.Ordinal) < 0
+                        || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) >= 0
+                        || text.IndexOf("Scout {RecruitInstance.IntelTier1Cost}g", StringComparison.Ordinal) < 0
                         || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -8368,14 +8500,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ReapplyUnitInfoButtonDesigns")
                    && body.Contains("unit-info-button-art")
                    && body.Contains("RefreshUnitInfoCostHint")
-                   && body.Contains("unit-info-cost-beside-portrait")
-                   && body.Contains("UnitInfoCostBlock")
-                   && body.Contains("new Vector2(pad, portraitY)")
-                   && body.Contains("unit-info-cost-block-fit")
-                   && body.Contains("new Vector2(costW, costH)")
-                   && !body.Contains("new Vector2(costW, portrait)")
-                   && body.Contains("unit-info-trim-after-front")
-                   && !body.Contains("(panelW - portrait) * 0.5f")
+                   && body.Contains("unit-info-buttons-restore")
+                   && body.Contains("FindUnitInfoPanelNamed")
+                   && body.Contains("(panelW - portrait) * 0.5f")
+                   && !body.Contains("new Vector2(pad, portraitY)")
+                   && body.Contains("Scout {RecruitInstance.IntelTier1Cost}g")
                    && body.Contains("min.x = panelW + pad * 2f")
                    && body.Contains("AlignParishHelpToPewWindow")
                    && body.Contains("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);")
@@ -9158,6 +9287,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("DemonKnightPackageVersion")
                    && body.Contains("ForceUpgradeSyncHostsFromMain")
                    && body.Contains("Package Id on disk")
+                   && body.Contains("RestoreDiagnoseMissingUnitInfoSheetFaces")
+                   && body.Contains("DownloadData")
                    && !body.Contains("class DemonKnight" + "AutoRepairGate")
                    && !body.Contains("DemonKnightAutoRepairGate" + ".")
                    && (body.Contains("force-autorepair-gate-inline") || body.Contains(ExpectedPackageId));
