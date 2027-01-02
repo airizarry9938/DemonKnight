@@ -1,3 +1,5 @@
+// tip: unit-info-trim-after-front — Diagnose requires church unit info and warband Info to stop after FRONT or BACK; SoftPromote Persist untouched.
+// tip: unit-info-cost-block-fit — Diagnose requires UnitInfoCostBlock tall enough for Wallet and every bold cost line; SoftPromote Persist untouched.
 // tip: unit-info-cost-beside-portrait — Diagnose requires the left unit picture and the bold UnitInfoCostBlock; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Diagnose requires UnitInfoScout.png, UnitInfoInvestigate.png, UnitInfoFullReport.png, UnitInfoRecruit.png, UnitInfoAttack.png, UnitInfoHp.png, UnitInfoSpeed.png, UnitInfoBookmark.png, and UnitInfoSell.png; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Diagnose requires Unit info button ids on UiButtonDesignProfile and the Tab 9 Unit info list; SoftPromote Persist untouched.
@@ -1631,6 +1633,17 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-cost-beside-portrait", "unit-info-cost-beside-portrait");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "new Vector2(pad, portraitY)", "Wallet ");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-cost-block-fit", "costH");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-cost-block-fit", "costH");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-cost-block-fit", "costH");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-cost-block-fit", "unit-info-cost-block-fit");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-cost-block-fit", "new Vector2(costW, costH)");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-trim-after-front", "unit-info-trim-after-front");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianCharacterDatabaseEditor.cs", "class ArthurianCharacterDatabaseEditor", "EnsureDatabaseAsset");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs", "ResolveCharacterDatabaseEditorType", "character-db-editor-cs0246");
         // tip: character-db-editor-cs0246 — reject Ensure that still hard-references the optional helper type.

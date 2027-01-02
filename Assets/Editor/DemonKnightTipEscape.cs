@@ -1,3 +1,5 @@
+// tip: unit-info-trim-after-front — TipEscape requires church unit info and warband Info to stop after FRONT or BACK; SoftPromote Persist untouched.
+// tip: unit-info-cost-block-fit — TipEscape requires UnitInfoCostBlock tall enough for Wallet and every bold cost line; SoftPromote Persist untouched.
 // tip: unit-info-cost-beside-portrait — TipEscape requires the left unit picture and the bold cost block beside it; SoftPromote Persist untouched.
 // tip: unit-info-button-art — TipEscape requires the sliced Unit info button faces and hint-line costs; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — TipEscape requires Unit info button ids and Tab 9 Unit info button controls; SoftPromote Persist untouched.
@@ -1535,6 +1537,10 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
                 || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
+                || body.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
+                || body.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
+                || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
                 || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
@@ -3168,6 +3174,10 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
                         || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
+                        || body.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
+                        || body.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
                         || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                         || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0

@@ -1,3 +1,5 @@
+// tip: unit-info-trim-after-front — church unit info and warband Info stop after the FRONT or BACK line; SoftPromote Persist untouched.
+// tip: unit-info-cost-block-fit — UnitInfoCostBlock is tall enough for Wallet and every bold cost line; SoftPromote Persist untouched.
 // tip: unit-info-cost-beside-portrait — unit picture sits left and wallet plus costs sit beside it in big bold letters; SoftPromote Persist untouched.
 // tip: unit-info-button-art — church unit info buttons use the sliced sheet faces; live costs stay on the hint line; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — church unit info buttons keep saved Tab 9 fill, font, and label after live text rewrites; SoftPromote Persist untouched.
@@ -4735,6 +4737,7 @@ public class SomersetChurchUI : MonoBehaviour
             y += hintH + gap;
 
             // tip: unit-info-cost-beside-portrait — picture on the left, costs and wallet immediately to its right.
+            // tip: unit-info-cost-block-fit — seven bold lines: Wallet at 28, then six costs at 22. Line boxes 36 and 28, plus 8 pad. Portrait stays 112.
             EnsureUnitInfoCostBlock();
             float portraitY = panelH - pad - FavoriteHeartSize - 6f - portrait;
             PlaceChild(dossierModal.transform, "SelectedAvatar",
@@ -4742,12 +4745,25 @@ public class SomersetChurchUI : MonoBehaviour
                 new Vector2(portrait, portrait));
             float costX = pad + portrait + gap;
             float costW = Mathf.Max(80f, inner - portrait - gap);
+            const int costLineCount = 7;
+            float costH = 36f + 28f * (costLineCount - 1) + 8f;
+            float portraitTop = portraitY + portrait;
+            float costTop = portraitTop;
+            float costFloor = y + gap;
+            // Stay inside the 28px inset. If the portrait-aligned block would reach the hint, raise it toward the top inset.
+            if (costTop - costH < costFloor)
+                costTop = Mathf.Min(panelH - pad, costFloor + costH);
+            if (costTop > panelH - pad)
+                costTop = panelH - pad;
+            if (costTop - costH < pad)
+                costH = Mathf.Max(portrait, costTop - pad);
+            float costY = costTop - costH;
             PlaceChild(dossierModal.transform, "UnitInfoCostBlock",
-                new Vector2(costX, portraitY),
-                new Vector2(costW, portrait));
+                new Vector2(costX, costY),
+                new Vector2(costW, costH));
 
-            float statsTop = portraitY - gap;
-            float statsH = Mathf.Max(80f, statsTop - y);
+            float statsTop = Mathf.Min(portraitY, costY) - gap;
+            float statsH = Mathf.Max(0f, statsTop - y);
             PlaceChild(dossierModal.transform, "DossierStatsScroll", new Vector2(pad, y), new Vector2(inner, statsH));
             PlaceChild(dossierModal.transform, "DossierStats", new Vector2(pad, y), new Vector2(inner, statsH));
             ClipUnitPanelContent();
@@ -5337,9 +5353,8 @@ public class SomersetChurchUI : MonoBehaviour
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode = TextOverflowModes.Masking;
-            tmp.enableAutoSizing = true;
-            tmp.fontSizeMin = 16f;
-            tmp.fontSizeMax = 26f;
+            tmp.enableAutoSizing = false;
+            tmp.lineSpacing = 0f;
         }
 
         void RefreshUnitInfoCostHint()
@@ -5374,6 +5389,8 @@ public class SomersetChurchUI : MonoBehaviour
             if (costTmp != null)
             {
                 costTmp.fontStyle = FontStyles.Bold;
+                costTmp.fontSize = 22f;
+                costTmp.enableAutoSizing = false;
                 costTmp.text = $"<size=28><b>Wallet {purse}g</b></size>\nRecruit {hire}g\n{scout}\n{investigate}\n{report}\n{train}{sell}";
             }
             SetUnitPanelButtonHint(unitInfoCostHint);

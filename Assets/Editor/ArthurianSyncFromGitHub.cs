@@ -1,3 +1,5 @@
+// tip: unit-info-trim-after-front — Force Sync trims church unit info and warband Info after the FRONT or BACK line; SoftPromote Persist untouched.
+// tip: unit-info-cost-block-fit — Force Sync gives UnitInfoCostBlock enough height for Wallet and every bold cost line; SoftPromote Persist untouched.
 // tip: unit-info-cost-beside-portrait — Force Sync moves the unit picture left and puts wallet and costs beside it in bold; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Force Sync lands the sliced Unit info button faces and keeps live costs on the hint line; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Force Sync lands Unit info button controls on Tab 9 with Panel_Dossier; SoftPromote Persist untouched.
@@ -1602,6 +1604,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
                 || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
+                || body.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
+                || body.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
+                || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
                 || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
@@ -1991,7 +1997,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 return false;
             }
             if (body.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
-                || body.IndexOf("FormatUniformChurchUnitInfo", StringComparison.Ordinal) < 0)
+                || body.IndexOf("FormatUniformChurchUnitInfo", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
+                || body.IndexOf("<b>HP:</b>", StringComparison.Ordinal) >= 0
+                || body.IndexOf("<b>Hire:</b>", StringComparison.Ordinal) >= 0
+                || body.IndexOf("Hold the mouse on this unit", StringComparison.Ordinal) >= 0)
             {
                 why = "GameDataTypes missing church-pew-mainview-layout uniform unit info";
                 return false;
@@ -4836,6 +4846,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
                 || text.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
                 || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                || text.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
+                || text.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
+                || text.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
+                || text.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
                 || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                 || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
@@ -6375,6 +6389,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
                         || text.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
                         || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
+                        || text.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
                         || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                         || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
@@ -8353,6 +8371,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("unit-info-cost-beside-portrait")
                    && body.Contains("UnitInfoCostBlock")
                    && body.Contains("new Vector2(pad, portraitY)")
+                   && body.Contains("unit-info-cost-block-fit")
+                   && body.Contains("new Vector2(costW, costH)")
+                   && !body.Contains("new Vector2(costW, portrait)")
+                   && body.Contains("unit-info-trim-after-front")
                    && !body.Contains("(panelW - portrait) * 0.5f")
                    && body.Contains("min.x = panelW + pad * 2f")
                    && body.Contains("AlignParishHelpToPewWindow")
