@@ -1,3 +1,4 @@
+// tip: church-pew-mainview-layout — Diagnose checks church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Diagnose checks boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
@@ -1648,6 +1649,13 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "CoinClinkCaption", "church-caption-bar");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "ParishCaptionBarClear", "PlaceParishHudStrip");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", "church-caption-bar");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "church-pew-mainview-layout", "FutureUnitDialogBar");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "FormatUniformChurchUnitInfo", "UnitPanelButtonHint");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "UnitInfoHoldSeconds", "LayoutChurchUnitPanelChildren");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "church-pew-mainview-layout", "FormatUniformChurchUnitInfo");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "OptionsUnitPanelLeft", "OptionsUnitPanelRight");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownsfolkPortraitView.cs", "church-pew-mainview-layout", "DossierPortraitSize");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchStageUIController.cs", "church-pew-mainview-layout", "SomersetChurchUI");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/MerlinResurrectionManager.cs", "VictoryInfoTitle", "victory-screen-layout");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/MerlinResurrectionManager.cs", "VICTORY INFORMATION", "VICTORY REWARDS");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Persistence/MerlinResurrectionManager.cs", "KING'S DRAFT", "Next Night");

@@ -1,3 +1,4 @@
+// tip: church-pew-mainview-layout — church unit info uses uniform labeled lines; hold 0.6s shows extra lines; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — combat legend shows boss SMASH heavy hit and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
@@ -1308,6 +1309,112 @@ namespace ArthurianAutobattler
                 info += $"Full Potential: ??? (Full Report {IntelTier3Cost}g)";
 
             return info;
+        }
+
+        /// <summary>
+        /// tip: church-pew-mainview-layout — labeled church unit info that fills the side panel.
+        /// Scout / Investigate / Full Report still gate what is revealed.
+        /// includeHoldExtra adds the hold-to-read lines after about 0.6 seconds.
+        /// </summary>
+        public string FormatUniformChurchUnitInfo(int grudgePenalty, int globalDiscount, bool includeHoldExtra)
+        {
+            var hire = ComputeHireBreakdown(grudgePenalty, globalDiscount);
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<b>Name:</b> ").Append(characterName).Append('\n');
+            sb.Append("<b>Class:</b> ").Append(unitType).Append('\n');
+            sb.Append("<b>Pew:</b> ").Append(PewIndex + 1).Append("/12   <b>Seat:</b> ").Append(pewSeatIndex).Append('\n');
+            sb.Append("<b>Role:</b> ").Append(assignedRole).Append('\n');
+            if (assignedRole == CombatRole.BacklineRanged)
+            {
+                sb.Append(IsRangedUnitType(unitType)
+                    ? "<color=#B8E986><b>BACK</b> — attacks in the player volley.</color>\n"
+                    : "<color=#B8E986><b>BACK</b> — attacks, and intercepts 25% of FRONT hits.</color>\n");
+            }
+            else
+                sb.Append("<color=#F0C040><b>FRONT</b> — defends and still takes its dice turn.</color>\n");
+
+            if (HasScoutIntel)
+            {
+                GetDisplayHp(out int shownCurrentHp, out int shownMaxHp);
+                GetScoutKnownSheet(out int _, out int shownAtk, out float shownSpd);
+                sb.Append("<b>HP:</b> ").Append(shownCurrentHp).Append('/').Append(shownMaxHp).Append('\n');
+                sb.Append("<b>Attack:</b> ").Append(shownAtk).Append('\n');
+                sb.Append("<b>Speed:</b> ").Append(shownSpd.ToString("F1")).Append('\n');
+                if (isHiddenThief)
+                    sb.Append("<color=#FF6644><b>Thief:</b> yes — Scout arrests for +15g. A scouted pew thief cannot recruit.</color>\n");
+                else
+                    sb.Append("<b>Thief:</b> no\n");
+            }
+            else
+            {
+                sb.Append("<b>HP:</b> ???\n");
+                sb.Append("<b>Attack:</b> ???\n");
+                sb.Append("<b>Speed:</b> ???  (Scout ").Append(IntelTier1Cost).Append("g)\n");
+                sb.Append("<b>Thief:</b> ???  (Scout ").Append(IntelTier1Cost).Append("g)\n");
+            }
+
+            if (HasInvestigateIntel)
+            {
+                sb.Append("<b>Trait:</b> ").Append(primaryTrait).Append('\n');
+                sb.Append("<b>Loves:</b> ").Append(lovedTrait).Append("    <b>Hates:</b> ").Append(hatedTrait).Append('\n');
+                sb.Append("<color=#FFD700><b>Potential:</b> ")
+                    .Append(HiddenPotentialSystem.FormatPotentialTier(secretArchetype, potentialMultiplier))
+                    .Append("</color>\n");
+            }
+            else
+            {
+                sb.Append("<b>Trait:</b> ???  (Investigate ").Append(IntelTier2Cost).Append("g)\n");
+                sb.Append("<b>Potential:</b> ???  (Investigate ").Append(IntelTier2Cost).Append("g)\n");
+            }
+
+            sb.Append("<b>Hire:</b> ").Append(hire.finalCost).Append("g\n");
+
+            if (HasFullReportIntel)
+                sb.Append(HiddenPotentialSystem.FormatFullPotentialLine(this)).Append('\n');
+            else
+                sb.Append("<b>Full Potential:</b> ???  (Full Report ").Append(IntelTier3Cost).Append("g)\n");
+
+            if (!includeHoldExtra)
+            {
+                sb.Append("<color=#888888>Hold the mouse on this unit to read extra lines.</color>");
+                return sb.ToString();
+            }
+
+            sb.Append("\n<color=#D4A017><b>Hold info</b></color>\n");
+            if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack
+                && unitType != UnitType.Warrior && !IsRangedUnitType(unitType))
+                sb.Append("<color=#B8E986>Crossbow kit — can attack from BACK</color>\n");
+            if (isSirenEnchantress)
+            {
+                sb.Append("<color=#FF69B4>Siren Enchantress</color>");
+                if (SomersetRunes.IsSinActive(SinRuneID.Lust))
+                    sb.Append(" <color=#FF69B4>(Lust: −15g per marched Siren on win)</color>");
+                sb.Append('\n');
+            }
+            if (HasScoutIntel)
+            {
+                if (trainedHP + trainedATK + trainedSPD > 0)
+                    sb.Append("<color=#B8E986><b>Upgrades:</b> HP+").Append(trainedHP)
+                        .Append(" · Attack+").Append(trainedATK)
+                        .Append(" · Speed+").Append(trainedSPD).Append("</color>\n");
+                else
+                    sb.Append("<color=#888888><b>Upgrades:</b> none yet (Train ")
+                        .Append(TrainCostGold).Append("g after Scout)</color>\n");
+                sb.Append(FormatBattleBonusLines());
+            }
+            sb.Append("<color=#FFE066>").Append(hire.FormatDossierLines()).Append("</color>\n");
+            if (lastHirePaidGold > 0)
+                sb.Append("<color=#C8B89A>Paid hire: ").Append(lastHirePaidGold)
+                    .Append("g · Sell refund: ").Append(SellRefundGold).Append("g</color>\n");
+            sb.Append(RivalryEvaluator.FormatDossierLinkLines(this));
+            if (HasFullReportIntel)
+            {
+                if (hasSponsorsEdge)
+                    sb.Append("\n<color=#FFD700><b>KNIGHT'S VALOR</b></color>");
+                else if (sponsorsEdgeOffered)
+                    sb.Append("\n<color=#FFD700>Knight's Valor ready — hire refunds 15g, +15% HP/ATK, and 1.5× HP/ATK growth on a survived wave win.</color>");
+            }
+            return sb.ToString();
         }
 
         /// <summary>Combat perk / rune / sin lines so dossier matches AutoBattle apply.</summary>
@@ -9244,7 +9351,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
     // Stale Force Sync may skip a brand-new filename. Callers compile from this MustRestore host.
     // SoftPromote Persist untouched. IsRecruitLocked stays false. Hire cap stays warband count.
 
-    /// <summary>Esc-menu dock for the church unit info panel. Default Left. PlayerPrefs. Left/Right only.</summary>
+    /// <summary>Options / Esc dock for the church unit panel. Default Left. PlayerPrefs. Left/Right only.</summary>
     public static class UnitInfoDock
     {
         public const string PrefsKey = "DemonKnight.UnitInfoDock";

@@ -1,3 +1,4 @@
+// tip: church-pew-mainview-layout — church unit panel profile pic stays a card portrait at the top of the side column; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -37,7 +38,7 @@ namespace ArthurianAutobattler
     /// </summary>
     public class TownsfolkPortraitView : MonoBehaviour
     {
-        public const float DossierPortraitSize = 100f;
+        public const float DossierPortraitSize = 112f;
 
         public Image bodyLayer;
         public Image outfitLayer;
