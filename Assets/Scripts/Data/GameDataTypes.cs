@@ -1,6 +1,6 @@
-// tip: unit-info-trim-after-front — church unit info and warband Info stop after the FRONT or BACK line; SoftPromote Persist untouched.
+// tip: unit-info-buttons-restore — church unit info buttons show the sheet faces; portrait stays centered; costs stay on the info display above the buttons; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — church favorite heart stays inside the unit panel below the secondary bar; SoftPromote Persist untouched.
-// tip: church-pew-mainview-layout — church unit info uses uniform labeled lines and stops after FRONT or BACK; SoftPromote Persist untouched.
+// tip: church-pew-mainview-layout — church unit info uses uniform labeled lines; Scout/Investigate/Full Report still gate what is revealed; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — combat legend shows boss SMASH heavy hit and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
@@ -1315,15 +1315,12 @@ namespace ArthurianAutobattler
 
         /// <summary>
         /// tip: church-pew-mainview-layout — labeled church unit info that fills the side panel.
-        /// tip: unit-info-trim-after-front — church and warband Info stop after the FRONT or BACK line.
-        /// Hire price stays on the bold UnitInfoCostBlock. Battle FRONT/BACK rules are unchanged.
+        /// Scout / Investigate / Full Report still gate what is revealed.
+        /// includeHoldExtra adds the hold-to-read lines after about 0.6 seconds.
         /// </summary>
         public string FormatUniformChurchUnitInfo(int grudgePenalty, int globalDiscount, bool includeHoldExtra)
         {
-            // Signature stays for church and warband Info callers. Costs live on UnitInfoCostBlock.
-            _ = grudgePenalty;
-            _ = globalDiscount;
-            _ = includeHoldExtra;
+            var hire = ComputeHireBreakdown(grudgePenalty, globalDiscount);
             var sb = new System.Text.StringBuilder();
             sb.Append("<b>Name:</b> ").Append(characterName).Append('\n');
             sb.Append("<b>Class:</b> ").Append(unitType).Append('\n');
@@ -1332,11 +1329,93 @@ namespace ArthurianAutobattler
             if (assignedRole == CombatRole.BacklineRanged)
             {
                 sb.Append(IsRangedUnitType(unitType)
-                    ? "<color=#B8E986><b>BACK</b> — attacks in the player volley.</color>"
-                    : "<color=#B8E986><b>BACK</b> — attacks, and intercepts 25% of FRONT hits.</color>");
+                    ? "<color=#B8E986><b>BACK</b> — attacks in the player volley.</color>\n"
+                    : "<color=#B8E986><b>BACK</b> — attacks, and intercepts 25% of FRONT hits.</color>\n");
             }
             else
-                sb.Append("<color=#F0C040><b>FRONT</b> — defends and still takes its dice turn.</color>");
+                sb.Append("<color=#F0C040><b>FRONT</b> — defends and still takes its dice turn.</color>\n");
+
+            if (HasScoutIntel)
+            {
+                GetDisplayHp(out int shownCurrentHp, out int shownMaxHp);
+                GetScoutKnownSheet(out int _, out int shownAtk, out float shownSpd);
+                sb.Append("<b>HP:</b> ").Append(shownCurrentHp).Append('/').Append(shownMaxHp).Append('\n');
+                sb.Append("<b>Attack:</b> ").Append(shownAtk).Append('\n');
+                sb.Append("<b>Speed:</b> ").Append(shownSpd.ToString("F1")).Append('\n');
+                if (isHiddenThief)
+                    sb.Append("<color=#FF6644><b>Thief:</b> yes — Scout arrests for +15g. A scouted pew thief cannot recruit.</color>\n");
+                else
+                    sb.Append("<b>Thief:</b> no\n");
+            }
+            else
+            {
+                sb.Append("<b>HP:</b> ???\n");
+                sb.Append("<b>Attack:</b> ???\n");
+                sb.Append("<b>Speed:</b> ???  (Scout ").Append(IntelTier1Cost).Append("g)\n");
+                sb.Append("<b>Thief:</b> ???  (Scout ").Append(IntelTier1Cost).Append("g)\n");
+            }
+
+            if (HasInvestigateIntel)
+            {
+                sb.Append("<b>Trait:</b> ").Append(primaryTrait).Append('\n');
+                sb.Append("<b>Loves:</b> ").Append(lovedTrait).Append("    <b>Hates:</b> ").Append(hatedTrait).Append('\n');
+                sb.Append("<color=#FFD700><b>Potential:</b> ")
+                    .Append(HiddenPotentialSystem.FormatPotentialTier(secretArchetype, potentialMultiplier))
+                    .Append("</color>\n");
+            }
+            else
+            {
+                sb.Append("<b>Trait:</b> ???  (Investigate ").Append(IntelTier2Cost).Append("g)\n");
+                sb.Append("<b>Potential:</b> ???  (Investigate ").Append(IntelTier2Cost).Append("g)\n");
+            }
+
+            sb.Append("<b>Hire:</b> ").Append(hire.finalCost).Append("g\n");
+
+            if (HasFullReportIntel)
+                sb.Append(HiddenPotentialSystem.FormatFullPotentialLine(this)).Append('\n');
+            else
+                sb.Append("<b>Full Potential:</b> ???  (Full Report ").Append(IntelTier3Cost).Append("g)\n");
+
+            if (!includeHoldExtra)
+            {
+                sb.Append("<color=#888888>Hold the mouse on this unit to read extra lines.</color>");
+                return sb.ToString();
+            }
+
+            sb.Append("\n<color=#D4A017><b>Hold info</b></color>\n");
+            if (assignedRole == CombatRole.BacklineRanged && canAttackFromBack
+                && unitType != UnitType.Warrior && !IsRangedUnitType(unitType))
+                sb.Append("<color=#B8E986>Crossbow kit — can attack from BACK</color>\n");
+            if (isSirenEnchantress)
+            {
+                sb.Append("<color=#FF69B4>Siren Enchantress</color>");
+                if (SomersetRunes.IsSinActive(SinRuneID.Lust))
+                    sb.Append(" <color=#FF69B4>(Lust: −15g per marched Siren on win)</color>");
+                sb.Append('\n');
+            }
+            if (HasScoutIntel)
+            {
+                if (trainedHP + trainedATK + trainedSPD > 0)
+                    sb.Append("<color=#B8E986><b>Upgrades:</b> HP+").Append(trainedHP)
+                        .Append(" · Attack+").Append(trainedATK)
+                        .Append(" · Speed+").Append(trainedSPD).Append("</color>\n");
+                else
+                    sb.Append("<color=#888888><b>Upgrades:</b> none yet (Train ")
+                        .Append(TrainCostGold).Append("g after Scout)</color>\n");
+                sb.Append(FormatBattleBonusLines());
+            }
+            sb.Append("<color=#FFE066>").Append(hire.FormatDossierLines()).Append("</color>\n");
+            if (lastHirePaidGold > 0)
+                sb.Append("<color=#C8B89A>Paid hire: ").Append(lastHirePaidGold)
+                    .Append("g · Sell refund: ").Append(SellRefundGold).Append("g</color>\n");
+            sb.Append(RivalryEvaluator.FormatDossierLinkLines(this));
+            if (HasFullReportIntel)
+            {
+                if (hasSponsorsEdge)
+                    sb.Append("\n<color=#FFD700><b>KNIGHT'S VALOR</b></color>");
+                else if (sponsorsEdgeOffered)
+                    sb.Append("\n<color=#FFD700>Knight's Valor ready — hire refunds 15g, +15% HP/ATK, and 1.5× HP/ATK growth on a survived wave win.</color>");
+            }
             return sb.ToString();
         }
 
@@ -9803,11 +9882,19 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
         static void ApplyEmptyUnitInfoFill(UiButtonDesign button)
         {
+            // tip: unit-info-buttons-restore — empty or default slots take the sheet faces even if a local profile already exists.
             if (!IsUnitInfoButton(button)) return;
-            if (button.fillSprite != null || !string.IsNullOrEmpty(button.fillPath)) return;
             string path = DefaultUnitInfoFillPath(button.id);
             if (string.IsNullOrEmpty(path)) return;
+            bool empty = button.fillSprite == null && string.IsNullOrEmpty(button.fillPath);
+            bool alreadyDefault = IsDefaultUnitInfoFill(button);
+            if (!empty && !alreadyDefault) return;
             button.fillPath = path;
+            if (alreadyDefault && button.fillSprite != null
+                && button.fillSprite.name.IndexOf("UnitInfo", StringComparison.OrdinalIgnoreCase) < 0)
+                button.fillSprite = null;
+            if (empty || alreadyDefault)
+                button.fillSprite = SomersetUiDesignAssets.LoadSprite(null, path);
         }
 
         public static bool IsUnitInfoButton(UiButtonDesign button)
@@ -9994,6 +10081,17 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 var rt = Resources.Load<Texture2D>(res);
                 if (rt != null)
                     return Sprite.Create(rt, new Rect(0f, 0f, rt.width, rt.height), new Vector2(0.5f, 0.5f), 100f);
+                // tip: unit-info-buttons-restore — Resources.Load ArchitectArt/UiDesign/UnitInfoX with no extension.
+                int slash = res.LastIndexOf('/');
+                string leaf = slash >= 0 ? res.Substring(slash + 1) : res;
+                if (!string.IsNullOrEmpty(leaf) && leaf.StartsWith("UnitInfo", StringComparison.OrdinalIgnoreCase))
+                {
+                    var rs2 = Resources.Load<Sprite>("ArchitectArt/UiDesign/" + leaf);
+                    if (rs2 != null) return rs2;
+                    var rt2 = Resources.Load<Texture2D>("ArchitectArt/UiDesign/" + leaf);
+                    if (rt2 != null)
+                        return Sprite.Create(rt2, new Rect(0f, 0f, rt2.width, rt2.height), new Vector2(0.5f, 0.5f), 100f);
+                }
             }
             return LoadSpriteFromDisk(assetPath);
         }
@@ -10360,8 +10458,10 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public static void ApplyButtonDesign(Button button, UiButtonDesign design)
         {
             if (button == null || design == null) return;
+            design.RematerializeFromPaths();
             var tmp = button.GetComponentInChildren<TMP_Text>(true);
-            bool bakedUnitArt = UiButtonDesignProfile.IsDefaultUnitInfoFill(design);
+            bool defaultSheet = UiButtonDesignProfile.IsDefaultUnitInfoFill(design);
+            bool bakedUnitArt = defaultSheet && design.fillSprite != null;
             if (tmp != null)
             {
                 if (design.font != null) tmp.font = design.font;
@@ -10376,7 +10476,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                     tmp.text = design.title;
                 if (design.lockTitle || string.Equals(button.gameObject.name, "CodexToggle", StringComparison.Ordinal))
                     tmp.text = UiButtonDesignProfile.HudLegendsTitle;
-                // tip: unit-info-button-art — baked sheet labels stay visible; do not paint TMP over them.
+                // tip: unit-info-button-art — baked sheet labels stay visible only after the sprite actually loads.
                 if (bakedUnitArt)
                 {
                     tmp.text = "";

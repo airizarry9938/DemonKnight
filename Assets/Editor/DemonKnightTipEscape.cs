@@ -1,6 +1,4 @@
-// tip: unit-info-trim-after-front — TipEscape requires church unit info and warband Info to stop after FRONT or BACK; SoftPromote Persist untouched.
-// tip: unit-info-cost-block-fit — TipEscape requires UnitInfoCostBlock tall enough for Wallet and every bold cost line; SoftPromote Persist untouched.
-// tip: unit-info-cost-beside-portrait — TipEscape requires the left unit picture and the bold cost block beside it; SoftPromote Persist untouched.
+// tip: unit-info-buttons-restore — TipEscape requires sheet PNG restore, centered portrait, and detailed unit info with costs on the info display; SoftPromote Persist untouched.
 // tip: unit-info-button-art — TipEscape requires the sliced Unit info button faces and hint-line costs; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — TipEscape requires Unit info button ids and Tab 9 Unit info button controls; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — TipEscape rejects the letterboxed church squeeze and requires unit info inset inside the panel; SoftPromote Persist untouched.
@@ -1083,6 +1081,75 @@ public static class DemonKnightTipEscape
         }
         try { EnsureGdtCharacterPartialsOnDiskLocal(rootPath); }
         catch (Exception ex) { errors?.Add("EnsureGdtCharacterPartials end TipLadder: " + ex.Message); }
+        try { ok += HardWriteUnitInfoButtonArtFromMainLocal(rootPath, tip, errors); }
+        catch (Exception exArt) { errors?.Add("Unit info button art TipEscape: " + exArt.Message); }
+        return ok;
+    }
+
+    /// <summary>
+    /// tip: unit-info-buttons-restore — TipEscape writes the nine sheet PNGs and metas even when Sync is still stale.
+    /// </summary>
+    static int HardWriteUnitInfoButtonArtFromMainLocal(
+        string rootPath, string tip, System.Collections.Generic.List<string> errors)
+    {
+        string[] paths =
+        {
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoScout.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoScout.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoInvestigate.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoInvestigate.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoFullReport.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoFullReport.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoRecruit.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoRecruit.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoAttack.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoAttack.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoHp.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoHp.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSpeed.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSpeed.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoBookmark.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoBookmark.png.meta",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSell.png",
+            "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSell.png.meta",
+        };
+        int ok = 0;
+        string sha = string.IsNullOrEmpty(tip) ? "main" : tip;
+        for (int p = 0; p < paths.Length; p++)
+        {
+            string rel = paths[p];
+            try
+            {
+                string dest = Path.Combine(rootPath, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+                string url = RawBase + sha + "/" + rel;
+                if (rel.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var wc = new TimeoutWebClient { TimeoutMs = DownloadTimeoutMs };
+                    wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                    wc.Headers.Add("User-Agent", "DemonKnight-TipEscape/" + TipPackageId);
+                    byte[] bytes = wc.DownloadData(url);
+                    if (bytes == null || bytes.Length < 64
+                        || bytes[0] != 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47)
+                        throw new Exception("not a PNG");
+                    File.WriteAllBytes(dest, bytes);
+                }
+                else
+                {
+                    string body = DownloadTipEscapeString(url);
+                    if (string.IsNullOrEmpty(body) || body.IndexOf("textureType: 8", StringComparison.Ordinal) < 0)
+                        throw new Exception("meta missing Sprite textureType");
+                    File.WriteAllText(dest, body);
+                }
+                ok++;
+            }
+            catch (Exception ex)
+            {
+                errors?.Add(rel + ": " + ex.Message);
+            }
+        }
         return ok;
     }
 
@@ -1534,14 +1601,12 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                 || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
-                || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
-                || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
-                || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
-                || body.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
-                || body.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
-                || body.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
-                || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
-                || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
+                || body.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
+                || body.IndexOf("FindUnitInfoPanelNamed", StringComparison.Ordinal) < 0
+                || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) < 0
+                || (body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) >= 0 && body.IndexOf("HideLeftoverUnitInfoCostBlock", StringComparison.Ordinal) < 0)
+                || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) >= 0
+                || body.IndexOf("Scout {RecruitInstance.IntelTier1Cost}g", StringComparison.Ordinal) < 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -1725,8 +1790,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("unit-hp", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-speed", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitInfoRecruit.png", StringComparison.Ordinal) < 0
-                || body.IndexOf("UnitInfoSell.png", StringComparison.Ordinal) < 0)
+                || body.IndexOf("UnitInfoSell.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("<b>HP:</b>", StringComparison.Ordinal) < 0
+                || body.IndexOf("<b>Hire:</b>", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing Tab 9/10 UI design profiles";
                 return false;
@@ -3171,14 +3239,11 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                         || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                         || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
-                        || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
-                        || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
-                        || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
-                        || body.IndexOf("unit-info-cost-block-fit", StringComparison.Ordinal) < 0
-                        || body.IndexOf("new Vector2(costW, costH)", StringComparison.Ordinal) < 0
-                        || body.IndexOf("new Vector2(costW, portrait)", StringComparison.Ordinal) >= 0
-                        || body.IndexOf("unit-info-trim-after-front", StringComparison.Ordinal) < 0
-                        || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("unit-info-buttons-restore", StringComparison.Ordinal) < 0
+                        || body.IndexOf("FindUnitInfoPanelNamed", StringComparison.Ordinal) < 0
+                        || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) < 0
+                        || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("Scout {RecruitInstance.IntelTier1Cost}g", StringComparison.Ordinal) < 0
                         || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0

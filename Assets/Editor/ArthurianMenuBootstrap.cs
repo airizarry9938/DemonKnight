@@ -1,6 +1,4 @@
-// tip: unit-info-trim-after-front — Diagnose requires church unit info and warband Info to stop after FRONT or BACK; SoftPromote Persist untouched.
-// tip: unit-info-cost-block-fit — Diagnose requires UnitInfoCostBlock tall enough for Wallet and every bold cost line; SoftPromote Persist untouched.
-// tip: unit-info-cost-beside-portrait — Diagnose requires the left unit picture and the bold UnitInfoCostBlock; SoftPromote Persist untouched.
+// tip: unit-info-buttons-restore — Diagnose requires sheet PNG files, centered portrait, and costs on the info display above the buttons; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Diagnose requires UnitInfoScout.png, UnitInfoInvestigate.png, UnitInfoFullReport.png, UnitInfoRecruit.png, UnitInfoAttack.png, UnitInfoHp.png, UnitInfoSpeed.png, UnitInfoBookmark.png, and UnitInfoSell.png; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Diagnose requires Unit info button ids on UiButtonDesignProfile and the Tab 9 Unit info list; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Diagnose rejects the art-crop church squeeze and requires unit panel content inset; SoftPromote Persist untouched.
@@ -1627,23 +1625,44 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "UnitInfoAttack.png", "UnitInfoHp.png");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "UnitInfoSpeed.png", "UnitInfoSell.png");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-button-art", "RefreshUnitInfoCostHint");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-cost-beside-portrait", "unit-info-cost-beside-portrait");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "new Vector2(pad, portraitY)", "Wallet ");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-cost-block-fit", "costH");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-cost-block-fit", "costH");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-cost-block-fit", "costH");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-cost-block-fit", "unit-info-cost-block-fit");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-cost-block-fit", "new Vector2(costW, costH)");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-trim-after-front", "unit-info-trim-after-front");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-trim-after-front", "FormatUniformChurchUnitInfo");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-buttons-restore", "ForceOverwriteUnitInfoButtonArtFromMain");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-buttons-restore", "UnitInfoScout.png");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-buttons-restore", "HardWriteUnitInfoButtonArtFromMainLocal");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-buttons-restore", "unit-info-buttons-restore");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-buttons-restore", "(panelW - portrait) * 0.5f");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "FindUnitInfoPanelNamed", "Scout {RecruitInstance.IntelTier1Cost}g");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-info-buttons-restore", "<b>HP:</b>");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "<b>Hire:</b>", "Hold the mouse on this unit");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownSplitUIController.cs", "unit-info-buttons-restore", "FormatUniformChurchUnitInfo");
+        {
+            string root = Directory.GetParent(Application.dataPath)!.FullName;
+            string[] art =
+            {
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoScout.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoInvestigate.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoFullReport.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoRecruit.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoAttack.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoHp.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSpeed.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoBookmark.png",
+                "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSell.png",
+            };
+            for (int i = 0; i < art.Length; i++)
+            {
+                string png = Path.Combine(root, art[i].Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(png) || !File.Exists(png + ".meta"))
+                    missing.Add(art[i] + " missing sheet face");
+            }
+            string churchPathRestore = Path.Combine(root, "Assets", "Scripts", "UI", "SomersetChurchUI.cs");
+            if (File.Exists(churchPathRestore))
+            {
+                string churchBodyRestore = File.ReadAllText(churchPathRestore);
+                if (churchBodyRestore.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) >= 0
+                    || churchBodyRestore.IndexOf("new GameObject(\"UnitInfoCostBlock\"", StringComparison.Ordinal) >= 0)
+                    missing.Add("Assets/Scripts/UI/SomersetChurchUI.cs left portrait or beside-portrait cost block");
+            }
+        }
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianCharacterDatabaseEditor.cs", "class ArthurianCharacterDatabaseEditor", "EnsureDatabaseAsset");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs", "ResolveCharacterDatabaseEditorType", "character-db-editor-cs0246");
         // tip: character-db-editor-cs0246 — reject Ensure that still hard-references the optional helper type.

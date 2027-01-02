@@ -1,6 +1,4 @@
-// tip: unit-info-trim-after-front — Force Sync tip marker so church unit info and warband Info stop after FRONT or BACK; SoftPromote Persist untouched.
-// tip: unit-info-cost-block-fit — Force Sync tip marker so UnitInfoCostBlock is tall enough for Wallet and every bold cost line; SoftPromote Persist untouched.
-// tip: unit-info-cost-beside-portrait — Force Sync tip marker so the unit picture sits left and wallet plus costs sit beside it; SoftPromote Persist untouched.
+// tip: unit-info-buttons-restore — Force Sync tip marker so sheet button faces land and church unit info costs stay on the info display; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Force Sync tip marker so church unit info buttons use the sliced sheet faces; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Force Sync tip marker so Unit info button labels and art can be saved from Tab 9; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Force Sync tip marker so church and pews keep the side-column size and unit info stays inside the panel; SoftPromote Persist untouched.
