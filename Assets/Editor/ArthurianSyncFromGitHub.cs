@@ -1,3 +1,4 @@
+// tip: character-db-editor-cs0246 — Force Sync restores ArthurianCharacterDatabaseEditor.cs and rejects StageLayoutProfileEnsure that still names that type; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — Force Sync lands the unit panel inside church art and ParishLedgerHelp on the pew window; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — Force Sync lands ParishLedgerHelp in front of the HUD and Menu Esc that closes it first; SoftPromote Persist untouched.
 // tip: menu-esc-church-panel — Force Sync lands Menu Esc and keyboard Esc that ignore the always-on church unit panel; SoftPromote Persist untouched.
@@ -1073,6 +1074,9 @@ public static class ArthurianSyncFromGitHub
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
                     throw new Exception("Ensure missing RunQuietRemapSynchronous (" + source + ")");
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+                    throw new Exception("Ensure still names ArthurianCharacterDatabaseEditor at compile time (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                 if (WriteReplacing(dest, body, deleteFirst: true))
@@ -1230,6 +1234,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             if (body.IndexOf("RunQuietRemapSynchronous", StringComparison.Ordinal) < 0)
             {
                 why = "Ensure missing RunQuietRemapSynchronous (CS0117 belt)";
+                return false;
+            }
+            // tip: character-db-editor-cs0246 — compile-time typeof fails when the helper file is gone.
+            if (body.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+            {
+                why = "Ensure still names ArthurianCharacterDatabaseEditor at compile time";
+                return false;
+            }
+            if (body.IndexOf("ResolveCharacterDatabaseEditorType", StringComparison.Ordinal) < 0
+                || body.IndexOf("character-db-editor-cs0246", StringComparison.Ordinal) < 0)
+            {
+                why = "Ensure missing runtime character database editor resolve";
                 return false;
             }
             return true;
@@ -2460,6 +2476,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("ScriptsBusy", StringComparison.Ordinal) < 0)
                     throw new Exception("Ensure body missing ScriptsBusy (" + source + ")");
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+                    throw new Exception("Ensure still names ArthurianCharacterDatabaseEditor at compile time (" + source + ")");
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("EscapeNow", StringComparison.Ordinal) < 0
                         || body.IndexOf("tipescape-heart-clear-compile", StringComparison.Ordinal) < 0
@@ -2546,6 +2565,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     if (body.IndexOf("Ensure OnLoad DISABLED", StringComparison.Ordinal) < 0
                         && body.IndexOf(ExpectedPackageId, StringComparison.Ordinal) < 0)
                         throw new Exception("Ensure OnLoad not silenced (" + source + ")");
+                    if (body.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+                        throw new Exception("Ensure still names ArthurianCharacterDatabaseEditor at compile time (" + source + ")");
                 }
                 if (rel.EndsWith("PaperDollSeatView.cs", StringComparison.OrdinalIgnoreCase))
                 {
@@ -2957,6 +2978,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         "Assets/Scripts/UI/SceneBackgroundApplier.cs",
         "Assets/Scripts/UI/ClassSpritePoolApplier.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
+        // tip: character-db-editor-cs0246 — helper MustRestore so Force Delete cannot leave Ensure without the type file.
+        "Assets/Editor/ArthurianCharacterDatabaseEditor.cs",
         // Architect Save Promote* type — Force Delete wiped while Architect stayed → CS0103.
         "Assets/Editor/ArthurianArchitectBuildPersist.cs",
         "Assets/Editor/ArthurianArtArchitectWindow.cs",
@@ -3502,6 +3525,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
             && body.IndexOf("WaitGate QUIET REMAP", StringComparison.Ordinal) < 0)
             return "Ensure missing WaitGate QUIET REMAP (church StageLayout MonoScript remap)";
+        if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+            && body.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+            return "Ensure still names ArthurianCharacterDatabaseEditor at compile time";
         if (rel.EndsWith("GameLoopManager.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (body.IndexOf("DA-59 OnLoad DELETE DISABLED", StringComparison.Ordinal) < 0)
@@ -3973,6 +3999,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     // tip: fix-characterdatabase-cs0246 — never wipe CharacterDatabase / Definition (tip-marker reject → TownRNG CS0246).
                     if (rel.EndsWith("CharacterDatabase.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("CharacterDefinition.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    // tip: character-db-editor-cs0246 — never wipe the character database editor; Ensure used to CS0246 while it was gone.
+                    if (rel.EndsWith("ArthurianCharacterDatabaseEditor.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     // tip: force-fusion-legend-gdt-embed — never wipe CardFusion / BattleLegend (stub or embed race → CS0103).
                     if (rel.EndsWith("CardFusionSystem.cs", StringComparison.OrdinalIgnoreCase)) continue;
                     if (rel.EndsWith("BattleCombatLegendHUD.cs", StringComparison.OrdinalIgnoreCase)) continue;
@@ -4031,6 +4059,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             EnsureEditorMenuHostsPresent(projectRoot, sha, errors, okFiles);
             // Force Delete can wipe helpers then fail mid-pass — restore before compile.
             EnsureUiHelpersPresent(projectRoot, sha, errors, okFiles);
+            // tip: character-db-editor-cs0246 — restore the helper even if a stale host omitted it from MustRestore.
+            EnsureCharacterDatabaseEditorPresent(projectRoot, sha, errors, okFiles);
             // DA-59: nuke again after ensure (GameDataTypes restore may race with old pin leftovers).
             StubPhase25StandalonesOver(projectRoot, errors);
             // Hard guarantee: Applier stubs on disk; types in GameDataTypes.
@@ -4421,6 +4451,41 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 errors.Add($"{rel} (menu restore): {ex.Message}");
                 Debug.LogError($"[DemonKnight] Could not restore menu host {rel}: {ex.Message}");
             }
+        }
+    }
+
+    /// <summary>tip: character-db-editor-cs0246 — rewrite the character database editor when Force Sync left it missing.</summary>
+    static void EnsureCharacterDatabaseEditorPresent(
+        string projectRoot,
+        string sha,
+        List<string> errors,
+        List<string> okFiles)
+    {
+        const string rel = "Assets/Editor/ArthurianCharacterDatabaseEditor.cs";
+        string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+        try
+        {
+            bool missing = !File.Exists(dest);
+            string onDisk = missing ? "" : File.ReadAllText(dest);
+            bool usable = !missing
+                && onDisk.IndexOf("class ArthurianCharacterDatabaseEditor", StringComparison.Ordinal) >= 0
+                && onDisk.IndexOf("EnsureDatabaseAsset", StringComparison.Ordinal) >= 0
+                && onDisk.IndexOf("character-db-editor-cs0246", StringComparison.Ordinal) >= 0;
+            if (usable && okFiles.Contains(rel)) return;
+            string text = DownloadPinned(rel, sha, out string source, relaxPackageId: true);
+            if (text.IndexOf("class ArthurianCharacterDatabaseEditor", StringComparison.Ordinal) < 0
+                || text.IndexOf("EnsureDatabaseAsset", StringComparison.Ordinal) < 0)
+                throw new Exception("downloaded body missing ArthurianCharacterDatabaseEditor (" + source + ")");
+            WriteReplacing(dest, text, deleteFirst: false);
+            VerifyOnDisk(rel, dest, relaxPackageId: true);
+            if (!okFiles.Contains(rel)) okFiles.Add(rel);
+            Debug.Log("[DemonKnight] Restored " + rel + " via " + source + " @ " + sha
+                      + (missing ? " (was missing)" : " (rewrote stale helper)"));
+        }
+        catch (Exception ex)
+        {
+            errors.Add(rel + " (character db editor restore): " + ex.Message);
+            Debug.LogError("[DemonKnight] Could not restore " + rel + ": " + ex.Message);
         }
     }
 
@@ -8612,7 +8677,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("Ensure OnLoad DISABLED")
                    && body.Contains("WaitGate QUIET REMAP")
                    && body.Contains("Quiet Remap after domain reload")
-                   && body.Contains("ScheduleEnsureAfterCompile");
+                   && body.Contains("ScheduleEnsureAfterCompile")
+                   && body.Contains("ResolveCharacterDatabaseEditorType")
+                   && body.Contains("character-db-editor-cs0246")
+                   && !body.Contains("typeof(ArthurianCharacterDatabaseEditor)");
         }
 
         if (rel.EndsWith("UnitVisualActor.cs", StringComparison.OrdinalIgnoreCase))

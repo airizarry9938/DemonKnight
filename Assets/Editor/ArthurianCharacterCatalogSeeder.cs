@@ -15,6 +15,7 @@
 // tip: warband-details-info — warband list stays; selecting a unit opens details / FRONT / BACK / Info; SoftPromote Persist untouched.
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 using ArthurianAutobattler;
@@ -176,14 +177,60 @@ public static class ArthurianCharacterCatalogSeeder
         SeedDemon("DreadLord", "demon_lord", "Feral Dread Lord", UnitType.DemonDreadLord,
             185, 26, 1.2f, 18, 1.4f, CharacterPassiveType.None, 0f, "Elite demon bruiser.");
 
-        var db = ArthurianCharacterDatabaseEditor.EnsureDatabaseAsset();
-        ArthurianCharacterDatabaseEditor.AutoCollect(db);
+        var db = EnsureCatalogDatabase();
+        CollectCatalogDatabase(db);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         EditorUtility.DisplayDialog(
             "Character Catalog",
             "Seeded default Legend / Boss / Demon definitions and refreshed CharacterDatabase.",
             "OK");
+    }
+
+    // tip: character-db-editor-cs0246 — resolve the editor helper by name so a missing file does not CS0246.
+    static CharacterDatabase EnsureCatalogDatabase()
+    {
+        var mi = FindCharacterDatabaseEditorMethod("EnsureDatabaseAsset");
+        if (mi != null)
+        {
+            var db = mi.Invoke(null, null) as CharacterDatabase;
+            if (db != null) return db;
+        }
+        const string path = "Assets/Resources/Data/CharacterDatabase.asset";
+        var existing = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(path);
+        if (existing != null) return existing;
+        var created = ScriptableObject.CreateInstance<CharacterDatabase>();
+        AssetDatabase.CreateAsset(created, path);
+        AssetDatabase.SaveAssets();
+        return created;
+    }
+
+    static void CollectCatalogDatabase(CharacterDatabase db)
+    {
+        var mi = FindCharacterDatabaseEditorMethod("AutoCollect");
+        if (mi != null)
+        {
+            mi.Invoke(null, new object[] { db });
+            return;
+        }
+        Debug.LogWarning("[DemonKnight] Catalog seed skipped Auto-Collect; ArthurianCharacterDatabaseEditor was not loaded.");
+    }
+
+    static MethodInfo FindCharacterDatabaseEditorMethod(string name)
+    {
+        System.Type helperType = System.Type.GetType("ArthurianCharacterDatabaseEditor")
+            ?? System.Type.GetType("ArthurianCharacterDatabaseEditor, Assembly-CSharp-Editor");
+        if (helperType == null)
+        {
+            var asms = System.AppDomain.CurrentDomain.GetAssemblies();
+            for (int i = 0; i < asms.Length && helperType == null; i++)
+            {
+                try { helperType = asms[i].GetType("ArthurianCharacterDatabaseEditor"); }
+                catch { /* ignore */ }
+            }
+        }
+        if (helperType == null) return null;
+        return helperType.GetMethod(name, BindingFlags.Public | BindingFlags.Static);
     }
 
     static void SeedLegend(

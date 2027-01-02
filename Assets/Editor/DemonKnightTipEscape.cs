@@ -1,3 +1,4 @@
+// tip: character-db-editor-cs0246 — TipEscape rejects StageLayoutProfileEnsure that still names ArthurianCharacterDatabaseEditor at compile time; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — TipEscape requires the unit panel inside drawn church art and help aligned to the pew window; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — TipEscape requires ParishLedgerHelp override canvas and Esc close; SoftPromote Persist untouched.
 // tip: menu-esc-church-panel — TipEscape rejects SomersetChurchUI that still treats the always-on church unit panel as a floating modal; SoftPromote Persist untouched.
@@ -431,6 +432,8 @@ public static class DemonKnightTipEscape
         // tip: fixmissing-runquiet-api — FixMissing BEFORE Ensure (RunQuiet API); then Ensure+TipEscape.
         "Assets/Editor/ArthurianFixMissingScripts.cs",
         // ATOMIC pair LAST among TipLadder: Ensure THEN TipEscape (RunQuietRemapSynchronous API).
+        // tip: character-db-editor-cs0246 — land the helper before Ensure so Force Delete cannot compile Ensure alone.
+        "Assets/Editor/ArthurianCharacterDatabaseEditor.cs",
         "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs",
         "Assets/Editor/DemonKnightTipEscape.cs",
     };
@@ -492,6 +495,12 @@ public static class DemonKnightTipEscape
                         || (body.IndexOf("TryInvokeFixMissingScriptsRunQuiet", StringComparison.Ordinal) < 0
                             && body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0)))
                     throw new Exception("Ensure missing CharDB/FixMissing Remap (fixmissing-runquiet-api)");
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+                    throw new Exception("Ensure still names ArthurianCharacterDatabaseEditor at compile time");
+                if (rel.EndsWith("ArthurianStageLayoutProfileEnsure.cs", StringComparison.OrdinalIgnoreCase)
+                    && body.IndexOf("ResolveCharacterDatabaseEditorType", StringComparison.Ordinal) < 0)
+                    throw new Exception("Ensure missing runtime character database editor resolve");
                 // TipEscape body must define THIS method (reject call-sites-only partials).
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0)
@@ -1265,6 +1274,17 @@ public static class DemonKnightTipEscape
                     && body.IndexOf("ArthurianFixMissingScripts.RunQuiet", StringComparison.Ordinal) < 0))
             {
                 why = "Ensure missing CharDB/FixMissing Remap (fixmissing-runquiet-api)";
+                return false;
+            }
+            // tip: character-db-editor-cs0246 — reject Ensure that still hard-references the optional helper.
+            if (body.IndexOf("typeof(ArthurianCharacterDatabaseEditor)", StringComparison.Ordinal) >= 0)
+            {
+                why = "Ensure still names ArthurianCharacterDatabaseEditor at compile time";
+                return false;
+            }
+            if (body.IndexOf("ResolveCharacterDatabaseEditorType", StringComparison.Ordinal) < 0)
+            {
+                why = "Ensure missing runtime character database editor resolve";
                 return false;
             }
             return true;
