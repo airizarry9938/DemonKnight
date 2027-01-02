@@ -1,3 +1,4 @@
+// tip: tipescape-heart-clear-compile — TipEscape SomersetChurchUI marker if closes with balanced parentheses; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — Force Sync tip marker for unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Force Sync tip marker for church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Force Sync tip marker for boss Heavy SMASH and Priest +3 heal; SoftPromote Persist untouched.
@@ -3085,7 +3086,7 @@ public static class DemonKnightTipEscape
                             && body.IndexOf("fix-stage-placer-profiles", StringComparison.Ordinal) < 0)
                         || body.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
                         || body.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
-                        || body.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0)))
+                        || body.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0))
                     throw new Exception("SomersetChurchUI missing tip church/HUD markers");
                 if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("class BattlefieldVisualizer", StringComparison.Ordinal) < 0
