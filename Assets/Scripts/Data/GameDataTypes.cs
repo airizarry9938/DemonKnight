@@ -1331,7 +1331,7 @@ namespace ArthurianAutobattler
                     : "<color=#B8E986><b>BACK</b> — attacks, and intercepts 25% of FRONT hits.</color>\n");
             }
             else
-                sb.Append("<color=#F0C040><b>FRONT</b> — defends. Does not take the player-phase attack swing.</color>\n");
+                sb.Append("<color=#F0C040><b>FRONT</b> — defends and still takes its dice turn.</color>\n");
 
             if (HasScoutIntel)
             {
