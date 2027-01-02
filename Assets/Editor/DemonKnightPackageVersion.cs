@@ -1,3 +1,4 @@
+// tip: unit-panel-content-inset — Force Sync tip marker so church and pews keep the side-column size and unit info stays inside the panel; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — Force Sync tip marker so StageLayoutProfileEnsure compiles when the character database editor helper is missing; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — Force Sync tip marker so unit info sits inside church art and ? help matches the pew window; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — Force Sync tip marker so ? help draws in front and Menu Esc still opens the main menu; SoftPromote Persist untouched.

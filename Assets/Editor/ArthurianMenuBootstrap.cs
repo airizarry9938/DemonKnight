@@ -1,3 +1,4 @@
+// tip: unit-panel-content-inset — Diagnose rejects the art-crop church squeeze and requires unit panel content inset; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — Diagnose rejects StageLayoutProfileEnsure that still contains typeof(ArthurianCharacterDatabaseEditor); SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — Diagnose rejects wide help anchors and a unit panel still docked to the screen edge; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — Diagnose checks ParishLedgerHelp override canvas above the HUD and Esc close; SoftPromote Persist untouched.
@@ -1587,10 +1588,10 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "Diagnose Project", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "TipPackageId", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "tipescape-heart-clear-compile", "KeepFavoriteHeartInsideUnitPanel");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
-        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "character-db-editor-cs0246", "unit-info-art-help-pew");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-panel-content-inset", "character-db-editor-cs0246");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-panel-content-inset", "character-db-editor-cs0246");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-panel-content-inset", "character-db-editor-cs0246");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-panel-content-inset", "character-db-editor-cs0246");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianCharacterDatabaseEditor.cs", "class ArthurianCharacterDatabaseEditor", "EnsureDatabaseAsset");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs", "ResolveCharacterDatabaseEditorType", "character-db-editor-cs0246");
         // tip: character-db-editor-cs0246 — reject Ensure that still hard-references the optional helper type.
@@ -1686,10 +1687,10 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "FormatUniformChurchUnitInfo", "UnitPanelButtonHint");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "UnitInfoHoldSeconds", "LayoutChurchUnitPanelChildren");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "MeasureChurchMainViewTopClear", "SettleChurchUnitPanelUnderBars");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-art-help-pew", "FitChurchUnitPanelToDrawnArt");
-        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "AlignParishHelpToPewWindow", "GetContentNormalizedRange");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-panel-content-inset", "UnitPanelContentInset");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "AlignParishHelpToPewWindow", "min.x = panelW + pad * 2f");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetPewLayout.cs", "GetDrawnContentRect", "GetContentNormalizedRange");
-        // tip: unit-info-art-help-pew — reject the old wide help anchors and the screen-edge unit panel dock.
+        // tip: unit-panel-content-inset — reject the letterboxed art crop. The restored side column is the intended dock.
         {
             string churchPathArt = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "Assets", "Scripts", "UI", "SomersetChurchUI.cs");
             if (File.Exists(churchPathArt))
@@ -1697,10 +1698,13 @@ public static class ArthurianMenuBootstrap
                 string churchBodyArt = File.ReadAllText(churchPathArt);
                 if (churchBodyArt.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
                     || churchBodyArt.IndexOf("rt.anchorMax = new Vector2(0.82f, 0.84f);", StringComparison.Ordinal) >= 0
-                    || churchBodyArt.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
-                    || churchBodyArt.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                    || churchBodyArt.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) >= 0
+                    || churchBodyArt.IndexOf("SqueezeChurchBackgroundBesideUnitPanel", StringComparison.Ordinal) >= 0
+                    || churchBodyArt.IndexOf("ChurchArtSideBorderFrac", StringComparison.Ordinal) >= 0
+                    || churchBodyArt.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) < 0
+                    || churchBodyArt.IndexOf("TextOverflowModes.Masking", StringComparison.Ordinal) < 0
                     || churchBodyArt.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0)
-                    missing.Add("Assets/Scripts/UI/SomersetChurchUI.cs unit panel art fit / help pew window");
+                    missing.Add("Assets/Scripts/UI/SomersetChurchUI.cs unit panel content inset / church side column");
             }
         }
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "menu-esc-parish-help", "RaiseParishHelpInFront");

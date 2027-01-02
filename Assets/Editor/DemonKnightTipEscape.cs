@@ -1,3 +1,4 @@
+// tip: unit-panel-content-inset — TipEscape rejects the letterboxed church squeeze and requires unit info inset inside the panel; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — TipEscape rejects StageLayoutProfileEnsure that still names ArthurianCharacterDatabaseEditor at compile time; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — TipEscape requires the unit panel inside drawn church art and help aligned to the pew window; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — TipEscape requires ParishLedgerHelp override canvas and Esc close; SoftPromote Persist untouched.
@@ -1522,11 +1523,15 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
                 || body.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
                 || body.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
-                || body.IndexOf("unit-info-art-help-pew", StringComparison.Ordinal) < 0
-                || body.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-panel-content-inset", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
+                || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
-                || body.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
+                || body.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) >= 0
+                || body.IndexOf("SqueezeChurchBackgroundBesideUnitPanel", StringComparison.Ordinal) >= 0
+                || body.IndexOf("ChurchArtSideBorderFrac", StringComparison.Ordinal) >= 0
+                || body.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) < 0
                 || body.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0)
             {
                 why = "SomersetChurchUI missing lambda CloseFloatingModals wraps / tip actors pin (reject bare method-group CS1503)";
@@ -3127,11 +3132,15 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("menu-esc-parish-help", StringComparison.Ordinal) < 0
                         || body.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
                         || body.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
-                        || body.IndexOf("unit-info-art-help-pew", StringComparison.Ordinal) < 0
-                        || body.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unit-panel-content-inset", StringComparison.Ordinal) < 0
+                        || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
+                        || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
-                        || body.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("SqueezeChurchBackgroundBesideUnitPanel", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("ChurchArtSideBorderFrac", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) < 0
                         || body.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0))
                     throw new Exception("SomersetChurchUI missing tip church/HUD markers");
                 if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)
