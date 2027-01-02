@@ -2397,6 +2397,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase))
         {
             if (!body.Contains("Diagnose Project")) { why = "MenuBootstrap missing Diagnose"; return false; }
+            if (!body.Contains("RestoreDiagnoseMissingUnitInfoSheetFaces") || !body.Contains("DownloadData"))
+            {
+                why = "MenuBootstrap missing Diagnose sheet-face restore";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase))
@@ -2556,6 +2561,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase)
                     && !body.Contains("Diagnose Project"))
                     throw new Exception("MenuBootstrap body missing Diagnose (" + source + ")");
+                if (rel.EndsWith("ArthurianMenuBootstrap.cs", StringComparison.OrdinalIgnoreCase)
+                    && (!body.Contains("RestoreDiagnoseMissingUnitInfoSheetFaces") || !body.Contains("DownloadData")))
+                    throw new Exception("MenuBootstrap body missing Diagnose sheet-face restore (" + source + ")");
                 if (rel.EndsWith("ArthurianArtArchitectWindow.cs", StringComparison.OrdinalIgnoreCase)
                     && !IsTipArchitectBody(body))
                     throw new Exception("Architect body still paperdoll / missing Sprite category (" + source + ")");
@@ -9279,6 +9287,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("DemonKnightPackageVersion")
                    && body.Contains("ForceUpgradeSyncHostsFromMain")
                    && body.Contains("Package Id on disk")
+                   && body.Contains("RestoreDiagnoseMissingUnitInfoSheetFaces")
+                   && body.Contains("DownloadData")
                    && !body.Contains("class DemonKnight" + "AutoRepairGate")
                    && !body.Contains("DemonKnightAutoRepairGate" + ".")
                    && (body.Contains("force-autorepair-gate-inline") || body.Contains(ExpectedPackageId));

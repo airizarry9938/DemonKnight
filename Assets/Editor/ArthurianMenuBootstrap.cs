@@ -1,4 +1,4 @@
-// tip: unit-info-buttons-restore — Diagnose requires sheet PNG files, centered portrait, and costs on the info display above the buttons; SoftPromote Persist untouched.
+// tip: unit-info-buttons-restore — Diagnose restores missing sheet faces as PNG bytes and meta text, and requires centered portrait with costs on the info display; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Diagnose requires UnitInfoScout.png, UnitInfoInvestigate.png, UnitInfoFullReport.png, UnitInfoRecruit.png, UnitInfoAttack.png, UnitInfoHp.png, UnitInfoSpeed.png, UnitInfoBookmark.png, and UnitInfoSell.png; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Diagnose requires Unit info button ids on UiButtonDesignProfile and the Tab 9 Unit info list; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Diagnose rejects the art-crop church squeeze and requires unit panel content inset; SoftPromote Persist untouched.
@@ -1626,7 +1626,7 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "UnitInfoSpeed.png", "UnitInfoSell.png");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-button-art", "RefreshUnitInfoCostHint");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-buttons-restore", "ForceOverwriteUnitInfoButtonArtFromMain");
-        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-buttons-restore", "UnitInfoScout.png");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-buttons-restore", "RestoreDiagnoseMissingUnitInfoSheetFaces");
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-buttons-restore", "HardWriteUnitInfoButtonArtFromMainLocal");
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-buttons-restore", "unit-info-buttons-restore");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-buttons-restore", "(panelW - portrait) * 0.5f");
@@ -1871,18 +1871,20 @@ public static class ArthurianMenuBootstrap
         }
         catch { /* Sync host missing */ }
 
+        bool needSheetFaces = false;
         var rels = new List<string>();
         foreach (string marker in missingMarkers)
         {
-            if (marker.StartsWith("Assets/", StringComparison.Ordinal))
+            if (marker.IndexOf("missing sheet face", StringComparison.Ordinal) >= 0)
             {
-                string rel = marker.EndsWith(" missing", StringComparison.Ordinal)
-                    ? marker.Substring(0, marker.Length - " missing".Length)
-                    : marker;
-                if (!rels.Contains(rel)) rels.Add(rel);
+                needSheetFaces = true;
+                continue;
             }
+            if (!TryDiagnoseScriptRel(marker, out string rel))
+                continue;
+            if (!rels.Contains(rel)) rels.Add(rel);
         }
-        if (rels.Count == 0)
+        if (rels.Count == 0 && !needSheetFaces)
         {
             rels.Add("Assets/Editor/DemonKnightPackageVersion.cs");
             rels.Add("Assets/Editor/ArthurianSyncFromGitHub.cs");
@@ -1891,6 +1893,9 @@ public static class ArthurianMenuBootstrap
 
         string root = Directory.GetParent(Application.dataPath)!.FullName;
         bool wrote = false;
+        // tip: unit-info-buttons-restore — restore sheet faces before script text downloads.
+        if (needSheetFaces)
+            wrote |= RestoreDiagnoseMissingUnitInfoSheetFaces(sha);
         foreach (string rel in rels)
         {
             string body = DownloadDiagnoseOnce(rel, sha);
@@ -1901,7 +1906,190 @@ public static class ArthurianMenuBootstrap
             File.WriteAllText(dest, body);
             wrote = true;
         }
+        if (needSheetFaces && !UnitInfoSheetFacesPresentOnDisk())
+            wrote |= RestoreDiagnoseMissingUnitInfoSheetFaces(sha);
         return wrote;
+    }
+
+    static bool TryDiagnoseScriptRel(string marker, out string rel)
+    {
+        rel = null;
+        if (string.IsNullOrEmpty(marker) || !marker.StartsWith("Assets/", StringComparison.Ordinal))
+            return false;
+        if (marker.IndexOf("missing sheet face", StringComparison.Ordinal) >= 0)
+            return false;
+        string candidate = marker.EndsWith(" missing", StringComparison.Ordinal)
+            ? marker.Substring(0, marker.Length - " missing".Length)
+            : marker;
+        if (candidate.IndexOf(' ') >= 0)
+            return false;
+        if (candidate.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+            || candidate.EndsWith(".png.meta", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (!candidate.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            return false;
+        rel = candidate;
+        return true;
+    }
+
+    static readonly string[] DiagnoseUnitInfoSheetPngs =
+    {
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoScout.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoInvestigate.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoFullReport.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoRecruit.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoAttack.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoHp.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSpeed.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoBookmark.png",
+        "Assets/Resources/ArchitectArt/UiDesign/UnitInfoSell.png",
+    };
+
+    static bool UnitInfoSheetFacesPresentOnDisk()
+    {
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        for (int i = 0; i < DiagnoseUnitInfoSheetPngs.Length; i++)
+        {
+            string png = Path.Combine(root, DiagnoseUnitInfoSheetPngs[i].Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(png) || !File.Exists(png + ".meta"))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// tip: unit-info-buttons-restore — restore missing sheet faces. Never DownloadString or WriteAllText a PNG.
+    /// </summary>
+    static bool RestoreDiagnoseMissingUnitInfoSheetFaces(string sha)
+    {
+        if (TryForceOverwriteUnitInfoButtonArtFromCompiledSync() && UnitInfoSheetFacesPresentOnDisk())
+            return true;
+        return DownloadDiagnoseUnitInfoSheetFacesLocal(sha);
+    }
+
+    static bool TryForceOverwriteUnitInfoButtonArtFromCompiledSync()
+    {
+        try
+        {
+            var mi = typeof(ArthurianSyncFromGitHub).GetMethod(
+                "ForceOverwriteUnitInfoButtonArtFromMain",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (mi == null)
+                return false;
+            mi.Invoke(null, new object[] { null });
+            return UnitInfoSheetFacesPresentOnDisk();
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static bool DownloadDiagnoseUnitInfoSheetFacesLocal(string sha)
+    {
+        string root = Directory.GetParent(Application.dataPath)!.FullName;
+        bool wrote = false;
+        Exception last = null;
+        for (int i = 0; i < DiagnoseUnitInfoSheetPngs.Length; i++)
+        {
+            string rel = DiagnoseUnitInfoSheetPngs[i];
+            try
+            {
+                string dest = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+                string dir = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+                byte[] bytes = DownloadDiagnoseBytes(rel, sha);
+                if (bytes == null || bytes.Length < 64
+                    || bytes[0] != 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47)
+                    throw new Exception("not a PNG");
+                bool samePng = false;
+                if (File.Exists(dest))
+                {
+                    byte[] have = File.ReadAllBytes(dest);
+                    if (have != null && have.Length == bytes.Length)
+                    {
+                        samePng = true;
+                        for (int b = 0; b < bytes.Length; b++)
+                            if (have[b] != bytes[b]) { samePng = false; break; }
+                    }
+                }
+                if (!samePng)
+                {
+                    File.WriteAllBytes(dest, bytes);
+                    wrote = true;
+                }
+
+                string metaRel = rel + ".meta";
+                string metaDest = dest + ".meta";
+                string meta = DownloadDiagnoseMetaText(metaRel, sha);
+                if (string.IsNullOrEmpty(meta) || meta.IndexOf("textureType: 8", StringComparison.Ordinal) < 0)
+                    throw new Exception("meta missing Sprite textureType");
+                if (!File.Exists(metaDest) || !string.Equals(File.ReadAllText(metaDest), meta, StringComparison.Ordinal))
+                {
+                    File.WriteAllText(metaDest, meta);
+                    wrote = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                Debug.LogError("[DemonKnight] Diagnose sheet face restore FAILED " + rel + ": " + ex.Message);
+            }
+        }
+        if (!UnitInfoSheetFacesPresentOnDisk())
+            throw last ?? new Exception("Diagnose could not restore UnitInfo sheet faces");
+        return wrote;
+    }
+
+    static byte[] DownloadDiagnoseBytes(string rel, string sha)
+    {
+        Exception last = null;
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        for (int i = 0; i < refs.Length; i++)
+        {
+            string url = "https://raw.githubusercontent.com/airizarry9938/DemonKnight/" + refs[i] + "/" + rel;
+            try
+            {
+                using var wc = new DiagnoseTimeoutWebClient();
+                wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                wc.Headers.Add("User-Agent", "DemonKnight-Diagnose/" + DiagnoseExpectedPackageId);
+                wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                return wc.DownloadData(url);
+            }
+            catch (Exception ex) { last = ex; }
+        }
+        throw last ?? new Exception("Diagnose PNG download failed for " + rel);
+    }
+
+    static string DownloadDiagnoseMetaText(string rel, string sha)
+    {
+        Exception last = null;
+        string[] refs = string.Equals(sha, "main", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "main" }
+            : new[] { sha, "main" };
+        for (int i = 0; i < refs.Length; i++)
+        {
+            string url = "https://raw.githubusercontent.com/airizarry9938/DemonKnight/" + refs[i] + "/" + rel;
+            try
+            {
+                using var wc = new DiagnoseTimeoutWebClient();
+                wc.CachePolicy = new RequestCachePolicy(RequestCacheLevel.BypassCache);
+                wc.Headers.Add("User-Agent", "DemonKnight-Diagnose/" + DiagnoseExpectedPackageId);
+                wc.Headers.Add("Cache-Control", "no-cache, no-store");
+                string body = wc.DownloadString(url);
+                if (string.IsNullOrEmpty(body) || body.Length < 40
+                    || body.TrimStart().StartsWith("404", StringComparison.OrdinalIgnoreCase)
+                    || body.TrimStart().StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)
+                    || body.TrimStart().StartsWith("<html", StringComparison.OrdinalIgnoreCase))
+                    throw new Exception("empty/404 meta");
+                return body;
+            }
+            catch (Exception ex) { last = ex; }
+        }
+        throw last ?? new Exception("Diagnose meta download failed for " + rel);
     }
 
     static string DownloadDiagnoseOnce(string rel, string sha)
