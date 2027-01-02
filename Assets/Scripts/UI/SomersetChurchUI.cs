@@ -817,6 +817,7 @@ public class SomersetChurchUI : MonoBehaviour
         const float ParishCaptionBarClear = ParishCaptionBarH + ParishCaptionBarPad * 2f;
         const float ChurchHudBarClear = 98f;
         const float ChurchMainViewTopClear = ChurchHudBarClear + ParishCaptionBarClear;
+        const float UnitPanelBelowBarGap = 8f;
         const float FutureUnitDialogBarH = 72f;
         const float FutureUnitDialogBarPad = 8f;
         const float FutureUnitDialogBarClear = FutureUnitDialogBarH + FutureUnitDialogBarPad * 2f;
@@ -3080,7 +3081,7 @@ public class SomersetChurchUI : MonoBehaviour
             VictoryStarBadge.SetSuppressedForTownModals(true);
             SetDossierActionButtonsVisible(true);
             ApplyUnitInfoDockLayout();
-            RaiseHudAboveUnitInfoDock();
+            SettleChurchUnitPanelUnderBars();
             LockSeatHighlight(recruit);
             ClearKeyboardFocusHighlights();
             SetKeyboardFocusHighlight(recruit);
@@ -3808,11 +3809,12 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 CompactUnitStatsPanel();
                 ApplyUnitInfoDockLayout();
-                RaiseHudAboveUnitInfoDock();
                 RefreshDossier();
                 SetDossierActionButtonsVisible(true);
                 ChurchStarGlyphs.ApplyUnder(dossierModal.transform);
             }
+            // Last placement after hover, including same-unit hover that only raises sibling order.
+            SettleChurchUnitPanelUnderBars();
         }
 
         /// <summary>
@@ -4007,11 +4009,7 @@ public class SomersetChurchUI : MonoBehaviour
         {
             UnitInfoDock.Load();
             if (dossierModal == null) return;
-            const float pad = 8f;
-            PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), DossierPanelW, DossierPanelH, pad, ChurchMainViewTopClear, FutureUnitDialogBarClear);
-            LayoutDossierInfoScrolls(dossierModal.transform);
-            RaiseHudAboveUnitInfoDock();
-            RaiseParishStripAboveUnitInfoDock();
+            SettleChurchUnitPanelUnderBars();
         }
 
         void RestoreWarbandPanelAnchors()
@@ -4097,8 +4095,7 @@ public class SomersetChurchUI : MonoBehaviour
             {
                 // RMB removes the unit info. The side column stays. Keep the current pew size.
                 ShowEmptyChurchUnitPanel();
-                RaiseHudAboveUnitInfoDock();
-                RaiseParishStripAboveUnitInfoDock();
+                SettleChurchUnitPanelUnderBars();
             }
             ClearSeatMenuLocks();
             ClearRivalryHighlights();
@@ -4159,6 +4156,17 @@ public class SomersetChurchUI : MonoBehaviour
             if (WarbandPanelIsOpen() || warbandInfoVisible) return;
             if (dossierModal != null && !dossierModal.activeSelf)
                 ShowEmptyChurchUnitPanel();
+            else if (ChurchUnitPanelNeedsTopInset())
+                PlaceChurchUnitPanelRect();
+        }
+
+        bool ChurchUnitPanelNeedsTopInset()
+        {
+            if (dossierModal == null || !dossierModal.activeSelf) return false;
+            var rt = dossierModal.GetComponent<RectTransform>();
+            if (rt == null) return true;
+            if (rt.anchorMin.y > 0.01f || rt.anchorMax.y < 0.99f) return true;
+            return rt.offsetMax.y > -(ChurchMainViewTopClear - 0.5f);
         }
 
         void EnsureChurchMainViewChrome()
@@ -4423,14 +4431,8 @@ public class SomersetChurchUI : MonoBehaviour
             EnsurePanelStatusLine();
             var rt = dossierModal.GetComponent<RectTransform>();
             if (rt == null) return;
-            // Dock layout owns anchors. The unit panel stays in the side column.
-            if (!applyingDockLayout)
-            {
-                UnitInfoDock.Load();
-                bool dockRight = UnitInfoDock.Current == UnitInfoDock.Right;
-                rt.anchorMin = rt.anchorMax = dockRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
-                rt.pivot = dockRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
-            }
+            // Dock layout owns anchors. Do not snap the panel to a vertical-center pivot;
+            // that raises the unit info and buttons over the secondary bar.
 
             EnsureDossierCardChildren(dossierModal.transform);
             LayoutChurchUnitPanelChildren();
@@ -7804,8 +7806,7 @@ public class SomersetChurchUI : MonoBehaviour
             // Hub hover / hub selection: keep the current pew scene size.
             if (churchPewLayoutApplied && !pewsNeedDockRelayout && HubKeepsChurchPewSize())
             {
-                RaiseHudAboveUnitInfoDock();
-                RaiseParishStripAboveUnitInfoDock();
+                SettleChurchUnitPanelUnderBars();
                 return;
             }
             // Panel open / close / switch must not grow, shrink, or relayout pews.
@@ -7814,8 +7815,8 @@ public class SomersetChurchUI : MonoBehaviour
             bool dockChanged = !string.Equals(lastAppliedDockLayout, UnitInfoDock.Current, System.StringComparison.Ordinal);
             if (churchPewLayoutApplied && !pewsNeedDockRelayout && !dockChanged && PanelFlowKeepsChurchPewSize())
             {
-                RaiseHudAboveUnitInfoDock();
-                RaiseParishStripAboveUnitInfoDock();
+                // Pew freeze must still drop the unit panel below the measured HUD and secondary bar.
+                SettleChurchUnitPanelUnderBars();
                 return;
             }
             applyingDockLayout = true;
@@ -7855,8 +7856,8 @@ public class SomersetChurchUI : MonoBehaviour
                 float panelW = DossierPanelW;
                 float panelH = DossierPanelH;
                 const float pad = 8f;
-                // HUD plus the full-width secondary bar. Bottom reserved dialog bar stays clear.
-                float hudClear = ChurchMainViewTopClear;
+                // Measure the live HUD and secondary bar. Bottom reserved dialog bar stays clear.
+                float hudClear = MeasureChurchMainViewTopClear();
                 float bottomClear = FutureUnitDialogBarClear;
                 bool townMainView = ChurchTownMainViewActive();
                 if (townMainView) squeezeChurch = true;
@@ -7894,8 +7895,7 @@ public class SomersetChurchUI : MonoBehaviour
                     LayoutChurchUnitPanelChildren();
                     LayoutDossierInfoScrolls(dossierModal.transform);
                 }
-                RaiseHudAboveUnitInfoDock();
-                RaiseParishStripAboveUnitInfoDock();
+                SettleChurchUnitPanelUnderBars();
 
                 if (needSeatRelayout)
                 {
@@ -7929,22 +7929,23 @@ public class SomersetChurchUI : MonoBehaviour
             var parentRt = panelRt.parent as RectTransform;
             float canvasH = parentRt != null ? parentRt.rect.height : 0f;
             if (bottomClear < 1f) bottomClear = FutureUnitDialogBarClear;
-            if (hudClear < 1f) hudClear = ChurchMainViewTopClear;
+            if (hudClear < 1f) hudClear = MeasureChurchMainViewTopClear();
             if (canvasH > 64f)
             {
-                float maxH = Mathf.Max(240f, canvasH - hudClear - bottomClear - pad * 2f);
+                float maxH = Mathf.Max(240f, canvasH - hudClear - bottomClear - pad);
                 panelH = maxH;
             }
 
             string dock = UnitInfoDock.Current;
-            // Stretch the unit panel in the side column between the secondary bar and the future dialog bar.
+            // Stretch the unit panel in the side column between the measured secondary bar and the future dialog bar.
+            // hudClear already includes the small gap under the secondary bar. Same top inset for Left and Right.
             if (dock == UnitInfoDock.Right)
             {
                 panelRt.anchorMin = new Vector2(1f, 0f);
                 panelRt.anchorMax = new Vector2(1f, 1f);
                 panelRt.pivot = new Vector2(1f, 0.5f);
                 panelRt.offsetMin = new Vector2(-(panelW + pad), bottomClear + pad);
-                panelRt.offsetMax = new Vector2(-pad, -(hudClear + pad));
+                panelRt.offsetMax = new Vector2(-pad, -hudClear);
             }
             else
             {
@@ -7952,8 +7953,66 @@ public class SomersetChurchUI : MonoBehaviour
                 panelRt.anchorMax = new Vector2(0f, 1f);
                 panelRt.pivot = new Vector2(0f, 0.5f);
                 panelRt.offsetMin = new Vector2(pad, bottomClear + pad);
-                panelRt.offsetMax = new Vector2(panelW + pad, -(hudClear + pad));
+                panelRt.offsetMax = new Vector2(panelW + pad, -hudClear);
             }
+        }
+
+        /// <summary>
+        /// tip: church-pew-mainview-layout — MeasureChurchMainViewTopClear sits the unit panel
+        /// fully below the live menu HUD and secondary parish/legend bar.
+        /// </summary>
+        float MeasureChurchMainViewTopClear()
+        {
+            PlaceParishHudStrip();
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            float measured = 0f;
+            if (canvas != null)
+            {
+                measured = Mathf.Max(
+                    RectBottomFromCanvasTop(canvas, FindHudBar() as RectTransform),
+                    RectBottomFromCanvasTop(canvas, EnsureParishHudStrip() as RectTransform));
+            }
+            float clear = measured > 1f ? measured : ChurchMainViewTopClear;
+            return clear + UnitPanelBelowBarGap;
+        }
+
+        static float RectBottomFromCanvasTop(RectTransform canvas, RectTransform rt)
+        {
+            if (canvas == null || rt == null || !rt.gameObject.activeInHierarchy) return 0f;
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            float bottom = canvas.InverseTransformPoint(corners[0]).y;
+            for (int i = 1; i < 4; i++)
+                bottom = Mathf.Min(bottom, canvas.InverseTransformPoint(corners[i]).y);
+            return canvas.rect.yMax - bottom;
+        }
+
+        void PlaceChurchUnitPanelRect()
+        {
+            if (dossierModal == null || !dossierModal.activeSelf) return;
+            if (WarbandPanelIsOpen() || warbandInfoVisible) return;
+            const float pad = 8f;
+            PlaceDockedDossier(
+                dossierModal.GetComponent<RectTransform>(),
+                DossierPanelW,
+                DossierPanelH,
+                pad,
+                MeasureChurchMainViewTopClear(),
+                FutureUnitDialogBarClear);
+        }
+
+        void SettleChurchUnitPanelUnderBars()
+        {
+            Canvas.ForceUpdateCanvases();
+            PlaceChurchUnitPanelRect();
+            if (dossierModal != null && dossierModal.activeSelf && !WarbandPanelIsOpen() && !warbandInfoVisible)
+            {
+                LayoutChurchUnitPanelChildren();
+                LayoutDossierInfoScrolls(dossierModal.transform);
+            }
+            // Last raise keeps the HUD and secondary bar drawn above the unit panel.
+            RaiseHudAboveUnitInfoDock();
+            RaiseParishStripAboveUnitInfoDock();
         }
 
         /// <summary>

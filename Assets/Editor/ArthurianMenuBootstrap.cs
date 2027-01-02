@@ -1652,6 +1652,7 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "church-pew-mainview-layout", "FutureUnitDialogBar");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "FormatUniformChurchUnitInfo", "UnitPanelButtonHint");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "UnitInfoHoldSeconds", "LayoutChurchUnitPanelChildren");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "MeasureChurchMainViewTopClear", "SettleChurchUnitPanelUnderBars");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "church-pew-mainview-layout", "FormatUniformChurchUnitInfo");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "OptionsUnitPanelLeft", "OptionsUnitPanelRight");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownsfolkPortraitView.cs", "church-pew-mainview-layout", "DossierPortraitSize");
