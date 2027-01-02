@@ -1,3 +1,4 @@
+// tip: unit-info-button-art — church unit info buttons use the sliced sheet faces; live costs stay on the hint line; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — church unit info buttons keep saved Tab 9 fill, font, and label after live text rewrites; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — church and pews keep the pre-shrink side-column size; unit info content stays inside the panel border; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — unit panel sits inside the drawn church art; ParishLedgerHelp aligns to the pew window; SoftPromote Persist untouched.
@@ -2248,6 +2249,7 @@ public class SomersetChurchUI : MonoBehaviour
         private static void ApplyHudButtonLabel(Button button, string label)
         {
             if (button == null || string.IsNullOrEmpty(label)) return;
+            if (UnitInfoButtonUsesBakedFill(button)) return;
             if (UnitInfoButtonKeepsSavedTitle(button)) return;
             var tmp = button.GetComponentInChildren<TextMeshProUGUI>();
             if (tmp != null && tmp.text != label) tmp.text = label;
@@ -2257,6 +2259,21 @@ public class SomersetChurchUI : MonoBehaviour
         /// tip: unit-info-button-slots — live Recruit / Scout / train / Bookmark / Sell text stays live
         /// unless Tab 9 Apply title is on, matching Warband and Awards.
         /// </summary>
+        static bool UnitInfoButtonUsesBakedFill(Button button)
+        {
+            if (button == null) return false;
+            try
+            {
+                var profile = UiButtonDesignProfile.Load();
+                var design = profile != null ? profile.FindButtonByObjectName(button.gameObject.name) : null;
+                return UiButtonDesignProfile.IsDefaultUnitInfoFill(design);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         static bool UnitInfoButtonKeepsSavedTitle(Button button)
         {
             if (button == null) return false;
@@ -4688,11 +4705,12 @@ public class SomersetChurchUI : MonoBehaviour
             EnsureUnitPanelClipsChildren();
 
             float statusH = 36f;
-            float sellH = 44f;
-            float trainH = 44f;
-            float recruitH = 46f;
-            float scoutH = 42f;
-            float hintH = 52f;
+            // tip: unit-info-button-art — button rows follow the sheet: scout, recruit, train, then bookmark and sell.
+            float scoutH = Mathf.Clamp(third * 92f / 276f, 40f, 54f);
+            float recruitH = Mathf.Clamp(inner * 100f / 832f, 44f, 60f);
+            float trainH = Mathf.Clamp(third * 92f / 273f, 40f, 54f);
+            float sellH = Mathf.Clamp(half * 133f / 425f, 52f, 74f);
+            float hintH = 64f;
             float y = pad;
             PlaceChild(dossierModal.transform, "StatusLineScroll", new Vector2(pad, y), new Vector2(inner, statusH));
             PlaceChild(dossierModal.transform, "StatusLine", new Vector2(pad, y + 4f), new Vector2(inner, statusH - 8f));
@@ -5254,6 +5272,7 @@ public class SomersetChurchUI : MonoBehaviour
             // Rivalry hire still opens the Negotiate overlay (Force Hire / Pay Bribe / Free Bribe).
             RefreshBookmarkDossierButton();
             ReapplyUnitInfoButtonDesigns();
+            RefreshUnitInfoCostHint();
         }
 
         void RefreshBookmarkDossierButton()
@@ -5281,11 +5300,50 @@ public class SomersetChurchUI : MonoBehaviour
             bool marked = selected.isBookmarked;
             ApplyHudButtonLabel(mediateButton, marked ? "Bookmarked" : "Bookmark");
             var img = mediateButton.GetComponent<Image>();
-            if (img != null)
+            if (img != null && !UnitInfoButtonUsesBakedFill(mediateButton))
                 img.color = marked
                     ? new Color(0.16f, 0.55f, 0.24f)
                     : new Color(0.16f, 0.42f, 0.22f);
             ReapplyUnitInfoButtonDesigns();
+        }
+
+        string unitInfoCostHint = "";
+
+        void RefreshUnitInfoCostHint()
+        {
+            if (selected == null)
+            {
+                unitInfoCostHint = "Hover a button for what it does.";
+                SetUnitPanelButtonHint(unitInfoCostHint);
+                return;
+            }
+            int grudge = GrudgeSaveManager.Instance != null
+                ? GrudgeSaveManager.Instance.GetGrudgeCostPenalty(selected.unitID) : 0;
+            int discount = MerlinResurrectionManager.Instance != null
+                ? MerlinResurrectionManager.Instance.GetGlobalCostDiscount() : 0;
+            int hire = selected.GetFinalHireCost(grudge, discount);
+            int purse = Town != null ? Town.playerGold : 0;
+            string scout = selected.intelTierUnlocked >= 1 ? "Scout done" : $"Scout {RecruitInstance.IntelTier1Cost}g";
+            string investigate = selected.intelTierUnlocked >= 2 ? "Investigate done" : $"Investigate {RecruitInstance.IntelTier2Cost}g";
+            string report = selected.intelTierUnlocked >= 3 ? "Full Report done" : $"Full Report {RecruitInstance.IntelTier3Cost}g";
+            bool scouted = selected.HasScoutIntel;
+            int wave = GameLoopManager.Instance != null ? GameLoopManager.Instance.CurrentWaveNumber() : 0;
+            bool trained = selected.HasTrainedThisWave(wave);
+            string train = !scouted
+                ? "Train after Scout"
+                : (trained ? "Trained" : $"Train {selected.TrainCostGold}g");
+            string bookmark = selected.isBookmarked ? "Bookmarked" : "Bookmark";
+            string sell = IsSelectedHired() ? $"Sell {selected.SellRefundGold}g" : "Sell";
+            unitInfoCostHint = $"Recruit {hire}g ({purse}g) · {scout} · {investigate} · {report} · {train} · {bookmark} · {sell}";
+            SetUnitPanelButtonHint(unitInfoCostHint);
+        }
+
+        public void RestoreUnitInfoCostHint()
+        {
+            if (!string.IsNullOrEmpty(unitInfoCostHint))
+                SetUnitPanelButtonHint(unitInfoCostHint);
+            else
+                RefreshUnitInfoCostHint();
         }
 
         /// <summary>
@@ -6150,9 +6208,10 @@ public class SomersetChurchUI : MonoBehaviour
         void ApplyRecruitButtonLabel(int hireCost)
         {
             int purse = Town != null ? Town.playerGold : 0;
-            if (hireButton != null && UnitInfoButtonKeepsSavedTitle(hireButton))
+            if (hireButton != null && (UnitInfoButtonUsesBakedFill(hireButton) || UnitInfoButtonKeepsSavedTitle(hireButton)))
             {
                 ReapplyUnitInfoButtonDesigns();
+                RefreshUnitInfoCostHint();
                 return;
             }
             if (hireButtonLabel != null)
@@ -9862,7 +9921,7 @@ public class SomersetChurchUI : MonoBehaviour
 
         public void OnPointerExit(UnityEngine.EventSystems.PointerEventData eventData)
         {
-            church?.ShowUnitPanelButtonHint("Hover a button for what it does.");
+            church?.RestoreUnitInfoCostHint();
         }
     }
 }

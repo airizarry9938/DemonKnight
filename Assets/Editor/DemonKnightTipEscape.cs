@@ -1,3 +1,4 @@
+// tip: unit-info-button-art — TipEscape requires the sliced Unit info button faces and hint-line costs; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — TipEscape requires Unit info button ids and Tab 9 Unit info button controls; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — TipEscape rejects the letterboxed church squeeze and requires unit info inset inside the panel; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — TipEscape rejects StageLayoutProfileEnsure that still names ArthurianCharacterDatabaseEditor at compile time; SoftPromote Persist untouched.
@@ -1528,6 +1529,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
                 || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -1709,7 +1712,10 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("unit-sell", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-attack", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-hp", StringComparison.Ordinal) < 0
-                || body.IndexOf("unit-speed", StringComparison.Ordinal) < 0)
+                || body.IndexOf("unit-speed", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoRecruit.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoSell.png", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing Tab 9/10 UI design profiles";
                 return false;
@@ -3152,6 +3158,8 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
                         || body.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
                         || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                        || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
                         || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0

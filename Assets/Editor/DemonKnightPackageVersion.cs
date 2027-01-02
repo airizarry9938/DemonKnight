@@ -1,3 +1,4 @@
+// tip: unit-info-button-art — Force Sync tip marker so church unit info buttons use the sliced sheet faces; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Force Sync tip marker so Unit info button labels and art can be saved from Tab 9; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Force Sync tip marker so church and pews keep the side-column size and unit info stays inside the panel; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — Force Sync tip marker so StageLayoutProfileEnsure compiles when the character database editor helper is missing; SoftPromote Persist untouched.

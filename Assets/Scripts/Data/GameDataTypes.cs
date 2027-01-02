@@ -9842,6 +9842,50 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             EnsureButton("unit-attack", "Attack", "TrainATK", "Attack", false, false, "unit-info");
             EnsureButton("unit-hp", "HP", "TrainHP", "HP", false, false, "unit-info");
             EnsureButton("unit-speed", "Speed", "TrainSPD", "Speed", false, false, "unit-info");
+            for (int i = 0; i < buttons.Count; i++)
+                ApplyEmptyUnitInfoFill(buttons[i]);
+        }
+
+        public const string UnitInfoArtFolder = "Assets/Resources/ArchitectArt/UiDesign/";
+
+        public static string DefaultUnitInfoFillPath(string id)
+        {
+            if (string.Equals(id, "unit-scout", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoScout.png";
+            if (string.Equals(id, "unit-investigate", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoInvestigate.png";
+            if (string.Equals(id, "unit-full-report", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoFullReport.png";
+            if (string.Equals(id, "unit-recruit", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoRecruit.png";
+            if (string.Equals(id, "unit-attack", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoAttack.png";
+            if (string.Equals(id, "unit-hp", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoHp.png";
+            if (string.Equals(id, "unit-speed", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoSpeed.png";
+            if (string.Equals(id, "unit-bookmark", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoBookmark.png";
+            if (string.Equals(id, "unit-sell", StringComparison.OrdinalIgnoreCase))
+                return UnitInfoArtFolder + "UnitInfoSell.png";
+            return "";
+        }
+
+        public static bool IsDefaultUnitInfoFill(UiButtonDesign design)
+        {
+            if (design == null || string.IsNullOrEmpty(design.fillPath)) return false;
+            string path = design.fillPath.Replace('\\', '/');
+            return path.IndexOf("/ArchitectArt/UiDesign/UnitInfo", StringComparison.OrdinalIgnoreCase) >= 0
+                || path.StartsWith("ArchitectArt/UiDesign/UnitInfo", StringComparison.OrdinalIgnoreCase);
+        }
+
+        static void ApplyEmptyUnitInfoFill(UiButtonDesign button)
+        {
+            if (!IsUnitInfoButton(button)) return;
+            if (button.fillSprite != null || !string.IsNullOrEmpty(button.fillPath)) return;
+            string path = DefaultUnitInfoFillPath(button.id);
+            if (string.IsNullOrEmpty(path)) return;
+            button.fillPath = path;
         }
 
         public static bool IsUnitInfoButton(UiButtonDesign button)
@@ -10395,6 +10439,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         {
             if (button == null || design == null) return;
             var tmp = button.GetComponentInChildren<TMP_Text>(true);
+            bool bakedUnitArt = UiButtonDesignProfile.IsDefaultUnitInfoFill(design);
             if (tmp != null)
             {
                 if (design.font != null) tmp.font = design.font;
@@ -10409,6 +10454,14 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                     tmp.text = design.title;
                 if (design.lockTitle || string.Equals(button.gameObject.name, "CodexToggle", StringComparison.Ordinal))
                     tmp.text = UiButtonDesignProfile.HudLegendsTitle;
+                // tip: unit-info-button-art — baked sheet labels stay visible; do not paint TMP over them.
+                if (bakedUnitArt)
+                {
+                    tmp.text = "";
+                    tmp.alpha = 0f;
+                }
+                else if (UiButtonDesignProfile.IsUnitInfoButton(design))
+                    tmp.alpha = 1f;
             }
             if (design.fillSprite != null)
             {
@@ -10416,7 +10469,8 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 if (img != null)
                 {
                     img.sprite = design.fillSprite;
-                    img.type = Image.Type.Sliced;
+                    img.type = bakedUnitArt ? Image.Type.Simple : Image.Type.Sliced;
+                    img.preserveAspect = bakedUnitArt;
                     img.color = Color.white;
                 }
             }

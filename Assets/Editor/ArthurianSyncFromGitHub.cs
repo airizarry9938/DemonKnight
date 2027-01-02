@@ -1,3 +1,4 @@
+// tip: unit-info-button-art — Force Sync lands the sliced Unit info button faces and keeps live costs on the hint line; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Force Sync lands Unit info button controls on Tab 9 with Panel_Dossier; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Force Sync restores the pre-shrink church side column and keeps unit info inside the panel border; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — Force Sync restores ArthurianCharacterDatabaseEditor.cs and rejects StageLayoutProfileEnsure that still names that type; SoftPromote Persist untouched.
@@ -1595,6 +1596,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
                 || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -2123,7 +2126,17 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("unit-hp", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-speed", StringComparison.Ordinal) < 0
                 || body.IndexOf("HireBtn", StringComparison.Ordinal) < 0
-                || body.IndexOf("TrainSPD", StringComparison.Ordinal) < 0)
+                || body.IndexOf("TrainSPD", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoScout.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoInvestigate.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoFullReport.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoRecruit.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoAttack.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoHp.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoSpeed.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoBookmark.png", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoSell.png", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing UiPanelDesignProfile / UiButtonDesignProfile / SomersetUiDesignApplier";
                 return false;
@@ -4813,6 +4826,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
                 || text.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
                 || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
+                || text.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                || text.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
                 || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -6346,6 +6361,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
                         || text.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
                         || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
+                        || text.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
                         || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -8318,6 +8335,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("UnitPanelContentInset")
                    && body.Contains("unit-info-button-slots")
                    && body.Contains("ReapplyUnitInfoButtonDesigns")
+                   && body.Contains("unit-info-button-art")
+                   && body.Contains("RefreshUnitInfoCostHint")
                    && body.Contains("min.x = panelW + pad * 2f")
                    && body.Contains("AlignParishHelpToPewWindow")
                    && body.Contains("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);")
