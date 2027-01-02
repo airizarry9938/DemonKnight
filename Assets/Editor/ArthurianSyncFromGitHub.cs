@@ -1,3 +1,5 @@
+// tip: menu-esc-parish-help — Force Sync lands ParishLedgerHelp in front of the HUD and Menu Esc that closes it first; SoftPromote Persist untouched.
+// tip: menu-esc-church-panel — Force Sync lands Menu Esc and keyboard Esc that ignore the always-on church unit panel; SoftPromote Persist untouched.
 // tip: tipescape-heart-clear-compile — Force Sync rewrites TipEscape after the extra parenthesis compile break; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — Force Sync lands unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Force Sync lands church pew main-view layout; SoftPromote Persist untouched.
@@ -1564,6 +1566,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
                 || body.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ClampChurchUnitPanelBelowSecondaryBar", StringComparison.Ordinal) < 0
+                || body.IndexOf("menu-esc-church-panel", StringComparison.Ordinal) < 0
+                || body.IndexOf("PersistentChurchUnitPanelIsOpen", StringComparison.Ordinal) < 0
+                || body.IndexOf("menu-esc-parish-help", StringComparison.Ordinal) < 0
+                || body.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
+                || body.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
+                || body.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
+                || body.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
@@ -1908,6 +1917,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("Music: On", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-panel-heart-clear", StringComparison.Ordinal) < 0
+                || body.IndexOf("menu-esc-church-panel", StringComparison.Ordinal) < 0
+                || body.IndexOf("menu-esc-parish-help", StringComparison.Ordinal) < 0
                 || body.IndexOf("OptionsUnitPanelLeft", StringComparison.Ordinal) < 0
                 || body.IndexOf("OptionsUnitPanelRight", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsMenuOrParchmentVisible", StringComparison.Ordinal) < 0
@@ -4691,6 +4702,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
                 || text.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0
                 || text.IndexOf("ClampChurchUnitPanelBelowSecondaryBar", StringComparison.Ordinal) < 0
+                || text.IndexOf("menu-esc-church-panel", StringComparison.Ordinal) < 0
+                || text.IndexOf("PersistentChurchUnitPanelIsOpen", StringComparison.Ordinal) < 0
+                || text.IndexOf("menu-esc-parish-help", StringComparison.Ordinal) < 0
+                || text.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
+                || text.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
+                || text.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
+                || text.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0
                 || text.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
                 || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -6207,6 +6225,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("KnownParishHudStripBottom", StringComparison.Ordinal) < 0
                         || text.IndexOf("KeepFavoriteHeartInsideUnitPanel", StringComparison.Ordinal) < 0
                         || text.IndexOf("ClampChurchUnitPanelBelowSecondaryBar", StringComparison.Ordinal) < 0
+                        || text.IndexOf("menu-esc-church-panel", StringComparison.Ordinal) < 0
+                        || text.IndexOf("PersistentChurchUnitPanelIsOpen", StringComparison.Ordinal) < 0
+                        || text.IndexOf("menu-esc-parish-help", StringComparison.Ordinal) < 0
+                        || text.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
+                        || text.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0
                         || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
                     throw new Exception("SomersetChurchUI missing caption bar / pew freeze / Legends");
                 WriteReplacing(dest, text, deleteFirst: true);
@@ -8161,6 +8185,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("KnownParishHudStripBottom")
                    && body.Contains("KeepFavoriteHeartInsideUnitPanel")
                    && body.Contains("ClampChurchUnitPanelBelowSecondaryBar")
+                   && body.Contains("menu-esc-church-panel")
+                   && body.Contains("PersistentChurchUnitPanelIsOpen")
+                   && body.Contains("menu-esc-parish-help")
+                   && body.Contains("RaiseParishHelpInFront")
+                   && body.Contains("ParishHelpSortOrder")
+                   && body.Contains("ParishHelpPanelIsOpen")
+                   && !body.Contains("if (dossierModal != null && dossierModal.activeSelf) return true;")
                    && body.Contains("LegendPewPortraitApplier.ResolvePewVisual")
                    && body.Contains("ApplyFaceOverlay")
                    && body.Contains("ResolvePewFaceOverlay")
@@ -8719,6 +8750,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("Music: On")
                    && body.Contains("church-pew-mainview-layout")
                    && body.Contains("church-panel-heart-clear")
+                   && body.Contains("menu-esc-church-panel")
+                   && body.Contains("menu-esc-parish-help")
                    && body.Contains("OptionsUnitPanelLeft");
         }
 

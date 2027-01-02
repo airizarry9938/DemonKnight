@@ -1,3 +1,5 @@
+// tip: menu-esc-parish-help — keyboard Esc closes ParishLedgerHelp before the main menu; SoftPromote Persist untouched.
+// tip: menu-esc-church-panel — keyboard Esc uses AnyFloatingModalOpen; the always-on church unit panel does not block the main menu; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — Options Left/Right keeps the unit panel and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Options chooses church unit panel Left or Right and persists with the other options; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.

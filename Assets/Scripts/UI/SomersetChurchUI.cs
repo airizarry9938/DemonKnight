@@ -1,3 +1,5 @@
+// tip: menu-esc-parish-help — ParishLedgerHelp draws above the unit panel, secondary bar, and HUD; Esc closes it before the main menu; SoftPromote Persist untouched.
+// tip: menu-esc-church-panel — Menu Esc and keyboard Esc toggle the main menu; the always-on church unit panel is not a floating modal; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — unit panel, buttons, and FavoriteHeartToggle sit fully below the live secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — church pew main view: HUD, secondary bar, unit panel Left/Right, pew church, future dialog bar; hover/pin/RMB/hold/button strip; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
@@ -2470,10 +2472,33 @@ public class SomersetChurchUI : MonoBehaviour
             if (warbandModal != null && warbandModal.activeSelf) return true;
             if (awardsPanel != null && awardsPanel.activeSelf) return true;
             if (warbandExtrasPanel != null && warbandExtrasPanel.activeSelf) return true;
-            if (dossierModal != null && dossierModal.activeSelf) return true;
+            if (ParishHelpPanelIsOpen()) return true;
+            // tip: menu-esc-church-panel — the church pew screen keeps dossierModal active as the side unit panel.
+            if (!PersistentChurchUnitPanelIsOpen()
+                && dossierModal != null
+                && dossierModal.activeSelf)
+                return true;
             var codexUi = FindFirstObjectByType<LegendCodexUI>();
             if (codexUi != null && codexUi.codexPanel != null && codexUi.codexPanel.activeSelf) return true;
             return false;
+        }
+
+        /// <summary>tip: menu-esc-church-panel — always-on church unit panel is not a floating modal.</summary>
+        bool PersistentChurchUnitPanelIsOpen()
+        {
+            return ChurchTownMainViewActive()
+                   && dossierModal != null
+                   && dossierModal.activeSelf
+                   && !WarbandPanelIsOpen()
+                   && !warbandInfoVisible;
+        }
+
+        /// <summary>tip: menu-esc-parish-help — ? panel is a pop-up; Esc closes it before the main menu.</summary>
+        bool ParishHelpPanelIsOpen()
+        {
+            if (parishHelpModal != null && parishHelpModal.activeSelf) return true;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            return loop != null && loop.parishHelpOpen;
         }
 
         /// <summary>tip: upgrade-hud — Awards HUD / hotkey U toggles the free-hire and voucher panel.</summary>
@@ -7200,6 +7225,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (codexModal != null) codexModal.SetActive(false);
             if (warbandModal != null) warbandModal.SetActive(false);
             if (dossierModal != null) dossierModal.SetActive(false);
+            CloseParishHelp();
             // Opening, closing, or switching panels must not resize the pew scene.
             // tip: panel-pew-info-toggle — default skip church dock relayout.
             if (relayoutChurch)
@@ -8880,6 +8906,8 @@ public class SomersetChurchUI : MonoBehaviour
             go.GetComponent<Button>().onClick.AddListener(() => ToggleParishHelp());
         }
 
+        const int ParishHelpSortOrder = 260; // > HUD 250; < MainMenu 29000
+
         void ToggleParishHelp()
         {
             EnsureParishHelpModal();
@@ -8887,12 +8915,41 @@ public class SomersetChurchUI : MonoBehaviour
             if (parishHelpModal != null) parishHelpModal.SetActive(open);
             GameLoopManager.Instance?.HoldTownClockForOverlay(
                 GameLoopManager.Instance != null && GameLoopManager.Instance.churchIntroOpen, open);
-            if (open) RefreshParishHelpBody();
+            if (open)
+            {
+                RefreshParishHelpBody();
+                RaiseParishHelpInFront();
+            }
+        }
+
+        void CloseParishHelp()
+        {
+            if (parishHelpModal != null) parishHelpModal.SetActive(false);
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            if (loop != null)
+                loop.HoldTownClockForOverlay(loop.churchIntroOpen, false);
+        }
+
+        void RaiseParishHelpInFront()
+        {
+            if (parishHelpModal == null) return;
+            parishHelpModal.transform.SetAsLastSibling();
+            var canvas = parishHelpModal.GetComponent<Canvas>();
+            if (canvas == null) canvas = parishHelpModal.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            if (canvas.sortingOrder < ParishHelpSortOrder)
+                canvas.sortingOrder = ParishHelpSortOrder;
+            if (parishHelpModal.GetComponent<GraphicRaycaster>() == null)
+                parishHelpModal.AddComponent<GraphicRaycaster>();
         }
 
         void EnsureParishHelpModal()
         {
-            if (parishHelpModal != null) return;
+            if (parishHelpModal != null)
+            {
+                if (parishHelpModal.activeSelf) RaiseParishHelpInFront();
+                return;
+            }
             Transform parent = FindTownCanvasTransform() ?? transform;
             parishHelpModal = new GameObject("ParishLedgerHelp", typeof(RectTransform), typeof(Image));
             parishHelpModal.transform.SetParent(parent, false);
@@ -8902,6 +8959,7 @@ public class SomersetChurchUI : MonoBehaviour
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             parishHelpModal.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.05f, 0.97f);
+            RaiseParishHelpInFront();
             string[] tabs = { "Gold & Bounties", "Intel & Knight's Valor", "Legends vs Draft", "Rows & Stars" };
             for (int i = 0; i < tabs.Length; i++)
             {
@@ -8957,6 +9015,7 @@ public class SomersetChurchUI : MonoBehaviour
             ctmp.alignment = TextAlignmentOptions.Center;
             close.GetComponent<Button>().onClick.AddListener(() => ToggleParishHelp());
             parishHelpModal.SetActive(false);
+            RaiseParishHelpInFront();
         }
 
         void RefreshParishHelpBody()
@@ -8986,7 +9045,10 @@ public class SomersetChurchUI : MonoBehaviour
             else if (churchIntroModal != null && churchIntroModal.activeSelf)
                 churchIntroModal.SetActive(false);
 
-            if (loop.parishHelpOpen && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space)))
+            // Esc / Menu Esc close the ? panel through AnyFloatingModalOpen, same as the other pop-ups.
+            if (parishHelpModal != null && parishHelpModal.activeSelf)
+                RaiseParishHelpInFront();
+            if (loop.parishHelpOpen && Input.GetKeyDown(KeyCode.Space))
                 ToggleParishHelp();
         }
 
@@ -9113,6 +9175,8 @@ public class SomersetChurchUI : MonoBehaviour
             UpdateChurchHoverDock();
             UpdateUnitInfoHoldExtra();
             KeepChurchMainViewVisible();
+            if (parishHelpModal != null && parishHelpModal.activeSelf)
+                RaiseParishHelpInFront();
             // Right mouse button removes the church unit info. Hover and pointer exit keep the side column.
             if (Input.GetMouseButtonDown(1)
                 && ChurchTownMainViewActive()

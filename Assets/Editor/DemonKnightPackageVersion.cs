@@ -1,3 +1,5 @@
+// tip: menu-esc-parish-help — Force Sync tip marker so ? help draws in front and Menu Esc still opens the main menu; SoftPromote Persist untouched.
+// tip: menu-esc-church-panel — Force Sync tip marker so Menu Esc opens the main menu on the church pew screen; SoftPromote Persist untouched.
 // tip: tipescape-heart-clear-compile — Force Sync tip marker for the TipEscape compile fix; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — Force Sync tip marker for unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Force Sync tip marker for church pew main-view layout; SoftPromote Persist untouched.
