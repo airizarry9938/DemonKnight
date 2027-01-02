@@ -1,3 +1,4 @@
+// tip: unit-info-art-help-pew — Force Sync lands the unit panel inside church art and ParishLedgerHelp on the pew window; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — Force Sync lands ParishLedgerHelp in front of the HUD and Menu Esc that closes it first; SoftPromote Persist untouched.
 // tip: menu-esc-church-panel — Force Sync lands Menu Esc and keyboard Esc that ignore the always-on church unit panel; SoftPromote Persist untouched.
 // tip: tipescape-heart-clear-compile — Force Sync rewrites TipEscape after the extra parenthesis compile break; SoftPromote Persist untouched.
@@ -1572,6 +1573,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
                 || body.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
                 || body.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-art-help-pew", StringComparison.Ordinal) < 0
+                || body.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
+                || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
+                || body.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
                 || body.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
@@ -4708,6 +4714,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
                 || text.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
                 || text.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
+                || text.IndexOf("unit-info-art-help-pew", StringComparison.Ordinal) < 0
+                || text.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
+                || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
+                || text.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
                 || text.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0
                 || text.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
                 || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
@@ -6230,6 +6241,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("menu-esc-parish-help", StringComparison.Ordinal) < 0
                         || text.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
                         || text.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unit-info-art-help-pew", StringComparison.Ordinal) < 0
+                        || text.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                        || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
+                        || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
+                        || text.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
                         || text.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0
                         || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
                     throw new Exception("SomersetChurchUI missing caption bar / pew freeze / Legends");
@@ -8191,6 +8207,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("RaiseParishHelpInFront")
                    && body.Contains("ParishHelpSortOrder")
                    && body.Contains("ParishHelpPanelIsOpen")
+                   && body.Contains("unit-info-art-help-pew")
+                   && body.Contains("FitChurchUnitPanelToDrawnArt")
+                   && body.Contains("AlignParishHelpToPewWindow")
+                   && !body.Contains("rt.anchorMin = new Vector2(0.18f, 0.16f);")
+                   && !body.Contains("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);")
                    && !body.Contains("if (dossierModal != null && dossierModal.activeSelf) return true;")
                    && body.Contains("LegendPewPortraitApplier.ResolvePewVisual")
                    && body.Contains("ApplyFaceOverlay")

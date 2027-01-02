@@ -1,3 +1,4 @@
+// tip: unit-info-art-help-pew — Diagnose rejects wide help anchors and a unit panel still docked to the screen edge; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — Diagnose checks ParishLedgerHelp override canvas above the HUD and Esc close; SoftPromote Persist untouched.
 // tip: menu-esc-church-panel — Diagnose rejects AnyFloatingModalOpen that treats the always-on church unit panel as a modal; SoftPromote Persist untouched.
 // tip: tipescape-heart-clear-compile — Diagnose rejects the broken TipEscape extra-parenthesis body; SoftPromote Persist untouched.
@@ -1668,6 +1669,23 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "FormatUniformChurchUnitInfo", "UnitPanelButtonHint");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "UnitInfoHoldSeconds", "LayoutChurchUnitPanelChildren");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "MeasureChurchMainViewTopClear", "SettleChurchUnitPanelUnderBars");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-art-help-pew", "FitChurchUnitPanelToDrawnArt");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "AlignParishHelpToPewWindow", "GetContentNormalizedRange");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetPewLayout.cs", "GetDrawnContentRect", "GetContentNormalizedRange");
+        // tip: unit-info-art-help-pew — reject the old wide help anchors and the screen-edge unit panel dock.
+        {
+            string churchPathArt = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "Assets", "Scripts", "UI", "SomersetChurchUI.cs");
+            if (File.Exists(churchPathArt))
+            {
+                string churchBodyArt = File.ReadAllText(churchPathArt);
+                if (churchBodyArt.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
+                    || churchBodyArt.IndexOf("rt.anchorMax = new Vector2(0.82f, 0.84f);", StringComparison.Ordinal) >= 0
+                    || churchBodyArt.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
+                    || churchBodyArt.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                    || churchBodyArt.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0)
+                    missing.Add("Assets/Scripts/UI/SomersetChurchUI.cs unit panel art fit / help pew window");
+            }
+        }
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "menu-esc-parish-help", "RaiseParishHelpInFront");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "ParishHelpSortOrder", "ParishHelpPanelIsOpen");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "menu-esc-church-panel", "PersistentChurchUnitPanelIsOpen");

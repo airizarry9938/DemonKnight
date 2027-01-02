@@ -1,3 +1,4 @@
+// tip: unit-info-art-help-pew — TipEscape requires the unit panel inside drawn church art and help aligned to the pew window; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — TipEscape requires ParishLedgerHelp override canvas and Esc close; SoftPromote Persist untouched.
 // tip: menu-esc-church-panel — TipEscape rejects SomersetChurchUI that still treats the always-on church unit panel as a floating modal; SoftPromote Persist untouched.
 // tip: tipescape-heart-clear-compile — TipEscape SomersetChurchUI marker if closes with balanced parentheses; SoftPromote Persist untouched.
@@ -1501,6 +1502,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
                 || body.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
                 || body.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-art-help-pew", StringComparison.Ordinal) < 0
+                || body.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
+                || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
+                || body.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
                 || body.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0)
             {
                 why = "SomersetChurchUI missing lambda CloseFloatingModals wraps / tip actors pin (reject bare method-group CS1503)";
@@ -3101,6 +3107,11 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("menu-esc-parish-help", StringComparison.Ordinal) < 0
                         || body.IndexOf("RaiseParishHelpInFront", StringComparison.Ordinal) < 0
                         || body.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unit-info-art-help-pew", StringComparison.Ordinal) < 0
+                        || body.IndexOf("FitChurchUnitPanelToDrawnArt", StringComparison.Ordinal) < 0
+                        || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
+                        || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
+                        || body.IndexOf("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);", StringComparison.Ordinal) >= 0
                         || body.IndexOf("if (dossierModal != null && dossierModal.activeSelf) return true;", StringComparison.Ordinal) >= 0))
                     throw new Exception("SomersetChurchUI missing tip church/HUD markers");
                 if (rel.EndsWith("BattlefieldVisualizer.cs", StringComparison.OrdinalIgnoreCase)
