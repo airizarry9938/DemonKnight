@@ -1,3 +1,4 @@
+// tip: church-pew-mainview-layout — Force Sync lands church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Force Sync lands boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
@@ -1547,6 +1548,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("PlaceParishHudStrip", StringComparison.Ordinal) < 0
                 || body.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
                 || body.IndexOf("church-caption-bar", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
+                || body.IndexOf("FormatUniformChurchUnitInfo", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitPanelButtonHint", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
@@ -1882,6 +1887,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("EnsureAudioTogglesBuilt", StringComparison.Ordinal) < 0
                 || body.IndexOf("Sound: On", StringComparison.Ordinal) < 0
                 || body.IndexOf("Music: On", StringComparison.Ordinal) < 0
+                || body.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("OptionsUnitPanelLeft", StringComparison.Ordinal) < 0
+                || body.IndexOf("OptionsUnitPanelRight", StringComparison.Ordinal) < 0
                 || body.IndexOf("IsMenuOrParchmentVisible", StringComparison.Ordinal) < 0
                 || body.IndexOf("ShowProfileSelect", StringComparison.Ordinal) < 0
                 || body.IndexOf("new-game-profile", StringComparison.Ordinal) < 0)
@@ -1911,6 +1919,12 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("fix-church-recruit-inspect", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing CharDB once-warn tip fix-church-recruit-inspect";
+                return false;
+            }
+            if (body.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
+                || body.IndexOf("FormatUniformChurchUnitInfo", StringComparison.Ordinal) < 0)
+            {
+                why = "GameDataTypes missing church-pew-mainview-layout uniform unit info";
                 return false;
             }
             // tip: somerset-gameplay-overhaul — CombatTimelineKeyframe lives in GameDataTypes; reject broken vfxLifetime-only body.
@@ -4642,6 +4656,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("WarbandDetailPanel", StringComparison.Ordinal) < 0
                 || text.IndexOf("warband-details-info", StringComparison.Ordinal) < 0
                 || text.IndexOf("church-caption-bar", StringComparison.Ordinal) < 0
+                || text.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
+                || text.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
                 || text.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
                 || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -6151,6 +6167,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("HubKeepsChurchPewSize", StringComparison.Ordinal) < 0
                         || text.IndexOf("PanelFlowKeepsChurchPewSize", StringComparison.Ordinal) < 0
                         || text.IndexOf("HideBottomDialogueStrip", StringComparison.Ordinal) < 0
+                        || text.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
+                        || text.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
                         || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
                     throw new Exception("SomersetChurchUI missing caption bar / pew freeze / Legends");
                 WriteReplacing(dest, text, deleteFirst: true);
@@ -7974,6 +7992,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ActionFeedFont")
                    && body.Contains("battle-flip-removal")
                    && body.Contains("boss-heavy-hit-priest-heal")
+                   && body.Contains("church-pew-mainview-layout")
+                   && body.Contains("FormatUniformChurchUnitInfo")
                    && body.Contains("SMASH")
                    && !body.Contains("FlipGoodBtn")
                    && !body.Contains("FlipEvilBtn")
@@ -8090,6 +8110,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("Recruit {hireCost}g ({purse}g)")
                    && body.Contains("58f, 8f")
                    && body.Contains("GetMouseButtonDown(1)")
+                   && body.Contains("church-pew-mainview-layout")
+                   && body.Contains("FutureUnitDialogBar")
+                   && body.Contains("FormatUniformChurchUnitInfo")
+                   && body.Contains("UnitPanelButtonHint")
                    && body.Contains("LegendPewPortraitApplier.ResolvePewVisual")
                    && body.Contains("ApplyFaceOverlay")
                    && body.Contains("ResolvePewFaceOverlay")
@@ -8644,7 +8668,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("tab8-playlist")
                    && body.Contains("EnsureAudioTogglesBuilt")
                    && body.Contains("Sound: On")
-                   && body.Contains("Music: On");
+                   && body.Contains("Music: On")
+                   && body.Contains("church-pew-mainview-layout")
+                   && body.Contains("OptionsUnitPanelLeft");
         }
 
         if (rel.EndsWith("PerkDraftManager.cs", StringComparison.OrdinalIgnoreCase))

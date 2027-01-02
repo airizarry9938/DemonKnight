@@ -1,3 +1,4 @@
+// tip: church-pew-mainview-layout — Options chooses church unit panel Left or Right and persists with the other options; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -132,6 +133,8 @@ namespace ArthurianAutobattler
         public Button dockLeftButton;
         public Button dockRightButton;
         public Button dockBottomButton;
+        Button optionsUnitPanelLeftButton;
+        Button optionsUnitPanelRightButton;
         public GameObject slotsPanel;
         // tip: difficulty-thieves — Easy / Normal / Hard picker before prologue.
         GameObject difficultyPanel;
@@ -1393,6 +1396,7 @@ namespace ArthurianAutobattler
         {
             UnitInfoDock.Set(dock);
             RefreshUnitInfoDockLabels();
+            RefreshOptionsLabels();
             var church = FindFirstObjectByType<SomersetChurchUI>()
                          ?? (SomersetChurchUI)FindFirstObjectByType<ChurchStageUIController>();
             church?.ApplyUnitInfoDockLayout();
@@ -1737,7 +1741,7 @@ namespace ArthurianAutobattler
             listeningHotkey = -1;
             RefreshOptionsLabels();
             if (optionsPanel != null) optionsPanel.SetActive(true);
-            SetStatus("Options — sound, screen, and hotkeys persist.");
+            SetStatus("Options — sound, screen, unit panel side, and hotkeys persist.");
         }
 
         void HideOptionsPanel()
@@ -1753,7 +1757,7 @@ namespace ArthurianAutobattler
             optionsPanel.transform.SetParent(menuRoot.transform, false);
             var rt = optionsPanel.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(760f, 640f);
+            rt.sizeDelta = new Vector2(760f, 720f);
             rt.anchoredPosition = new Vector2(0f, -20f);
             optionsPanel.GetComponent<Image>().color = new Color(0.1f, 0.12f, 0.14f, 0.98f);
 
@@ -1789,18 +1793,25 @@ namespace ArthurianAutobattler
                 RefreshOptionsLabels();
             });
 
+            optionsUnitPanelLeftButton = MakeButton(optionsPanel.transform, "OptionsUnitPanelLeft", "Unit Panel: Left",
+                new Vector2(-170f, 120f), new Vector2(300f, 40f));
+            optionsUnitPanelRightButton = MakeButton(optionsPanel.transform, "OptionsUnitPanelRight", "Unit Panel: Right",
+                new Vector2(170f, 120f), new Vector2(300f, 40f));
+            optionsUnitPanelLeftButton.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Left));
+            optionsUnitPanelRightButton.onClick.AddListener(() => ApplyUnitInfoDock(UnitInfoDock.Right));
+
             hotkeyButtons = new Button[SomersetControlSettings.ActionCount];
             for (int i = 0; i < SomersetControlSettings.ActionCount; i++)
             {
                 int action = i;
-                float y = 110f - i * 42f;
+                float y = 70f - i * 42f;
                 hotkeyButtons[i] = MakeButton(optionsPanel.transform, "Hotkey" + i, "",
                     new Vector2(0f, y), new Vector2(520f, 36f));
                 hotkeyButtons[i].onClick.AddListener(() => BeginHotkeyListen(action));
             }
 
             var reset = MakeButton(optionsPanel.transform, "ResetHotkeys", "Reset Hotkeys",
-                new Vector2(-140f, -280f), new Vector2(240f, 40f));
+                new Vector2(-140f, -320f), new Vector2(240f, 40f));
             reset.onClick.AddListener(() =>
             {
                 SomersetControlSettings.ResetHotkeys();
@@ -1808,7 +1819,7 @@ namespace ArthurianAutobattler
                 SetOptionsStatus("Hotkeys restored to defaults.");
             });
             var back = MakeButton(optionsPanel.transform, "OptionsBack", "Back",
-                new Vector2(140f, -280f), new Vector2(180f, 40f));
+                new Vector2(140f, -320f), new Vector2(180f, 40f));
             back.onClick.AddListener(HideOptionsPanel);
             optionsPanel.SetActive(false);
             RefreshOptionsLabels();
@@ -1867,6 +1878,12 @@ namespace ArthurianAutobattler
             SomersetControlSettings.EnsureLoaded();
             SetButtonLabel(screenModeButton, SomersetControlSettings.Fullscreen ? "Screen: Fullscreen" : "Screen: Windowed");
             SetButtonLabel(resolutionButton, "Resolution: " + SomersetControlSettings.ScreenWidth + "x" + SomersetControlSettings.ScreenHeight);
+            UnitInfoDock.Load();
+            SetButtonLabel(optionsUnitPanelLeftButton, UnitInfoDock.Current == UnitInfoDock.Left
+                ? "Unit Panel: Left  [on]" : "Unit Panel: Left");
+            SetButtonLabel(optionsUnitPanelRightButton, UnitInfoDock.Current == UnitInfoDock.Right
+                ? "Unit Panel: Right  [on]" : "Unit Panel: Right");
+            RefreshUnitInfoDockLabels();
             RefreshHotkeyLabels();
         }
 
