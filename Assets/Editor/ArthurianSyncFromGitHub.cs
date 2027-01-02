@@ -1552,6 +1552,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
                 || body.IndexOf("FormatUniformChurchUnitInfo", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitPanelButtonHint", StringComparison.Ordinal) < 0
+                || body.IndexOf("MeasureChurchMainViewTopClear", StringComparison.Ordinal) < 0
+                || body.IndexOf("SettleChurchUnitPanelUnderBars", StringComparison.Ordinal) < 0
                 || body.IndexOf("ToggleAwardsPanel", StringComparison.Ordinal) < 0
                 || body.IndexOf("ApplyWarbandPositionOutline", StringComparison.Ordinal) < 0
                 || body.IndexOf("HasActiveRivalryForUnit", StringComparison.Ordinal) < 0
@@ -4658,6 +4660,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("church-caption-bar", StringComparison.Ordinal) < 0
                 || text.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
                 || text.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
+                || text.IndexOf("MeasureChurchMainViewTopClear", StringComparison.Ordinal) < 0
                 || text.IndexOf("CoinClinkCaption", StringComparison.Ordinal) < 0
                 || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0
                 || (text.IndexOf("fix-assets-wipe-each-play", StringComparison.Ordinal) < 0
@@ -6169,6 +6172,7 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("HideBottomDialogueStrip", StringComparison.Ordinal) < 0
                         || text.IndexOf("church-pew-mainview-layout", StringComparison.Ordinal) < 0
                         || text.IndexOf("FutureUnitDialogBar", StringComparison.Ordinal) < 0
+                        || text.IndexOf("MeasureChurchMainViewTopClear", StringComparison.Ordinal) < 0
                         || text.IndexOf("\"Legends\"", StringComparison.Ordinal) < 0))
                     throw new Exception("SomersetChurchUI missing caption bar / pew freeze / Legends");
                 WriteReplacing(dest, text, deleteFirst: true);
@@ -8114,6 +8118,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("FutureUnitDialogBar")
                    && body.Contains("FormatUniformChurchUnitInfo")
                    && body.Contains("UnitPanelButtonHint")
+                   && body.Contains("MeasureChurchMainViewTopClear")
+                   && body.Contains("SettleChurchUnitPanelUnderBars")
                    && body.Contains("LegendPewPortraitApplier.ResolvePewVisual")
                    && body.Contains("ApplyFaceOverlay")
                    && body.Contains("ResolvePewFaceOverlay")
