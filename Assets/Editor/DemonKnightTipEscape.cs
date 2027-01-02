@@ -1,3 +1,4 @@
+// tip: unit-info-cost-beside-portrait — TipEscape requires the left unit picture and the bold cost block beside it; SoftPromote Persist untouched.
 // tip: unit-info-button-art — TipEscape requires the sliced Unit info button faces and hint-line costs; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — TipEscape requires Unit info button ids and Tab 9 Unit info button controls; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — TipEscape rejects the letterboxed church squeeze and requires unit info inset inside the panel; SoftPromote Persist untouched.
@@ -1531,6 +1532,10 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                 || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
+                || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -3160,6 +3165,10 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                         || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                         || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
+                        || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
+                        || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                        || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                         || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0

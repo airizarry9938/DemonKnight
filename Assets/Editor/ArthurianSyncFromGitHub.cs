@@ -1,3 +1,4 @@
+// tip: unit-info-cost-beside-portrait — Force Sync moves the unit picture left and puts wallet and costs beside it in bold; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Force Sync lands the sliced Unit info button faces and keeps live costs on the hint line; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Force Sync lands Unit info button controls on Tab 9 with Panel_Dossier; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Force Sync restores the pre-shrink church side column and keeps unit info inside the panel border; SoftPromote Persist untouched.
@@ -1598,6 +1599,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                 || body.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
+                || body.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
+                || body.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                || body.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -4828,6 +4833,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || text.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                 || text.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
+                || text.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
+                || text.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
+                || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                 || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -6363,6 +6372,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                         || text.IndexOf("unit-info-button-art", StringComparison.Ordinal) < 0
                         || text.IndexOf("RefreshUnitInfoCostHint", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unit-info-cost-beside-portrait", StringComparison.Ordinal) < 0
+                        || text.IndexOf("UnitInfoCostBlock", StringComparison.Ordinal) < 0
+                        || text.IndexOf("new Vector2(pad, portraitY)", StringComparison.Ordinal) < 0
+                        || text.IndexOf("(panelW - portrait) * 0.5f", StringComparison.Ordinal) >= 0
                         || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -8337,6 +8350,10 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ReapplyUnitInfoButtonDesigns")
                    && body.Contains("unit-info-button-art")
                    && body.Contains("RefreshUnitInfoCostHint")
+                   && body.Contains("unit-info-cost-beside-portrait")
+                   && body.Contains("UnitInfoCostBlock")
+                   && body.Contains("new Vector2(pad, portraitY)")
+                   && !body.Contains("(panelW - portrait) * 0.5f")
                    && body.Contains("min.x = panelW + pad * 2f")
                    && body.Contains("AlignParishHelpToPewWindow")
                    && body.Contains("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);")

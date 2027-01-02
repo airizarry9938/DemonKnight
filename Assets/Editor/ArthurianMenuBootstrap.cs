@@ -1,3 +1,4 @@
+// tip: unit-info-cost-beside-portrait — Diagnose requires the left unit picture and the bold UnitInfoCostBlock; SoftPromote Persist untouched.
 // tip: unit-info-button-art — Diagnose requires UnitInfoScout.png, UnitInfoInvestigate.png, UnitInfoFullReport.png, UnitInfoRecruit.png, UnitInfoAttack.png, UnitInfoHp.png, UnitInfoSpeed.png, UnitInfoBookmark.png, and UnitInfoSell.png; SoftPromote Persist untouched.
 // tip: unit-info-button-slots — Diagnose requires Unit info button ids on UiButtonDesignProfile and the Tab 9 Unit info list; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Diagnose rejects the art-crop church squeeze and requires unit panel content inset; SoftPromote Persist untouched.
@@ -1624,6 +1625,12 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "UnitInfoAttack.png", "UnitInfoHp.png");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "UnitInfoSpeed.png", "UnitInfoSell.png");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-button-art", "RefreshUnitInfoCostHint");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-cost-beside-portrait", "unit-info-cost-beside-portrait");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-cost-beside-portrait", "UnitInfoCostBlock");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "new Vector2(pad, portraitY)", "Wallet ");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianCharacterDatabaseEditor.cs", "class ArthurianCharacterDatabaseEditor", "EnsureDatabaseAsset");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs", "ResolveCharacterDatabaseEditorType", "character-db-editor-cs0246");
         // tip: character-db-editor-cs0246 — reject Ensure that still hard-references the optional helper type.
