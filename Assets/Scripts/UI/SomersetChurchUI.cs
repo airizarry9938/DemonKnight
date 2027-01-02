@@ -1,3 +1,6 @@
+// tip: unit-info-art-help-pew — unit panel sits inside the drawn church art; ParishLedgerHelp aligns to the pew window; SoftPromote Persist untouched.
+// tip: menu-esc-parish-help — ParishLedgerHelp draws above the unit panel, secondary bar, and HUD; Esc closes it before the main menu; SoftPromote Persist untouched.
+// tip: menu-esc-church-panel — Menu Esc and keyboard Esc toggle the main menu; the always-on church unit panel is not a floating modal; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — unit panel, buttons, and FavoriteHeartToggle sit fully below the live secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — church pew main view: HUD, secondary bar, unit panel Left/Right, pew church, future dialog bar; hover/pin/RMB/hold/button strip; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
@@ -832,6 +835,17 @@ public class SomersetChurchUI : MonoBehaviour
         const float FutureUnitDialogBarPad = 8f;
         const float FutureUnitDialogBarClear = FutureUnitDialogBarH + FutureUnitDialogBarPad * 2f;
         const float UnitInfoHoldSeconds = 0.6f;
+        // tip: unit-info-art-help-pew — SomersetChurchInterior.jpg is 1408×768; side walls and the front floor are painted border.
+        const float ChurchArtSpriteW = 1408f;
+        const float ChurchArtSpriteH = 768f;
+        const float ChurchArtSideBorderFrac = 0.085f;
+        const float ChurchArtBottomBorderFrac = 0.052f;
+        const float ChurchArtTopBorderFrac = 0.02f;
+        const float UnitPanelMinW = 300f;
+        const float UnitPanelMaxArtFrac = 0.36f;
+        const float PewWindowGap = 8f;
+        Rect cachedFullChurchArtCanvas;
+        bool cachedFullChurchArtValid;
         GameObject futureUnitDialogBar;
         // stale Force Sync marker kept for compiled hosts: 520f, 560f
 
@@ -2470,10 +2484,33 @@ public class SomersetChurchUI : MonoBehaviour
             if (warbandModal != null && warbandModal.activeSelf) return true;
             if (awardsPanel != null && awardsPanel.activeSelf) return true;
             if (warbandExtrasPanel != null && warbandExtrasPanel.activeSelf) return true;
-            if (dossierModal != null && dossierModal.activeSelf) return true;
+            if (ParishHelpPanelIsOpen()) return true;
+            // tip: menu-esc-church-panel — the church pew screen keeps dossierModal active as the side unit panel.
+            if (!PersistentChurchUnitPanelIsOpen()
+                && dossierModal != null
+                && dossierModal.activeSelf)
+                return true;
             var codexUi = FindFirstObjectByType<LegendCodexUI>();
             if (codexUi != null && codexUi.codexPanel != null && codexUi.codexPanel.activeSelf) return true;
             return false;
+        }
+
+        /// <summary>tip: menu-esc-church-panel — always-on church unit panel is not a floating modal.</summary>
+        bool PersistentChurchUnitPanelIsOpen()
+        {
+            return ChurchTownMainViewActive()
+                   && dossierModal != null
+                   && dossierModal.activeSelf
+                   && !WarbandPanelIsOpen()
+                   && !warbandInfoVisible;
+        }
+
+        /// <summary>tip: menu-esc-parish-help — ? panel is a pop-up; Esc closes it before the main menu.</summary>
+        bool ParishHelpPanelIsOpen()
+        {
+            if (parishHelpModal != null && parishHelpModal.activeSelf) return true;
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            return loop != null && loop.parishHelpOpen;
         }
 
         /// <summary>tip: upgrade-hud — Awards HUD / hotkey U toggles the free-hire and voucher panel.</summary>
@@ -4048,7 +4085,10 @@ public class SomersetChurchUI : MonoBehaviour
             float canvasW = parentRt != null ? parentRt.rect.width : 0f;
             if (canvasW < 64f) canvasW = Screen.width;
             const float pad = 8f;
-            float reserve = Mathf.Clamp01((DossierPanelW + pad * 2f) / Mathf.Max(1f, canvasW));
+            float fittedW = DossierPanelW;
+            if (FitChurchUnitPanelToDrawnArt(out float artPanelW, out _, out _, out _, out _))
+                fittedW = artPanelW;
+            float reserve = Mathf.Clamp01((fittedW + pad * 2f) / Mathf.Max(1f, canvasW));
             string dock = UnitInfoDock.Current;
             float bottom = ParishPanelBottomAnchor(rt);
             rt.anchorMin = new Vector2(0.08f, bottom);
@@ -7200,6 +7240,7 @@ public class SomersetChurchUI : MonoBehaviour
             if (codexModal != null) codexModal.SetActive(false);
             if (warbandModal != null) warbandModal.SetActive(false);
             if (dossierModal != null) dossierModal.SetActive(false);
+            CloseParishHelp();
             // Opening, closing, or switching panels must not resize the pew scene.
             // tip: panel-pew-info-toggle — default skip church dock relayout.
             if (relayoutChurch)
@@ -7991,18 +8032,14 @@ public class SomersetChurchUI : MonoBehaviour
                     bg.anchorMin = Vector2.zero;
                     bg.anchorMax = Vector2.one;
                     bg.pivot = new Vector2(0.5f, 0.5f);
-                    Vector2 min = new Vector2(0f, townMainView ? bottomClear : 0f);
-                    Vector2 max = new Vector2(0f, -hudClear);
-                    string dock = UnitInfoDock.Current;
-                    // Side column stays reserved on the church main view so pews never sit under the unit panel.
-                    if (squeezeChurch || townMainView)
-                    {
-                        if (dock == UnitInfoDock.Right) max.x = -(panelW + pad * 2f);
-                        else min.x = panelW + pad * 2f;
-                    }
-                    bg.offsetMin = min;
-                    bg.offsetMax = max;
+                    // Measure the drawn church art on the full pew view, then squeeze pews beside the fitted panel.
+                    bg.offsetMin = new Vector2(0f, townMainView ? bottomClear : 0f);
+                    bg.offsetMax = new Vector2(0f, townMainView ? -hudClear : 0f);
+                    Canvas.ForceUpdateCanvases();
+                    CacheFullChurchArtFromBackground(bg);
                 }
+                if (townMainView)
+                    FitChurchUnitPanelToDrawnArt(out panelW, out _, out _, out _, out _);
 
                 if (pewSeatLayer != null && bg != null)
                 {
@@ -8014,6 +8051,9 @@ public class SomersetChurchUI : MonoBehaviour
                     pewSeatLayer.offsetMax = Vector2.zero;
                 }
 
+                if (bg != null && townMainView)
+                    SqueezeChurchBackgroundBesideUnitPanel(bg, hudClear, bottomClear);
+
                 if (dossierModal != null)
                 {
                     PlaceDockedDossier(dossierModal.GetComponent<RectTransform>(), panelW, panelH, pad, hudClear, bottomClear);
@@ -8021,6 +8061,8 @@ public class SomersetChurchUI : MonoBehaviour
                     LayoutDossierInfoScrolls(dossierModal.transform);
                 }
                 SettleChurchUnitPanelUnderBars();
+                if (parishHelpModal != null && parishHelpModal.activeSelf)
+                    AlignParishHelpToPewWindow();
 
                 if (needSeatRelayout)
                 {
@@ -8064,23 +8106,275 @@ public class SomersetChurchUI : MonoBehaviour
             }
 
             string dock = UnitInfoDock.Current;
-            // Stretch the unit panel in the side column between the measured secondary bar and the future dialog bar.
-            // hudClear already includes the small gap under the secondary bar. Same top inset for Left and Right.
+            // tip: unit-info-art-help-pew — fit the side column to the drawn church art, not the raw screen edge.
+            if (ChurchTownMainViewActive()
+                && FitChurchUnitPanelToDrawnArt(out float fitW, out float fitLeft, out float fitRight, out float fitBottom, out float fitTopClear))
+            {
+                panelW = fitW;
+                hudClear = Mathf.Max(hudClear, fitTopClear);
+                if (dock == UnitInfoDock.Right)
+                {
+                    panelRt.anchorMin = new Vector2(1f, 0f);
+                    panelRt.anchorMax = new Vector2(1f, 1f);
+                    panelRt.pivot = new Vector2(1f, 0.5f);
+                    panelRt.offsetMin = new Vector2(-(fitRight + panelW), fitBottom);
+                    panelRt.offsetMax = new Vector2(-fitRight, -hudClear);
+                }
+                else
+                {
+                    panelRt.anchorMin = new Vector2(0f, 0f);
+                    panelRt.anchorMax = new Vector2(0f, 1f);
+                    panelRt.pivot = new Vector2(0f, 0.5f);
+                    panelRt.offsetMin = new Vector2(fitLeft, fitBottom);
+                    panelRt.offsetMax = new Vector2(fitLeft + panelW, -hudClear);
+                }
+                return;
+            }
+
+            // Fallback when the church art rect is not ready: keep the column off the screen edge.
+            float edge = Mathf.Max(pad, 24f);
             if (dock == UnitInfoDock.Right)
             {
                 panelRt.anchorMin = new Vector2(1f, 0f);
                 panelRt.anchorMax = new Vector2(1f, 1f);
                 panelRt.pivot = new Vector2(1f, 0.5f);
-                panelRt.offsetMin = new Vector2(-(panelW + pad), bottomClear + pad);
-                panelRt.offsetMax = new Vector2(-pad, -hudClear);
+                panelRt.offsetMin = new Vector2(-(panelW + edge), bottomClear + edge);
+                panelRt.offsetMax = new Vector2(-edge, -hudClear);
             }
             else
             {
                 panelRt.anchorMin = new Vector2(0f, 0f);
                 panelRt.anchorMax = new Vector2(0f, 1f);
                 panelRt.pivot = new Vector2(0f, 0.5f);
-                panelRt.offsetMin = new Vector2(pad, bottomClear + pad);
-                panelRt.offsetMax = new Vector2(panelW + pad, -hudClear);
+                panelRt.offsetMin = new Vector2(edge, bottomClear + edge);
+                panelRt.offsetMax = new Vector2(panelW + edge, -hudClear);
+            }
+        }
+
+        RectTransform FindChurchBackgroundRect()
+        {
+            if (churchBackgroundImage != null) return churchBackgroundImage.rectTransform;
+            if (pewLayout != null && pewLayout.backgroundRect != null) return pewLayout.backgroundRect;
+            var t = transform.Find("ChurchBackground");
+            if (t == null)
+            {
+                var canvas = FindTownCanvasTransform();
+                if (canvas != null) t = canvas.Find("ChurchBackground");
+            }
+            return t as RectTransform;
+        }
+
+        float ChurchArtSpriteAspect()
+        {
+            Image img = churchBackgroundImage;
+            if (img == null)
+            {
+                var bg = FindChurchBackgroundRect();
+                if (bg != null) img = bg.GetComponent<Image>();
+            }
+            if (img != null && img.sprite != null && img.sprite.rect.height > 1f)
+                return img.sprite.rect.width / img.sprite.rect.height;
+            return ChurchArtSpriteW / ChurchArtSpriteH;
+        }
+
+        static Rect LetterboxDrawnArt(Rect view, float spriteAspect)
+        {
+            if (view.width <= 1f || view.height <= 1f || spriteAspect <= 0.01f) return view;
+            float rectAspect = view.width / view.height;
+            if (spriteAspect > rectAspect)
+            {
+                float h = view.width / spriteAspect;
+                float y = view.y + (view.height - h) * 0.5f;
+                return new Rect(view.x, y, view.width, h);
+            }
+            float w = view.height * spriteAspect;
+            float x = view.x + (view.width - w) * 0.5f;
+            return new Rect(x, view.y, w, view.height);
+        }
+
+        bool TryCanvasLocalRect(RectTransform rt, out Rect canvasRect)
+        {
+            canvasRect = default;
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            if (canvas == null || rt == null) return false;
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            Vector2 bl = canvas.InverseTransformPoint(corners[0]);
+            Vector2 tr = canvas.InverseTransformPoint(corners[2]);
+            canvasRect = Rect.MinMaxRect(
+                Mathf.Min(bl.x, tr.x), Mathf.Min(bl.y, tr.y),
+                Mathf.Max(bl.x, tr.x), Mathf.Max(bl.y, tr.y));
+            return canvasRect.width > 8f && canvasRect.height > 8f;
+        }
+
+        void CacheFullChurchArtFromBackground(RectTransform bg)
+        {
+            cachedFullChurchArtValid = false;
+            if (bg == null) return;
+            if (pewLayout == null) pewLayout = GetComponent<SomersetPewLayout>()
+                                              ?? FindFirstObjectByType<SomersetPewLayout>();
+            if (pewLayout != null) pewLayout.backgroundRect = bg;
+            if (!TryCanvasLocalRect(bg, out Rect bgCanvas)) return;
+            Vector2 cMin = Vector2.zero;
+            Vector2 cMax = Vector2.one;
+            if (pewLayout != null)
+                pewLayout.GetContentNormalizedRange(out cMin, out cMax);
+            else
+            {
+                Rect drawn = LetterboxDrawnArt(new Rect(0f, 0f, bg.rect.width, bg.rect.height), ChurchArtSpriteAspect());
+                if (bg.rect.width > 1f && bg.rect.height > 1f)
+                {
+                    cMin = new Vector2(drawn.xMin / bg.rect.width, drawn.yMin / bg.rect.height);
+                    cMax = new Vector2(drawn.xMax / bg.rect.width, drawn.yMax / bg.rect.height);
+                }
+            }
+            cachedFullChurchArtCanvas = Rect.MinMaxRect(
+                Mathf.Lerp(bgCanvas.xMin, bgCanvas.xMax, cMin.x),
+                Mathf.Lerp(bgCanvas.yMin, bgCanvas.yMax, cMin.y),
+                Mathf.Lerp(bgCanvas.xMin, bgCanvas.xMax, cMax.x),
+                Mathf.Lerp(bgCanvas.yMin, bgCanvas.yMax, cMax.y));
+            cachedFullChurchArtValid = cachedFullChurchArtCanvas.width > 32f && cachedFullChurchArtCanvas.height > 32f;
+        }
+
+        bool TryGetFullChurchArtCanvasRect(out Rect art)
+        {
+            art = default;
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            if (canvas == null) return false;
+            // Always letterbox the church main view. A squeezed pew background is not the full drawn art.
+            float hudClear = MeasureChurchMainViewTopClear();
+            float bottomClear = FutureUnitDialogBarClear;
+            Rect view = Rect.MinMaxRect(
+                canvas.rect.xMin,
+                canvas.rect.yMin + bottomClear,
+                canvas.rect.xMax,
+                canvas.rect.yMax - hudClear);
+            art = LetterboxDrawnArt(view, ChurchArtSpriteAspect());
+            if (cachedFullChurchArtValid
+                && Mathf.Abs(cachedFullChurchArtCanvas.width - art.width) < 2f
+                && Mathf.Abs(cachedFullChurchArtCanvas.height - art.height) < 2f)
+                art = cachedFullChurchArtCanvas;
+            return art.width > 32f && art.height > 32f;
+        }
+
+        bool FitChurchUnitPanelToDrawnArt(
+            out float panelW, out float leftFromCanvas, out float rightFromCanvas,
+            out float bottomFromCanvas, out float topClear)
+        {
+            panelW = DossierPanelW;
+            leftFromCanvas = 24f;
+            rightFromCanvas = 24f;
+            bottomFromCanvas = FutureUnitDialogBarClear + 8f;
+            topClear = MeasureChurchMainViewTopClear();
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            if (canvas == null || !TryGetFullChurchArtCanvasRect(out Rect art)) return false;
+
+            float innerLeft = art.xMin + art.width * ChurchArtSideBorderFrac;
+            float innerRight = art.xMax - art.width * ChurchArtSideBorderFrac;
+            float innerBottom = art.yMin + art.height * ChurchArtBottomBorderFrac;
+            float innerTop = art.yMax - art.height * ChurchArtTopBorderFrac;
+            float innerW = innerRight - innerLeft;
+            if (innerW < UnitPanelMinW + 160f) return false;
+
+            panelW = Mathf.Min(DossierPanelW, innerW * UnitPanelMaxArtFrac);
+            panelW = Mathf.Clamp(panelW, UnitPanelMinW, innerW - 160f);
+
+            leftFromCanvas = innerLeft - canvas.rect.xMin;
+            rightFromCanvas = canvas.rect.xMax - innerRight;
+            float hudClear = MeasureChurchMainViewTopClear();
+            float bottomClear = FutureUnitDialogBarClear;
+            bottomFromCanvas = Mathf.Max(bottomClear + 8f, innerBottom - canvas.rect.yMin);
+            float artTopClear = canvas.rect.yMax - innerTop;
+            topClear = Mathf.Max(hudClear, artTopClear);
+            return leftFromCanvas > 1f && rightFromCanvas > 1f;
+        }
+
+        void SqueezeChurchBackgroundBesideUnitPanel(RectTransform bg, float hudClear, float bottomClear)
+        {
+            if (bg == null) return;
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            if (canvas == null) return;
+            if (!TryGetFullChurchArtCanvasRect(out Rect art)) return;
+            if (!FitChurchUnitPanelToDrawnArt(out float panelW, out float left, out float right, out _, out _))
+                return;
+
+            string dock = UnitInfoDock.Current;
+            float pewLeft;
+            float pewRight;
+            if (dock == UnitInfoDock.Right)
+            {
+                float panelLeft = canvas.rect.xMax - right - panelW;
+                pewRight = panelLeft - PewWindowGap;
+                pewLeft = art.xMin;
+            }
+            else
+            {
+                float panelRight = canvas.rect.xMin + left + panelW;
+                pewLeft = panelRight + PewWindowGap;
+                pewRight = art.xMax;
+            }
+            float pewBottom = Mathf.Max(canvas.rect.yMin + bottomClear, art.yMin);
+            float pewTop = Mathf.Min(canvas.rect.yMax - hudClear, art.yMax);
+            if (pewRight - pewLeft < 160f || pewTop - pewBottom < 120f) return;
+
+            bg.anchorMin = Vector2.zero;
+            bg.anchorMax = Vector2.one;
+            bg.pivot = new Vector2(0.5f, 0.5f);
+            bg.offsetMin = new Vector2(pewLeft - canvas.rect.xMin, pewBottom - canvas.rect.yMin);
+            bg.offsetMax = new Vector2(pewRight - canvas.rect.xMax, pewTop - canvas.rect.yMax);
+        }
+
+        void AlignParishHelpToPewWindow()
+        {
+            if (parishHelpModal == null) return;
+            var help = parishHelpModal.GetComponent<RectTransform>();
+            var canvas = FindTownCanvasTransform() as RectTransform;
+            if (help == null || canvas == null) return;
+            if (help.parent != canvas) help.SetParent(canvas, false);
+
+            Rect pew = default;
+            bool havePew = false;
+            var bg = FindChurchBackgroundRect();
+            if (bg != null)
+            {
+                if (pewLayout == null) pewLayout = GetComponent<SomersetPewLayout>()
+                                                  ?? FindFirstObjectByType<SomersetPewLayout>();
+                if (pewLayout != null) pewLayout.backgroundRect = bg;
+                if (TryCanvasLocalRect(bg, out Rect bgCanvas))
+                {
+                    Vector2 cMin = Vector2.zero;
+                    Vector2 cMax = Vector2.one;
+                    if (pewLayout != null) pewLayout.GetContentNormalizedRange(out cMin, out cMax);
+                    pew = Rect.MinMaxRect(
+                        Mathf.Lerp(bgCanvas.xMin, bgCanvas.xMax, cMin.x),
+                        Mathf.Lerp(bgCanvas.yMin, bgCanvas.yMax, cMin.y),
+                        Mathf.Lerp(bgCanvas.xMin, bgCanvas.xMax, cMax.x),
+                        Mathf.Lerp(bgCanvas.yMin, bgCanvas.yMax, cMax.y));
+                    havePew = pew.width > 80f && pew.height > 80f;
+                }
+            }
+            if (!havePew && TryGetFullChurchArtCanvasRect(out Rect art))
+            {
+                pew = art;
+                havePew = true;
+            }
+            if (!havePew) return;
+
+            const float inset = 10f;
+            float left = pew.xMin + inset - canvas.rect.xMin;
+            float bottom = pew.yMin + inset - canvas.rect.yMin;
+            float right = canvas.rect.xMax - (pew.xMax - inset);
+            float top = canvas.rect.yMax - (pew.yMax - inset);
+            help.anchorMin = Vector2.zero;
+            help.anchorMax = Vector2.one;
+            help.pivot = new Vector2(0.5f, 0.5f);
+            help.offsetMin = new Vector2(left, bottom);
+            help.offsetMax = new Vector2(-right, -top);
+            if (parishHelpBody != null)
+            {
+                parishHelpBody.fontSize = 20f;
+                parishHelpBody.textWrappingMode = TextWrappingModes.Normal;
+                parishHelpBody.overflowMode = TextOverflowModes.Overflow;
             }
         }
 
@@ -8880,6 +9174,8 @@ public class SomersetChurchUI : MonoBehaviour
             go.GetComponent<Button>().onClick.AddListener(() => ToggleParishHelp());
         }
 
+        const int ParishHelpSortOrder = 260; // > HUD 250; < MainMenu 29000
+
         void ToggleParishHelp()
         {
             EnsureParishHelpModal();
@@ -8887,21 +9183,58 @@ public class SomersetChurchUI : MonoBehaviour
             if (parishHelpModal != null) parishHelpModal.SetActive(open);
             GameLoopManager.Instance?.HoldTownClockForOverlay(
                 GameLoopManager.Instance != null && GameLoopManager.Instance.churchIntroOpen, open);
-            if (open) RefreshParishHelpBody();
+            if (open)
+            {
+                RefreshParishHelpBody();
+                AlignParishHelpToPewWindow();
+                RaiseParishHelpInFront();
+            }
+        }
+
+        void CloseParishHelp()
+        {
+            if (parishHelpModal != null) parishHelpModal.SetActive(false);
+            var loop = GameLoopManager.Instance ?? GameLoopManager.Resolve();
+            if (loop != null)
+                loop.HoldTownClockForOverlay(loop.churchIntroOpen, false);
+        }
+
+        void RaiseParishHelpInFront()
+        {
+            if (parishHelpModal == null) return;
+            AlignParishHelpToPewWindow();
+            parishHelpModal.transform.SetAsLastSibling();
+            var canvas = parishHelpModal.GetComponent<Canvas>();
+            if (canvas == null) canvas = parishHelpModal.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            if (canvas.sortingOrder < ParishHelpSortOrder)
+                canvas.sortingOrder = ParishHelpSortOrder;
+            if (parishHelpModal.GetComponent<GraphicRaycaster>() == null)
+                parishHelpModal.AddComponent<GraphicRaycaster>();
         }
 
         void EnsureParishHelpModal()
         {
-            if (parishHelpModal != null) return;
+            if (parishHelpModal != null)
+            {
+                if (parishHelpModal.activeSelf)
+                {
+                    AlignParishHelpToPewWindow();
+                    RaiseParishHelpInFront();
+                }
+                return;
+            }
             Transform parent = FindTownCanvasTransform() ?? transform;
             parishHelpModal = new GameObject("ParishLedgerHelp", typeof(RectTransform), typeof(Image));
             parishHelpModal.transform.SetParent(parent, false);
             var rt = parishHelpModal.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.18f, 0.16f);
-            rt.anchorMax = new Vector2(0.82f, 0.84f);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             parishHelpModal.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.05f, 0.97f);
+            AlignParishHelpToPewWindow();
+            RaiseParishHelpInFront();
             string[] tabs = { "Gold & Bounties", "Intel & Knight's Valor", "Legends vs Draft", "Rows & Stars" };
             for (int i = 0; i < tabs.Length; i++)
             {
@@ -8933,7 +9266,7 @@ public class SomersetChurchUI : MonoBehaviour
             bodyRt.offsetMin = Vector2.zero;
             bodyRt.offsetMax = Vector2.zero;
             parishHelpBody = body.GetComponent<TextMeshProUGUI>();
-            parishHelpBody.fontSize = 18f;
+            parishHelpBody.fontSize = 20f;
             parishHelpBody.alignment = TextAlignmentOptions.TopLeft;
             parishHelpBody.textWrappingMode = TextWrappingModes.Normal;
             parishHelpBody.overflowMode = TextOverflowModes.Overflow;
@@ -8957,6 +9290,7 @@ public class SomersetChurchUI : MonoBehaviour
             ctmp.alignment = TextAlignmentOptions.Center;
             close.GetComponent<Button>().onClick.AddListener(() => ToggleParishHelp());
             parishHelpModal.SetActive(false);
+            RaiseParishHelpInFront();
         }
 
         void RefreshParishHelpBody()
@@ -8986,7 +9320,10 @@ public class SomersetChurchUI : MonoBehaviour
             else if (churchIntroModal != null && churchIntroModal.activeSelf)
                 churchIntroModal.SetActive(false);
 
-            if (loop.parishHelpOpen && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space)))
+            // Esc / Menu Esc close the ? panel through AnyFloatingModalOpen, same as the other pop-ups.
+            if (parishHelpModal != null && parishHelpModal.activeSelf)
+                RaiseParishHelpInFront();
+            if (loop.parishHelpOpen && Input.GetKeyDown(KeyCode.Space))
                 ToggleParishHelp();
         }
 
@@ -9113,6 +9450,8 @@ public class SomersetChurchUI : MonoBehaviour
             UpdateChurchHoverDock();
             UpdateUnitInfoHoldExtra();
             KeepChurchMainViewVisible();
+            if (parishHelpModal != null && parishHelpModal.activeSelf)
+                RaiseParishHelpInFront();
             // Right mouse button removes the church unit info. Hover and pointer exit keep the side column.
             if (Input.GetMouseButtonDown(1)
                 && ChurchTownMainViewActive()
