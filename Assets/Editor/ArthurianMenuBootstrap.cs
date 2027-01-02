@@ -1,3 +1,4 @@
+// tip: church-panel-heart-clear — Diagnose checks unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Diagnose checks church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Diagnose checks boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
@@ -1653,6 +1654,12 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "FormatUniformChurchUnitInfo", "UnitPanelButtonHint");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "UnitInfoHoldSeconds", "LayoutChurchUnitPanelChildren");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "MeasureChurchMainViewTopClear", "SettleChurchUnitPanelUnderBars");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "church-panel-heart-clear", "KnownParishHudStripBottom");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "KeepFavoriteHeartInsideUnitPanel", "ClampChurchUnitPanelBelowSecondaryBar");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "church-panel-heart-clear", "FavoriteHeartToggle");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "church-panel-heart-clear", "OptionsUnitPanelLeft");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownsfolkPortraitView.cs", "church-panel-heart-clear", "DossierPortraitSize");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/ChurchStageUIController.cs", "church-panel-heart-clear", "SomersetChurchUI");
         CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "church-pew-mainview-layout", "FormatUniformChurchUnitInfo");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/MainMenuUI.cs", "OptionsUnitPanelLeft", "OptionsUnitPanelRight");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/TownsfolkPortraitView.cs", "church-pew-mainview-layout", "DossierPortraitSize");
