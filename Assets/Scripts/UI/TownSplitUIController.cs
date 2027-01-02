@@ -889,7 +889,8 @@ namespace ArthurianAutobattler
 
             if (dossierStatsText != null)
             {
-                dossierStatsText.text = selectedRecruit.GetDisplayDescription(grudge, discount);
+                // tip: unit-info-trim-after-front — the shared church unit info box stops after FRONT or BACK.
+                dossierStatsText.text = selectedRecruit.FormatUniformChurchUnitInfo(grudge, discount, false);
                 dossierStatsText.textWrappingMode = TextWrappingModes.Normal;
                 dossierStatsText.overflowMode = TextOverflowModes.Overflow;
             }
