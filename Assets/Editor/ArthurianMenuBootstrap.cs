@@ -1,3 +1,4 @@
+// tip: unit-info-button-slots — Diagnose requires Unit info button ids on UiButtonDesignProfile and the Tab 9 Unit info list; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Diagnose rejects the art-crop church squeeze and requires unit panel content inset; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — Diagnose rejects StageLayoutProfileEnsure that still contains typeof(ArthurianCharacterDatabaseEditor); SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — Diagnose rejects wide help anchors and a unit panel still docked to the screen edge; SoftPromote Persist untouched.
@@ -1592,6 +1593,26 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-panel-content-inset", "character-db-editor-cs0246");
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-panel-content-inset", "character-db-editor-cs0246");
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-panel-content-inset", "character-db-editor-cs0246");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", "unit-info-button-slots", "DrawUnitInfoButtonSlots");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "unit-info-button-slots", "unit-recruit");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "unit-info-button-slots", "unit-speed");
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightPackageVersion.cs", "unit-info-button-slots", "unit-info-button-slots");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-recruit", "HireBtn");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-scout", "ScoutBtn");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-investigate", "InvestigateBtn");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-full-report", "FullReportBtn");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-bookmark", "Mediate");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-sell", "DismissBtn");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-attack", "TrainATK");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-hp", "TrainHP");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/Data/GameDataTypes.cs", "unit-speed", "TrainSPD");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "DrawUnitInfoButtonSlots", "Unit info buttons");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "HireBtn", "ScoutBtn");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "InvestigateBtn", "FullReportBtn");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "Mediate", "DismissBtn");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "TrainATK", "TrainHP");
+        CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianArtArchitectWindow.cs", "TrainSPD", "Save Unit info buttons");
+        CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "unit-info-button-slots", "ReapplyUnitInfoButtonDesigns");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianCharacterDatabaseEditor.cs", "class ArthurianCharacterDatabaseEditor", "EnsureDatabaseAsset");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianStageLayoutProfileEnsure.cs", "ResolveCharacterDatabaseEditorType", "character-db-editor-cs0246");
         // tip: character-db-editor-cs0246 — reject Ensure that still hard-references the optional helper type.

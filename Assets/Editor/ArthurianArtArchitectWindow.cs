@@ -1,3 +1,4 @@
+// tip: unit-info-button-slots — Tab 9 Unit info lists Recruit, Scout, Investigate, Full Report, Bookmark, Sell, Attack, HP, and Speed; SoftPromote Persist untouched.
 // tip: battle-flip-removal — battle Flip Good / Flip Evil HUD buttons are gone; automatic good/evil facing stays; SoftPromote Persist untouched.
 // tip: battle-action-hud — unit battle actions sit far top-right at 17pt; combat legend sits top-left; SoftPromote Persist untouched.
 // tip: victory-screen-layout — wave victory matches the five-panel sketch; larger titles and End Run / Next Night; SoftPromote Persist untouched.
@@ -376,6 +377,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
     int uiPanelSectionFilter;
     bool uiPanelUnsaved;
     string uiPanelStatus = "";
+    int uiUnitInfoButtonSelected;
 
     // ── Tab 10: HUD & Menu Buttons ─────────────────────────────────────────
     UiButtonDesignProfile uiButtonDesignProfile;
@@ -7989,6 +7991,18 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (string.Equals(id, "hud-warband", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(160f, 60f);
         if (string.Equals(id, "hud-awards", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(128f, 60f);
         if (string.Equals(id, "hud-march", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(196f, 60f);
+        if (string.Equals(id, "unit-recruit", StringComparison.OrdinalIgnoreCase)) return FormatArtPx(444f, 46f);
+        if (string.Equals(id, "unit-bookmark", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(id, "unit-sell", StringComparison.OrdinalIgnoreCase))
+            return FormatArtPx(217f, 44f);
+        if (string.Equals(id, "unit-attack", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(id, "unit-hp", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(id, "unit-speed", StringComparison.OrdinalIgnoreCase))
+            return FormatArtPx(141f, 44f);
+        if (string.Equals(id, "unit-scout", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(id, "unit-investigate", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(id, "unit-full-report", StringComparison.OrdinalIgnoreCase))
+            return FormatArtPx(141f, 42f);
         if (string.Equals(id, "victory-next-night", StringComparison.OrdinalIgnoreCase)
             || string.Equals(id, "victory-end-run", StringComparison.OrdinalIgnoreCase))
             return FormatArtPx(156f, 34f);
@@ -8009,6 +8023,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             + "corner left-bottom, corner left-top, corner right-top, corner right-bottom, plus background color.\n"
             + "Suggested art sizes sit next to each panel and slice. Sizes are Play Mode pixels at 1920×1080.\n"
             + "Accepts png, jpeg, and jpg. Preview windows show unsaved changes. Save UI Panels writes Play Mode.\n"
+            + "Unit info buttons Recruit (HireBtn), Scout (ScoutBtn), Investigate (InvestigateBtn), Full Report (FullReportBtn), Bookmark (Mediate), Sell (DismissBtn), Attack (TrainATK), HP (TrainHP), and Speed (TrainSPD) sit with the Unit info panel.\n"
             + "Tabs 1–8 stay. HUD button label stays Legends.",
             MessageType.Info);
 
@@ -8025,8 +8040,10 @@ public class ArthurianArtArchitectWindow : EditorWindow
         if (GUILayout.Button("Save UI Panels", GUILayout.Height(28)))
         {
             PersistUiPanelDesignProfile("SaveButton");
+            PersistUiButtonDesignProfile("SaveUnitInfoButtons");
             uiPanelUnsaved = false;
-            uiPanelStatus = "Saved UI panels. Play Mode will use this design.";
+            uiButtonUnsaved = false;
+            uiPanelStatus = "Saved UI panels and Unit info buttons. Play Mode will use this design.";
         }
         if (GUILayout.Button("Open Preview Window", GUILayout.Height(28)))
             OpenSelectedPanelPreview();
@@ -8113,10 +8130,118 @@ public class ArthurianArtArchitectWindow : EditorWindow
                     uiPanelStatus = "Preview updated. Click Save UI Panels to write the design.";
                     SomersetUiPanelPreviewWindow.RepaintOpen();
                 }
+                if (string.Equals(panel.id, "unit-info", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(panel.targetObjectName, "Panel_Dossier", StringComparison.Ordinal))
+                    DrawUnitInfoButtonSlots();
             }
             EditorGUILayout.EndVertical();
         }
         EditorGUILayout.EndScrollView();
+    }
+
+    void DrawUnitInfoButtonSlots()
+    {
+        // tip: unit-info-button-slots — Unit info button controls live on Tab 9 with Panel_Dossier.
+        if (uiButtonDesignProfile == null)
+            uiButtonDesignProfile = EnsureUiButtonDesignAsset();
+        uiButtonDesignProfile?.EnsureDefaults();
+        if (uiButtonDesignProfile == null || uiButtonDesignProfile.buttons == null) return;
+
+        EditorGUILayout.Space(8f);
+        EditorGUILayout.LabelField("Unit info buttons", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Recruit HireBtn, Scout ScoutBtn, Investigate InvestigateBtn, Full Report FullReportBtn, Bookmark Mediate, Sell DismissBtn, Attack TrainATK, HP TrainHP, Speed TrainSPD.\n"
+            + "Change the label, font, font style, size, color, and button fill png/jpg. Live cost text stays live unless Apply title is on.\n"
+            + "Save UI Panels writes these buttons to Play Mode.",
+            MessageType.Info);
+        if (GUILayout.Button("Save Unit info buttons", GUILayout.Height(26)))
+        {
+            PersistUiPanelDesignProfile("SaveUnitInfoButtons");
+            PersistUiButtonDesignProfile("SaveUnitInfoButtons");
+            uiPanelUnsaved = false;
+            uiButtonUnsaved = false;
+            uiPanelStatus = "Saved Unit info buttons. Play Mode will use this design.";
+        }
+
+        int shown = 0;
+        for (int i = 0; i < uiButtonDesignProfile.buttons.Count; i++)
+        {
+            var btn = uiButtonDesignProfile.buttons[i];
+            if (!UiButtonDesignProfile.IsUnitInfoButton(btn)) continue;
+            bool selected = uiUnitInfoButtonSelected == i;
+            EditorGUILayout.BeginVertical(selected ? EditorStyles.helpBox : "box");
+            EditorGUILayout.BeginHorizontal();
+            string label = (string.IsNullOrEmpty(btn.title) ? btn.displayName : btn.title) + "  (" + btn.objectName + ")";
+            if (GUILayout.Toggle(selected, label, EditorStyles.foldoutHeader) && !selected)
+                uiUnitInfoButtonSelected = i;
+            GUILayout.FlexibleSpace();
+            GUILayout.Label("Suggested art " + SuggestedButtonArtSize(btn), EditorStyles.miniLabel, GUILayout.Width(160));
+            GUILayout.Label(btn.font != null ? "FONT" : "default", EditorStyles.miniLabel, GUILayout.Width(64));
+            EditorGUILayout.EndHorizontal();
+            if (uiUnitInfoButtonSelected == i)
+            {
+                EditorGUI.BeginChangeCheck();
+                btn.displayName = EditorGUILayout.TextField("Button name", btn.displayName);
+                EditorGUILayout.LabelField("Play Mode object", btn.objectName);
+                btn.applyTitle = EditorGUILayout.Toggle("Apply title", btn.applyTitle);
+                btn.title = EditorGUILayout.TextField("Title", btn.title);
+                btn.font = (TMP_FontAsset)EditorGUILayout.ObjectField("Font", btn.font, typeof(TMP_FontAsset), false);
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Import TTF / OTF font", GUILayout.Width(160)))
+                {
+                    var imported = ImportUiDesignFont(btn);
+                    if (imported != null)
+                    {
+                        btn.font = imported;
+                        btn.fontPath = AssetDatabase.GetAssetPath(imported);
+                        uiPanelStatus = "Imported font → " + btn.fontPath;
+                    }
+                }
+                EditorGUILayout.EndHorizontal();
+                EditorGUI.BeginChangeCheck();
+                btn.fontStyle = (UiButtonFontStyle)EditorGUILayout.EnumPopup("Font style", btn.fontStyle);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontStyle = true;
+                btn.applyFontStyle = EditorGUILayout.Toggle("Apply font style", btn.applyFontStyle);
+                EditorGUI.BeginChangeCheck();
+                btn.fontSize = EditorGUILayout.Slider("Font size", btn.fontSize <= 1f ? 18f : btn.fontSize, 10f, 48f);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontSize = true;
+                btn.applyFontSize = EditorGUILayout.Toggle("Apply font size", btn.applyFontSize);
+                EditorGUI.BeginChangeCheck();
+                btn.fontColor = EditorGUILayout.ColorField("Font color", btn.fontColor);
+                if (EditorGUI.EndChangeCheck()) btn.applyFontColor = true;
+                btn.applyFontColor = EditorGUILayout.Toggle("Apply font color", btn.applyFontColor);
+                btn.fillSprite = (Sprite)EditorGUILayout.ObjectField(
+                    "Button fill (png/jpg)  ·  Suggested art " + SuggestedButtonArtSize(btn),
+                    btn.fillSprite, typeof(Sprite), false);
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Import fill png/jpg", GUILayout.Width(150)))
+                {
+                    var fill = ImportUiDesignImage("fill for " + btn.id);
+                    if (fill != null)
+                    {
+                        btn.fillSprite = fill;
+                        btn.fillPath = AssetDatabase.GetAssetPath(fill);
+                    }
+                }
+                EditorGUILayout.EndHorizontal();
+                DrawButtonPreview(btn);
+                if (GUILayout.Button("Open Preview Window"))
+                    SomersetUiButtonPreviewWindow.Open(btn);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    uiPanelUnsaved = true;
+                    uiButtonUnsaved = true;
+                    uiPanelStatus = "Preview updated. Click Save UI Panels to write the Unit info buttons.";
+                    SomersetUiButtonPreviewWindow.RepaintOpen();
+                }
+            }
+            EditorGUILayout.EndVertical();
+            shown++;
+        }
+        if (shown == 0)
+            EditorGUILayout.HelpBox("Unit info buttons are missing from UiButtonDesignProfile. Reopen this tab to restore Recruit, Scout, Investigate, Full Report, Bookmark, Sell, Attack, HP, and Speed.", MessageType.Warning);
     }
 
     static readonly string[] UiPanelSectionKeys = { "", "unit-info", "quest", "warband", "slots", "victory", "battle-legend", "other" };
@@ -8240,7 +8365,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
             "Design HUD and menu buttons. Customize the title, font asset, font style, size, and color.\n"
             + "Suggested art sizes sit next to each button fill. Sizes are Play Mode pixels at 1920×1080.\n"
             + "The HUD Legends button title stays Legends. Live Warband and Awards counts stay live until Apply title is on.\n"
-            + "Play Mode reads UiButtonDesignProfile in Resources. Tabs 1–9 stay.",
+            + "Unit info buttons are on Tab 9 with the Unit info panel. Play Mode reads UiButtonDesignProfile in Resources. Tabs 1–9 stay.",
             MessageType.Info);
 
         uiButtonDesignProfile = (UiButtonDesignProfile)EditorGUILayout.ObjectField(
@@ -8297,6 +8422,7 @@ public class ArthurianArtArchitectWindow : EditorWindow
         {
             var btn = uiButtonDesignProfile.buttons[i];
             if (btn == null) continue;
+            if (UiButtonDesignProfile.IsUnitInfoButton(btn)) continue;
             bool selected = uiButtonSelected == i;
             EditorGUILayout.BeginVertical(selected ? EditorStyles.helpBox : "box");
             EditorGUILayout.BeginHorizontal();

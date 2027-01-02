@@ -1,3 +1,4 @@
+// tip: unit-info-button-slots — Force Sync lands Unit info button controls on Tab 9 with Panel_Dossier; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — Force Sync restores the pre-shrink church side column and keeps unit info inside the panel border; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — Force Sync restores ArthurianCharacterDatabaseEditor.cs and rejects StageLayoutProfileEnsure that still names that type; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — Force Sync lands the unit panel inside church art and ParishLedgerHelp on the pew window; SoftPromote Persist untouched.
@@ -1592,6 +1593,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-panel-content-inset", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
+                || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -2109,7 +2112,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("HudLegendsTitle", StringComparison.Ordinal) < 0
                 || body.IndexOf("applyBackgroundColor", StringComparison.Ordinal) < 0
                 || body.IndexOf("SlotsPanel", StringComparison.Ordinal) < 0
-                || body.IndexOf("LegendPanel", StringComparison.Ordinal) < 0)
+                || body.IndexOf("LegendPanel", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-recruit", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-scout", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-investigate", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-full-report", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-bookmark", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-sell", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-attack", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-hp", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-speed", StringComparison.Ordinal) < 0
+                || body.IndexOf("HireBtn", StringComparison.Ordinal) < 0
+                || body.IndexOf("TrainSPD", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing UiPanelDesignProfile / UiButtonDesignProfile / SomersetUiDesignApplier";
                 return false;
@@ -2381,7 +2395,18 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || body.IndexOf("Accepts png, jpeg, and jpg", StringComparison.Ordinal) < 0
                 || body.IndexOf("SomersetUiPanelPreviewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("SlotsPanel", StringComparison.Ordinal) < 0
-                || body.IndexOf("Suggested art", StringComparison.Ordinal) < 0)
+                || body.IndexOf("Suggested art", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawUnitInfoButtonSlots", StringComparison.Ordinal) < 0
+                || body.IndexOf("Unit info buttons", StringComparison.Ordinal) < 0
+                || body.IndexOf("HireBtn", StringComparison.Ordinal) < 0
+                || body.IndexOf("ScoutBtn", StringComparison.Ordinal) < 0
+                || body.IndexOf("InvestigateBtn", StringComparison.Ordinal) < 0
+                || body.IndexOf("FullReportBtn", StringComparison.Ordinal) < 0
+                || body.IndexOf("Mediate", StringComparison.Ordinal) < 0
+                || body.IndexOf("DismissBtn", StringComparison.Ordinal) < 0
+                || body.IndexOf("TrainATK", StringComparison.Ordinal) < 0
+                || body.IndexOf("TrainHP", StringComparison.Ordinal) < 0
+                || body.IndexOf("TrainSPD", StringComparison.Ordinal) < 0)
             {
                 why = "Architect Tab 7/8/9/10 missing Combat Timeline, Playlist, UI Panels, or HUD buttons";
                 return false;
@@ -4786,6 +4811,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 || text.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
                 || text.IndexOf("unit-panel-content-inset", StringComparison.Ordinal) < 0
                 || text.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
+                || text.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
+                || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -6317,6 +6344,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                         || text.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
                         || text.IndexOf("unit-panel-content-inset", StringComparison.Ordinal) < 0
                         || text.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
+                        || text.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
+                        || text.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                         || text.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || text.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || text.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -8287,6 +8316,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                    && body.Contains("ParishHelpPanelIsOpen")
                    && body.Contains("unit-panel-content-inset")
                    && body.Contains("UnitPanelContentInset")
+                   && body.Contains("unit-info-button-slots")
+                   && body.Contains("ReapplyUnitInfoButtonDesigns")
                    && body.Contains("min.x = panelW + pad * 2f")
                    && body.Contains("AlignParishHelpToPewWindow")
                    && body.Contains("panelRt.offsetMin = new Vector2(pad, bottomClear + pad);")
@@ -9255,7 +9286,11 @@ static string DownloadTipLadderRawMain(string rel, out string source)
             || !body.Contains("Preview Closing Story")
             || !body.Contains("SomersetUiPanelPreviewWindow")
             || !body.Contains("SlotsPanel")
-            || !body.Contains("Suggested art"))
+            || !body.Contains("Suggested art")
+            || !body.Contains("DrawUnitInfoButtonSlots")
+            || !body.Contains("Unit info buttons")
+            || !body.Contains("HireBtn")
+            || !body.Contains("TrainSPD"))
             return false;
         if (!body.Contains("Sheet Splicer")) return false;
         if (!body.Contains("Manual Box Crop")) return false;
@@ -9483,6 +9518,8 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                           && body.Contains("DrawUiPanelsTab")
                           && body.Contains("10 · HUD & Menu Buttons")
                           && body.Contains("DrawHudButtonsTab")
+                          && body.Contains("DrawUnitInfoButtonSlots")
+                          && body.Contains("Unit info buttons")
                           && body.Contains("11 · Story Mode")
                           && StoryModeTabLivesOnArchitectWindow(body)
                           && body.Contains("SomersetUiPanelPreviewWindow")

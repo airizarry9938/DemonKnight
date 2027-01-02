@@ -9760,6 +9760,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
         public string id = "";
         public string displayName = "";
         public string objectName = "";
+        public string section = "";
         public string title = "";
         public bool lockTitle;
         public TMP_FontAsset font;
@@ -9794,6 +9795,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
 
     /// <summary>
     /// Architect Tab 10 HUD / menu button designs. Resources path: UiButtonDesignProfile.
+    /// Unit info action buttons are edited on Tab 9 with the Unit info panel.
     /// HUD Legends title stays Legends.
     /// </summary>
     [CreateAssetMenu(fileName = "UiButtonDesignProfile", menuName = "DemonKnight/UI Button Design Profile")]
@@ -9830,9 +9832,72 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
             EnsureButton("menu-close", "Menu Return to Church", "Close", "Return to Church", false, true);
             EnsureButton("victory-next-night", "Victory Next Night", "NextNight", "Next Night", false, true);
             EnsureButton("victory-end-run", "Victory End Run", "EndRun", "End Run", false, true);
+            // tip: unit-info-button-slots — church unit info action buttons. Live cost text stays live unless Apply title is on.
+            EnsureButton("unit-recruit", "Recruit", "HireBtn", "Recruit", false, false, "unit-info");
+            EnsureButton("unit-scout", "Scout", "ScoutBtn", "Scout", false, false, "unit-info");
+            EnsureButton("unit-investigate", "Investigate", "InvestigateBtn", "Investigate", false, false, "unit-info");
+            EnsureButton("unit-full-report", "Full Report", "FullReportBtn", "Full Report", false, false, "unit-info");
+            EnsureButton("unit-bookmark", "Bookmark", "Mediate", "Bookmark", false, false, "unit-info");
+            EnsureButton("unit-sell", "Sell", "DismissBtn", "Sell", false, false, "unit-info");
+            EnsureButton("unit-attack", "Attack", "TrainATK", "Attack", false, false, "unit-info");
+            EnsureButton("unit-hp", "HP", "TrainHP", "HP", false, false, "unit-info");
+            EnsureButton("unit-speed", "Speed", "TrainSPD", "Speed", false, false, "unit-info");
+        }
+
+        public static bool IsUnitInfoButton(UiButtonDesign button)
+        {
+            if (button == null) return false;
+            if (string.Equals(button.section, "unit-info", StringComparison.OrdinalIgnoreCase)) return true;
+            string id = button.id ?? "";
+            return id.StartsWith("unit-", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string CanonicalUnitButtonName(string objectName)
+        {
+            if (string.IsNullOrEmpty(objectName)) return objectName ?? "";
+            if (string.Equals(objectName, "Bookmark", StringComparison.Ordinal)
+                || string.Equals(objectName, "Negotiate", StringComparison.Ordinal))
+                return "Mediate";
+            if (string.Equals(objectName, "SellBtn", StringComparison.Ordinal))
+                return "DismissBtn";
+            if (string.Equals(objectName, "TrainRanged", StringComparison.Ordinal))
+                return "TrainATK";
+            if (string.Equals(objectName, "TrainTank", StringComparison.Ordinal))
+                return "TrainHP";
+            return objectName;
+        }
+
+        public UiButtonDesign FindButtonByObjectName(string objectName)
+        {
+            EnsureLists();
+            string want = CanonicalUnitButtonName(objectName);
+            if (string.IsNullOrEmpty(want)) return null;
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                var b = buttons[i];
+                if (b == null || string.IsNullOrEmpty(b.objectName)) continue;
+                if (string.Equals(CanonicalUnitButtonName(b.objectName), want, StringComparison.Ordinal))
+                    return b;
+            }
+            return null;
         }
 
         void EnsureButton(string id, string displayName, string objectName, string title, bool lockTitle, bool applyTitle)
+        {
+            EnsureButton(id, displayName, objectName, title, lockTitle, applyTitle, SectionForButtonId(id));
+        }
+
+        static string SectionForButtonId(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return "";
+            if (id.StartsWith("unit-", StringComparison.OrdinalIgnoreCase)) return "unit-info";
+            if (id.StartsWith("hud-", StringComparison.OrdinalIgnoreCase)) return "hud";
+            if (id.StartsWith("menu-", StringComparison.OrdinalIgnoreCase)) return "menu";
+            if (id.StartsWith("victory-", StringComparison.OrdinalIgnoreCase)) return "victory";
+            return "";
+        }
+
+        void EnsureButton(string id, string displayName, string objectName, string title, bool lockTitle, bool applyTitle, string section)
         {
             for (int i = 0; i < buttons.Count; i++)
             {
@@ -9841,6 +9906,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 if (!string.Equals(b.id, id, StringComparison.OrdinalIgnoreCase)) continue;
                 if (string.IsNullOrEmpty(b.displayName)) b.displayName = displayName;
                 if (string.IsNullOrEmpty(b.objectName)) b.objectName = objectName;
+                if (string.IsNullOrEmpty(b.section)) b.section = section;
                 if (lockTitle)
                 {
                     b.lockTitle = true;
@@ -9856,6 +9922,7 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 id = id,
                 displayName = displayName,
                 objectName = objectName,
+                section = section,
                 title = lockTitle ? HudLegendsTitle : title,
                 lockTitle = lockTitle,
                 applyTitle = lockTitle || applyTitle,
@@ -10316,7 +10383,9 @@ public partial class MusicPlaylistPlayer : MonoBehaviour
                 {
                     var btn = buttons[b];
                     if (btn == null) continue;
-                    if (!string.Equals(btn.gameObject.name, design.objectName, StringComparison.Ordinal)) continue;
+                    string liveName = UiButtonDesignProfile.CanonicalUnitButtonName(btn.gameObject.name);
+                    string designName = UiButtonDesignProfile.CanonicalUnitButtonName(design.objectName);
+                    if (!string.Equals(liveName, designName, StringComparison.Ordinal)) continue;
                     ApplyButtonDesign(btn, design);
                 }
             }
