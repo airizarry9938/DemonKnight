@@ -1,3 +1,4 @@
+// tip: unit-info-button-slots — TipEscape requires Unit info button ids and Tab 9 Unit info button controls; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — TipEscape rejects the letterboxed church squeeze and requires unit info inset inside the panel; SoftPromote Persist untouched.
 // tip: character-db-editor-cs0246 — TipEscape rejects StageLayoutProfileEnsure that still names ArthurianCharacterDatabaseEditor at compile time; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — TipEscape requires the unit panel inside drawn church art and help aligned to the pew window; SoftPromote Persist untouched.
@@ -1525,6 +1526,8 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("ParishHelpPanelIsOpen", StringComparison.Ordinal) < 0
                 || body.IndexOf("unit-panel-content-inset", StringComparison.Ordinal) < 0
                 || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
+                || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                 || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                 || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                 || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0
@@ -1697,7 +1700,16 @@ public static class DemonKnightTipEscape
             if (body.IndexOf("class UiPanelDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("class UiButtonDesignProfile", StringComparison.Ordinal) < 0
                 || body.IndexOf("partial class SomersetUiDesignApplier", StringComparison.Ordinal) < 0
-                || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0)
+                || body.IndexOf("architect-ui-playmode-apply", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-recruit", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-scout", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-investigate", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-full-report", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-bookmark", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-sell", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-attack", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-hp", StringComparison.Ordinal) < 0
+                || body.IndexOf("unit-speed", StringComparison.Ordinal) < 0)
             {
                 why = "GameDataTypes missing Tab 9/10 UI design profiles";
                 return false;
@@ -1757,7 +1769,11 @@ public static class DemonKnightTipEscape
                 || body.IndexOf("DrawUiPanelsTab", StringComparison.Ordinal) < 0
                 || body.IndexOf("9 · UI Panels", StringComparison.Ordinal) < 0
                 || body.IndexOf("DrawHudButtonsTab", StringComparison.Ordinal) < 0
-                || body.IndexOf("10 · HUD & Menu Buttons", StringComparison.Ordinal) < 0)
+                || body.IndexOf("10 · HUD & Menu Buttons", StringComparison.Ordinal) < 0
+                || body.IndexOf("DrawUnitInfoButtonSlots", StringComparison.Ordinal) < 0
+                || body.IndexOf("Unit info buttons", StringComparison.Ordinal) < 0
+                || body.IndexOf("HireBtn", StringComparison.Ordinal) < 0
+                || body.IndexOf("TrainSPD", StringComparison.Ordinal) < 0)
             {
                 why = "Architect missing Tab 7 Combat Timeline, Tab 8 Playlist, Tab 9 UI Panels, or Tab 10 HUD buttons";
                 return false;
@@ -3134,6 +3150,8 @@ public static class DemonKnightTipEscape
                         || body.IndexOf("ParishHelpSortOrder", StringComparison.Ordinal) < 0
                         || body.IndexOf("unit-panel-content-inset", StringComparison.Ordinal) < 0
                         || body.IndexOf("UnitPanelContentInset", StringComparison.Ordinal) < 0
+                        || body.IndexOf("unit-info-button-slots", StringComparison.Ordinal) < 0
+                        || body.IndexOf("ReapplyUnitInfoButtonDesigns", StringComparison.Ordinal) < 0
                         || body.IndexOf("min.x = panelW + pad * 2f", StringComparison.Ordinal) < 0
                         || body.IndexOf("AlignParishHelpToPewWindow", StringComparison.Ordinal) < 0
                         || body.IndexOf("rt.anchorMin = new Vector2(0.18f, 0.16f);", StringComparison.Ordinal) >= 0

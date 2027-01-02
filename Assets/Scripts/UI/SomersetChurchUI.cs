@@ -1,3 +1,4 @@
+// tip: unit-info-button-slots — church unit info buttons keep saved Tab 9 fill, font, and label after live text rewrites; SoftPromote Persist untouched.
 // tip: unit-panel-content-inset — church and pews keep the pre-shrink side-column size; unit info content stays inside the panel border; SoftPromote Persist untouched.
 // tip: unit-info-art-help-pew — unit panel sits inside the drawn church art; ParishLedgerHelp aligns to the pew window; SoftPromote Persist untouched.
 // tip: menu-esc-parish-help — ParishLedgerHelp draws above the unit panel, secondary bar, and HUD; Esc closes it before the main menu; SoftPromote Persist untouched.
@@ -1101,6 +1102,7 @@ public class SomersetChurchUI : MonoBehaviour
                     btn.onClick = new Button.ButtonClickedEvent();
                     btn.onClick.AddListener(SellSelected);
                     ApplyHudButtonLabel(btn, "Sell");
+                    ReapplyUnitInfoButtonDesigns();
                 }
             }
             var close = root.Find("DossierCloseX");
@@ -2246,8 +2248,71 @@ public class SomersetChurchUI : MonoBehaviour
         private static void ApplyHudButtonLabel(Button button, string label)
         {
             if (button == null || string.IsNullOrEmpty(label)) return;
+            if (UnitInfoButtonKeepsSavedTitle(button)) return;
             var tmp = button.GetComponentInChildren<TextMeshProUGUI>();
             if (tmp != null && tmp.text != label) tmp.text = label;
+        }
+
+        /// <summary>
+        /// tip: unit-info-button-slots — live Recruit / Scout / train / Bookmark / Sell text stays live
+        /// unless Tab 9 Apply title is on, matching Warband and Awards.
+        /// </summary>
+        static bool UnitInfoButtonKeepsSavedTitle(Button button)
+        {
+            if (button == null) return false;
+            string name = UiButtonDesignProfile.CanonicalUnitButtonName(button.gameObject.name);
+            if (!IsUnitInfoActionObject(name)) return false;
+            try
+            {
+                var profile = UiButtonDesignProfile.Load();
+                var design = profile != null ? profile.FindButtonByObjectName(name) : null;
+                return design != null && design.applyTitle && !string.IsNullOrEmpty(design.title);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        static bool IsUnitInfoActionObject(string objectName)
+        {
+            return string.Equals(objectName, "HireBtn", StringComparison.Ordinal)
+                || string.Equals(objectName, "ScoutBtn", StringComparison.Ordinal)
+                || string.Equals(objectName, "InvestigateBtn", StringComparison.Ordinal)
+                || string.Equals(objectName, "FullReportBtn", StringComparison.Ordinal)
+                || string.Equals(objectName, "Mediate", StringComparison.Ordinal)
+                || string.Equals(objectName, "DismissBtn", StringComparison.Ordinal)
+                || string.Equals(objectName, "TrainATK", StringComparison.Ordinal)
+                || string.Equals(objectName, "TrainHP", StringComparison.Ordinal)
+                || string.Equals(objectName, "TrainSPD", StringComparison.Ordinal);
+        }
+
+        void ReapplyUnitInfoButtonDesigns()
+        {
+            if (dossierModal == null) return;
+            UiButtonDesignProfile profile = null;
+            try { profile = UiButtonDesignProfile.Load(); }
+            catch { profile = null; }
+            if (profile == null) return;
+            profile.EnsureDefaults();
+            var root = dossierModal.transform;
+            string[] names =
+            {
+                "HireBtn", "ScoutBtn", "InvestigateBtn", "FullReportBtn",
+                "Mediate", "Bookmark", "Negotiate", "DismissBtn", "SellBtn",
+                "TrainATK", "TrainHP", "TrainSPD", "TrainRanged", "TrainTank"
+            };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var child = root.Find(names[i]);
+                if (child == null) continue;
+                var button = child.GetComponent<Button>();
+                if (button == null) continue;
+                var design = profile.FindButtonByObjectName(names[i]);
+                if (design == null) continue;
+                design.RematerializeFromPaths();
+                SomersetUiDesignApplier.ApplyButtonDesign(button, design);
+            }
         }
 
         private RectTransform ResolveWarbandInfo(Transform hud)
@@ -4661,6 +4726,7 @@ public class SomersetChurchUI : MonoBehaviour
             PlaceChild(dossierModal.transform, "DossierStats", new Vector2(pad, y), new Vector2(inner, statsH));
             ClipUnitPanelContent();
             KeepFavoriteHeartInsideUnitPanel();
+            ReapplyUnitInfoButtonDesigns();
         }
 
         void EnsureUnitPanelClipsChildren()
@@ -4785,6 +4851,7 @@ public class SomersetChurchUI : MonoBehaviour
             ApplyHudButtonLabel(t.GetComponent<Button>(), label);
             slot = t.GetComponent<Button>();
             t.gameObject.SetActive(true);
+            ReapplyUnitInfoButtonDesigns();
         }
 
         void WireTrainStatButton(Button btn, RecruitInstance.TrainStatKind kind)
@@ -5186,6 +5253,7 @@ public class SomersetChurchUI : MonoBehaviour
             // tip: pew-bookmark — unit panel button is Bookmark, not Negotiate.
             // Rivalry hire still opens the Negotiate overlay (Force Hire / Pay Bribe / Free Bribe).
             RefreshBookmarkDossierButton();
+            ReapplyUnitInfoButtonDesigns();
         }
 
         void RefreshBookmarkDossierButton()
@@ -5217,6 +5285,7 @@ public class SomersetChurchUI : MonoBehaviour
                 img.color = marked
                     ? new Color(0.16f, 0.55f, 0.24f)
                     : new Color(0.16f, 0.42f, 0.22f);
+            ReapplyUnitInfoButtonDesigns();
         }
 
         /// <summary>
@@ -6081,11 +6150,17 @@ public class SomersetChurchUI : MonoBehaviour
         void ApplyRecruitButtonLabel(int hireCost)
         {
             int purse = Town != null ? Town.playerGold : 0;
+            if (hireButton != null && UnitInfoButtonKeepsSavedTitle(hireButton))
+            {
+                ReapplyUnitInfoButtonDesigns();
+                return;
+            }
             if (hireButtonLabel != null)
                 hireButtonLabel.text = $"Recruit {hireCost}g ({purse}g)";
             var townHire = Town?.hireButtonText;
             if (townHire != null && townHire != hireButtonLabel)
                 townHire.text = $"Recruit {hireCost}g ({purse}g)";
+            ReapplyUnitInfoButtonDesigns();
         }
 
         /// <summary>Ensure Camelot Crowd (Warband) modal exists, scrolls, and starts closed.</summary>
