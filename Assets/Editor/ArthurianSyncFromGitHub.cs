@@ -1,3 +1,4 @@
+// tip: tipescape-heart-clear-compile — Force Sync rewrites TipEscape after the extra parenthesis compile break; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — Force Sync lands unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Force Sync lands church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Force Sync lands boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
@@ -1023,7 +1024,9 @@ public static class ArthurianSyncFromGitHub
                     throw new Exception("Sync missing public MenuLessBootstrapSyntaxOk (" + source + ")");
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                     && (body.IndexOf("MenuLessBootstrapSyntaxOkLocal", StringComparison.Ordinal) < 0
-                        || body.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0))
+                        || body.IndexOf("charDbUnderCharsPath", StringComparison.Ordinal) < 0
+                        || body.IndexOf("tipescape-heart-clear-compile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("KeepFavoriteHeartInsideUnitPanel\", StringComparison.Ordinal) < 0)))", StringComparison.Ordinal) >= 0))
                     throw new Exception("TipEscape missing CS0117/CS0128 markers (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));
@@ -1093,7 +1096,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
         {
             if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
                 && (body.IndexOf("PAIR_METHOD_DEF_LIVE", StringComparison.Ordinal) < 0
-                    || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0))
+                    || body.IndexOf("public static int HardWriteEnsureTipEscapePairFromMainLocal", StringComparison.Ordinal) < 0
+                    || body.IndexOf("tipescape-heart-clear-compile", StringComparison.Ordinal) < 0
+                    || body.IndexOf("KeepFavoriteHeartInsideUnitPanel\", StringComparison.Ordinal) < 0)))", StringComparison.Ordinal) >= 0))
                 return "stale TipEscape missing PAIR_METHOD_DEF_LIVE";
             if (rel.EndsWith("ArthurianSyncFromGitHub.cs", StringComparison.OrdinalIgnoreCase)
                 && (body.Length < 200000
@@ -1828,6 +1833,13 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                 why = "TipEscape missing TipEscapeHardTipFirstPaths HardTip-pin FIRST API";
                 return false;
             }
+            // tip: tipescape-heart-clear-compile — refuse the #295 TipEscape body with the extra ')'.
+            if (body.IndexOf("tipescape-heart-clear-compile", StringComparison.Ordinal) < 0
+                || body.IndexOf("KeepFavoriteHeartInsideUnitPanel\", StringComparison.Ordinal) < 0)))", StringComparison.Ordinal) >= 0)
+            {
+                why = "TipEscape missing tipescape-heart-clear-compile or still has the extra parenthesis";
+                return false;
+            }
             return true;
         }
         if (rel.EndsWith("DemonKnightMenuLessBootstrap.cs", StringComparison.OrdinalIgnoreCase))
@@ -2432,7 +2444,9 @@ static string DownloadTipLadderRawMain(string rel, out string source)
                     && body.IndexOf("ScriptsBusy", StringComparison.Ordinal) < 0)
                     throw new Exception("Ensure body missing ScriptsBusy (" + source + ")");
                 if (rel.EndsWith("DemonKnightTipEscape.cs", StringComparison.OrdinalIgnoreCase)
-                    && body.IndexOf("EscapeNow", StringComparison.Ordinal) < 0)
+                    && (body.IndexOf("EscapeNow", StringComparison.Ordinal) < 0
+                        || body.IndexOf("tipescape-heart-clear-compile", StringComparison.Ordinal) < 0
+                        || body.IndexOf("KeepFavoriteHeartInsideUnitPanel\", StringComparison.Ordinal) < 0)))", StringComparison.Ordinal) >= 0))
                     throw new Exception("TipEscape body missing EscapeNow (" + source + ")");
 
                 string dest = Path.Combine(projectRoot, rel.Replace('/', Path.DirectorySeparatorChar));

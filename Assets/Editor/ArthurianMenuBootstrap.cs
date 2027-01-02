@@ -1,3 +1,4 @@
+// tip: tipescape-heart-clear-compile — Diagnose rejects the broken TipEscape extra-parenthesis body; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — Diagnose checks unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Diagnose checks church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Diagnose checks boss Heavy SMASH and Priest +3 one-ally heal; SoftPromote Persist untouched.
@@ -1581,6 +1582,17 @@ public static class ArthurianMenuBootstrap
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianSyncFromGitHub.cs", expectedTip, "ForceDeleteSyncAll");
         CheckDiagnoseMarker(missing, "Assets/Editor/ArthurianMenuBootstrap.cs", "Diagnose Project", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "TipPackageId", expectedTip);
+        CheckDiagnoseMarker(missing, "Assets/Editor/DemonKnightTipEscape.cs", "tipescape-heart-clear-compile", "KeepFavoriteHeartInsideUnitPanel");
+        // tip: tipescape-heart-clear-compile — reject the #295 TipEscape body that left an extra ')'.
+        {
+            string tipEscapePath = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "Assets", "Editor", "DemonKnightTipEscape.cs");
+            if (File.Exists(tipEscapePath))
+            {
+                string tipEscapeBody = File.ReadAllText(tipEscapePath);
+                if (tipEscapeBody.IndexOf("KeepFavoriteHeartInsideUnitPanel\", StringComparison.Ordinal) < 0)))", StringComparison.Ordinal) >= 0)
+                    missing.Add("Assets/Editor/DemonKnightTipEscape.cs extra parenthesis");
+            }
+        }
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "TryBlockPausedTownAction", expectedTip);
         CheckDiagnoseMarker(missing, "Assets/Scripts/Systems/GameLoopManager.cs", "ApplyHiddenThiefHighClassHire", "pewUnrecruitedWaves");
         CheckDiagnoseMarker(missing, "Assets/Scripts/UI/SomersetChurchUI.cs", "\"Legends\"", expectedTip);

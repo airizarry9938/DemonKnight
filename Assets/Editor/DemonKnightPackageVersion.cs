@@ -1,3 +1,4 @@
+// tip: tipescape-heart-clear-compile — Force Sync tip marker for the TipEscape compile fix; SoftPromote Persist untouched.
 // tip: church-panel-heart-clear — Force Sync tip marker for unit panel, buttons, and heart below the secondary bar; SoftPromote Persist untouched.
 // tip: church-pew-mainview-layout — Force Sync tip marker for church pew main-view layout; SoftPromote Persist untouched.
 // tip: boss-heavy-hit-priest-heal — Force Sync tip marker for boss Heavy SMASH and Priest +3 heal; SoftPromote Persist untouched.
